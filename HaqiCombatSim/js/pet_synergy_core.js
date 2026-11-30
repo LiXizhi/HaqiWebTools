@@ -2,7 +2,7 @@
 // Evaluates the active party (hero + formation pets) and snapshots active bonds into
 // pendingEncounter so PvE combat and replays remain 100% deterministic.
 
-import { applyHpStats } from './combat_formulas_core.js';
+import { applyWebHpPercent } from './combat_formulas_core.js';
 
 const assert = (ok, message) => {
     if (!ok) throw new Error(message);
@@ -177,7 +177,7 @@ export function applyPetSynergiesToParty(arena, snapshot) {
         if (hpPct) {
             const baseMax = unit.languageBaseMaxHp ?? unit.maxHp;
             unit.languageBaseMaxHp = baseMax;
-            const newMax = applyHpStats(unit.maxHp, hpPct, 0, 'kids');
+            const newMax = applyWebHpPercent(unit.maxHp, hpPct, arena.webHpBuffRulesVersion);
             const ratio = unit.maxHp > 0 ? unit.hp / unit.maxHp : 1;
             unit.maxHp = newMax;
             unit.hp = unit.hp > 0 ? Math.max(1, Math.min(newMax, Math.round(newMax * ratio))) : 0;

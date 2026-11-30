@@ -25,7 +25,7 @@ export function observeBattle(arena,unitId,{periodicsApplied=false}={}) {
     return {unitId,units,remainingCards:Object.entries(remainingCounts).sort(([a],[b])=>a.localeCompare(b)).map(([key,count])=>({key,count})),resolved:arena.resolved,mode:arena.mode,turn:arena.turn,currentSide:arena.currentSide,
         remainingRounds:arena.remainingRounds,aura:copy(arena.aura),aura2:copy(arena.aura2),periodicsApplied,
         publicHistory:(arena.events||[]).filter(e=>e.type==='cast').slice(-32).map(e=>({caster:e.caster,key:e.card,turn:e.turn})),
-        reflectionRulesVersion:arena.reflectionRulesVersion,stealthRulesVersion:arena.stealthRulesVersion,
+        reflectionRulesVersion:arena.reflectionRulesVersion,stealthRulesVersion:arena.stealthRulesVersion,standingWardRulesVersion:arena.standingWardRulesVersion,webHpBuffRulesVersion:arena.webHpBuffRulesVersion,magicStarHpRulesVersion:arena.magicStarHpRulesVersion,
         applyTempAntiFreezeForPartners:arena.applyTempAntiFreezeForPartners,specialCardRulesVersion:arena.specialCardRulesVersion,dispelRulesVersion:arena.dispelRulesVersion,threatRulesVersion:arena.threatRulesVersion};
 }
 function arenaFrom(observation,rng) {
@@ -137,12 +137,22 @@ function simulate(observation,action,rng,settings){
     // real engine. Longer survival/hidden enemy responses remain approximate.
     for(const enemy of Object.values(a.unitsById))if(enemy.id!==unit.id&&U.isAlive(enemy)){tickDots(a,enemy);if(U.isAlive(enemy))tickHots(a,enemy);}
     reviveGuardians(a);
+    // Damage totals record actual HP lost, including periodic/reflect damage and
+    // excluding overkill. HP change plus that loss gives actual HP restored,
+    // even when a unit is both hurt and healed in this forecast (or revived).
+    let damage=0,heal=0;
+    for(const current of Object.values(a.unitsById)){
+        const initial=observation.units.find(row=>row.id===current.id);
+        if(!initial)continue;
+        const lost=Math.max(0,current.totals.damageTaken-initial.totals.damageTaken);
+        if(current.side!==unit.side)damage+=lost;
+        else heal+=Math.max(0,current.hp-initial.hp+lost);
+    }
     const riskReduction=settings.difficulty==='easy'?0:initialExposure-exposure(a,unit.side,settings);
     const immediate=boardValue(a,unit.side,settings)-before-(pipBefore-U.pipValue(unit))*settings.pipValue+riskReduction;
     const tactic=settings.difficulty==='easy'?{score:0,goal:null}:scoreTactic(observation,a,action,settings,{arenaFrom,nominalRng,semantics:cardSemantics});
     return {score:immediate,immediate,riskReduction,tactic,
-        damage:a.events.filter(e=>e.type==='damage'&&a.unitsById[e.target]?.side!==unit.side).reduce((s,e)=>s+e.amount,0),
-        heal:a.events.filter(e=>e.type==='heal'&&a.unitsById[e.target]?.side===unit.side).reduce((s,e)=>s+e.amount,0),
+        damage,heal,
         lethal:Object.values(a.unitsById).filter(u=>u.side!==unit.side&&u.hp<=0&&observation.units.find(v=>v.id===u.id)?.hp>0).length,
         died:unit.hp<=0,events:a.events,pips:unit.pips};
 }
@@ -184,7 +194,7 @@ export const haqiRulesAdapter={
         const mean=key=>forecast.leaves.reduce((sum,row)=>sum+row.probability*Number(row.value[key]),0);
         const score=mean('score')+central.riskReduction+central.tactic.score,card=observation.resolved.cards[action.key];
         const evidence=[{code:'effective_result',text:`预计伤害 ${Math.round(mean('damage'))}，恢复 ${Math.round(mean('heal'))}`,damage:mean('damage'),heal:mean('heal')}];
-        if(card){const description=describeCard(card,{dataset:{charms:{charm:observation.resolved.charms,ward:observation.resolved.wards,miniaura:observation.resolved.miniauras,globalaura:observation.resolved.globalauras}}});evidence.unshift({code:'mechanism',text:description.summary});}
+        if(card){const description=describeCard(card,{dataset:{version:observation.resolved.version,charms:{charm:observation.resolved.charms,ward:observation.resolved.wards,miniaura:observation.resolved.miniauras,globalaura:observation.resolved.globalauras}}});evidence.unshift({code:'mechanism',text:description.summary});}
         const goal=central.tactic.goal;
         if(goal){const name=observation.units.find(u=>u.id===goal.targetId)?.name||'目标';evidence.push({code:'tactical_goal',text:`优先针对${name}，${goal.source==='remaining'?'还需补到目标攻击牌；':''}按当前效果、魔力足够时，该攻击命中约造成 ${Math.round(goal.base.damage)} 伤害`,targetId:goal.targetId,attackKey:goal.attackKey,source:goal.source});
             if(goal.steps.length)evidence.push({code:'tactical_setup',text:`可通过${goal.steps.map(step=>({breakShield:'破盾',blade:'叠术',trap:'放陷阱',convert:'棱镜转换',cleanse:'净化'}[step.role])).join('、')}提高本次爆发收益`,steps:goal.steps,preparedDamage:goal.prepared.damage});

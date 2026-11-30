@@ -4,7 +4,8 @@ import { resolveParams, SCHOOLS } from '../combat_params_core.js';
 import { createArena, startCombat, playTurn, actingUnits, castableCards, validTargets, snapshot } from '../combat_arena_core.js';
 import { createPolicy } from '../combat_policy_core.js';
 import { unitSpec, SCHOOL_NAMES, MODES, defaultLevel } from '../combat_presets_core.js';
-import { cardTargetKind, expectedBaseDamage, expectedBaseHeal, isSupportedType } from '../combat_cards_core.js';
+import { cardTargetKind, isSupportedType } from '../combat_cards_core.js';
+import { previewBaseAbsorb, previewBaseDamage, previewBaseHeal } from '../combat_card_targeting_core.js';
 import * as U from '../combat_unit_core.js';
 import { coordinateTeam } from '../battle_ai/policy_core.js';
 import { BattleReviewSession } from '../battle_ai/session_core.js';
@@ -217,8 +218,12 @@ export function renderBattle(main) {
                 const card = R.cards[key];
                 if (!card) continue;
                 const ok = castable.has(seq) && isSupportedType(card.type);
-                const dmg = expectedBaseDamage(card);
-                const heal = expectedBaseHeal(card);
+                const effects = [
+                    ['伤害', previewBaseDamage(card)],
+                    ['治疗', previewBaseHeal(card)],
+                    ['吸收', previewBaseAbsorb(card)],
+                ].filter(([, effect]) => effect.amount)
+                    .map(([label, { amount, perPip }]) => ` · ${label}≈${Math.round(amount)}${perPip ? '/点' : ''}`).join('');
                 const own = card.spellSchool === me.school;
                 const cd = me.cooldowns[card.spellName] || 0;
                 const discarding = game.discards.has(seq);
@@ -243,7 +248,7 @@ export function renderBattle(main) {
                     h('span.cost', card.pipcost < 0 ? 'X' : card.pipcost),
                     h('div.ctype', `${card.type}${own ? '' : ' · 他系'}`),
                     h('div.cname', shortCardName(key)),
-                    h('div.cinfo', `命中 ${card.accuracy}%${dmg ? ' · 伤害≈' + Math.round(dmg) : ''}${heal ? ' · 治疗≈' + Math.round(heal) : ''}${cd ? ' · 冷却 ' + cd : ''}${!isSupportedType(card.type) ? ' · 未支持' : ''}`),
+                    h('div.cinfo', `命中 ${card.accuracy}%${effects}${cd ? ' · 冷却 ' + cd : ''}${!isSupportedType(card.type) ? ' · 未支持' : ''}`),
                     discarding ? h('div.ribbon', '弃') : null,
                 );
                 const artwork = skillCardPreview(card, R.version);

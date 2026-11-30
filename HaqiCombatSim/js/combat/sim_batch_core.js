@@ -201,9 +201,20 @@ export function aggregateMatrix(statsByMatchup, schools = SCHOOLS) {
 /** 汇总所有 job 的卡牌 / 未支持统计 */
 export function aggregateGlobal(statsList) {
     const total = emptyStats();
-    for (const s of statsList) mergeStats(total, s);
+    const gamesBySchool = {};
+    for (const s of statsList) {
+        mergeStats(total, s);
+        for (const school of new Set([...(s.nearSchools || []), ...(s.farSchools || [])])) {
+            gamesBySchool[school] = (gamesBySchool[school] || 0) + s.games;
+        }
+    }
+    const schoolOutput = Object.fromEntries(Object.entries(gamesBySchool).map(([school, games]) => [school, {
+        games,
+        damage: games ? (total.damageBySchool[school] || 0) / games : 0,
+        heal: games ? (total.healBySchool[school] || 0) / games : 0,
+    }]));
     const topCards = Object.entries(total.cardStats).sort((x, y) => y[1] - x[1]).slice(0, 40);
-    return { total, topCards, avgTurns: total.games ? total.turnsSum / total.games : 0, fizzleRate: total.casts ? total.fizzles / total.casts : 0, passRate: (total.casts + total.passes) ? total.passes / (total.casts + total.passes) : 0,
+    return { total, topCards, schoolOutput, avgTurns: total.games ? total.turnsSum / total.games : 0, fizzleRate: total.casts ? total.fizzles / total.casts : 0, passRate: (total.casts + total.passes) ? total.passes / (total.casts + total.passes) : 0,
         noCardPassRate: (total.casts + total.passes) ? total.noCardPasses / (total.casts + total.passes) : 0,
         deckExhaustedRate: total.unitGames ? total.deckExhausted / total.unitGames : 0 };
 }

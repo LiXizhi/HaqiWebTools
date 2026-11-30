@@ -31,6 +31,7 @@ import { createWorld } from '../js/adventure_world_core.js';
 import { readIslandPacks } from '../scripts/prepare_island_packs.mjs';
 import { PUZZLE_STAGE_LAYOUTS } from '../js/views/adventure/view_island_puzzle_stage.js';
 import * as A from '../js/adventure_core.js';
+import { DAILY_BOUNTY_POOL, dailyBountySelection } from '../js/daily_bounties_core.js';
 
 const read = file => JSON.parse(fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
 
@@ -61,6 +62,28 @@ function setup() {
     installDungeons(content, dataset, read('data/adventure/dungeons.json'), cards, names);
     return { content, dataset, packs };
 }
+
+test('daily Hanzi bounty counts successful new and previously discovered recipes, never failed experiments', () => {
+    const { content } = setup();
+    const now = new Date(2026, 10, 30, 12).getTime();
+    let seed = 1;
+    while (!dailyBountySelection(seed, '2026-11-30').includes('hanzi-forge')) seed++;
+    for (const discovered of [false, true]) {
+        const save = A.createAdventure(content, { seed });
+        save.zone = 'hanzi';
+        if (discovered) A.applyAction(save, content, { type: 'hanzi-forge', parts: ['ri', 'yue'], now: 0 });
+        const miss = A.applyAction(save, content, { type: 'hanzi-forge', parts: ['huo', 'shui'], now });
+        assert.equal(miss.ok, false);
+        assert.equal(save.dailyBounties?.progress?.['hanzi-forge'] || 0, 0);
+        const result = A.applyAction(save, content, { type: 'hanzi-forge', parts: ['ri', 'yue'], now });
+        assert.equal(result.ok, true);
+        assert.equal(!!result.alreadyDiscovered, discovered);
+        assert.equal(save.dailyBounties.progress['hanzi-forge'], 1);
+        A.applyAction(save, content, { type: 'hanzi-forge', parts: ['ri', 'yue'], now });
+        assert.equal(save.dailyBounties.progress['hanzi-forge'], 1);
+    }
+    assert.equal(DAILY_BOUNTY_POOL.find(row => row.id === 'hanzi-forge').desc, '在字源合字坊成功合出1次会意汉字（已收录也可）');
+});
 
 test('Hanzi Compound Forge matches 12 ideographs regardless of order, reacts playfully to experiments, grants one-time rewards and roundtrips cloud/storage', () => {
     const { content, dataset } = setup();

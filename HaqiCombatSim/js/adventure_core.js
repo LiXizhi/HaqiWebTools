@@ -1,12 +1,13 @@
 import {economySnapshot,recordEconomyChange} from './adventure_economy_ledger_core.js';
 import {recordForgeCommissionVictory} from './forge_commission_core.js';
 import {dungeonTacticsProfile,dungeonTacticsVersion,towerFloorTactic,towerFloorNumber} from './dungeon_tactics_core.js';
-import {grantMonsterDrops} from './monster_loot_core.js';
+import {describeDrop,grantMonsterDrops,waterBubbleDrop} from './monster_loot_core.js';
+import {battleHeroExperience} from './adventure_rewards_core.js';
 import {HUNT_ID,huntSnapshot,grantHuntReward} from './adventure_hunt_core.js';
 import {fieldTacticsProfile} from './adventure_field_tactics_core.js';
 import {recordTowerBlessingOffer,towerBlessingsSnapshot} from './tower_blessings_core.js';
 import {hanziSealSnapshot} from './hanzi_seal_core.js';
-import {campfireBuffSnapshot,consumeCampfireBuffOnVictory} from './campfire_cooking_core.js';
+import {campfireBuffSnapshot,consumeCampfireBuffOnVictory,recoverCampfireParty} from './campfire_cooking_core.js';
 import {petSynergiesSnapshot} from './pet_synergy_core.js';
 import {recordDailyBountyProgress} from './daily_bounties_core.js';
 import {settleTacticsRecord} from './battle_tactics_journal_core.js';
@@ -142,8 +143,9 @@ export function beginEncounter(save,content,encounterId,access={}) {
     if(initialParty)assert(initialParty.some(u=>u.hp>0),'伙伴们需要休息恢复生命');
     const serial = ++save.encounterSerial;
     save.pendingEncounter = { id: `${save.seed}:${serial}`, encounterId,
-        seed: hashSeed(`${save.seed}:encounter:${serial}`), player, decisions: [], equipmentStatsVersion: 2, magicStarLevel, magicStarExperiencePercent:magicStarLevel?content.magicStar.levels[magicStarLevel].exp:100, progressionRulesVersion:3, threatRulesVersion:5, reflectionRulesVersion:1, stealthRulesVersion:1, dispelRulesVersion:1, specialCardRulesVersion:1, captureRulesVersion:1, monsterLootVersion:1, wordCardScalingVersion:1 };
+        seed: hashSeed(`${save.seed}:encounter:${serial}`), player, decisions: [], equipmentStatsVersion: 2, magicStarLevel, magicStarExperiencePercent:magicStarLevel?content.magicStar.levels[magicStarLevel].exp:100, progressionRulesVersion:3, threatRulesVersion:5, reflectionRulesVersion:1, standingWardRulesVersion:1, webHpBuffRulesVersion:1, magicStarHpRulesVersion:1, stealthRulesVersion:1, dispelRulesVersion:1, specialCardRulesVersion:1, captureRulesVersion:1, monsterLootVersion:2, wordCardScalingVersion:1 };
     const fieldTactics=fieldTacticsProfile(encounter,content);
+    if(dungeon?.kind==='tower')save.pendingEncounter.towerHpGrowthVersion=1;
     if(fieldTactics)Object.assign(save.pendingEncounter,{fieldTacticsVersion:1,tacticalEncounter:fieldTactics});
     if(encounterId===HUNT_ID){
         const snapshot=huntSnapshot(save,content);
@@ -236,8 +238,7 @@ export function settleEncounter(save,content,battle,{now=0}={}) {
     if (save.rewardedEncounters.includes(pending.id)) { save.pendingEncounter = null; return false; }
     const encounter = content.encounters.find(e => e.id === pending.encounterId)||specialEncounter(save,content,pending.encounterId), monster = pending.monster || content.monsters[encounter.monsterId];
     settleRunes(save,battle);
-    if(content.pets)settleParty(save,content,battle);
-    let insufficientStamina=false,staminaSpent=0,droppedItems=[],huntReward=null;
+    let insufficientStamina=false,staminaSpent=0,droppedItems=[],huntReward=null,campfireRecovery=false;
     if (battle.winner === 'near') {
         openingJourneyWon(save,pending);
         if(save.petTraitEncounters)delete save.petTraitEncounters[pending.encounterId];
@@ -250,27 +251,29 @@ export function settleEncounter(save,content,battle,{now=0}={}) {
         }
         if(!dungeonFor(content,save.zone)&&pending.encounterId!==HUNT_ID)markEncounterDefeated(save,content,pending.encounterId,now);
         const cost=encounterStaminaCost(content,pending.encounterId);
-        const gate=applyCombatStamina(save,content,cost);
+        const gate=applyCombatStamina(save,content,cost,now||undefined);
         insufficientStamina=gate.insufficient;
         staminaSpent=gate.cost;
+        if(content.pets)settleParty(save,content,battle,{rewardBattleXp:gate.rewarded});
         if(gate.rewarded){
             const defeated=pending.dungeonMonsterIds?pending.dungeonMonsterIds.map(id=>content.monsters[id]):[monster];
-            const campfireResult=consumeCampfireBuffOnVictory(save,content,pending,pending.player);
-            const xpMult=((pending.magicStarExperiencePercent??100)+campfireResult.xpBonusPct)/100;
-            save.xp += defeated.reduce((n,m)=>n+Math.ceil(m.xp*xpMult),0);
+            const campfireResult=consumeCampfireBuffOnVictory(save,content,pending,pending.player,{deferRecovery:true});
+            campfireRecovery=campfireResult.healed;
+            save.xp += battleHeroExperience(defeated,pending.magicStarExperiencePercent,campfireResult.xpBonusPct);
             if(campfireResult.xpBonusPct>0&&content.pets){
                 const bonusPetXp=Math.ceil((pending.dungeonMonsterIds?battle.monsterTemplates.reduce((sum,m)=>sum+m.xp,0):battle.monsterTemplates[0].xp)*campfireResult.xpBonusPct/100);
                 for(const id of pending.petIds||[]){const pet=save.pets[id];if(pet){pet.xp+=bonusPetXp;pet.level=Pets.petXpLevel(pet.xp,content);}}
             }
             save.inventory[100] = (save.inventory[100] || 0) + defeated.reduce((n,m)=>n+m.coins,0);
-            // Original water-bubble loot1 = {[17114,1]=20}; draw remains on the encounter's seeded RNG.
-            if (monster.id === 'water-bubble' && battle.rng.int(1,100) <= 20) save.inventory[17114] = (save.inventory[17114] || 0) + 1;
+            const waterDrop=waterBubbleDrop(content,monster.id,()=>battle.rng.int(1,100));
+            if(waterDrop)save.inventory[waterDrop.itemId]=(save.inventory[waterDrop.itemId]||0)+waterDrop.count;
             droppedItems = grantMonsterDrops(save, content, pending, defeated);
+            if(waterDrop)droppedItems.unshift(waterDrop);
             huntReward=grantHuntReward(save,content,pending);
             recordForgeCommissionVictory(save,pending);
-            if(huntReward)droppedItems.push(...huntReward.items);
+            if(huntReward)droppedItems.push(...huntReward.items.map(item=>describeDrop(content,item)));
         }else if(pending.campfireBuff){
-            consumeCampfireBuffOnVictory(save,content,pending,pending.player);
+            campfireRecovery=consumeCampfireBuffOnVictory(save,content,pending,pending.player,{deferRecovery:true}).healed;
         }
         const activeDungeon=dungeonFor(content,save.zone);
         if(pending.dungeonMonsterIds && activeDungeon)dungeonProgress(save)[save.zone].cleared.push(encounter.id);
@@ -288,6 +291,8 @@ export function settleEncounter(save,content,battle,{now=0}={}) {
             noteCatalogKills(save,content,pending.dungeonMonsterIds?pending.dungeonMonsterIds.map(id=>content.monsters[id]):[monster],createRng(hashSeed(`${save.seed}:quest:${pending.id}`)));
         }
         syncProgression(save,content);
+    } else if(content.pets) {
+        settleParty(save,content,battle);
     }
     // Both outcomes leave the hero beside this encounter, outside contact range.
     save.position=retreatLanding(save,content).position;
@@ -301,6 +306,8 @@ export function settleEncounter(save,content,battle,{now=0}={}) {
     const firstRewardBefore=economySnapshot(save);
     const firstReward=grantDungeonFirstReward(save,content,save.zone,{complete:!!challenge,rewarded:battle.winner==='near'&&!insufficientStamina});
     recordEconomyChange(save,firstRewardBefore,'dungeon-first');
+    // Recovery uses the final level, after battle experience and reward settlement.
+    if(campfireRecovery)recoverCampfireParty(save,content,playerSpec(save,content));
     const cleanupBefore=economySnapshot(save);
     const tacticsMilestones=settleTacticsRecord(save,pending,battle);
     save.rewardedEncounters.push(pending.id); save.pendingEncounter = null; if(content.pets)Pets.migratePetDeckRules(save,content); migrateBagRules(save,content); migrateDefaultPocket(save,content); syncEquipmentInstances(save,content); save.revision++;
@@ -318,7 +325,7 @@ function settleCapturedPets(save,content,battle){
     for(const [index,id] of (battle.captured||[]).entries())Pets.addPet(save,content,id,0,{traits:battle.capturedTraits?.[index]||{},captured:true});
     pending.petCapturesSettled=true;
 }
-export function settleParty(save,content,battle,{retreat=false}={}){
+export function settleParty(save,content,battle,{retreat=false,rewardBattleXp=true}={}){
     settleRunes(save,battle);
     const pending=save.pendingEncounter,p=Pets.petParams(content);
     if(save.petTraitEncounters&&battle.sides.far.some(u=>u.hp<=0))delete save.petTraitEncounters[pending.encounterId];
@@ -330,6 +337,6 @@ export function settleParty(save,content,battle,{retreat=false}={}){
     Pets.retireCaptureCrystals(save,content,{keepActiveBattle:false});
     if(!retreat){
         settleCapturedPets(save,content,battle);
-        if(battle.winner==='near')for(const id of pending.petIds||[]){const pet=save.pets[id];pet.xp+=pending.dungeonMonsterIds?battle.monsterTemplates.reduce((sum,m)=>sum+m.xp,0):battle.monsterTemplates[0].xp;pet.level=Pets.petXpLevel(pet.xp,content);}
+        if(battle.winner==='near'&&rewardBattleXp)for(const id of pending.petIds||[]){const pet=save.pets[id];pet.xp+=pending.dungeonMonsterIds?battle.monsterTemplates.reduce((sum,m)=>sum+m.xp,0):battle.monsterTemplates[0].xp;pet.level=Pets.petXpLevel(pet.xp,content);}
     }
 }

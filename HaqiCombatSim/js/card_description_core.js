@@ -171,7 +171,10 @@ export function describeCard(card,{dataset={},cooldown,translate=value=>value}={
 
     // card_server.lua L3167-3200：眩晕附加 {n} 层眩晕抵挡，防止连续眩晕
     const stunAbsorbCount=dataset.version==='teen'?2:4;
-    const stunNote=()=>lines.push(t('被眩晕的目标会同时获得 {count} 层眩晕抵挡，用于抵挡后续眩晕，每次抵挡消耗一层。',{count:stunAbsorbCount}));
+    const stunNote=()=>{
+        if(p.do_not_generate_absorb===true||p.do_not_generate_absorb==='true')return;
+        lines.push(t('被眩晕的目标会同时获得 {count} 层眩晕抵挡，用于抵挡后续眩晕，每次抵挡消耗一层。',{count:stunAbsorbCount}));
+    };
     if(type==='SingleStun'){summary.push(t('眩晕一名敌人'));lines.push(t('使{target}眩晕，跳过其下一次行动。',{target}));stunNote();complete=true;}
     if(type==='AreaStun'){summary.push(t('眩晕全体敌人'));lines.push(t('使全体敌人眩晕，各自跳过其下一次行动。'));stunNote();complete=true;}
     if(type==='SingleAttackWithStun'){lines.push(t('并使{target}眩晕，跳过其下一次行动。',{target}));stunNote();complete=true;}
@@ -251,9 +254,10 @@ export function describeCard(card,{dataset={},cooldown,translate=value=>value}={
     // Stance：姿态（player_server.lua GetOutputDamageFinalWeight / GetReceiveDamageFinalWeight / GetGenerateThreatFinalWeight 及各 Get* 同队加成）
     if(type==='Stance'){
         const rounds=p.rounds||5,schoolOnly=t('此姿态只有同学系的角色才能施放。');
+        const teen=dataset.version==='teen';
         const stanceTable={
-            defensive:{short:()=>t('攻击与受伤均 -25%'),lines:()=>[
-                t('进入防守姿态 {rounds} 回合：自己的攻击伤害 -25%，受到的伤害 -25%。',{rounds}),
+            defensive:{short:()=>t(teen?'攻击 -25%，受伤 -30%':'攻击与受伤均 -25%'),lines:()=>[
+                t(teen?'进入防守姿态 {rounds} 回合：自己的攻击伤害 -25%，受到的伤害 -30%。':'进入防守姿态 {rounds} 回合：自己的攻击伤害 -25%，受到的伤害 -25%。',{rounds}),
                 t('防守姿态期间，自己对怪物产生的仇恨提高至 3 倍。'),schoolOnly]},
             taunt:{short:()=>t('仇恨提高至 5 倍'),lines:()=>[
                 t('进入嘲讽姿态 {rounds} 回合：自己对怪物产生的仇恨提高至 5 倍，用于保护队友。',{rounds})]},
@@ -290,7 +294,7 @@ export function describeCard(card,{dataset={},cooldown,translate=value=>value}={
     if(type==='SingleStealth'){
         summary.push(t('隐身 {rounds} 回合',{rounds:p.rounds||2}));
         lines.push(t('使{target}隐身 {rounds} 回合：敌方无法用单体攻击选中它，群体攻击与治疗不受影响。',{target,rounds:p.rounds||2}));
-        lines.push(t('目标施法或受到伤害后，隐身立即消失。'));
+        if(dataset.version==='teen')lines.push(t('目标施法或受到伤害后，隐身立即消失。'));
         complete=true;
     }
 

@@ -7,6 +7,7 @@ import { ownedPetRecords } from '../../adventure_pet_files_core.js';
 import { petTraitImprovements, mergePetTraits } from '../../adventure_pet_traits_core.js';
 import { catchProbability } from '../../adventure_runes_core.js';
 import { previewCombatStamina, encounterStaminaCost } from '../../adventure_stamina_core.js';
+import { battleHeroExperience } from '../../adventure_rewards_core.js';
 import { tacticsReportLines, TACTICS_MILESTONES } from '../../battle_tactics_journal_core.js';
 import { validTargets } from '../../combat_arena_core.js';
 import { cardTargetKind } from '../../combat_cards_core.js';
@@ -18,7 +19,8 @@ import { openingEnemyIntentInfo } from '../../opening_training_core.js';
 import { openingResultGuidance } from '../../opening_result_guidance_core.js';
 import { examinerEnemyIntentInfo } from '../../examiner_intent_core.js';
 import { tacticsFieldCue } from '../../tactics_field_battle_core.js';
-import { rollMonsterDrops } from '../../monster_loot_core.js';
+import { describeDrop, rollMonsterDrops, waterBubbleDrop } from '../../monster_loot_core.js';
+import { previewHuntReward } from '../../adventure_hunt_core.js';
 import { isTowerBlessingFloor, TOWER_BLESSING_BY_ID } from '../../tower_blessings_core.js';
 import { HANZI_SEAL_BY_ID } from '../../hanzi_seal_core.js';
 import { campfireBuffDetail } from '../../campfire_cooking_core.js';
@@ -65,19 +67,23 @@ export function buildBattleHandViewModel({ battle, hero, selected, discarded, as
 export function buildBattleResultViewModel({ save, battle, assets, now = Date.now() }) {
     const won = battle.winner === 'near';
     const activeCampfireBuff = campfireBuffDetail(battle.campfireBuff || save.pendingEncounter?.campfireBuff);
-    const xpMult = ((save.pendingEncounter?.magicStarExperiencePercent ?? 100) + (activeCampfireBuff?.xpBonusPct || 0)) / 100;
     const rewardExhausted = won && !battle.redMushroom && !battle.tacticsField &&
         previewCombatStamina(save, assets.content, encounterStaminaCost(assets.content, save.pendingEncounter?.encounterId), now).insufficient;
     const xp = won && !rewardExhausted
-        ? battle.monsterTemplates.reduce(
-              (sum, m) => sum + Math.ceil(m.xp * xpMult),
-              0,
-          )
+        ? battleHeroExperience(battle.monsterTemplates, save.pendingEncounter?.magicStarExperiencePercent, activeCampfireBuff?.xpBonusPct || 0)
         : 0;
     const coins = won && !rewardExhausted ? battle.monsterTemplates.reduce((sum, m) => sum + m.coins, 0) : 0;
-    const droppedItems = won && !battle.redMushroom && !battle.tacticsField && !rewardExhausted
-        ? rollMonsterDrops(save, assets.content, save.pendingEncounter, battle.monsterTemplates)
-        : [];
+    const droppedItems = [];
+    if (won && !battle.redMushroom && !battle.tacticsField && !rewardExhausted) {
+        const { content } = assets;
+        const pending = save.pendingEncounter;
+        const monsterId = pending?.monster?.id ?? content.encounters?.find(encounter => encounter.id === pending?.encounterId)?.monsterId;
+        const waterDrop = waterBubbleDrop(content, monsterId, () => battle.rng.peekInt(1, 100));
+        if (waterDrop) droppedItems.push(waterDrop);
+        droppedItems.push(...rollMonsterDrops(save, content, pending, battle.monsterTemplates));
+        const hunt = previewHuntReward(save, content, pending);
+        if (hunt) droppedItems.push(...hunt.items.map(item => describeDrop(content, item)));
+    }
 
     let challenge = null;
     let firstReward = null;

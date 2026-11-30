@@ -6,6 +6,7 @@ import {createRng} from '../js/rng_core.js';
 import * as A from '../js/adventure_core.js';
 import {installFishing} from '../js/adventure_fishing_core.js';
 import {installExpansion} from '../js/adventure_expansion_core.js';
+import {journalQuestStatus,filterJournalQuests} from '../js/adventure_quest_journal_core.js';
 
 const read = name => JSON.parse(fs.readFileSync(new URL(`../data/adventure/${name}.json`, import.meta.url)));
 const catalog = read('quest-catalog');
@@ -56,6 +57,34 @@ test('runtime keeps every active quest except the chapter lessons and omits stor
     assert.equal(Object.keys(runtime.paths).length > 100, true);
     assert.equal(JSON.stringify(runtime).includes('dofunction'), false);
     assert.equal(JSON.stringify(runtime).includes('StartDialog'), false);
+});
+
+test('unported Trial Realm floors cannot be accepted and preserve old quest records', () => {
+    const content = playableContent();
+    const save = A.createAdventure(content, {name: '试炼秘境'});
+    raise(save, content, 10);
+    const floors = runtime.quests.filter(quest => quest.region === '22');
+    const quest = content.catalogQuests.byId[62948];
+    const unavailable = '原服试炼秘境尚未开放';
+
+    assert.equal(floors.length, 98);
+    assert.equal(filterJournalQuests(floors, {status: '可接取'}, save, content).length, 0);
+    assert.equal(journalQuestStatus(save, content, quest), '未开启');
+    assert.equal(catalogAcceptBlock(save, content, quest), unavailable);
+    assert.throws(() => A.applyAction(save, content, {type: 'accept-catalog', questId: quest.id, npcId: quest.startNpc}), new RegExp(unavailable));
+    assert.equal(save.quests[quest.id], undefined);
+
+    save.quests[quest.id] = {accepted: true, claimed: false, progress: {}};
+    const restored = A.parseSave(JSON.stringify(save), content);
+    assert.equal(journalQuestStatus(restored, content, quest), '无法推进');
+    assert.equal(catalogGoalRows(restored, content, quest)[0].blockReason, unavailable);
+    A.applyAction(restored, content, {type: 'abandon-quest', questId: quest.id});
+    assert.equal(journalQuestStatus(restored, content, quest), '未开启');
+
+    save.quests[quest.id] = {accepted: true, claimed: true, progress: {'kill:40238': 1}};
+    const completed = A.parseSave(JSON.stringify(save), content);
+    assert.equal(journalQuestStatus(completed, content, quest), '已完成');
+    assert.equal(catalogGoalRows(completed, content, quest)[0].value, 1);
 });
 
 test('kills, delivery, talk and unsupported goals update only catalog quests', () => {

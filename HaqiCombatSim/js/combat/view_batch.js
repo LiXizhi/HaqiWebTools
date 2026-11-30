@@ -140,15 +140,15 @@ export function renderBatch(main) {
             cardsTable.appendChild(h('tr', h('td.mono', k), h('td', c ? c.type : '-'), h('td', n), h('td', fmt(n / Math.max(1, glob.total.games), 2))));
         }
         const dmgTable = h('table');
-        dmgTable.appendChild(h('tr', h('th', '系'), h('th', '总伤害/场'), h('th', '总治疗/场')));
+        dmgTable.appendChild(h('tr', h('th', '系'), h('th', '结算伤害/场'), h('th', '有效治疗/场')));
         for (const s of SCHOOLS) {
-            const gamesOf = Object.values(byMatchup).filter(m => m.nearSchools.includes(s) || m.farSchools.includes(s)).reduce((a, m) => a + m.games, 0) || 1;
-            dmgTable.appendChild(h('tr', h('td', { style: { color: SCHOOL_COLORS[s] } }, SCHOOL_NAMES[s]), h('td', fmt((glob.total.damageBySchool[s] || 0) / gamesOf, 0)), h('td', fmt((glob.total.healBySchool[s] || 0) / gamesOf, 0))));
+            const output = glob.schoolOutput[s];
+            dmgTable.appendChild(h('tr', h('td', { style: { color: SCHOOL_COLORS[s] } }, SCHOOL_NAMES[s]), h('td', output?.games ? fmt(output.damage, 0) : '—'), h('td', output?.games ? fmt(output.heal, 0) : '—')));
         }
         resultBox.appendChild(h('div.panel',
             h('div.cols',
                 h('div', h('h3', '使用最多的卡牌'), h('div.cardlist', cardsTable)),
-                h('div', h('h3', '各系输出'), dmgTable,
+                h('div', h('h3', '各系输出'), h('p.small.muted', '按有该系参战的场次平均，伤害含超出剩余生命的部分。'), dmgTable,
                     h('h3', '未支持的卡牌类型'),
                     unsupported.length ? h('ul.small', ...unsupported.map(([t, r]) => h('li', h('span.mono', t), ` ×${r.count}：`, Object.keys(r.cards).slice(0, 6).join(', ')))) : h('div.muted.small', '无（预设卡组已过滤未支持类型）'),
                 ),

@@ -1,7 +1,7 @@
 import { defaultParams } from './combat_params_core.js';
 import { statIdToEntry } from './combat_unit_core.js';
 import { isSupportedType } from './combat_cards_core.js';
-import { FOOD_ID,CAPTURE_ID,petParams } from './adventure_pets_core.js';
+import { FOOD_ID,CAPTURE_ID,petParams,foodInfo } from './adventure_pets_core.js';
 import { equipmentRequirements } from './adventure_item_rules_core.js';
 import { installHuntContent } from './adventure_hunt_core.js';
 // Pure merge used by the browser and tests, after validating the original chapter.
@@ -29,11 +29,17 @@ export function installExpansion(content,dataset,catalog,candidates,kidsCards,ki
   fixed.forEach(addCard);content.items[item.id]??=item;
   content.items[item.id].isInternalTest=item.isInternalTest===true;
   const vipOnly=item.vipOnly===true||item.stats[180]===1;content.items[item.id].vipOnly=vipOnly;
-  content.shop.push({id:'gear:'+item.id,kind:'gear',vipOnly,isInternalTest:item.isInternalTest===true,itemId:item.id,name:item.name,level:requirements.level,slot:item.slot,school:Object.keys(content.schools).find(s=>content.schools[s]===requirements.school)||'all'});
+  // Missing source levels are equipment defaults, not an authored shop price.
+  // Retain historical product IDs so prior purchases and owned GUIDs still load.
+  const sourceLevel=Number(item.stats[item.slot===24?168:138]);
+  const purchaseUnavailable=/_(?:暂时)?作废$/.test(item.name)?'obsolete-equipment':(!Number.isSafeInteger(sourceLevel)||sourceLevel<1?'missing-equipment-level':undefined);
+  content.shop.push({id:'gear:'+item.id,kind:'gear',purchaseUnavailable,vipOnly,isInternalTest:item.isInternalTest===true,itemId:item.id,name:item.name,level:requirements.level,slot:item.slot,school:Object.keys(content.schools).find(s=>content.schools[s]===requirements.school)||'all'});
  }
  for(const [id,name] of [[FOOD_ID,'宠物营养餐'],[CAPTURE_ID,'捕获晶球']]){content.items[id]={id,name,kind:0,stats:{}};content.shop.push({id:'supply:'+id,kind:'supply',itemId:id,name,level:1,retired:id===CAPTURE_ID});}
  for(const item of Object.values(content.petFoods||{})){
-  content.items[item.id]={...structuredClone(item),description:item.description+'。网页版：放入宠物食槽，饥饿时自动食用。'};
+  const food=foodInfo(content,item.id);
+  const description=food?`所有宠物都喜欢吃的东西，一次可增加${food.xp}点宠物经验，恢复${food.restore}点饱食度。放入宠物食槽，饥饿时自动食用。`:item.description;
+  content.items[item.id]={...structuredClone(item),description};
   content.shop.push({id:'supply:'+item.id,kind:'supply',itemId:item.id,name:item.name,level:1});
  }
  const p=petParams(content);content.progression.levelCap=p.levelCap;

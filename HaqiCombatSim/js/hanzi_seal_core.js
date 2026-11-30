@@ -2,7 +2,7 @@
 // Links the 12 compound ideographs forged in 字源合字坊 directly into mid/late
 // PvE combat without touching original Lua damage/heal formulas or legacy replays.
 
-import { applyHpStats } from './combat_formulas_core.js';
+import { applyWebHpPercent } from './combat_formulas_core.js';
 
 const assert = (ok, message) => {
     if (!ok) throw new Error(message);
@@ -199,7 +199,7 @@ export function applyHanziSealToHero(arena, snapshot) {
         const baseMax = hero.languageBaseMaxHp ?? hero.maxHp;
         const baseHp = hero.languageBaseMaxHp ? Math.round((hero.hp / (hero.maxHp || 1)) * baseMax) : hero.hp;
         hero.languageBaseMaxHp = baseMax;
-        const newMax = applyHpStats(hero.maxHp, s.hpPct, 0, 'kids');
+        const newMax = applyWebHpPercent(hero.maxHp, s.hpPct, arena.webHpBuffRulesVersion);
         const ratio = hero.maxHp > 0 ? hero.hp / hero.maxHp : 1;
         hero.maxHp = newMax;
         hero.hp = hero.hp > 0 ? Math.max(1, Math.min(newMax, Math.round(newMax * ratio))) : 0;

@@ -1,6 +1,7 @@
 import {canEquip} from './adventure_core.js';
 import {foodInfo,productPrice} from './adventure_pets_core.js';
 import {ownedPetRecords} from './adventure_pet_files_core.js';
+import {isUniqueEquipment} from './adventure_equipment_instances_core.js';
 
 export function shopOwned(save,item){
  return item.kind==='pet'?Object.values(ownedPetRecords(save)).some(p=>p.speciesId===item.petId):(save.inventory?.[item.itemId]||0)>0;
@@ -29,9 +30,10 @@ export function shopOffer(save,item,content,{isVip=false,count=1}={}){
  const currencyName=currency===984?'魔豆':'奇豆',balance=save.inventory?.[currency]||0,owned=shopOwned(save,item);
  let reason='';
  if(item.retired||item.isInternalTest)reason='商品已下架';
+ else if(item.purchaseUnavailable)reason='暂无商店购买配置';
  else if(![100,984].includes(currency)||!Number.isSafeInteger(price)||price<0||!Number.isSafeInteger(total))reason='商品价格暂不可用';
  else if(!Number.isSafeInteger(count)||count<1||count>999||(count!==1&&!foodInfo(content,item.itemId)))reason='购买数量无效';
- else if(owned&&(item.kind==='pet'||item.kind==='mount'))reason='已拥有';
+ else if(owned&&(item.kind==='pet'||item.kind==='mount'||isUniqueEquipment(content.items?.[item.itemId])))reason='已拥有';
  else if(item.level>save.level)reason=`${item.level}级解锁`;
  else if(item.vipOnly&&!isVip)reason='会员专属';
  else if(balance<total)reason=`还差 ${total-balance} ${currencyName}`;

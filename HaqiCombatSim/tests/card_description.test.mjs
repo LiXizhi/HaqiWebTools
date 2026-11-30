@@ -4,8 +4,43 @@ import fs from 'node:fs';
 import {describeCard} from '../js/card_description_core.js';
 import {parseLocaleFile,lookup} from '../js/locale_core.js';
 import {processDamageAgainstWards,absorbUnitDamage} from '../js/combat_unit_core.js';
+import {getReceiveDamageFinalWeight} from '../js/combat_unit_stats_core.js';
+import {applyStun} from '../js/combat_damage_pipeline_core.js';
 const cards=JSON.parse(fs.readFileSync(new URL('../data/kids/cards.json',import.meta.url)));
 const charms=JSON.parse(fs.readFileSync(new URL('../data/kids/charms.json',import.meta.url)));
+
+test('real stun descriptions honor cards that suppress protection generation',()=>{
+    for(const version of ['kids','teen']){
+        const source=JSON.parse(fs.readFileSync(new URL(`../data/${version}/cards.json`,import.meta.url)));
+        for(const card of Object.values(source).filter(c=>['SingleStun','AreaStun','SingleAttackWithStun','AreaAttackWithStun'].includes(c.type))){
+            const arena={resolved:{version,wards:{}},events:[],turn:1},target={id:'target',wards:[]};
+            assert.equal(applyStun(arena,{id:'caster'},target,card),true);
+            const suppressed=[true,'true'].includes(card.params.do_not_generate_absorb);
+            assert.equal(target.wards.length,suppressed?0:version==='teen'?2:4,card.key);
+            const lines=describeCard(card,{dataset:{version}}).lines.join('');
+            if(suppressed)assert.doesNotMatch(lines,/会同时获得.*层眩晕抵挡/,card.key);
+            else assert.match(lines,new RegExp(`获得 ${target.wards.length} 层眩晕抵挡`),card.key);
+        }
+    }
+});
+test('kids stealth copy keeps its fixed duration instead of claiming teen damage cancellation',()=>{
+    for(const card of Object.values(cards).filter(card=>card.type==='SingleStealth')){
+        const desc=describeCard(card,{dataset:{version:'kids'}});
+        assert.match(desc.summary,/隐身 2 回合/);
+        assert.doesNotMatch(desc.lines.join(''),/施法或受到伤害后.*消失/,card.key);
+    }
+});
+for(const [version,reduction] of [['kids',25],['teen',30]])test(`${version} defensive stance description matches received damage multiplier`,()=>{
+    const source=JSON.parse(fs.readFileSync(new URL(`../data/${version}/cards.json`,import.meta.url)));
+    const card=source.Ice_DefensiveStance;
+    assert.equal(card.params.stance,'defensive');
+    const unit={stance:{name:card.params.stance,rounds:card.params.rounds},miniauras:[]};
+    assert.equal(getReceiveDamageFinalWeight(unit,'fire',{version}),1-reduction/100);
+    const desc=describeCard(card,{dataset:{version}});
+    assert.match(desc.summary,new RegExp(`-${reduction}%`));
+    assert.match(desc.lines.join(''),new RegExp(`受到的伤害 -${reduction}%`));
+    assert.match(desc.lines.join(''),/自己的攻击伤害 -25%/);
+});
 test('real cards distinguish direct, periodic, healing and absorption effects',()=>{
     const fire=describeCard(cards.Fire_SingleAttackWithDOT_Level2);
     assert.equal(fire.summary,'伤害 44；持续 44×3回合');

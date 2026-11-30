@@ -19,9 +19,19 @@ test('duplicate owned bags produce one layout and duplicate layout identities ar
  assert.equal(A.deckLayoutCapacity(s,c),1);
  assert.throws(()=>add(2),/购买/);assert.equal(JSON.stringify(s),before);
  s.inventory[24014]=2;assert.equal(A.deckLayoutCapacity(s,c),1,'underlevel items grant no usable tabs');
- A.applyAction(s,c,{type:'buy',productId:'gear:24001'});
+ // Replay the old shop configuration; this unlevelled starter bag is no longer auto-sold.
+ const historical={...c,shop:c.shop.map(row=>row.itemId===24001?{...row,purchaseUnavailable:undefined}:row)};
+ A.applyAction(s,historical,{type:'buy',productId:'gear:24001'});
  assert.throws(()=>add(2),/购买/);
- A.applyAction(s,c,{type:'buy',productId:'gear:24001'});
+ const purchased=JSON.stringify(s);
+ assert.throws(()=>A.applyAction(s,historical,{type:'buy',productId:'gear:24001'}),/已经拥有/);
+ assert.equal(JSON.stringify(s),purchased,'duplicate purchases reject before charging');
+ // Historical saves could contain two copies before unique ownership was enforced.
+ s.inventory[24001]=2;
+ s.equipmentInstances.push({guid:`equipment-${s.nextEquipmentGuid++}`,gsid:24001,serverdata:{addlel:0}});
+ const migrated=A.parseSave(s,c);
+ assert.equal(migrated.inventory[24001],1);
+ assert.equal(migrated.equipmentInstances.filter(row=>row.gsid===24001).length,1);
  assert.equal(A.deckLayoutCapacity(s,c),1);
  assert.throws(()=>add(2),/购买/);
  assert.equal(A.parseSave(s,c).deckLayouts.filter(row=>row.bagItemId===24001).length,1);

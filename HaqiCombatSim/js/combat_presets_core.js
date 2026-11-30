@@ -1,6 +1,7 @@
 // combat_presets_core.js — 预设卡组 / 单位模板 / 对局矩阵。
 import { SCHOOLS } from './combat_params_core.js';
-import { isSupportedType, isAttackCard, isHealCard, expectedBaseDamage } from './combat_cards_core.js';
+import { isSupportedType, isAttackCard, isHealCard } from './combat_cards_core.js';
+import { previewBaseDamage } from './combat_card_targeting_core.js';
 
 export const SCHOOL_NAMES = { fire: '烈火', ice: '寒冰', storm: '风暴', life: '生命', death: '死亡', myth: '神话', balance: '平衡' };
 export const SCHOOL_COLORS = { fire: '#e8562a', ice: '#3aa6e8', storm: '#8f5be8', life: '#4fc45a', death: '#7b7f8a', balance: '#d8b04a', myth: '#e8c13a' };
@@ -80,7 +81,14 @@ export function aggregateDeck(deck) {
 export function schoolCardCatalog(dataset, school) {
     return Object.values(dataset.cards || {})
         .filter(c => c.spellSchool === school || c.spellSchool === 'balance')
-        .map(c => ({ key: c.key, type: c.type, pipcost: c.pipcost, accuracy: c.accuracy, supported: isSupportedType(c.type), attack: isAttackCard(c), heal: isHealCard(c), dmg: expectedBaseDamage(c), level: c.requireLevel || 0 }))
+        .map(c => {
+            const damage = previewBaseDamage(c);
+            return {
+                key: c.key, type: c.type, pipcost: c.pipcost, accuracy: c.accuracy,
+                supported: isSupportedType(c.type), attack: isAttackCard(c), heal: isHealCard(c),
+                dmg: damage.amount, dmgPerPip: damage.perPip, level: c.requireLevel || 0,
+            };
+        })
         .sort((a, b) => (a.pipcost - b.pipcost) || a.key.localeCompare(b.key));
 }
 

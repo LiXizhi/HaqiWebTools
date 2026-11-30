@@ -24,8 +24,14 @@ export function buildPrompt(batch, dataset, extraNotes = '') {
     lines.push('');
     lines.push(`平衡度：极差 ${p1(matrix.balance.spread)}，标准差 ${p1(matrix.balance.std)}，先手胜率（有胜负局）${p1(matrix.balance.firstMoveWinRate)}，整体平均 ${(glob.avgTurns / 2).toFixed(1)} 回合，失误率 ${p1(glob.fizzleRate)}，跳过率 ${p1(glob.passRate)}（无牌跳过 ${p1(glob.noCardPassRate || 0)}），单位打空卡包比例 ${p1(glob.deckExhaustedRate || 0)}。`);
     lines.push('');
-    lines.push('## 各系每场输出 / 治疗');
-    for (const s of SCHOOLS) lines.push(`- ${SCHOOL_NAMES[s]}：伤害 ${Math.round((glob.total.damageBySchool[s] || 0) / Math.max(1, glob.total.games / SCHOOLS.length * 2))}，治疗 ${Math.round((glob.total.healBySchool[s] || 0) / Math.max(1, glob.total.games / SCHOOLS.length * 2))}`);
+    lines.push('## 各系每场结算伤害和有效治疗');
+    lines.push('按有该系参战的场次平均，伤害含超出剩余生命的部分。');
+    for (const s of SCHOOLS) {
+        const output = glob.schoolOutput?.[s];
+        lines.push(output?.games
+            ? `- ${SCHOOL_NAMES[s]}：${output.games} 场，结算伤害 ${Math.round(output.damage)}，有效治疗 ${Math.round(output.heal)}`
+            : `- ${SCHOOL_NAMES[s]}：无数据`);
+    }
     lines.push('');
     lines.push('## 使用最多的卡牌（前 20）');
     for (const [k, n] of glob.topCards.slice(0, 20)) {

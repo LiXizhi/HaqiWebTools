@@ -265,17 +265,17 @@ test('internal-test item flags survive export and reject purchases without inval
   const save=fresh();save.inventory[100]=10000;const before=structuredClone(save);
   assert.throws(()=>A.applyAction(save,c,{type:'buy',productId:item.id}),/内测道具/);
   assert.deepEqual(save,before);
-  const legacy={...c,shop:c.shop.map(row=>row.id===item.id?{...row,isInternalTest:false}:row)};
+  const legacy={...c,shop:c.shop.map(row=>row.id===item.id?{...row,isInternalTest:false,purchaseUnavailable:undefined}:row)};
   A.applyAction(save,legacy,{type:'buy',productId:item.id});
   assert.doesNotThrow(()=>A.parseSave(save,c));assert.equal(save.inventory[id],1);
  }
- const publicItem=c.shop.find(row=>row.kind==='gear'&&!row.isInternalTest&&row.level===1);
+ const publicItem=c.shop.find(row=>row.kind==='gear'&&!row.isInternalTest&&!row.purchaseUnavailable&&row.level===1);
  const save=fresh();save.inventory[100]=10000;
  assert.doesNotThrow(()=>A.applyAction(save,c,{type:'buy',productId:publicItem.id}));
 });
 
 test('VIP-only goods require transient Keepwork access, not a character or action flag',()=>{
- const item=c.shop.find(row=>row.vipOnly&&!row.isInternalTest);assert.ok(item);
+ const item=c.shop.find(row=>row.vipOnly&&!row.isInternalTest&&!row.purchaseUnavailable);assert.ok(item);
  const s=fresh();s.xp=c.progression.xpThresholds[49];A.syncProgression(s,c);s.inventory[100]=10000;
  s.vip=true;s.keepworkVip=true;const before=structuredClone(s);
  assert.throws(()=>A.applyAction(s,c,{type:'buy',productId:item.id,keepworkVip:true}),/仅限会员购买/);

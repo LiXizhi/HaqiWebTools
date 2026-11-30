@@ -1,7 +1,7 @@
 import {fishingTuning as tuning,fishWeight,fishingSpecies,fishSize} from '../../adventure_fishing_records_core.js';
 import {fishingAlbumSummary} from '../../fishing_bounties_core.js';
 import {createRng,hashSeed} from '../../rng_core.js';
-import { readStamina } from '../../adventure_fishing_core.js';
+import { previewDailyStamina, staminaMax } from '../../adventure_stamina_core.js';
 import { createCloseButton } from '../../ui/controls.js';
 import {setText,fill} from '../../locale_runtime.js';
 import { drawFishingScene, fishingCatchLayout } from './view_adventure_fishing_art.js';
@@ -39,7 +39,7 @@ export function createSceneFishing(root, cb, { el, button }) {
     tools.setAttribute('role','region');tools.setAttribute('aria-label','捕鱼道具');
     const species=el('select','fishing-select');species.setAttribute('aria-label','选择鱼种排行榜');
     const recordList=el('div','fishing-record-list');
-    const records=el('section','fishing-records',el('strong','','个人重量榜'),species,recordList,el('small','','每种鱼保留前十；重量不影响奖励。随角色保存，登录后同步。'));records.hidden=true;
+    const records=el('section','fishing-records',el('strong','','个人重量榜'),species,recordList,el('small','','每种鱼保留前十；重量不改变本次渔获，达到大鱼或巨物纪录可领取图鉴赏金。随角色保存，登录后同步。'));records.hidden=true;
     records.setAttribute('role','region');records.setAttribute('aria-label','个人钓鱼排行榜');
     const recordsButton=button('纪录',()=>{records.hidden=!records.hidden;tools.hidden=true;gear.setAttribute('aria-expanded','false');recordsButton.setAttribute('aria-expanded',String(!records.hidden));refreshRecords();},'fishing-gear');
     recordsButton.setAttribute('aria-expanded','false');
@@ -78,7 +78,8 @@ export function createSceneFishing(root, cb, { el, button }) {
     function busy(){return !['idle','show'].includes(phase);}
     function refresh(){
         const {save,assets:{content}}=model,catalog=content.fishing;
-        const signature=JSON.stringify([catalog.nets.map(n=>save.inventory[n.id]),catalog.potions.map(p=>save.inventory[p.id]),save.stamina,save.fishingRecords?.total,save.fishingBounties?.length]);
+        const currentStamina=previewDailyStamina(save,content);
+        const signature=JSON.stringify([catalog.nets.map(n=>save.inventory[n.id]),catalog.potions.map(p=>save.inventory[p.id]),currentStamina,save.fishingRecords?.total,save.fishingBounties?.length]);
         if(signature===lastInventory)return;
         lastInventory=signature;refreshRecords();
         const owned=catalog.nets.filter(n=>save.inventory[n.id]>0);
@@ -89,17 +90,20 @@ export function createSceneFishing(root, cb, { el, button }) {
             const option=el('option','',`${content.items[item.id].name} ×${quantity}`);
             option.value=String(item.id);option.disabled=!quantity;option.selected=item.id===netId;select.append(option);
         }
-        setText(stamina,fill(`精力 {v0} · 渔获 {v1}`,{v0:String(readStamina(save,content)),v1:String(count)}).text);
+        setText(stamina,fill(`精力 {v0} · 渔获 {v1}`,{v0:String(currentStamina),v1:String(count)}).text);
         potions.replaceChildren();
         for(const item of catalog.potions){
             if(item.blocked||!(save.inventory[item.id]>0))continue;
-            potions.append(button(fill(`使用{v0} ×{v1}`,{v0:String(content.items[item.id].name),v1:String(save.inventory[item.id])}).text,()=>{
+            const usePotion=button(fill(`使用{v0} ×{v1}`,{v0:String(content.items[item.id].name),v1:String(save.inventory[item.id])}).text,()=>{
                 if(busy())return;
                 const answer=cb.action({type:'stamina-potion',itemId:item.id});say(answer?.message||'药剂使用失败，请重试。');lastInventory='';
-            },'secondary'));
+            },'secondary');
+            usePotion.disabled=currentStamina>=staminaMax(content);
+            if(usePotion.disabled)usePotion.title='精力已满';
+            potions.append(usePotion);
         }
     }
-    select.addEventListener('change',()=>{if(busy())return;netId=Number(select.value);say(net()?.absolutelyHit?'必中道具会自动提竿':'咬钩后，按金色方向提竿；方向键或 WASD 也可以');});
+    select.addEventListener('change',()=>{if(busy())return;netId=Number(select.value);say(net()?.absolutelyHit?'必中道具会自动提竿；手动提竿有机会钓到更大的鱼':'咬钩后，按金色方向提竿；方向键或 WASD 也可以');});
     function state(next,time=clock()){
         phase=next;at=time;layer.dataset.phase=next;
         layer.dataset.direction=next==='bite'?expectedDirection||'':'';
@@ -141,7 +145,7 @@ export function createSceneFishing(root, cb, { el, button }) {
         if(phase==='bite'){resolvePull(direction===expectedDirection,now);return;}
         if(direction||(phase!=='idle'&&phase!=='show'))return;
         if(!net()){say('没有捕鱼道具了，看看米酒葫芦吧');tools.hidden=false;gear.setAttribute('aria-expanded','true');return;}
-        if(readStamina(model.save,model.assets.content)<net().staminaRequired){say('精力不足，打开渔具使用药剂');return;}
+        if(previewDailyStamina(model.save,model.assets.content)<net().staminaRequired){say('精力不足，打开渔具使用药剂');return;}
         result=null;caught.hidden=true;tools.hidden=true;records.hidden=true;recordsButton.setAttribute('aria-expanded','false');gear.setAttribute('aria-expanded','false');
         pending={netId,automatic:!!net().absolutelyHit};
         fightRng=createRng(hashSeed(`${model.save.seed}:${model.save.revision}:${castNumber}:fish-fight`));
@@ -282,7 +286,8 @@ export function createSceneFishing(root, cb, { el, button }) {
         trigger.hidden=!['idle','show'].includes(phase);
         trigger.disabled=['cast','reel'].includes(phase);
         gear.disabled=busy();recordsButton.disabled=busy();select.disabled=busy()||!netId;
-        for(const node of potions.children)node.disabled=busy();
+        const potionBlocked=busy()||previewDailyStamina(model.save,model.assets.content)>=staminaMax(model.assets.content);
+        for(const node of potions.children)node.disabled=potionBlocked;
     }
     return {start,stop,aim,key,update,pose,get active(){return active;}};
 }

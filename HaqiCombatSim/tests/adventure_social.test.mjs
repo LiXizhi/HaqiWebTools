@@ -228,3 +228,17 @@ test('stacked AI companions step out of each others sprite box and stay on the r
     stepSocialActors(actors,world,.1,{view:{x:-10000,y:-10000,w:1,h:1}});
     assert.deepEqual(actors.map(a=>({...a.position})),frozen);
 });
+
+for (const outcome of ['near', 'far', 'draw', 'retreat']) for (const fraction of [1,0.5]) test(`cooperative HP buffs return companions to base health on ${outcome} at ${fraction} HP`, () => {
+    const save=setup(2);save.campfireBuff={id:'warm-fish-soup',remainingBattles:3};
+    A.beginEncounter(save,content,dungeon.arenas[0].id);
+    const battle=P.restorePveBattle(dataset,content,save.pendingEncounter);
+    const ally=battle.sides.near[1],base=save.coopRun.members[0].unit.maxHp;
+    assert.ok(ally.maxHp>base);assert.equal(ally.hp,ally.maxHp);
+    ally.hp=Math.floor(ally.maxHp*fraction);const expected=Math.ceil(ally.hp*base/ally.maxHp);
+    if(outcome==='retreat'){A.settleParty(save,content,battle,{retreat:true});A.applyAction(save,content,{type:'retreat'});}
+    else {battle.finished=true;battle.winner=outcome;A.settleEncounter(save,content,battle);}
+    assert.equal(save.coopRun.members[0].unit.hp,expected);
+    const restored=A.parseSave(restoreRuntime(durableSave(save),content,runtimeValues(save)),content);
+    assert.equal(restored.coopRun.members[0].unit.hp,expected);
+});

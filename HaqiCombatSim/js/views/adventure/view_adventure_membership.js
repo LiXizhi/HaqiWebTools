@@ -42,6 +42,8 @@ export function renderMembership(body,model,cb,ui) {
     const {el,button}=ui;
     const inspector=new ItemDetails(body,model,ui);
     const {assets,save}=model,config=assets.content.magicStar,member=model.membership||{status:'unknown'};
+    // Web membership is inactive at star zero; preserve the original Lua config.
+    const levels=config.levels.map(row=>row.level?row:{...row,HP:0,attack:0,guard:0,cure:0,becured:0,hit:0,exp:100,weekly_money:0});
     const now=model.now??Date.now(),star=magicStarStatus(member,now),record=save.magicStarClaims||{items:[],week:null};
     body.closest('.modal').classList.add('magic-star-modal');
     const labels={unknown:'会员状态待确认',loading:'正在查询会员状态…',guest:'登录后查看会员状态',error:'查询失败，请刷新重试'};
@@ -81,18 +83,18 @@ export function renderMembership(body,model,cb,ui) {
         for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.key===key));
         detail.replaceChildren();
         if(key==='attributes'){
-            detail.append(el('h3','','魔法星属性加成'),el('p','muted','生命、攻击、防御、治疗、受治疗和命中在新战斗中生效；经验加成暂未开放。'));
+            detail.append(el('h3','','魔法星属性加成'),el('p','muted','生命、攻击、防御、治疗、受治疗和命中在新战斗中生效；经验倍率用于战斗经验结算，100%为基础经验。'));
             const table=el('table','magic-star-table'),head=el('tr','');
-            for(const title of ['等级','生命','攻击','防御','治疗','被治疗','命中','经验'])head.append(el('th','',title));
+            for(const title of ['等级','生命','攻击','防御','治疗','被治疗','命中','经验倍率'])head.append(el('th','',title));
             table.append(el('thead','',head));const rows=el('tbody','');
-            for(const row of config.levels){const tr=el('tr',star.level===row.level?'current':'');if(star.level===row.level)tr.setAttribute('aria-current','true');for(const field of ['level','HP','attack','guard','cure','becured','hit','exp']){const cell=el('td','');if(field==='level')setText(cell,'{level}级',{level:row[field]});else if(field==='exp')setText(cell,'暂未开放');else cell.textContent=`${row[field]}%`;tr.append(cell);}rows.append(tr);}
+            for(const row of levels){const tr=el('tr',star.level===row.level?'current':'');if(star.level===row.level)tr.setAttribute('aria-current','true');for(const field of ['level','HP','attack','guard','cure','becured','hit','exp']){const cell=el('td','');if(field==='level')setText(cell,'{level}级',{level:row[field]});else cell.textContent=`${row[field]}%`;tr.append(cell);}rows.append(tr);}
             table.append(rows);detail.append(el('div','magic-star-table-scroll',table));
         }else if(key==='growth'){
             detail.append(el('h3','','魔法星如何成长'),el('p','','魔法星等级按会员剩余有效期计算。未开通或已到期为 0 级；一个月为 1 级，一年达到最高 10 级。'),el('p','','不足一个月按一个月计算，最高 10 级。剩余有效期变短时，魔法星等级也会随之变化。'),el('p','','有效日期暂时无法确认时，已确认的会员按 1 级显示。'),el('p','','剩余有效期按北京时间的日历天数自动兑换为魔豆，每天 10 颗。第一次从今天算到到期日；记下这次兑到的日期后，再次兑换只计算更晚的新增天数。'),el('p','muted','续期后点击“刷新会员状态”，查看最新等级。新增的会员天数会自动兑换。'));
         }else if(key==='features'){
             detail.append(el('h3','','魔法星独有功能'),el('p','','已开放：战斗属性加成、商城会员专属商品、专属左手法杖、每周仙豆和魔法口袋礼物。'),el('p','','法杖需同时达到魔法星和角色等级要求，每个角色每件领取一次。已有同款法杖不重复发放。'),el('p','muted','魔法星环绕表现暂未开放。'),button('前往商城',()=>cb.panel('shop'),'primary'));
         }else{
-            const amount=config.levels[star.level].weekly_money;
+            const amount=levels[star.level].weekly_money;
             detail.append(el('h3','','魔法储物罐'),el('p','',fill(`当前等级每周可领取 {v0} 仙豆`,{v0:String(amount)}).text),el('p','muted','每个角色每周领取一次，每周一 00:00（北京时间）重置。'));
             const claimed=record.week!==null&&record.week>=magicStarWeek(now);
             const claim=button(claimed?'本周已领取':star.level?'领取仙豆':'会员可领取',()=>cb.action({type:'magic-star-claim',rewardId:'weekly'}),'primary');claim.disabled=claimed||star.level===0;detail.append(claim);
@@ -100,7 +102,7 @@ export function renderMembership(body,model,cb,ui) {
             const pocket=button('领取神秘礼物',()=>cb.action({type:'magic-star-claim',rewardId:'pocket'}),'primary');
             pocket.disabled=member.status!=='ready'||remaining===0;
             detail.append(el('h3','','魔法口袋'),el('p','',fill(`本周剩余 {v0} 次`,{v0:String(remaining)}).text),pocket,el('p','muted','每周次数为魔法星等级加一。礼物存入背包，道具使用玩法暂未开放。'));
-            const list=el('div','magic-star-weekly-list');for(const row of config.levels)list.append(el('div',star.level===row.level?'current':'',fill(`{v0} 级`,{v0:String(row.level)}).text,el('strong','',fill(`{v0} 仙豆`,{v0:String(row.weekly_money)}).text)));detail.append(list);
+            const list=el('div','magic-star-weekly-list');for(const row of levels)list.append(el('div',star.level===row.level?'current':'',fill(`{v0} 级`,{v0:String(row.level)}).text,el('strong','',fill(`{v0} 仙豆`,{v0:String(row.weekly_money)}).text)));detail.append(list);
         }
     }
     for(const [key,title] of [['attributes','属性加成'],['growth','成长秘籍'],['features','独有功能'],['gifts','免费领取']]){const tab=button(title,()=>{model.membershipView.tab=key;select(key);});tab.dataset.key=key;tabs.append(tab);}

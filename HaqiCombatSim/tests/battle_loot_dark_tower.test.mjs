@@ -26,6 +26,7 @@ import { installIslandEncounters } from '../js/adventure_island_encounters_core.
 import { installCatalogQuests, catalogQuestsForNpc, catalogAcceptBlock } from '../js/adventure_catalog_quests_core.js';
 import { installIslandPackActors, installIslandPackEncounters, installIslandPackQuests } from '../js/adventure_island_packs_core.js';
 import { installDungeons, enterDungeon, leaveDungeon } from '../js/adventure_dungeons_core.js';
+import { journeyDungeons } from '../js/adventure_dungeon_journeys_core.js';
 import { buildBattleResultViewModel } from '../js/adventure/presenters/battle_view_model.js';
 import { buildHudTrackerViewModel } from '../js/adventure/presenters/hud_view_model.js';
 import { checkedProgress } from '../js/adventure_cloud_core.js';
@@ -96,12 +97,23 @@ test('Monster loot engine parses loot1, skips camp/legacy saves, drops gems/upgr
     const save = A.createAdventure(content, { seed: 55, school: 'fire' });
     save.level = 55;
     save.zone = 'dark';
+    save.position = { x: 0, y: 0 };
     const darkEnc = content.encounters.find(e => e.zone === 'dark' && content.monsters[e.monsterId]?.level >= 45);
     assert.ok(darkEnc);
+    Object.assign(save, A.parseSave(save, content));
     A.beginEncounter(save, content, darkEnc.id);
-    assert.equal(save.pendingEncounter.monsterLootVersion, 1);
+    assert.equal(save.pendingEncounter.monsterLootVersion, 2);
 
-    const battle = P.restorePveBattle(dataset, content, save.pendingEncounter);
+    const restored = A.parseSave(restoreRuntime(JSON.parse(JSON.stringify(durableSave(save))), content, runtimeValues(save)), content);
+    assert.equal(restored.pendingEncounter.monsterLootVersion, 2);
+    assert.deepEqual(rollMonsterDrops(restored, content, restored.pendingEncounter, [restored.pendingEncounter.monster]), rollMonsterDrops(save, content, save.pendingEncounter, [save.pendingEncounter.monster]));
+    for (const version of [undefined, 1]) {
+        const old = structuredClone(save); old.pendingEncounter.monsterLootVersion = version;
+        assert.equal(A.parseSave(old, content).pendingEncounter.monsterLootVersion, version);
+    }
+    const invalid = structuredClone(save); invalid.pendingEncounter.monsterLootVersion = 3;
+    assert.throws(() => A.parseSave(invalid, content), /掉落|版本/);
+    const battle = P.restorePveBattle(dataset, content, restored.pendingEncounter);
     // Simulate a victory to test preview & settlement agreement
     battle.finished = true;
     battle.winner = 'near';
@@ -183,6 +195,60 @@ test('Dark Island Lv.40-50 6-chapter story fills progression gap, updates landma
     assert.equal(scene.landmarks['西北禁地'].restored, true);
     assert.equal(scene.landmarks['南部旧广场'].restored, true);
     assert.ok(adventureHonors(save).some(h => h.id === 'dark-story' && h.earned));
+});
+
+test('All configured tower floors round 5.5% HP growth exactly and preserve old replay templates', () => {
+    const { content, dataset } = setup();
+    const bases = structuredClone(content.monsters);
+    journeyDungeons(content.dungeons, content.dungeonJourneys, bases, { dungeonJourney: { hpGrowth: 0 } });
+    let floorCount = 0;
+    let changedCount = 0;
+    for (const tower of content.dungeons.filter(d => d.kind === 'tower')) {
+        let lastHp = 0;
+        for (const [index, arena] of tower.arenas.entries()) {
+            const id = arena.monsterIds[0];
+            const template = content.monsters[id];
+            const baseHp = bases[id].hp;
+            const scaledHp = Math.ceil(baseHp * (1000 + 55 * index) / 1000);
+            const legacyHp = Math.ceil(baseHp * (1 + 0.055 * index));
+            assert.equal(template.hp, scaledHp, id);
+            assert.ok(template.hp >= lastHp, id);
+            assert.equal(template.legacyTowerHp, legacyHp === scaledHp ? undefined : legacyHp, id);
+            floorCount++;
+            if (template.legacyTowerHp !== undefined) changedCount++;
+            lastHp = template.hp;
+        }
+    }
+    assert.equal(floorCount, 520);
+    assert.equal(changedCount, 11);
+
+    const fresh = A.createAdventure(content, { seed: 77, school: 'fire' });
+    fresh.xp = content.progression.xpThresholds[29];
+    fresh.zone = 'fire';
+    fresh.position = { ...content.worldMaps.fire.spawn };
+    const save = A.parseSave(fresh, content);
+    const id = 'journey:tower-fire';
+    save.towerRecords = { [id]: { floor: 24, claimed: [] } };
+    enterDungeon(save, content, id);
+    A.beginEncounter(save, content, `${id}:floor-25`);
+    assert.equal(save.pendingEncounter.towerHpGrowthVersion, 1);
+
+    const oldSave = structuredClone(save);
+    delete oldSave.pendingEncounter.towerHpGrowthVersion;
+    for (const [candidate, expectedHp] of [[save, 1218], [oldSave, 1219]]) {
+        const battle = P.restorePveBattle(dataset, content, candidate.pendingEncounter);
+        assert.ok(battle.sides.far.every(unit => unit.maxHp === expectedHp));
+        const pass = { pass: true };
+        P.playPveRound(battle, pass);
+        A.recordDecision(candidate, pass, battle);
+        const reloaded = A.parseSave(JSON.stringify(candidate), content);
+        const restored = P.restorePveBattle(dataset, content, reloaded.pendingEncounter);
+        assert.equal(restored.turn, battle.turn);
+        assert.deepEqual(restored.sides.far.map(unit => [unit.hp, unit.maxHp]),
+            battle.sides.far.map(unit => [unit.hp, unit.maxHp]));
+    }
+    save.pendingEncounter.towerHpGrowthVersion = 2;
+    assert.throws(() => A.parseSave(JSON.stringify(save), content), /试炼塔生命规则版本无效/);
 });
 
 test('Trial Tower roguelike 3-pick blessings apply deterministically in PvE combat, replay identically, and stay local to the tower run', () => {
@@ -274,4 +340,25 @@ test('Trial Tower roguelike 3-pick blessings apply deterministically in PvE comb
 
     leaveDungeon(save, content);
     assert.equal(save.towerRunBlessings, undefined);
+});
+
+test('playable dark-tower floor retains and awards its authentic fractional loot', () => {
+    const { content } = setup();
+    content.gemCatalog = read('data/adventure/gems.json');
+    Object.assign(content.items, content.gemCatalog.items);
+    const encounter = content.encounters.find(e => e.id === 'dungeon:HaqiTown_LightHouse_S3:1');
+    assert.ok(encounter);
+    assert.deepEqual(encounter.blocked, []);
+    const monsters = encounter.monsterIds.map(id => content.monsters[id]);
+    assert.ok(monsters.some(m => parseLootTable(m.attributes?.loot1).some(r => r.itemId === 26001 && r.chance === 0.3)));
+    let found = false;
+    for (let seed = 1; seed <= 10000 && !found; seed++) {
+        const save = { seed, zone: encounter.zone };
+        const pending = { id: seed + ':1', monsterLootVersion: 2 };
+        const drops = rollMonsterDrops(save, content, pending, monsters);
+        // 26001 is absent from supplemental gem pools, so this proves authentic loot1 awards it.
+        found = drops.some(row => row.itemId === 26001);
+        if (found) assert.deepEqual(drops, rollMonsterDrops(save, content, pending, monsters));
+    }
+    assert.equal(found, true);
 });

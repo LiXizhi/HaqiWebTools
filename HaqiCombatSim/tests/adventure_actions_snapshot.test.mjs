@@ -115,7 +115,8 @@ function runScenarios() {
         const potion = content.fishing.potions.find(row => !row.blocked);
         save.inventory[potion.id] = 2;
         save.stamina = 10;
-        return applyAction(save, content, { type: 'stamina-potion', itemId: potion.id });
+        const now = new Date(2026, 9, 20, 12).getTime();
+        return applyAction(save, content, { type: 'stamina-potion', itemId: potion.id, now });
     });
 
     record('magic-star-claim', save => applyAction(save, content, { type: 'magic-star-claim', rewardId: 'weekly' }, VIP_ACCESS));
@@ -321,7 +322,7 @@ const GOLDEN = {
     'npc-purchase': '3a501fbfd77d7137',
     // A dated catch also initializes the daily bounty ledger; catch rewards are unchanged.
     fish: 'f6d5e8ad7c910426',
-    'stamina-potion': '747f284602561ce8',
+    'stamina-potion': 'f5c2d49baaf9a6bd',
     'magic-star-claim': '54a0f9a865f18075',
     'choose-totem': '2a29bfab8b4d6842',
     'customize-hero': '30e51e9a2eb3839f',

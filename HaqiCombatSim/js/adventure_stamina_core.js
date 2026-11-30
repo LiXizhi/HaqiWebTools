@@ -34,6 +34,11 @@ export function ensureDailyStamina(save, content, now = Date.now()) {
     return save.stamina;
 }
 
+/** Today's effective stamina for UI and validation, without changing the save. */
+export function previewDailyStamina(save, content, now = Date.now()) {
+    return ensureDailyStamina({ ...save }, content, now);
+}
+
 export function parseArenaStaminaCost(arena) {
     const raw = arena?.staminaCost ?? arena?.attributes?.stamina_cost;
     const n = Number(raw);

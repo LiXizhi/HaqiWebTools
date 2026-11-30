@@ -6,7 +6,10 @@
 
 import { createRng, hashSeed } from './rng_core.js';
 
-const LOOT_ENTRY_RE = /\[(\d+)\s*,\s*(\d+)\]\s*=\s*(\d+)/g;
+const LEGACY_LOOT_ENTRY_RE = /\[(\d+)\s*,\s*(\d+)\]\s*=\s*(\d+)/g;
+
+// Decimal values in exported loot1 are percentages (0.3 means 0.3%, not 30%).
+const LOOT_ENTRY_RE = /\[(\d+)\s*,\s*(\d+)\]\s*=\s*(\d+(?:\.\d+)?)(?=\s*(?:[,};]|$))/g;
 
 // Verified item IDs in data/adventure/chapter.json & npc-catalog.json.
 const MID_LATE_ZONES = new Set(['fire', 'ice', 'desert', 'dark', 'tide', 'float', 'sail']);
@@ -15,12 +18,13 @@ const GEM_POOL_LV2 = [26002, 26007, 26012, 26017, 26022, 26027];
 const GEM_POOL_LV3 = [26008, 26013, 26018, 26023, 26028, 26033];
 const ELEMENTAL_RUNES = [23319, 23320, 23321, 23322, 23323];
 
-export function parseLootTable(raw) {
+export function parseLootTable(raw, { legacy = false } = {}) {
     if (typeof raw !== 'string' || !raw.includes('[')) return [];
     const entries = [];
-    LOOT_ENTRY_RE.lastIndex = 0;
+    const pattern = legacy ? LEGACY_LOOT_ENTRY_RE : LOOT_ENTRY_RE;
+    pattern.lastIndex = 0;
     let match;
-    while ((match = LOOT_ENTRY_RE.exec(raw)) !== null) {
+    while ((match = pattern.exec(raw)) !== null) {
         const itemId = Number(match[1]);
         const count = Number(match[2]);
         const chance = Math.min(100, Math.max(0, Number(match[3])));
@@ -47,8 +51,8 @@ function pickFrom(rng, pool, content) {
     return valid[rng.int(0, valid.length - 1)];
 }
 
-function isEligibleLootEncounter(save, content, pending, monsters) {
-    if (!pending || pending.monsterLootVersion !== 1) return false;
+export function isEligibleLootEncounter(save, content, pending, monsters) {
+    if (!pending || ![1,2].includes(pending.monsterLootVersion)) return false;
     if (pending.openingTrainingVersion || save?.zone === 'camp') return false;
     if (!Array.isArray(monsters) || !monsters.length) return false;
     const maxLevel = Math.max(...monsters.map(m => Number(m?.level || 1)));
@@ -72,11 +76,11 @@ export function rollMonsterDrops(save, content, pending, monsters) {
     // 1. Honor authentic exported `attributes.loot1` entries first (capped to keep economy healthy).
     let authDrops = 0;
     for (const mob of monsters) {
-        const table = parseLootTable(mob?.attributes?.loot1).filter(row => isSupportedLootItem(content, row.itemId));
+        const table = parseLootTable(mob?.attributes?.loot1, { legacy: pending.monsterLootVersion === 1 }).filter(row => isSupportedLootItem(content, row.itemId));
         if (!table.length) continue;
         for (const row of table) {
             if (authDrops >= 2) break;
-            if (rng.int(1, 100) <= row.chance) {
+            if (pending.monsterLootVersion === 1 ? rng.int(1, 100) <= row.chance : rng.float() * 100 < row.chance) {
                 add(row.itemId, row.count);
                 authDrops++;
             }
@@ -121,11 +125,11 @@ export function rollMonsterDrops(save, content, pending, monsters) {
         if (content?.items?.[17172]) add(17172, 1);
     }
 
-    return [...merged.entries()].map(([itemId, count]) => ({
-        itemId,
-        count,
-        name: content.items[itemId]?.name || `物品${itemId}`,
-    }));
+    return [...merged.entries()].map(([itemId, count]) => describeDrop(content, { itemId, count }));
+}
+
+export function describeDrop(content, { itemId, count }) {
+    return { itemId, count, name: content.items?.[itemId]?.name || `物品${itemId}` };
 }
 
 export function grantMonsterDrops(save, content, pending, monsters) {
@@ -134,4 +138,10 @@ export function grantMonsterDrops(save, content, pending, monsters) {
         save.inventory[drop.itemId] = (save.inventory[drop.itemId] || 0) + drop.count;
     }
     return drops;
+}
+
+// Water Bubble's original loot1 uses the encounter RNG, including on old checkpoints.
+export function waterBubbleDrop(content, monsterId, rollPercent) {
+    if (monsterId !== 'water-bubble' || rollPercent() > 20) return null;
+    return describeDrop(content, { itemId: 17114, count: 1 });
 }

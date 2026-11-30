@@ -74,6 +74,10 @@ function schoolStat(unit, name, school) {
         const R = arena.resolved;
         for (const sw of unit.standingWards) {
             if (sw.rounds <= 0) continue;
+            // kids mob_server.lua:2096 does not read charging-ward stat 162.
+            // Preserve the former calculation only when replaying an old battle.
+            if (name === 'resistAbs' && unit.isMob && R.version === 'kids'
+                && arena.standingWardRulesVersion !== 0 && R.global.stormChargingWardIds?.includes(sw.id)) continue;
             const tpl = R.wards[sw.id];
             if (tpl && tpl.stats) v += statsFromTemplate(tpl, name, school);
         }
@@ -217,7 +221,9 @@ export function getOutputHealBoost(unit, resolved) {
     return (unit.stats.outputHealPct || 0) + Math.round(((schoolFactor(resolved, unit.school).heal || 1) - 1) * 100);
 }
 export function getInputHealBoost(unit, resolved, arena) {
-    return (unit.stats.inputHealPct || 0)
+    const activeArena = arena || unit._arena;
+    const inputHealPct = activeArena?.standingWardRulesVersion === 0 ? unit.stats.inputHealPct || 0 : scalarStat(unit, 'inputHealPct');
+    return inputHealPct
         + (resolved && resolved.version === 'kids' && stanceSibling(unit, arena, 'death_kids') ? 30 : 0);
 }
 

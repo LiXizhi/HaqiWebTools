@@ -34,7 +34,7 @@ export function runeCardsInHand(battle,unitId=null) {
     if(unitId&&battle.localHumans?.[unitId])return runeCardsInHand({...battle,...battle.localHumans[unitId],localHumans:null});
     return (battle.runes||[]).filter(row=>row.count>(battle.runeUsed[row.itemId]||0)&&runeCardReady(battle,row)).map(row=>({key:row.key,runeId:row.itemId,seq:-row.itemId,count:row.count-(battle.runeUsed[row.itemId]||0)}));
 }
-export function createPveBattle({ dataset, player, monsters, monsterSlots = null, seed = 1, firstSide = 'near', party = null, captureStock = 0, heroLevel = 1, adventureParams = null, runes = [], ownedPets = [], threatRulesVersion = 0, reflectionRulesVersion = 0, stealthRulesVersion = 0, dispelRulesVersion = 0, specialCardRulesVersion = 0, captureRulesVersion = 0, petTraitRulesVersion = 0, monsterTraits = [], petTraitParams = null, monsterStatsVersion = 1, languageBuff = null, languageBuffLimits = null, localHumans = null, wordCards = null, wordCardScalingVersion = 0, tacticalEncounter = null, towerBlessings = null, hanziSeal = null, campfireBuff = null, petSynergies = null }) {
+export function createPveBattle({ dataset, player, monsters, monsterSlots = null, seed = 1, firstSide = 'near', party = null, captureStock = 0, heroLevel = 1, adventureParams = null, runes = [], ownedPets = [], threatRulesVersion = 0, reflectionRulesVersion = 0, standingWardRulesVersion = 0, webHpBuffRulesVersion = 0, magicStarHpRulesVersion = 0, stealthRulesVersion = 0, dispelRulesVersion = 0, specialCardRulesVersion = 0, captureRulesVersion = 0, petTraitRulesVersion = 0, monsterTraits = [], petTraitParams = null, monsterStatsVersion = 1, languageBuff = null, languageBuffLimits = null, localHumans = null, wordCards = null, wordCardScalingVersion = 0, tacticalEncounter = null, towerBlessings = null, hanziSeal = null, campfireBuff = null, petSynergies = null }) {
     if(![0,1].includes(petTraitRulesVersion))throw Error('宠物标签规则版本无效');
     if(petTraitRulesVersion===1){
         if(monsterTraits.length!==monsters.length)throw Error('怪物标签记录无效');
@@ -47,6 +47,9 @@ export function createPveBattle({ dataset, player, monsters, monsterSlots = null
     if(![0,1].includes(dispelRulesVersion))throw Error('之敌规则版本无效');
     if(![0,1].includes(stealthRulesVersion))throw Error('隐身规则版本无效');
     if(![0,1].includes(reflectionRulesVersion))throw Error('反射规则版本无效');
+    if(![0,1].includes(standingWardRulesVersion))throw Error('常驻效果规则版本无效');
+    if(![0,1].includes(webHpBuffRulesVersion))throw Error('网页生命加成规则版本无效');
+    if(![0,1].includes(magicStarHpRulesVersion))throw Error('魔法星生命规则版本无效');
     if(![0,1,2,3,4,5].includes(threatRulesVersion))throw Error('仇恨规则版本无效');
     if(!Array.isArray(runes)||runes.some(row=>!row||!Number.isSafeInteger(row.itemId)||row.itemId<=0||!Number.isSafeInteger(row.count)||row.count<=0||typeof row.key!=='string'||!row.key)||new Set(runes.map(row=>row.itemId)).size!==runes.length)throw Error('符文检查点无效');
     if(!Array.isArray(ownedPets)||ownedPets.some(id=>typeof id!=='string'))throw Error('已拥有宠物记录无效');
@@ -78,6 +81,7 @@ export function createPveBattle({ dataset, player, monsters, monsterSlots = null
     arena.specialCardRulesVersion=specialCardRulesVersion;arena.captureRulesVersion=captureRulesVersion;arena.petTraitRulesVersion=petTraitRulesVersion;arena.capturedTraits=[];
     arena.threatRulesVersion=threatRulesVersion;
     arena.reflectionRulesVersion=reflectionRulesVersion;
+    arena.standingWardRulesVersion=standingWardRulesVersion;arena.webHpBuffRulesVersion=webHpBuffRulesVersion;arena.magicStarHpRulesVersion=magicStarHpRulesVersion;
     arena.stealthRulesVersion=stealthRulesVersion;arena.dispelRulesVersion=dispelRulesVersion;
     if(threatRulesVersion>=4)arena.advanceCasterThreat=caster=>{
         if(caster.isMob)advanceThreat(caster,arena.sides.near);
@@ -130,11 +134,30 @@ export function createPveBattle({ dataset, player, monsters, monsterSlots = null
     };
     arena.monsterTemplates = monsters;arena.captureStock=captureStock;arena.captureUsed=0;arena.captured=[];arena.ownedPets=[...ownedPets];arena.heroLevel=heroLevel;arena.wordCardScalingVersion=wordCardScalingVersion;
     for(const [i,spec] of (party||[player]).entries()){const unit=arena.sides.near[i];unit.slot=spec.slot??i;unit.speciesId=spec.speciesId;if(localHumans&&!spec.speciesId)unit.arenaProfile={name:spec.name,appearance:spec.appearance,bodyId:spec.bodyId,headId:spec.headId,customHead:spec.customHead,school:spec.school,mountId:spec.mountId};if(spec.passiveTraits)unit.passiveTraits={...spec.passiveTraits};if(spec.supportPetTraits)unit.supportPetTraits={...spec.supportPetTraits};if(Number.isFinite(spec.hp))unit.hp=Math.max(0,Math.min(unit.maxHp,Math.floor(spec.hp)));}
+    const magicStarBaseMaxHp=new Map();
+    if(magicStarHpRulesVersion===1)for(const unit of arena.sides.near){
+        if(!unit.stats.magicStarHpPct)continue;
+        // Adventure HP is stored without time-limited membership bonuses. Convert
+        // once at entry; the shared base also strips meal/language/synergy HP at exit.
+        const base=U.computeMaxHp({...unit,stats:{...unit.stats,magicStarHpPct:0}},resolved);
+        magicStarBaseMaxHp.set(unit,base);
+    }
     applyDungeonLanguageBuff(arena.sides.near[0],languageBuff,languageBuffLimits||resolved.dungeonLanguage);
     applyTowerBlessingsToParty(arena,towerBlessings);
     applyHanziSealToHero(arena,hanziSeal);
     applyCampfireBuffToParty(arena,campfireBuff);
     applyPetSynergiesToParty(arena,petSynergies);
+    // Finish all temporary bonuses before converting from stored HP. Tower
+    // blessings use the star-boosted max, while storage uses the non-member max.
+    for(const [i,spec] of (party||[player]).entries()){
+        const unit=arena.sides.near[i];
+        const base=magicStarBaseMaxHp.get(unit)||(webHpBuffRulesVersion===1?unit.languageBaseMaxHp:0);
+        if(!base)continue;
+        unit.languageBaseMaxHp=base;
+        // Exit rounds up to a stored HP point. Round down once, after all HP
+        // bonuses, so entering and leaving cannot manufacture extra health.
+        if(Number.isFinite(spec.hp))unit.hp=Math.floor(Math.max(0,Math.min(base,Math.floor(spec.hp)))*unit.maxHp/base);
+    }
     monsters.forEach((m,i) => {
         const u = arena.sides.far[i]; if(monsterSlots)u.slot=monsterSlots[i]; u.isMob = true; u.maxHp = Number(m.maxHp||m.hp); u.hp = Math.min(u.maxHp, Number(m.hp));
         if(petTraitRulesVersion===1){const hpPct=applyPetTraitStats({},m.passiveTraits,resolved.petTraits).hpPct;u.hp=applyHpStats(u.hp,hpPct,0,'kids');u.maxHp=applyHpStats(u.maxHp,hpPct,0,'kids');u.passiveTraits={...m.passiveTraits};}
@@ -419,8 +442,11 @@ function playPveRoundInternal(a,decision) {
 export function restorePveBattle(dataset,content,checkpoint) {
     const encounter=content.encounters.find(e=>e.id===checkpoint.encounterId)||earthEncounter(content,checkpoint.encounterId);
     if(!encounter&&!checkpoint.monster)throw new Error('存档中的战斗地点不存在');
-    const templates=dungeonTacticsMonsters(openingTrainingMonsters(checkpoint.dungeonMonsterIds?checkpoint.dungeonMonsterIds.map(id=>content.monsters[id]):[checkpoint.monster||content.monsters[encounter.monsterId]],checkpoint),checkpoint);
-    const a=createPveBattle({dataset,tacticalEncounter:checkpoint.tacticalEncounter,towerBlessings:checkpoint.towerBlessings,hanziSeal:checkpoint.hanziSeal,campfireBuff:checkpoint.campfireBuff,petSynergies:checkpoint.petSynergies,wordCards:checkpoint.wordCards,wordCardScalingVersion:checkpoint.wordCardScalingVersion||0,localHumans:checkpoint.localHumans,player:checkpoint.player,monsters:stampBattleMonsters(templates,content,dataset),monsterSlots:checkpoint.dungeonMonsterSlots,seed:checkpoint.seed,party:checkpoint.party,captureStock:checkpoint.captureStock,heroLevel:checkpoint.heroLevel,adventureParams:checkpoint.adventureParams,runes:checkpoint.runes,ownedPets:checkpoint.ownedPets||[],threatRulesVersion:checkpoint.threatRulesVersion,reflectionRulesVersion:checkpoint.reflectionRulesVersion,stealthRulesVersion:checkpoint.stealthRulesVersion,dispelRulesVersion:checkpoint.dispelRulesVersion,specialCardRulesVersion:checkpoint.specialCardRulesVersion,captureRulesVersion:checkpoint.captureRulesVersion,petTraitRulesVersion:checkpoint.petTraitRulesVersion,monsterTraits:checkpoint.monsterTraits,petTraitParams:checkpoint.petTraitParams,monsterStatsVersion:checkpoint.equipmentStatsVersion>=2?1:0,languageBuff:checkpoint.languageBuff,languageBuffLimits:checkpoint.dailyLanguageVersion===1?dailyBuffParams(content):dungeonLanguageParams(content)});
+    const monsters=checkpoint.dungeonMonsterIds?checkpoint.dungeonMonsterIds.map(id=>content.monsters[id]):[checkpoint.monster||content.monsters[encounter.monsterId]];
+    const replayMonsters=checkpoint.towerHpGrowthVersion===1?monsters:monsters.map(monster=>
+        monster?.legacyTowerHp===undefined?monster:{...monster,hp:monster.legacyTowerHp});
+    const templates=dungeonTacticsMonsters(openingTrainingMonsters(replayMonsters,checkpoint),checkpoint);
+    const a=createPveBattle({dataset,tacticalEncounter:checkpoint.tacticalEncounter,towerBlessings:checkpoint.towerBlessings,hanziSeal:checkpoint.hanziSeal,campfireBuff:checkpoint.campfireBuff,petSynergies:checkpoint.petSynergies,wordCards:checkpoint.wordCards,wordCardScalingVersion:checkpoint.wordCardScalingVersion||0,localHumans:checkpoint.localHumans,player:checkpoint.player,monsters:stampBattleMonsters(templates,content,dataset),monsterSlots:checkpoint.dungeonMonsterSlots,seed:checkpoint.seed,party:checkpoint.party,captureStock:checkpoint.captureStock,heroLevel:checkpoint.heroLevel,adventureParams:checkpoint.adventureParams,runes:checkpoint.runes,ownedPets:checkpoint.ownedPets||[],threatRulesVersion:checkpoint.threatRulesVersion,reflectionRulesVersion:checkpoint.reflectionRulesVersion,standingWardRulesVersion:checkpoint.standingWardRulesVersion,webHpBuffRulesVersion:checkpoint.webHpBuffRulesVersion,magicStarHpRulesVersion:checkpoint.magicStarHpRulesVersion,stealthRulesVersion:checkpoint.stealthRulesVersion,dispelRulesVersion:checkpoint.dispelRulesVersion,specialCardRulesVersion:checkpoint.specialCardRulesVersion,captureRulesVersion:checkpoint.captureRulesVersion,petTraitRulesVersion:checkpoint.petTraitRulesVersion,monsterTraits:checkpoint.monsterTraits,petTraitParams:checkpoint.petTraitParams,monsterStatsVersion:checkpoint.equipmentStatsVersion>=2?1:0,languageBuff:checkpoint.languageBuff,languageBuffLimits:checkpoint.dailyLanguageVersion===1?dailyBuffParams(content):dungeonLanguageParams(content)});
     a.replaying=true;for(const decision of checkpoint.decisions)playPveRound(a,decision);a.replaying=false;
     for(const [seq,row] of Object.entries(a.sides.near[0].wordCards||{}))if(a.sides.near[0].deckMap[seq]===1&&checkpoint.wordCards.activated.includes(row.id))activateWordCard(a.sides.near[0],Number(seq));
     return a;

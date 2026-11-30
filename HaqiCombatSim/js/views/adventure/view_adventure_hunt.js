@@ -1,3 +1,4 @@
+import {magicStarCombatLevel} from '../../adventure_magic_star_core.js';
 import {HUNT_ID,HUNT_MARK,EQUIPMENT_ESSENCE,HUNT_EQUIPMENT,huntParams,huntStatus,duplicateSalvageQuotes,bulkSalvageQuote} from '../../adventure_hunt_core.js';
 import {equipmentBaseAttributes,signedAttribute} from '../../adventure_equipment_core.js';
 import {playerSpec} from '../../adventure_core.js';
@@ -55,7 +56,7 @@ export function renderHuntForge(body,model,cb,{el,button,art}){
    const source=c.items[item.stats[stat]],spell=assets.dataset.cards[c.cardItems[item.stats[stat]]];
    if(spell)card.append(el('p','hunt-gear-spell',`附加卡 · ${source?.name||spell.name}：${describeCard(spell,{dataset:assets.dataset}).summary}`));
   }
-  card.append(renderHuntEquipmentPreview(save,c,id,{el}),el('p','muted',`已拥有 ${save.inventory[id]||0} 件`));
+  card.append(renderHuntEquipmentPreview(save,c,id,{el,starLevel:magicStarCombatLevel(c,{keepworkVip:model.membership?.isVip,expiresAt:model.membership?.expiresAt,now:model.now})}),el('p','muted',`已拥有 ${save.inventory[id]||0} 件`));
   const choose=button(id===selected?'当前讨伐目标':'选择为掉落目标',()=>cb.action({type:'hunt-forge',op:'select',itemId:id}),'secondary');
   choose.disabled=id===selected||!!save.pendingEncounter;choose.setAttribute('aria-pressed',String(id===selected));
   const exchange=button(`${p.exchangeCost} 猎印兑换`,()=>cb.action({type:'hunt-forge',op:'exchange',itemId:id}),'primary');

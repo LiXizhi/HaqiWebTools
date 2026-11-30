@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSceneFishing} from '../js/views/adventure/view_adventure_scene_fishing.js';
+import {localDayKey} from '../js/adventure_stamina_core.js';
 
-function setup(t,{reduced=false,fail=false,sure=false,empty=false,filmClock=false}={}){
+function setup(t,{reduced=false,fail=false,sure=false,empty=false,filmClock=false,saveOverrides={},withPotion=false}={}){
     let now=0;
     t.mock.method(performance,'now',()=>filmClock?now+100000:now);
     const oldDocument=globalThis.document,oldMedia=globalThis.matchMedia;
@@ -17,8 +18,9 @@ function setup(t,{reduced=false,fail=false,sure=false,empty=false,filmClock=fals
     globalThis.matchMedia=()=>({matches:reduced});
     t.after(()=>{if(oldDocument===undefined)delete globalThis.document;else globalThis.document=oldDocument;if(oldMedia===undefined)delete globalThis.matchMedia;else globalThis.matchMedia=oldMedia;});
     const sounds=[],cameraStates=[],vibrations=[],calls=[],root=el('main');root.clientWidth=800;root.clientHeight=800;
-    const save={position:{x:400,y:400},inventory:{1:empty||sure?0:3,2:empty?0:2},stamina:100};
+    const save={position:{x:400,y:400},inventory:{1:empty||sure?0:3,2:empty?0:2},stamina:100,...saveOverrides};
     const model={save,assets:{draw:()=>false,content:{items:{1:{name:'普通网'},2:{name:'必中网'},3:{name:'小鱼'}},fishing:{staminaMax:100,potions:[],nets:[{id:1,staminaRequired:10},{id:2,staminaRequired:10,absolutelyHit:true}]}}}};
+    if(withPotion){save.inventory[17344]=1;model.assets.content.items[17344]={name:'中型精力药剂'};model.assets.content.fishing.potions=[{id:17344,restore:100}];}
     const scene=createSceneFishing(root,{clock:filmClock?()=>now:undefined,sound:name=>sounds.push(name),activeChanged:value=>cameraStates.push(value),vibrate:p=>vibrations.push(p),isWater:p=>p.x>=0,action:value=>{calls.push(value);if(fail)return false;if(value.hit){save.inventory[value.netId]--;save.stamina-=5;return {caught:true,items:[{id:3,count:1,name:'小鱼'}],message:'捕到了小鱼'};}return {caught:false,message:'鱼影躲开了'};}},{el,button:(text,fn,cls)=>{const n=el('button',cls,text);n.onclick=fn;return n;}});
     const find=cls=>nodes.find(n=>n.className===cls);
     function tick(time){now=time;scene.update(model,now,p=>p);}
@@ -35,6 +37,19 @@ function setup(t,{reduced=false,fail=false,sure=false,empty=false,filmClock=fals
     }
     return {scene,calls,save,key,tick,find,land,vibrations,cameraStates,nodes,sounds};
 }
+
+test('daily refill updates an open fishing view and allows casting without a potion',t=>{
+    let day=new Date(2026,10,29,23,59).getTime();t.mock.method(Date,'now',()=>day);
+    const ui=setup(t,{saveOverrides:{stamina:0,staminaRefillDay:localDayKey(day)},withPotion:true});
+    assert.equal(ui.find('scene-fishing').dataset.phase,'idle');
+    assert.match(ui.find('fishing-status').textContent,/精力不足/);
+    day=new Date(2026,10,30,0,1).getTime();ui.tick(100);
+    const potion=ui.nodes.filter(n=>n.tagName==='BUTTON'&&n.children.some(c=>typeof c==='string'&&c.includes('中型精力药剂'))).at(-1);
+    assert.equal(potion.disabled,true);assert.equal(potion.title,'精力已满');
+    assert.equal(ui.save.stamina,0,'display preview does not mutate the save');
+    assert.equal(ui.save.inventory[17344],1);
+    ui.key();assert.equal(ui.find('scene-fishing').dataset.phase,'cast');
+});
 
 test('first water tap casts; bite prompt reels once and reveals actual catch',t=>{
     const ui=setup(t);assert.equal(ui.find('scene-fishing').dataset.phase,'cast');

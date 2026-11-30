@@ -552,7 +552,7 @@ function renderBattleContent(root, model, cb) {
     );
     root.append(log);
     if (battle.finished && !animating) {
-        const resultVm = buildBattleResultViewModel({ save, battle, assets });
+        const resultVm = model.localBattleResult || buildBattleResultViewModel({ save, battle, assets });
         const { won } = resultVm;
         if (battle.tacticalEncounter && battle.tacticsField) {
             const field = battle.tacticsField;

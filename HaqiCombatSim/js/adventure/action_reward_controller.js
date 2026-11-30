@@ -232,7 +232,15 @@ export function createActionRewardController({
             const before=rewardSnapshot(save);
             const request=value.type==='checkin'?{...value,now:Date.now()}:value;
             let result;
-            if(['hunt-forge','forge-commission','campfire-cook','forest-commission','camp-detour','opening-journey','buy','npc-purchase','checkin','speech-reward','magic-star-claim','choose-totem','use-totem-item','fish','stamina-potion'].includes(value.type)){
+            if([
+                'upgrade','mount-gem','remove-gems','hatch','feed','deck-layouts',
+                'pet-food-put','pet-food-feed','pet-food-take',
+                'claim','claim-catalog','fishing-bounty','earth-time-claim','daily-bounty-claim',
+                'island-puzzle','stele-rubbing','hanzi-forge','trilogy-curio','trilogy-daily','trilogy-buy',
+                'hunt-forge','forge-commission','campfire-cook','forest-commission','camp-detour','opening-journey',
+                'buy','npc-purchase','checkin','speech-reward','magic-star-claim',
+                'choose-totem','use-totem-item','fish','stamina-potion',
+            ].includes(value.type)){
                 const committed=saveCommitter.commitReward(request,access,{paint:'none',cloud:false});
                 result=committed.result;
             }else{

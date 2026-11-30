@@ -29,6 +29,7 @@ const PAGE_SIZE = 12;
 export function renderEquipment(body,model,cb,ui) {
     const {el,button,art,tile,spellFace}=ui,{save,assets}=model,c=assets.content;
     const state=model.equipmentView,travel=state.tab==='all';
+    const starLevel=magicStarCombatLevel(c,{keepworkVip:model.membership?.isVip,expiresAt:model.membership?.expiresAt,now:model.now});
     const isGear=item=>item.kind===1||item.slot===24;
     const isMountItem=item=>!!c.mountByItem?.[item.id]||(item.kind===2&&item.subtype===6)||(item.kind===10&&item.subtype===1);
     const showingMounts=state.slot==='mounts'||state.slot==='mount';
@@ -130,7 +131,7 @@ export function renderEquipment(body,model,cb,ui) {
         statDetails.open=state.statsOpen??false;
         statDetails.ontoggle=()=>{state.statsOpen=statDetails.open;};
         const stats=el('dl','equipment-summary');
-        for(const row of visibleEquipmentSummary(save,c,magicStarCombatLevel(c,{keepworkVip:model.membership?.isVip,expiresAt:model.membership?.expiresAt,now:model.now})))stats.append(el('dt','',row.label),el('dd','',`${row.value}${row.unit}`));
+        for(const row of visibleEquipmentSummary(save,c,starLevel))stats.append(el('dt','',row.label),el('dd','',`${row.value}${row.unit}`));
         statDetails.append(stats,el('p','muted','属性加成包含装备、强化、宝石和骑乘中的坐骑；其他学系与扩展属性仅显示非零项。最大生命与超级魔力率包含等级基础值。战力按原版公式综合超级魔力率、五系最高攻击和平均防御，不计卡组、生命、暴击或临时状态。装备附加牌不占普通卡包容量。'));
         character.append(statDetails);
         if(c.progressionBonuses){
@@ -214,7 +215,7 @@ export function renderEquipment(body,model,cb,ui) {
             b.title=item.name;b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-pressed',String(state.item===item.id));grid.append(b);
             if(canTeach&&!teachButton&&!equipped&&isGear(item)&&!equipmentBlockReason(save,item,c)){
                 const instance=findEquipmentInstance(save,c,item.id,state.guid)||findEquipmentInstance(save,c,item.id);
-                const preview=previewEquipment(save,c,{type:'equip',itemId:item.id,guid:instance?.guid});
+                const preview=previewEquipment(save,c,{type:'equip',itemId:item.id,guid:instance?.guid},starLevel);
                 if(preview.rows.some(r=>r.delta>0))teachButton=b;
             }
         }
@@ -241,7 +242,7 @@ export function renderEquipment(body,model,cb,ui) {
             const riding=save.mountId===item.id;
             const action=riding?{type:'dismount'}:{type:'ride',itemId:item.id};
             if(mount.art?.cdn&&!save.pendingEncounter){
-                const preview=previewEquipment(save,c,action),changes=preview.rows.filter(row=>row.delta);
+                const preview=previewEquipment(save,c,action,starLevel),changes=preview.rows.filter(row=>row.delta);
                 if(changes.length){
                     detail.append(el('p','equipment-compare-title',riding?'卸下后变化':'骑乘后变化'));
                     for(const row of changes)detail.append(el('p',row.delta>0?'equipment-gain':'equipment-loss',`${row.label} ${row.delta>0?'+':''}${row.delta}${row.unit}`));
@@ -268,7 +269,7 @@ export function renderEquipment(body,model,cb,ui) {
             const reason=save.pendingEncounter?'战斗中无法换装':equipmentBlockReason(save,item,c);
             const action=equipped?{type:'unequip',slot:item.slot}:{type:'equip',itemId:item.id,guid:instance?.guid};
             if(!reason){
-                const preview=previewEquipment(save,c,action),changes=preview.rows.filter(row=>row.delta);
+                const preview=previewEquipment(save,c,action,starLevel),changes=preview.rows.filter(row=>row.delta);
                 const previous=c.items[save.equipment[item.slot]];
                 detail.append(el('p','equipment-compare-title',equipped?'卸下后变化':previous?fill(`替换「{v0}」后变化`,{v0:String(previous.name)}).text:'穿戴后变化'));
                 const table=el('table','equipment-comparison');
@@ -288,8 +289,8 @@ export function renderEquipment(body,model,cb,ui) {
                 const b=button(equipped?'卸下':'穿上',()=>{dialog.close();cb.action(action);},equipped?'secondary':'primary');
                 b.disabled=!!save.pendingEncounter;footer.prepend(b);if(save.pendingEncounter)footer.append(el('span','muted','战斗中无法换装'));
             }else {detail.append(el('p','equipment-warning',reason));const b=button('穿上',()=>{},'primary');b.disabled=true;footer.prepend(b);}
-            if(item.stats[36]>0)footer.append(button('镶嵌宝石',()=>{dialog.close();cb.panel?.('gems',{itemId:item.id,guid:instance?.guid});},'secondary'));
-            if(upgradeLevels(c,item.id).length)footer.append(button('强化',()=>{dialog.close();cb.panel?.('upgrade',{itemId:item.id,guid:instance?.guid});},'secondary'));
+            if(item.stats[36]>0)footer.append(button('镶嵌宝石',()=>{dialog.close();cb.panel?.('gems',{itemId:item.id,guid:instance?.guid},starLevel);},'secondary'));
+            if(upgradeLevels(c,item.id).length)footer.append(button('强化',()=>{dialog.close();cb.panel?.('upgrade',{itemId:item.id,guid:instance?.guid},starLevel);},'secondary'));
             if(item.slot===24&&cb.panel)footer.append(button('整理魔法卡包',()=>{dialog.close();cb.panel('deck');},'secondary'));
         }else{
             const rune=runeStatus(item,c,assets.dataset);

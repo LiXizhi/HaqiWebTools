@@ -183,14 +183,18 @@ test('claiming a level-eight quest creates the herb bed without leaving camp',()
  for(const q of c.quests.filter(q=>q.id<=quest.id))s.quests[q.id]={accepted:true,claimed:q.id<quest.id,progress:Object.fromEntries(q.goals.map(g=>[`${g.kind}:${g.id}`,g.count]))};
  const world=createWorld('camp',c,s),position={...s.position},npcs=world.npcs,encounters=world.encounters;
  assert.equal(world.landmarks.some(row=>row.forgeSite),false);
- const ctx={save:s,world,assets:{content:c,dataset:d},stage:'world',storageWarning:false};
+ const disk=new Map(),roleStorage={getItem:key=>disk.get(key)??null,setItem:(key,value)=>disk.set(key,value)};
+ const ctx={save:s,world,assets:{content:c,dataset:d},roleStorage,stage:'world',storageWarning:false,setSave:next=>ctx.save=next,setStorageWarning:value=>ctx.storageWarning=value};
  const controller=createActionRewardController({
   nodes:{},getContext:()=>ctx,persist:()=>{},queueCloudSave:()=>{},paintHud:()=>{},paintPanel:()=>{},
   safely:fn=>fn(),toast:()=>{},islandSocial:()=>({activity:()=>{}}),languageAdventure:()=>({emit:()=>{}}),
   globalReward:{show:()=>{}},firstCompanionRewardFn:()=>null,rewardSoundFn:()=>null,
  });
  controller.performAction({type:'claim',questId:quest.id,npcId:quest.endNpc});
- assert.ok(s.level>=8);
+ assert.ok(ctx.save.level>=8);
+ assert.equal(s.level,7,'transaction replaces the save only after persistence');
+ const persisted=[...disk.values()].map(value=>{try{return JSON.parse(value);}catch{return null;}}).find(value=>value?.quests?.[quest.id]?.claimed);
+ assert.ok(persisted?.level>=8);
  const site=world.landmarks.find(row=>row.forgeSite);
  assert.ok(site);assert.equal(walkable(world,site.x,site.y),true);
  assert.ok(findPath(world,s.position,site).length);

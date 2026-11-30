@@ -6,6 +6,7 @@ export function journeyDungeons(worlds,config,monsters=null,params={}){
     if(!config)return [];
     if(config.version!==1||!Array.isArray(config.entries))throw Error('岛屿副本配置无效');
     const balance=resolveParams({cards:{}},params).dungeonJourney;
+    const growthPerThousand=balance.hpGrowth*1000;
     return config.entries.map(entry=>{
         const source=worlds.find(d=>d.id===entry.sourceId);
         if(!source)throw Error('岛屿副本来源缺失：'+entry.sourceId);
@@ -23,7 +24,11 @@ export function journeyDungeons(worlds,config,monsters=null,params={}){
                 if(ids.some(id=>!monsters[id]))throw Error('岛屿副本怪物来源缺失：'+entry.id);
                 if(tower){
                     const original=monsters[ids[0]],id=`${entry.id}:guardian-${i+1}`;
-                    monsters[id]={...structuredClone(original),id,name:`${original.name}·第${i+1}层`,hp:Math.ceil(original.hp*(1+i*balance.hpGrowth)),goalId:null};
+                    const legacyHp=Math.ceil(original.hp*(1+i*balance.hpGrowth));
+                    // Keep the authored per-thousand rate exact before rounding up.
+                    const hp=Number.isInteger(growthPerThousand)?Math.ceil(original.hp*(1000+i*growthPerThousand)/1000):legacyHp;
+                    monsters[id]={...structuredClone(original),id,name:`${original.name}·第${i+1}层`,hp,goalId:null};
+                    if(hp!==legacyHp)monsters[id].legacyTowerHp=legacyHp;
                     ids=[id];
                 }else ids=Array.from({length:entry.partySize},(_,slot)=>ids[slot%ids.length]);
                 arena.slots=ids;arena.monsterIds=ids;

@@ -1,6 +1,7 @@
 import {applyPetTraitStats,petTraitParams,petHungerMultiplier,mergePetTraits,rollPetTraits,validatePetGrowth} from './adventure_pet_traits_core.js';
 import {recordPetMeal} from './adventure_pet_quests_core.js';
 import {ownedPetRecords} from './adventure_pet_files_core.js';
+import {isUniqueEquipment} from './adventure_equipment_instances_core.js';
 // Adventure adaptation; original combat formulae remain in combat_formulas_core.
 import { baseMaxHp, applyHpStats } from './combat_formulas_core.js';
 import { normalizeStats } from './combat_unit_core.js';
@@ -151,7 +152,7 @@ export function petAction(save,content,action,access={}){
  case 'pet-deck':check(pet,'尚未拥有宠物');validatePetDeck(pet,content,action.deck);pet.deck=action.deck.map(x=>({...x}));break;
  case 'pet-feed':check(pet&&pet.hunger<100&&nutritionStock(save)>0,'需要食物，且宠物尚未吃饱');consumeNutrition(save);pet.hunger=Math.min(100,pet.hunger+p.foodRestore);recordPetMeal(save,content);break;
  case 'buy':{
-  const item=content.shop.find(x=>x.id===action.productId);check(item,'商品不存在');check(!item.retired,'捕获晶球已停售，请使用抓宠符文');check(!item.isInternalTest,'内测道具不对外出售');check(!item.vipOnly||access.keepworkVip===true,'该商品仅限会员购买。请登录会员账号后重试。');check(save.level>=item.level,'等级尚未解锁');
+  const item=content.shop.find(x=>x.id===action.productId);check(item,'商品不存在');check(!item.retired,'捕获晶球已停售，请使用抓宠符文');check(!item.isInternalTest,'内测道具不对外出售');check(!item.purchaseUnavailable,'该装备暂无商店购买配置');check(!item.vipOnly||access.keepworkVip===true,'该商品仅限会员购买。请登录会员账号后重试。');check(save.level>=item.level,'等级尚未解锁');
   check(item.kind!=='pet'||!Object.values(ownedPetRecords(save)).some(p=>p.speciesId===item.petId),'已经拥有这只宠物');const cost=productPrice(item,content);
   const currency=item.kind==='mount'?item.currency:100;
   check([100,984].includes(currency),'商品货币无效');check(Number.isSafeInteger(cost)&&cost>=0,'商品价格无效');
@@ -159,6 +160,7 @@ export function petAction(save,content,action,access={}){
   check(!action.paidByTest,'语言课程仅发放限额奖励，请使用货币购买');
   const count=action.count??1;check(Number.isSafeInteger(count)&&count>0&&count<=999&&(count===1||!!foodInfo(content,item.itemId)),'购买数量无效');
   check(item.kind==='pet'||Number.isSafeInteger((save.inventory[item.itemId]||0)+count),'物品数量无效');
+  check(!isUniqueEquipment(content.items?.[item.itemId])||!(save.inventory[item.itemId]>0),'已经拥有这件唯一装备');
   check(Number.isSafeInteger(cost*count),'商品总价无效');
   check((save.inventory[currency]||0)>=cost*count,currency===984?'魔豆不足':'奇豆不足');save.inventory[currency]-=cost*count;
   if(item.kind==='pet')addPet(save,content,item.petId);else save.inventory[item.itemId]=(save.inventory[item.itemId]||0)+count;

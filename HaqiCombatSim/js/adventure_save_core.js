@@ -166,8 +166,8 @@ export function catalogStatSnapshot(save, content) {
     return {
         214: save.level, 79031: save.level, 79030: 0,
         79032: Math.floor(spec.stats.powerPipPct || 0),
-        79033: Math.floor(spec.stats.damage?.[save.school] || 0),
-        79034: Math.floor(Math.max(0, ...schools.map(school => spec.stats.resist?.[school] || 0))),
+        79033: Math.floor((spec.stats.damagePct?.all || 0) + (spec.stats.damagePct?.[save.school] || 0)),
+        79034: Math.floor(Math.max(0, ...schools.map(school => (spec.stats.resistPct?.all || 0) + (spec.stats.resistPct?.[school] || 0)))),
     };
 }
 
@@ -258,7 +258,7 @@ export function parseSave(raw, content) {
     migrateSaveCoordinates(s, content);
     for (const field of ['inventory', 'equipment', 'upgrades', 'cards', 'quests', 'tips']) assert(s[field] && typeof s[field] === 'object' && !Array.isArray(s[field]), '存档数据不完整');
     if (content.pets) Pets.retireCaptureCrystals(s, content);
-    for (const [id, n] of Object.entries(s.inventory)) assert(content.items[id] && Number.isInteger(n) && n >= 0, '存档物品无效');
+    for (const [id, n] of Object.entries(s.inventory)) assert(content.items[id] && Number.isSafeInteger(n) && n >= 0, '存档物品无效');
     for (const [slot, id] of Object.entries(s.equipment)) assert(content.items[id]?.slot === Number(slot) && owns(s, id), '存档装备无效');
     if (s.mountId != null) assert(content.mountByItem?.[s.mountId]?.art?.cdn && owns(s, s.mountId), '存档坐骑无效');
     for (const [key, n] of Object.entries(s.cards)) assert(availableCardLessons(s, content).some(x => x.key === key) && Number.isInteger(n) && n >= 1 && n <= 3, '存档卡牌无效');
@@ -299,6 +299,7 @@ export function parseSave(raw, content) {
     if (s.pendingEncounter) {
         validateFieldTactics(s.pendingEncounter,content);
         validateTowerBlessingsSnapshot(s.pendingEncounter.towerBlessings);
+        assert(s.pendingEncounter.towerHpGrowthVersion===undefined || (s.pendingEncounter.towerHpGrowthVersion===1 && dungeonFor(content,s.zone)?.kind==='tower'),'试炼塔生命规则版本无效');
         validateHanziSealSnapshot(s.pendingEncounter.hanziSeal);
         validateCampfireBuffSnapshot(s.pendingEncounter.campfireBuff);
         validatePetSynergiesSnapshot(s.pendingEncounter.petSynergies);
@@ -311,8 +312,11 @@ export function parseSave(raw, content) {
         if (s.pendingEncounter.dailyLanguageVersion === 1) validateDailyBuff(s.pendingEncounter.languageBuff);
         if (s.pendingEncounter.languageBuff !== undefined && !s.pendingEncounter.dailyLanguageVersion) assert(JSON.stringify(s.pendingEncounter.languageBuff) === JSON.stringify(dungeonLanguageBuff(s, content)), '副本语言加成检查点无效');
         assert(s.pendingEncounter.equipmentStatsVersion === undefined || [1, 2].includes(s.pendingEncounter.equipmentStatsVersion), '装备属性规则版本无效');
-        assert(s.pendingEncounter.monsterLootVersion === undefined || s.pendingEncounter.monsterLootVersion === 1, '怪物掉落规则版本无效');
+        assert(s.pendingEncounter.monsterLootVersion === undefined || [1,2].includes(s.pendingEncounter.monsterLootVersion), '怪物掉落规则版本无效');
         assert(s.pendingEncounter.reflectionRulesVersion === undefined || s.pendingEncounter.reflectionRulesVersion === 1, '反射规则版本无效');
+        assert(s.pendingEncounter.standingWardRulesVersion === undefined || s.pendingEncounter.standingWardRulesVersion === 1, '常驻效果规则版本无效');
+        assert(s.pendingEncounter.webHpBuffRulesVersion === undefined || s.pendingEncounter.webHpBuffRulesVersion === 1, '网页生命加成规则版本无效');
+        assert(s.pendingEncounter.magicStarHpRulesVersion === undefined || s.pendingEncounter.magicStarHpRulesVersion === 1, '魔法星生命规则版本无效');
         assert(s.pendingEncounter.specialCardRulesVersion === undefined || s.pendingEncounter.specialCardRulesVersion === 1, '特殊卡牌规则版本无效');
         assert(s.pendingEncounter.dispelRulesVersion === undefined || s.pendingEncounter.dispelRulesVersion === 1, '之敌规则版本无效');
         assert(s.pendingEncounter.stealthRulesVersion === undefined || s.pendingEncounter.stealthRulesVersion === 1, '隐身规则版本无效');

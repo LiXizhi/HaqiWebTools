@@ -87,7 +87,7 @@
       "kind": "elite",
       "island": "camp",
       "name": "晨雾中的巡夜灯",
-      "recommendedLevel": 1,
+      "recommendedLevel": 5,
       "sourceId": "dungeon:HaqiTown_YYsDream_S1",
       "partySize": 1,
       "story": [
@@ -167,7 +167,7 @@
       "kind": "elite",
       "island": "camp",
       "name": "走失的火种",
-      "recommendedLevel": 3,
+      "recommendedLevel": 6,
       "sourceId": "dungeon:HaqiTown_FireCavern_110527_1",
       "partySize": 2,
       "story": [
@@ -647,7 +647,7 @@
       "kind": "elite",
       "island": "fire",
       "name": "篝火守夜人",
-      "recommendedLevel": 12,
+      "recommendedLevel": 50,
       "sourceId": "dungeon:HaqiTown_CampfireChallenge",
       "partySize": 4,
       "story": [

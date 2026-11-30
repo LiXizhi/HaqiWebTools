@@ -10,6 +10,18 @@ import {persistReward} from '../js/adventure_reward_persistence.js';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../data/'+p,import.meta.url)));
 const {content:c,dataset}=installExpansion(...['adventure/chapter.json','adventure/combat.json','adventure/pets.json','adventure/shop-candidates.json','kids/cards.json','kids/charms.json'].map(read));
 const fresh=()=>{const s=createAdventure(c,{starter:'dragon_green'});s.inventory[990001]=10;s.inventory[17172]=5;s.inventory[17185]=3;s.inventory[17211]=2;return s;};
+test('food item details advertise the same experience and hunger as one actual meal',()=>{
+ for(const id of [17172,17185,17211]){
+  const s=fresh(),pet=s.pets[s.formation[0]],before=pet.xp;
+  pet.hunger=0;
+  applyAction(s,c,{type:'pet-food-put',slot:0,itemId:id,count:1});
+  const xp=pet.xp-before,description=c.items[id].description;
+  assert.equal(xp,foodInfo(c,id).xp);
+  assert.ok(description.includes(`增加${xp}点宠物经验`));
+  assert.ok(description.includes(`恢复${pet.hunger}点饱食度`));
+  assert.equal(c.petFoods[id].stats[60],xp/c.balanceParams.adventure.petFoodXpMultiplier);
+ }
+});
 test('food deposit and withdrawal conserve stock; invalid actions never mutate',()=>{
  const s=fresh();applyAction(s,c,{type:'pet-food-put',slot:0,itemId:17172,count:3});assert.equal(s.inventory[17172],2);assert.equal(s.petFoodSlots[0].count,3);
  for(const action of [{slot:-1,itemId:17172,count:1},{slot:1,itemId:100,count:1},{slot:0,itemId:17185,count:1},{slot:1,itemId:17172,count:3},{slot:1,itemId:17172,count:NaN}]){

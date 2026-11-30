@@ -256,7 +256,7 @@ export function renderShop(body,model,cb,{el,button,art,tile,spellFace}) {
             tab.setAttribute('aria-pressed',String(index===sub));subtabs.append(tab);
         });
         const q=query.value.trim().toLowerCase();
-        const rows=c.shop.filter(item=>!item.isInternalTest&&!item.retired&&matches(item,category)&&matches(item,category.subcategories[sub])&&(!q||item.name.toLowerCase().includes(q)||tr(item.name).toLowerCase().includes(q))&&(!ownership.value||owned(item)===(ownership.value==='owned'))&&(!level.value||(level.value==='usable'?shopUsable(save,item,c):item.level<=save.level))&&(category.id!=='gear'||!school.value||item.school===school.value))
+        const rows=c.shop.filter(item=>!item.isInternalTest&&!item.retired&&!item.purchaseUnavailable&&matches(item,category)&&matches(item,category.subcategories[sub])&&(!q||item.name.toLowerCase().includes(q)||tr(item.name).toLowerCase().includes(q))&&(!ownership.value||owned(item)===(ownership.value==='owned'))&&(!level.value||(level.value==='usable'?shopUsable(save,item,c):item.level<=save.level))&&(category.id!=='gear'||!school.value||item.school===school.value))
             .sort((a,b)=>Number(owned(a))-Number(owned(b))||Number(!offer(a).canBuy)-Number(!offer(b).canBuy)||a.level-b.level||a.name.localeCompare(b.name,'zh'));
         if(requestedProduct){const targetPage=shopProductPage(rows,requestedProduct,pageSize);if(targetPage!==null){page=targetPage;state.selected=requestedProduct;}requestedProduct=null;delete state.productId;}
         const pages=Math.max(1,Math.ceil(rows.length/pageSize));page=Math.min(page,pages-1);remember();

@@ -10,6 +10,7 @@ import {FOOD_ID,productPrice,nutritionStock} from '../js/adventure_pets_core.js'
 import {persistReward} from '../js/adventure_reward_persistence.js';
 import {createRoleStore} from '../js/adventure_roles.js';
 import {createRuntimeStore} from '../js/adventure_runtime_store.js';
+import {isUniqueEquipment} from '../js/adventure_equipment_instances_core.js';
 
 const read=p=>JSON.parse(fs.readFileSync(new URL('../data/'+p,import.meta.url)));
 const {content,dataset}=installExpansion(read('adventure/chapter.json'),read('adventure/combat.json'),read('adventure/pets.json'),read('adventure/shop-candidates.json'),read('kids/cards.json'),read('kids/charms.json'));
@@ -19,6 +20,24 @@ const food=content.shop.find(row=>row.itemId===FOOD_ID);
 const mount=content.shop.find(row=>row.kind==='mount'&&row.currency===984&&!row.vipOnly&&row.price>0&&row.price<10000);
 function fresh(){const save=createAdventure(content,{seed:812});save.level=60;save.inventory[100]=1000000;save.inventory[984]=1000000;return save;}
 function unchangedFailure(save,action,pattern){const before=structuredClone(save);assert.throws(()=>applyAction(save,content,action),pattern);assert.deepEqual(save,before);}
+
+test('unique catalog equipment disables repeat purchases before charging or merging instances',()=>{
+ let checked=0;
+ for(const item of content.shop.filter(row=>!row.retired&&!row.isInternalTest&&isUniqueEquipment(content.items[row.itemId]))){
+  const save=fresh();
+  if(save.inventory[item.itemId])continue;
+  const quote=shopOffer(save,item,content,{isVip:true});
+  if(!quote.canBuy)continue;
+  checked++;
+  applyAction(save,content,{type:'buy',productId:item.id},{keepworkVip:true});
+  assert.equal(save.inventory[item.itemId],1,item.id);
+  const before=structuredClone(save);
+  assert.equal(shopOffer(save,item,content,{isVip:true}).canBuy,false,item.id);
+  assert.throws(()=>applyAction(save,content,{type:'buy',productId:item.id},{keepworkVip:true}),/已经拥有/);
+  assert.deepEqual(save,before,item.id);
+ }
+ assert.ok(checked>100);
+});
 
 test('invalid quantities cannot debit wallets, grant goods or append transactions',()=>{
  for(const count of [0,-1,1.5,1000,NaN,Infinity,'2',Number.MAX_SAFE_INTEGER]){
@@ -45,7 +64,7 @@ test('magic bean shortage cannot be covered implicitly by ordinary coins',()=>{
  unchangedFailure(save,{type:'buy',productId:mount.id},/魔豆不足/);
 });
 test('pet purchase is unique and invalid bulk gear purchases cannot mutate the save',()=>{
- const save=fresh(),pet=content.shop.find(row=>row.kind==='pet'&&!row.vipOnly&&!Object.values(save.pets).some(p=>p.speciesId===row.petId)),gear=content.shop.find(row=>row.kind==='gear'&&!row.vipOnly&&!row.isInternalTest);
+ const save=fresh(),pet=content.shop.find(row=>row.kind==='pet'&&!row.vipOnly&&!Object.values(save.pets).some(p=>p.speciesId===row.petId)),gear=content.shop.find(row=>row.kind==='gear'&&!row.vipOnly&&!row.isInternalTest&&!row.purchaseUnavailable);
  applyAction(save,content,{type:'buy',productId:pet.id});
  unchangedFailure(save,{type:'buy',productId:pet.id},/已经拥有/);
  unchangedFailure(save,{type:'buy',productId:gear.id,count:2},/数量/);

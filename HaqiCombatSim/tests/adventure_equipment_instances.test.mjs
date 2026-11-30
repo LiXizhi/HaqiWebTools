@@ -81,6 +81,41 @@ test('Pandora shield uses original alternating bean and pearl costs and cumulati
 });
 
 const uniqueContent=read('chapter');
+test('save rejects unsafe inventory amounts and equipment above its ownership limit',()=>{
+    for(const [id,count] of [[17213,1e100],[1912,1e100],[1912,Number.MAX_SAFE_INTEGER],[1912,100]]){
+        const s=hero();s.inventory[id]=count;const before=structuredClone(s);
+        assert.throws(()=>A.parseSave(s,c),/存档物品无效|存档装备数量无效/);
+        assert.deepEqual(s,before);
+    }
+    const s=hero();s.inventory[1912]=99;
+    assert.equal(A.parseSave(s,c).equipmentInstances.filter(row=>row.gsid===1912).length,99);
+});
+
+test('pending legacy unique stacks preserve paid GUIDs without expanding empty duplicates',()=>{
+    const s=hero();s.pendingEncounter={id:'legacy'};
+    s.equipmentInstances.find(row=>row.gsid===1912).serverdata={addlel:2,gem:{holecnt:1,ins:[26001]}};
+    const previous=structuredClone(s.equipmentInstances);
+    s.inventory[1912]=Number.MAX_SAFE_INTEGER;
+    syncEquipmentInstances(s,uniqueContent);
+    assert.deepEqual(s.equipmentInstances,previous);
+    assert.equal(s.inventory[1912],Number.MAX_SAFE_INTEGER);
+    s.pendingEncounter=null;syncEquipmentInstances(s,uniqueContent);
+    assert.equal(s.inventory[1912],1);
+    assert.equal(s.equipmentInstances.find(row=>row.gsid===1912).serverdata.addlel,2);
+    assert.deepEqual(s.equipmentInstances.find(row=>row.gsid===1912).serverdata.gem,{holecnt:1,ins:[26001]});
+});
+
+test('legacy instance hydration rejects GUID sequence overflow without changing the save',()=>{
+    const s=hero();s.nextEquipmentGuid=Number.MAX_SAFE_INTEGER;s.inventory[1912]=3;
+    const before=structuredClone(s);
+    assert.throws(()=>A.parseSave(s,c),/存档装备实例序号无效/);
+    assert.deepEqual(s,before);
+    s.nextEquipmentGuid=Number.MAX_SAFE_INTEGER-1;
+    const loaded=A.parseSave(s,c);
+    assert.equal(loaded.nextEquipmentGuid,Number.MAX_SAFE_INTEGER);
+    assert.ok(loaded.equipmentInstances.some(row=>row.guid===`equipment-${Number.MAX_SAFE_INTEGER-1}`));
+});
+
 test('original unique equipment merges repeat grants and legacy stacks with highest strengthening',()=>{
     const s=A.createAdventure(uniqueContent);s.inventory[1912]=3;s.upgrades[1912]=2;
     syncEquipmentInstances(s,uniqueContent);

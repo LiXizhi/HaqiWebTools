@@ -2,8 +2,8 @@ import {previewNewEquipment,signedAttribute} from '../../adventure_equipment_cor
 import {findEquipmentInstance} from '../../adventure_equipment_instances_core.js';
 
 // Read-only comparison: exchange itself neither equips a hat nor transfers upgrades.
-export function renderHuntEquipmentPreview(save,content,itemId,{el}){
- const preview=previewNewEquipment(save,content,itemId);
+export function renderHuntEquipmentPreview(save,content,itemId,{el,starLevel}){
+ const preview=previewNewEquipment(save,content,itemId,starLevel);
  const root=el('details','hunt-equipment-preview',el('summary','','兑换前 · 查看新件穿戴对比'));
  if(preview.reason){root.append(el('p','muted',preview.reason));return root;}
  const previous=content.items[save.equipment[content.items[itemId].slot]];

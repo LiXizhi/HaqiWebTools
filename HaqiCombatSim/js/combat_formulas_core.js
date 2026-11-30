@@ -176,6 +176,12 @@ export function applyHpStats(baseHp, hpPercentStat, hpFlatStat, version) {
     return hp + (hpFlatStat || 0);
 }
 
+/** Web cooking, formation and seal bonuses use displayed percentages, not Lua equipment stat 242. */
+export function applyWebHpPercent(baseHp, percent, rulesVersion = 1) {
+    if (rulesVersion === 0) return applyHpStats(baseHp, percent, 0, 'kids');
+    return Math.ceil(baseHp + baseHp * (percent || 0) / 100);
+}
+
 /**
  * player_server.lua L2137-2146 GetPowerPipChance 等级部分
  * kids：level<10 → 0，否则 floor((40-10)*(level-10)/40 + 10)；teen：level/2

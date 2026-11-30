@@ -2,6 +2,7 @@
 import {partySpecs} from './adventure_pets_core.js';
 import {playerSpec,runeInventory,settleParty,settleEncounter,applyAction} from './adventure_core.js';
 import {settleArenaQuests} from './adventure_red_mushroom_core.js';
+import {campfireBuffSnapshot} from './campfire_cooking_core.js';
 
 const check=(ok,message)=>{if(!ok)throw Error(message);};
 // CSS viewport pixels: two 400px player panes keep the action rows unwrapped.
@@ -88,6 +89,12 @@ export function createLocalReady(){
 
 // One receipt covers both role updates. The IO layer commits this pair in one
 // catalog write before clearing the local checkpoint, so retries cannot pay twice.
+export function localRolePending(pending,saves,owner){
+    const base=structuredClone(pending.base);
+    if(owner)base.campfireBuff=campfireBuffSnapshot(pending.second||saves[owner]);
+    return base;
+}
+
 export function settleLocalBattle(saves,formation,content,battle,pending,{retreat=false,now=0}={}){
     check(retreat||battle.finished,'战斗尚未结束');
     const next=structuredClone(saves),ids=battle.localHumanIds||Object.keys(battle.localHumans||{});
@@ -102,7 +109,7 @@ export function settleLocalBattle(saves,formation,content,battle,pending,{retrea
         const human=ids[owner],resources=battle.localHumans[human],hero=battle.unitsById[human];
         const near=battle.sides.near.filter(u=>u.id===human||u.id===`local-pet-${owner}`).map(u=>({...u,id:u.id===human?'hero':formation.slots.find(v=>v?.owner===owner&&v.kind==='pet')?.id}));
         const view={...battle,...resources,sides:{...battle.sides,near},unitsById:{...battle.unitsById,hero},captured:resources.captured,capturedTraits:resources.capturedTraits};
-        s.pendingEncounter={...structuredClone(pending.base),runes:resources.runes,runeUsed:resources.runeUsed,petIds:near.filter(u=>u.speciesId).map(u=>u.id)};
+        s.pendingEncounter={...localRolePending(pending,saves,owner),runes:resources.runes,runeUsed:resources.runeUsed,petIds:near.filter(u=>u.speciesId).map(u=>u.id)};
         if(pending.checkpoint?.tactics){
             s.pendingEncounter.decisions=structuredClone(pending.checkpoint.decisions);
             s.pendingEncounter.tactics=structuredClone(pending.checkpoint.tactics);

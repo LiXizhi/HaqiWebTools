@@ -19,6 +19,8 @@ function emit(arena, ev) {
  */
 export function createArena(opts) {
     if (opts.specialCardRulesVersion !== undefined && ![0,1].includes(opts.specialCardRulesVersion)) throw Error('特殊卡牌规则版本无效');
+    if (opts.standingWardRulesVersion !== undefined && ![0,1].includes(opts.standingWardRulesVersion)) throw Error('常驻效果规则版本无效');
+    if (opts.webHpBuffRulesVersion !== undefined && ![0,1].includes(opts.webHpBuffRulesVersion)) throw Error('网页生命加成规则版本无效');
     const seed = opts.seed ?? 1;
     const rng = createRng(typeof seed === 'string' ? hashSeed(seed) : seed);
     const arena = {
@@ -26,6 +28,8 @@ export function createArena(opts) {
         rng,
         seed,
         mode: 'free_pvp',
+        standingWardRulesVersion: opts.standingWardRulesVersion ?? 1,
+        webHpBuffRulesVersion: opts.webHpBuffRulesVersion ?? 1,
         specialCardRulesVersion: opts.specialCardRulesVersion ?? (opts.resolved.version === 'kids' ? 1 : 0),
         applyTempAntiFreezeForPartners: opts.applyTempAntiFreezeForPartners === true,
         turn: 0,
@@ -139,8 +143,9 @@ export function castableCards(arena, unit) {
 /**
  * arena_server.lua L5401-5510 PlayOneTurn_v + FinishOneTurn_v(L5740-5760)
  * @param picks { [unitId]: {seq, key, targetId} | {pass:true} | null }
+ * @param turnLimitReached 模拟器的最后一个半回合，正常结算后结束。
  */
-export function playTurn(arena, picks = {}) {
+export function playTurn(arena, picks = {}, turnLimitReached = false) {
     if (arena.finished) return;
     const R = arena.resolved;
     arena.phase = 'play';
@@ -195,7 +200,7 @@ export function playTurn(arena, picks = {}) {
     }
     arena.remainingRounds -= 1; // arena_server.lua L5064
     emit(arena, { type: 'turn_end', side: arena.currentSide, remainingRounds: arena.remainingRounds });
-    checkFinish(arena);
+    checkFinish(arena, turnLimitReached);
     if (!arena.finished) {
         if (!arena.keepEvents) arena.events.length = 0;
         advanceTurn(arena);
@@ -203,7 +208,7 @@ export function playTurn(arena, picks = {}) {
 }
 
 /** arena_server.lua IsCombatFinished_v + nRemainingRounds<=0 */
-export function checkFinish(arena) {
+export function checkFinish(arena, turnLimitReached = false) {
     if (arena.finished) return true;
     reviveGuardians(arena);
     const nearAlive = arena.sides.near.some(U.isAlive);
@@ -211,7 +216,7 @@ export function checkFinish(arena) {
     if (!nearAlive || !farAlive) {
         arena.finished = true;
         arena.winner = nearAlive ? 'near' : (farAlive ? 'far' : null);
-    } else if (arena.remainingRounds <= 0) {
+    } else if (arena.remainingRounds <= 0 || turnLimitReached) {
         arena.finished = true;
         arena.timeout = true;
         arena.winner = null;
@@ -260,13 +265,13 @@ export function sideHpRatio(arena, side) {
  */
 export function runToEnd(arena, policies = {}, maxTurns = 1000, planPicks = null) {
     if (arena.phase === 'init') startCombat(arena);
-    while (!arena.finished && arena.turn < maxTurns) {
+    while (!arena.finished && arena.turn <= maxTurns) {
         const picks = planPicks ? planPicks(arena,policies) : {};
         for (const u of planPicks ? [] : actingUnits(arena)) {
             const pol = policies[u.id] || u.policy;
             picks[u.id] = pol ? pol.pick(arena, u) : { pass: true };
         }
-        playTurn(arena, picks);
+        playTurn(arena, picks, arena.turn + 1 > maxTurns);
     }
     if (!arena.finished) { arena.finished = true; arena.timeout = true; arena.phase = 'done'; }
     return summarizeResult(arena);

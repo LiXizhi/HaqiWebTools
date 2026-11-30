@@ -17,6 +17,7 @@ import {
     canTargetStealth,
     expectedBaseDamage,
     expectedBaseHeal,
+    randomDamageRepeatRange,
 } from './combat_card_targeting_core.js';
 import {
     STUN_ABSORB_WARD_ID,
@@ -148,11 +149,8 @@ handlers.SingleAttackWithMultipleDamage = function (arena, caster, card, target,
     const p = card.params;
     const school = p.damage_school || card.spellSchool;
     const cb = casterDamageBuffs(arena, caster, school);
-    let times = Number(p.times || 1);
-    if (p.random_times) {
-        const m = /(\d+)\s*,\s*(\d+)/.exec(String(p.random_times));
-        if (m) times = arena.rng.int(Number(m[1]), Number(m[2]));
-    }
+    const repeat = randomDamageRepeatRange(card);
+    const times = repeat ? arena.rng.int(repeat[0], repeat[1]) : Number(p.times || 1);
     const equal = p.damage_equal === true || p.damage_equal === 'true' || p.everyround_damage_equal === 'true';
     let base = arena.rng.int(numericFromSection(p.damage_min, realcost), numericFromSection(p.damage_max, realcost));
     for (let i = 1; i <= times; i++) {
@@ -383,16 +381,20 @@ handlers.Stance = (arena, caster, card) => {
 handlers.GainPips = (arena, caster, card, target) => {
     const n = Number(card.params.pips || 1);
     const max = arena.resolved.global.maxPips;
+    const before = target.pips.normal;
     target.pips.normal = Math.min(max - target.pips.power, target.pips.normal + n);
-    emit(arena, { type: 'pips', caster: caster.id, target: target.id, card: card.key, amount: n });
+    const amount = Math.max(0, target.pips.normal - before);
+    emit(arena, { type: 'pips', caster: caster.id, target: target.id, card: card.key, amount });
 };
 handlers.AreaPowerPipBoost = (arena, caster, card) => {
     const n = Number(card.params.powerpips || 1);
     const max = arena.resolved.global.maxPips;
     for (const t of aliveAllies(arena, caster)) {
+        const before = t.pips.normal + t.pips.power;
         if (arena.resolved.version === 'teen') t.pips.normal = Math.min(max - t.pips.power, t.pips.normal + n * 2);
         else t.pips.power = Math.min(max - t.pips.normal, t.pips.power + n);
-        emit(arena, { type: 'pips', caster: caster.id, target: t.id, card: card.key, amount: n });
+        const amount = Math.max(0, t.pips.normal + t.pips.power - before);
+        emit(arena, { type: 'pips', caster: caster.id, target: t.id, card: card.key, amount });
     }
 };
 

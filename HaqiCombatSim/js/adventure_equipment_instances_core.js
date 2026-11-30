@@ -2,7 +2,8 @@ import {upgradeAt} from './adventure_upgrade_core.js';
 // Item_CombatApparel.lua L588–696: addlel and gem belong to an item GUID, not its GSID.
 const copy=value=>JSON.parse(JSON.stringify(value));
 // paraworld.globalstore.lua L545/551: maxcount is ownership, maxcopiesinstack is stacking.
-export const isUniqueEquipment=item=>(item?.kind===1||item?.slot===24)&&Number(item.maxCount??item.exchangeLimits?.maxCount??item.sourceRecord?.[18]?.[31])===1;
+const ownershipLimit=item=>Number(item.maxCount??item.exchangeLimits?.maxCount??item.sourceRecord?.[18]?.[31]);
+export const isUniqueEquipment=item=>(item?.kind===1||item?.slot===24)&&ownershipLimit(item)===1;
 function mergeUniqueEquipment(save,content) {
     // Preserve the frozen player spec until an old in-progress battle has finished.
     if(save.pendingEncounter)return;
@@ -27,7 +28,12 @@ function mergeUniqueEquipment(save,content) {
 export function equipmentInstances(save,content) {
     const rows=copy(save.equipmentInstances||[]);let serial=save.nextEquipmentGuid||1;
     for(const item of Object.values(content.items).filter(item=>item.kind===1||item.slot===24)) {
-        const count=save.inventory[item.id]||0,owned=rows.filter(row=>row.gsid===item.id);
+        const quantity=save.inventory[item.id]||0,owned=rows.filter(row=>row.gsid===item.id),limit=ownershipLimit(item);
+        if(!Number.isSafeInteger(quantity)||quantity<0||(!isUniqueEquipment(item)&&Number.isSafeInteger(limit)&&limit>0&&quantity>limit))throw Error('存档装备数量无效');
+        // Old unique stacks may wait for a battle to finish before merging. Keep every
+        // existing GUID (and its paid upgrades/gems), but do not materialize empty duplicates.
+        const count=isUniqueEquipment(item)?Math.min(quantity,Math.max(1,owned.length)):quantity;
+        if(!Number.isSafeInteger(serial)||serial<1||!Number.isSafeInteger(serial+Math.max(0,count-owned.length)))throw Error('存档装备实例序号无效');
         // Keep the equipped instance first when a debug edit reduces a stack.
         owned.sort((a,b)=>Number(b.guid===save.equipmentGuids?.[item.slot])-Number(a.guid===save.equipmentGuids?.[item.slot]));
         for(const row of owned.slice(count))rows.splice(rows.indexOf(row),1);

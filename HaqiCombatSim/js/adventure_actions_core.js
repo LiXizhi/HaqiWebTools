@@ -239,7 +239,7 @@ export const ADVENTURE_ACTION_HANDLERS = {
         return { early: { ...result, changed: true } };
     },
     'stamina-potion': ({ save, content, action }) => {
-        const result = useStaminaPotion(save, content, action.itemId);
+        const result = useStaminaPotion(save, content, action.itemId, action.now);
         save.revision++;
         return { early: { ...result, changed: true } };
     },

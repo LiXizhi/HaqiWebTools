@@ -2,7 +2,7 @@
 // Connects fishing catches (17106..17111) and gathered materials (flower/herb/stone/ore)
 // directly into multi-battle party meal buffs, instant pet feasts, and useful runes/pearls.
 
-import { applyHpStats } from './combat_formulas_core.js';
+import { applyWebHpPercent } from './combat_formulas_core.js';
 import { petMaxHp, petXpLevel, FOOD_ID } from './adventure_pets_core.js';
 import { specMaxHp } from './adventure_pets_core.js';
 
@@ -27,7 +27,7 @@ export const CAMPFIRE_RECIPES = [
         id: 'warm-fish-soup',
         category: 'meal',
         name: '鲜鱼暖汤',
-        subtitle: '持续 4 场战斗 · 经验 +25% · 全队生命 +8%',
+        subtitle: '持续 4 次胜利 · 经验 +25% · 全队生命 +8%',
         ingredientLabel: '任一常见渔获（水母/泥鳅/大头鱼）×1 +（草药×2 或 30 奇豆）',
         fishPool: COMMON_FISH_IDS,
         fishCount: 1,
@@ -46,7 +46,7 @@ export const CAMPFIRE_RECIPES = [
         id: 'roasted-crab-claw',
         category: 'meal',
         name: '炙烤蟹钳',
-        subtitle: '持续 4 场战斗 · 全队伤害 +10% · 暴击 +5%',
+        subtitle: '持续 4 次胜利 · 全队伤害 +10% · 暴击 +5%',
         ingredientLabel: '大个头螃蟹×1 +（原矿/砾石×2 或 50 奇豆）',
         fishPool: [17110],
         fishCount: 1,
@@ -65,7 +65,7 @@ export const CAMPFIRE_RECIPES = [
         id: 'crown-feast',
         category: 'meal',
         name: '皇冠海鲜宴',
-        subtitle: '持续 5 场战斗 · 全队攻防 +10% · 经验 +35% · 开局 +1 强力球',
+        subtitle: '持续 5 次胜利 · 全队攻防 +10% · 经验 +35% · 开局 +1 强力球',
         ingredientLabel: '闪闪皇冠鱼×1 +（野花/草药×2 或 80 奇豆）',
         fishPool: [17111],
         fishCount: 1,
@@ -84,7 +84,7 @@ export const CAMPFIRE_RECIPES = [
         id: 'herbal-dew-tea',
         category: 'meal',
         name: '草本轻露茶',
-        subtitle: '持续 3 场战斗 · 全队减伤 +8% · 治疗 +15% · 战后自动回满生命',
+        subtitle: '持续 3 次胜利 · 全队减伤 +8% · 治疗 +15% · 胜利后自动回满生命',
         ingredientLabel: '野花/草药×3（或 40 奇豆直接向营地采购配料）',
         fishPool: [],
         fishCount: 0,
@@ -249,6 +249,16 @@ export function cookCampfireRecipe(save, content, recipeId) {
     const check = canCookRecipe(save, recipe);
     assert(check.ok, check.reason);
 
+    const outputs = recipe.outputs || (recipe.petFeast?.bonusFood > 0
+        ? [{ id: FOOD_ID, count: recipe.petFeast.bonusFood }] : []);
+    const totals = new Map();
+    for (const out of outputs) {
+        if (out.id !== 100 && content?.items && !content.items[out.id]) continue;
+        const total = (totals.get(out.id) ?? save.inventory[out.id] ?? 0) + out.count;
+        assert(Number.isSafeInteger(total) && total >= 0, '物品数量超出上限');
+        totals.set(out.id, total);
+    }
+
     if (check.fishId) save.inventory[check.fishId] -= recipe.fishCount;
     if (check.usePantry) consumePantry(save, recipe.pantryPool, recipe.pantryCount);
     else if (check.fallbackCoins) save.inventory[100] -= check.fallbackCoins;
@@ -262,16 +272,16 @@ export function cookCampfireRecipe(save, content, recipeId) {
             id: recipe.id,
             remainingBattles: recipe.buff.battles,
         };
-        message = `「${recipe.name}」出锅了！接下来 ${recipe.buff.battles} 场战斗生效：${recipe.subtitle}。`;
+        message = `「${recipe.name}」出锅了！效果将在 ${recipe.buff.battles} 次胜利后耗尽：${recipe.subtitle}。`;
     } else if (recipe.petFeast) {
         let fedCount = 0;
         for (const petId of save.formation || []) {
             if (!petId || !save.pets?.[petId]) continue;
             const pet = save.pets[petId];
             pet.hunger = 100;
-            pet.hp = petMaxHp(pet, content);
             pet.xp = (pet.xp || 0) + recipe.petFeast.xp;
             pet.level = petXpLevel(pet.xp, content);
+            pet.hp = petMaxHp(pet, content);
             fedCount++;
         }
         if (recipe.petFeast.bonusFood > 0 && (!content?.items || content.items[FOOD_ID])) {
@@ -343,7 +353,7 @@ export function applyCampfireBuffToParty(arena, snapshot) {
         if (buff.hpPct) {
             const baseMax = unit.languageBaseMaxHp ?? unit.maxHp;
             unit.languageBaseMaxHp = baseMax;
-            const newMax = applyHpStats(unit.maxHp, buff.hpPct, 0, 'kids');
+            const newMax = applyWebHpPercent(unit.maxHp, buff.hpPct, arena.webHpBuffRulesVersion);
             const ratio = unit.maxHp > 0 ? unit.hp / unit.maxHp : 1;
             unit.maxHp = newMax;
             unit.hp = unit.hp > 0 ? Math.max(1, Math.min(newMax, Math.round(newMax * ratio))) : 0;
@@ -352,7 +362,15 @@ export function applyCampfireBuffToParty(arena, snapshot) {
     arena.campfireBuff = { version: 1, id: recipe.id };
 }
 
-export function consumeCampfireBuffOnVictory(save, content, pending, heroSpec) {
+export function recoverCampfireParty(save, content, heroSpec) {
+    if (heroSpec) save.heroHp = specMaxHp(heroSpec);
+    for (const petId of save.formation || []) {
+        const pet = petId ? save.pets?.[petId] : null;
+        if (pet) pet.hp = petMaxHp(pet, content);
+    }
+}
+
+export function consumeCampfireBuffOnVictory(save, content, pending, heroSpec, {deferRecovery = false} = {}) {
     if (!pending?.campfireBuff) return { xpBonusPct: 0, healed: false };
     const recipe = CAMPFIRE_RECIPE_BY_ID[pending.campfireBuff.id];
     const buff = recipe?.buff;
@@ -360,11 +378,7 @@ export function consumeCampfireBuffOnVictory(save, content, pending, heroSpec) {
 
     let healed = false;
     if (buff.postBattleFullHeal) {
-        if (heroSpec) save.heroHp = specMaxHp(heroSpec);
-        for (const petId of save.formation || []) {
-            const pet = petId ? save.pets?.[petId] : null;
-            if (pet) pet.hp = petMaxHp(pet, content);
-        }
+        if (!deferRecovery) recoverCampfireParty(save, content, heroSpec);
         healed = true;
     }
 

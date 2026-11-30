@@ -20,19 +20,26 @@ export function earthTimeStats(save) {
     const timeScrollStories = doneStories.size;
 
     const earthCities = save?.earthCityProgress?.cities || {};
-    let cityDungeonClears = 0;
+    // City state and dungeonRuns mirror the same victories; older saves may contain only one.
+    const clearedCityBattles = new Set();
+    const addClears = (id, run) => {
+        for (const encounterId of Array.isArray(run?.cleared) ? run.cleared : []) {
+            clearedCityBattles.add(JSON.stringify([id, encounterId]));
+        }
+    };
     let citySteps = 0;
     for (const city of Object.values(earthCities)) {
-        for (const run of Object.values(city?.dungeons || {})) {
-            cityDungeonClears += Array.isArray(run?.cleared) ? run.cleared.length : 0;
+        for (const [id, run] of Object.entries(city?.dungeons || {})) {
+            addClears(id, run);
         }
         for (const ch of Object.values(city?.chapters || {})) {
             citySteps += Number(ch?.step) || 0;
         }
     }
     for (const [id, run] of Object.entries(save?.dungeonRuns || {})) {
-        if (id.startsWith('city:')) cityDungeonClears += Array.isArray(run?.cleared) ? run.cleared.length : 0;
+        if (id.startsWith('city:')) addClears(id, run);
     }
+    const cityDungeonClears = clearedCityBattles.size;
 
     const earthVisited = !!(
         save?.zone === 'earth'

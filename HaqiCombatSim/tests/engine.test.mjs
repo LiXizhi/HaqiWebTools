@@ -162,6 +162,11 @@ test('批量：buildJobs 覆盖 25 组，runJob + merge + aggregate 数值自洽
     const g = aggregateGlobal(all);
     assert.equal(g.total.games, 25 * 20);
     assert.ok(g.avgTurns > 0);
+    for (const s of SCHOOLS) {
+        assert.equal(g.schoolOutput[s].games, 9 * 20);
+        assert.equal(g.schoolOutput[s].damage, (g.total.damageBySchool[s] || 0) / (9 * 20));
+        assert.equal(g.schoolOutput[s].heal, (g.total.healBySchool[s] || 0) / (9 * 20));
+    }
 });
 
 test('矩阵生成：镜像与两向', () => {
@@ -205,6 +210,11 @@ test('LLM 建议：提示词含矩阵、参数块解析、启发式补丁', () =
     assert.ok(prompt.includes('测试备注'));
     for (const s of SCHOOLS) assert.ok(prompt.includes(SCHOOL_NAMES[s]));
     assert.ok(prompt.includes('胜率矩阵'));
+    const fire = batch.global.schoolOutput.fire;
+    assert.ok(prompt.includes(`${SCHOOL_NAMES.fire}：90 场，结算伤害 ${Math.round(fire.damage)}，有效治疗 ${Math.round(fire.heal)}`));
+    const mirrorOnly = aggregateGlobal(all.filter(row => row.nearSchools[0] === 'fire' && row.farSchools[0] === 'fire'));
+    assert.equal(mirrorOnly.schoolOutput.fire.games, cfg.games);
+    assert.equal(mirrorOnly.schoolOutput.ice, undefined);
     const patch = parseParamPatch('分析……\n```json\n{"perSchool":{"fire":{"hp":1.1}},"global":{"critDamageRatio":1.25}}\n```\n完');
     assert.deepEqual(patch, { perSchool: { fire: { hp: 1.1 } }, global: { critDamageRatio: 1.25 } });
     assert.equal(parseParamPatch('没有参数块'), null);
@@ -280,6 +290,23 @@ test('卡包打空后只能跳过（pass.reason=deck_empty），双方全部打�
     const passes = arena.events.filter(e => e.type === 'pass');
     assert.ok(passes.some(e => e.reason === 'deck_empty'));
     for (const u of [...arena.sides.near, ...arena.sides.far]) assert.ok(isDeckExhausted(u));
+});
+
+test('模拟器完整结算安全上限内的最后一个半回合', () => {
+    const near = [unitSpec(ds, 'fire', { level: 50 })];
+    const far = [unitSpec(ds, 'ice', { level: 50 })];
+    for (const configuredTurns of [999, 1000, 1001]) {
+        const resolved = resolveParams(ds, mergeParams(params, { global: { maxRounds: configuredTurns } }));
+        const arena = createArena({ resolved, near, far, seed: 11, keepEvents: true });
+        const result = runToEnd(arena);
+        const completed = Math.min(configuredTurns, 1000);
+        assert.equal(result.timeout, true);
+        assert.equal(result.winner, null);
+        assert.equal(result.turns, completed);
+        assert.equal(arena.remainingRounds, configuredTurns - completed);
+        assert.equal(arena.events.filter(event => event.type === 'turn_begin').length, completed);
+        assert.equal(arena.events.filter(event => event.type === 'turn_end').length, completed);
+    }
 });
 
 test('弃牌：标记的手牌在下次轮到自己时变为已用并补新牌；跳过时也可弃牌', () => {

@@ -106,6 +106,8 @@ test('elite preparation reports actual selected waves without changing enemies o
   assert.equal(intel.waves,dungeon.arenas.length);
   assert.equal(intel.maxEnemies,dungeon.partySize);
   assert.equal(dungeon.recommendedLevel,index.find(d=>d.id===dungeon.id).recommendedLevel);
+  const configured=content.dungeonJourneys.entries.find(d=>d.id===dungeon.id);
+  if(configured?.recommendedLevel)assert.equal(configured.recommendedLevel,dungeon.recommendedLevel,dungeon.id);
   assert.ok(dungeon.recommendedLevel>=intel.maxLevel,dungeon.id);
  }
  assert.equal(JSON.stringify(content.monsters),before);

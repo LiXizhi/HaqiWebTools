@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRng } from '../js/rng_core.js';
 import { castFishing, castLandsOnShadow, installFishing, isOcean, readStamina, shadowPosition, useStaminaPotion } from '../js/adventure_fishing_core.js';
+import {localDayKey,previewDailyStamina} from '../js/adventure_stamina_core.js';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../data/adventure/fishing.json', import.meta.url)));
 function content() {
@@ -94,6 +95,35 @@ test('stamina below 10 blocks casting, and a medium pill restores the exchange a
     assert.equal(row.inventory[17344], 0);
     assert.equal(restored.stamina, 100);
     assert.throws(() => useStaminaPotion(save(), data, 17393), /特殊前提尚未接入/);
+});
+
+test('full or daily-refilled stamina never consumes either potion',()=>{
+    const data=content(),now=new Date(2026,10,30,12).getTime(),today=localDayKey(now);
+    for(const itemId of [17344,17345])for(const [stamina,day] of [[100,today],[0,'2026-11-29']]){
+        const row=save({stamina,staminaRefillDay:day});row.inventory[itemId]=1;
+        const before=structuredClone(row);
+        assert.equal(previewDailyStamina(row,data,now),100);
+        assert.throws(()=>useStaminaPotion(row,data,itemId,now),/精力已满/);
+        assert.deepEqual(row,before,'a refused potion changes neither inventory nor the saved day');
+    }
+});
+
+test('partial stamina consumes one potion and retains the original 100-point cap',()=>{
+    const data=content(),now=new Date(2026,10,30,12).getTime();
+    for(const itemId of [17344,17345])for(const stamina of [0,40,99]){
+        const row=save({stamina,staminaRefillDay:localDayKey(now)});row.inventory[itemId]=2;
+        const result=useStaminaPotion(row,data,itemId,now);
+        assert.equal(result.stamina,100);assert.equal(row.inventory[itemId],1);
+    }
+});
+
+test('a depleted previous day can cast after a nonmutating daily preview',()=>{
+    const data=content(),now=new Date(2026,10,30,12).getTime();
+    const row=save({stamina:0,staminaRefillDay:'2026-11-29'}),before=structuredClone(row);
+    assert.equal(previewDailyStamina(row,data,now),100);assert.deepEqual(row,before);
+    const result=castFishing(row,data,{netId:17113,hit:true,now},createRng(1));
+    assert.equal(result.spent,true);assert.equal(row.staminaRefillDay,localDayKey(now));
+    assert.equal(row.inventory[17113],4);assert.ok(row.stamina>0&&row.stamina<=100);
 });
 
 test('the same seed repeats the same catch', () => {

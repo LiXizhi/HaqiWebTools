@@ -6,6 +6,8 @@ import {DARK_ISLAND_STORY_QUESTS} from './dark_island_story_core.js';
 // Story text is projected without executing source scripts or transform rewards.
 import {createRng} from './rng_core.js';
 import {islandFor} from './adventure_world_map_core.js';
+import {ownedPetRecords} from './adventure_pet_files_core.js';
+import {monsterCaptureSpecies} from './adventure_monster_pets_core.js';
 
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
 const child = (n, tag) => n?.children?.find(c => c.tag === tag);
@@ -33,6 +35,9 @@ const CAPTURE_PET_GOALS = {
     10172: '火岩甲虫统帅',
 };
 const EVENT_IDS = new Set([79016, 79017, 79019, 79025, 79026, 79037, 20046, 20048, 52212]);
+// Region 22 is the archived Trial Realm. Its 98 monster targets are absent from the web encounters.
+const TRIAL_REALM_REGION = '22';
+const TRIAL_REALM_UNAVAILABLE = '原服试炼秘境尚未开放';
 const BLOCKED = {
     79035: '充值次数在单人冒险中不计数',
     79038: '给人气需要其他玩家',
@@ -115,7 +120,10 @@ function customLive(save, content, id, stats) {
     if (STAT_IDS.has(id)) return { support: 'stat', value: stats?.[id] ?? (id === 214 || id === 79031 ? save.level : 0) };
     if (CAPTURE_PET_GOALS[id]) {
         const target = CAPTURE_PET_GOALS[id];
-        const owned = Object.values(save.pets || {}).some(p => content.pets?.[p.speciesId || p.id]?.name === target || p.name === target);
+        // Original quest names can differ from the pet names assigned by the capture art binding.
+        const species = new Set(Object.values(content.monsters || {}).filter(m => m.name === target)
+            .map(m => m.speciesId || monsterCaptureSpecies(m, content.monsterArt)?.id).filter(Boolean));
+        const owned = Object.values(ownedPetRecords(save)).some(p => species.has(p.speciesId || p.id) || content.pets?.[p.speciesId || p.id]?.name === target || p.name === target);
         return { support: 'pet', value: owned ? 1 : 0 };
     }
     if ([20046, 20048, 52212].includes(id)) return { support: 'event', value: null };
@@ -129,8 +137,10 @@ export function catalogGoalRows(save, content, quest, stats = {}) {
         const live = group.kind === 'hanzi' ? {support:'practice',value:state.claimed?item.count:state.wordPracticeVersion===1?(state.progress[progressKey(group.kind,item.id)]||0):0} : group.kind === 'custom' ? customLive(save, content, item.id, stats) : null;
         const stored = state.progress[progressKey(group.kind, item.id)] || 0;
         const value = Math.min(item.count, live && live.support !== 'event' ? live.value : stored);
-        const blocked = live?.support === 'unsupported';
-        return { ...item, kind: group.kind, condition: group.condition, groupIndex, value, blocked, blockReason: blocked ? (BLOCKED[item.id] || `${item.name}需要原服功能，单人冒险无法推进`) : '' };
+        const legacyTrialGoal = quest.region === TRIAL_REALM_REGION && group.kind === 'kill' && value < item.count;
+        const blocked = legacyTrialGoal || live?.support === 'unsupported';
+        const blockReason = legacyTrialGoal ? TRIAL_REALM_UNAVAILABLE : blocked ? (BLOCKED[item.id] || `${item.name}需要原服功能，单人冒险无法推进`) : '';
+        return { ...item, kind: group.kind, condition: group.condition, groupIndex, value, blocked, blockReason };
     }));
 }
 // Presentation only: completion/rewards must still inspect every authored goal.
@@ -173,6 +183,7 @@ export function catalogAcceptBlock(save, content, quest, stats = {}) {
     const state = questRecord(save, quest.id);
     if (!learningQuestMatches(save,quest)) return '请切换到此任务的学习语言';
     if (quest.retired) return '请寻找新的祖先记忆任务';
+    if (quest.region === TRIAL_REALM_REGION) return TRIAL_REALM_UNAVAILABLE;
     if (isUnsupportedLegacyRechargeQuest(quest)) return '原服充值活动暂未开放';
     const serverBlock = unsupportedServerGoalReason(quest);
     if (serverBlock) return serverBlock;

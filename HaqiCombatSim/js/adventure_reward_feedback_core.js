@@ -1,12 +1,19 @@
 import {HANZI_BATTLE_CARDS} from './hanzi_battle_core.js';
 import {adventureHonors} from './adventure_honors_core.js';
 import {STARTERS} from './adventure_pets_core.js';
+import {ownedPetRecords} from './adventure_pet_files_core.js';
 // Transient presentation data only: never persisted or used to grant rewards.
+function rewardInventory(save){
+    const inventory={...save.inventory};
+    // Moving food into or out of a tray changes its location, not ownership.
+    for(const row of save.petFoodSlots||[])if(row)inventory[row.itemId]=(inventory[row.itemId]||0)+row.count;
+    return inventory;
+}
 export function rewardSnapshot(save) {
-    return {honors:adventureHonors(save).filter(row=>row.earned).map(row=>row.id),hanziCards:[...(save.hanzi?.questCards||[])],xp:save.xp,level:save.level,inventory:{...save.inventory},cards:{...save.cards},pets:Object.keys(save.pets||{})};
+    return {honors:adventureHonors(save).filter(row=>row.earned).map(row=>row.id),hanziCards:[...(save.hanzi?.questCards||[])],xp:save.xp,level:save.level,inventory:rewardInventory(save),cards:{...save.cards},pets:Object.keys(ownedPetRecords(save))};
 }
 export function rewardChanges(before,save,content) {
-    const items=Object.entries(save.inventory).flatMap(([id,count])=>{
+    const items=Object.entries(rewardInventory(save)).flatMap(([id,count])=>{
         const gained=count-(before.inventory[id]||0),item=content.items[id];
         return gained>0&&item?[{kind:'item',id:Number(id),count:gained,name:item.name,gear:(item.kind===1||item.slot===24)&&item.slot>0}]:[];
     });
@@ -19,7 +26,8 @@ export function rewardChanges(before,save,content) {
 // The chosen starter is already present before a player's first earned companion.
 // Derive this from the saved roster so reloads and repeated claims stay quiet.
 export function firstCompanionReward(before,save,event){
-    if(before.pets.some(id=>!STARTERS.includes(save.pets[id]?.speciesId)))return null;
+    const owned=ownedPetRecords(save);
+    if(before.pets.some(id=>!STARTERS.includes(owned[id]?.speciesId)))return null;
     return event.items.find(item=>item.kind==='pet'&&!STARTERS.includes(save.pets[item.id]?.speciesId))||null;
 }
 

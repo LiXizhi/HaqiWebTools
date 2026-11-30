@@ -7,6 +7,8 @@ import { installNpcCatalog } from '../js/adventure_npc_core.js';
 import { installFishing } from '../js/adventure_fishing_core.js';
 import * as A from '../js/adventure_core.js';
 import { renderHanziForge } from '../js/hanzi/view_hanzi_forge.js';
+import {renderMembership} from '../js/views/adventure/view_adventure_membership.js';
+import {el} from '../js/ui/dom.js';
 import { renderHanziSteleScroll } from '../js/hanzi/view_hanzi_stele_scroll.js';
 import { renderArchipelagoChronicle } from '../js/views/adventure/view_archipelago_chronicle.js';
 import { renderCampfireCooking } from '../js/views/adventure/view_campfire_cooking.js';
@@ -73,6 +75,9 @@ function createFakeDom() {
             this.childNodes = this.children;
             this._text = value === null || value === undefined ? '' : String(value);
         }
+        addEventListener() {}
+        getContext() { return {}; }
+        closest(sel) { return sel === '.modal' ? this : null; }
         setAttribute(k, v) { this.attrs[k] = String(v); }
         getAttribute(k) { return this.attrs[k] ?? null; }
         append(...items) {
@@ -194,4 +199,25 @@ test('HUD surfaces Campfire Cooking and Archipelago Chronicle on non-camp island
     assert.ok(tideVm.campfireSummary, 'campfireSummary should appear on Tide Island');
     assert.ok(tideVm.chronicleSummary, 'chronicleSummary should appear on Tide Island');
     assert.equal(tideVm.chronicleSummary.isTrilogy, true);
+});
+
+test('membership renders actual experience multipliers and inactive zero-star rewards from original config',()=>{
+ const config=read('data/adventure/magic-star.json'),before=structuredClone(config);
+ const c={...content,magicStar:config};
+ const now=Date.parse('2026-11-30T00:00:00Z');
+ const button=(label,click,cls='')=>{const node=el('button',cls,...(Array.isArray(label)?label:[label]));node.onclick=click;return node;};
+ for(const [membership,level] of [[{status:'ready',isVip:false},0],[{status:'ready',isVip:true},1],[{status:'ready',isVip:true,expiresAt:'2027-12-01T00:00:00Z'},10]])withFakeDom(({root})=>{
+  const model={assets:{content:c,draw:()=>{}},save:A.createAdventure(c),membership,now};
+  renderMembership(root,model,{action:()=>{}},{el,button});
+  const rows=root.querySelector('tbody').children;
+  assert.deepEqual(rows[0].children.map(node=>node.textContent),['0级','0%','0%','0%','0%','0%','0%','100%']);
+  assert.equal(rows[1].children.at(-1).textContent,'155%');assert.equal(rows[10].children.at(-1).textContent,'200%');
+  assert.equal(rows[level].getAttribute('aria-current'),'true');
+  assert.ok(root.querySelectorAll('th').some(node=>node.textContent==='经验倍率'));
+  assert.ok(!root.textContent.includes('经验加成暂未开放'));
+  root.querySelector('.magic-star-tabs').children[3].onclick();
+  const weekly=root.querySelector('.magic-star-weekly-list');assert.equal(weekly.children[0].textContent,'0 级0 仙豆');
+  assert.ok(root.textContent.includes('当前等级每周可领取 '+(level?config.levels[level].weekly_money:0)+' 仙豆'));
+ });
+ assert.deepEqual(config,before,'presentation does not mutate original config');
 });

@@ -108,7 +108,7 @@ export function createSimSetupController({ setup, deckBox, main, ds, st, teamSiz
                         h('td', c.pipcost < 0 ? 'X' : c.pipcost),
                         h('td.muted', c.type),
                         h('td', `${c.accuracy}%`),
-                        h('td', c.dmg ? Math.round(c.dmg) : (c.heal ? '治疗' : '-')),
+                        h('td', c.dmg ? `${Math.round(c.dmg)}${c.dmgPerPip ? '/点' : ''}` : (c.heal ? '治疗' : '-')),
                         h('td', c.level),
                         h('td.count-cell',
                             h('button.small-btn', { disabled: !n, onClick: () => { working.set(c.key, n - 1); if (n - 1 <= 0) working.delete(c.key); draw(); } }, '-'),

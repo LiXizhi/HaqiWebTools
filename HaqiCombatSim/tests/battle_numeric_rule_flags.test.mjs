@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {installExpansion} from '../js/adventure_expansion_core.js';
+import {installFishing} from '../js/adventure_fishing_core.js';
+import * as A from '../js/adventure_core.js';
+import {restorePveBattle} from '../js/combat_pve_core.js';
+import {appendStandingWard,appendHoT} from '../js/combat_unit_core.js';
+import {observeBattle,haqiRulesAdapter} from '../js/battle_ai/haqi_adapter_core.js';
+const read=f=>JSON.parse(fs.readFileSync(new URL('../data/'+f+'.json',import.meta.url)));
+const {content,dataset}=installExpansion(...['adventure/chapter','adventure/combat','adventure/pets','adventure/shop-candidates','kids/cards','kids/charms'].map(read));
+content.magicStar=read('adventure/magic-star');
+installFishing(content,read('adventure/fishing'));
+const flags=['standingWardRulesVersion','webHpBuffRulesVersion','magicStarHpRulesVersion'];
+const json=value=>JSON.parse(JSON.stringify(value));
+const health=b=>b.sides.near.map(u=>({id:u.id,hp:u.hp,maxHp:u.maxHp,base:u.languageBaseMaxHp}));
+function fixture(){
+ const save=A.createAdventure(content,{school:'fire',seed:47,starter:'dragon_green'});
+ // Boundary fixture supplies cooking ingredients; acquisition is not asserted.
+ save.inventory[17107]=1;save.gatherPantry={herb:2};
+ A.applyAction(save,content,{type:'campfire-cook',recipeId:'warm-fish-soup'});
+ save.heroHp=200;
+ A.beginEncounter(save,content,'fire-scout',{keepworkVip:true,now:Date.parse('2026-11-30T00:00:00Z'),expiresAt:'2028-01-01T00:00:00Z'});
+ return save;
+}
+for(let mask=0;mask<8;mask++)for(const loot of [undefined,1,2])test(`independent checkpoint rules mask=${mask}, loot=${loot??'missing'} survive durable JSON and AI`,()=>{
+ const save=fixture(),cp=save.pendingEncounter;
+ for(const key of flags)assert.equal(cp[key],1,'new encounter stamps current combat rules');
+ assert.equal(cp.monsterLootVersion,2);
+ flags.forEach((key,i)=>{if(!(mask&(1<<i)))delete cp[key];});
+ if(loot===undefined)delete cp.monsterLootVersion;else cp.monsterLootVersion=loot;
+ const loaded=A.parseSave(JSON.stringify(save),content);
+ for(const key of [...flags,'monsterLootVersion'])assert.equal(loaded.pendingEncounter[key],cp[key]);
+ const battle=restorePveBattle(dataset,content,cp);
+ assert.deepEqual(health(restorePveBattle(dataset,content,loaded.pendingEncounter)),health(battle));
+ const actor=battle.sides.near[0];
+ actor.hp=1;actor.stats.inputHealPct=0;
+ appendStandingWard(actor,55,4);
+ appendHoT(actor,{cardKey:'numeric-rule-hot',casterId:actor.id,ticks:[100]});
+ const observation=observeBattle(battle,actor.id),copy=json(observation);
+ flags.forEach((key,i)=>assert.equal(copy[key],mask&(1<<i)?1:0));
+ assert.equal(copy.units.find(u=>u.id===actor.id).maxHp,actor.maxHp);
+ const before=json(observation),action={pass:true,discardSeqs:[]};
+ const settings={...battle.resolved.battleAI,branches:1,difficulty:'easy'};
+ const evaluate=o=>haqiRulesAdapter.evaluate(o,action,settings).evidence.find(row=>row.code==='effective_result');
+ const result=evaluate(copy);
+ assert.equal(result.heal,mask&1?50:100,'AI copied arena honors standing heal trap version');
+ assert.deepEqual(evaluate(observation),result);
+ assert.deepEqual(json(observation),before,'forecast does not mutate public state');
+ assert.equal(actor.hp,1,'forecast does not mutate live state');
+});

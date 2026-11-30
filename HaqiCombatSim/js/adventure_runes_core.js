@@ -1,5 +1,6 @@
 import { isSupportedType } from './combat_cards_core.js';
 import {baseMaxHp} from './combat_formulas_core.js';
+import {isEligibleLootEncounter,isSupportedLootItem,parseLootTable} from './monster_loot_core.js';
 
 // Kids catch chance: player_server.lua TryCatchPet L1081-1107.
 // chance = base_weight * (1 - hp / maxHp) + (playerLevel - mobLevel) / 80
@@ -50,7 +51,13 @@ export function runeObtainLines(content, itemId) {
             return source.chapter ? `${reward}，当前教学任务不发放` : `${reward}，任务尚未开放`;
         }
         const chance = Number.isInteger(source.chance) ? source.chance : String(source.chance);
-        return `原版掉落：${source.name}（${chance}%），当前战斗不掉落`;
+        const live = source.field === 'loot1' && isSupportedLootItem(content, Number(itemId)) && (content.encounters || []).some(encounter => {
+            if (encounter.blocked?.length) return false;
+            const monsters = (encounter.monsterIds || [encounter.monsterId]).map(id => content.monsters[id]).filter(Boolean);
+            return isEligibleLootEncounter({zone:encounter.zone}, content, {monsterLootVersion:2}, monsters)
+                && monsters.some(monster => monster.source === source.source && parseLootTable(monster.attributes?.loot1).some(drop => drop.itemId === Number(itemId)));
+        });
+        return `原版掉落：${source.name}（原表${chance}%），${live ? '战斗可掉落，受遭遇规则与掉落上限限制' : '此来源尚未开放掉落'}`;
     });
 }
 export function runeStatus(item, content, dataset) {

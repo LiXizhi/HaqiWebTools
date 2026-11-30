@@ -48,7 +48,7 @@ export const DAILY_BOUNTY_POOL = [
     {
         id: 'hanzi-forge',
         title: '字源悟意',
-        desc: '在字源合字坊尝试或合出 1 次会意汉字',
+        desc: '在字源合字坊成功合出1次会意汉字（已收录也可）',
         goal: 1,
         rewards: [{ id: 100, count: 80 }, { id: 17172, count: 2 }],
     },
@@ -162,8 +162,8 @@ export function claimDailyBounty(save, content, targetId, now = Date.now()) {
     if (targetId === 'bonus') {
         assert(summary.bonusReady, '完成今日全部 3 项悬赏后才可领取总赏');
         if (summary.bonusClaimed) return { changed: false, rewards: [], message: '今日群岛总赏已经领取过了。' };
-        save.dailyBounties.bonusClaimed = true;
         const granted = grantRewards(save, content, summary.bonusRewards);
+        save.dailyBounties.bonusClaimed = true;
         save.revision = (save.revision || 0) + 1;
         return { changed: true, targetId: 'bonus', rewards: granted, message: '已领取今日群岛总赏！' };
     }
@@ -172,13 +172,20 @@ export function claimDailyBounty(save, content, targetId, now = Date.now()) {
     assert(task, '该任务不在今日悬赏列表中');
     assert(task.ready, '这项每日悬赏尚未达标');
     if (task.claimed) return { changed: false, rewards: [], message: '这项每日悬赏已经领取过了。' };
-    save.dailyBounties.claimed.push(task.id);
     const granted = grantRewards(save, content, task.rewards);
+    save.dailyBounties.claimed.push(task.id);
     save.revision = (save.revision || 0) + 1;
     return { changed: true, targetId: task.id, rewards: granted, message: `已领取每日悬赏「${task.title}」！` };
 }
 
 function grantRewards(save, content, rows) {
+    const totals = new Map();
+    for (const r of rows) {
+        if (r.id !== 100 && content?.items && !content.items[r.id]) continue;
+        const total = (totals.get(r.id) ?? save.inventory[r.id] ?? 0) + r.count;
+        assert(Number.isSafeInteger(total) && total >= 0, '物品数量超出上限');
+        totals.set(r.id, total);
+    }
     const granted = [];
     for (const r of rows) {
         if (r.id !== 100 && content?.items && !content.items[r.id]) continue;

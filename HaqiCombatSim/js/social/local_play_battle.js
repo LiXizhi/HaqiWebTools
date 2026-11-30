@@ -20,6 +20,7 @@ import { snapshotUnit } from '../adventure_social_core.js';
 import { observeBattle, haqiRulesAdapter } from '../battle_ai/haqi_adapter_core.js';
 import * as P from '../combat_pve_core.js';
 import * as U from '../combat_unit_core.js';
+import {buildLocalBattleResults} from '../adventure/presenters/local_battle_view_model.js';
 
 export function createLocalBattleController({
     state,
@@ -271,6 +272,7 @@ export function createLocalBattleController({
         const session = getSession();
         if (!session || !state().battle) return false;
         const { battle: b } = state();
+        const localResults=b.finished&&!b.redMushroom?buildLocalBattleResults({saves:saves(),battle:b,pending:getRecord().pending,assets:state().assets,now:Date.now()}):null;
         ready.reset(b.turn);
         if (
             !isBusy() &&
@@ -329,6 +331,7 @@ export function createLocalBattleController({
                 {
                     ...api.model(),
                     save: saves()[owner],
+                    localBattleResult: localResults?.[owner],
                     controlledUnitId: id,
                     localDuo: true,
                     localBattlePane: true,

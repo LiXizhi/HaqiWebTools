@@ -18,7 +18,7 @@ export function coopParty(save,player){
 export function settleCoopHealth(save,battle){
     if(!save.coopRun)return;
     save.heroHp=dungeonLanguageBaseHp(battle.sides.near[0]);
-    for(const m of save.coopRun.members){const unit=battle.unitsById[m.unit.id];if(unit)m.unit.hp=unit.hp;}
+    for(const m of save.coopRun.members){const unit=battle.unitsById[m.unit.id];if(unit)m.unit.hp=dungeonLanguageBaseHp(unit);}
 }
 export function validateCoopRun(save){
     const r=save.coopRun;if(!r)return;

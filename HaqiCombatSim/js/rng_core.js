@@ -5,12 +5,23 @@
 export function createRng(seed = 1) {
     let state = (Number(seed) >>> 0) || 0x9e3779b9;
 
-    function nextUint32() {
-        state = (state + 0x6d2b79f5) >>> 0;
-        let t = state;
+    function uint32At(nextState) {
+        let t = nextState;
         t = Math.imul(t ^ (t >>> 15), t | 1);
         t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
         return (t ^ (t >>> 14)) >>> 0;
+    }
+
+    function nextUint32() {
+        state = (state + 0x6d2b79f5) >>> 0;
+        return uint32At(state);
+    }
+
+    function integerInRange(min, max, roll) {
+        min = Math.floor(min);
+        max = Math.floor(max);
+        if (max < min) [min, max] = [max, min];
+        return min + Math.floor(roll * (max - min + 1));
     }
 
     const rng = {
@@ -21,10 +32,11 @@ export function createRng(seed = 1) {
         },
         /** 闭区间整数，等价 Lua math.random(min, max) */
         int(min, max) {
-            min = Math.floor(min);
-            max = Math.floor(max);
-            if (max < min) [min, max] = [max, min];
-            return min + Math.floor(rng.float() * (max - min + 1));
+            return integerInRange(min, max, rng.float());
+        },
+        peekInt(min, max) {
+            const nextState = (state + 0x6d2b79f5) >>> 0;
+            return integerInRange(min, max, uint32At(nextState) / 4294967296);
         },
         pick(arr) {
             if (!arr || arr.length === 0) return undefined;

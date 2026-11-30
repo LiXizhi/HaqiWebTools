@@ -9,6 +9,11 @@ export function resolvePetReward(content, reward) {
 export function rewardLabel(content, reward) {
     return `${reward.kind === 'pet' ? `宠物·${content.pets[reward.petId].name}` : content.items[reward.id].name} ×${reward.count}`;
 }
+
+export function battleHeroExperience(monsters, starExperiencePercent, campfireBonusPct) {
+    const percent = (starExperiencePercent ?? 100) + campfireBonusPct;
+    return monsters.reduce((total, monster) => total + Math.ceil(monster.xp * percent / 100), 0);
+}
 // Only exchange retained items that were actually awarded by completed quests.
 // A ledger prevents remaining non-quest inventory being exchanged on later loads.
 function questMountCounts(content) {

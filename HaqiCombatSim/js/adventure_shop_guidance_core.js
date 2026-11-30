@@ -17,7 +17,7 @@ export function adventureShopSelection(save,content){
 
 // Read-only shopping advice. Never change prices, grant goods or equip a bag.
 export function shopGuidance(save,content){
- const inventory=save.inventory||{},products=(content.shop||[]).filter(p=>!p.retired&&!p.isInternalTest&&!p.vipOnly&&(!p.currency||p.currency===100)&&p.level<=save.level);
+ const inventory=save.inventory||{},products=(content.shop||[]).filter(p=>!p.retired&&!p.isInternalTest&&!p.purchaseUnavailable&&!p.vipOnly&&(!p.currency||p.currency===100)&&p.level<=save.level);
  const hungry=Object.values(save.pets||{}).some(p=>(p.hunger??100)<petParams(content).feedThreshold);
  const foodStock=Object.entries(inventory).some(([id,n])=>n>0&&foodInfo(content,Number(id)))||(save.petFoodSlots||[]).some(row=>row?.count>0&&foodInfo(content,row.itemId));
  const offer=(product,text,panel,owned=false)=>({productId:product.id,text,panel,owned,shortfall:owned?0:Math.max(0,productPrice(product,content)-(inventory[100]||0))});

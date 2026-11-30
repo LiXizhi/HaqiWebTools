@@ -5,7 +5,7 @@ import { onLargeIsland } from './adventure_island_layout_core.js';
 import { onIsland } from './adventure_world_core.js';
 import { recordFishingCatch, fishingQuality, fishingSpecies, fishingTuning } from './adventure_fishing_records_core.js';
 import {createRng,hashSeed} from './rng_core.js';
-import { readStamina as readSharedStamina, ensureDailyStamina, staminaMax } from './adventure_stamina_core.js';
+import { readStamina as readSharedStamina, ensureDailyStamina, previewDailyStamina, staminaMax } from './adventure_stamina_core.js';
 
 export const SHADOW_COUNT = 5;
 const LANES = [0.28, 0.42, 0.55, 0.68, 0.8];
@@ -99,12 +99,14 @@ export function castFishing(save, content, action, rng) {
     const catches=recordFishingCatch(save,grant.items,action.fishingPerformance);
     return { caught: true, spent: true, items: grant.items, catches, stamina: save.stamina, message: `捕到了${summary}。` };
 }
-export function useStaminaPotion(save, content, itemId) {
+export function useStaminaPotion(save, content, itemId, now = Date.now()) {
     const potion = content.fishing?.potions.find(row => row.id === Number(itemId));
     if (!potion) throw Error('这不是精力药剂');
     if (potion.blocked) throw Error(potion.blocked);
     if ((save.inventory[potion.id] || 0) < 1) throw Error(`没有${content.items[potion.id]?.name || '药剂'}`);
+    if (previewDailyStamina(save, content, now) >= staminaMax(content)) throw Error('精力已满，无需使用药剂');
+    const stamina = ensureDailyStamina(save, content, now);
     save.inventory[potion.id] -= 1;
-    save.stamina = Math.min(staminaMax(content), readStamina(save, content) + potion.restore);
+    save.stamina = Math.min(staminaMax(content), stamina + potion.restore);
     return { message: `精力恢复到${save.stamina}。`, stamina: save.stamina };
 }

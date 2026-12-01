@@ -92,6 +92,17 @@ test('an interrupted note learning write retains its receipt without inventing a
  await assert.rejects(flushForestCommissionPractice(save,{valid:()=>active,persist:()=>{throw Error('quota');},record:async()=>({persisted:true})}),/quota/);
  assert.equal(save.forestCommission.exchangePractice[0],event);validateForestCommission(save);
 });
+test('English boots handover accepts the recipient phrasing without widening other intents',()=>{
+ const save=fresh(),text='Here are your boots.';
+ assert.equal(forestExchangeMatches(save,'boots',text),true);
+ applyForestCommission(save,content,request(save,'boots',{text}),access(save));
+ assert.equal(save.forestCommission.phase,'note');assert.equal(save.inventory[1260],1);
+ assert.equal(save.forestCommission.exchangePractice.length,1);validateForestCommission(save);
+ assert.throws(()=>applyForestCommission(save,content,request(save,'boots',{text}),access(save)),/已经交付/);
+ for(const rejected of ['Here are your boots?','Here are not your boots.','Here are your hats.'])assert.equal(forestExchangeMatches(save,'boots',rejected),false,rejected);
+ assert.equal(forestExchangeMatches(save,'note',text),false);
+ assert.equal(forestExchangeMatches(fresh('ja'),'boots',text),false);
+});
 test('intent matching rejects negatives, questions, wrong objects, bare labels and missing target',()=>{
  const save=fresh();for(const text of ['boots','I did not find the boots.','Where are the boots?','Here are the boots?','Here is the note.','Here are the boots, but not for you.'])assert.equal(forestExchangeMatches(save,'boots',text),false,text);
  assert.equal(forestExchangeMatches(save,'boots','  HERE ARE THE BOOTS！ '),true);
@@ -145,4 +156,20 @@ for(const reason of ['close','language','cancel'])test(`late ASR is discarded af
 test('closing during microphone startup aborts the request; errors restore typing',async()=>{
  const h=recorderHarness(),p=h.recorder.start();h.recorder.dispose();assert.equal(h.signal().aborted,true);h.start.resolve();await p;assert.deepEqual(h.texts,[]);
  const e=recorderHarness(),q=e.recorder.start();e.start.reject(Error('permission denied'));await q;assert.equal(e.states.at(-1),'idle');assert.equal(e.errors.length,1);e.recorder.dispose();
+});
+
+
+test('English note accepts recipient phrasing within the existing handover intent only',()=>{
+ const save=fresh('en','briefing'),text='Here is your note.',inventory=structuredClone(save.inventory);
+ const examples=forestExchangeLines(save,'note').slice(0,3);
+ assert.deepEqual(examples,['Here is the note.','I found the note.','Take this note.']);
+ assert.equal(forestExchangeMatches(save,'note',text),true);
+ applyForestCommission(save,content,request(save,'note',{text}),access(save));
+ assert.equal(save.forestCommission.phase,'briefing');
+ assert.deepEqual(save.inventory,inventory);
+ assert.deepEqual(save.forestCommission.exchangeCompleted,['note']);
+ assert.equal(save.forestCommission.exchangePractice.length,1);validateForestCommission(save);
+ for(const rejected of ['Here is your note?','Here is not your note.','Here are your boots.'])assert.equal(forestExchangeMatches(save,'note',rejected),false,rejected);
+ assert.equal(forestExchangeMatches(save,'boots',text),false);
+ assert.equal(forestExchangeMatches(fresh('ja'),'note',text),false);
 });

@@ -7,7 +7,7 @@ import {
     recordTacticsFieldVictory,
     TACTICS_FIELD_ENCOUNTERS,
 } from '../tactics_field_battle_core.js';
-import { openingJourney, openingJourneyTarget } from '../opening_journey_core.js';
+import { openingJourney, openingJourneyTarget, openingPetDeployed } from '../opening_journey_core.js';
 import { renderOpeningJourney, playOpeningPetWelcome } from '../views/adventure/view_opening_journey.js';
 import { renderForestCommission } from '../views/adventure/view_forest_commission.js';
 import {
@@ -449,7 +449,7 @@ export function createOpeningController({
         const ctx = getContext();
         if (ctx.stage !== 'world' || ctx.save.zone !== 'camp') return;
         const state = openingJourney(ctx.save);
-        if (state?.phase === 'showcase' && !ctx.save.formation.includes(state.petId)) {
+        if (state?.phase === 'showcase' && !openingPetDeployed(ctx.save)) {
             openOpeningJourney();
             return;
         }

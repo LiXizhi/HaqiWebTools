@@ -1,3 +1,4 @@
+import {battleUnitDisplayName} from '../../battle_unit_labels.js';
 import {fill} from '../../locale_runtime.js';
 import {drawSchoolIcon} from '../../card_renderer.js';
 import {battleStatusEffects} from './view_adventure_overhead_status.js';
@@ -13,13 +14,13 @@ export function createBattleRoster(battle,side,{heroId,canTarget,target,targetHi
     roster.setAttribute('aria-label',side==='far'?'敌方队伍状态':'我方队伍状态');
     const entries=[];
     for(const unit of battle.sides[side]){
-        const self=unit.id===heroId;
+        const self=unit.id===heroId,displayName=battleUnitDisplayName(battle,unit);
         const school=schoolNames[unit.school]?unit.school:'balance',icon=el('canvas','combatant-school');
         icon.width=48;icon.height=48;icon.title=schoolNames[school]||'平衡';
         icon.setAttribute('role','img');icon.setAttribute('aria-label',icon.title);
         const context=icon.getContext('2d');
         if(context)drawSchoolIcon(context,school,24,24,36);
-        const heading=el('div','combatant-heading',icon,el('strong','',unit.name),el('small','',self?'自己':`Lv.${unit.level}`));
+        const heading=el('div','combatant-heading',icon,el('strong','',displayName),el('small','',self?'自己':`Lv.${unit.level}`));
         const healthFill=el('i',''),health=el('div','combatant-health',healthFill,el('span',''));
         const pips=el('div','combatant-pips');
         pips.setAttribute('aria-label',fill(`普通魔力 {v0}，超级魔力 {v1}`,{v0:String(unit.pips.normal),v1:String(unit.pips.power)}).text);
@@ -29,8 +30,8 @@ export function createBattleRoster(battle,side,{heroId,canTarget,target,targetHi
         status.title=labels.join('\n');
         const hint=targetHint(unit),captureHint=el('small','combatant-capture-hint',hint);captureHint.hidden=!hint;
         const node=button([heading,health,pips,status,captureHint],()=>target(unit.id),`combatant-status${self?' is-self':''}${canTarget(unit)?' is-targetable':''}`);
-        node.disabled=!canTarget(unit);node.title=[unit.name,fill(`等级 {v0}`,{v0:String(unit.level)}).text,pips.getAttribute('aria-label'),...labels].join('\n');
-        roster.append(node);entries.push({unit,node,fill:healthFill,status,battle,hint,manaLabel:pips.getAttribute('aria-label'),value:health.lastChild,lastHp:null});
+        node.disabled=!canTarget(unit);node.title=[displayName,fill(`等级 {v0}`,{v0:String(unit.level)}).text,pips.getAttribute('aria-label'),...labels].join('\n');
+        roster.append(node);entries.push({unit,node,displayName,fill:healthFill,status,battle,hint,manaLabel:pips.getAttribute('aria-label'),value:health.lastChild,lastHp:null});
     }
     return {roster,entries};
 }
@@ -43,13 +44,13 @@ export function updateBattleRoster(entries,presentation) {
             const description=labels.join(' · ');
             if(row.status.textContent!==description)row.status.textContent=description;
             row.status.hidden=!labels.length;row.status.title=labels.join('\n');
-            row.node.title=[row.unit.name,row.unit.level?fill(`等级 {v0}`,{v0:String(row.unit.level)}).text:'',row.manaLabel,row.hint,...labels].filter(Boolean).join('\n');
+            row.node.title=[row.displayName,row.unit.level?fill(`等级 {v0}`,{v0:String(row.unit.level)}).text:'',row.manaLabel,row.hint,...labels].filter(Boolean).join('\n');
         }
         const hp=presentation?.hp?.[row.unit.id]??row.unit.hp;
         if(row.lastHp===hp)continue;
         row.lastHp=hp;row.fill.style.width=`${Math.max(0,Math.min(100,hp/row.unit.maxHp*100))}%`;
         row.value.textContent=`${Math.max(0,Math.floor(hp))} / ${row.unit.maxHp}`;
         row.node.classList.toggle('is-defeated',hp<=0);
-        row.node.setAttribute('aria-label',fill(`{v0}，生命 {v1}，{v2}{v3}{v4}`,{v0:String(row.unit.name),v1:String(row.value.textContent),v2:String(row.manaLabel),v3:String(row.hint?'，'+row.hint:''),v4:String(hp<=0?'，已倒下':'')}).text);
+        row.node.setAttribute('aria-label',fill(`{v0}，生命 {v1}，{v2}{v3}{v4}`,{v0:String(row.displayName),v1:String(row.value.textContent),v2:String(row.manaLabel),v3:String(row.hint?'，'+row.hint:''),v4:String(hp<=0?'，已倒下':'')}).text);
     }
 }

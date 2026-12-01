@@ -12,10 +12,37 @@ import {HUNT_ID,HUNT_MARK} from '../js/adventure_hunt_core.js';
 import {syncProgression} from '../js/adventure_core.js';
 import {installIslandEncounters} from '../js/adventure_island_encounters_core.js';
 import {fieldTacticsProfile} from '../js/adventure_field_tactics_core.js';
+import {parseLocaleFile} from '../js/locale_core.js';
+import {setTranslator} from '../js/locale_runtime.js';
 import {renderHuntForge} from '../js/views/adventure/view_adventure_hunt.js';
 import {HUNT_EQUIPMENT} from '../js/adventure_hunt_core.js';
 import {syncEquipmentInstances} from '../js/adventure_equipment_instances_core.js';
 import {counterReadyText,tacticalIntentPanel} from '../js/views/adventure/view_tactical_intents.js';
+import {installDungeonIndex} from '../js/adventure_dungeons_core.js';
+import {renderDungeons} from '../js/views/adventure/view_adventure_dungeons.js';
+
+test('tracked dungeon cards are visible on their own page while ordinary entry keeps the island filter',t=>{
+ fakeDom(t);
+ const read=name=>JSON.parse(fs.readFileSync(new URL(`../data/adventure/${name}.json`,import.meta.url)));
+ const content=read('chapter');installDungeonIndex(content,read('dungeon-index'));
+ const save=createAdventure(content,{name:'导航'});save.zone='town';
+ const root=new Element('div'),opened=[],cb={close(){},lobby:id=>opened.push(id)};
+ const text=node=>node.textContent??node.children.map(text).join('');
+ const target=content.dungeons.find(d=>d.id==='dungeon:CrazyTower_1_to_5');
+ renderDungeons(root,{assets:{content},save},cb);
+ assert.equal(root.querySelectorAll('button').find(b=>b.dataset.filter==='island').getAttribute('aria-pressed'),'true');
+ assert.ok(!root.querySelectorAll('.dungeon-card').some(card=>text(card.querySelector('h3'))===target.name));
+ renderDungeons(root,{assets:{content},save,dungeonId:target.id},cb);
+ const card=root.querySelectorAll('.dungeon-card').find(row=>text(row.querySelector('h3'))===target.name);
+ assert.ok(card);card.querySelector('button').onclick();assert.deepEqual(opened,[target.id]);
+ const rows=content.dungeons.filter(d=>d.kind!=='city'&&d.playable&&!/Instance_Test/i.test(d.id)).sort((a,b)=>a.recommendedLevel-b.recommendedLevel);
+ assert.ok(rows.length>6);const late=rows.at(-1);
+ renderDungeons(root,{assets:{content},save,dungeonId:late.id},cb);
+ assert.ok(root.querySelectorAll('.dungeon-card').some(row=>text(row.querySelector('h3'))===late.name));
+ assert.ok(text(root.querySelector('.dungeon-pagination')).includes(`${Math.floor((rows.length-1)/6)+1} /`));
+ renderDungeons(root,{assets:{content},save},cb);
+ assert.equal(root.querySelectorAll('button').find(b=>b.dataset.filter==='island').getAttribute('aria-pressed'),'true');
+});
 
 class Element {
     constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.attrs={};this.style={setProperty(){},removeProperty(){}};this.offsetHeight=40;this.offsetTop=22;this.className='';this.classList={add:(...names)=>{this.className+=' '+names.join(' ');},remove:(...names)=>{this.className=this.className.split(' ').filter(n=>!names.includes(n)).join(' ');},toggle:(name,on)=>{if(on)this.classList.add(name);else this.classList.remove(name);}};}
@@ -108,6 +135,24 @@ test('hunt forge previews native stats, current health and exact action intents 
  assert.match(text(body.querySelector('.hunt-wallet')),/奇豆/);
  assert.match(text(body.querySelector('.hunt-recipe-status')),/还缺 3 装备精华/);
  assert.match(text(body.querySelector('.hunt-upgrade-hint')),/70.*仙豆/);
+ for(const [i,item]of [17213,17487].entries()){
+  const count=i===0?20:1,owned=save.inventory[item]||0;
+  assert.equal(text(body.querySelectorAll('.hunt-recipe-stock')[i]),content.items[item].name+'：现有 '+owned+'，锻造后 '+(owned+count));
+  assert.equal(body.querySelectorAll('.hunt-recipe')[i].querySelector('button').disabled,true);
+ }
+ for(const locale of ['en','ja','ko']){
+  const table=parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+locale+'.txt',import.meta.url),'utf8'));
+  setTranslator(value=>table[value]||value,locale);
+  try{
+   for(const item of [17213,17487])assert.ok(table[content.items[item].name]);
+   save.inventory[17213]=960;delete save.inventory[17487];const snapshot=structuredClone(save),translated=new Element('div');
+   renderHuntForge(translated,{save,assets:{content,dataset}},{},{el,button,art:()=>el('img')});
+   const stock=translated.querySelectorAll('.hunt-recipe-stock');
+   assert.equal(text(stock[0]),table['{item}：现有 {owned}，锻造后 {after}'].replace('{item}',table[content.items[17213].name]).replace('{owned}','960').replace('{after}','980'));
+   assert.equal(text(stock[1]),table['{item}：现有 {owned}，锻造后 {after}'].replace('{item}',table[content.items[17487].name]).replace('{owned}','0').replace('{after}','1'));
+   assert.deepEqual(save,snapshot);
+  }finally{setTranslator(null);}
+ }
  save.inventory[HUNT_EQUIPMENT[0]]=1;save.equipment[2]=HUNT_EQUIPMENT[0];
  const ownedBody=new Element('div'),panels=[];
  renderHuntForge(ownedBody,{save,assets:{content,dataset}},{panel:(...args)=>panels.push(args)},{el,button,art:()=>el('img')});
@@ -184,3 +229,20 @@ test('hunt and wild elite results render normal settlement instead of dereferenc
  }
 });
 
+
+test('defeat and draw results disclose consumed runes only when actually used',t=>{
+ fakeDom(t);
+ const read=p=>JSON.parse(fs.readFileSync(new URL('../data/'+p,import.meta.url)));
+ const {content,dataset}=installExpansion(...['adventure/chapter.json','adventure/combat.json','adventure/pets.json','adventure/shop-candidates.json','kids/cards.json','kids/charms.json'].map(read));
+ const save=createAdventure(content,{seed:17});
+ const {checkpoint}=beginEncounter(save,content,'ice-scout'),battle=restorePveBattle(dataset,content,checkpoint);
+ battle.finished=true;
+ const root=new Element('div'),model={assets:{content,dataset,effects:{cards:{}}},save,battle,discarded:[]};
+ const text=node=>node.textContent??node.children.map(text).join('');
+ for(const winner of ['far',null])for(const runeUsed of [{},{23104:1}]){
+  Object.assign(battle,{winner,runeUsed});renderBattle(root,model,{finish(){}});
+  const message=text(root);
+  assert.equal(message.includes('本场已使用的符文仍会消耗'),!!runeUsed[23104]);
+  assert.equal(message.includes('已保留你的物品与任务进度'),!runeUsed[23104]);
+ }
+});

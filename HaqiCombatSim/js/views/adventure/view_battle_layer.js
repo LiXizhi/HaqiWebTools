@@ -382,13 +382,15 @@ function renderBattleContent(root, model, cb) {
         root.classList.add('has-selected-card');
     }
     const deckLeft = el('small', '');
+    const drawPileEmpty = !model.canWatchPartner && battle.tacticalEncounter && handVm.drawPileCount === 0;
     if (model.canWatchPartner) setText(deckLeft, '你已倒下，可用 4 倍速看伙伴打完');
+    else if (drawPileEmpty) setText(deckLeft, '待抽已空 · 普通手牌 {count} 张，弃牌后不补回', { count: playerHand.length });
     else if (battle.tacticalEncounter) setText(deckLeft, '待抽 {count} 张', { count: handVm.drawPileCount });
     else setText(deckLeft, '卡包剩余 {count} 张', { count: handVm.deckRemainingCount });
     const chat = cb.battleChat
         ? createBattleChat({ el, button, onSend: cb.battleChat, disabled: animating || battle.finished || hero.hp <= 0, tactical: !battle.redMushroom })
         : null;
-    bottom.append(el('div', 'pip-legend', deckLeft), el('div', 'battle-actions', targetEnemy, targetSelf, el('div', 'battle-hand-actions', chat, togglePets, toggleRunes, watch, pass)));
+    bottom.append(el('div', drawPileEmpty ? 'pip-legend battle-draw-empty' : 'pip-legend', deckLeft), el('div', 'battle-actions', targetEnemy, targetSelf, el('div', 'battle-hand-actions', chat, togglePets, toggleRunes, watch, pass)));
     const focusActions = hand.querySelector('.hand-focus-actions');
     if (focusActions && !model.localDuo) bottom.querySelector('.battle-actions').prepend(focusActions);
     const targetHint = unit => {
@@ -589,7 +591,9 @@ function renderBattleContent(root, model, cb) {
         } else if (won) {
             setText(rewardLine, '获得 {xp} 经验 · {coins} 奇豆', { xp: resultVm.xp, coins: resultVm.coins });
         } else {
-            setText(rewardLine, '已保留你的物品与任务进度。');
+            setText(rewardLine, resultVm.usedRuneCount > 0
+                ? '已保留任务进度；本场已使用的符文仍会消耗。'
+                : '已保留你的物品与任务进度。');
         }
         const towerContinueBtn = won && resultVm.towerNext && cb.continueTower
             ? button(

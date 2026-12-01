@@ -37,6 +37,7 @@
 .camp-chat-mic{padding:0;white-space:nowrap;display:grid;place-items:center;width:64px;height:64px;border:7px solid #e7edce;border-radius:50%;background:#c8df77;color:#244f3b;font-weight:700;font-size:15px;cursor:pointer;touch-action:none;user-select:none;flex-shrink:0;box-shadow:0 0 0 1px #9cae6d}
 .camp-chat-mic.is-recording{background:#d47754;color:white;border-color:#f1d1bb;box-shadow:0 0 0 3px #d4775440}.camp-chat-mic:disabled{opacity:.55;cursor:wait}.camp-chat button:focus-visible,.camp-chat input:focus-visible{outline:3px solid #b08a31;outline-offset:3px}
 .camp-chat-status{font-size:12px;text-align:center;min-height:18px;line-height:1.5;margin:7px 0 0;color:#66715e}
+.camp-chat-course-rule{font-size:12px;line-height:1.5;margin:0 0 6px;color:#53634c;overflow-wrap:anywhere}
 .camp-chat-input{display:flex;gap:8px;margin-bottom:12px}.camp-chat-input input{min-width:0;width:100%;padding:10px;border:1px solid #ccd5bc;border-radius:12px;font-size:14px;background:#f6f7f0;color:#283d32}
 .camp-chat-hint{overflow:visible;background:#fff3d4;border:1px solid #dbbf7c;border-radius:12px;padding:12px;margin-bottom:10px;font-size:13px}.camp-chat-hint p{margin:5px 0;overflow-wrap:anywhere}
 .camp-chat [hidden],.camp-chat-overlay[hidden]{display:none!important}.learning-settings{display:grid;gap:12px;padding:16px 0}.learning-settings label{display:grid;gap:7px}.learning-settings select{width:100%;min-height:44px;max-width:100%;padding:8px;background:var(--paper,#fff8df);color:var(--ink,#392719);border:1px solid var(--gold,#b78636);border-radius:8px}
@@ -189,6 +190,7 @@
 
 @media(max-height:550px) and (min-width:600px){
  .camp-chat.is-guided .camp-chat-footer{display:grid;grid-template-columns:minmax(150px,1fr) auto;gap:4px 12px;align-items:center;}
+ .camp-chat.is-guided .camp-chat-course-rule{grid-column:1/-1;margin:0;}
  .camp-chat.is-guided .camp-chat-input{margin:0;}
  .camp-chat.is-guided .camp-chat-actions{gap:8px;}
  .camp-chat.is-guided .camp-chat-status{grid-column:1/-1;margin:0;min-height:0;}

@@ -57,15 +57,19 @@ export function createRoleTitleController({
         const lp = localPlay();
         if (lp.active) {
             persist();
+            if (ctx.storageWarning && ctx.stage !== 'title') {
+                toast('当前进度尚未保存，请勿关闭页面。请检查浏览器存储或重试。');
+                return;
+            }
             lp.leave();
         }
-        earth.resetSession();
-        spellSound.stop();
         persist();
         if (ctx.storageWarning && ctx.stage !== 'title') {
             toast('当前进度尚未保存，请勿关闭页面。请检查浏览器存储或重试。');
             return;
         }
+        earth.resetSession();
+        spellSound.stop();
         close();
         rewardFeedback.reset();
         globalReward.reset();

@@ -25,14 +25,14 @@ export function bossPortrait(assets,d){
     requestAnimationFrame(paint);return stage;
 }
 
-export function renderDungeons(root,{assets,save,dungeonLoading=null,social=null},cb){
+export function renderDungeons(root,{assets,save,dungeonLoading=null,social=null,dungeonId=null},cb){
     root.replaceChildren();root.className='overlay visible';
     const content=assets.content,active=dungeonFor(content,save.zone);
     const modal=el('section','modal wide dungeon-modal');modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','副本冒险');
     const header=el('header','modal-header',el('h2','','副本冒险'),createCloseButton(cb.close));
     const body=el('div','modal-body'),toolbar=el('div','dungeon-toolbar'),tabs=el('div','gui-tabs dungeon-tabs');
     const list=el('div','dungeon-list'),footer=el('div','dungeon-pagination');
-    let filter='island',page=0;const pageSize=6;
+    let filter=dungeonId?'all':'island',page=0,focusTarget=!!dungeonId;const pageSize=6;
     const filters=[['island','本岛秘境'],['tower','试炼之塔'],['elite','剧情精英'],['all','全部副本'],['recommended','适合我'],['progress','进行中']];
     for(const [key,label]of filters){const b=button(label,()=>{filter=key;page=0;draw();});b.dataset.filter=key;tabs.append(b);}
     toolbar.append(tabs,el('p','muted','副本中不会自动回血，进入后需用现有生命通关。'));modal.append(header,toolbar);
@@ -46,6 +46,7 @@ export function renderDungeons(root,{assets,save,dungeonLoading=null,social=null
             .filter(d=>filter==='island'?d.island===(save.dungeonReturn?.zone||save.zone):filter==='tower'?d.kind==='tower':filter==='elite'?d.kind==='elite':true)
             .filter(d=>filter==='recommended'?d.recommendedLevel<=(save.level||1)+5:filter==='progress'?!!dungeonProgress(save)?.[d.id]&&((dungeonProgress(save)[d.id].cleared?.length||0)<d.arenas.length):true)
             .sort((a,b)=>social?.team?.length?Math.abs(a.recommendedLevel-(save.level+social.team.reduce((n,p)=>n+p.level,0))/(social.team.length+1))-Math.abs(b.recommendedLevel-(save.level+social.team.reduce((n,p)=>n+p.level,0))/(social.team.length+1)):a.recommendedLevel-b.recommendedLevel);
+        if(focusTarget){const index=rows.findIndex(d=>d.id===dungeonId);if(index>=0)page=Math.floor(index/pageSize);focusTarget=false;}
         const pages=Math.max(1,Math.ceil(rows.length/pageSize));page=Math.min(page,pages-1);
         for(const d of rows.slice(page*pageSize,(page+1)*pageSize)){
             const cleared=dungeonProgress(save)?.[d.id]?.cleared.length||0,total=d.arenas.length,complete=cleared===total;

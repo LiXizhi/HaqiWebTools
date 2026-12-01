@@ -162,6 +162,7 @@ test('release hashes all runtime data, is repeatable, and distinguishes previews
         fs.copyFileSync(new URL('../uploadRelease.mjs', import.meta.url), path.join(root, 'uploadRelease.mjs'));
         fs.mkdirSync(path.join(root, 'scripts'));
         fs.copyFileSync(new URL('../scripts/sync_keepwork_apps_release.mjs', import.meta.url), path.join(root, 'scripts/sync_keepwork_apps_release.mjs'));
+        fs.copyFileSync(new URL('../scripts/release_quality_gate.mjs', import.meta.url), path.join(root, 'scripts/release_quality_gate.mjs'));
         fs.mkdirSync(path.join(root, 'dist/data'), { recursive: true });
         for (const page of ['Haqi', 'HaqiOfficialWebsite', 'HaqiPromo']) {
             fs.writeFileSync(path.join(root, `dist/${page}.html`), '<html><head></head><body></body></html>');
@@ -170,21 +171,32 @@ test('release hashes all runtime data, is repeatable, and distinguishes previews
         fs.writeFileSync(data, '{}');
         // Async spawn instead of spawnSync: blocked sandboxes and some CI hosts
         // reject synchronous child process creation (EBUSY) while allowing async.
-        const run = () => new Promise((resolve, reject) => {
-            const child = spawn(process.execPath, [path.join(root, 'uploadRelease.mjs'), '--dry-run'], { stdio: 'ignore' });
+        let errorOutput = '';
+        const run = (flags = ['--dry-run']) => new Promise((resolve, reject) => {
+            errorOutput = '';
+            const child = spawn(process.execPath, [path.join(root, 'uploadRelease.mjs'), ...flags], {
+                stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, HAQI_RELEASE_QA_REPORT: '' },
+            });
+            child.stderr.on('data', chunk => { errorOutput += chunk; });
             child.on('error', reject);
             child.on('exit', code => resolve(code ?? 1));
         });
         const read = () => JSON.parse(fs.readFileSync(path.join(root, 'release/manifest.json'), 'utf8'));
-        assert.equal(await run(), 0);
+        assert.equal(await run(), 0, errorOutput);
         const first = read();
+        const formal = path.join(root, 'release/Haqi_v1.html');
+        fs.writeFileSync(formal, 'previous approved release');
+        assert.notEqual(await run(['--verify-only']), 0);
+        assert.match(errorOutput, /HAQI_RELEASE_QA_REPORT/);
+        assert.deepEqual(read(), first, 'blocked publication must preserve the previous manifest');
+        assert.equal(fs.readFileSync(formal, 'utf8'), 'previous approved release');
         assert.equal(first.verified, false);
         assert.ok(fs.readFileSync(path.join(root, 'release/HaqiOfficialWebsite_preview.html'), 'utf8').includes(`<base href="${first.base}">`));
         assert.ok(fs.readFileSync(path.join(root, 'release/HaqiPromo_preview.html'), 'utf8').includes(`<base href="${first.base}">`));
         assert.match(fs.readFileSync(path.join(root, 'release/HaqiPromo_preview.html'), 'utf8'), /location\.replace\(new URL\('HaqiPromo\.html'\+location\.search\+location\.hash/);
         assert.doesNotMatch(fs.readFileSync(path.join(root, 'release/Haqi_preview.html'), 'utf8'), /location\.replace/);
         assert.equal(fs.existsSync(path.join(root, 'release/HaqiCombatSim_preview.html')), false);
-        assert.equal(fs.existsSync(path.join(root, 'release/Haqi_v1.html')), false);
+        assert.equal(fs.readFileSync(formal, 'utf8'), 'previous approved release');
         assert.ok(fs.readFileSync(path.join(root, 'release/Haqi_preview.html'), 'utf8').includes(`<base href="${first.base}">`));
         assert.equal(await run(), 0);
         assert.equal(read().hash, first.hash);
@@ -283,4 +295,21 @@ test('CDN-only release never publishes apps or copies Maisi wrappers',async()=>{
   syncAppsRelease:()=>calls.push('apps'),syncMaisiRelease:()=>calls.push('maisi'),
  });
  assert.deepEqual(calls,[]);
+});
+
+test('verified CDN staging preserves local formal wrappers until quality approval', () => {
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'haqi-cdn-staging-'));
+ const dist=path.join(root,'dist'),release=path.join(root,'release');
+ const pages=['Haqi','HaqiOfficialWebsite','HaqiPromo'];
+ const names=[...pages.map(page=>`${page}_v1.html`),'HaqiOfficialWebsite.html'];
+ try {
+  fs.mkdirSync(dist);fs.mkdirSync(release);
+  for(const page of pages)fs.writeFileSync(path.join(dist,`${page}.html`),'<html><head></head></html>');
+  for(const name of names)fs.writeFileSync(path.join(release,name),`approved ${name}`);
+  const source=fs.readFileSync(new URL('../uploadRelease.mjs',import.meta.url),'utf8');
+  const block=source.slice(source.indexOf('// Only advertise'),source.lastIndexOf('if (manifest.verified) {'));
+  vm.runInNewContext(block,{fs,path,dist,release,pages,manifest:{verified:true},args:new Set(['--cdn-only']),base:'https://example.invalid/candidate/',console:{log(){}}});
+  for(const name of names)assert.equal(fs.readFileSync(path.join(release,name),'utf8'),`approved ${name}`);
+  for(const page of pages)assert.match(fs.readFileSync(path.join(release,`${page}_preview.html`),'utf8'),/https:\/\/example.invalid\/candidate\//);
+ } finally {fs.rmSync(root,{recursive:true,force:true});}
 });

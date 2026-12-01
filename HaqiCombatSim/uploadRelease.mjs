@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { maisiCandidates, syncMaisiRelease, syncAppsRelease } from './scripts/sync_keepwork_apps_release.mjs';
+import { collectReleaseFiles, releaseFingerprint, assertReleaseQualityGate } from './scripts/release_quality_gate.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(root, 'dist');
@@ -14,27 +15,17 @@ const args = new Set(process.argv.slice(2));
 for (const arg of args) if (!['--dry-run', '--verify-only', '--isolated', '--cdn-only', '--skip-maisi'].includes(arg)) throw new Error(`未知参数：${arg}`);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
-function collect(directory, prefix = '') {
-    return fs.readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name, 'en')).flatMap(entry => {
-        const relative = `${prefix}${entry.name}`;
-        const absolute = path.join(directory, entry.name);
-        if (entry.isSymbolicLink() || entry.name.startsWith('.')) throw new Error(`不允许发布隐藏文件或链接：${relative}`);
-        if (entry.isDirectory()) return collect(absolute, `${relative}/`);
-        // Static artwork/audio already has permanent URLs in the media manifests.
-        // Defensively skip any manually added media; Vite never emits it either.
-        if (/\.(webp|ogg|wav)$/i.test(entry.name)) return [];
-        const localeText = /^data\/adventure\/locale\/[A-Za-z0-9._-]+\.txt$/.test(relative);
-        const wordLexicon = /^assets\/word_(?:zh|en|ja|ko)-[A-Za-z0-9_-]+\.txt$/.test(relative);
-        if (!localeText && !wordLexicon && !/\.(html|js|css|json)$/.test(entry.name)) throw new Error(`不允许发布此类型：${relative}`);
-        const bytes = fs.readFileSync(absolute);
-        return [{ path: relative, bytes: bytes.length, sha256: sha256(bytes) }];
-    });
-}
-
-const files = collect(dist);
+const files = collectReleaseFiles(dist);
 for (const page of pages) if (!files.some(file => file.path === `${page}.html`)) throw new Error(`缺少 ${page}.html，请先构建`);
 // Every runtime file contributes: data-only and media-only edits get new URLs too.
-const hash = sha256(JSON.stringify(files)).slice(0, 16);
+const hash = releaseFingerprint(files);
+// CDN staging may run independently; switching formal entries always needs a
+// matching fresh-character browser run and arithmetic/reward regression report.
+if (!args.has('--dry-run') && !args.has('--cdn-only')) {
+    const reportPath = process.env.HAQI_RELEASE_QA_REPORT;
+    if (!reportPath) throw new Error('正式发布需要 HAQI_RELEASE_QA_REPORT；先运行 scripts/run_release_quality_gate.mjs。');
+    assertReleaseQualityGate(JSON.parse(fs.readFileSync(reportPath, 'utf8')), hash);
+}
 const payload = path.join(root, '.asset-cache', 'release-payload', hash);
 const base = `https://cdn.keepwork.com/haqi/haqicombatsim/release/${hash}/`;
 const manifest = { version: 1, hash, base, verified: false, files };
@@ -86,6 +77,7 @@ if (!args.has('--dry-run')) {
 
 // Only advertise deployable wrappers after every uploaded file has been checked.
 if (manifest.verified || args.has('--dry-run')) {
+    const formal = manifest.verified && !args.has('--cdn-only');
     for (const page of pages) {
         const html = fs.readFileSync(path.join(dist, `${page}.html`), 'utf8');
         // A CDN base also changes fragment-only anchors. Resolve them against the
@@ -93,11 +85,11 @@ if (manifest.verified || args.has('--dry-run')) {
         const fragmentRouting = `<script>for(const type of ['click','auxclick'])document.addEventListener(type,event=>{const anchor=event.target.closest?.('a[href^="#"]');if(anchor)anchor.href=new URL(anchor.getAttribute('href'),location.href).href;});</script>`;
         const promoRouting = page === 'HaqiPromo' ? `<script>location.replace(new URL('HaqiPromo.html'+location.search+location.hash,${JSON.stringify(base)}).href);</script>` : '';
         const output = html.replace(/<head>/i, `<head>\n  <base href="${base}">\n  ${promoRouting}\n  ${fragmentRouting}`);
-        const suffix = manifest.verified ? '_v1' : '_preview';
+        const suffix = formal ? '_v1' : '_preview';
         fs.writeFileSync(path.join(release, `${page}${suffix}.html`), output);
         const preview = path.join(release, `${page}_preview.html`);
-        if (manifest.verified && fs.existsSync(preview)) fs.writeFileSync(preview, output);
-        if (manifest.verified && page === 'HaqiOfficialWebsite') fs.writeFileSync(path.join(release, `${page}.html`), output);
+        if (formal && fs.existsSync(preview)) fs.writeFileSync(preview, output);
+        if (formal && page === 'HaqiOfficialWebsite') fs.writeFileSync(path.join(release, `${page}.html`), output);
         console.log(`${manifest.verified ? '已验证' : '仅预览，尚未上传'}：${base}${page}.html`);
     }
 }

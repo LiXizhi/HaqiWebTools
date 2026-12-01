@@ -4,18 +4,18 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {learningLesson} from '../js/learning_language_core.js';
 import {parseLocaleFile} from '../js/locale_core.js';
-import {openingFriendAnswer} from '../js/opening_journey_core.js';
+import {openingFriendAnswer,openingPetDeployed} from '../js/opening_journey_core.js';
 import {tr,fill,setTranslator} from '../js/locale_runtime.js';
 const source=fs.readFileSync(new URL('../js/views/adventure/view_opening_journey.js',import.meta.url),'utf8');
-function render(phase,{joined=true,full=false,generic=false,language='en',actionResult=()=>true,listenResult=()=>true,navigationResult=()=>true}={} ){
+function render(phase,{joined=true,full=false,support=false,generic=false,language='en',actionResult=()=>true,listenResult=()=>true,navigationResult=()=>true}={} ){
  const all=[],document={body:{},activeElement:null};
  function el(tag,cls='',...children){const n={tag,className:cls,children,dataset:{},attributes:{},events:{},disabled:false,textContent:typeof children[0]==='string'?children[0]:'',setAttribute(k,v){this.attributes[k]=v;},removeAttribute(k){delete this.attributes[k];},append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;},contains(node){return this===node||this.children.some(child=>child?.contains?.(node));},querySelectorAll(){return all.filter(node=>['button','input'].includes(node.tag)&&this.contains(node));},addEventListener(key,fn){this.events[key]=fn;},querySelector(){return null;},focus(){this.focused=true;document.activeElement=this;}};all.push(n);return n;}
- const calls=[],state={phase,petId:'gululu'};
+ const calls=[],state={version:1,phase,petId:'gululu'};
  const context=vm.createContext({document,learningLesson,tr,fill,el,button:(label,action,cls)=>Object.assign(el('button',cls,label),{click:action}),art:()=>el('canvas'),petPortrait:()=>el('div','pet-sheet'),guidePet:()=>5,OPENING_PET:6,
- openingJourney:()=>state,openingJourneyMilestones:()=>[{label:'认识伙伴',complete:phase==='done'}],openingFriendAnswer,createCloseButton:action=>Object.assign(el('button','close-button'),{click:action})});
+ openingJourney:()=>state,openingJourneyMilestones:()=>[{label:'认识伙伴',complete:phase==='done'}],openingFriendAnswer,openingPetDeployed,createCloseButton:action=>Object.assign(el('button','close-button'),{click:action})});
  vm.runInContext(source.slice(source.indexOf('export function')).replaceAll('export function','function'),context);
  const cb=Object.fromEntries(['close','go','pets','continue','explore','listen','wordplay'].map(key=>[key,()=>{calls.push(key);return navigationResult(key);}]));cb.action=value=>{calls.push(value);return actionResult(value);};cb.listen=options=>{calls.push('listen');return listenResult(options);};
- const root=el('div'),model={assets:{content:{npcs:{36201:{portrait:'moni'}},pets:{}}},save:{languageLearning:{target:language},heroSlot:0,formation:joined?['hero','gululu',null,null]:full?['hero','a','b','c']:['hero',null,null,null],pets:{gululu:{speciesId:6,name:'咕噜噜'}}}};
+ const root=el('div'),model={assets:{content:{npcs:{36201:{portrait:'moni'}},pets:{}}},save:{openingJourney:state,languageLearning:{target:language},heroSlot:0,formation:support?(full?['gululu','a','b','c']:['gululu',null,null,null]):joined?['hero','gululu',null,null]:full?['hero','a','b','c']:['hero',null,null,null],pets:{gululu:{speciesId:6,name:'咕噜噜'}}}};
  if(generic)context.renderPetWelcome(root,model,'gululu',cb);else context.renderOpeningJourney(root,model,cb);
  return {all,calls,root,document,modal:root.children[0],button:label=>all.find(n=>n.tag==='button'&&n.textContent===label)};
 }
@@ -162,6 +162,9 @@ for(const locale of ['en','ja','ko'])test('opening '+locale+' UI preserves Chine
  const table=parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+locale+'.txt',import.meta.url),'utf8'));
  setTranslator(text=>table[text]||text,locale);
  try{
+  const supportText='咕噜噜正在主角位支援。请安排到其他卡位，才能一起完成挑战。';
+  assert.ok(table[supportText]&&table[supportText]!==supportText);
+  assert.equal(tr(supportText),table[supportText]);
   const ui=render('explain',{language:'zh-CN'}),lesson=learningLesson('zh-CN');
   const action=ui.button(lesson.friend+' · '+table['我们是朋友']);assert.ok(action);
   assert.equal(ui.modal.attributes['aria-label'],table['第一次搭档']);
@@ -279,4 +282,12 @@ test('opening normal Enter submits the friend answer after composition finishes'
  let prevented=false;input.onkeydown({key:'Enter',preventDefault(){prevented=true;}});
  assert.equal(prevented,false);if(!prevented)ui.all.find(n=>n.tag==='form').onsubmit({preventDefault(){}});
  assert.equal(ui.calls.length,1);assert.equal(ui.calls[0].text,'We are friends.');assert.equal(input.enterKeyHint,'send');
+});
+
+for(const full of [false,true])test('support companion requests independent deployment with full='+full,()=>{
+ const ui=render('showcase',{support:true,full});
+ assert.equal(ui.button('带它出发'),undefined);
+ assert.ok(ui.all.some(n=>n.textContent==='咕噜噜正在主角位支援。请安排到其他卡位，才能一起完成挑战。'));
+ if(full){assert.equal(ui.button('加入队伍'),undefined);assert.equal(ui.button('打开宠物面板').className,'primary');}
+ else assert.ok(ui.button('加入队伍'));
 });

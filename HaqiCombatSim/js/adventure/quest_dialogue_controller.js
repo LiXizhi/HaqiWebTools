@@ -11,6 +11,7 @@ import {
     catalogAcceptBlock,
     catalogGoalRows,
     catalogQuestReady,
+    catalogTalksForNpc,
     trackedQuestIds,
 } from '../adventure_catalog_quests_core.js';
 import { dungeonFor } from '../adventure_dungeons_core.js';
@@ -327,7 +328,33 @@ export function createQuestDialogueController({
         });
     }
 
-    function trackCatalog(id) {
+    async function loadCatalogDungeon(id, goal) {
+        const ctx = getContext(), { save, roleEpoch } = ctx;
+        const zone = save.zone, position = JSON.stringify(save.position), ids = JSON.stringify(trackedIds(ctx));
+        let cancelled = false;
+        const cancel = () => { cancelled = true; };
+        cancelPendingFollow = cancel;
+        const current = () => {
+            const latest = getContext();
+            if (cancelled || latest.save !== save || latest.roleEpoch !== roleEpoch || latest.stage !== 'world'
+                || latest.panel || latest.dialog || latest.destination || latest.path?.length || save.zone !== zone
+                || JSON.stringify(save.position) !== position || JSON.stringify(trackedIds(latest)) !== ids) return false;
+            const content = latest.assets.content, quest = content.catalogQuests.byId[id];
+            const next = catalogGoalRows(save, content, quest, A.catalogStatSnapshot(save, content)).find(g => g.value < g.count);
+            return A.questState(save, id).accepted && !A.questState(save, id).claimed && JSON.stringify(next) === JSON.stringify(goal);
+        };
+        try {
+            await ctx.assets.dungeons.preload();
+        } catch (error) {
+            if (current()) toast('副本加载失败：{message}，请重试。', { message: error.message });
+            return;
+        } finally {
+            if (cancelPendingFollow === cancel) cancelPendingFollow = () => {};
+        }
+        if (current()) return trackCatalog(id, true);
+    }
+
+    function trackCatalog(id, loaded = false) {
         const ctx = getContext();
         const { save, assets, world } = ctx;
         const c = assets.content;
@@ -343,6 +370,8 @@ export function createQuestDialogueController({
         }
         if (!state.accepted && (!c.npcs[quest.startNpc] || quest.startNpc === -1)) {
             A.applyAction(save, c, { type: 'accept-catalog', questId: id, npcId: quest.startNpc });
+            persist();
+            if (getContext().storageWarning) return;
             toast('已接取：{title}', { title: quest.title });
             paintHud();
             return;
@@ -366,8 +395,18 @@ export function createQuestDialogueController({
                 walkTo({ ...placed, kind: 'npc', questDialogue: true }, true);
                 return;
             }
+            const hiddenTalk = c.npcs[npcId].hidden && goal?.kind === 'talk'
+                && catalogTalksForNpc(save, c, npcId, snap).find(row => row.quest.id === id && row.talk.dialog?.length);
+            if (hiddenTalk) {
+                close();
+                getContext().setDialog({ npcId, npc: c.npcs[npcId], fromQuestTracking: true });
+                startQuestTalk(hiddenTalk.talk, true);
+                return;
+            }
             if (!state.accepted) {
                 A.applyAction(save, c, { type: 'accept-catalog', questId: id, npcId: quest.startNpc });
+                persist();
+                if (getContext().storageWarning) return;
                 toast('已接取：{title}', { title: quest.title });
                 paintHud();
                 return;
@@ -393,6 +432,9 @@ export function createQuestDialogueController({
         }
         if (goal && (goal.kind === 'kill' || goal.kind === 'loot')) {
             const encounter = catalogGoalEncounter(c, goal, save.zone, quest.region);
+            if (!encounter && !loaded && assets.dungeons?.preload && c.dungeons?.some(d => d.kind !== 'city' && d.loaded === false)) {
+                return loadCatalogDungeon(id, goal);
+            }
             if (encounter && !dungeonFor(c, encounter.zone) && save.zone !== encounter.zone) {
                 travel(encounter.zone);
                 if (getContext().save.zone !== encounter.zone) return;
@@ -404,12 +446,12 @@ export function createQuestDialogueController({
             }
             if (encounter) {
                 toast('前往副本挑战{name}', { name: goal.name });
-                openPanel('dungeons');
+                openPanel('dungeons', { dungeonId: dungeonFor(c, encounter.zone)?.id });
                 return;
             }
             const blocked = catalogGoalEncounter(c, goal, save.zone, quest.region, true);
             if (blocked?.blocked?.length) {
-                toast(blocked.blocked.join('；'));
+                toast('目前还无法挑战这个目标。可以保留任务，先做其他任务。');
                 return;
             }
             toast('{name}不在当前已开放的遭遇里。', { name: goal.name });
@@ -512,8 +554,7 @@ export function createQuestDialogueController({
             }
         }
         if (c.catalogQuests?.byId[id]) {
-            trackCatalog(id);
-            return;
+            return trackCatalog(id);
         }
         if (dungeonFor(c, latest.save.zone) && !quest) return;
         const chapter = c.quests.find(item => item.id === id) || (!quest && A.currentQuest(latest.save, c));

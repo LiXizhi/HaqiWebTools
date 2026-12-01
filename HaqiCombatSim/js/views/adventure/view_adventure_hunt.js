@@ -1,3 +1,4 @@
+import {fill} from '../../locale_runtime.js';
 import {magicStarCombatLevel} from '../../adventure_magic_star_core.js';
 import {HUNT_ID,HUNT_MARK,EQUIPMENT_ESSENCE,HUNT_EQUIPMENT,huntParams,huntStatus,duplicateSalvageQuotes,bulkSalvageQuote} from '../../adventure_hunt_core.js';
 import {equipmentBaseAttributes,signedAttribute} from '../../adventure_equipment_core.js';
@@ -95,6 +96,8 @@ export function renderHuntForge(body,model,cb,{el,button,art}){
  if(firstUpgrade)workshop.append(el('p','hunt-upgrade-hint',`余烬帽首次强化需要 ${firstUpgrade.cost[1]} ${c.items[firstUpgrade.cost[0]].name}。获得珍品后，可从上方装备详情进入强化。祝福魔珠供需要它的其他装备使用。`));
  for(const recipe of p.recipes){
   const block=el('section','hunt-recipe',el('strong','',`${c.items[recipe.itemId].name} ×${recipe.count}`),el('p','',`${recipe.essence} 装备精华 + ${recipe.coins} 奇豆`));
+  const owned=save.inventory[recipe.itemId]||0;
+  block.append(el('p','muted hunt-recipe-stock',fill('{item}：现有 {owned}，锻造后 {after}',{item:c.items[recipe.itemId].name,owned,after:owned+recipe.count}).text));
   const missing=[];
   if(essence<recipe.essence)missing.push(`${recipe.essence-essence} 装备精华`);
   if(coins<recipe.coins)missing.push(`${recipe.coins-coins} 奇豆`);

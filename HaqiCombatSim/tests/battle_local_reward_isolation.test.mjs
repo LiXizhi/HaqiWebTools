@@ -130,3 +130,13 @@ test('only the role with personal tea receives post-victory full recovery',()=>{
  }
 });
 
+
+test('local defeat rune summaries use each player resources instead of shared battle usage',()=>{
+ const {saves,pending,battle}=setup([null,null]);battle.winner='far';battle.runeUsed={23104:9};
+ const ids=battle.localHumanIds||Object.keys(battle.localHumans);
+ battle.localHumans[ids[0]].runeUsed={};battle.localHumans[ids[1]].runeUsed={23104:1};
+ const before=JSON.stringify({saves,pending,battle});
+ const results=buildLocalBattleResults({saves,battle,pending,assets:{content},now:1});
+ assert.deepEqual(results.map(row=>row.usedRuneCount),[0,1]);
+ assert.equal(JSON.stringify({saves,pending,battle}),before);
+});

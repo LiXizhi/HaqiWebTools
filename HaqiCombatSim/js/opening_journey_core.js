@@ -78,10 +78,14 @@ export function validateOpeningJourney(save){
   assert(typeof event.id==='string'&&event.id.length>0&&event.id.length<=100&&event.input==='text'&&LEARNING_LANGUAGES.includes(event.language)&&event.itemId==='opening-friend'&&Number.isFinite(event.at)&&event.at>=0,'新手语言记录无效');
  }
 }
+export function openingPetDeployed(save){
+ const petId=openingJourney(save)?.petId;
+ return !!petId&&!!save.formation?.some((id,index)=>id===petId&&index!==save.heroSlot);
+}
 export function openingJourneyTarget(save){
  const state=openingJourney(save);
  if(!state||state.phase==='done')return null;
- if(state.phase==='showcase'&&!save.formation?.includes(state.petId))return {id:36201,kind:'npc',objective:'先安排咕噜噜上场，再一起挑战。'};
+ if(state.phase==='showcase'&&!openingPetDeployed(save))return {id:36201,kind:'npc',objective:'先安排咕噜噜上场，再一起挑战。'};
  const rows={
   offer:[36211,'去找青龙。'],
   guide:[36201,'去莫尼身边看看。'],
@@ -145,9 +149,11 @@ export function applyOpeningJourney(save,content,action){
 }
 function joinOpeningPet(save,state){
  assert(save.pets[state.petId],'先打开宠物背包查看咕噜噜');
- if(save.formation.includes(state.petId))return;
+ if(openingPetDeployed(save))return;
  const slot=save.formation.findIndex((id,index)=>id===null&&index!==save.heroSlot);
  assert(slot>=0,'队伍满了，请在宠物面板留出一个位置');
+ const supportSlot=save.formation.indexOf(state.petId);
+ if(supportSlot>=0)save.formation[supportSlot]=null;
  save.formation[slot]=state.petId;
 }
 export function openingJourneyWon(save,pending){

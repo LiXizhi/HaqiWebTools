@@ -3,7 +3,7 @@ import {el,button,art} from './primitives.js';
 import {guidePet} from '../../companion_guide_core.js';
 import {createCloseButton} from '../../ui/controls.js';
 import {petPortrait} from './view_adventure_pets.js';
-import {OPENING_PET,openingJourney,openingJourneyMilestones,openingFriendAnswer} from '../../opening_journey_core.js';
+import {OPENING_PET,openingJourney,openingJourneyMilestones,openingFriendAnswer,openingPetDeployed} from '../../opening_journey_core.js';
 import {tr,fill} from '../../locale_runtime.js';
 
 export function renderOpeningJourney(root,model,cb){
@@ -123,11 +123,12 @@ export function renderOpeningJourney(root,model,cb){
   action('放入宠物背包',{step:'rescue',join:false},full);
   if(full&&cb.pets)actions.append(button('打开宠物面板',navigate(cb.pets),'secondary'));
  }else if(state.phase==='showcase'){
-  const joined=model.save.formation.includes(state.petId),full=!model.save.formation.some((id,index)=>id===null&&index!==model.save.heroSlot);
+  const joined=openingPetDeployed(model.save),full=!model.save.formation.some((id,index)=>id===null&&index!==model.save.heroSlot);
   body.append(el('p','opening-pet-award','咕噜噜'));
   portrait.setAttribute('aria-label',tr('咕噜噜 · 棉花啾兔'));
   say(joined?'以后，我陪你冒险！':'让我加入队伍吧！');
   if(!joined){
+   if(model.save.formation[model.save.heroSlot]===state.petId)body.append(el('p','opening-join-hint','咕噜噜正在主角位支援。请安排到其他卡位，才能一起完成挑战。'));
    if(!full)action('加入队伍',{step:'join'},true);
    else body.append(el('p','opening-join-hint','队伍已满，先在宠物面板留出一个位置。'));
    if(cb.pets)actions.append(button('打开宠物面板',navigate(cb.pets),full?'primary':'secondary'));

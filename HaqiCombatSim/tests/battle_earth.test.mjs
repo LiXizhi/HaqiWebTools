@@ -117,14 +117,14 @@ import {durableSave,runtimeValues,restoreRuntime} from '../js/adventure_storage_
 const read=file=>JSON.parse(fs.readFileSync(new URL('../'+file,import.meta.url)));
 const content=read('data/adventure/chapter.json');
 content.worldMaps=Object.fromEntries(Object.entries(content.worldMapIndex.islands).map(([id,info])=>[id,read(info.file)]));
-function serviceHarness({beforeFetch=async()=>{},cityCsv=null,terrainType='grass',editCity=()=>{}}={}){
+function serviceHarness({beforeFetch=async()=>{},cityCsv=null,terrainType='grass',editCity=()=>{},getNatureTime}={}){
     const requests=[],source=structuredClone(content);source.pets=read('data/adventure/pets.json').pets;
     const fetcher=async url=>{await beforeFetch(url);requests.push(url);if(url.startsWith('data/')){const data=read(url);if(url.endsWith('/cities/shenzhen.json')){data.art.landmarks.atlas=null;editCity(data);}return {ok:true,json:async()=>data};}
         if(/\.(png|webp)$/.test(url))return {ok:true,blob:async()=>({})};
         if(url.includes('.csv'))return {ok:true,text:async()=> cityCsv??'wikiDataId,name,country_name,lat,lon,native_name\nQ60,纽约,美国,40.758,-73.985,New York\nQ15174,深圳,中国,22.5431,114.0579,深圳'};
         throw Error('Unexpected request '+url);
     };
-    const service=createEarthService({content:source,fetcher,decodeOverview:async()=>({key:'overview',width:2,height:2,bytes:16}),decode:async(blob,palette,key)=>({key,width:2,height:2,indices:new Uint8Array([0,0,0,0]),types:[terrainType],bytes:20})});
+    const service=createEarthService({content:source,fetcher,getNatureTime,decodeOverview:async()=>({key:'overview',width:2,height:2,bytes:16}),decode:async(blob,palette,key)=>({key,width:2,height:2,indices:new Uint8Array([0,0,0,0]),types:[terrainType],bytes:20})});
     return {service,requests,source};
 }
 test('Earth service construction and importing scene rules perform zero network requests',()=>{
@@ -418,7 +418,7 @@ test('streaming preserves the current buildings and painter until replacement ar
 
 test('snow and crop scenes generate their actual biome details reproducibly',async()=>{
     for(const terrainType of ['snow','crops']){
-        const {service}=serviceHarness({terrainType,cityCsv:'wikiDataId,name,country_name,lat,lon,native_name\n'});
+        const {service}=serviceHarness({terrainType,cityCsv:'wikiDataId,name,country_name,lat,lon,native_name\n',getNatureTime:()=>Date.UTC(2026,6,1)});
         const first=await service.prepare({lon:0,lat:60});
         const trees=structuredClone(first.world.trees);
         assert.ok(trees.length>0);

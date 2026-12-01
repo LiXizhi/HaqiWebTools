@@ -5,10 +5,11 @@ import * as A from '../js/adventure_core.js';
 import * as P from '../js/combat_pve_core.js';
 import {SimpleBot} from '../js/combat_policy_core.js';
 import {installExpansion} from '../js/adventure_expansion_core.js';
-import {openingJourneyTarget,openingJourneyWon,openingJourneyMilestones,openingFriendAnswer,openingJourneyScene,openingCompanionEvent,openingGuideAnchor} from '../js/opening_journey_core.js';
+import {openingJourneyTarget,openingJourneyWon,openingJourneyMilestones,openingFriendAnswer,openingJourneyScene,openingCompanionEvent,openingGuideAnchor,openingPetDeployed} from '../js/opening_journey_core.js';
 import {checkedProgress} from '../js/adventure_cloud_core.js';
 import {persistReward} from '../js/adventure_reward_persistence.js';
 import {initializePetWorld} from '../js/adventure_pet_world_core.js';
+import {addPet} from '../js/adventure_pets_core.js';
 import {openingResultGuidance} from '../js/opening_result_guidance_core.js';
 const read=file=>JSON.parse(fs.readFileSync(new URL('../data/'+file,import.meta.url)));
 test('guide leads toward Moni only during the outdoor guide step without changing the save',()=>{
@@ -123,6 +124,60 @@ test('English route recruits one usable companion and a real second fight comple
  assert.equal(result.winner,'near');
  assert.equal(result.guidance.title,'第一次搭档挑战成功');
  assert.equal(save.openingJourney.phase,'done');
+});
+test('support companion must move to an independent slot before the opening challenge',()=>{
+ const save=fresh();guide(save,'talk');
+ act(save,'explain',{text:'We are friends.',receipt:'support-companion',at:1});
+ act(save,'rescue',{join:true});
+ const petId=save.openingJourney.petId,petSlot=save.formation.indexOf(petId);
+ A.applyAction(save,content,{type:'formation',slots:[...save.formation],heroSlot:petSlot});
+ assert.equal(openingPetDeployed(save),false);
+ assert.equal(openingJourneyTarget(save).id,36201);
+ A.beginEncounter(save,content,'ice-scout',{now:1000000});
+ assert.equal(save.pendingEncounter.party.some(p=>p.speciesId==='legacy_gululu'),false);
+ openingJourneyWon(save,save.pendingEncounter);
+ assert.equal(save.openingJourney.phase,'showcase');
+ A.applyAction(save,content,{type:'retreat'});
+ const others=save.formation.filter(id=>id&&id!==petId);
+ act(save,'join');
+ assert.equal(save.formation[petSlot],null);
+ assert.equal(save.formation.filter(id=>id===petId).length,1);
+ assert.deepEqual(save.formation.filter(id=>id&&id!==petId),others);
+ assert.equal(openingPetDeployed(save),true);
+ assert.equal(openingJourneyTarget(save).id,'ice-scout');
+ const slots=[...save.formation];act(save,'join');assert.deepEqual(save.formation,slots);
+ const result=fight(save,'ice-scout',1031000);
+ assert.equal(result.winner,'near');assert.equal(save.openingJourney.phase,'done');
+ save.formation[save.formation.indexOf(petId)]=null;
+ assert.equal(openingJourneyTarget(save),null);
+});
+test('individual companion in a full support formation stays intact until a separate slot is freed',()=>{
+ const save=fresh();initializePetWorld(save,content);guide(save,'talk');
+ act(save,'explain',{text:'We are friends.',receipt:'full-support',at:1});
+ act(save,'rescue',{join:true});
+ const petId=save.openingJourney.petId,petSlot=save.formation.indexOf(petId);
+ const ids=[...Object.keys(save.pets)];
+ for(const species of Object.keys(content.pets)){
+  if(ids.length>=save.formation.length)break;
+  if(Object.values(save.pets).some(p=>p.speciesId===species))continue;
+  ids.push(addPet(save,content,species).id);
+ }
+ const slots=[...save.formation];
+ for(let i=0;i<slots.length;i++)if(slots[i]===null)slots[i]=ids.find(id=>!slots.includes(id));
+ A.applyAction(save,content,{type:'formation',slots,heroSlot:petSlot});
+ const before=[...save.formation];
+ assert.equal(openingJourneyTarget(save).id,36201);
+ assert.throws(()=>act(save,'join'),/队伍满/);
+ assert.deepEqual(save.formation,before);
+ const freed=slots.findIndex((id,index)=>index!==petSlot);slots[freed]=null;
+ A.applyAction(save,content,{type:'formation',slots,heroSlot:petSlot});
+ act(save,'join');
+ assert.equal(save.formation[petSlot],null);assert.equal(save.formation[freed],petId);
+ assert.equal(openingPetDeployed(save),true);
+ const unloaded=[...save.formation];unloaded[freed]=null;
+ A.applyAction(save,content,{type:'formation',slots:unloaded,heroSlot:petSlot});
+ assert.equal(openingPetDeployed(save),false);assert.equal(openingJourneyTarget(save).id,36201);
+ act(save,'join');assert.equal(openingPetDeployed(save),true);
 });
 test('battle route requires an actual matching victory and survives a saved checkpoint',()=>{
  let save=fresh();guide(save,'battle');

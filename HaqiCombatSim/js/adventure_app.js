@@ -313,6 +313,7 @@ const localPlay=createLocalPlay({
     control:(...args)=>controllerAction(...args),model:()=>model(),replaceSave:value=>{state.save=value;},activate:activateRole,toast,paintHud:()=>paintHud(),track:(...args)=>track(...args),travel,interact:(...args)=>interact(...args),sound:()=>toggleSound(),login:()=>void loginRoles(),mapDialogue,
     loadPetFile:(roleId,filePath)=>state.cloudClient.petFile(roleId,filePath),
     onCoreChange:()=>{persist();queueCloudSave();},
+    onStorageError:error=>{state.storageWarning=true;toast(error.message);},
     openMap:()=>openPanel('map'),openAccountPanel:(...args)=>openPanel(...args),refreshMembership:()=>membership.refresh(),onSpeech:(...args)=>awardLanguageSpeech(...args),
     socialTeam:()=>islandSocial.team,prepareSocialTeam:()=>islandSocial.preparedTeam(),socialActors:()=>islandSocial.actors,socialGesture:()=>islandSocial.gesture,socialAccount:(p,kind)=>islandSocial.select(p,kind),
     characterAffinity:(owner,p)=>roleConversation(owner).affinity(p),
@@ -403,6 +404,7 @@ function close({silent=false}={}){
     state.disposeCourseView();
     state.mapServersDispose?.();state.mapServersDispose=null;
     if(!silent&&!worldSession.canCloseHome())return;
+    questDialogue.cancelRewardFollow();
     worldSession.closeSessionOverlays();
     earth.closeAll();
     wordLearning.closeAll();

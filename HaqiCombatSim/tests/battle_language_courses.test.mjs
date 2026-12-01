@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import {WORD_LANGUAGES,parseWordLexicon,buildWordIndex,seedWordLexicon,wordTreeKey} from '../js/word_lexicon_core.js';
 import {validateLanguageCourses,courseWordCards,completeCourseStep,coursePosition,courseInteractionMatches,courseAnswerFeedback} from '../js/language_course_core.js';
 import {emptyLanguageTree} from '../js/language_tree_core.js';
@@ -14,6 +15,37 @@ import {focusJournalQuest,filterJournalQuests,journalQuestStatus} from '../js/ad
 const read=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
 const indexes=Object.fromEntries(WORD_LANGUAGES.map(l=>[l,buildWordIndex(parseWordLexicon(fs.readFileSync(new URL('../data/adventure/locale/word_'+l+'.txt',import.meta.url),'utf8'),l))]));
 const data=read('data/adventure/island-language-courses.json'),cards=read('data/kids/cards.json'),rows=courseWordCards(data,indexes,'Life_SingleHeal_Level0');
+
+test('scene controller explains reordered or repeated words without accepting them',{timeout:3000},async()=>{
+    const course=data.courses.find(c=>c.id==='en-fire-01'),step=course.steps[2],state=emptyLanguageTree();
+    seedWordLexicon(state,indexes.en);state.courses={[course.id]:{scene:{version:course.sceneVersion,next:2}}};
+    const save={zone:course.island,languageLearning:{target:'en'}},context={key:'isolated-controller-test',epoch:1};
+    let callbacks,painted,ready;
+    const loaded=new Promise(resolve=>{ready=resolve;});
+    const source=fs.readFileSync(new URL('../js/learning/island_language_course.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('export function openIslandLanguageCourse','function openIslandLanguageCourse');
+    const open=vm.runInNewContext(source+'\nopenIslandLanguageCourse;',{
+        loadLanguageCourses:async()=>({data,indexes}),coursePosition,completeCourseStep,courseInteractionMatches,courseAnswerFeedback,
+        languageTreeContext:()=>context,languageTreeStore:{async update(_key,reduce){return {state,persisted:true,result:reduce(state)};}},
+        wordLanguage:()=> 'en',wordTreeKey,migrateWordLexicon:()=>{},seedWordLexicon,
+        learningParams:()=>({interactionRange:3}),fill:(text,vars)=>({text:text.replace(/\{(\w+)\}/g,(_,key)=>vars[key])}),
+        AbortController,crypto:{randomUUID:()=> 'controller-receipt'},setInterval:()=>1,clearInterval:()=>{},setTimeout,clearTimeout,
+    });
+    const controller=open({getState:()=>({save,active:true,content:{}}),courseId:course.id,
+        interaction:{...step.interaction,zone:course.island,distance:0},actor:{name:'Test'},
+        voiceFactory:()=>({cancel:async()=>{}}),viewFactory:cb=>{callbacks=cb;return {render:s=>{painted=s;if(s.story.turns.length&&!s.busy)ready();},dispose(){}};},
+    });
+    try{
+        await loaded;
+        for(const answer of ['Need we help.','We we need help.']){
+            await callbacks.help(answer);
+            assert.match(painted.status,/检查词序或重复的词/);assert.doesNotMatch(painted.status,/多了：。/);
+            assert.equal(coursePosition(state,course),2);assert.equal(painted.done,undefined);
+        }
+        await callbacks.help('We need help now.');assert.match(painted.status,/多了：now/);assert.equal(coursePosition(state,course),2);
+        await callbacks.help('We need.');assert.match(painted.status,/还差：help/);assert.equal(coursePosition(state,course),2);
+        await callbacks.help(step.alternatives[0].answer);assert.equal(coursePosition(state,course),3);assert.equal(painted.done,true);
+    }finally{controller.dispose();}
+});
 
 test('language tasks join the island journal and reserve a tracker slot only in bilingual mode',()=>{
     const content={quests:[],catalogQuests:{quests:[],byId:{}}},save={zone:'town',quests:{},languageLearning:{enabled:true,target:'en'}},state=emptyLanguageTree();

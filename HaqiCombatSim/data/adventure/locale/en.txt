@@ -12885,7 +12885,7 @@ Word · 回忆拼写||Word · Recall Spelling
 传奇钓手（达成 3 种巨物纪录）||Legendary Angler (3 Giant Records)
 鲜鱼暖汤||Warm Fish Soup
 持续 4 场战斗 · 经验 +25% · 全队生命 +8%||4 Battles · XP +25% · Party Max HP +8%
-任一常见渔获（水母/泥鳅/大头鱼）×1 +（草药×2 或 30 奇豆）||Any common catch (Jellyfish/Loach/Bighead) ×1 + (2 Herbs or 30 Beans)
+任一常见渔获（水母/泥鳅/大头鱼）×1 +（草药/野花×2 或 30 奇豆）||Any common catch (Jellyfish/Loach/Bighead) ×1 + (2 Herbs/Flowers or 30 Beans)
 炙烤蟹钳||Roasted Crab Claw
 持续 4 场战斗 · 全队伤害 +10% · 暴击 +5%||4 Battles · Party Damage +10% · Crit +5%
 大个头螃蟹×1 +（原矿/砾石×2 或 50 奇豆）||Giant Crab ×1 + (2 Ore/Stone or 50 Beans)
@@ -13371,3 +13371,13 @@ Word · 回忆拼写||Word · Recall Spelling
 这张牌没有可选目标。请重新选择一张牌。||This card has no valid target. Choose another card.
 暂时听不到示范。可以直接说，或用打字告诉它。||The example is unavailable. You can speak or type your answer.
 暂时没能返回场景，请再点一次重试。||We could not return to the scene. Tap again to retry.
+待抽已空 · 普通手牌 {count} 张，弃牌后不补回||Draw pile empty · {count} regular cards in hand; discards are not replaced
+普通卡牌每场按当前配置重新发牌。长战请留住攻击牌；待抽已空时，弃牌不会补回。||Regular cards are dealt anew from your configured deck each battle. Keep attack cards for long fights; discards are not replaced when the draw pile is empty.
+咕噜噜正在主角位支援。请安排到其他卡位，才能一起完成挑战。||Gululu is supporting the hero. Move it to another formation slot to complete the challenge together.
+{item}：现有 {owned}，锻造后 {after}||{item}: owned {owned}, after crafting {after}
+祝福魔珠||Blessing Pearl
+按本关示范练习；点提示查看||Practice the examples for this step; tap Hint to view them
+请按本关示范句练习。||Practice using the example sentences for this step.
+请对照示范「{answer}」检查词序或重复的词，再试一次。||Compare with “{answer}”, check word order or repeated words, and try again.
+已保留任务进度；本场已使用的符文仍会消耗。||Quest progress is preserved; runes used in this battle are still consumed.
+目前还无法挑战这个目标。可以保留任务，先做其他任务。||This target cannot be challenged yet. You can keep this quest and work on other quests for now.

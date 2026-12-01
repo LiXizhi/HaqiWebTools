@@ -515,6 +515,9 @@
 .combatant-effects{font-size:10px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6c4d2d;min-height:14px}
 .battle-roster-controls{display:grid;grid-template-columns:minmax(90px,1fr) auto minmax(0,2fr);align-items:end;gap:12px}
 .battle-roster-controls>.pip-legend{align-self:start}
+.battle-roster-controls>.battle-draw-empty{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4;font-size:12px;background:#173d48;color:#fff3d5;padding:5px 8px;border-radius:6px}
+.battle-layer .battle-roster-controls>.battle-draw-empty{pointer-events:none}
+.battle-roster-controls>.battle-draw-empty>small{font-size:inherit}
 .battle-party-controls{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:5px}
 .battle-party-controls>.secondary{align-self:flex-end;padding:4px 10px;font-size:10px}
 .battle-roster-controls .battle-actions{justify-content:center;flex-wrap:wrap}
@@ -523,6 +526,7 @@
 @media(max-width:900px){
  .battle-roster-controls{grid-template-columns:auto 1fr;gap:8px}
  .battle-roster-controls>.pip-legend{display:none}
+ .battle-roster-controls>.battle-draw-empty{display:flex;grid-column:1/-1}
  .battle-roster-controls .battle-actions{flex-direction:column}
  .battle-roster-heading>div:first-child{width:70%}
  .combatant-pips{gap:2px}

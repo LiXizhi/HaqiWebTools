@@ -76,3 +76,32 @@ test('capture chance remains visible and accessible after roster updates',()=>{
  assert.match(row.node.attrs['aria-label'],/捕捉成功率 23.5%/);assert.match(row.node.title,/捕捉成功率 23.5%/);
  updateBattleRoster(rows.entries,{hp:{mob:80}});assert.match(row.node.attrs['aria-label'],/捕捉成功率 23.5%/);
 });
+
+
+test('duplicate names keep stable side-local labels in intents and clickable roster after defeat',async()=>{
+ const {dungeonEnemyIntentInfo}=await import('../js/dungeon_tactics_core.js');
+ const {setTranslator}=await import('../js/locale_runtime.js');
+ const a=unit('mob0','far'),b=unit('mob1','far'),hero=unit('hero','near');
+ a.name=b.name=hero.name='火毛怪';
+ const cards={Ice_GlobalShield:{key:'Ice_GlobalShield',type:'Shield'},Fire_FireDamageBlade:{key:'Fire_FireDamageBlade',type:'Blade'}};
+ a.template={school:'fire',pool:[{key:'Ice_GlobalShield'}],dungeonTactic:{version:1,role:'charger'}};
+ b.template={school:'fire',pool:[{key:'Ice_GlobalShield'}],dungeonTactic:{version:1,role:'warden'}};
+ const battle={turn:1,sides:{near:[hero],far:[a,b]},resolved:{cards}};
+ setTranslator(s=>s==='火毛怪'?'Fire Furball':s,'en');
+ try{
+  const calls=[],options={heroId:'hero',canTarget:()=>true,target:id=>calls.push(id),el,button:(kids,click,cls)=>Object.assign(el('button',cls,kids),{click}),schoolNames:{ice:'Ice'}};
+  const roster=createBattleRoster(battle,'far',options);
+  assert.match(dungeonEnemyIntentInfo(battle).detail,/Fire Furball · 1：强化.*Fire Furball · 2：护盾/);
+  updateBattleRoster(roster.entries);
+  for(const [i,row] of roster.entries.entries()){
+   assert.equal(row.node.firstChild.children[1].children[0],'Fire Furball · '+(i+1));
+   assert.ok(row.node.title.startsWith('Fire Furball · '+(i+1)));
+   assert.ok(row.node.attrs['aria-label'].startsWith('Fire Furball · '+(i+1)));
+  }
+  a.hp=0;updateBattleRoster(roster.entries);
+  assert.match(dungeonEnemyIntentInfo(battle).detail,/^Fire Furball · 2：护盾/);
+  roster.entries[1].node.click();assert.deepEqual(calls,['mob1']);
+  assert.equal(createBattleRoster(battle,'near',options).entries[0].displayName,'Fire Furball');
+  assert.equal(a.name,'火毛怪');assert.equal(b.name,'火毛怪');
+ }finally{setTranslator(null);}
+});

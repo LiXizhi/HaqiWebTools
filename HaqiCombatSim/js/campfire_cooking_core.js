@@ -28,7 +28,7 @@ export const CAMPFIRE_RECIPES = [
         category: 'meal',
         name: '鲜鱼暖汤',
         subtitle: '持续 4 次胜利 · 经验 +25% · 全队生命 +8%',
-        ingredientLabel: '任一常见渔获（水母/泥鳅/大头鱼）×1 +（草药×2 或 30 奇豆）',
+        ingredientLabel: '任一常见渔获（水母/泥鳅/大头鱼）×1 +（草药/野花×2 或 30 奇豆）',
         fishPool: COMMON_FISH_IDS,
         fishCount: 1,
         pantryPool: ['herb', 'flower'],

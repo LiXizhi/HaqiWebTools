@@ -31,7 +31,7 @@ export function openIslandLanguageCourse({getState,courseId,interaction,actor,po
         if(!valid()||!step||session?.done)return;
         const feedback=courseAnswerFeedback(step,text),accepted=feedback.reply;
         if(feedback.kind==='close'){
-            session.status=(feedback.missing.length?fill('差一点！还差：{missing}。可以对照示范「{answer}」再试一次。',{missing:feedback.missing.join(' '),answer:feedback.reply.answer}):fill('多了：{extra}。可以对照示范「{answer}」再试一次。',{extra:feedback.extra.join(' '),answer:feedback.reply.answer})).text;return;
+            session.status=(feedback.missing.length?fill('差一点！还差：{missing}。可以对照示范「{answer}」再试一次。',{missing:feedback.missing.join(' '),answer:feedback.reply.answer}):feedback.extra.length?fill('多了：{extra}。可以对照示范「{answer}」再试一次。',{extra:feedback.extra.join(' '),answer:feedback.reply.answer}):fill('请对照示范「{answer}」检查词序或重复的词，再试一次。',{answer:feedback.reply.answer})).text;return;
         }
         if(feedback.kind!=='accepted'){session.status=step.retryHint||fill('这一段要说的是「{meaning}」，可以先听示范，再说或打字。',{meaning:step.answerGloss}).text;return;}
         const result=await languageTreeStore.update(wordTreeKey(context.key,language),s=>{

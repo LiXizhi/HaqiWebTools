@@ -66,6 +66,7 @@ export function buildBattleHandViewModel({ battle, hero, selected, discarded, as
 
 export function buildBattleResultViewModel({ save, battle, assets, now = Date.now() }) {
     const won = battle.winner === 'near';
+    const usedRuneCount = Object.values(battle.runeUsed || {}).reduce((sum, count) => sum + count, 0);
     const activeCampfireBuff = campfireBuffDetail(battle.campfireBuff || save.pendingEncounter?.campfireBuff);
     const rewardExhausted = won && !battle.redMushroom && !battle.tacticsField &&
         previewCombatStamina(save, assets.content, encounterStaminaCost(assets.content, save.pendingEncounter?.encounterId), now).insufficient;
@@ -147,6 +148,7 @@ export function buildBattleResultViewModel({ save, battle, assets, now = Date.no
 
     return {
         won,
+        usedRuneCount,
         huntFeedback: huntResultFeedback(save, assets.content, battle),
         xp,
         coins,

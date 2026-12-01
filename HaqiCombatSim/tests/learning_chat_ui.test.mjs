@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createLearningChatView} from '../js/learning/view_learning_chat.js';
 import {setTranslator} from '../js/locale_runtime.js';
+import fs from 'node:fs';
+import {parseLocaleFile} from '../js/locale_core.js';
 
 test('English UI never translates Chinese teaching text; translation toggle works both ways',async t=>{
     t.mock.timers.enable({apis:['setTimeout']});
@@ -21,6 +23,22 @@ test('English UI never translates Chinese teaching text; translation toggle work
     const state={profile:{name:'导师',role:'居民'},story:{id:'one',title:'入门',context:'',turns:[{hint:'提示',pattern:'Hello.',answer:{en:'Hello!','zh-CN':'你好！'}}]},locale:'zh-CN',showChinese:true,messages:[{role:'npc',text:{en:'Hello!','zh-CN':'你好！'}}],index:0,hintLevel:3,status:'',busy:false,recording:false,done:false};
     const nodes=()=>document.body.querySelectorAll('*');
     const bubbleGloss=()=>nodes().filter(n=>String(n.className).includes('camp-chat-bubble')).flatMap(n=>n.children).filter(n=>n.className==='camp-chat-translation');
+    for(const locale of ['zh-CN','en','ja','ko']){
+        const table=locale==='zh-CN'?{}:parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+locale+'.txt',import.meta.url),'utf8'));
+        setTranslator(value=>table[value]||value,locale);
+        view.close();view.render({...state,taskScene:true,practiceOnly:true});
+        const rule=nodes().find(n=>n.className==='camp-chat-course-rule'),input=nodes().find(n=>n.tag==='input');
+        assert.equal(rule.hidden,false);
+        assert.equal(rule.textContent,table['请按本关示范句练习。']||'请按本关示范句练习。');
+        assert.equal(input.placeholder,table['按本关示范练习；点提示查看']||'按本关示范练习；点提示查看');
+        if(locale!=='zh-CN'){assert.ok(table['请按本关示范句练习。']);assert.ok(table['按本关示范练习；点提示查看']);assert.ok(table['请对照示范「{answer}」检查词序或重复的词，再试一次。']?.includes('{answer}'));}
+        input.value='An answer';view.render({...state,taskScene:true,practiceOnly:true});assert.equal(rule.hidden,false);
+        view.render({...state,taskScene:true,practiceOnly:true,done:true});assert.equal(rule.hidden,true);
+        view.close();view.render(state);assert.equal(rule.hidden,true);
+        assert.equal(input.placeholder,table['试着回答；不会说就点提示']||'试着回答；不会说就点提示');
+        view.render({...state,mode:'free',ready:true});assert.equal(rule.hidden,true);
+    }
+    view.close();setTranslator(s=>s==='你好！'?'Hello!':s==='回答提示'?'Answer hint':s);
     view.render(state);
     assert.equal(nodes().some(n=>n.className==='camp-chat-reward'),false);
     assert.equal(mapCalls,0,'mapping must be explicitly requested');

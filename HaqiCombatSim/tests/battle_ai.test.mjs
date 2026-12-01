@@ -10,6 +10,7 @@ import {integrateOutcomes} from '../js/battle_ai/inference_core.js';
 import {analyzeDecision,chooseDecision,compareDecision,reviewBattle,explainResult,optimizeDeck,recommendProgression,evaluateEncounter} from '../js/battle_ai/index_core.js';
 import {rollFizzle,tryCriticalStrike,generatePip} from '../js/combat_formulas_core.js';
 import {ReasoningBot} from '../js/battle_ai/policy_core.js';
+import {BattleReviewSession} from '../js/battle_ai/session_core.js';
 import {runHaqiEncounter} from '../js/battle_ai/encounter_core.js';
 import {coordinateTeam} from '../js/battle_ai/policy_core.js';
 import {isSupportedType,useCard} from '../js/combat_cards_core.js';
@@ -19,6 +20,21 @@ const dataset=await loadDataset('data/kids',p=>JSON.parse(fs.readFileSync(p)));
 // Synthetic hit/heal/ward probes must not alter the shared production catalog
 // subsequently used by the standalone encounter runner.
 function arena(){const a=createArena({resolved:resolveParams(structuredClone(dataset),defaultParams('kids')),near:[unitSpec(dataset,'fire',{level:20})],far:[unitSpec(dataset,'ice',{level:20})],seed:17,firstSide:'near'});startCombat(a);return a;}
+
+test('actual PvE round limit produces a completed draw review without changing settlement winner',()=>{
+ const read=name=>JSON.parse(fs.readFileSync(`data/adventure/${name}.json`));
+ const content=read('chapter'),player=playerSpec(createAdventure(content),content);
+ const battle=createPveBattle({dataset:read('combat'),player,monsters:[content.monsters['fire-scout']],seed:11});
+ battle.remainingRounds=1;
+ playPveRound(battle,{pass:true});
+ assert.equal(battle.finished,true);assert.equal(battle.winner,null);
+ assert.ok(battle.sides.near.some(u=>u.hp>0)&&battle.sides.far.some(u=>u.hp>0));
+ assert.ok(battle.events.some(e=>e.type==='combat_end'&&e.winner===null));
+ const report=new BattleReviewSession().review(battle);
+ assert.equal(report.result,'draw');
+ assert.equal(report.presentation.headline,'比赛结束了，这次双方未分胜负。');
+ assert.equal(battle.winner,null,'adventure settlement still treats this as no victory');
+});
 test('analysis is deterministic, side effect free and cannot observe enemy cards',()=>{
  const a=arena(),id=a.sides.near[0].id,state=a.rng.state(),before=JSON.stringify(a.sides);
  const observation=observeBattle(a,id),first=analyzeDecision(observation,{rulesAdapter:haqiRulesAdapter});

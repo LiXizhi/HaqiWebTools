@@ -330,6 +330,15 @@ export function createLocalPlay(api) {
     }
 
     function leave() {
+        // Save return points before dismantling the live session; a failed write must remain retryable.
+        if (session) {
+            try {
+                storeSaves();
+            } catch (error) {
+                api.onStorageError?.(error);
+                throw error;
+            }
+        }
         companion.stop();
         battle.resetAIBattle({ keepHints: true });
         aiCtrl.clearPlanner();
@@ -346,7 +355,6 @@ export function createLocalPlay(api) {
             session.second.position = session.returnTo.position;
             session.second.positionCoordinateVersion = session.returnTo.coordinateVersion ?? 1;
             session.second.dungeonReturn = session.returnTo.dungeonReturn;
-            storeSaves();
         }
         session = null;
     }

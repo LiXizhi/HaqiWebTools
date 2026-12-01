@@ -31,3 +31,12 @@ test('a loss has no advertised loot and is not presented as an exhausted victory
  const state=fixture();state.battle.winner='far';const result=buildBattleResultViewModel(state);
  assert.equal(result.rewardExhausted,false);assert.equal(result.xp,0);assert.equal(result.coins,0);
 });
+
+test('loss and draw previews only report recorded rune consumption without mutating resources',()=>{
+ for(const winner of ['far',null])for(const runeUsed of [undefined,{}, {23104:0},{23104:1,23109:2}]){
+  const state=fixture();Object.assign(state.battle,{winner,runeUsed});
+  const before=JSON.stringify(state);
+  assert.equal(buildBattleResultViewModel(state).usedRuneCount,runeUsed?.[23104]===1?3:0);
+  assert.equal(JSON.stringify(state),before);
+ }
+});

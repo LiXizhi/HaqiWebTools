@@ -33,7 +33,9 @@ export class BattleReviewSession {
         const heavy=indices(e=>e.type==='damage'&&own(e.target)&&e.amount>=(arena.unitsById[e.target]?.maxHp||Infinity)*0.5);
         if(arena.winner!==side&&heavy.length>=2)evidence.push({kind:'diagnosis',category:'attributes',verified:true,eventIndices:heavy,priority:2,text:'本场多次单次受伤达到最大生命的一半。可以检查生命与对应学系抗性，也应比较护盾或治疗配合；这不代表必须升级才能获胜。'});
         if(arena.winner!==side&&this.opening?.mode==='pve'&&opening.length<4&&deaths.length)evidence.push({kind:'diagnosis',category:'formation',verified:true,eventIndices:deaths,priority:1,text:'本场我方未满四个战斗位置。可以检查当前模式允许的队友或宠物编队，优先补足治疗、防护或破盾能力。'});
-        const report=reviewBattle({winner:arena.winner,side,frames:this.frames,decisions:this.decisions,events:arena.events,settings:arena.resolved.battleAI,evidence});
+        // Combat stores a completed draw as null; an unfinished record is still unknown.
+        const winner=arena.finished&&arena.winner===null?'draw':arena.winner;
+        const report=reviewBattle({winner,side,frames:this.frames,decisions:this.decisions,events:arena.events,settings:arena.resolved.battleAI,evidence});
         return {...report,presentation:explainResult(report,{seed:arena.seed})};
     }
 }

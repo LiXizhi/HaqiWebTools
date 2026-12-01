@@ -71,6 +71,7 @@ export function createLearningChatView(cb){
     const hintRow=el('article','camp-chat-message is-player camp-chat-prompt'),hintAvatar=el('span','camp-chat-avatar','我');hintRow.append(hintAvatar,hint);
     const footer=el('footer','camp-chat-footer'),status=el('p','camp-chat-status');status.setAttribute('role','status');
     const form=el('form','camp-chat-input');form.hidden=true;
+    const courseRule=el('p','camp-chat-course-rule');courseRule.hidden=true;
     const input=el('input');input.placeholder=tr('输入你的回答，答对即可继续');input.maxLength=500;input.setAttribute('aria-label',tr('文字回答'));
     const send=button('发送',()=>{if(needsRecovery(state)){cb.retry?.();return;}const text=input.value.trim();if(text)cb.help(text);});let composing=false;input.oncompositionstart=()=>composing=true;input.oncompositionend=()=>composing=false;form.onsubmit=e=>{e.preventDefault();if(!composing&&!e.isComposing)send.click();};const inputBox=el('div','camp-chat-input-box');inputBox.append(input);form.append(inputBox,send);input.oninput=()=>cb.draft?.(input.value);
     function needsRecovery(s){return s?.mode==='free'&&s.retryable&&(!s.ready||s.giftReply||!s.draft?.trim());}
@@ -95,7 +96,7 @@ export function createLearningChatView(cb){
     const sceneNext=button('继续冒险',()=>cb.sceneContinue?.(),'primary');sceneNext.hidden=true;
     actions.append(typing,micProgress,hints,sceneNext);
     mic.title=tr('也可以按住说话，松开发送；滑出按钮则取消。');
-    footer.append(form,actions,status);panel.append(header,loginNotice,log,footer);room.append(aside,panel);root.append(room);document.body.append(root);
+    footer.append(courseRule,form,actions,status);panel.append(header,loginNotice,log,footer);room.append(aside,panel);root.append(room);document.body.append(root);
     let portraitNode=null,state=null,trigger=null,key='',fingerprint='',inputTurn='',escArmedAt=0;
     function alignGuidedQuestion(){
         if(root.hidden||!state||state.mode==='free')return;
@@ -184,7 +185,7 @@ export function createLearningChatView(cb){
             // Wrong answers keep the typed text for editing; a new turn starts empty.
             const answerKey=JSON.stringify([s.story.id,s.index,s.done]);
             if(!free&&answerKey!==inputTurn){if(inputTurn)input.value='';inputTurn=answerKey;
-                if(!s.done&&(!s.practiceOnly||s.taskScene)){form.hidden=false;input.placeholder=tr('试着回答；不会说就点提示');}
+                if(!s.done&&(!s.practiceOnly||s.taskScene)){form.hidden=false;input.placeholder=tr(s.taskScene?'按本关示范练习；点提示查看':'试着回答；不会说就点提示');}
             }
             if(!hint.hidden&&free){hint.replaceChildren(el('p','',s.hintText||'正在生成提示…'));}
             if(!hint.hidden&&!free&&(logChanged||fresh)){const turn=s.story.turns[s.index];hint.replaceChildren();
@@ -234,6 +235,8 @@ export function createLearningChatView(cb){
             if(s.done){form.hidden=false;input.placeholder=tr('想聊些什么？');}
             if(s.practiceOnly){room.setAttribute('aria-label','时光旅人双语对话');settings.hidden=true;if(s.done){form.hidden=true;actions.hidden=true;}}else settings.hidden=false;
             sceneNext.hidden=!s.taskScene||!s.done;
+            courseRule.hidden=!s.taskScene||free||!!s.done||!!s.loginRequired;
+            if(!courseRule.hidden)courseRule.textContent=tr('请按本关示范句练习。');
             if(s.taskScene&&s.done)form.hidden=true;
             if(s.taskScene){room.setAttribute('aria-label',s.dialogueLabel||'岛屿任务对话');close.setAttribute('aria-label','关闭任务对话');settings.hidden=true;progress.textContent=s.done?'这一段已完成':s.sceneProgress;actions.hidden=false;typing.hidden=micProgress.hidden=hints.hidden=!!s.done;sceneNext.textContent=s.nextLabel||'继续冒险';}
             else {typing.hidden=false;micProgress.hidden=false;}

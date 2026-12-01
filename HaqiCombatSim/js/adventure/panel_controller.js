@@ -85,6 +85,7 @@ export function createPanelController(options) {
     let activePuzzleId = null;
     let towerBlessingContinue = null;
     let campfireInitialTab = 'cook';
+    let dungeonTargetId = null;
     let chronicleOptions = { tab: null, islandId: null };
 
     const closeOrReturn = opts => {
@@ -410,7 +411,7 @@ export function createPanelController(options) {
             return;
         }
         if (activePanel === 'dungeons') {
-            renderDungeons(nodes.overlay, model(), {
+            renderDungeons(nodes.overlay, { ...model(), dungeonId: dungeonTargetId }, {
                 close: () => {
                     if (islandSocial().state().pickingDungeon) {
                         islandSocial().cancelDungeonPick();
@@ -576,6 +577,7 @@ export function createPanelController(options) {
         returnPanel = nextReturn;
         ctx.clearMovementPath();
         ctx.setPanel(kind);
+        if (kind === 'dungeons') dungeonTargetId = openOptions.dungeonId || null;
         spellSound.play('open');
         if (kind === 'pet') ctx.petView.tab = openOptions.tab === 'mount' ? 'mount' : 'follow';
         if (kind === 'settings') settingsView.tab = 'journey';

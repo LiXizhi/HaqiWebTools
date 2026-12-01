@@ -42,3 +42,19 @@ test('retrying the closing celebration completes it once before routing onward',
  assert.deepEqual(h.calls,['continue','close','route']);
  h.calls.length=0;h.invoke('go');assert.deepEqual(h.calls,['close','route']);
 });
+
+test('tracking a support or unequipped opening companion opens arrangement before combat',()=>{
+ for(const [formation,phase,expected] of [
+  [['gulu',null,null,null],'showcase','panel'],
+  [[null,null,null,null],'showcase','panel'],
+  [[null,'gulu',null,null],'showcase','walk'],
+  [['gulu',null,null,null],'done',null],
+ ]){
+  const calls=[];
+  const state={stage:'world',panel:null,roleStore:{catalog:{activeId:'first'}},save:{zone:'camp',heroSlot:0,formation,openingJourney:{version:1,phase,petId:'gulu'}},world:{encounters:[{id:'ice-scout',x:1,y:2}],npcs:[]}};
+  state.setPanel=value=>{state.panel=value;calls.push('panel');};
+  const controller=createOpeningController({nodes:{overlay:{}},getContext:()=>state,model:()=>({save:state.save}),close:()=>{},walkTo:()=>calls.push('walk'),renderOpeningJourneyView:()=>{},playOpeningPetWelcomeFn:()=>false});
+  controller.trackOpeningJourney();
+  assert.deepEqual(calls,expected?[expected]:[]);
+ }
+});

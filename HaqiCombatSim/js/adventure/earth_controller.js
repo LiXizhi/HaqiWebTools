@@ -414,9 +414,10 @@ export function createEarthController({
     }
 
     async function restoreEarthWorld(newSave, restoredBattle, { announceBeans = false } = {}) {
+        const ticket = ++earthViewTicket;
         const service = await getEarth();
+        if (getContext().save !== newSave || ticket !== earthViewTicket) return false;
         if (earthOwner !== newSave || !service.world) {
-            const ticket = ++earthViewTicket;
             getContext().setPanel('earth-restore');
             nodes.entry.hidden = true;
             showEarthSceneLoading(

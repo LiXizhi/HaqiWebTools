@@ -350,19 +350,27 @@ export function createRoleCloudController({
 
     function connectRoles(interactive = true, { enter = false, transfer = null } = {}) {
         return roleOperation('正在登录并读取角色…', async () => {
+            persist();
+            if (getContext().storageWarning) throw Error('当前进度尚未保存，请先重试保存。');
             const lp = localPlay();
             if (lp.active) {
-                persist();
                 lp.leave();
             }
             const cc = getContext().cloudClient;
             const owner = await cc.connect({ interactive });
+            if (getContext().storageWarning) throw Error('当前进度尚未保存，请先重试保存。');
+            const epoch = getContext().roleEpoch;
+            const checkAccount = () => {
+                if (getContext().roleEpoch !== epoch || cc.owner !== owner) throw Error('账号已变化，请重新登录。');
+            };
+            checkAccount();
             if (interactive) sessionStorage.removeItem(KICKED_SESSION_KEY);
             cloud.owner = owner;
             cloud.preview = null;
             cloud.paths = [];
             getContext().gameServerSession?.start();
             await membership().refresh().catch(error => toast(error.message));
+            checkAccount();
             let remote;
             let readError;
             try {
@@ -372,6 +380,7 @@ export function createRoleCloudController({
                 console.warn('云端角色读取失败', error);
             }
             await getContext().roleStore.prepareOpen(owner, { recover: true });
+            checkAccount();
             const nowCtx = getContext();
             nowCtx.bumpRoleEpoch();
             nowCtx.roleStore.open(owner, { recover: true });
@@ -412,17 +421,19 @@ export function createRoleCloudController({
     function resetRoleAccount() {
         const ctx = getContext();
         ctx.gameServerSession?.stop();
-        persist();
-        const lp = localPlay();
-        if (lp.active) lp.leave();
         autoSave.reset();
         ctx.bumpRoleEpoch();
-        ctx.roleStore.open(null, { recover: true });
-        ctx.setRoleStorage(ctx.roleStore.catalog.activeId ? ctx.roleStore.scoped() : null);
         cloud.owner = null;
         cloud.preview = null;
         cloud.paths = [];
         roles.conflict = null;
+        roles.localOnly = true;
+        persist();
+        if (getContext().storageWarning) return;
+        const lp = localPlay();
+        if (lp.active) lp.leave();
+        ctx.roleStore.open(null, { recover: true });
+        ctx.setRoleStorage(ctx.roleStore.catalog.activeId ? ctx.roleStore.scoped() : null);
         roles.message = '';
         roles.localOnly = false;
         ctx.setStage('title');

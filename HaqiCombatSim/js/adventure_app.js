@@ -569,7 +569,7 @@ async function boot(){
             content:state.assets.content,
             dataset:state.assets.dataset,
             prepareSaves:state.assets.dungeons.prepareSaves,
-            onAccountChange:()=>{resetRoleAccount();cloud.message='登录状态已变化，请重新连接。';},
+            onAccountChange:()=>{resetRoleAccount();cloud.message=state.storageWarning?'本地存档失败，云端同步已暂停':'登录状态已变化，请重新连接。';},
         });
         let gatewayUrl=GAME_SERVER_URL;
         try{gatewayUrl=normalizeGameServerUrl(localStorage.getItem('haqi.gameServer')||GAME_SERVER_URL);}catch{/* Ignore invalid legacy preference. */}

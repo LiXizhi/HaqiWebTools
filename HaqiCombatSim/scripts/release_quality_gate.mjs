@@ -13,6 +13,7 @@ export const regressionFiles = [
     'tests/adventure_reward_persistence.test.mjs',
     'tests/encounter_settlement.test.mjs',
     'tests/role_title_save_boundary.test.mjs',
+    'tests/battle_role_auth_save_boundary.test.mjs',
 ];
 
 export function collectReleaseFiles(directory, prefix = '') {

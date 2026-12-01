@@ -1314,6 +1314,13 @@
 .opening-enemy-intent .intent-detail{flex-basis:100%;pointer-events:auto;font-size:12px;line-height:1.5}
 .intent-detail summary{cursor:pointer;min-height:32px;display:flex;align-items:center;justify-content:center;color:#4b6539}
 .intent-detail p{margin:0;max-height:25dvh;overflow-y:auto;text-align:left}
+@media(max-height:500px) and (orientation:landscape){
+ .battle-layer .opening-enemy-intent{left:25%;width:220px;min-width:0;max-width:42vw;gap:3px 6px;padding:2px 6px;border-width:10px;border-image-width:16px}
+ .opening-enemy-intent .intent-art{width:26px;height:26px}
+ .opening-enemy-intent>span{min-width:0;flex:1;overflow-wrap:anywhere}
+ .opening-enemy-intent strong{font-size:14px}
+ .opening-enemy-intent .intent-detail p{max-height:18dvh}
+}
 
 .tracker-tactics-goal{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:grid;gap:3px}
 .tracker-tactics,.journal-tactics-link{min-height:36px;text-align:left;border:1px solid #a8b793;border-radius:8px;background:#f3f4df;color:#34513a;padding:6px 9px;font:inherit;cursor:pointer}

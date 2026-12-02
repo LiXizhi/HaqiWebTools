@@ -1,0 +1,3189 @@
+{
+  "version": 1,
+  "audioSourceStatus": "pending-confirmation",
+  "audioBaseUrl": "",
+  "characters": {
+    "上": {
+      "pinyin": "shàng",
+      "polyphones": [
+        {
+          "pinyin": "shǎng",
+          "note": "上声（古声调名）"
+        }
+      ],
+      "audio": null
+    },
+    "下": {
+      "pinyin": "xià",
+      "polyphones": [],
+      "audio": null
+    },
+    "中": {
+      "pinyin": "zhōng",
+      "polyphones": [
+        {
+          "pinyin": "zhòng",
+          "note": "打中、中奖"
+        }
+      ],
+      "audio": null
+    },
+    "云": {
+      "pinyin": "yún",
+      "polyphones": [],
+      "audio": null
+    },
+    "人": {
+      "pinyin": "rén",
+      "polyphones": [],
+      "audio": null
+    },
+    "口": {
+      "pinyin": "kǒu",
+      "polyphones": [],
+      "audio": null
+    },
+    "土": {
+      "pinyin": "tǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "大": {
+      "pinyin": "dà",
+      "polyphones": [
+        {
+          "pinyin": "dài",
+          "note": "大夫（医生）"
+        }
+      ],
+      "audio": null
+    },
+    "天": {
+      "pinyin": "tiān",
+      "polyphones": [],
+      "audio": null
+    },
+    "小": {
+      "pinyin": "xiǎo",
+      "polyphones": [],
+      "audio": null
+    },
+    "山": {
+      "pinyin": "shān",
+      "polyphones": [],
+      "audio": null
+    },
+    "心": {
+      "pinyin": "xīn",
+      "polyphones": [],
+      "audio": null
+    },
+    "手": {
+      "pinyin": "shǒu",
+      "polyphones": [],
+      "audio": null
+    },
+    "日": {
+      "pinyin": "rì",
+      "polyphones": [],
+      "audio": null
+    },
+    "月": {
+      "pinyin": "yuè",
+      "polyphones": [],
+      "audio": null
+    },
+    "木": {
+      "pinyin": "mù",
+      "polyphones": [],
+      "audio": null
+    },
+    "水": {
+      "pinyin": "shuǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "火": {
+      "pinyin": "huǒ",
+      "polyphones": [],
+      "audio": null
+    },
+    "田": {
+      "pinyin": "tián",
+      "polyphones": [],
+      "audio": null
+    },
+    "目": {
+      "pinyin": "mù",
+      "polyphones": [],
+      "audio": null
+    },
+    "石": {
+      "pinyin": "shí",
+      "polyphones": [
+        {
+          "pinyin": "dàn",
+          "note": "古容量单位，如一石米"
+        }
+      ],
+      "audio": null
+    },
+    "耳": {
+      "pinyin": "ěr",
+      "polyphones": [],
+      "audio": null
+    },
+    "门": {
+      "pinyin": "mén",
+      "polyphones": [],
+      "audio": null
+    },
+    "雨": {
+      "pinyin": "yǔ",
+      "polyphones": [
+        {
+          "pinyin": "yù",
+          "note": "古文作动词：下雨"
+        }
+      ],
+      "audio": null
+    },
+    "休": {
+      "pinyin": "xiū",
+      "polyphones": [],
+      "audio": null
+    },
+    "森": {
+      "pinyin": "sēn",
+      "polyphones": [],
+      "audio": null
+    },
+    "光": {
+      "pinyin": "guāng",
+      "polyphones": [],
+      "audio": null
+    },
+    "国": {
+      "pinyin": "guó",
+      "polyphones": [],
+      "audio": null
+    },
+    "明": {
+      "pinyin": "míng",
+      "polyphones": [],
+      "audio": null
+    },
+    "舞": {
+      "pinyin": "wǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "传": {
+      "pinyin": "chuán",
+      "polyphones": [
+        {
+          "pinyin": "zhuàn",
+          "note": "传记、自传、水浒传"
+        }
+      ],
+      "audio": null
+    },
+    "孙": {
+      "pinyin": "sūn",
+      "polyphones": [],
+      "audio": null
+    },
+    "孫": {
+      "pinyin": "sūn",
+      "polyphones": [],
+      "audio": null
+    },
+    "泉": {
+      "pinyin": "quán",
+      "polyphones": [],
+      "audio": null
+    },
+    "径": {
+      "pinyin": "jìng",
+      "polyphones": [],
+      "audio": null
+    },
+    "李": {
+      "pinyin": "lǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "知": {
+      "pinyin": "zhī",
+      "polyphones": [],
+      "audio": null
+    },
+    "峙": {
+      "pinyin": "zhì",
+      "polyphones": [
+        {
+          "pinyin": "shì",
+          "note": "繁峙（山西地名）"
+        }
+      ],
+      "audio": null
+    },
+    "西": {
+      "pinyin": "xī",
+      "polyphones": [],
+      "audio": null
+    },
+    "武": {
+      "pinyin": "wǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "游": {
+      "pinyin": "yóu",
+      "polyphones": [],
+      "audio": null
+    },
+    "的": {
+      "pinyin": "de",
+      "polyphones": [
+        {
+          "pinyin": "dì",
+          "note": "目的、有的放矢（靶心）"
+        },
+        {
+          "pinyin": "dí",
+          "note": "的确、的当（确实）"
+        }
+      ],
+      "audio": null
+    },
+    "一": {
+      "pinyin": "yī",
+      "polyphones": [],
+      "audio": null
+    },
+    "是": {
+      "pinyin": "shì",
+      "polyphones": [],
+      "audio": null
+    },
+    "不": {
+      "pinyin": "bù",
+      "polyphones": [],
+      "audio": null
+    },
+    "了": {
+      "pinyin": "le",
+      "polyphones": [
+        {
+          "pinyin": "liǎo",
+          "note": "明了、了解、了不起"
+        }
+      ],
+      "audio": null
+    },
+    "在": {
+      "pinyin": "zài",
+      "polyphones": [],
+      "audio": null
+    },
+    "有": {
+      "pinyin": "yǒu",
+      "polyphones": [
+        {
+          "pinyin": "yòu",
+          "note": "古通「又」，如「十有五」"
+        }
+      ],
+      "audio": null
+    },
+    "我": {
+      "pinyin": "wǒ",
+      "polyphones": [],
+      "audio": null
+    },
+    "他": {
+      "pinyin": "tā",
+      "polyphones": [],
+      "audio": null
+    },
+    "这": {
+      "pinyin": "zhè",
+      "polyphones": [
+        {
+          "pinyin": "zhèi",
+          "note": "口语「这一」合音，如「这个」"
+        }
+      ],
+      "audio": null
+    },
+    "个": {
+      "pinyin": "gè",
+      "polyphones": [
+        {
+          "pinyin": "gě",
+          "note": "自个儿（口语）"
+        }
+      ],
+      "audio": null
+    },
+    "们": {
+      "pinyin": "men",
+      "polyphones": [],
+      "audio": null
+    },
+    "来": {
+      "pinyin": "lái",
+      "polyphones": [],
+      "audio": null
+    },
+    "为": {
+      "pinyin": "wèi",
+      "polyphones": [
+        {
+          "pinyin": "wéi",
+          "note": "作为、行为、成为"
+        }
+      ],
+      "audio": null
+    },
+    "和": {
+      "pinyin": "hé",
+      "polyphones": [
+        {
+          "pinyin": "hè",
+          "note": "唱和、附和"
+        },
+        {
+          "pinyin": "huó",
+          "note": "和面、和泥"
+        },
+        {
+          "pinyin": "huò",
+          "note": "和药、和弄"
+        }
+      ],
+      "audio": null
+    },
+    "地": {
+      "pinyin": "dì",
+      "polyphones": [
+        {
+          "pinyin": "de",
+          "note": "慢慢地、开心地（结构助词）"
+        }
+      ],
+      "audio": null
+    },
+    "到": {
+      "pinyin": "dào",
+      "polyphones": [],
+      "audio": null
+    },
+    "以": {
+      "pinyin": "yǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "说": {
+      "pinyin": "shuō",
+      "polyphones": [
+        {
+          "pinyin": "shuì",
+          "note": "游说（古语劝说）"
+        }
+      ],
+      "audio": null
+    },
+    "时": {
+      "pinyin": "shí",
+      "polyphones": [],
+      "audio": null
+    },
+    "要": {
+      "pinyin": "yào",
+      "polyphones": [
+        {
+          "pinyin": "yāo",
+          "note": "要求、要挟"
+        }
+      ],
+      "audio": null
+    },
+    "就": {
+      "pinyin": "jiù",
+      "polyphones": [],
+      "audio": null
+    },
+    "出": {
+      "pinyin": "chū",
+      "polyphones": [],
+      "audio": null
+    },
+    "会": {
+      "pinyin": "huì",
+      "polyphones": [
+        {
+          "pinyin": "kuài",
+          "note": "会计"
+        }
+      ],
+      "audio": null
+    },
+    "可": {
+      "pinyin": "kě",
+      "polyphones": [
+        {
+          "pinyin": "kè",
+          "note": "可汗（古称号）"
+        }
+      ],
+      "audio": null
+    },
+    "也": {
+      "pinyin": "yě",
+      "polyphones": [],
+      "audio": null
+    },
+    "你": {
+      "pinyin": "nǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "对": {
+      "pinyin": "duì",
+      "polyphones": [],
+      "audio": null
+    },
+    "生": {
+      "pinyin": "shēng",
+      "polyphones": [],
+      "audio": null
+    },
+    "能": {
+      "pinyin": "néng",
+      "polyphones": [],
+      "audio": null
+    },
+    "而": {
+      "pinyin": "ér",
+      "polyphones": [],
+      "audio": null
+    },
+    "子": {
+      "pinyin": "zi",
+      "polyphones": [],
+      "audio": null
+    },
+    "那": {
+      "pinyin": "nà",
+      "polyphones": [],
+      "audio": null
+    },
+    "得": {
+      "pinyin": "dé",
+      "polyphones": [],
+      "audio": null
+    },
+    "于": {
+      "pinyin": "yú",
+      "polyphones": [],
+      "audio": null
+    },
+    "着": {
+      "pinyin": "zhe",
+      "polyphones": [],
+      "audio": null
+    },
+    "自": {
+      "pinyin": "zì",
+      "polyphones": [],
+      "audio": null
+    },
+    "之": {
+      "pinyin": "zhī",
+      "polyphones": [],
+      "audio": null
+    },
+    "年": {
+      "pinyin": "nián",
+      "polyphones": [],
+      "audio": null
+    },
+    "过": {
+      "pinyin": "guò",
+      "polyphones": [],
+      "audio": null
+    },
+    "发": {
+      "pinyin": "fā",
+      "polyphones": [],
+      "audio": null
+    },
+    "后": {
+      "pinyin": "hòu",
+      "polyphones": [],
+      "audio": null
+    },
+    "作": {
+      "pinyin": "zuò",
+      "polyphones": [],
+      "audio": null
+    },
+    "里": {
+      "pinyin": "lǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "用": {
+      "pinyin": "yòng",
+      "polyphones": [],
+      "audio": null
+    },
+    "道": {
+      "pinyin": "dào",
+      "polyphones": [],
+      "audio": null
+    },
+    "行": {
+      "pinyin": "xíng",
+      "polyphones": [],
+      "audio": null
+    },
+    "所": {
+      "pinyin": "suǒ",
+      "polyphones": [],
+      "audio": null
+    },
+    "然": {
+      "pinyin": "rán",
+      "polyphones": [],
+      "audio": null
+    },
+    "家": {
+      "pinyin": "jiā",
+      "polyphones": [],
+      "audio": null
+    },
+    "种": {
+      "pinyin": "zhǒng",
+      "polyphones": [],
+      "audio": null
+    },
+    "事": {
+      "pinyin": "shì",
+      "polyphones": [],
+      "audio": null
+    },
+    "成": {
+      "pinyin": "chéng",
+      "polyphones": [],
+      "audio": null
+    },
+    "方": {
+      "pinyin": "fāng",
+      "polyphones": [],
+      "audio": null
+    },
+    "多": {
+      "pinyin": "duō",
+      "polyphones": [],
+      "audio": null
+    },
+    "经": {
+      "pinyin": "jīng",
+      "polyphones": [],
+      "audio": null
+    },
+    "么": {
+      "pinyin": "me",
+      "polyphones": [],
+      "audio": null
+    },
+    "去": {
+      "pinyin": "qù",
+      "polyphones": [],
+      "audio": null
+    },
+    "法": {
+      "pinyin": "fǎ",
+      "polyphones": [],
+      "audio": null
+    },
+    "学": {
+      "pinyin": "xué",
+      "polyphones": [],
+      "audio": null
+    },
+    "如": {
+      "pinyin": "rú",
+      "polyphones": [],
+      "audio": null
+    },
+    "都": {
+      "pinyin": "dōu",
+      "polyphones": [],
+      "audio": null
+    },
+    "同": {
+      "pinyin": "tóng",
+      "polyphones": [],
+      "audio": null
+    },
+    "现": {
+      "pinyin": "xiàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "当": {
+      "pinyin": "dāng",
+      "polyphones": [],
+      "audio": null
+    },
+    "没": {
+      "pinyin": "méi",
+      "polyphones": [],
+      "audio": null
+    },
+    "动": {
+      "pinyin": "dòng",
+      "polyphones": [],
+      "audio": null
+    },
+    "面": {
+      "pinyin": "miàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "起": {
+      "pinyin": "qǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "看": {
+      "pinyin": "kàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "定": {
+      "pinyin": "dìng",
+      "polyphones": [],
+      "audio": null
+    },
+    "分": {
+      "pinyin": "fēn",
+      "polyphones": [],
+      "audio": null
+    },
+    "还": {
+      "pinyin": "hái",
+      "polyphones": [],
+      "audio": null
+    },
+    "进": {
+      "pinyin": "jìn",
+      "polyphones": [],
+      "audio": null
+    },
+    "好": {
+      "pinyin": "hǎo",
+      "polyphones": [],
+      "audio": null
+    },
+    "部": {
+      "pinyin": "bù",
+      "polyphones": [],
+      "audio": null
+    },
+    "其": {
+      "pinyin": "qí",
+      "polyphones": [],
+      "audio": null
+    },
+    "些": {
+      "pinyin": "xiē",
+      "polyphones": [],
+      "audio": null
+    },
+    "主": {
+      "pinyin": "zhǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "样": {
+      "pinyin": "yàng",
+      "polyphones": [],
+      "audio": null
+    },
+    "理": {
+      "pinyin": "lǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "她": {
+      "pinyin": "tā",
+      "polyphones": [],
+      "audio": null
+    },
+    "本": {
+      "pinyin": "běn",
+      "polyphones": [],
+      "audio": null
+    },
+    "前": {
+      "pinyin": "qián",
+      "polyphones": [],
+      "audio": null
+    },
+    "开": {
+      "pinyin": "kāi",
+      "polyphones": [],
+      "audio": null
+    },
+    "但": {
+      "pinyin": "dàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "因": {
+      "pinyin": "yīn",
+      "polyphones": [],
+      "audio": null
+    },
+    "只": {
+      "pinyin": "zhī",
+      "polyphones": [],
+      "audio": null
+    },
+    "从": {
+      "pinyin": "cóng",
+      "polyphones": [],
+      "audio": null
+    },
+    "想": {
+      "pinyin": "xiǎng",
+      "polyphones": [],
+      "audio": null
+    },
+    "实": {
+      "pinyin": "shí",
+      "polyphones": [],
+      "audio": null
+    },
+    "军": {
+      "pinyin": "jūn",
+      "polyphones": [],
+      "audio": null
+    },
+    "者": {
+      "pinyin": "zhě",
+      "polyphones": [],
+      "audio": null
+    },
+    "意": {
+      "pinyin": "yì",
+      "polyphones": [],
+      "audio": null
+    },
+    "无": {
+      "pinyin": "wú",
+      "polyphones": [],
+      "audio": null
+    },
+    "力": {
+      "pinyin": "lì",
+      "polyphones": [],
+      "audio": null
+    },
+    "它": {
+      "pinyin": "tā",
+      "polyphones": [],
+      "audio": null
+    },
+    "与": {
+      "pinyin": "yǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "长": {
+      "pinyin": "zhǎng",
+      "polyphones": [],
+      "audio": null
+    },
+    "把": {
+      "pinyin": "bǎ",
+      "polyphones": [],
+      "audio": null
+    },
+    "机": {
+      "pinyin": "jī",
+      "polyphones": [],
+      "audio": null
+    },
+    "十": {
+      "pinyin": "shí",
+      "polyphones": [],
+      "audio": null
+    },
+    "民": {
+      "pinyin": "mín",
+      "polyphones": [],
+      "audio": null
+    },
+    "第": {
+      "pinyin": "dì",
+      "polyphones": [],
+      "audio": null
+    },
+    "公": {
+      "pinyin": "gōng",
+      "polyphones": [],
+      "audio": null
+    },
+    "此": {
+      "pinyin": "cǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "已": {
+      "pinyin": "yǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "工": {
+      "pinyin": "gōng",
+      "polyphones": [],
+      "audio": null
+    },
+    "使": {
+      "pinyin": "shǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "情": {
+      "pinyin": "qíng",
+      "polyphones": [],
+      "audio": null
+    },
+    "性": {
+      "pinyin": "xìng",
+      "polyphones": [],
+      "audio": null
+    },
+    "全": {
+      "pinyin": "quán",
+      "polyphones": [],
+      "audio": null
+    },
+    "三": {
+      "pinyin": "sān",
+      "polyphones": [],
+      "audio": null
+    },
+    "又": {
+      "pinyin": "yòu",
+      "polyphones": [],
+      "audio": null
+    },
+    "关": {
+      "pinyin": "guān",
+      "polyphones": [],
+      "audio": null
+    },
+    "点": {
+      "pinyin": "diǎn",
+      "polyphones": [],
+      "audio": null
+    },
+    "正": {
+      "pinyin": "zhèng",
+      "polyphones": [],
+      "audio": null
+    },
+    "业": {
+      "pinyin": "yè",
+      "polyphones": [],
+      "audio": null
+    },
+    "外": {
+      "pinyin": "wài",
+      "polyphones": [],
+      "audio": null
+    },
+    "将": {
+      "pinyin": "jiāng",
+      "polyphones": [],
+      "audio": null
+    },
+    "两": {
+      "pinyin": "liǎng",
+      "polyphones": [],
+      "audio": null
+    },
+    "高": {
+      "pinyin": "gāo",
+      "polyphones": [],
+      "audio": null
+    },
+    "间": {
+      "pinyin": "jiān",
+      "polyphones": [],
+      "audio": null
+    },
+    "由": {
+      "pinyin": "yóu",
+      "polyphones": [],
+      "audio": null
+    },
+    "问": {
+      "pinyin": "wèn",
+      "polyphones": [],
+      "audio": null
+    },
+    "很": {
+      "pinyin": "hěn",
+      "polyphones": [],
+      "audio": null
+    },
+    "最": {
+      "pinyin": "zuì",
+      "polyphones": [],
+      "audio": null
+    },
+    "重": {
+      "pinyin": "zhòng",
+      "polyphones": [],
+      "audio": null
+    },
+    "并": {
+      "pinyin": "bìng",
+      "polyphones": [],
+      "audio": null
+    },
+    "物": {
+      "pinyin": "wù",
+      "polyphones": [],
+      "audio": null
+    },
+    "应": {
+      "pinyin": "yīng",
+      "polyphones": [],
+      "audio": null
+    },
+    "战": {
+      "pinyin": "zhàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "向": {
+      "pinyin": "xiàng",
+      "polyphones": [],
+      "audio": null
+    },
+    "头": {
+      "pinyin": "tóu",
+      "polyphones": [],
+      "audio": null
+    },
+    "文": {
+      "pinyin": "wén",
+      "polyphones": [],
+      "audio": null
+    },
+    "体": {
+      "pinyin": "tǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "政": {
+      "pinyin": "zhèng",
+      "polyphones": [],
+      "audio": null
+    },
+    "美": {
+      "pinyin": "měi",
+      "polyphones": [],
+      "audio": null
+    },
+    "相": {
+      "pinyin": "xiāng",
+      "polyphones": [],
+      "audio": null
+    },
+    "见": {
+      "pinyin": "jiàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "被": {
+      "pinyin": "bèi",
+      "polyphones": [],
+      "audio": null
+    },
+    "利": {
+      "pinyin": "lì",
+      "polyphones": [],
+      "audio": null
+    },
+    "什": {
+      "pinyin": "shén",
+      "polyphones": [],
+      "audio": null
+    },
+    "二": {
+      "pinyin": "èr",
+      "polyphones": [],
+      "audio": null
+    },
+    "等": {
+      "pinyin": "děng",
+      "polyphones": [],
+      "audio": null
+    },
+    "产": {
+      "pinyin": "chǎn",
+      "polyphones": [],
+      "audio": null
+    },
+    "或": {
+      "pinyin": "huò",
+      "polyphones": [],
+      "audio": null
+    },
+    "新": {
+      "pinyin": "xīn",
+      "polyphones": [],
+      "audio": null
+    },
+    "己": {
+      "pinyin": "jǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "制": {
+      "pinyin": "zhì",
+      "polyphones": [],
+      "audio": null
+    },
+    "身": {
+      "pinyin": "shēn",
+      "polyphones": [],
+      "audio": null
+    },
+    "果": {
+      "pinyin": "guǒ",
+      "polyphones": [],
+      "audio": null
+    },
+    "加": {
+      "pinyin": "jiā",
+      "polyphones": [],
+      "audio": null
+    },
+    "斯": {
+      "pinyin": "sī",
+      "polyphones": [],
+      "audio": null
+    },
+    "话": {
+      "pinyin": "huà",
+      "polyphones": [],
+      "audio": null
+    },
+    "合": {
+      "pinyin": "hé",
+      "polyphones": [],
+      "audio": null
+    },
+    "回": {
+      "pinyin": "huí",
+      "polyphones": [],
+      "audio": null
+    },
+    "特": {
+      "pinyin": "tè",
+      "polyphones": [],
+      "audio": null
+    },
+    "代": {
+      "pinyin": "dài",
+      "polyphones": [],
+      "audio": null
+    },
+    "内": {
+      "pinyin": "nèi",
+      "polyphones": [],
+      "audio": null
+    },
+    "信": {
+      "pinyin": "xìn",
+      "polyphones": [],
+      "audio": null
+    },
+    "表": {
+      "pinyin": "biǎo",
+      "polyphones": [],
+      "audio": null
+    },
+    "化": {
+      "pinyin": "huà",
+      "polyphones": [],
+      "audio": null
+    },
+    "老": {
+      "pinyin": "lǎo",
+      "polyphones": [],
+      "audio": null
+    },
+    "给": {
+      "pinyin": "gěi",
+      "polyphones": [],
+      "audio": null
+    },
+    "世": {
+      "pinyin": "shì",
+      "polyphones": [],
+      "audio": null
+    },
+    "位": {
+      "pinyin": "wèi",
+      "polyphones": [],
+      "audio": null
+    },
+    "次": {
+      "pinyin": "cì",
+      "polyphones": [],
+      "audio": null
+    },
+    "度": {
+      "pinyin": "dù",
+      "polyphones": [],
+      "audio": null
+    },
+    "任": {
+      "pinyin": "rèn",
+      "polyphones": [],
+      "audio": null
+    },
+    "常": {
+      "pinyin": "cháng",
+      "polyphones": [],
+      "audio": null
+    },
+    "先": {
+      "pinyin": "xiān",
+      "polyphones": [],
+      "audio": null
+    },
+    "海": {
+      "pinyin": "hǎi",
+      "polyphones": [],
+      "audio": null
+    },
+    "通": {
+      "pinyin": "tōng",
+      "polyphones": [],
+      "audio": null
+    },
+    "教": {
+      "pinyin": "jiào",
+      "polyphones": [],
+      "audio": null
+    },
+    "儿": {
+      "pinyin": "ér",
+      "polyphones": [],
+      "audio": null
+    },
+    "原": {
+      "pinyin": "yuán",
+      "polyphones": [],
+      "audio": null
+    },
+    "东": {
+      "pinyin": "dōng",
+      "polyphones": [],
+      "audio": null
+    },
+    "声": {
+      "pinyin": "shēng",
+      "polyphones": [],
+      "audio": null
+    },
+    "提": {
+      "pinyin": "tí",
+      "polyphones": [],
+      "audio": null
+    },
+    "立": {
+      "pinyin": "lì",
+      "polyphones": [],
+      "audio": null
+    },
+    "及": {
+      "pinyin": "jí",
+      "polyphones": [],
+      "audio": null
+    },
+    "比": {
+      "pinyin": "bǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "员": {
+      "pinyin": "yuán",
+      "polyphones": [],
+      "audio": null
+    },
+    "解": {
+      "pinyin": "jiě",
+      "polyphones": [],
+      "audio": null
+    },
+    "名": {
+      "pinyin": "míng",
+      "polyphones": [],
+      "audio": null
+    },
+    "真": {
+      "pinyin": "zhēn",
+      "polyphones": [],
+      "audio": null
+    },
+    "论": {
+      "pinyin": "lùn",
+      "polyphones": [],
+      "audio": null
+    },
+    "处": {
+      "pinyin": "chù",
+      "polyphones": [],
+      "audio": null
+    },
+    "走": {
+      "pinyin": "zǒu",
+      "polyphones": [],
+      "audio": null
+    },
+    "义": {
+      "pinyin": "yì",
+      "polyphones": [],
+      "audio": null
+    },
+    "各": {
+      "pinyin": "gè",
+      "polyphones": [],
+      "audio": null
+    },
+    "入": {
+      "pinyin": "rù",
+      "polyphones": [],
+      "audio": null
+    },
+    "几": {
+      "pinyin": "jǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "认": {
+      "pinyin": "rèn",
+      "polyphones": [],
+      "audio": null
+    },
+    "条": {
+      "pinyin": "tiáo",
+      "polyphones": [],
+      "audio": null
+    },
+    "平": {
+      "pinyin": "píng",
+      "polyphones": [],
+      "audio": null
+    },
+    "系": {
+      "pinyin": "xì",
+      "polyphones": [],
+      "audio": null
+    },
+    "气": {
+      "pinyin": "qì",
+      "polyphones": [],
+      "audio": null
+    },
+    "题": {
+      "pinyin": "tí",
+      "polyphones": [],
+      "audio": null
+    },
+    "活": {
+      "pinyin": "huó",
+      "polyphones": [],
+      "audio": null
+    },
+    "尔": {
+      "pinyin": "ěr",
+      "polyphones": [],
+      "audio": null
+    },
+    "更": {
+      "pinyin": "gèng",
+      "polyphones": [],
+      "audio": null
+    },
+    "别": {
+      "pinyin": "bié",
+      "polyphones": [],
+      "audio": null
+    },
+    "打": {
+      "pinyin": "dǎ",
+      "polyphones": [],
+      "audio": null
+    },
+    "女": {
+      "pinyin": "nǚ",
+      "polyphones": [],
+      "audio": null
+    },
+    "变": {
+      "pinyin": "biàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "四": {
+      "pinyin": "sì",
+      "polyphones": [],
+      "audio": null
+    },
+    "神": {
+      "pinyin": "shén",
+      "polyphones": [],
+      "audio": null
+    },
+    "总": {
+      "pinyin": "zǒng",
+      "polyphones": [],
+      "audio": null
+    },
+    "何": {
+      "pinyin": "hé",
+      "polyphones": [],
+      "audio": null
+    },
+    "电": {
+      "pinyin": "diàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "数": {
+      "pinyin": "shù",
+      "polyphones": [],
+      "audio": null
+    },
+    "安": {
+      "pinyin": "ān",
+      "polyphones": [],
+      "audio": null
+    },
+    "少": {
+      "pinyin": "shǎo",
+      "polyphones": [],
+      "audio": null
+    },
+    "报": {
+      "pinyin": "bào",
+      "polyphones": [],
+      "audio": null
+    },
+    "才": {
+      "pinyin": "cái",
+      "polyphones": [],
+      "audio": null
+    },
+    "结": {
+      "pinyin": "jié",
+      "polyphones": [],
+      "audio": null
+    },
+    "反": {
+      "pinyin": "fǎn",
+      "polyphones": [],
+      "audio": null
+    },
+    "受": {
+      "pinyin": "shòu",
+      "polyphones": [],
+      "audio": null
+    },
+    "太": {
+      "pinyin": "tài",
+      "polyphones": [],
+      "audio": null
+    },
+    "量": {
+      "pinyin": "liàng",
+      "polyphones": [],
+      "audio": null
+    },
+    "再": {
+      "pinyin": "zài",
+      "polyphones": [],
+      "audio": null
+    },
+    "感": {
+      "pinyin": "gǎn",
+      "polyphones": [],
+      "audio": null
+    },
+    "建": {
+      "pinyin": "jiàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "务": {
+      "pinyin": "wù",
+      "polyphones": [],
+      "audio": null
+    },
+    "做": {
+      "pinyin": "zuò",
+      "polyphones": [],
+      "audio": null
+    },
+    "接": {
+      "pinyin": "jiē",
+      "polyphones": [],
+      "audio": null
+    },
+    "必": {
+      "pinyin": "bì",
+      "polyphones": [],
+      "audio": null
+    },
+    "场": {
+      "pinyin": "chǎng",
+      "polyphones": [],
+      "audio": null
+    },
+    "件": {
+      "pinyin": "jiàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "计": {
+      "pinyin": "jì",
+      "polyphones": [],
+      "audio": null
+    },
+    "管": {
+      "pinyin": "guǎn",
+      "polyphones": [],
+      "audio": null
+    },
+    "期": {
+      "pinyin": "qī",
+      "polyphones": [],
+      "audio": null
+    },
+    "市": {
+      "pinyin": "shì",
+      "polyphones": [],
+      "audio": null
+    },
+    "直": {
+      "pinyin": "zhí",
+      "polyphones": [],
+      "audio": null
+    },
+    "德": {
+      "pinyin": "dé",
+      "polyphones": [],
+      "audio": null
+    },
+    "资": {
+      "pinyin": "zī",
+      "polyphones": [],
+      "audio": null
+    },
+    "命": {
+      "pinyin": "mìng",
+      "polyphones": [],
+      "audio": null
+    },
+    "金": {
+      "pinyin": "jīn",
+      "polyphones": [],
+      "audio": null
+    },
+    "指": {
+      "pinyin": "zhǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "克": {
+      "pinyin": "kè",
+      "polyphones": [],
+      "audio": null
+    },
+    "许": {
+      "pinyin": "xǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "统": {
+      "pinyin": "tǒng",
+      "polyphones": [],
+      "audio": null
+    },
+    "区": {
+      "pinyin": "qū",
+      "polyphones": [],
+      "audio": null
+    },
+    "保": {
+      "pinyin": "bǎo",
+      "polyphones": [],
+      "audio": null
+    },
+    "至": {
+      "pinyin": "zhì",
+      "polyphones": [],
+      "audio": null
+    },
+    "队": {
+      "pinyin": "duì",
+      "polyphones": [],
+      "audio": null
+    },
+    "形": {
+      "pinyin": "xíng",
+      "polyphones": [],
+      "audio": null
+    },
+    "社": {
+      "pinyin": "shè",
+      "polyphones": [],
+      "audio": null
+    },
+    "便": {
+      "pinyin": "biàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "空": {
+      "pinyin": "kōng",
+      "polyphones": [],
+      "audio": null
+    },
+    "决": {
+      "pinyin": "jué",
+      "polyphones": [],
+      "audio": null
+    },
+    "治": {
+      "pinyin": "zhì",
+      "polyphones": [],
+      "audio": null
+    },
+    "展": {
+      "pinyin": "zhǎn",
+      "polyphones": [],
+      "audio": null
+    },
+    "马": {
+      "pinyin": "mǎ",
+      "polyphones": [],
+      "audio": null
+    },
+    "科": {
+      "pinyin": "kē",
+      "polyphones": [],
+      "audio": null
+    },
+    "司": {
+      "pinyin": "sī",
+      "polyphones": [],
+      "audio": null
+    },
+    "五": {
+      "pinyin": "wǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "基": {
+      "pinyin": "jī",
+      "polyphones": [],
+      "audio": null
+    },
+    "眼": {
+      "pinyin": "yǎn",
+      "polyphones": [],
+      "audio": null
+    },
+    "书": {
+      "pinyin": "shū",
+      "polyphones": [],
+      "audio": null
+    },
+    "非": {
+      "pinyin": "fēi",
+      "polyphones": [],
+      "audio": null
+    },
+    "则": {
+      "pinyin": "zé",
+      "polyphones": [],
+      "audio": null
+    },
+    "听": {
+      "pinyin": "tīng",
+      "polyphones": [],
+      "audio": null
+    },
+    "白": {
+      "pinyin": "bái",
+      "polyphones": [],
+      "audio": null
+    },
+    "却": {
+      "pinyin": "què",
+      "polyphones": [],
+      "audio": null
+    },
+    "界": {
+      "pinyin": "jiè",
+      "polyphones": [],
+      "audio": null
+    },
+    "达": {
+      "pinyin": "dá",
+      "polyphones": [],
+      "audio": null
+    },
+    "放": {
+      "pinyin": "fàng",
+      "polyphones": [],
+      "audio": null
+    },
+    "强": {
+      "pinyin": "qiáng",
+      "polyphones": [],
+      "audio": null
+    },
+    "即": {
+      "pinyin": "jí",
+      "polyphones": [],
+      "audio": null
+    },
+    "像": {
+      "pinyin": "xiàng",
+      "polyphones": [],
+      "audio": null
+    },
+    "难": {
+      "pinyin": "nán",
+      "polyphones": [],
+      "audio": null
+    },
+    "且": {
+      "pinyin": "qiě",
+      "polyphones": [],
+      "audio": null
+    },
+    "权": {
+      "pinyin": "quán",
+      "polyphones": [],
+      "audio": null
+    },
+    "思": {
+      "pinyin": "sī",
+      "polyphones": [],
+      "audio": null
+    },
+    "王": {
+      "pinyin": "wáng",
+      "polyphones": [],
+      "audio": null
+    },
+    "象": {
+      "pinyin": "xiàng",
+      "polyphones": [],
+      "audio": null
+    },
+    "完": {
+      "pinyin": "wán",
+      "polyphones": [],
+      "audio": null
+    },
+    "设": {
+      "pinyin": "shè",
+      "polyphones": [],
+      "audio": null
+    },
+    "式": {
+      "pinyin": "shì",
+      "polyphones": [],
+      "audio": null
+    },
+    "色": {
+      "pinyin": "sè",
+      "polyphones": [],
+      "audio": null
+    },
+    "路": {
+      "pinyin": "lù",
+      "polyphones": [],
+      "audio": null
+    },
+    "记": {
+      "pinyin": "jì",
+      "polyphones": [],
+      "audio": null
+    },
+    "南": {
+      "pinyin": "nán",
+      "polyphones": [],
+      "audio": null
+    },
+    "品": {
+      "pinyin": "pǐn",
+      "polyphones": [],
+      "audio": null
+    },
+    "住": {
+      "pinyin": "zhù",
+      "polyphones": [],
+      "audio": null
+    },
+    "告": {
+      "pinyin": "gào",
+      "polyphones": [],
+      "audio": null
+    },
+    "类": {
+      "pinyin": "lèi",
+      "polyphones": [],
+      "audio": null
+    },
+    "求": {
+      "pinyin": "qiú",
+      "polyphones": [],
+      "audio": null
+    },
+    "据": {
+      "pinyin": "jù",
+      "polyphones": [],
+      "audio": null
+    },
+    "程": {
+      "pinyin": "chéng",
+      "polyphones": [],
+      "audio": null
+    },
+    "北": {
+      "pinyin": "běi",
+      "polyphones": [],
+      "audio": null
+    },
+    "边": {
+      "pinyin": "biān",
+      "polyphones": [],
+      "audio": null
+    },
+    "死": {
+      "pinyin": "sǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "张": {
+      "pinyin": "zhāng",
+      "polyphones": [],
+      "audio": null
+    },
+    "该": {
+      "pinyin": "gāi",
+      "polyphones": [],
+      "audio": null
+    },
+    "交": {
+      "pinyin": "jiāo",
+      "polyphones": [],
+      "audio": null
+    },
+    "规": {
+      "pinyin": "guī",
+      "polyphones": [],
+      "audio": null
+    },
+    "万": {
+      "pinyin": "wàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "取": {
+      "pinyin": "qǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "拉": {
+      "pinyin": "lā",
+      "polyphones": [],
+      "audio": null
+    },
+    "格": {
+      "pinyin": "gé",
+      "polyphones": [],
+      "audio": null
+    },
+    "望": {
+      "pinyin": "wàng",
+      "polyphones": [],
+      "audio": null
+    },
+    "觉": {
+      "pinyin": "jué",
+      "polyphones": [],
+      "audio": null
+    },
+    "术": {
+      "pinyin": "shù",
+      "polyphones": [],
+      "audio": null
+    },
+    "领": {
+      "pinyin": "lǐng",
+      "polyphones": [],
+      "audio": null
+    },
+    "共": {
+      "pinyin": "gòng",
+      "polyphones": [],
+      "audio": null
+    },
+    "确": {
+      "pinyin": "què",
+      "polyphones": [],
+      "audio": null
+    },
+    "师": {
+      "pinyin": "shī",
+      "polyphones": [],
+      "audio": null
+    },
+    "观": {
+      "pinyin": "guān",
+      "polyphones": [],
+      "audio": null
+    },
+    "清": {
+      "pinyin": "qīng",
+      "polyphones": [],
+      "audio": null
+    },
+    "今": {
+      "pinyin": "jīn",
+      "polyphones": [],
+      "audio": null
+    },
+    "切": {
+      "pinyin": "qiè",
+      "polyphones": [],
+      "audio": null
+    },
+    "院": {
+      "pinyin": "yuàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "让": {
+      "pinyin": "ràng",
+      "polyphones": [],
+      "audio": null
+    },
+    "识": {
+      "pinyin": "shí",
+      "polyphones": [],
+      "audio": null
+    },
+    "候": {
+      "pinyin": "hòu",
+      "polyphones": [],
+      "audio": null
+    },
+    "带": {
+      "pinyin": "dài",
+      "polyphones": [],
+      "audio": null
+    },
+    "导": {
+      "pinyin": "dǎo",
+      "polyphones": [],
+      "audio": null
+    },
+    "争": {
+      "pinyin": "zhēng",
+      "polyphones": [],
+      "audio": null
+    },
+    "运": {
+      "pinyin": "yùn",
+      "polyphones": [],
+      "audio": null
+    },
+    "笑": {
+      "pinyin": "xiào",
+      "polyphones": [],
+      "audio": null
+    },
+    "飞": {
+      "pinyin": "fēi",
+      "polyphones": [],
+      "audio": null
+    },
+    "风": {
+      "pinyin": "fēng",
+      "polyphones": [],
+      "audio": null
+    },
+    "步": {
+      "pinyin": "bù",
+      "polyphones": [],
+      "audio": null
+    },
+    "改": {
+      "pinyin": "gǎi",
+      "polyphones": [],
+      "audio": null
+    },
+    "收": {
+      "pinyin": "shōu",
+      "polyphones": [],
+      "audio": null
+    },
+    "根": {
+      "pinyin": "gēn",
+      "polyphones": [],
+      "audio": null
+    },
+    "干": {
+      "pinyin": "gàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "造": {
+      "pinyin": "zào",
+      "polyphones": [],
+      "audio": null
+    },
+    "言": {
+      "pinyin": "yán",
+      "polyphones": [],
+      "audio": null
+    },
+    "联": {
+      "pinyin": "lián",
+      "polyphones": [],
+      "audio": null
+    },
+    "持": {
+      "pinyin": "chí",
+      "polyphones": [],
+      "audio": null
+    },
+    "组": {
+      "pinyin": "zǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "每": {
+      "pinyin": "měi",
+      "polyphones": [],
+      "audio": null
+    },
+    "济": {
+      "pinyin": "jì",
+      "polyphones": [],
+      "audio": null
+    },
+    "车": {
+      "pinyin": "chē",
+      "polyphones": [],
+      "audio": null
+    },
+    "亲": {
+      "pinyin": "qīn",
+      "polyphones": [],
+      "audio": null
+    },
+    "极": {
+      "pinyin": "jí",
+      "polyphones": [],
+      "audio": null
+    },
+    "林": {
+      "pinyin": "lín",
+      "polyphones": [],
+      "audio": null
+    },
+    "服": {
+      "pinyin": "fú",
+      "polyphones": [],
+      "audio": null
+    },
+    "快": {
+      "pinyin": "kuài",
+      "polyphones": [],
+      "audio": null
+    },
+    "办": {
+      "pinyin": "bàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "议": {
+      "pinyin": "yì",
+      "polyphones": [],
+      "audio": null
+    },
+    "往": {
+      "pinyin": "wǎng",
+      "polyphones": [],
+      "audio": null
+    },
+    "元": {
+      "pinyin": "yuán",
+      "polyphones": [],
+      "audio": null
+    },
+    "英": {
+      "pinyin": "yīng",
+      "polyphones": [],
+      "audio": null
+    },
+    "士": {
+      "pinyin": "shì",
+      "polyphones": [],
+      "audio": null
+    },
+    "证": {
+      "pinyin": "zhèng",
+      "polyphones": [],
+      "audio": null
+    },
+    "近": {
+      "pinyin": "jìn",
+      "polyphones": [],
+      "audio": null
+    },
+    "失": {
+      "pinyin": "shī",
+      "polyphones": [],
+      "audio": null
+    },
+    "转": {
+      "pinyin": "zhuǎn",
+      "polyphones": [],
+      "audio": null
+    },
+    "夫": {
+      "pinyin": "fū",
+      "polyphones": [],
+      "audio": null
+    },
+    "令": {
+      "pinyin": "lìng",
+      "polyphones": [],
+      "audio": null
+    },
+    "准": {
+      "pinyin": "zhǔn",
+      "polyphones": [],
+      "audio": null
+    },
+    "布": {
+      "pinyin": "bù",
+      "polyphones": [],
+      "audio": null
+    },
+    "始": {
+      "pinyin": "shǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "怎": {
+      "pinyin": "zěn",
+      "polyphones": [],
+      "audio": null
+    },
+    "呢": {
+      "pinyin": "né",
+      "polyphones": [
+        {
+          "pinyin": "ne",
+          "note": ""
+        }
+      ],
+      "audio": null
+    },
+    "存": {
+      "pinyin": "cún",
+      "polyphones": [],
+      "audio": null
+    },
+    "未": {
+      "pinyin": "wèi",
+      "polyphones": [],
+      "audio": null
+    },
+    "远": {
+      "pinyin": "yuǎn",
+      "polyphones": [],
+      "audio": null
+    },
+    "叫": {
+      "pinyin": "jiào",
+      "polyphones": [],
+      "audio": null
+    },
+    "台": {
+      "pinyin": "tái",
+      "polyphones": [],
+      "audio": null
+    },
+    "单": {
+      "pinyin": "dān",
+      "polyphones": [],
+      "audio": null
+    },
+    "影": {
+      "pinyin": "yǐng",
+      "polyphones": [],
+      "audio": null
+    },
+    "具": {
+      "pinyin": "jù",
+      "polyphones": [],
+      "audio": null
+    },
+    "罗": {
+      "pinyin": "luō",
+      "polyphones": [],
+      "audio": null
+    },
+    "字": {
+      "pinyin": "zì",
+      "polyphones": [],
+      "audio": null
+    },
+    "爱": {
+      "pinyin": "ài",
+      "polyphones": [],
+      "audio": null
+    },
+    "击": {
+      "pinyin": "jī",
+      "polyphones": [],
+      "audio": null
+    },
+    "流": {
+      "pinyin": "liú",
+      "polyphones": [],
+      "audio": null
+    },
+    "备": {
+      "pinyin": "bèi",
+      "polyphones": [],
+      "audio": null
+    },
+    "兵": {
+      "pinyin": "bīng",
+      "polyphones": [],
+      "audio": null
+    },
+    "连": {
+      "pinyin": "lián",
+      "polyphones": [],
+      "audio": null
+    },
+    "调": {
+      "pinyin": "diào",
+      "polyphones": [],
+      "audio": null
+    },
+    "深": {
+      "pinyin": "shēn",
+      "polyphones": [],
+      "audio": null
+    },
+    "商": {
+      "pinyin": "shāng",
+      "polyphones": [],
+      "audio": null
+    },
+    "算": {
+      "pinyin": "suàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "质": {
+      "pinyin": "zhì",
+      "polyphones": [],
+      "audio": null
+    },
+    "团": {
+      "pinyin": "tuán",
+      "polyphones": [],
+      "audio": null
+    },
+    "集": {
+      "pinyin": "jí",
+      "polyphones": [],
+      "audio": null
+    },
+    "百": {
+      "pinyin": "bǎi",
+      "polyphones": [],
+      "audio": null
+    },
+    "需": {
+      "pinyin": "xū",
+      "polyphones": [],
+      "audio": null
+    },
+    "价": {
+      "pinyin": "jià",
+      "polyphones": [],
+      "audio": null
+    },
+    "花": {
+      "pinyin": "huā",
+      "polyphones": [],
+      "audio": null
+    },
+    "党": {
+      "pinyin": "dǎng",
+      "polyphones": [],
+      "audio": null
+    },
+    "华": {
+      "pinyin": "huá",
+      "polyphones": [],
+      "audio": null
+    },
+    "城": {
+      "pinyin": "chéng",
+      "polyphones": [],
+      "audio": null
+    },
+    "级": {
+      "pinyin": "jí",
+      "polyphones": [],
+      "audio": null
+    },
+    "整": {
+      "pinyin": "zhěng",
+      "polyphones": [],
+      "audio": null
+    },
+    "府": {
+      "pinyin": "fǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "离": {
+      "pinyin": "lí",
+      "polyphones": [],
+      "audio": null
+    },
+    "况": {
+      "pinyin": "kuàng",
+      "polyphones": [],
+      "audio": null
+    },
+    "亚": {
+      "pinyin": "yà",
+      "polyphones": [],
+      "audio": null
+    },
+    "请": {
+      "pinyin": "qǐng",
+      "polyphones": [],
+      "audio": null
+    },
+    "技": {
+      "pinyin": "jì",
+      "polyphones": [],
+      "audio": null
+    },
+    "际": {
+      "pinyin": "jì",
+      "polyphones": [],
+      "audio": null
+    },
+    "约": {
+      "pinyin": "yuē",
+      "polyphones": [],
+      "audio": null
+    },
+    "示": {
+      "pinyin": "shì",
+      "polyphones": [],
+      "audio": null
+    },
+    "复": {
+      "pinyin": "fù",
+      "polyphones": [],
+      "audio": null
+    },
+    "病": {
+      "pinyin": "bìng",
+      "polyphones": [],
+      "audio": null
+    },
+    "息": {
+      "pinyin": "xī",
+      "polyphones": [],
+      "audio": null
+    },
+    "究": {
+      "pinyin": "jiū",
+      "polyphones": [],
+      "audio": null
+    },
+    "线": {
+      "pinyin": "xiàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "似": {
+      "pinyin": "shì",
+      "polyphones": [],
+      "audio": null
+    },
+    "官": {
+      "pinyin": "guān",
+      "polyphones": [],
+      "audio": null
+    },
+    "断": {
+      "pinyin": "duàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "精": {
+      "pinyin": "jīng",
+      "polyphones": [],
+      "audio": null
+    },
+    "满": {
+      "pinyin": "mǎn",
+      "polyphones": [],
+      "audio": null
+    },
+    "支": {
+      "pinyin": "zhī",
+      "polyphones": [],
+      "audio": null
+    },
+    "视": {
+      "pinyin": "shì",
+      "polyphones": [],
+      "audio": null
+    },
+    "消": {
+      "pinyin": "xiāo",
+      "polyphones": [],
+      "audio": null
+    },
+    "越": {
+      "pinyin": "yuè",
+      "polyphones": [],
+      "audio": null
+    },
+    "器": {
+      "pinyin": "qì",
+      "polyphones": [],
+      "audio": null
+    },
+    "容": {
+      "pinyin": "róng",
+      "polyphones": [],
+      "audio": null
+    },
+    "照": {
+      "pinyin": "zhào",
+      "polyphones": [],
+      "audio": null
+    },
+    "须": {
+      "pinyin": "xū",
+      "polyphones": [],
+      "audio": null
+    },
+    "九": {
+      "pinyin": "jiǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "增": {
+      "pinyin": "zēng",
+      "polyphones": [],
+      "audio": null
+    },
+    "研": {
+      "pinyin": "yán",
+      "polyphones": [],
+      "audio": null
+    },
+    "写": {
+      "pinyin": "xiě",
+      "polyphones": [],
+      "audio": null
+    },
+    "称": {
+      "pinyin": "chēng",
+      "polyphones": [],
+      "audio": null
+    },
+    "企": {
+      "pinyin": "qǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "八": {
+      "pinyin": "bā",
+      "polyphones": [],
+      "audio": null
+    },
+    "功": {
+      "pinyin": "gōng",
+      "polyphones": [],
+      "audio": null
+    },
+    "吗": {
+      "pinyin": "ma",
+      "polyphones": [],
+      "audio": null
+    },
+    "包": {
+      "pinyin": "bāo",
+      "polyphones": [],
+      "audio": null
+    },
+    "片": {
+      "pinyin": "piàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "史": {
+      "pinyin": "shǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "委": {
+      "pinyin": "wěi",
+      "polyphones": [],
+      "audio": null
+    },
+    "乎": {
+      "pinyin": "hū",
+      "polyphones": [],
+      "audio": null
+    },
+    "查": {
+      "pinyin": "chá",
+      "polyphones": [],
+      "audio": null
+    },
+    "轻": {
+      "pinyin": "qīng",
+      "polyphones": [],
+      "audio": null
+    },
+    "易": {
+      "pinyin": "yì",
+      "polyphones": [],
+      "audio": null
+    },
+    "早": {
+      "pinyin": "zǎo",
+      "polyphones": [],
+      "audio": null
+    },
+    "曾": {
+      "pinyin": "céng",
+      "polyphones": [],
+      "audio": null
+    },
+    "除": {
+      "pinyin": "chú",
+      "polyphones": [],
+      "audio": null
+    },
+    "农": {
+      "pinyin": "nóng",
+      "polyphones": [],
+      "audio": null
+    },
+    "找": {
+      "pinyin": "zhǎo",
+      "polyphones": [],
+      "audio": null
+    },
+    "装": {
+      "pinyin": "zhuāng",
+      "polyphones": [],
+      "audio": null
+    },
+    "广": {
+      "pinyin": "guǎng",
+      "polyphones": [],
+      "audio": null
+    },
+    "显": {
+      "pinyin": "xiǎn",
+      "polyphones": [],
+      "audio": null
+    },
+    "吧": {
+      "pinyin": "bā",
+      "polyphones": [],
+      "audio": null
+    },
+    "阿": {
+      "pinyin": "ā",
+      "polyphones": [],
+      "audio": null
+    },
+    "标": {
+      "pinyin": "biāo",
+      "polyphones": [],
+      "audio": null
+    },
+    "谈": {
+      "pinyin": "tán",
+      "polyphones": [],
+      "audio": null
+    },
+    "吃": {
+      "pinyin": "chī",
+      "polyphones": [],
+      "audio": null
+    },
+    "图": {
+      "pinyin": "tú",
+      "polyphones": [],
+      "audio": null
+    },
+    "念": {
+      "pinyin": "niàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "六": {
+      "pinyin": "liù",
+      "polyphones": [],
+      "audio": null
+    },
+    "引": {
+      "pinyin": "yǐn",
+      "polyphones": [],
+      "audio": null
+    },
+    "历": {
+      "pinyin": "lì",
+      "polyphones": [],
+      "audio": null
+    },
+    "首": {
+      "pinyin": "shǒu",
+      "polyphones": [],
+      "audio": null
+    },
+    "医": {
+      "pinyin": "yī",
+      "polyphones": [],
+      "audio": null
+    },
+    "局": {
+      "pinyin": "jú",
+      "polyphones": [],
+      "audio": null
+    },
+    "突": {
+      "pinyin": "tū",
+      "polyphones": [],
+      "audio": null
+    },
+    "专": {
+      "pinyin": "zhuān",
+      "polyphones": [],
+      "audio": null
+    },
+    "费": {
+      "pinyin": "fèi",
+      "polyphones": [],
+      "audio": null
+    },
+    "号": {
+      "pinyin": "hào",
+      "polyphones": [],
+      "audio": null
+    },
+    "尽": {
+      "pinyin": "jǐn",
+      "polyphones": [],
+      "audio": null
+    },
+    "另": {
+      "pinyin": "lìng",
+      "polyphones": [],
+      "audio": null
+    },
+    "周": {
+      "pinyin": "zhōu",
+      "polyphones": [],
+      "audio": null
+    },
+    "较": {
+      "pinyin": "jiào",
+      "polyphones": [],
+      "audio": null
+    },
+    "注": {
+      "pinyin": "zhù",
+      "polyphones": [],
+      "audio": null
+    },
+    "语": {
+      "pinyin": "yǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "仅": {
+      "pinyin": "jǐn",
+      "polyphones": [],
+      "audio": null
+    },
+    "考": {
+      "pinyin": "kǎo",
+      "polyphones": [],
+      "audio": null
+    },
+    "落": {
+      "pinyin": "luò",
+      "polyphones": [],
+      "audio": null
+    },
+    "青": {
+      "pinyin": "qīng",
+      "polyphones": [],
+      "audio": null
+    },
+    "随": {
+      "pinyin": "suí",
+      "polyphones": [],
+      "audio": null
+    },
+    "选": {
+      "pinyin": "xuǎn",
+      "polyphones": [],
+      "audio": null
+    },
+    "列": {
+      "pinyin": "liè",
+      "polyphones": [],
+      "audio": null
+    },
+    "红": {
+      "pinyin": "hóng",
+      "polyphones": [],
+      "audio": null
+    },
+    "响": {
+      "pinyin": "xiǎng",
+      "polyphones": [],
+      "audio": null
+    },
+    "虽": {
+      "pinyin": "suī",
+      "polyphones": [],
+      "audio": null
+    },
+    "推": {
+      "pinyin": "tuī",
+      "polyphones": [],
+      "audio": null
+    },
+    "势": {
+      "pinyin": "shì",
+      "polyphones": [],
+      "audio": null
+    },
+    "参": {
+      "pinyin": "cān",
+      "polyphones": [],
+      "audio": null
+    },
+    "希": {
+      "pinyin": "xī",
+      "polyphones": [],
+      "audio": null
+    },
+    "古": {
+      "pinyin": "gǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "众": {
+      "pinyin": "zhòng",
+      "polyphones": [],
+      "audio": null
+    },
+    "构": {
+      "pinyin": "gòu",
+      "polyphones": [],
+      "audio": null
+    },
+    "房": {
+      "pinyin": "fáng",
+      "polyphones": [],
+      "audio": null
+    },
+    "半": {
+      "pinyin": "bàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "节": {
+      "pinyin": "jié",
+      "polyphones": [],
+      "audio": null
+    },
+    "投": {
+      "pinyin": "tóu",
+      "polyphones": [],
+      "audio": null
+    },
+    "某": {
+      "pinyin": "mǒu",
+      "polyphones": [],
+      "audio": null
+    },
+    "案": {
+      "pinyin": "àn",
+      "polyphones": [],
+      "audio": null
+    },
+    "黑": {
+      "pinyin": "hēi",
+      "polyphones": [],
+      "audio": null
+    },
+    "维": {
+      "pinyin": "wéi",
+      "polyphones": [],
+      "audio": null
+    },
+    "革": {
+      "pinyin": "gé",
+      "polyphones": [],
+      "audio": null
+    },
+    "划": {
+      "pinyin": "huà",
+      "polyphones": [],
+      "audio": null
+    },
+    "敌": {
+      "pinyin": "dí",
+      "polyphones": [],
+      "audio": null
+    },
+    "致": {
+      "pinyin": "zhì",
+      "polyphones": [],
+      "audio": null
+    },
+    "陈": {
+      "pinyin": "chén",
+      "polyphones": [],
+      "audio": null
+    },
+    "律": {
+      "pinyin": "lǜ",
+      "polyphones": [],
+      "audio": null
+    },
+    "足": {
+      "pinyin": "zú",
+      "polyphones": [],
+      "audio": null
+    },
+    "态": {
+      "pinyin": "tài",
+      "polyphones": [],
+      "audio": null
+    },
+    "护": {
+      "pinyin": "hù",
+      "polyphones": [],
+      "audio": null
+    },
+    "七": {
+      "pinyin": "qī",
+      "polyphones": [],
+      "audio": null
+    },
+    "兴": {
+      "pinyin": "xìng",
+      "polyphones": [],
+      "audio": null
+    },
+    "派": {
+      "pinyin": "pài",
+      "polyphones": [],
+      "audio": null
+    },
+    "孩": {
+      "pinyin": "hái",
+      "polyphones": [],
+      "audio": null
+    },
+    "验": {
+      "pinyin": "yàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "责": {
+      "pinyin": "zé",
+      "polyphones": [],
+      "audio": null
+    },
+    "营": {
+      "pinyin": "yíng",
+      "polyphones": [],
+      "audio": null
+    },
+    "星": {
+      "pinyin": "xīng",
+      "polyphones": [],
+      "audio": null
+    },
+    "够": {
+      "pinyin": "gòu",
+      "polyphones": [],
+      "audio": null
+    },
+    "章": {
+      "pinyin": "zhāng",
+      "polyphones": [],
+      "audio": null
+    },
+    "音": {
+      "pinyin": "yīn",
+      "polyphones": [],
+      "audio": null
+    },
+    "跟": {
+      "pinyin": "gēn",
+      "polyphones": [],
+      "audio": null
+    },
+    "志": {
+      "pinyin": "zhì",
+      "polyphones": [],
+      "audio": null
+    },
+    "底": {
+      "pinyin": "dǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "站": {
+      "pinyin": "zhàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "严": {
+      "pinyin": "yán",
+      "polyphones": [],
+      "audio": null
+    },
+    "巴": {
+      "pinyin": "bā",
+      "polyphones": [],
+      "audio": null
+    },
+    "例": {
+      "pinyin": "lì",
+      "polyphones": [],
+      "audio": null
+    },
+    "防": {
+      "pinyin": "fáng",
+      "polyphones": [],
+      "audio": null
+    },
+    "族": {
+      "pinyin": "zú",
+      "polyphones": [],
+      "audio": null
+    },
+    "供": {
+      "pinyin": "gōng",
+      "polyphones": [],
+      "audio": null
+    },
+    "效": {
+      "pinyin": "xiào",
+      "polyphones": [],
+      "audio": null
+    },
+    "续": {
+      "pinyin": "xù",
+      "polyphones": [],
+      "audio": null
+    },
+    "施": {
+      "pinyin": "shī",
+      "polyphones": [],
+      "audio": null
+    },
+    "留": {
+      "pinyin": "liú",
+      "polyphones": [],
+      "audio": null
+    },
+    "讲": {
+      "pinyin": "jiǎng",
+      "polyphones": [],
+      "audio": null
+    },
+    "型": {
+      "pinyin": "xíng",
+      "polyphones": [],
+      "audio": null
+    },
+    "料": {
+      "pinyin": "liào",
+      "polyphones": [],
+      "audio": null
+    },
+    "终": {
+      "pinyin": "zhōng",
+      "polyphones": [],
+      "audio": null
+    },
+    "答": {
+      "pinyin": "dá",
+      "polyphones": [],
+      "audio": null
+    },
+    "紧": {
+      "pinyin": "jǐn",
+      "polyphones": [],
+      "audio": null
+    },
+    "黄": {
+      "pinyin": "huáng",
+      "polyphones": [],
+      "audio": null
+    },
+    "绝": {
+      "pinyin": "jué",
+      "polyphones": [],
+      "audio": null
+    },
+    "奇": {
+      "pinyin": "qí",
+      "polyphones": [],
+      "audio": null
+    },
+    "察": {
+      "pinyin": "chá",
+      "polyphones": [],
+      "audio": null
+    },
+    "母": {
+      "pinyin": "mǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "京": {
+      "pinyin": "jīng",
+      "polyphones": [],
+      "audio": null
+    },
+    "段": {
+      "pinyin": "duàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "依": {
+      "pinyin": "yī",
+      "polyphones": [],
+      "audio": null
+    },
+    "批": {
+      "pinyin": "pī",
+      "polyphones": [],
+      "audio": null
+    },
+    "群": {
+      "pinyin": "qún",
+      "polyphones": [],
+      "audio": null
+    },
+    "项": {
+      "pinyin": "xiàng",
+      "polyphones": [],
+      "audio": null
+    },
+    "故": {
+      "pinyin": "gù",
+      "polyphones": [],
+      "audio": null
+    },
+    "按": {
+      "pinyin": "àn",
+      "polyphones": [],
+      "audio": null
+    },
+    "河": {
+      "pinyin": "hé",
+      "polyphones": [],
+      "audio": null
+    },
+    "米": {
+      "pinyin": "mǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "围": {
+      "pinyin": "wéi",
+      "polyphones": [],
+      "audio": null
+    },
+    "江": {
+      "pinyin": "jiāng",
+      "polyphones": [],
+      "audio": null
+    },
+    "织": {
+      "pinyin": "zhī",
+      "polyphones": [],
+      "audio": null
+    },
+    "害": {
+      "pinyin": "hài",
+      "polyphones": [],
+      "audio": null
+    },
+    "斗": {
+      "pinyin": "dòu",
+      "polyphones": [],
+      "audio": null
+    },
+    "双": {
+      "pinyin": "shuāng",
+      "polyphones": [],
+      "audio": null
+    },
+    "境": {
+      "pinyin": "jìng",
+      "polyphones": [],
+      "audio": null
+    },
+    "客": {
+      "pinyin": "kè",
+      "polyphones": [],
+      "audio": null
+    },
+    "纪": {
+      "pinyin": "jì",
+      "polyphones": [],
+      "audio": null
+    },
+    "采": {
+      "pinyin": "cǎi",
+      "polyphones": [],
+      "audio": null
+    },
+    "举": {
+      "pinyin": "jǔ",
+      "polyphones": [],
+      "audio": null
+    },
+    "杀": {
+      "pinyin": "shā",
+      "polyphones": [],
+      "audio": null
+    },
+    "攻": {
+      "pinyin": "gōng",
+      "polyphones": [],
+      "audio": null
+    },
+    "父": {
+      "pinyin": "fù",
+      "polyphones": [],
+      "audio": null
+    },
+    "苏": {
+      "pinyin": "sū",
+      "polyphones": [],
+      "audio": null
+    },
+    "密": {
+      "pinyin": "mì",
+      "polyphones": [],
+      "audio": null
+    },
+    "低": {
+      "pinyin": "dī",
+      "polyphones": [],
+      "audio": null
+    },
+    "朝": {
+      "pinyin": "cháo",
+      "polyphones": [],
+      "audio": null
+    },
+    "友": {
+      "pinyin": "yǒu",
+      "polyphones": [],
+      "audio": null
+    },
+    "诉": {
+      "pinyin": "sù",
+      "polyphones": [],
+      "audio": null
+    },
+    "止": {
+      "pinyin": "zhǐ",
+      "polyphones": [],
+      "audio": null
+    },
+    "细": {
+      "pinyin": "xì",
+      "polyphones": [],
+      "audio": null
+    },
+    "愿": {
+      "pinyin": "yuàn",
+      "polyphones": [],
+      "audio": null
+    },
+    "千": {
+      "pinyin": "qiān",
+      "polyphones": [],
+      "audio": null
+    },
+    "值": {
+      "pinyin": "zhí",
+      "polyphones": [],
+      "audio": null
+    }
+  }
+}

@@ -1,0 +1,7819 @@
+{
+  "version": 1,
+  "source": "https://hanzicraft.com/lists/frequency",
+  "sourceSnapshot": "Most Common Chinese Characters_ Frequency List _ HanziCraft.html",
+  "mmahCommit": "bddc96d41bef78427ed0e034e9f7e31d71fd1b92",
+  "count": 600,
+  "summary": {
+    "total": 600,
+    "completedTotal": 52,
+    "completedLegacy": 27,
+    "completedV2": 25,
+    "pending": 548
+  },
+  "entries": [
+    {
+      "rank": 1,
+      "character": "的",
+      "pinyin": "de",
+      "allPinyin": [
+        "de"
+      ],
+      "strokeCount": 8,
+      "radical": "白",
+      "decomposition": "⿰白勺",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_de.html"
+    },
+    {
+      "rank": 2,
+      "character": "一",
+      "pinyin": "yī",
+      "allPinyin": [
+        "yī"
+      ],
+      "strokeCount": 1,
+      "radical": "一",
+      "decomposition": "？",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_yi.html"
+    },
+    {
+      "rank": 3,
+      "character": "是",
+      "pinyin": "shì",
+      "allPinyin": [
+        "shì"
+      ],
+      "strokeCount": 9,
+      "radical": "日",
+      "decomposition": "⿱日疋",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_shi_is.html"
+    },
+    {
+      "rank": 4,
+      "character": "不",
+      "pinyin": "bù",
+      "allPinyin": [
+        "bù"
+      ],
+      "strokeCount": 4,
+      "radical": "一",
+      "decomposition": "⿱一？",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_bu.html"
+    },
+    {
+      "rank": 5,
+      "character": "了",
+      "pinyin": "le",
+      "allPinyin": [
+        "le",
+        "liǎo"
+      ],
+      "strokeCount": 2,
+      "radical": "亅",
+      "decomposition": "⿱乛亅",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_le.html"
+    },
+    {
+      "rank": 6,
+      "character": "在",
+      "pinyin": "zài",
+      "allPinyin": [
+        "zài"
+      ],
+      "strokeCount": 6,
+      "radical": "土",
+      "decomposition": "⿸才土",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_zai.html"
+    },
+    {
+      "rank": 7,
+      "character": "人",
+      "pinyin": "rén",
+      "allPinyin": [
+        "rén"
+      ],
+      "strokeCount": 2,
+      "radical": "人",
+      "decomposition": "？",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_ren.html"
+    },
+    {
+      "rank": 8,
+      "character": "有",
+      "pinyin": "yǒu",
+      "allPinyin": [
+        "yǒu"
+      ],
+      "strokeCount": 6,
+      "radical": "月",
+      "decomposition": "⿸？月",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_you_have.html"
+    },
+    {
+      "rank": 9,
+      "character": "我",
+      "pinyin": "wǒ",
+      "allPinyin": [
+        "wǒ"
+      ],
+      "strokeCount": 7,
+      "radical": "戈",
+      "decomposition": "⿰扌戈",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_wo.html"
+    },
+    {
+      "rank": 10,
+      "character": "他",
+      "pinyin": "tā",
+      "allPinyin": [
+        "tā"
+      ],
+      "strokeCount": 5,
+      "radical": "亻",
+      "decomposition": "⿰亻也",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ta.html"
+    },
+    {
+      "rank": 11,
+      "character": "这",
+      "pinyin": "zhè",
+      "allPinyin": [
+        "zhè"
+      ],
+      "strokeCount": 7,
+      "radical": "辶",
+      "decomposition": "⿺辶文",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_zhe.html"
+    },
+    {
+      "rank": 12,
+      "character": "个",
+      "pinyin": "gè",
+      "allPinyin": [
+        "gè"
+      ],
+      "strokeCount": 3,
+      "radical": "丨",
+      "decomposition": "⿱人丨",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ge.html"
+    },
+    {
+      "rank": 13,
+      "character": "们",
+      "pinyin": "men",
+      "allPinyin": [
+        "men"
+      ],
+      "strokeCount": 5,
+      "radical": "亻",
+      "decomposition": "⿰亻门",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_men_pl.html"
+    },
+    {
+      "rank": 14,
+      "character": "中",
+      "pinyin": "zhōng",
+      "allPinyin": [
+        "zhōng"
+      ],
+      "strokeCount": 4,
+      "radical": "丨",
+      "decomposition": "⿻口丨",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_zhong.html"
+    },
+    {
+      "rank": 15,
+      "character": "来",
+      "pinyin": "lái",
+      "allPinyin": [
+        "lái"
+      ],
+      "strokeCount": 7,
+      "radical": "木",
+      "decomposition": "⿻未丷",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_lai.html"
+    },
+    {
+      "rank": 16,
+      "character": "上",
+      "pinyin": "shàng",
+      "allPinyin": [
+        "shàng"
+      ],
+      "strokeCount": 3,
+      "radical": "一",
+      "decomposition": "⿱⺊一",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_shang.html"
+    },
+    {
+      "rank": 17,
+      "character": "大",
+      "pinyin": "dà",
+      "allPinyin": [
+        "dà"
+      ],
+      "strokeCount": 3,
+      "radical": "大",
+      "decomposition": "⿻一人",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_da.html"
+    },
+    {
+      "rank": 18,
+      "character": "为",
+      "pinyin": "wèi",
+      "allPinyin": [
+        "wèi"
+      ],
+      "strokeCount": 4,
+      "radical": "丶",
+      "decomposition": "⿻丶⿴力丶",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_wei.html"
+    },
+    {
+      "rank": 19,
+      "character": "和",
+      "pinyin": "hé",
+      "allPinyin": [
+        "hé"
+      ],
+      "strokeCount": 8,
+      "radical": "口",
+      "decomposition": "⿰禾口",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_he.html"
+    },
+    {
+      "rank": 20,
+      "character": "国",
+      "pinyin": "guó",
+      "allPinyin": [
+        "guó"
+      ],
+      "strokeCount": 8,
+      "radical": "囗",
+      "decomposition": "⿴囗玉",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_guo.html"
+    },
+    {
+      "rank": 21,
+      "character": "地",
+      "pinyin": "dì",
+      "allPinyin": [
+        "dì",
+        "de"
+      ],
+      "strokeCount": 6,
+      "radical": "土",
+      "decomposition": "⿰土也",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_di.html"
+    },
+    {
+      "rank": 22,
+      "character": "到",
+      "pinyin": "dào",
+      "allPinyin": [
+        "dào"
+      ],
+      "strokeCount": 8,
+      "radical": "刂",
+      "decomposition": "⿰至刂",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_dao.html"
+    },
+    {
+      "rank": 23,
+      "character": "以",
+      "pinyin": "yǐ",
+      "allPinyin": [
+        "yǐ"
+      ],
+      "strokeCount": 4,
+      "radical": "人",
+      "decomposition": "⿰？人",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_yi_by.html"
+    },
+    {
+      "rank": 24,
+      "character": "说",
+      "pinyin": "shuō",
+      "allPinyin": [
+        "shuō"
+      ],
+      "strokeCount": 9,
+      "radical": "讠",
+      "decomposition": "⿰讠兑",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_shuo.html"
+    },
+    {
+      "rank": 25,
+      "character": "时",
+      "pinyin": "shí",
+      "allPinyin": [
+        "shí"
+      ],
+      "strokeCount": 7,
+      "radical": "日",
+      "decomposition": "⿰日寸",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_shi_time.html"
+    },
+    {
+      "rank": 26,
+      "character": "要",
+      "pinyin": "yào",
+      "allPinyin": [
+        "yào"
+      ],
+      "strokeCount": 9,
+      "radical": "覀",
+      "decomposition": "⿱覀女",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_yao.html"
+    },
+    {
+      "rank": 27,
+      "character": "就",
+      "pinyin": "jiù",
+      "allPinyin": [
+        "jiù"
+      ],
+      "strokeCount": 12,
+      "radical": "尢",
+      "decomposition": "⿰京尤",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_jiu.html"
+    },
+    {
+      "rank": 28,
+      "character": "出",
+      "pinyin": "chū",
+      "allPinyin": [
+        "chū"
+      ],
+      "strokeCount": 5,
+      "radical": "凵",
+      "decomposition": "⿱屮凵",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_chu.html"
+    },
+    {
+      "rank": 29,
+      "character": "会",
+      "pinyin": "huì",
+      "allPinyin": [
+        "huì"
+      ],
+      "strokeCount": 6,
+      "radical": "人",
+      "decomposition": "⿱人云",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_hui.html"
+    },
+    {
+      "rank": 30,
+      "character": "可",
+      "pinyin": "kě",
+      "allPinyin": [
+        "kě"
+      ],
+      "strokeCount": 5,
+      "radical": "口",
+      "decomposition": "⿻丁口",
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ke.html"
+    },
+    {
+      "rank": 31,
+      "character": "也",
+      "pinyin": "yě",
+      "allPinyin": [
+        "yě"
+      ],
+      "strokeCount": 3,
+      "radical": "乚",
+      "decomposition": "⿻？乚",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 32,
+      "character": "你",
+      "pinyin": "nǐ",
+      "allPinyin": [
+        "nǐ"
+      ],
+      "strokeCount": 7,
+      "radical": "亻",
+      "decomposition": "⿰亻尔",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 33,
+      "character": "对",
+      "pinyin": "duì",
+      "allPinyin": [
+        "duì"
+      ],
+      "strokeCount": 5,
+      "radical": "寸",
+      "decomposition": "⿰又寸",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 34,
+      "character": "生",
+      "pinyin": "shēng",
+      "allPinyin": [
+        "shēng"
+      ],
+      "strokeCount": 5,
+      "radical": "生",
+      "decomposition": "⿻一土",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 35,
+      "character": "能",
+      "pinyin": "néng",
+      "allPinyin": [
+        "néng"
+      ],
+      "strokeCount": 10,
+      "radical": "⺼",
+      "decomposition": "⿰⿱厶⺼⿱匕匕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 36,
+      "character": "而",
+      "pinyin": "ér",
+      "allPinyin": [
+        "ér"
+      ],
+      "strokeCount": 6,
+      "radical": "而",
+      "decomposition": "？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 37,
+      "character": "子",
+      "pinyin": "zi",
+      "allPinyin": [
+        "zi"
+      ],
+      "strokeCount": 3,
+      "radical": "子",
+      "decomposition": "⿻了一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 38,
+      "character": "那",
+      "pinyin": "nà",
+      "allPinyin": [
+        "nà"
+      ],
+      "strokeCount": 6,
+      "radical": "阝",
+      "decomposition": "⿰⿹？？阝",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 39,
+      "character": "得",
+      "pinyin": "dé",
+      "allPinyin": [
+        "dé"
+      ],
+      "strokeCount": 11,
+      "radical": "彳",
+      "decomposition": "⿰彳⿱旦寸",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 40,
+      "character": "于",
+      "pinyin": "yú",
+      "allPinyin": [
+        "yú"
+      ],
+      "strokeCount": 3,
+      "radical": "二",
+      "decomposition": "⿻二亅",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 41,
+      "character": "着",
+      "pinyin": "zhe",
+      "allPinyin": [
+        "zhe"
+      ],
+      "strokeCount": 11,
+      "radical": "目",
+      "decomposition": "⿸羊目",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 42,
+      "character": "下",
+      "pinyin": "xià",
+      "allPinyin": [
+        "xià"
+      ],
+      "strokeCount": 3,
+      "radical": "一",
+      "decomposition": "⿱一卜",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_xia.html"
+    },
+    {
+      "rank": 43,
+      "character": "自",
+      "pinyin": "zì",
+      "allPinyin": [
+        "zì"
+      ],
+      "strokeCount": 6,
+      "radical": "自",
+      "decomposition": "⿻目？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 44,
+      "character": "之",
+      "pinyin": "zhī",
+      "allPinyin": [
+        "zhī"
+      ],
+      "strokeCount": 3,
+      "radical": "丿",
+      "decomposition": "⿱丶？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 45,
+      "character": "年",
+      "pinyin": "nián",
+      "allPinyin": [
+        "nián"
+      ],
+      "strokeCount": 6,
+      "radical": "干",
+      "decomposition": "⿻干？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 46,
+      "character": "过",
+      "pinyin": "guò",
+      "allPinyin": [
+        "guò"
+      ],
+      "strokeCount": 6,
+      "radical": "辶",
+      "decomposition": "⿺辶寸",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 47,
+      "character": "发",
+      "pinyin": "fā",
+      "allPinyin": [
+        "fā"
+      ],
+      "strokeCount": 5,
+      "radical": "又",
+      "decomposition": "⿸？又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 48,
+      "character": "后",
+      "pinyin": "hòu",
+      "allPinyin": [
+        "hòu"
+      ],
+      "strokeCount": 6,
+      "radical": "口",
+      "decomposition": "⿸？口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 49,
+      "character": "作",
+      "pinyin": "zuò",
+      "allPinyin": [
+        "zuò"
+      ],
+      "strokeCount": 7,
+      "radical": "亻",
+      "decomposition": "⿰亻乍",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 50,
+      "character": "里",
+      "pinyin": "lǐ",
+      "allPinyin": [
+        "lǐ"
+      ],
+      "strokeCount": 7,
+      "radical": "里",
+      "decomposition": "⿱田土",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 51,
+      "character": "用",
+      "pinyin": "yòng",
+      "allPinyin": [
+        "yòng"
+      ],
+      "strokeCount": 5,
+      "radical": "用",
+      "decomposition": "⿵冂？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 52,
+      "character": "道",
+      "pinyin": "dào",
+      "allPinyin": [
+        "dào"
+      ],
+      "strokeCount": 12,
+      "radical": "辶",
+      "decomposition": "⿺辶首",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 53,
+      "character": "行",
+      "pinyin": "xíng",
+      "allPinyin": [
+        "xíng"
+      ],
+      "strokeCount": 6,
+      "radical": "行",
+      "decomposition": "⿰彳亍",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 54,
+      "character": "所",
+      "pinyin": "suǒ",
+      "allPinyin": [
+        "suǒ"
+      ],
+      "strokeCount": 8,
+      "radical": "户",
+      "decomposition": "⿰户斤",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 55,
+      "character": "然",
+      "pinyin": "rán",
+      "allPinyin": [
+        "rán"
+      ],
+      "strokeCount": 12,
+      "radical": "灬",
+      "decomposition": "⿱肰灬",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 56,
+      "character": "家",
+      "pinyin": "jiā",
+      "allPinyin": [
+        "jiā"
+      ],
+      "strokeCount": 10,
+      "radical": "宀",
+      "decomposition": "⿱宀豕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 57,
+      "character": "种",
+      "pinyin": "zhǒng",
+      "allPinyin": [
+        "zhǒng"
+      ],
+      "strokeCount": 9,
+      "radical": "禾",
+      "decomposition": "⿰禾中",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 58,
+      "character": "事",
+      "pinyin": "shì",
+      "allPinyin": [
+        "shì"
+      ],
+      "strokeCount": 8,
+      "radical": "亅",
+      "decomposition": "⿻⿳一口彐亅",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 59,
+      "character": "成",
+      "pinyin": "chéng",
+      "allPinyin": [
+        "chéng"
+      ],
+      "strokeCount": 6,
+      "radical": "戈",
+      "decomposition": "⿰丁戈",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 60,
+      "character": "方",
+      "pinyin": "fāng",
+      "allPinyin": [
+        "fāng"
+      ],
+      "strokeCount": 4,
+      "radical": "方",
+      "decomposition": "⿱亠？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 61,
+      "character": "多",
+      "pinyin": "duō",
+      "allPinyin": [
+        "duō"
+      ],
+      "strokeCount": 6,
+      "radical": "夕",
+      "decomposition": "⿱夕夕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 62,
+      "character": "经",
+      "pinyin": "jīng",
+      "allPinyin": [
+        "jīng"
+      ],
+      "strokeCount": 8,
+      "radical": "纟",
+      "decomposition": "⿰纟⿱？工",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 63,
+      "character": "么",
+      "pinyin": "me",
+      "allPinyin": [
+        "me"
+      ],
+      "strokeCount": 3,
+      "radical": "丿",
+      "decomposition": "⿱丿厶",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 64,
+      "character": "去",
+      "pinyin": "qù",
+      "allPinyin": [
+        "qù"
+      ],
+      "strokeCount": 5,
+      "radical": "厶",
+      "decomposition": "⿱土厶",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 65,
+      "character": "法",
+      "pinyin": "fǎ",
+      "allPinyin": [
+        "fǎ"
+      ],
+      "strokeCount": 8,
+      "radical": "氵",
+      "decomposition": "⿰氵去",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 66,
+      "character": "学",
+      "pinyin": "xué",
+      "allPinyin": [
+        "xué"
+      ],
+      "strokeCount": 8,
+      "radical": "子",
+      "decomposition": "⿱⿱⺍冖子",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 67,
+      "character": "如",
+      "pinyin": "rú",
+      "allPinyin": [
+        "rú"
+      ],
+      "strokeCount": 6,
+      "radical": "女",
+      "decomposition": "⿰女口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 68,
+      "character": "都",
+      "pinyin": "dōu",
+      "allPinyin": [
+        "dōu"
+      ],
+      "strokeCount": 10,
+      "radical": "阝",
+      "decomposition": "⿰者阝",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 69,
+      "character": "同",
+      "pinyin": "tóng",
+      "allPinyin": [
+        "tóng"
+      ],
+      "strokeCount": 6,
+      "radical": "口",
+      "decomposition": "⿵凡口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 70,
+      "character": "现",
+      "pinyin": "xiàn",
+      "allPinyin": [
+        "xiàn"
+      ],
+      "strokeCount": 8,
+      "radical": "王",
+      "decomposition": "⿰王见",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 71,
+      "character": "当",
+      "pinyin": "dāng",
+      "allPinyin": [
+        "dāng"
+      ],
+      "strokeCount": 6,
+      "radical": "⺌",
+      "decomposition": "⿱⺌彐",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 72,
+      "character": "没",
+      "pinyin": "méi",
+      "allPinyin": [
+        "méi"
+      ],
+      "strokeCount": 7,
+      "radical": "氵",
+      "decomposition": "⿰氵殳",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 73,
+      "character": "动",
+      "pinyin": "dòng",
+      "allPinyin": [
+        "dòng"
+      ],
+      "strokeCount": 6,
+      "radical": "力",
+      "decomposition": "⿰云力",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 74,
+      "character": "面",
+      "pinyin": "miàn",
+      "allPinyin": [
+        "miàn"
+      ],
+      "strokeCount": 9,
+      "radical": "面",
+      "decomposition": "⿱？？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 75,
+      "character": "起",
+      "pinyin": "qǐ",
+      "allPinyin": [
+        "qǐ"
+      ],
+      "strokeCount": 10,
+      "radical": "走",
+      "decomposition": "⿺走己",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 76,
+      "character": "看",
+      "pinyin": "kàn",
+      "allPinyin": [
+        "kàn"
+      ],
+      "strokeCount": 9,
+      "radical": "目",
+      "decomposition": "⿱手目",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 77,
+      "character": "定",
+      "pinyin": "dìng",
+      "allPinyin": [
+        "dìng"
+      ],
+      "strokeCount": 8,
+      "radical": "宀",
+      "decomposition": "⿱宀疋",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 78,
+      "character": "天",
+      "pinyin": "tiān",
+      "allPinyin": [
+        "tiān"
+      ],
+      "strokeCount": 4,
+      "radical": "大",
+      "decomposition": "⿱一大",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_tian_sky.html"
+    },
+    {
+      "rank": 79,
+      "character": "分",
+      "pinyin": "fēn",
+      "allPinyin": [
+        "fēn"
+      ],
+      "strokeCount": 4,
+      "radical": "刀",
+      "decomposition": "⿱八刀",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 80,
+      "character": "还",
+      "pinyin": "hái",
+      "allPinyin": [
+        "hái"
+      ],
+      "strokeCount": 7,
+      "radical": "辶",
+      "decomposition": "⿺辶不",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 81,
+      "character": "进",
+      "pinyin": "jìn",
+      "allPinyin": [
+        "jìn"
+      ],
+      "strokeCount": 7,
+      "radical": "辶",
+      "decomposition": "⿺辶井",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 82,
+      "character": "好",
+      "pinyin": "hǎo",
+      "allPinyin": [
+        "hǎo"
+      ],
+      "strokeCount": 6,
+      "radical": "女",
+      "decomposition": "⿰女子",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 83,
+      "character": "小",
+      "pinyin": "xiǎo",
+      "allPinyin": [
+        "xiǎo"
+      ],
+      "strokeCount": 3,
+      "radical": "小",
+      "decomposition": "⿻亅八",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_xiao.html"
+    },
+    {
+      "rank": 84,
+      "character": "部",
+      "pinyin": "bù",
+      "allPinyin": [
+        "bù"
+      ],
+      "strokeCount": 10,
+      "radical": "阝",
+      "decomposition": "⿰咅阝",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 85,
+      "character": "其",
+      "pinyin": "qí",
+      "allPinyin": [
+        "qí"
+      ],
+      "strokeCount": 8,
+      "radical": "八",
+      "decomposition": "⿱甘⿱一八",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 86,
+      "character": "些",
+      "pinyin": "xiē",
+      "allPinyin": [
+        "xiē"
+      ],
+      "strokeCount": 8,
+      "radical": "二",
+      "decomposition": "⿱此二",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 87,
+      "character": "主",
+      "pinyin": "zhǔ",
+      "allPinyin": [
+        "zhǔ"
+      ],
+      "strokeCount": 5,
+      "radical": "丶",
+      "decomposition": "⿱丶王",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 88,
+      "character": "样",
+      "pinyin": "yàng",
+      "allPinyin": [
+        "yàng"
+      ],
+      "strokeCount": 10,
+      "radical": "木",
+      "decomposition": "⿰木羊",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 89,
+      "character": "理",
+      "pinyin": "lǐ",
+      "allPinyin": [
+        "lǐ"
+      ],
+      "strokeCount": 11,
+      "radical": "王",
+      "decomposition": "⿰王里",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 90,
+      "character": "心",
+      "pinyin": "xīn",
+      "allPinyin": [
+        "xīn"
+      ],
+      "strokeCount": 4,
+      "radical": "心",
+      "decomposition": "？",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_xin.html"
+    },
+    {
+      "rank": 91,
+      "character": "她",
+      "pinyin": "tā",
+      "allPinyin": [
+        "tā"
+      ],
+      "strokeCount": 6,
+      "radical": "女",
+      "decomposition": "⿰女也",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 92,
+      "character": "本",
+      "pinyin": "běn",
+      "allPinyin": [
+        "běn"
+      ],
+      "strokeCount": 5,
+      "radical": "木",
+      "decomposition": "⿻木一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 93,
+      "character": "前",
+      "pinyin": "qián",
+      "allPinyin": [
+        "qián"
+      ],
+      "strokeCount": 9,
+      "radical": "刂",
+      "decomposition": "⿱⿱丷一刖",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 94,
+      "character": "开",
+      "pinyin": "kāi",
+      "allPinyin": [
+        "kāi"
+      ],
+      "strokeCount": 4,
+      "radical": "廾",
+      "decomposition": "⿱一廾",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 95,
+      "character": "但",
+      "pinyin": "dàn",
+      "allPinyin": [
+        "dàn"
+      ],
+      "strokeCount": 7,
+      "radical": "亻",
+      "decomposition": "⿰亻旦",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 96,
+      "character": "因",
+      "pinyin": "yīn",
+      "allPinyin": [
+        "yīn"
+      ],
+      "strokeCount": 6,
+      "radical": "囗",
+      "decomposition": "⿴囗大",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 97,
+      "character": "只",
+      "pinyin": "zhī",
+      "allPinyin": [
+        "zhī"
+      ],
+      "strokeCount": 5,
+      "radical": "口",
+      "decomposition": "⿱口八",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 98,
+      "character": "从",
+      "pinyin": "cóng",
+      "allPinyin": [
+        "cóng"
+      ],
+      "strokeCount": 4,
+      "radical": "人",
+      "decomposition": "⿰人人",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 99,
+      "character": "想",
+      "pinyin": "xiǎng",
+      "allPinyin": [
+        "xiǎng"
+      ],
+      "strokeCount": 13,
+      "radical": "心",
+      "decomposition": "⿱相心",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 100,
+      "character": "实",
+      "pinyin": "shí",
+      "allPinyin": [
+        "shí"
+      ],
+      "strokeCount": 8,
+      "radical": "宀",
+      "decomposition": "⿱宀头",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 101,
+      "character": "日",
+      "pinyin": "rì",
+      "allPinyin": [
+        "rì"
+      ],
+      "strokeCount": 4,
+      "radical": "日",
+      "decomposition": "⿴口一",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_ri.html"
+    },
+    {
+      "rank": 102,
+      "character": "军",
+      "pinyin": "jūn",
+      "allPinyin": [
+        "jūn"
+      ],
+      "strokeCount": 6,
+      "radical": "车",
+      "decomposition": "⿱冖车",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 103,
+      "character": "者",
+      "pinyin": "zhě",
+      "allPinyin": [
+        "zhě"
+      ],
+      "strokeCount": 8,
+      "radical": "耂",
+      "decomposition": "⿸耂日",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 104,
+      "character": "意",
+      "pinyin": "yì",
+      "allPinyin": [
+        "yì"
+      ],
+      "strokeCount": 13,
+      "radical": "心",
+      "decomposition": "⿱音心",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 105,
+      "character": "无",
+      "pinyin": "wú",
+      "allPinyin": [
+        "wú"
+      ],
+      "strokeCount": 4,
+      "radical": "无",
+      "decomposition": "⿱一尢",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 106,
+      "character": "力",
+      "pinyin": "lì",
+      "allPinyin": [
+        "lì"
+      ],
+      "strokeCount": 2,
+      "radical": "力",
+      "decomposition": "⿻丿？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 107,
+      "character": "它",
+      "pinyin": "tā",
+      "allPinyin": [
+        "tā"
+      ],
+      "strokeCount": 5,
+      "radical": "宀",
+      "decomposition": "⿱宀匕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 108,
+      "character": "与",
+      "pinyin": "yǔ",
+      "allPinyin": [
+        "yǔ"
+      ],
+      "strokeCount": 3,
+      "radical": "一",
+      "decomposition": "⿹？一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 109,
+      "character": "长",
+      "pinyin": "zhǎng",
+      "allPinyin": [
+        "zhǎng"
+      ],
+      "strokeCount": 4,
+      "radical": "长",
+      "decomposition": "⿻？一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 110,
+      "character": "把",
+      "pinyin": "bǎ",
+      "allPinyin": [
+        "bǎ"
+      ],
+      "strokeCount": 7,
+      "radical": "扌",
+      "decomposition": "⿰扌巴",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 111,
+      "character": "机",
+      "pinyin": "jī",
+      "allPinyin": [
+        "jī"
+      ],
+      "strokeCount": 6,
+      "radical": "木",
+      "decomposition": "⿰木几",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 112,
+      "character": "十",
+      "pinyin": "shí",
+      "allPinyin": [
+        "shí"
+      ],
+      "strokeCount": 2,
+      "radical": "十",
+      "decomposition": "⿻一丨",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 113,
+      "character": "民",
+      "pinyin": "mín",
+      "allPinyin": [
+        "mín"
+      ],
+      "strokeCount": 5,
+      "radical": "民",
+      "decomposition": "⿻巳戈",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 114,
+      "character": "第",
+      "pinyin": "dì",
+      "allPinyin": [
+        "dì"
+      ],
+      "strokeCount": 11,
+      "radical": "⺮",
+      "decomposition": "⿱⺮弟",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 115,
+      "character": "公",
+      "pinyin": "gōng",
+      "allPinyin": [
+        "gōng"
+      ],
+      "strokeCount": 4,
+      "radical": "八",
+      "decomposition": "⿱八厶",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 116,
+      "character": "此",
+      "pinyin": "cǐ",
+      "allPinyin": [
+        "cǐ"
+      ],
+      "strokeCount": 6,
+      "radical": "止",
+      "decomposition": "⿰止匕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 117,
+      "character": "已",
+      "pinyin": "yǐ",
+      "allPinyin": [
+        "yǐ"
+      ],
+      "strokeCount": 3,
+      "radical": "己",
+      "decomposition": "？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 118,
+      "character": "工",
+      "pinyin": "gōng",
+      "allPinyin": [
+        "gōng"
+      ],
+      "strokeCount": 3,
+      "radical": "工",
+      "decomposition": "⿱一丄",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 119,
+      "character": "使",
+      "pinyin": "shǐ",
+      "allPinyin": [
+        "shǐ"
+      ],
+      "strokeCount": 8,
+      "radical": "亻",
+      "decomposition": "⿰亻吏",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 120,
+      "character": "情",
+      "pinyin": "qíng",
+      "allPinyin": [
+        "qíng"
+      ],
+      "strokeCount": 11,
+      "radical": "忄",
+      "decomposition": "⿰忄青",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 121,
+      "character": "明",
+      "pinyin": "míng",
+      "allPinyin": [
+        "míng"
+      ],
+      "strokeCount": 8,
+      "radical": "日",
+      "decomposition": "⿰日月",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_ming.html"
+    },
+    {
+      "rank": 122,
+      "character": "性",
+      "pinyin": "xìng",
+      "allPinyin": [
+        "xìng"
+      ],
+      "strokeCount": 8,
+      "radical": "忄",
+      "decomposition": "⿰忄生",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 123,
+      "character": "知",
+      "pinyin": "zhī",
+      "allPinyin": [
+        "zhī"
+      ],
+      "strokeCount": 8,
+      "radical": "矢",
+      "decomposition": "⿰矢口",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_zhi.html"
+    },
+    {
+      "rank": 124,
+      "character": "全",
+      "pinyin": "quán",
+      "allPinyin": [
+        "quán"
+      ],
+      "strokeCount": 6,
+      "radical": "入",
+      "decomposition": "⿱入玉",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 125,
+      "character": "三",
+      "pinyin": "sān",
+      "allPinyin": [
+        "sān"
+      ],
+      "strokeCount": 3,
+      "radical": "一",
+      "decomposition": "⿱一二",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 126,
+      "character": "又",
+      "pinyin": "yòu",
+      "allPinyin": [
+        "yòu"
+      ],
+      "strokeCount": 2,
+      "radical": "又",
+      "decomposition": "？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 127,
+      "character": "关",
+      "pinyin": "guān",
+      "allPinyin": [
+        "guān"
+      ],
+      "strokeCount": 6,
+      "radical": "丷",
+      "decomposition": "⿱丷天",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 128,
+      "character": "点",
+      "pinyin": "diǎn",
+      "allPinyin": [
+        "diǎn"
+      ],
+      "strokeCount": 9,
+      "radical": "灬",
+      "decomposition": "⿱占灬",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 129,
+      "character": "正",
+      "pinyin": "zhèng",
+      "allPinyin": [
+        "zhèng"
+      ],
+      "strokeCount": 5,
+      "radical": "止",
+      "decomposition": "⿱一止",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 130,
+      "character": "业",
+      "pinyin": "yè",
+      "allPinyin": [
+        "yè"
+      ],
+      "strokeCount": 5,
+      "radical": "一",
+      "decomposition": "⿱？一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 131,
+      "character": "外",
+      "pinyin": "wài",
+      "allPinyin": [
+        "wài"
+      ],
+      "strokeCount": 5,
+      "radical": "夕",
+      "decomposition": "⿰夕卜",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 132,
+      "character": "将",
+      "pinyin": "jiāng",
+      "allPinyin": [
+        "jiāng"
+      ],
+      "strokeCount": 9,
+      "radical": "丬",
+      "decomposition": "⿰丬⿱夕寸",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 133,
+      "character": "两",
+      "pinyin": "liǎng",
+      "allPinyin": [
+        "liǎng"
+      ],
+      "strokeCount": 7,
+      "radical": "一",
+      "decomposition": "⿱一⿻冂从",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 134,
+      "character": "高",
+      "pinyin": "gāo",
+      "allPinyin": [
+        "gāo"
+      ],
+      "strokeCount": 10,
+      "radical": "高",
+      "decomposition": "⿳亠口冋",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 135,
+      "character": "间",
+      "pinyin": "jiān",
+      "allPinyin": [
+        "jiān"
+      ],
+      "strokeCount": 7,
+      "radical": "门",
+      "decomposition": "⿵门日",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 136,
+      "character": "由",
+      "pinyin": "yóu",
+      "allPinyin": [
+        "yóu"
+      ],
+      "strokeCount": 5,
+      "radical": "田",
+      "decomposition": "田",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 137,
+      "character": "问",
+      "pinyin": "wèn",
+      "allPinyin": [
+        "wèn"
+      ],
+      "strokeCount": 6,
+      "radical": "门",
+      "decomposition": "⿵门口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 138,
+      "character": "很",
+      "pinyin": "hěn",
+      "allPinyin": [
+        "hěn"
+      ],
+      "strokeCount": 9,
+      "radical": "彳",
+      "decomposition": "⿰彳艮",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 139,
+      "character": "最",
+      "pinyin": "zuì",
+      "allPinyin": [
+        "zuì"
+      ],
+      "strokeCount": 12,
+      "radical": "曰",
+      "decomposition": "⿱日取",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 140,
+      "character": "重",
+      "pinyin": "zhòng",
+      "allPinyin": [
+        "zhòng"
+      ],
+      "strokeCount": 9,
+      "radical": "里",
+      "decomposition": "⿻千里",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 141,
+      "character": "并",
+      "pinyin": "bìng",
+      "allPinyin": [
+        "bìng"
+      ],
+      "strokeCount": 6,
+      "radical": "干",
+      "decomposition": "⿱丷开",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 142,
+      "character": "物",
+      "pinyin": "wù",
+      "allPinyin": [
+        "wù"
+      ],
+      "strokeCount": 8,
+      "radical": "牛",
+      "decomposition": "⿰牛勿",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 143,
+      "character": "手",
+      "pinyin": "shǒu",
+      "allPinyin": [
+        "shǒu"
+      ],
+      "strokeCount": 4,
+      "radical": "手",
+      "decomposition": "？",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_shou.html"
+    },
+    {
+      "rank": 144,
+      "character": "应",
+      "pinyin": "yīng",
+      "allPinyin": [
+        "yīng"
+      ],
+      "strokeCount": 7,
+      "radical": "广",
+      "decomposition": "⿸广⿱⺍一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 145,
+      "character": "战",
+      "pinyin": "zhàn",
+      "allPinyin": [
+        "zhàn"
+      ],
+      "strokeCount": 9,
+      "radical": "戈",
+      "decomposition": "⿰占戈",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 146,
+      "character": "向",
+      "pinyin": "xiàng",
+      "allPinyin": [
+        "xiàng"
+      ],
+      "strokeCount": 6,
+      "radical": "口",
+      "decomposition": "⿵？口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 147,
+      "character": "头",
+      "pinyin": "tóu",
+      "allPinyin": [
+        "tóu"
+      ],
+      "strokeCount": 5,
+      "radical": "大",
+      "decomposition": "⿻⺀大",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 148,
+      "character": "文",
+      "pinyin": "wén",
+      "allPinyin": [
+        "wén"
+      ],
+      "strokeCount": 4,
+      "radical": "文",
+      "decomposition": "⿱亠乂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 149,
+      "character": "体",
+      "pinyin": "tǐ",
+      "allPinyin": [
+        "tǐ"
+      ],
+      "strokeCount": 7,
+      "radical": "亻",
+      "decomposition": "⿰亻本",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 150,
+      "character": "政",
+      "pinyin": "zhèng",
+      "allPinyin": [
+        "zhèng"
+      ],
+      "strokeCount": 9,
+      "radical": "攵",
+      "decomposition": "⿰正攵",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 151,
+      "character": "美",
+      "pinyin": "měi",
+      "allPinyin": [
+        "měi"
+      ],
+      "strokeCount": 9,
+      "radical": "羊",
+      "decomposition": "⿱羊大",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 152,
+      "character": "相",
+      "pinyin": "xiāng",
+      "allPinyin": [
+        "xiāng"
+      ],
+      "strokeCount": 9,
+      "radical": "目",
+      "decomposition": "⿰木目",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 153,
+      "character": "见",
+      "pinyin": "jiàn",
+      "allPinyin": [
+        "jiàn"
+      ],
+      "strokeCount": 4,
+      "radical": "见",
+      "decomposition": "⿵冂儿",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 154,
+      "character": "被",
+      "pinyin": "bèi",
+      "allPinyin": [
+        "bèi"
+      ],
+      "strokeCount": 10,
+      "radical": "衤",
+      "decomposition": "⿰衤皮",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 155,
+      "character": "利",
+      "pinyin": "lì",
+      "allPinyin": [
+        "lì"
+      ],
+      "strokeCount": 7,
+      "radical": "刂",
+      "decomposition": "⿰禾刂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 156,
+      "character": "什",
+      "pinyin": "shén",
+      "allPinyin": [
+        "shén"
+      ],
+      "strokeCount": 4,
+      "radical": "亻",
+      "decomposition": "⿰亻十",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 157,
+      "character": "二",
+      "pinyin": "èr",
+      "allPinyin": [
+        "èr"
+      ],
+      "strokeCount": 2,
+      "radical": "二",
+      "decomposition": "⿱一一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 158,
+      "character": "等",
+      "pinyin": "děng",
+      "allPinyin": [
+        "děng"
+      ],
+      "strokeCount": 12,
+      "radical": "⺮",
+      "decomposition": "⿱⺮寺",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 159,
+      "character": "产",
+      "pinyin": "chǎn",
+      "allPinyin": [
+        "chǎn"
+      ],
+      "strokeCount": 6,
+      "radical": "亠",
+      "decomposition": "⿳亠丷厂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 160,
+      "character": "或",
+      "pinyin": "huò",
+      "allPinyin": [
+        "huò"
+      ],
+      "strokeCount": 8,
+      "radical": "戈",
+      "decomposition": "⿹戈⿱口一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 161,
+      "character": "新",
+      "pinyin": "xīn",
+      "allPinyin": [
+        "xīn"
+      ],
+      "strokeCount": 13,
+      "radical": "斤",
+      "decomposition": "⿰亲斤",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 162,
+      "character": "己",
+      "pinyin": "jǐ",
+      "allPinyin": [
+        "jǐ"
+      ],
+      "strokeCount": 3,
+      "radical": "己",
+      "decomposition": "⿱？乚",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 163,
+      "character": "制",
+      "pinyin": "zhì",
+      "allPinyin": [
+        "zhì"
+      ],
+      "strokeCount": 8,
+      "radical": "刂",
+      "decomposition": "⿰⿻？巾刂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 164,
+      "character": "身",
+      "pinyin": "shēn",
+      "allPinyin": [
+        "shēn"
+      ],
+      "strokeCount": 7,
+      "radical": "身",
+      "decomposition": "？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 165,
+      "character": "果",
+      "pinyin": "guǒ",
+      "allPinyin": [
+        "guǒ"
+      ],
+      "strokeCount": 8,
+      "radical": "木",
+      "decomposition": "⿱田木",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 166,
+      "character": "加",
+      "pinyin": "jiā",
+      "allPinyin": [
+        "jiā"
+      ],
+      "strokeCount": 5,
+      "radical": "力",
+      "decomposition": "⿰力口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 167,
+      "character": "西",
+      "pinyin": "xī",
+      "allPinyin": [
+        "xī"
+      ],
+      "strokeCount": 6,
+      "radical": "西",
+      "decomposition": "⿻兀囗",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_xi.html"
+    },
+    {
+      "rank": 168,
+      "character": "斯",
+      "pinyin": "sī",
+      "allPinyin": [
+        "sī"
+      ],
+      "strokeCount": 12,
+      "radical": "斤",
+      "decomposition": "⿰其斤",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 169,
+      "character": "月",
+      "pinyin": "yuè",
+      "allPinyin": [
+        "yuè"
+      ],
+      "strokeCount": 4,
+      "radical": "月",
+      "decomposition": "⿵冂二",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_yue.html"
+    },
+    {
+      "rank": 170,
+      "character": "话",
+      "pinyin": "huà",
+      "allPinyin": [
+        "huà"
+      ],
+      "strokeCount": 8,
+      "radical": "讠",
+      "decomposition": "⿰讠舌",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 171,
+      "character": "合",
+      "pinyin": "hé",
+      "allPinyin": [
+        "hé"
+      ],
+      "strokeCount": 6,
+      "radical": "口",
+      "decomposition": "⿱亼口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 172,
+      "character": "回",
+      "pinyin": "huí",
+      "allPinyin": [
+        "huí"
+      ],
+      "strokeCount": 6,
+      "radical": "囗",
+      "decomposition": "⿴囗口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 173,
+      "character": "特",
+      "pinyin": "tè",
+      "allPinyin": [
+        "tè"
+      ],
+      "strokeCount": 10,
+      "radical": "牛",
+      "decomposition": "⿰牛寺",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 174,
+      "character": "代",
+      "pinyin": "dài",
+      "allPinyin": [
+        "dài"
+      ],
+      "strokeCount": 5,
+      "radical": "亻",
+      "decomposition": "⿰亻弋",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 175,
+      "character": "内",
+      "pinyin": "nèi",
+      "allPinyin": [
+        "nèi"
+      ],
+      "strokeCount": 4,
+      "radical": "入",
+      "decomposition": "⿻冂人",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 176,
+      "character": "信",
+      "pinyin": "xìn",
+      "allPinyin": [
+        "xìn"
+      ],
+      "strokeCount": 9,
+      "radical": "亻",
+      "decomposition": "⿰亻言",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 177,
+      "character": "表",
+      "pinyin": "biǎo",
+      "allPinyin": [
+        "biǎo"
+      ],
+      "strokeCount": 8,
+      "radical": "衣",
+      "decomposition": "⿱毛衣",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 178,
+      "character": "化",
+      "pinyin": "huà",
+      "allPinyin": [
+        "huà"
+      ],
+      "strokeCount": 4,
+      "radical": "匕",
+      "decomposition": "⿰亻匕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 179,
+      "character": "老",
+      "pinyin": "lǎo",
+      "allPinyin": [
+        "lǎo"
+      ],
+      "strokeCount": 6,
+      "radical": "老",
+      "decomposition": "⿱耂匕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 180,
+      "character": "给",
+      "pinyin": "gěi",
+      "allPinyin": [
+        "gěi"
+      ],
+      "strokeCount": 9,
+      "radical": "纟",
+      "decomposition": "⿰纟合",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 181,
+      "character": "世",
+      "pinyin": "shì",
+      "allPinyin": [
+        "shì"
+      ],
+      "strokeCount": 5,
+      "radical": "一",
+      "decomposition": "⿻廿？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 182,
+      "character": "位",
+      "pinyin": "wèi",
+      "allPinyin": [
+        "wèi"
+      ],
+      "strokeCount": 7,
+      "radical": "亻",
+      "decomposition": "⿰亻立",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 183,
+      "character": "次",
+      "pinyin": "cì",
+      "allPinyin": [
+        "cì"
+      ],
+      "strokeCount": 6,
+      "radical": "欠",
+      "decomposition": "⿰冫欠",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 184,
+      "character": "度",
+      "pinyin": "dù",
+      "allPinyin": [
+        "dù"
+      ],
+      "strokeCount": 9,
+      "radical": "广",
+      "decomposition": "⿸广⿱廿又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 185,
+      "character": "门",
+      "pinyin": "mén",
+      "allPinyin": [
+        "mén"
+      ],
+      "strokeCount": 3,
+      "radical": "门",
+      "decomposition": "⿰⿱丶丨？",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_men.html"
+    },
+    {
+      "rank": 186,
+      "character": "任",
+      "pinyin": "rèn",
+      "allPinyin": [
+        "rèn"
+      ],
+      "strokeCount": 6,
+      "radical": "亻",
+      "decomposition": "⿰亻壬",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 187,
+      "character": "常",
+      "pinyin": "cháng",
+      "allPinyin": [
+        "cháng"
+      ],
+      "strokeCount": 11,
+      "radical": "巾",
+      "decomposition": "⿱尚巾",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 188,
+      "character": "先",
+      "pinyin": "xiān",
+      "allPinyin": [
+        "xiān"
+      ],
+      "strokeCount": 6,
+      "radical": "儿",
+      "decomposition": "⿱⿰？土儿",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 189,
+      "character": "海",
+      "pinyin": "hǎi",
+      "allPinyin": [
+        "hǎi"
+      ],
+      "strokeCount": 10,
+      "radical": "氵",
+      "decomposition": "⿰氵每",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 190,
+      "character": "通",
+      "pinyin": "tōng",
+      "allPinyin": [
+        "tōng"
+      ],
+      "strokeCount": 10,
+      "radical": "辶",
+      "decomposition": "⿺辶甬",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 191,
+      "character": "教",
+      "pinyin": "jiào",
+      "allPinyin": [
+        "jiào"
+      ],
+      "strokeCount": 11,
+      "radical": "攵",
+      "decomposition": "⿰孝攵",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 192,
+      "character": "儿",
+      "pinyin": "ér",
+      "allPinyin": [
+        "ér"
+      ],
+      "strokeCount": 2,
+      "radical": "儿",
+      "decomposition": "⿰丿乚",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 193,
+      "character": "原",
+      "pinyin": "yuán",
+      "allPinyin": [
+        "yuán"
+      ],
+      "strokeCount": 10,
+      "radical": "厂",
+      "decomposition": "⿸厂泉",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 194,
+      "character": "东",
+      "pinyin": "dōng",
+      "allPinyin": [
+        "dōng"
+      ],
+      "strokeCount": 5,
+      "radical": "一",
+      "decomposition": "⿻七小",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 195,
+      "character": "声",
+      "pinyin": "shēng",
+      "allPinyin": [
+        "shēng"
+      ],
+      "strokeCount": 7,
+      "radical": "士",
+      "decomposition": "⿱士？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 196,
+      "character": "提",
+      "pinyin": "tí",
+      "allPinyin": [
+        "tí"
+      ],
+      "strokeCount": 12,
+      "radical": "扌",
+      "decomposition": "⿰扌是",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 197,
+      "character": "立",
+      "pinyin": "lì",
+      "allPinyin": [
+        "lì"
+      ],
+      "strokeCount": 5,
+      "radical": "立",
+      "decomposition": "⿳亠丷一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 198,
+      "character": "及",
+      "pinyin": "jí",
+      "allPinyin": [
+        "jí"
+      ],
+      "strokeCount": 3,
+      "radical": "又",
+      "decomposition": "⿻？又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 199,
+      "character": "比",
+      "pinyin": "bǐ",
+      "allPinyin": [
+        "bǐ"
+      ],
+      "strokeCount": 4,
+      "radical": "比",
+      "decomposition": "⿰匕匕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 200,
+      "character": "员",
+      "pinyin": "yuán",
+      "allPinyin": [
+        "yuán"
+      ],
+      "strokeCount": 7,
+      "radical": "口",
+      "decomposition": "⿱口贝",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 201,
+      "character": "解",
+      "pinyin": "jiě",
+      "allPinyin": [
+        "jiě"
+      ],
+      "strokeCount": 13,
+      "radical": "角",
+      "decomposition": "⿰角⿱刀牛",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 202,
+      "character": "水",
+      "pinyin": "shuǐ",
+      "allPinyin": [
+        "shuǐ"
+      ],
+      "strokeCount": 4,
+      "radical": "水",
+      "decomposition": "⿻亅？",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_shui.html"
+    },
+    {
+      "rank": 203,
+      "character": "名",
+      "pinyin": "míng",
+      "allPinyin": [
+        "míng"
+      ],
+      "strokeCount": 6,
+      "radical": "口",
+      "decomposition": "⿸夕口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 204,
+      "character": "真",
+      "pinyin": "zhēn",
+      "allPinyin": [
+        "zhēn"
+      ],
+      "strokeCount": 10,
+      "radical": "目",
+      "decomposition": "⿱直几",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 205,
+      "character": "论",
+      "pinyin": "lùn",
+      "allPinyin": [
+        "lùn"
+      ],
+      "strokeCount": 6,
+      "radical": "讠",
+      "decomposition": "⿰讠仑",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 206,
+      "character": "处",
+      "pinyin": "chù",
+      "allPinyin": [
+        "chù"
+      ],
+      "strokeCount": 5,
+      "radical": "夂",
+      "decomposition": "⿺夂卜",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 207,
+      "character": "走",
+      "pinyin": "zǒu",
+      "allPinyin": [
+        "zǒu"
+      ],
+      "strokeCount": 7,
+      "radical": "走",
+      "decomposition": "⿱土止",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 208,
+      "character": "义",
+      "pinyin": "yì",
+      "allPinyin": [
+        "yì"
+      ],
+      "strokeCount": 3,
+      "radical": "丿",
+      "decomposition": "⿻丶乂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 209,
+      "character": "各",
+      "pinyin": "gè",
+      "allPinyin": [
+        "gè"
+      ],
+      "strokeCount": 6,
+      "radical": "口",
+      "decomposition": "⿱夂口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 210,
+      "character": "入",
+      "pinyin": "rù",
+      "allPinyin": [
+        "rù"
+      ],
+      "strokeCount": 2,
+      "radical": "入",
+      "decomposition": "？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 211,
+      "character": "几",
+      "pinyin": "jǐ",
+      "allPinyin": [
+        "jǐ"
+      ],
+      "strokeCount": 2,
+      "radical": "几",
+      "decomposition": "⿰丿乙",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 212,
+      "character": "口",
+      "pinyin": "kǒu",
+      "allPinyin": [
+        "kǒu"
+      ],
+      "strokeCount": 3,
+      "radical": "口",
+      "decomposition": "⿱冂一",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_kou.html"
+    },
+    {
+      "rank": 213,
+      "character": "认",
+      "pinyin": "rèn",
+      "allPinyin": [
+        "rèn"
+      ],
+      "strokeCount": 4,
+      "radical": "讠",
+      "decomposition": "⿰讠人",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 214,
+      "character": "条",
+      "pinyin": "tiáo",
+      "allPinyin": [
+        "tiáo"
+      ],
+      "strokeCount": 7,
+      "radical": "木",
+      "decomposition": "⿱夂木",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 215,
+      "character": "平",
+      "pinyin": "píng",
+      "allPinyin": [
+        "píng"
+      ],
+      "strokeCount": 5,
+      "radical": "广",
+      "decomposition": "⿻干丷",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 216,
+      "character": "系",
+      "pinyin": "xì",
+      "allPinyin": [
+        "xì"
+      ],
+      "strokeCount": 7,
+      "radical": "糸",
+      "decomposition": "⿱丿糸",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 217,
+      "character": "气",
+      "pinyin": "qì",
+      "allPinyin": [
+        "qì"
+      ],
+      "strokeCount": 4,
+      "radical": "气",
+      "decomposition": "⿱亻？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 218,
+      "character": "题",
+      "pinyin": "tí",
+      "allPinyin": [
+        "tí"
+      ],
+      "strokeCount": 15,
+      "radical": "页",
+      "decomposition": "⿺是页",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 219,
+      "character": "活",
+      "pinyin": "huó",
+      "allPinyin": [
+        "huó"
+      ],
+      "strokeCount": 9,
+      "radical": "氵",
+      "decomposition": "⿰氵舌",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 220,
+      "character": "尔",
+      "pinyin": "ěr",
+      "allPinyin": [
+        "ěr"
+      ],
+      "strokeCount": 5,
+      "radical": "小",
+      "decomposition": "⿱⺈小",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 221,
+      "character": "更",
+      "pinyin": "gèng",
+      "allPinyin": [
+        "gèng"
+      ],
+      "strokeCount": 7,
+      "radical": "曰",
+      "decomposition": "⿱一⿻曰乂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 222,
+      "character": "别",
+      "pinyin": "bié",
+      "allPinyin": [
+        "bié"
+      ],
+      "strokeCount": 7,
+      "radical": "刂",
+      "decomposition": "⿰另刂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 223,
+      "character": "打",
+      "pinyin": "dǎ",
+      "allPinyin": [
+        "dǎ"
+      ],
+      "strokeCount": 5,
+      "radical": "扌",
+      "decomposition": "⿰扌丁",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 224,
+      "character": "女",
+      "pinyin": "nǚ",
+      "allPinyin": [
+        "nǚ"
+      ],
+      "strokeCount": 3,
+      "radical": "女",
+      "decomposition": "？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 225,
+      "character": "变",
+      "pinyin": "biàn",
+      "allPinyin": [
+        "biàn"
+      ],
+      "strokeCount": 8,
+      "radical": "又",
+      "decomposition": "⿱亦又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 226,
+      "character": "四",
+      "pinyin": "sì",
+      "allPinyin": [
+        "sì"
+      ],
+      "strokeCount": 5,
+      "radical": "囗",
+      "decomposition": "⿴囗儿",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 227,
+      "character": "神",
+      "pinyin": "shén",
+      "allPinyin": [
+        "shén"
+      ],
+      "strokeCount": 9,
+      "radical": "礻",
+      "decomposition": "⿰礻申",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 228,
+      "character": "总",
+      "pinyin": "zǒng",
+      "allPinyin": [
+        "zǒng"
+      ],
+      "strokeCount": 9,
+      "radical": "心",
+      "decomposition": "⿳丷口心",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 229,
+      "character": "何",
+      "pinyin": "hé",
+      "allPinyin": [
+        "hé"
+      ],
+      "strokeCount": 7,
+      "radical": "亻",
+      "decomposition": "⿰亻可",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 230,
+      "character": "电",
+      "pinyin": "diàn",
+      "allPinyin": [
+        "diàn"
+      ],
+      "strokeCount": 5,
+      "radical": "曰",
+      "decomposition": "⿻曰乚",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 231,
+      "character": "数",
+      "pinyin": "shù",
+      "allPinyin": [
+        "shù"
+      ],
+      "strokeCount": 13,
+      "radical": "攵",
+      "decomposition": "⿰娄攵",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 232,
+      "character": "安",
+      "pinyin": "ān",
+      "allPinyin": [
+        "ān"
+      ],
+      "strokeCount": 6,
+      "radical": "宀",
+      "decomposition": "⿱宀女",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 233,
+      "character": "少",
+      "pinyin": "shǎo",
+      "allPinyin": [
+        "shǎo"
+      ],
+      "strokeCount": 4,
+      "radical": "小",
+      "decomposition": "⿱小丿",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 234,
+      "character": "报",
+      "pinyin": "bào",
+      "allPinyin": [
+        "bào"
+      ],
+      "strokeCount": 7,
+      "radical": "扌",
+      "decomposition": "⿰扌⿸卩又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 235,
+      "character": "才",
+      "pinyin": "cái",
+      "allPinyin": [
+        "cái"
+      ],
+      "strokeCount": 3,
+      "radical": "扌",
+      "decomposition": "⿻扌？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 236,
+      "character": "结",
+      "pinyin": "jié",
+      "allPinyin": [
+        "jié"
+      ],
+      "strokeCount": 9,
+      "radical": "纟",
+      "decomposition": "⿰纟吉",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 237,
+      "character": "反",
+      "pinyin": "fǎn",
+      "allPinyin": [
+        "fǎn"
+      ],
+      "strokeCount": 4,
+      "radical": "又",
+      "decomposition": "⿸厂又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 238,
+      "character": "受",
+      "pinyin": "shòu",
+      "allPinyin": [
+        "shòu"
+      ],
+      "strokeCount": 8,
+      "radical": "又",
+      "decomposition": "⿳爫冖又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 239,
+      "character": "目",
+      "pinyin": "mù",
+      "allPinyin": [
+        "mù"
+      ],
+      "strokeCount": 5,
+      "radical": "目",
+      "decomposition": "⿴口二",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_mu_eye.html"
+    },
+    {
+      "rank": 240,
+      "character": "太",
+      "pinyin": "tài",
+      "allPinyin": [
+        "tài"
+      ],
+      "strokeCount": 4,
+      "radical": "大",
+      "decomposition": "⿵大丶",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 241,
+      "character": "量",
+      "pinyin": "liàng",
+      "allPinyin": [
+        "liàng"
+      ],
+      "strokeCount": 12,
+      "radical": "里",
+      "decomposition": "⿱旦里",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 242,
+      "character": "再",
+      "pinyin": "zài",
+      "allPinyin": [
+        "zài"
+      ],
+      "strokeCount": 6,
+      "radical": "冂",
+      "decomposition": "⿱一冉",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 243,
+      "character": "感",
+      "pinyin": "gǎn",
+      "allPinyin": [
+        "gǎn"
+      ],
+      "strokeCount": 13,
+      "radical": "心",
+      "decomposition": "⿱咸心",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 244,
+      "character": "建",
+      "pinyin": "jiàn",
+      "allPinyin": [
+        "jiàn"
+      ],
+      "strokeCount": 8,
+      "radical": "廴",
+      "decomposition": "⿺廴聿",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 245,
+      "character": "务",
+      "pinyin": "wù",
+      "allPinyin": [
+        "wù"
+      ],
+      "strokeCount": 5,
+      "radical": "夂",
+      "decomposition": "⿱夂力",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 246,
+      "character": "做",
+      "pinyin": "zuò",
+      "allPinyin": [
+        "zuò"
+      ],
+      "strokeCount": 11,
+      "radical": "亻",
+      "decomposition": "⿰亻故",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 247,
+      "character": "接",
+      "pinyin": "jiē",
+      "allPinyin": [
+        "jiē"
+      ],
+      "strokeCount": 11,
+      "radical": "扌",
+      "decomposition": "⿰扌妾",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 248,
+      "character": "必",
+      "pinyin": "bì",
+      "allPinyin": [
+        "bì"
+      ],
+      "strokeCount": 5,
+      "radical": "心",
+      "decomposition": "⿻心丿",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 249,
+      "character": "场",
+      "pinyin": "chǎng",
+      "allPinyin": [
+        "chǎng"
+      ],
+      "strokeCount": 6,
+      "radical": "土",
+      "decomposition": "⿰土勿",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 250,
+      "character": "件",
+      "pinyin": "jiàn",
+      "allPinyin": [
+        "jiàn"
+      ],
+      "strokeCount": 6,
+      "radical": "亻",
+      "decomposition": "⿰亻牛",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 251,
+      "character": "计",
+      "pinyin": "jì",
+      "allPinyin": [
+        "jì"
+      ],
+      "strokeCount": 4,
+      "radical": "讠",
+      "decomposition": "⿰讠十",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 252,
+      "character": "管",
+      "pinyin": "guǎn",
+      "allPinyin": [
+        "guǎn"
+      ],
+      "strokeCount": 14,
+      "radical": "⺮",
+      "decomposition": "⿱⺮官",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 253,
+      "character": "期",
+      "pinyin": "qī",
+      "allPinyin": [
+        "qī"
+      ],
+      "strokeCount": 12,
+      "radical": "月",
+      "decomposition": "⿰其月",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 254,
+      "character": "市",
+      "pinyin": "shì",
+      "allPinyin": [
+        "shì"
+      ],
+      "strokeCount": 5,
+      "radical": "巾",
+      "decomposition": "⿱亠巾",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 255,
+      "character": "直",
+      "pinyin": "zhí",
+      "allPinyin": [
+        "zhí"
+      ],
+      "strokeCount": 8,
+      "radical": "目",
+      "decomposition": "⿳十目一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 256,
+      "character": "德",
+      "pinyin": "dé",
+      "allPinyin": [
+        "dé"
+      ],
+      "strokeCount": 15,
+      "radical": "彳",
+      "decomposition": "⿰彳⿱⿱十罒⿱一心",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 257,
+      "character": "资",
+      "pinyin": "zī",
+      "allPinyin": [
+        "zī"
+      ],
+      "strokeCount": 10,
+      "radical": "贝",
+      "decomposition": "⿱次贝",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 258,
+      "character": "命",
+      "pinyin": "mìng",
+      "allPinyin": [
+        "mìng"
+      ],
+      "strokeCount": 8,
+      "radical": "口",
+      "decomposition": "⿹令口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 259,
+      "character": "山",
+      "pinyin": "shān",
+      "allPinyin": [
+        "shān"
+      ],
+      "strokeCount": 3,
+      "radical": "山",
+      "decomposition": "⿶凵丨",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_shan.html"
+    },
+    {
+      "rank": 260,
+      "character": "金",
+      "pinyin": "jīn",
+      "allPinyin": [
+        "jīn"
+      ],
+      "strokeCount": 8,
+      "radical": "金",
+      "decomposition": "⿱人⿻王丷",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 261,
+      "character": "指",
+      "pinyin": "zhǐ",
+      "allPinyin": [
+        "zhǐ"
+      ],
+      "strokeCount": 9,
+      "radical": "扌",
+      "decomposition": "⿰扌旨",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 262,
+      "character": "克",
+      "pinyin": "kè",
+      "allPinyin": [
+        "kè"
+      ],
+      "strokeCount": 7,
+      "radical": "儿",
+      "decomposition": "⿱十兄",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 263,
+      "character": "许",
+      "pinyin": "xǔ",
+      "allPinyin": [
+        "xǔ"
+      ],
+      "strokeCount": 6,
+      "radical": "讠",
+      "decomposition": "⿰讠午",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 264,
+      "character": "统",
+      "pinyin": "tǒng",
+      "allPinyin": [
+        "tǒng"
+      ],
+      "strokeCount": 9,
+      "radical": "纟",
+      "decomposition": "⿰纟充",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 265,
+      "character": "区",
+      "pinyin": "qū",
+      "allPinyin": [
+        "qū"
+      ],
+      "strokeCount": 4,
+      "radical": "匸",
+      "decomposition": "⿷匸乂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 266,
+      "character": "保",
+      "pinyin": "bǎo",
+      "allPinyin": [
+        "bǎo"
+      ],
+      "strokeCount": 9,
+      "radical": "亻",
+      "decomposition": "⿰亻呆",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 267,
+      "character": "至",
+      "pinyin": "zhì",
+      "allPinyin": [
+        "zhì"
+      ],
+      "strokeCount": 6,
+      "radical": "至",
+      "decomposition": "⿱⿱一厶土",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 268,
+      "character": "队",
+      "pinyin": "duì",
+      "allPinyin": [
+        "duì"
+      ],
+      "strokeCount": 4,
+      "radical": "阝",
+      "decomposition": "⿰阝人",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 269,
+      "character": "形",
+      "pinyin": "xíng",
+      "allPinyin": [
+        "xíng"
+      ],
+      "strokeCount": 7,
+      "radical": "彡",
+      "decomposition": "⿰开彡",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 270,
+      "character": "社",
+      "pinyin": "shè",
+      "allPinyin": [
+        "shè"
+      ],
+      "strokeCount": 7,
+      "radical": "礻",
+      "decomposition": "⿰礻土",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 271,
+      "character": "便",
+      "pinyin": "biàn",
+      "allPinyin": [
+        "biàn"
+      ],
+      "strokeCount": 9,
+      "radical": "亻",
+      "decomposition": "⿰亻更",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 272,
+      "character": "空",
+      "pinyin": "kōng",
+      "allPinyin": [
+        "kōng"
+      ],
+      "strokeCount": 8,
+      "radical": "穴",
+      "decomposition": "⿱穴工",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 273,
+      "character": "决",
+      "pinyin": "jué",
+      "allPinyin": [
+        "jué"
+      ],
+      "strokeCount": 6,
+      "radical": "冫",
+      "decomposition": "⿰冫夬",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 274,
+      "character": "治",
+      "pinyin": "zhì",
+      "allPinyin": [
+        "zhì"
+      ],
+      "strokeCount": 8,
+      "radical": "氵",
+      "decomposition": "⿰氵台",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 275,
+      "character": "展",
+      "pinyin": "zhǎn",
+      "allPinyin": [
+        "zhǎn"
+      ],
+      "strokeCount": 10,
+      "radical": "尸",
+      "decomposition": "⿸尸⿻？衣",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 276,
+      "character": "马",
+      "pinyin": "mǎ",
+      "allPinyin": [
+        "mǎ"
+      ],
+      "strokeCount": 3,
+      "radical": "马",
+      "decomposition": "⿹？一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 277,
+      "character": "科",
+      "pinyin": "kē",
+      "allPinyin": [
+        "kē"
+      ],
+      "strokeCount": 9,
+      "radical": "禾",
+      "decomposition": "⿰禾斗",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 278,
+      "character": "司",
+      "pinyin": "sī",
+      "allPinyin": [
+        "sī"
+      ],
+      "strokeCount": 5,
+      "radical": "口",
+      "decomposition": "⿹？口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 279,
+      "character": "五",
+      "pinyin": "wǔ",
+      "allPinyin": [
+        "wǔ"
+      ],
+      "strokeCount": 4,
+      "radical": "二",
+      "decomposition": "⿴二？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 280,
+      "character": "基",
+      "pinyin": "jī",
+      "allPinyin": [
+        "jī"
+      ],
+      "strokeCount": 11,
+      "radical": "土",
+      "decomposition": "⿱其土",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 281,
+      "character": "眼",
+      "pinyin": "yǎn",
+      "allPinyin": [
+        "yǎn"
+      ],
+      "strokeCount": 11,
+      "radical": "目",
+      "decomposition": "⿰目艮",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 282,
+      "character": "书",
+      "pinyin": "shū",
+      "allPinyin": [
+        "shū"
+      ],
+      "strokeCount": 4,
+      "radical": "丨",
+      "decomposition": "⿻？丨",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 283,
+      "character": "非",
+      "pinyin": "fēi",
+      "allPinyin": [
+        "fēi"
+      ],
+      "strokeCount": 8,
+      "radical": "非",
+      "decomposition": "⿰？？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 284,
+      "character": "则",
+      "pinyin": "zé",
+      "allPinyin": [
+        "zé"
+      ],
+      "strokeCount": 6,
+      "radical": "刂",
+      "decomposition": "⿰贝刂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 285,
+      "character": "听",
+      "pinyin": "tīng",
+      "allPinyin": [
+        "tīng"
+      ],
+      "strokeCount": 7,
+      "radical": "口",
+      "decomposition": "⿰口斤",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 286,
+      "character": "白",
+      "pinyin": "bái",
+      "allPinyin": [
+        "bái"
+      ],
+      "strokeCount": 5,
+      "radical": "白",
+      "decomposition": "⿻？日",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 287,
+      "character": "却",
+      "pinyin": "què",
+      "allPinyin": [
+        "què"
+      ],
+      "strokeCount": 7,
+      "radical": "卩",
+      "decomposition": "⿰去卩",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 288,
+      "character": "界",
+      "pinyin": "jiè",
+      "allPinyin": [
+        "jiè"
+      ],
+      "strokeCount": 9,
+      "radical": "田",
+      "decomposition": "⿱田介",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 289,
+      "character": "达",
+      "pinyin": "dá",
+      "allPinyin": [
+        "dá"
+      ],
+      "strokeCount": 6,
+      "radical": "辶",
+      "decomposition": "⿺辶大",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 290,
+      "character": "光",
+      "pinyin": "guāng",
+      "allPinyin": [
+        "guāng"
+      ],
+      "strokeCount": 6,
+      "radical": "儿",
+      "decomposition": "⿱⺌兀",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_guang.html"
+    },
+    {
+      "rank": 291,
+      "character": "放",
+      "pinyin": "fàng",
+      "allPinyin": [
+        "fàng"
+      ],
+      "strokeCount": 8,
+      "radical": "攵",
+      "decomposition": "⿰方攵",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 292,
+      "character": "强",
+      "pinyin": "qiáng",
+      "allPinyin": [
+        "qiáng"
+      ],
+      "strokeCount": 12,
+      "radical": "弓",
+      "decomposition": "⿰弓虽",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 293,
+      "character": "即",
+      "pinyin": "jí",
+      "allPinyin": [
+        "jí"
+      ],
+      "strokeCount": 7,
+      "radical": "卩",
+      "decomposition": "⿰？卩",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 294,
+      "character": "像",
+      "pinyin": "xiàng",
+      "allPinyin": [
+        "xiàng"
+      ],
+      "strokeCount": 13,
+      "radical": "亻",
+      "decomposition": "⿰亻象",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 295,
+      "character": "难",
+      "pinyin": "nán",
+      "allPinyin": [
+        "nán"
+      ],
+      "strokeCount": 10,
+      "radical": "又",
+      "decomposition": "⿰又隹",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 296,
+      "character": "且",
+      "pinyin": "qiě",
+      "allPinyin": [
+        "qiě"
+      ],
+      "strokeCount": 5,
+      "radical": "一",
+      "decomposition": "⿱月一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 297,
+      "character": "权",
+      "pinyin": "quán",
+      "allPinyin": [
+        "quán"
+      ],
+      "strokeCount": 6,
+      "radical": "木",
+      "decomposition": "⿰木又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 298,
+      "character": "思",
+      "pinyin": "sī",
+      "allPinyin": [
+        "sī"
+      ],
+      "strokeCount": 9,
+      "radical": "心",
+      "decomposition": "⿱田心",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 299,
+      "character": "王",
+      "pinyin": "wáng",
+      "allPinyin": [
+        "wáng"
+      ],
+      "strokeCount": 4,
+      "radical": "王",
+      "decomposition": "⿱一土",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 300,
+      "character": "象",
+      "pinyin": "xiàng",
+      "allPinyin": [
+        "xiàng"
+      ],
+      "strokeCount": 11,
+      "radical": "豕",
+      "decomposition": "⿳⺈口豕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 301,
+      "character": "完",
+      "pinyin": "wán",
+      "allPinyin": [
+        "wán"
+      ],
+      "strokeCount": 7,
+      "radical": "宀",
+      "decomposition": "⿱宀元",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 302,
+      "character": "设",
+      "pinyin": "shè",
+      "allPinyin": [
+        "shè"
+      ],
+      "strokeCount": 6,
+      "radical": "讠",
+      "decomposition": "⿰讠殳",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 303,
+      "character": "式",
+      "pinyin": "shì",
+      "allPinyin": [
+        "shì"
+      ],
+      "strokeCount": 6,
+      "radical": "弋",
+      "decomposition": "⿹弋工",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 304,
+      "character": "色",
+      "pinyin": "sè",
+      "allPinyin": [
+        "sè"
+      ],
+      "strokeCount": 6,
+      "radical": "色",
+      "decomposition": "⿱⺈巴",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 305,
+      "character": "路",
+      "pinyin": "lù",
+      "allPinyin": [
+        "lù"
+      ],
+      "strokeCount": 13,
+      "radical": "足",
+      "decomposition": "⿰足各",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 306,
+      "character": "记",
+      "pinyin": "jì",
+      "allPinyin": [
+        "jì"
+      ],
+      "strokeCount": 5,
+      "radical": "讠",
+      "decomposition": "⿰讠己",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 307,
+      "character": "南",
+      "pinyin": "nán",
+      "allPinyin": [
+        "nán"
+      ],
+      "strokeCount": 9,
+      "radical": "十",
+      "decomposition": "⿱十⿵冂⿱丷干",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 308,
+      "character": "品",
+      "pinyin": "pǐn",
+      "allPinyin": [
+        "pǐn"
+      ],
+      "strokeCount": 9,
+      "radical": "口",
+      "decomposition": "⿱口⿰口口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 309,
+      "character": "住",
+      "pinyin": "zhù",
+      "allPinyin": [
+        "zhù"
+      ],
+      "strokeCount": 7,
+      "radical": "亻",
+      "decomposition": "⿰亻主",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 310,
+      "character": "告",
+      "pinyin": "gào",
+      "allPinyin": [
+        "gào"
+      ],
+      "strokeCount": 7,
+      "radical": "口",
+      "decomposition": "⿱牛口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 311,
+      "character": "类",
+      "pinyin": "lèi",
+      "allPinyin": [
+        "lèi"
+      ],
+      "strokeCount": 9,
+      "radical": "大",
+      "decomposition": "⿱米大",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 312,
+      "character": "求",
+      "pinyin": "qiú",
+      "allPinyin": [
+        "qiú"
+      ],
+      "strokeCount": 7,
+      "radical": "氺",
+      "decomposition": "⿻一氺",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 313,
+      "character": "据",
+      "pinyin": "jù",
+      "allPinyin": [
+        "jù"
+      ],
+      "strokeCount": 11,
+      "radical": "扌",
+      "decomposition": "⿰扌居",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 314,
+      "character": "程",
+      "pinyin": "chéng",
+      "allPinyin": [
+        "chéng"
+      ],
+      "strokeCount": 12,
+      "radical": "禾",
+      "decomposition": "⿰禾呈",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 315,
+      "character": "北",
+      "pinyin": "běi",
+      "allPinyin": [
+        "běi"
+      ],
+      "strokeCount": 5,
+      "radical": "匕",
+      "decomposition": "⿰？匕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 316,
+      "character": "边",
+      "pinyin": "biān",
+      "allPinyin": [
+        "biān"
+      ],
+      "strokeCount": 5,
+      "radical": "辶",
+      "decomposition": "⿺辶力",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 317,
+      "character": "死",
+      "pinyin": "sǐ",
+      "allPinyin": [
+        "sǐ"
+      ],
+      "strokeCount": 6,
+      "radical": "歹",
+      "decomposition": "⿸歹匕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 318,
+      "character": "张",
+      "pinyin": "zhāng",
+      "allPinyin": [
+        "zhāng"
+      ],
+      "strokeCount": 7,
+      "radical": "弓",
+      "decomposition": "⿰弓长",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 319,
+      "character": "该",
+      "pinyin": "gāi",
+      "allPinyin": [
+        "gāi"
+      ],
+      "strokeCount": 8,
+      "radical": "讠",
+      "decomposition": "⿰讠亥",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 320,
+      "character": "交",
+      "pinyin": "jiāo",
+      "allPinyin": [
+        "jiāo"
+      ],
+      "strokeCount": 6,
+      "radical": "亠",
+      "decomposition": "⿱六乂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 321,
+      "character": "规",
+      "pinyin": "guī",
+      "allPinyin": [
+        "guī"
+      ],
+      "strokeCount": 8,
+      "radical": "见",
+      "decomposition": "⿰夫见",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 322,
+      "character": "万",
+      "pinyin": "wàn",
+      "allPinyin": [
+        "wàn"
+      ],
+      "strokeCount": 3,
+      "radical": "一",
+      "decomposition": "⿱一？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 323,
+      "character": "取",
+      "pinyin": "qǔ",
+      "allPinyin": [
+        "qǔ"
+      ],
+      "strokeCount": 8,
+      "radical": "又",
+      "decomposition": "⿰耳又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 324,
+      "character": "拉",
+      "pinyin": "lā",
+      "allPinyin": [
+        "lā"
+      ],
+      "strokeCount": 8,
+      "radical": "扌",
+      "decomposition": "⿰扌立",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 325,
+      "character": "格",
+      "pinyin": "gé",
+      "allPinyin": [
+        "gé"
+      ],
+      "strokeCount": 10,
+      "radical": "木",
+      "decomposition": "⿰木各",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 326,
+      "character": "望",
+      "pinyin": "wàng",
+      "allPinyin": [
+        "wàng"
+      ],
+      "strokeCount": 11,
+      "radical": "月",
+      "decomposition": "⿱⿰亡月王",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 327,
+      "character": "觉",
+      "pinyin": "jué",
+      "allPinyin": [
+        "jué"
+      ],
+      "strokeCount": 9,
+      "radical": "见",
+      "decomposition": "⿳⺍冖见",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 328,
+      "character": "术",
+      "pinyin": "shù",
+      "allPinyin": [
+        "shù"
+      ],
+      "strokeCount": 5,
+      "radical": "木",
+      "decomposition": "⿺木丶",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 329,
+      "character": "领",
+      "pinyin": "lǐng",
+      "allPinyin": [
+        "lǐng"
+      ],
+      "strokeCount": 11,
+      "radical": "页",
+      "decomposition": "⿰令页",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 330,
+      "character": "共",
+      "pinyin": "gòng",
+      "allPinyin": [
+        "gòng"
+      ],
+      "strokeCount": 6,
+      "radical": "八",
+      "decomposition": "⿳廾一八",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 331,
+      "character": "确",
+      "pinyin": "què",
+      "allPinyin": [
+        "què"
+      ],
+      "strokeCount": 12,
+      "radical": "石",
+      "decomposition": "⿰石角",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 332,
+      "character": "传",
+      "pinyin": "chuán",
+      "allPinyin": [
+        "chuán"
+      ],
+      "strokeCount": 6,
+      "radical": "亻",
+      "decomposition": "⿰亻专",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_chuan.html"
+    },
+    {
+      "rank": 333,
+      "character": "师",
+      "pinyin": "shī",
+      "allPinyin": [
+        "shī"
+      ],
+      "strokeCount": 6,
+      "radical": "巾",
+      "decomposition": "⿰刂帀",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 334,
+      "character": "观",
+      "pinyin": "guān",
+      "allPinyin": [
+        "guān"
+      ],
+      "strokeCount": 6,
+      "radical": "见",
+      "decomposition": "⿰又见",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 335,
+      "character": "清",
+      "pinyin": "qīng",
+      "allPinyin": [
+        "qīng"
+      ],
+      "strokeCount": 11,
+      "radical": "氵",
+      "decomposition": "⿰氵青",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 336,
+      "character": "今",
+      "pinyin": "jīn",
+      "allPinyin": [
+        "jīn"
+      ],
+      "strokeCount": 4,
+      "radical": "人",
+      "decomposition": "⿱人？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 337,
+      "character": "切",
+      "pinyin": "qiè",
+      "allPinyin": [
+        "qiè"
+      ],
+      "strokeCount": 4,
+      "radical": "刀",
+      "decomposition": "⿰七刀",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 338,
+      "character": "院",
+      "pinyin": "yuàn",
+      "allPinyin": [
+        "yuàn"
+      ],
+      "strokeCount": 9,
+      "radical": "阝",
+      "decomposition": "⿰阝完",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 339,
+      "character": "让",
+      "pinyin": "ràng",
+      "allPinyin": [
+        "ràng"
+      ],
+      "strokeCount": 5,
+      "radical": "讠",
+      "decomposition": "⿰讠上",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 340,
+      "character": "识",
+      "pinyin": "shí",
+      "allPinyin": [
+        "shí"
+      ],
+      "strokeCount": 7,
+      "radical": "讠",
+      "decomposition": "⿰讠只",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 341,
+      "character": "候",
+      "pinyin": "hòu",
+      "allPinyin": [
+        "hòu"
+      ],
+      "strokeCount": 10,
+      "radical": "亻",
+      "decomposition": "⿰亻矦",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 342,
+      "character": "带",
+      "pinyin": "dài",
+      "allPinyin": [
+        "dài"
+      ],
+      "strokeCount": 9,
+      "radical": "巾",
+      "decomposition": "⿱卅⿱冖巾",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 343,
+      "character": "导",
+      "pinyin": "dǎo",
+      "allPinyin": [
+        "dǎo"
+      ],
+      "strokeCount": 6,
+      "radical": "寸",
+      "decomposition": "⿱巳寸",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 344,
+      "character": "争",
+      "pinyin": "zhēng",
+      "allPinyin": [
+        "zhēng"
+      ],
+      "strokeCount": 6,
+      "radical": "亅",
+      "decomposition": "⿱⺈⿻彐亅",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 345,
+      "character": "运",
+      "pinyin": "yùn",
+      "allPinyin": [
+        "yùn"
+      ],
+      "strokeCount": 7,
+      "radical": "辶",
+      "decomposition": "⿺辶云",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 346,
+      "character": "笑",
+      "pinyin": "xiào",
+      "allPinyin": [
+        "xiào"
+      ],
+      "strokeCount": 10,
+      "radical": "⺮",
+      "decomposition": "⿱⺮夭",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 347,
+      "character": "飞",
+      "pinyin": "fēi",
+      "allPinyin": [
+        "fēi"
+      ],
+      "strokeCount": 3,
+      "radical": "飞",
+      "decomposition": "⿻？？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 348,
+      "character": "风",
+      "pinyin": "fēng",
+      "allPinyin": [
+        "fēng"
+      ],
+      "strokeCount": 4,
+      "radical": "风",
+      "decomposition": "⿵几乂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 349,
+      "character": "步",
+      "pinyin": "bù",
+      "allPinyin": [
+        "bù"
+      ],
+      "strokeCount": 7,
+      "radical": "止",
+      "decomposition": "⿱止？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 350,
+      "character": "改",
+      "pinyin": "gǎi",
+      "allPinyin": [
+        "gǎi"
+      ],
+      "strokeCount": 7,
+      "radical": "攵",
+      "decomposition": "⿰己攵",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 351,
+      "character": "收",
+      "pinyin": "shōu",
+      "allPinyin": [
+        "shōu"
+      ],
+      "strokeCount": 6,
+      "radical": "攵",
+      "decomposition": "⿰丩攵",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 352,
+      "character": "根",
+      "pinyin": "gēn",
+      "allPinyin": [
+        "gēn"
+      ],
+      "strokeCount": 10,
+      "radical": "木",
+      "decomposition": "⿰木艮",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 353,
+      "character": "干",
+      "pinyin": "gàn",
+      "allPinyin": [
+        "gàn"
+      ],
+      "strokeCount": 3,
+      "radical": "十",
+      "decomposition": "⿱一十",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 354,
+      "character": "造",
+      "pinyin": "zào",
+      "allPinyin": [
+        "zào"
+      ],
+      "strokeCount": 10,
+      "radical": "辶",
+      "decomposition": "⿺辶告",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 355,
+      "character": "言",
+      "pinyin": "yán",
+      "allPinyin": [
+        "yán"
+      ],
+      "strokeCount": 7,
+      "radical": "言",
+      "decomposition": "⿱亠⿱二口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 356,
+      "character": "联",
+      "pinyin": "lián",
+      "allPinyin": [
+        "lián"
+      ],
+      "strokeCount": 12,
+      "radical": "耳",
+      "decomposition": "⿰耳关",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 357,
+      "character": "持",
+      "pinyin": "chí",
+      "allPinyin": [
+        "chí"
+      ],
+      "strokeCount": 9,
+      "radical": "扌",
+      "decomposition": "⿰扌寺",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 358,
+      "character": "组",
+      "pinyin": "zǔ",
+      "allPinyin": [
+        "zǔ"
+      ],
+      "strokeCount": 8,
+      "radical": "纟",
+      "decomposition": "⿰纟且",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 359,
+      "character": "每",
+      "pinyin": "měi",
+      "allPinyin": [
+        "měi"
+      ],
+      "strokeCount": 7,
+      "radical": "母",
+      "decomposition": "⿱？母",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 360,
+      "character": "济",
+      "pinyin": "jì",
+      "allPinyin": [
+        "jì"
+      ],
+      "strokeCount": 9,
+      "radical": "氵",
+      "decomposition": "⿰氵齐",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 361,
+      "character": "车",
+      "pinyin": "chē",
+      "allPinyin": [
+        "chē"
+      ],
+      "strokeCount": 4,
+      "radical": "车",
+      "decomposition": "⿻七十",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 362,
+      "character": "亲",
+      "pinyin": "qīn",
+      "allPinyin": [
+        "qīn"
+      ],
+      "strokeCount": 9,
+      "radical": "立",
+      "decomposition": "⿱立⿻一小",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 363,
+      "character": "极",
+      "pinyin": "jí",
+      "allPinyin": [
+        "jí"
+      ],
+      "strokeCount": 7,
+      "radical": "木",
+      "decomposition": "⿰木及",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 364,
+      "character": "林",
+      "pinyin": "lín",
+      "allPinyin": [
+        "lín"
+      ],
+      "strokeCount": 8,
+      "radical": "木",
+      "decomposition": "⿰木木",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 365,
+      "character": "服",
+      "pinyin": "fú",
+      "allPinyin": [
+        "fú"
+      ],
+      "strokeCount": 8,
+      "radical": "月",
+      "decomposition": "⿰月⿸卩又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 366,
+      "character": "快",
+      "pinyin": "kuài",
+      "allPinyin": [
+        "kuài"
+      ],
+      "strokeCount": 7,
+      "radical": "忄",
+      "decomposition": "⿰忄夬",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 367,
+      "character": "办",
+      "pinyin": "bàn",
+      "allPinyin": [
+        "bàn"
+      ],
+      "strokeCount": 4,
+      "radical": "力",
+      "decomposition": "⿻力八",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 368,
+      "character": "议",
+      "pinyin": "yì",
+      "allPinyin": [
+        "yì"
+      ],
+      "strokeCount": 5,
+      "radical": "讠",
+      "decomposition": "⿰讠义",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 369,
+      "character": "往",
+      "pinyin": "wǎng",
+      "allPinyin": [
+        "wǎng"
+      ],
+      "strokeCount": 8,
+      "radical": "彳",
+      "decomposition": "⿰彳⿱？王",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 370,
+      "character": "元",
+      "pinyin": "yuán",
+      "allPinyin": [
+        "yuán"
+      ],
+      "strokeCount": 4,
+      "radical": "儿",
+      "decomposition": "⿱二儿",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 371,
+      "character": "英",
+      "pinyin": "yīng",
+      "allPinyin": [
+        "yīng"
+      ],
+      "strokeCount": 8,
+      "radical": "艹",
+      "decomposition": "⿱艹央",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 372,
+      "character": "士",
+      "pinyin": "shì",
+      "allPinyin": [
+        "shì"
+      ],
+      "strokeCount": 3,
+      "radical": "士",
+      "decomposition": "？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 373,
+      "character": "证",
+      "pinyin": "zhèng",
+      "allPinyin": [
+        "zhèng"
+      ],
+      "strokeCount": 7,
+      "radical": "讠",
+      "decomposition": "⿰讠正",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 374,
+      "character": "近",
+      "pinyin": "jìn",
+      "allPinyin": [
+        "jìn"
+      ],
+      "strokeCount": 7,
+      "radical": "辶",
+      "decomposition": "⿺辶斤",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 375,
+      "character": "失",
+      "pinyin": "shī",
+      "allPinyin": [
+        "shī"
+      ],
+      "strokeCount": 5,
+      "radical": "大",
+      "decomposition": "⿻丿夫",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 376,
+      "character": "转",
+      "pinyin": "zhuǎn",
+      "allPinyin": [
+        "zhuǎn"
+      ],
+      "strokeCount": 8,
+      "radical": "车",
+      "decomposition": "⿰车专",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 377,
+      "character": "夫",
+      "pinyin": "fū",
+      "allPinyin": [
+        "fū"
+      ],
+      "strokeCount": 4,
+      "radical": "大",
+      "decomposition": "⿻一大",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 378,
+      "character": "令",
+      "pinyin": "lìng",
+      "allPinyin": [
+        "lìng"
+      ],
+      "strokeCount": 5,
+      "radical": "人",
+      "decomposition": "⿱人？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 379,
+      "character": "准",
+      "pinyin": "zhǔn",
+      "allPinyin": [
+        "zhǔn"
+      ],
+      "strokeCount": 10,
+      "radical": "冫",
+      "decomposition": "⿰冫隹",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 380,
+      "character": "布",
+      "pinyin": "bù",
+      "allPinyin": [
+        "bù"
+      ],
+      "strokeCount": 5,
+      "radical": "巾",
+      "decomposition": "⿸？巾",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 381,
+      "character": "始",
+      "pinyin": "shǐ",
+      "allPinyin": [
+        "shǐ"
+      ],
+      "strokeCount": 8,
+      "radical": "女",
+      "decomposition": "⿰女台",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 382,
+      "character": "怎",
+      "pinyin": "zěn",
+      "allPinyin": [
+        "zěn"
+      ],
+      "strokeCount": 9,
+      "radical": "心",
+      "decomposition": "⿱乍心",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 383,
+      "character": "呢",
+      "pinyin": "né",
+      "allPinyin": [
+        "né",
+        "ne"
+      ],
+      "strokeCount": 8,
+      "radical": "口",
+      "decomposition": "⿰口尼",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 384,
+      "character": "存",
+      "pinyin": "cún",
+      "allPinyin": [
+        "cún"
+      ],
+      "strokeCount": 6,
+      "radical": "子",
+      "decomposition": "⿸才子",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 385,
+      "character": "未",
+      "pinyin": "wèi",
+      "allPinyin": [
+        "wèi"
+      ],
+      "strokeCount": 5,
+      "radical": "木",
+      "decomposition": "⿻一木",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 386,
+      "character": "远",
+      "pinyin": "yuǎn",
+      "allPinyin": [
+        "yuǎn"
+      ],
+      "strokeCount": 7,
+      "radical": "辶",
+      "decomposition": "⿺辶元",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 387,
+      "character": "叫",
+      "pinyin": "jiào",
+      "allPinyin": [
+        "jiào"
+      ],
+      "strokeCount": 5,
+      "radical": "口",
+      "decomposition": "⿰口丩",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 388,
+      "character": "台",
+      "pinyin": "tái",
+      "allPinyin": [
+        "tái"
+      ],
+      "strokeCount": 5,
+      "radical": "口",
+      "decomposition": "⿱厶口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 389,
+      "character": "单",
+      "pinyin": "dān",
+      "allPinyin": [
+        "dān"
+      ],
+      "strokeCount": 8,
+      "radical": "丷",
+      "decomposition": "⿱丷？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 390,
+      "character": "影",
+      "pinyin": "yǐng",
+      "allPinyin": [
+        "yǐng"
+      ],
+      "strokeCount": 15,
+      "radical": "彡",
+      "decomposition": "⿰景彡",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 391,
+      "character": "具",
+      "pinyin": "jù",
+      "allPinyin": [
+        "jù"
+      ],
+      "strokeCount": 8,
+      "radical": "八",
+      "decomposition": "⿱目⿱一八",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 392,
+      "character": "罗",
+      "pinyin": "luō",
+      "allPinyin": [
+        "luō"
+      ],
+      "strokeCount": 8,
+      "radical": "罒",
+      "decomposition": "⿱罒夕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 393,
+      "character": "字",
+      "pinyin": "zì",
+      "allPinyin": [
+        "zì"
+      ],
+      "strokeCount": 6,
+      "radical": "子",
+      "decomposition": "⿱宀子",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 394,
+      "character": "爱",
+      "pinyin": "ài",
+      "allPinyin": [
+        "ài"
+      ],
+      "strokeCount": 10,
+      "radical": "爫",
+      "decomposition": "⿱⿱爫冖友",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 395,
+      "character": "击",
+      "pinyin": "jī",
+      "allPinyin": [
+        "jī"
+      ],
+      "strokeCount": 5,
+      "radical": "凵",
+      "decomposition": "⿱？凵",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 396,
+      "character": "流",
+      "pinyin": "liú",
+      "allPinyin": [
+        "liú"
+      ],
+      "strokeCount": 10,
+      "radical": "氵",
+      "decomposition": "⿰氵㐬",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 397,
+      "character": "备",
+      "pinyin": "bèi",
+      "allPinyin": [
+        "bèi"
+      ],
+      "strokeCount": 8,
+      "radical": "夂",
+      "decomposition": "⿱夂田",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 398,
+      "character": "兵",
+      "pinyin": "bīng",
+      "allPinyin": [
+        "bīng"
+      ],
+      "strokeCount": 7,
+      "radical": "八",
+      "decomposition": "⿱丘八",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 399,
+      "character": "连",
+      "pinyin": "lián",
+      "allPinyin": [
+        "lián"
+      ],
+      "strokeCount": 7,
+      "radical": "辶",
+      "decomposition": "⿺辶车",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 400,
+      "character": "调",
+      "pinyin": "diào",
+      "allPinyin": [
+        "diào"
+      ],
+      "strokeCount": 10,
+      "radical": "讠",
+      "decomposition": "⿰讠周",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 401,
+      "character": "深",
+      "pinyin": "shēn",
+      "allPinyin": [
+        "shēn"
+      ],
+      "strokeCount": 11,
+      "radical": "氵",
+      "decomposition": "⿰氵罙",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 402,
+      "character": "商",
+      "pinyin": "shāng",
+      "allPinyin": [
+        "shāng"
+      ],
+      "strokeCount": 11,
+      "radical": "口",
+      "decomposition": "⿱⿱亠丷冏",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 403,
+      "character": "算",
+      "pinyin": "suàn",
+      "allPinyin": [
+        "suàn"
+      ],
+      "strokeCount": 14,
+      "radical": "⺮",
+      "decomposition": "⿱⺮具",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 404,
+      "character": "质",
+      "pinyin": "zhì",
+      "allPinyin": [
+        "zhì"
+      ],
+      "strokeCount": 8,
+      "radical": "厂",
+      "decomposition": "⿸厂⿱十贝",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 405,
+      "character": "团",
+      "pinyin": "tuán",
+      "allPinyin": [
+        "tuán"
+      ],
+      "strokeCount": 6,
+      "radical": "囗",
+      "decomposition": "⿴囗才",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 406,
+      "character": "集",
+      "pinyin": "jí",
+      "allPinyin": [
+        "jí"
+      ],
+      "strokeCount": 12,
+      "radical": "隹",
+      "decomposition": "⿱隹木",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 407,
+      "character": "百",
+      "pinyin": "bǎi",
+      "allPinyin": [
+        "bǎi"
+      ],
+      "strokeCount": 6,
+      "radical": "白",
+      "decomposition": "⿱一白",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 408,
+      "character": "需",
+      "pinyin": "xū",
+      "allPinyin": [
+        "xū"
+      ],
+      "strokeCount": 14,
+      "radical": "雨",
+      "decomposition": "⿱雨而",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 409,
+      "character": "价",
+      "pinyin": "jià",
+      "allPinyin": [
+        "jià"
+      ],
+      "strokeCount": 6,
+      "radical": "亻",
+      "decomposition": "⿰亻介",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 410,
+      "character": "花",
+      "pinyin": "huā",
+      "allPinyin": [
+        "huā"
+      ],
+      "strokeCount": 7,
+      "radical": "艹",
+      "decomposition": "⿱艹化",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 411,
+      "character": "党",
+      "pinyin": "dǎng",
+      "allPinyin": [
+        "dǎng"
+      ],
+      "strokeCount": 10,
+      "radical": "儿",
+      "decomposition": "⿻尚兄",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 412,
+      "character": "华",
+      "pinyin": "huá",
+      "allPinyin": [
+        "huá"
+      ],
+      "strokeCount": 6,
+      "radical": "十",
+      "decomposition": "⿱化十",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 413,
+      "character": "城",
+      "pinyin": "chéng",
+      "allPinyin": [
+        "chéng"
+      ],
+      "strokeCount": 9,
+      "radical": "土",
+      "decomposition": "⿰土成",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 414,
+      "character": "石",
+      "pinyin": "shí",
+      "allPinyin": [
+        "shí"
+      ],
+      "strokeCount": 5,
+      "radical": "石",
+      "decomposition": "⿸厂口",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_shi.html"
+    },
+    {
+      "rank": 415,
+      "character": "级",
+      "pinyin": "jí",
+      "allPinyin": [
+        "jí"
+      ],
+      "strokeCount": 6,
+      "radical": "纟",
+      "decomposition": "⿰纟及",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 416,
+      "character": "整",
+      "pinyin": "zhěng",
+      "allPinyin": [
+        "zhěng"
+      ],
+      "strokeCount": 16,
+      "radical": "攵",
+      "decomposition": "⿱敕正",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 417,
+      "character": "府",
+      "pinyin": "fǔ",
+      "allPinyin": [
+        "fǔ"
+      ],
+      "strokeCount": 8,
+      "radical": "广",
+      "decomposition": "⿸广付",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 418,
+      "character": "离",
+      "pinyin": "lí",
+      "allPinyin": [
+        "lí"
+      ],
+      "strokeCount": 10,
+      "radical": "禸",
+      "decomposition": "⿱⿱亠凶禸",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 419,
+      "character": "况",
+      "pinyin": "kuàng",
+      "allPinyin": [
+        "kuàng"
+      ],
+      "strokeCount": 7,
+      "radical": "冫",
+      "decomposition": "⿰冫兄",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 420,
+      "character": "亚",
+      "pinyin": "yà",
+      "allPinyin": [
+        "yà"
+      ],
+      "strokeCount": 6,
+      "radical": "一",
+      "decomposition": "⿱一业",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 421,
+      "character": "请",
+      "pinyin": "qǐng",
+      "allPinyin": [
+        "qǐng"
+      ],
+      "strokeCount": 10,
+      "radical": "讠",
+      "decomposition": "⿰讠青",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 422,
+      "character": "技",
+      "pinyin": "jì",
+      "allPinyin": [
+        "jì"
+      ],
+      "strokeCount": 7,
+      "radical": "扌",
+      "decomposition": "⿰扌支",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 423,
+      "character": "际",
+      "pinyin": "jì",
+      "allPinyin": [
+        "jì"
+      ],
+      "strokeCount": 7,
+      "radical": "阝",
+      "decomposition": "⿰阝示",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 424,
+      "character": "约",
+      "pinyin": "yuē",
+      "allPinyin": [
+        "yuē"
+      ],
+      "strokeCount": 6,
+      "radical": "纟",
+      "decomposition": "⿰纟勺",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 425,
+      "character": "示",
+      "pinyin": "shì",
+      "allPinyin": [
+        "shì"
+      ],
+      "strokeCount": 5,
+      "radical": "示",
+      "decomposition": "⿱二小",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 426,
+      "character": "复",
+      "pinyin": "fù",
+      "allPinyin": [
+        "fù"
+      ],
+      "strokeCount": 9,
+      "radical": "夊",
+      "decomposition": "⿱亻⿱日夂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 427,
+      "character": "病",
+      "pinyin": "bìng",
+      "allPinyin": [
+        "bìng"
+      ],
+      "strokeCount": 10,
+      "radical": "疒",
+      "decomposition": "⿸疒丙",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 428,
+      "character": "息",
+      "pinyin": "xī",
+      "allPinyin": [
+        "xī"
+      ],
+      "strokeCount": 10,
+      "radical": "心",
+      "decomposition": "⿱自心",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 429,
+      "character": "究",
+      "pinyin": "jiū",
+      "allPinyin": [
+        "jiū"
+      ],
+      "strokeCount": 7,
+      "radical": "穴",
+      "decomposition": "⿱穴九",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 430,
+      "character": "线",
+      "pinyin": "xiàn",
+      "allPinyin": [
+        "xiàn"
+      ],
+      "strokeCount": 8,
+      "radical": "纟",
+      "decomposition": "⿰纟戋",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 431,
+      "character": "似",
+      "pinyin": "shì",
+      "allPinyin": [
+        "shì"
+      ],
+      "strokeCount": 6,
+      "radical": "亻",
+      "decomposition": "⿰亻以",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 432,
+      "character": "官",
+      "pinyin": "guān",
+      "allPinyin": [
+        "guān"
+      ],
+      "strokeCount": 8,
+      "radical": "宀",
+      "decomposition": "⿱宀㠯",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 433,
+      "character": "火",
+      "pinyin": "huǒ",
+      "allPinyin": [
+        "huǒ"
+      ],
+      "strokeCount": 4,
+      "radical": "火",
+      "decomposition": "⿻丷人",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_huo.html"
+    },
+    {
+      "rank": 434,
+      "character": "断",
+      "pinyin": "duàn",
+      "allPinyin": [
+        "duàn"
+      ],
+      "strokeCount": 11,
+      "radical": "斤",
+      "decomposition": "⿰⿺？米斤",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 435,
+      "character": "精",
+      "pinyin": "jīng",
+      "allPinyin": [
+        "jīng"
+      ],
+      "strokeCount": 14,
+      "radical": "米",
+      "decomposition": "⿰米青",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 436,
+      "character": "满",
+      "pinyin": "mǎn",
+      "allPinyin": [
+        "mǎn"
+      ],
+      "strokeCount": 13,
+      "radical": "氵",
+      "decomposition": "⿰氵⿱艹两",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 437,
+      "character": "支",
+      "pinyin": "zhī",
+      "allPinyin": [
+        "zhī"
+      ],
+      "strokeCount": 4,
+      "radical": "支",
+      "decomposition": "⿱十又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 438,
+      "character": "视",
+      "pinyin": "shì",
+      "allPinyin": [
+        "shì"
+      ],
+      "strokeCount": 8,
+      "radical": "见",
+      "decomposition": "⿰礻见",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 439,
+      "character": "消",
+      "pinyin": "xiāo",
+      "allPinyin": [
+        "xiāo"
+      ],
+      "strokeCount": 10,
+      "radical": "氵",
+      "decomposition": "⿰氵肖",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 440,
+      "character": "越",
+      "pinyin": "yuè",
+      "allPinyin": [
+        "yuè"
+      ],
+      "strokeCount": 12,
+      "radical": "走",
+      "decomposition": "⿺走戉",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 441,
+      "character": "器",
+      "pinyin": "qì",
+      "allPinyin": [
+        "qì"
+      ],
+      "strokeCount": 16,
+      "radical": "口",
+      "decomposition": "⿳⿰口口犬⿰口口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 442,
+      "character": "容",
+      "pinyin": "róng",
+      "allPinyin": [
+        "róng"
+      ],
+      "strokeCount": 10,
+      "radical": "宀",
+      "decomposition": "⿱宀谷",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 443,
+      "character": "照",
+      "pinyin": "zhào",
+      "allPinyin": [
+        "zhào"
+      ],
+      "strokeCount": 13,
+      "radical": "灬",
+      "decomposition": "⿱昭灬",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 444,
+      "character": "须",
+      "pinyin": "xū",
+      "allPinyin": [
+        "xū"
+      ],
+      "strokeCount": 9,
+      "radical": "彡",
+      "decomposition": "⿰彡页",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 445,
+      "character": "九",
+      "pinyin": "jiǔ",
+      "allPinyin": [
+        "jiǔ"
+      ],
+      "strokeCount": 2,
+      "radical": "乙",
+      "decomposition": "⿻丿乙",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 446,
+      "character": "增",
+      "pinyin": "zēng",
+      "allPinyin": [
+        "zēng"
+      ],
+      "strokeCount": 15,
+      "radical": "土",
+      "decomposition": "⿰土曾",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 447,
+      "character": "研",
+      "pinyin": "yán",
+      "allPinyin": [
+        "yán"
+      ],
+      "strokeCount": 9,
+      "radical": "石",
+      "decomposition": "⿰石开",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 448,
+      "character": "写",
+      "pinyin": "xiě",
+      "allPinyin": [
+        "xiě"
+      ],
+      "strokeCount": 5,
+      "radical": "冖",
+      "decomposition": "⿱冖与",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 449,
+      "character": "称",
+      "pinyin": "chēng",
+      "allPinyin": [
+        "chēng"
+      ],
+      "strokeCount": 10,
+      "radical": "禾",
+      "decomposition": "⿰禾尔",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 450,
+      "character": "企",
+      "pinyin": "qǐ",
+      "allPinyin": [
+        "qǐ"
+      ],
+      "strokeCount": 6,
+      "radical": "人",
+      "decomposition": "⿱人止",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 451,
+      "character": "八",
+      "pinyin": "bā",
+      "allPinyin": [
+        "bā"
+      ],
+      "strokeCount": 2,
+      "radical": "八",
+      "decomposition": "？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 452,
+      "character": "功",
+      "pinyin": "gōng",
+      "allPinyin": [
+        "gōng"
+      ],
+      "strokeCount": 5,
+      "radical": "力",
+      "decomposition": "⿰工力",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 453,
+      "character": "吗",
+      "pinyin": "ma",
+      "allPinyin": [
+        "ma"
+      ],
+      "strokeCount": 6,
+      "radical": "口",
+      "decomposition": "⿰口马",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 454,
+      "character": "包",
+      "pinyin": "bāo",
+      "allPinyin": [
+        "bāo"
+      ],
+      "strokeCount": 5,
+      "radical": "勹",
+      "decomposition": "⿹勹巳",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 455,
+      "character": "片",
+      "pinyin": "piàn",
+      "allPinyin": [
+        "piàn"
+      ],
+      "strokeCount": 4,
+      "radical": "片",
+      "decomposition": "⿸？？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 456,
+      "character": "史",
+      "pinyin": "shǐ",
+      "allPinyin": [
+        "shǐ"
+      ],
+      "strokeCount": 5,
+      "radical": "口",
+      "decomposition": "⿻口乂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 457,
+      "character": "委",
+      "pinyin": "wěi",
+      "allPinyin": [
+        "wěi"
+      ],
+      "strokeCount": 8,
+      "radical": "女",
+      "decomposition": "⿱禾女",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 458,
+      "character": "乎",
+      "pinyin": "hū",
+      "allPinyin": [
+        "hū"
+      ],
+      "strokeCount": 5,
+      "radical": "丿",
+      "decomposition": "⿻丿⿻？丷",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 459,
+      "character": "查",
+      "pinyin": "chá",
+      "allPinyin": [
+        "chá"
+      ],
+      "strokeCount": 9,
+      "radical": "木",
+      "decomposition": "⿱木旦",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 460,
+      "character": "轻",
+      "pinyin": "qīng",
+      "allPinyin": [
+        "qīng"
+      ],
+      "strokeCount": 9,
+      "radical": "车",
+      "decomposition": "⿰车⿱又工",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 461,
+      "character": "易",
+      "pinyin": "yì",
+      "allPinyin": [
+        "yì"
+      ],
+      "strokeCount": 8,
+      "radical": "日",
+      "decomposition": "⿱日勿",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 462,
+      "character": "早",
+      "pinyin": "zǎo",
+      "allPinyin": [
+        "zǎo"
+      ],
+      "strokeCount": 6,
+      "radical": "日",
+      "decomposition": "⿱日十",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 463,
+      "character": "曾",
+      "pinyin": "céng",
+      "allPinyin": [
+        "céng"
+      ],
+      "strokeCount": 12,
+      "radical": "曰",
+      "decomposition": "⿳丷？日",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 464,
+      "character": "除",
+      "pinyin": "chú",
+      "allPinyin": [
+        "chú"
+      ],
+      "strokeCount": 9,
+      "radical": "阝",
+      "decomposition": "⿰阝余",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 465,
+      "character": "农",
+      "pinyin": "nóng",
+      "allPinyin": [
+        "nóng"
+      ],
+      "strokeCount": 6,
+      "radical": "冖",
+      "decomposition": "⿻冖？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 466,
+      "character": "找",
+      "pinyin": "zhǎo",
+      "allPinyin": [
+        "zhǎo"
+      ],
+      "strokeCount": 7,
+      "radical": "扌",
+      "decomposition": "⿰扌戈",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 467,
+      "character": "装",
+      "pinyin": "zhuāng",
+      "allPinyin": [
+        "zhuāng"
+      ],
+      "strokeCount": 12,
+      "radical": "衣",
+      "decomposition": "⿱壮衣",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 468,
+      "character": "广",
+      "pinyin": "guǎng",
+      "allPinyin": [
+        "guǎng"
+      ],
+      "strokeCount": 3,
+      "radical": "广",
+      "decomposition": "⿱丶厂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 469,
+      "character": "显",
+      "pinyin": "xiǎn",
+      "allPinyin": [
+        "xiǎn"
+      ],
+      "strokeCount": 9,
+      "radical": "日",
+      "decomposition": "⿱日业",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 470,
+      "character": "吧",
+      "pinyin": "bā",
+      "allPinyin": [
+        "bā"
+      ],
+      "strokeCount": 7,
+      "radical": "口",
+      "decomposition": "⿰口巴",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 471,
+      "character": "阿",
+      "pinyin": "ā",
+      "allPinyin": [
+        "ā"
+      ],
+      "strokeCount": 7,
+      "radical": "阝",
+      "decomposition": "⿰阝可",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 472,
+      "character": "李",
+      "pinyin": "lǐ",
+      "allPinyin": [
+        "lǐ"
+      ],
+      "strokeCount": 7,
+      "radical": "木",
+      "decomposition": "⿱木子",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_li.html"
+    },
+    {
+      "rank": 473,
+      "character": "标",
+      "pinyin": "biāo",
+      "allPinyin": [
+        "biāo"
+      ],
+      "strokeCount": 9,
+      "radical": "木",
+      "decomposition": "⿰木示",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 474,
+      "character": "谈",
+      "pinyin": "tán",
+      "allPinyin": [
+        "tán"
+      ],
+      "strokeCount": 10,
+      "radical": "讠",
+      "decomposition": "⿰讠炎",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 475,
+      "character": "吃",
+      "pinyin": "chī",
+      "allPinyin": [
+        "chī"
+      ],
+      "strokeCount": 6,
+      "radical": "口",
+      "decomposition": "⿰口乞",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 476,
+      "character": "图",
+      "pinyin": "tú",
+      "allPinyin": [
+        "tú"
+      ],
+      "strokeCount": 8,
+      "radical": "囗",
+      "decomposition": "⿴囗冬",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 477,
+      "character": "念",
+      "pinyin": "niàn",
+      "allPinyin": [
+        "niàn"
+      ],
+      "strokeCount": 8,
+      "radical": "心",
+      "decomposition": "⿱今心",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 478,
+      "character": "六",
+      "pinyin": "liù",
+      "allPinyin": [
+        "liù"
+      ],
+      "strokeCount": 4,
+      "radical": "八",
+      "decomposition": "⿱亠八",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 479,
+      "character": "引",
+      "pinyin": "yǐn",
+      "allPinyin": [
+        "yǐn"
+      ],
+      "strokeCount": 4,
+      "radical": "弓",
+      "decomposition": "⿰弓丨",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 480,
+      "character": "历",
+      "pinyin": "lì",
+      "allPinyin": [
+        "lì"
+      ],
+      "strokeCount": 4,
+      "radical": "厂",
+      "decomposition": "⿸厂力",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 481,
+      "character": "首",
+      "pinyin": "shǒu",
+      "allPinyin": [
+        "shǒu"
+      ],
+      "strokeCount": 9,
+      "radical": "首",
+      "decomposition": "⿱丷自",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 482,
+      "character": "医",
+      "pinyin": "yī",
+      "allPinyin": [
+        "yī"
+      ],
+      "strokeCount": 7,
+      "radical": "匸",
+      "decomposition": "⿷匸矢",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 483,
+      "character": "局",
+      "pinyin": "jú",
+      "allPinyin": [
+        "jú"
+      ],
+      "strokeCount": 7,
+      "radical": "尸",
+      "decomposition": "⿵尺口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 484,
+      "character": "突",
+      "pinyin": "tū",
+      "allPinyin": [
+        "tū"
+      ],
+      "strokeCount": 9,
+      "radical": "穴",
+      "decomposition": "⿱穴犬",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 485,
+      "character": "专",
+      "pinyin": "zhuān",
+      "allPinyin": [
+        "zhuān"
+      ],
+      "strokeCount": 4,
+      "radical": "一",
+      "decomposition": "⿻？一",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 486,
+      "character": "费",
+      "pinyin": "fèi",
+      "allPinyin": [
+        "fèi"
+      ],
+      "strokeCount": 9,
+      "radical": "贝",
+      "decomposition": "⿱弗贝",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 487,
+      "character": "号",
+      "pinyin": "hào",
+      "allPinyin": [
+        "hào"
+      ],
+      "strokeCount": 5,
+      "radical": "口",
+      "decomposition": "⿱口丂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 488,
+      "character": "尽",
+      "pinyin": "jǐn",
+      "allPinyin": [
+        "jǐn"
+      ],
+      "strokeCount": 6,
+      "radical": "尸",
+      "decomposition": "⿵尺⺀",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 489,
+      "character": "另",
+      "pinyin": "lìng",
+      "allPinyin": [
+        "lìng"
+      ],
+      "strokeCount": 5,
+      "radical": "口",
+      "decomposition": "⿱口力",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 490,
+      "character": "周",
+      "pinyin": "zhōu",
+      "allPinyin": [
+        "zhōu"
+      ],
+      "strokeCount": 8,
+      "radical": "口",
+      "decomposition": "⿵冂⿱土口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 491,
+      "character": "较",
+      "pinyin": "jiào",
+      "allPinyin": [
+        "jiào"
+      ],
+      "strokeCount": 10,
+      "radical": "车",
+      "decomposition": "⿰车交",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 492,
+      "character": "注",
+      "pinyin": "zhù",
+      "allPinyin": [
+        "zhù"
+      ],
+      "strokeCount": 8,
+      "radical": "氵",
+      "decomposition": "⿰氵主",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 493,
+      "character": "语",
+      "pinyin": "yǔ",
+      "allPinyin": [
+        "yǔ"
+      ],
+      "strokeCount": 9,
+      "radical": "讠",
+      "decomposition": "⿰讠吾",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 494,
+      "character": "仅",
+      "pinyin": "jǐn",
+      "allPinyin": [
+        "jǐn"
+      ],
+      "strokeCount": 4,
+      "radical": "亻",
+      "decomposition": "⿰亻又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 495,
+      "character": "考",
+      "pinyin": "kǎo",
+      "allPinyin": [
+        "kǎo"
+      ],
+      "strokeCount": 6,
+      "radical": "耂",
+      "decomposition": "⿸耂丂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 496,
+      "character": "落",
+      "pinyin": "luò",
+      "allPinyin": [
+        "luò"
+      ],
+      "strokeCount": 12,
+      "radical": "艹",
+      "decomposition": "⿱艹洛",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 497,
+      "character": "青",
+      "pinyin": "qīng",
+      "allPinyin": [
+        "qīng"
+      ],
+      "strokeCount": 8,
+      "radical": "青",
+      "decomposition": "⿱龶月",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 498,
+      "character": "随",
+      "pinyin": "suí",
+      "allPinyin": [
+        "suí"
+      ],
+      "strokeCount": 11,
+      "radical": "阝",
+      "decomposition": "⿰阝迶",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 499,
+      "character": "选",
+      "pinyin": "xuǎn",
+      "allPinyin": [
+        "xuǎn"
+      ],
+      "strokeCount": 9,
+      "radical": "辶",
+      "decomposition": "⿺辶先",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 500,
+      "character": "列",
+      "pinyin": "liè",
+      "allPinyin": [
+        "liè"
+      ],
+      "strokeCount": 6,
+      "radical": "刂",
+      "decomposition": "⿰歹刂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 501,
+      "character": "武",
+      "pinyin": "wǔ",
+      "allPinyin": [
+        "wǔ"
+      ],
+      "strokeCount": 8,
+      "radical": "止",
+      "decomposition": "⿸一⿹弋止",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_wu.html"
+    },
+    {
+      "rank": 502,
+      "character": "红",
+      "pinyin": "hóng",
+      "allPinyin": [
+        "hóng"
+      ],
+      "strokeCount": 6,
+      "radical": "纟",
+      "decomposition": "⿰纟工",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 503,
+      "character": "响",
+      "pinyin": "xiǎng",
+      "allPinyin": [
+        "xiǎng"
+      ],
+      "strokeCount": 9,
+      "radical": "口",
+      "decomposition": "⿰口向",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 504,
+      "character": "虽",
+      "pinyin": "suī",
+      "allPinyin": [
+        "suī"
+      ],
+      "strokeCount": 9,
+      "radical": "虫",
+      "decomposition": "⿱口虫",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 505,
+      "character": "推",
+      "pinyin": "tuī",
+      "allPinyin": [
+        "tuī"
+      ],
+      "strokeCount": 11,
+      "radical": "扌",
+      "decomposition": "⿰扌隹",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 506,
+      "character": "势",
+      "pinyin": "shì",
+      "allPinyin": [
+        "shì"
+      ],
+      "strokeCount": 8,
+      "radical": "力",
+      "decomposition": "⿱执力",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 507,
+      "character": "参",
+      "pinyin": "cān",
+      "allPinyin": [
+        "cān"
+      ],
+      "strokeCount": 8,
+      "radical": "厶",
+      "decomposition": "⿱⿱厶大彡",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 508,
+      "character": "希",
+      "pinyin": "xī",
+      "allPinyin": [
+        "xī"
+      ],
+      "strokeCount": 7,
+      "radical": "巾",
+      "decomposition": "⿱乂布",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 509,
+      "character": "古",
+      "pinyin": "gǔ",
+      "allPinyin": [
+        "gǔ"
+      ],
+      "strokeCount": 5,
+      "radical": "口",
+      "decomposition": "⿱十口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 510,
+      "character": "众",
+      "pinyin": "zhòng",
+      "allPinyin": [
+        "zhòng"
+      ],
+      "strokeCount": 6,
+      "radical": "人",
+      "decomposition": "⿱人⿰人人",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 511,
+      "character": "构",
+      "pinyin": "gòu",
+      "allPinyin": [
+        "gòu"
+      ],
+      "strokeCount": 8,
+      "radical": "木",
+      "decomposition": "⿰木勾",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 512,
+      "character": "房",
+      "pinyin": "fáng",
+      "allPinyin": [
+        "fáng"
+      ],
+      "strokeCount": 8,
+      "radical": "户",
+      "decomposition": "⿸户方",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 513,
+      "character": "半",
+      "pinyin": "bàn",
+      "allPinyin": [
+        "bàn"
+      ],
+      "strokeCount": 5,
+      "radical": "十",
+      "decomposition": "⿻丷牛",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 514,
+      "character": "节",
+      "pinyin": "jié",
+      "allPinyin": [
+        "jié"
+      ],
+      "strokeCount": 5,
+      "radical": "艹",
+      "decomposition": "⿱艹？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 515,
+      "character": "土",
+      "pinyin": "tǔ",
+      "allPinyin": [
+        "tǔ"
+      ],
+      "strokeCount": 3,
+      "radical": "土",
+      "decomposition": "⿱十一",
+      "status": "completed-legacy",
+      "file": "hanzi/hanzi_tu.html"
+    },
+    {
+      "rank": 516,
+      "character": "投",
+      "pinyin": "tóu",
+      "allPinyin": [
+        "tóu"
+      ],
+      "strokeCount": 7,
+      "radical": "扌",
+      "decomposition": "⿰扌殳",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 517,
+      "character": "某",
+      "pinyin": "mǒu",
+      "allPinyin": [
+        "mǒu"
+      ],
+      "strokeCount": 9,
+      "radical": "木",
+      "decomposition": "⿱甘木",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 518,
+      "character": "案",
+      "pinyin": "àn",
+      "allPinyin": [
+        "àn"
+      ],
+      "strokeCount": 10,
+      "radical": "木",
+      "decomposition": "⿱安木",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 519,
+      "character": "黑",
+      "pinyin": "hēi",
+      "allPinyin": [
+        "hēi"
+      ],
+      "strokeCount": 12,
+      "radical": "黑",
+      "decomposition": "⿱？灬",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 520,
+      "character": "维",
+      "pinyin": "wéi",
+      "allPinyin": [
+        "wéi"
+      ],
+      "strokeCount": 11,
+      "radical": "纟",
+      "decomposition": "⿰纟隹",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 521,
+      "character": "革",
+      "pinyin": "gé",
+      "allPinyin": [
+        "gé"
+      ],
+      "strokeCount": 9,
+      "radical": "革",
+      "decomposition": "⿱廿？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 522,
+      "character": "划",
+      "pinyin": "huà",
+      "allPinyin": [
+        "huà"
+      ],
+      "strokeCount": 6,
+      "radical": "刂",
+      "decomposition": "⿰戈刂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 523,
+      "character": "敌",
+      "pinyin": "dí",
+      "allPinyin": [
+        "dí"
+      ],
+      "strokeCount": 10,
+      "radical": "舌",
+      "decomposition": "⿰舌攵",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 524,
+      "character": "致",
+      "pinyin": "zhì",
+      "allPinyin": [
+        "zhì"
+      ],
+      "strokeCount": 10,
+      "radical": "至",
+      "decomposition": "⿰至攵",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 525,
+      "character": "陈",
+      "pinyin": "chén",
+      "allPinyin": [
+        "chén"
+      ],
+      "strokeCount": 7,
+      "radical": "阝",
+      "decomposition": "⿰阝东",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 526,
+      "character": "律",
+      "pinyin": "lǜ",
+      "allPinyin": [
+        "lǜ"
+      ],
+      "strokeCount": 9,
+      "radical": "彳",
+      "decomposition": "⿰彳聿",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 527,
+      "character": "足",
+      "pinyin": "zú",
+      "allPinyin": [
+        "zú"
+      ],
+      "strokeCount": 7,
+      "radical": "足",
+      "decomposition": "⿱口？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 528,
+      "character": "态",
+      "pinyin": "tài",
+      "allPinyin": [
+        "tài"
+      ],
+      "strokeCount": 8,
+      "radical": "心",
+      "decomposition": "⿱太心",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 529,
+      "character": "护",
+      "pinyin": "hù",
+      "allPinyin": [
+        "hù"
+      ],
+      "strokeCount": 7,
+      "radical": "扌",
+      "decomposition": "⿰扌户",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 530,
+      "character": "七",
+      "pinyin": "qī",
+      "allPinyin": [
+        "qī"
+      ],
+      "strokeCount": 2,
+      "radical": "一",
+      "decomposition": "⿻一乚",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 531,
+      "character": "兴",
+      "pinyin": "xìng",
+      "allPinyin": [
+        "xìng"
+      ],
+      "strokeCount": 6,
+      "radical": "八",
+      "decomposition": "⿳⺍一八",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 532,
+      "character": "派",
+      "pinyin": "pài",
+      "allPinyin": [
+        "pài"
+      ],
+      "strokeCount": 9,
+      "radical": "氵",
+      "decomposition": "⿰氵⿸？氏",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 533,
+      "character": "孩",
+      "pinyin": "hái",
+      "allPinyin": [
+        "hái"
+      ],
+      "strokeCount": 9,
+      "radical": "子",
+      "decomposition": "⿰子亥",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 534,
+      "character": "验",
+      "pinyin": "yàn",
+      "allPinyin": [
+        "yàn"
+      ],
+      "strokeCount": 10,
+      "radical": "马",
+      "decomposition": "⿰马佥",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 535,
+      "character": "责",
+      "pinyin": "zé",
+      "allPinyin": [
+        "zé"
+      ],
+      "strokeCount": 8,
+      "radical": "贝",
+      "decomposition": "⿱龶贝",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 536,
+      "character": "营",
+      "pinyin": "yíng",
+      "allPinyin": [
+        "yíng"
+      ],
+      "strokeCount": 11,
+      "radical": "艹",
+      "decomposition": "⿱艹⿱冖吕",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 537,
+      "character": "星",
+      "pinyin": "xīng",
+      "allPinyin": [
+        "xīng"
+      ],
+      "strokeCount": 9,
+      "radical": "日",
+      "decomposition": "⿱日生",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 538,
+      "character": "够",
+      "pinyin": "gòu",
+      "allPinyin": [
+        "gòu"
+      ],
+      "strokeCount": 11,
+      "radical": "夕",
+      "decomposition": "⿰句多",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 539,
+      "character": "章",
+      "pinyin": "zhāng",
+      "allPinyin": [
+        "zhāng"
+      ],
+      "strokeCount": 11,
+      "radical": "立",
+      "decomposition": "⿱音十",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 540,
+      "character": "音",
+      "pinyin": "yīn",
+      "allPinyin": [
+        "yīn"
+      ],
+      "strokeCount": 9,
+      "radical": "音",
+      "decomposition": "⿱立日",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 541,
+      "character": "跟",
+      "pinyin": "gēn",
+      "allPinyin": [
+        "gēn"
+      ],
+      "strokeCount": 13,
+      "radical": "足",
+      "decomposition": "⿰足艮",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 542,
+      "character": "志",
+      "pinyin": "zhì",
+      "allPinyin": [
+        "zhì"
+      ],
+      "strokeCount": 7,
+      "radical": "心",
+      "decomposition": "⿱士心",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 543,
+      "character": "底",
+      "pinyin": "dǐ",
+      "allPinyin": [
+        "dǐ"
+      ],
+      "strokeCount": 8,
+      "radical": "广",
+      "decomposition": "⿸广氐",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 544,
+      "character": "站",
+      "pinyin": "zhàn",
+      "allPinyin": [
+        "zhàn"
+      ],
+      "strokeCount": 10,
+      "radical": "立",
+      "decomposition": "⿰立占",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 545,
+      "character": "严",
+      "pinyin": "yán",
+      "allPinyin": [
+        "yán"
+      ],
+      "strokeCount": 7,
+      "radical": "一",
+      "decomposition": "⿻亚厂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 546,
+      "character": "巴",
+      "pinyin": "bā",
+      "allPinyin": [
+        "bā"
+      ],
+      "strokeCount": 4,
+      "radical": "巳",
+      "decomposition": "⿻巳？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 547,
+      "character": "例",
+      "pinyin": "lì",
+      "allPinyin": [
+        "lì"
+      ],
+      "strokeCount": 8,
+      "radical": "亻",
+      "decomposition": "⿰亻列",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 548,
+      "character": "防",
+      "pinyin": "fáng",
+      "allPinyin": [
+        "fáng"
+      ],
+      "strokeCount": 6,
+      "radical": "阝",
+      "decomposition": "⿰阝方",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 549,
+      "character": "族",
+      "pinyin": "zú",
+      "allPinyin": [
+        "zú"
+      ],
+      "strokeCount": 11,
+      "radical": "方",
+      "decomposition": "⿰方⿱？矢",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 550,
+      "character": "供",
+      "pinyin": "gōng",
+      "allPinyin": [
+        "gōng"
+      ],
+      "strokeCount": 8,
+      "radical": "亻",
+      "decomposition": "⿰亻共",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 551,
+      "character": "效",
+      "pinyin": "xiào",
+      "allPinyin": [
+        "xiào"
+      ],
+      "strokeCount": 10,
+      "radical": "攵",
+      "decomposition": "⿰交攵",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 552,
+      "character": "续",
+      "pinyin": "xù",
+      "allPinyin": [
+        "xù"
+      ],
+      "strokeCount": 11,
+      "radical": "纟",
+      "decomposition": "⿰纟卖",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 553,
+      "character": "施",
+      "pinyin": "shī",
+      "allPinyin": [
+        "shī"
+      ],
+      "strokeCount": 9,
+      "radical": "方",
+      "decomposition": "⿰方㐌",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 554,
+      "character": "留",
+      "pinyin": "liú",
+      "allPinyin": [
+        "liú"
+      ],
+      "strokeCount": 10,
+      "radical": "田",
+      "decomposition": "⿱卯田",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 555,
+      "character": "讲",
+      "pinyin": "jiǎng",
+      "allPinyin": [
+        "jiǎng"
+      ],
+      "strokeCount": 6,
+      "radical": "讠",
+      "decomposition": "⿰讠井",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 556,
+      "character": "型",
+      "pinyin": "xíng",
+      "allPinyin": [
+        "xíng"
+      ],
+      "strokeCount": 9,
+      "radical": "土",
+      "decomposition": "⿱刑土",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 557,
+      "character": "料",
+      "pinyin": "liào",
+      "allPinyin": [
+        "liào"
+      ],
+      "strokeCount": 10,
+      "radical": "斗",
+      "decomposition": "⿰米斗",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 558,
+      "character": "终",
+      "pinyin": "zhōng",
+      "allPinyin": [
+        "zhōng"
+      ],
+      "strokeCount": 8,
+      "radical": "纟",
+      "decomposition": "⿰纟冬",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 559,
+      "character": "答",
+      "pinyin": "dá",
+      "allPinyin": [
+        "dá"
+      ],
+      "strokeCount": 12,
+      "radical": "⺮",
+      "decomposition": "⿱⺮合",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 560,
+      "character": "紧",
+      "pinyin": "jǐn",
+      "allPinyin": [
+        "jǐn"
+      ],
+      "strokeCount": 10,
+      "radical": "糸",
+      "decomposition": "⿱⿰？又糸",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 561,
+      "character": "黄",
+      "pinyin": "huáng",
+      "allPinyin": [
+        "huáng"
+      ],
+      "strokeCount": 11,
+      "radical": "黄",
+      "decomposition": "⿱？⿱由八",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 562,
+      "character": "绝",
+      "pinyin": "jué",
+      "allPinyin": [
+        "jué"
+      ],
+      "strokeCount": 9,
+      "radical": "纟",
+      "decomposition": "⿰纟色",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 563,
+      "character": "奇",
+      "pinyin": "qí",
+      "allPinyin": [
+        "qí"
+      ],
+      "strokeCount": 8,
+      "radical": "大",
+      "decomposition": "⿱大可",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 564,
+      "character": "察",
+      "pinyin": "chá",
+      "allPinyin": [
+        "chá"
+      ],
+      "strokeCount": 14,
+      "radical": "宀",
+      "decomposition": "⿱宀祭",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 565,
+      "character": "母",
+      "pinyin": "mǔ",
+      "allPinyin": [
+        "mǔ"
+      ],
+      "strokeCount": 5,
+      "radical": "母",
+      "decomposition": "？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 566,
+      "character": "京",
+      "pinyin": "jīng",
+      "allPinyin": [
+        "jīng"
+      ],
+      "strokeCount": 8,
+      "radical": "亠",
+      "decomposition": "⿳亠口小",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 567,
+      "character": "段",
+      "pinyin": "duàn",
+      "allPinyin": [
+        "duàn"
+      ],
+      "strokeCount": 9,
+      "radical": "殳",
+      "decomposition": "⿰？殳",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 568,
+      "character": "依",
+      "pinyin": "yī",
+      "allPinyin": [
+        "yī"
+      ],
+      "strokeCount": 8,
+      "radical": "亻",
+      "decomposition": "⿰亻衣",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 569,
+      "character": "批",
+      "pinyin": "pī",
+      "allPinyin": [
+        "pī"
+      ],
+      "strokeCount": 7,
+      "radical": "扌",
+      "decomposition": "⿰扌比",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 570,
+      "character": "群",
+      "pinyin": "qún",
+      "allPinyin": [
+        "qún"
+      ],
+      "strokeCount": 13,
+      "radical": "羊",
+      "decomposition": "⿰君羊",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 571,
+      "character": "项",
+      "pinyin": "xiàng",
+      "allPinyin": [
+        "xiàng"
+      ],
+      "strokeCount": 9,
+      "radical": "页",
+      "decomposition": "⿰工页",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 572,
+      "character": "故",
+      "pinyin": "gù",
+      "allPinyin": [
+        "gù"
+      ],
+      "strokeCount": 9,
+      "radical": "攵",
+      "decomposition": "⿰古攵",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 573,
+      "character": "按",
+      "pinyin": "àn",
+      "allPinyin": [
+        "àn"
+      ],
+      "strokeCount": 9,
+      "radical": "扌",
+      "decomposition": "⿰扌安",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 574,
+      "character": "河",
+      "pinyin": "hé",
+      "allPinyin": [
+        "hé"
+      ],
+      "strokeCount": 8,
+      "radical": "氵",
+      "decomposition": "⿰氵可",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 575,
+      "character": "米",
+      "pinyin": "mǐ",
+      "allPinyin": [
+        "mǐ"
+      ],
+      "strokeCount": 6,
+      "radical": "米",
+      "decomposition": "⿻丷木",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 576,
+      "character": "围",
+      "pinyin": "wéi",
+      "allPinyin": [
+        "wéi"
+      ],
+      "strokeCount": 7,
+      "radical": "囗",
+      "decomposition": "⿴囗韦",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 577,
+      "character": "江",
+      "pinyin": "jiāng",
+      "allPinyin": [
+        "jiāng"
+      ],
+      "strokeCount": 6,
+      "radical": "氵",
+      "decomposition": "⿰氵工",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 578,
+      "character": "织",
+      "pinyin": "zhī",
+      "allPinyin": [
+        "zhī"
+      ],
+      "strokeCount": 8,
+      "radical": "纟",
+      "decomposition": "⿰纟只",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 579,
+      "character": "害",
+      "pinyin": "hài",
+      "allPinyin": [
+        "hài"
+      ],
+      "strokeCount": 10,
+      "radical": "宀",
+      "decomposition": "⿱宀⿱丰口",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 580,
+      "character": "斗",
+      "pinyin": "dòu",
+      "allPinyin": [
+        "dòu"
+      ],
+      "strokeCount": 4,
+      "radical": "斗",
+      "decomposition": "⿻十？",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 581,
+      "character": "双",
+      "pinyin": "shuāng",
+      "allPinyin": [
+        "shuāng"
+      ],
+      "strokeCount": 4,
+      "radical": "又",
+      "decomposition": "⿰又又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 582,
+      "character": "境",
+      "pinyin": "jìng",
+      "allPinyin": [
+        "jìng"
+      ],
+      "strokeCount": 14,
+      "radical": "土",
+      "decomposition": "⿰土竟",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 583,
+      "character": "客",
+      "pinyin": "kè",
+      "allPinyin": [
+        "kè"
+      ],
+      "strokeCount": 9,
+      "radical": "宀",
+      "decomposition": "⿱宀各",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 584,
+      "character": "纪",
+      "pinyin": "jì",
+      "allPinyin": [
+        "jì"
+      ],
+      "strokeCount": 6,
+      "radical": "纟",
+      "decomposition": "⿰纟己",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 585,
+      "character": "采",
+      "pinyin": "cǎi",
+      "allPinyin": [
+        "cǎi"
+      ],
+      "strokeCount": 8,
+      "radical": "釆",
+      "decomposition": "⿱爫木",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 586,
+      "character": "举",
+      "pinyin": "jǔ",
+      "allPinyin": [
+        "jǔ"
+      ],
+      "strokeCount": 9,
+      "radical": "丶",
+      "decomposition": "⿱兴扌",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 587,
+      "character": "杀",
+      "pinyin": "shā",
+      "allPinyin": [
+        "shā"
+      ],
+      "strokeCount": 6,
+      "radical": "木",
+      "decomposition": "⿱乂木",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 588,
+      "character": "攻",
+      "pinyin": "gōng",
+      "allPinyin": [
+        "gōng"
+      ],
+      "strokeCount": 7,
+      "radical": "攵",
+      "decomposition": "⿰工攵",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 589,
+      "character": "父",
+      "pinyin": "fù",
+      "allPinyin": [
+        "fù"
+      ],
+      "strokeCount": 4,
+      "radical": "父",
+      "decomposition": "⿱八乂",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 590,
+      "character": "苏",
+      "pinyin": "sū",
+      "allPinyin": [
+        "sū"
+      ],
+      "strokeCount": 7,
+      "radical": "艹",
+      "decomposition": "⿱艹办",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 591,
+      "character": "密",
+      "pinyin": "mì",
+      "allPinyin": [
+        "mì"
+      ],
+      "strokeCount": 11,
+      "radical": "宀",
+      "decomposition": "⿱宓山",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 592,
+      "character": "低",
+      "pinyin": "dī",
+      "allPinyin": [
+        "dī"
+      ],
+      "strokeCount": 7,
+      "radical": "亻",
+      "decomposition": "⿰亻氐",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 593,
+      "character": "朝",
+      "pinyin": "cháo",
+      "allPinyin": [
+        "cháo"
+      ],
+      "strokeCount": 12,
+      "radical": "月",
+      "decomposition": "⿰龺月",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 594,
+      "character": "友",
+      "pinyin": "yǒu",
+      "allPinyin": [
+        "yǒu"
+      ],
+      "strokeCount": 4,
+      "radical": "又",
+      "decomposition": "⿸？又",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 595,
+      "character": "诉",
+      "pinyin": "sù",
+      "allPinyin": [
+        "sù"
+      ],
+      "strokeCount": 7,
+      "radical": "讠",
+      "decomposition": "⿰讠斥",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 596,
+      "character": "止",
+      "pinyin": "zhǐ",
+      "allPinyin": [
+        "zhǐ"
+      ],
+      "strokeCount": 4,
+      "radical": "止",
+      "decomposition": "⿻上丨",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 597,
+      "character": "细",
+      "pinyin": "xì",
+      "allPinyin": [
+        "xì"
+      ],
+      "strokeCount": 8,
+      "radical": "纟",
+      "decomposition": "⿰纟田",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 598,
+      "character": "愿",
+      "pinyin": "yuàn",
+      "allPinyin": [
+        "yuàn"
+      ],
+      "strokeCount": 14,
+      "radical": "心",
+      "decomposition": "⿸原心",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 599,
+      "character": "千",
+      "pinyin": "qiān",
+      "allPinyin": [
+        "qiān"
+      ],
+      "strokeCount": 3,
+      "radical": "十",
+      "decomposition": "⿱丿十",
+      "status": "pending",
+      "file": null
+    },
+    {
+      "rank": 600,
+      "character": "值",
+      "pinyin": "zhí",
+      "allPinyin": [
+        "zhí"
+      ],
+      "strokeCount": 10,
+      "radical": "亻",
+      "decomposition": "⿰亻直",
+      "status": "pending",
+      "file": null
+    }
+  ]
+}

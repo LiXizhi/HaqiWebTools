@@ -51,6 +51,11 @@
         "verify:spell-art-cdn": "node scripts/publish_spell_art.mjs --verify",
         "generate:maps": "node scripts/generate_island_maps.mjs",
         "check:maps": "node scripts/generate_island_maps.mjs --check",
+        "hanzi:data": "node scripts/prepare_hanzi_data.mjs",
+        "hanzi:sync": "node scripts/hanzi_runtime_build.mjs --sync-legacy",
+        "hanzi:build": "node scripts/hanzi_runtime_build.mjs --build-stories",
+        "hanzi:check": "node scripts/prepare_hanzi_data.mjs --check && node scripts/hanzi_runtime_build.mjs --check && node scripts/hanzi_runtime_build.mjs --locale-check",
+        "hanzi:qa": "node scripts/verify_hanzi_all.mjs",
         "export:dungeons": "python3 scripts/export_dungeons.py && node scripts/report_dungeons.mjs"
     },
     "engines": {

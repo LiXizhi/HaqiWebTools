@@ -34,7 +34,7 @@ export function collectReleaseFiles(directory, prefix = '') {
 export const releaseFingerprint = files => sha256(JSON.stringify(files)).slice(0, 16);
 
 export function assertBrowserGate(report, hash, now = Date.now()) {
-    if (report?.schemaVersion !== 1 || report.status !== 'pass' || report.buildFingerprint !== hash
+    if (report?.schemaVersion !== 1 || report.status !== 'pass' || report.artifactKind === 'source' || report.sourceRoot || report.buildFingerprint !== hash
         || !browserChecks.every(key => report.checks?.[key] === true)) {
         throw new Error('首战浏览器门禁缺失、失败或与当前构建不匹配。');
     }

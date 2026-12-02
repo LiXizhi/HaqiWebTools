@@ -1,5 +1,6 @@
 import {monsterBlockReasons} from './adventure_dungeons_core.js';
 import {isSupportedType} from './combat_cards_core.js';
+export {catalogGoalEncounter} from './adventure_quest_supply_core.js';
 
 // Original arena formations retain template order, duplicate mobs and empty slots.
 // Legacy solo IDs remain readable only for pre-restoration checkpoints.
@@ -25,12 +26,4 @@ export function installIslandEncounters(content, dataset, catalog, cards, names 
         if (index < 0) content.encounters.push(row);
         else content.encounters[index] = row;
     }
-}
-
-export function catalogGoalEncounter(content, goal, zone, region, includeBlocked = false) {
-    const ids = goal.kind === 'kill' ? [goal.id] : goal.producers || [];
-    return content.encounters.filter(e => !e.legacyOnly && (includeBlocked || !e.blocked?.length) && (e.monsterIds || [e.monsterId]).some(id =>
-        ids.includes(content.catalogQuests.paths[String(content.monsters[id]?.source || '').toLowerCase()])))
-        .sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id))[0];
-    function rank(e) { return e.zone === zone ? 0 : e.zone === region ? 1 : e.zone.startsWith('dungeon:') ? 3 : 2; }
 }

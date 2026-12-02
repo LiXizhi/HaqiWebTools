@@ -1,29 +1,30 @@
 import { tacticalClue } from '../../tactical_clue_core.js';
-import {setText} from '../../locale_runtime.js';
+import {setText, tr} from '../../locale_runtime.js';
+import {intentMessage, tacticalActionText, tacticalDetailText} from '../../adventure/presenters/tactical_intent_text.js';
 import { button, el } from './primitives.js';
 
 export function describeIntent(battle, row, short) {
     const caster = battle.unitsById[row.caster];
     if (!caster || caster.hp <= 0) return '';
     const target = battle.unitsById[row.targetId];
-    const who = target?.id === battle.sides.near[0].id ? '你' : target?.name || '';
-    const actor = battle.sides.far.length > 1 ? caster.name.replace(/^巡夜/, '') : '';
+    const who = tr(target?.id === battle.sides.near[0].id ? '你' : target?.name || '');
+    const actor = battle.sides.far.length > 1 ? tr(caster.name.replace(/^巡夜/, '')) : '';
     const area = row.scope === 'all';
     const noTargets = area ? !row.affectedTargetIds.some(id => battle.unitsById[id]?.hp > 0) : target && target.hp <= 0;
-    if (noTargets) return (actor ? actor + ' ' : '') + '目标已倒下，本招取消';
+    if (noTargets) return (actor ? actor + ' ' : '') + tr('目标已倒下，本招取消');
     const chargingShield = row.effect === '蓄力' && row.effects?.modifiers?.some(mod => mod.kind === 'ward' && mod.damagePercent < 0);
     const verb = chargingShield ? '蓄力并上盾' : row.effect || '等待';
-    const subject = !short ? caster.name : actor;
-    const aim = area ? ' → ' + row.targetName : target && target !== caster ? ' → ' + who : '';
+    const subject = !short ? tr(caster.name) : actor;
+    const aim = area ? ' → ' + tr(row.targetName) : target && target !== caster ? ' → ' + who : '';
     const ticks = row.effects?.dot?.length || 0;
     const boost = row.effect === '蓄力' && row.effects?.modifiers?.find(mod => mod.kind === 'charm' && mod.damagePercent > 0);
-    let effect = short && ticks ? '（持续' + ticks + '次）' : '';
-    if (short && boost) effect = '（+' + boost.damagePercent + '%）';
+    let effect = short && ticks ? intentMessage('（持续{count}次）', {count:ticks}) : '';
+    if (short && boost) effect = intentMessage('（+{value}%）', {value:boost.damagePercent});
     if (short && target?.side === 'near' && row.effect === '重击') {
         const hit = preparedHit(battle, row);
-        if (hit && hit.total >= target.hp) effect = '（未减伤命中约' + hit.total + '，可能击倒' + who + '）';
+        if (hit && hit.total >= target.hp) effect = intentMessage('（未减伤命中约{value}，可能击倒{name}）', {value:hit.total,name:who});
     }
-    return subject + (subject ? ' ' : '') + verb + aim + effect;
+    return subject + (subject ? ' ' : '') + tacticalActionText(verb) + aim + effect;
 }
 
 // Only include the advertised preparation. The player's next play can still change the hit.
@@ -46,7 +47,8 @@ function preparedHit(battle, row) {
 export function preparedHitDetail(battle, row) {
     const hit = preparedHit(battle, row);
     if (!hit) return '';
-    return (hit.anticipated ? '若本轮蓄力成功' : '蓄力已生效') + '，重击命中约 ' + hit.total + ' 点。护盾、虚弱与抗性另计。';
+    return intentMessage('{preparation}，重击命中约 {value} 点。护盾、虚弱与抗性另计。',
+        {preparation:tr(hit.anticipated ? '若本轮蓄力成功' : '蓄力已生效'),value:hit.total});
 }
 
 export function counterReadyText(battle) {
@@ -55,8 +57,8 @@ export function counterReadyText(battle) {
     const ready = battle.sides.near.filter(unit => unit.hp > 0 &&
         unit.charms?.includes(rules.counterCharms[unit.school]));
     if (!ready.length) return '';
-    const names = ready.map(unit => unit === battle.sides.near[0] ? '你' : unit.name).join('、');
-    return names + '的反击机会：下次本系攻击 +' + rules.counterBoost + '%（含持续伤害）';
+    const names = ready.map(unit => tr(unit === battle.sides.near[0] ? '你' : unit.name)).join(tr('、'));
+    return intentMessage('{names}的反击机会：下次本系攻击 +{value}%（含持续伤害）', {names,value:rules.counterBoost});
 }
 
 function spellIcon(assets, key) {
@@ -108,10 +110,11 @@ export function tacticalIntentPanel(model, cb, memory) {
     const turns = [['本回合', state.intents], ['下回合', state.queued]];
     const entries = turns.map(([label, rows]) => {
         const visible = rows.filter(row => battle.unitsById[row.caster]?.hp > 0);
-        let summary = visible.map(row => describeIntent(battle, row, true)).join('  /  ') || '无行动';
+        let summary = visible.map(row => describeIntent(battle, row, true)).join('  /  ') || tr('无行动');
         if (label === '本回合' && visible.some(row => row.effect === '恢复' || row.effect === '等待')) {
             const burning = battle.sides.near.filter(unit => unit.hp > 0 && unit.dots?.some(dot => dot.ticks?.length));
-            if (burning.length) summary += ' · ' + burning.map(unit => unit === battle.sides.near[0] ? '你' : unit.name).join('、') + '仍会受到持续伤害';
+            if (burning.length) summary += ' · ' + intentMessage('{names}仍会受到持续伤害',
+                {names:burning.map(unit => tr(unit === battle.sides.near[0] ? '你' : unit.name)).join(tr('、'))});
         }
         return { label, visible, summary };
     });
@@ -123,17 +126,17 @@ export function tacticalIntentPanel(model, cb, memory) {
         notes.append(el('strong', '', label));
         for (const row of visible) {
             const card = model.assets?.dataset?.cards?.[row.key];
-            const description = [describeIntent(battle, row, false), card?.name].filter(Boolean).join(' · ');
+            const description = [describeIntent(battle, row, false), card?.name && tr(card.name)].filter(Boolean).join(' · ');
             const prepared = preparedHitDetail(battle, row);
             notes.append(el('div', 'tactical-intent-spell', spellIcon(model.assets, row.key),
                 el('div', '', el('p', '', description), prepared && el('p', 'tactical-effect-values', prepared),
-                    row.effectDetail && el('p', 'tactical-effect-values', row.effectDetail),
-                    el('small', '', row.counter), row.effects?.dot?.length ? el('small', '', row.mitigationDetail) : null)));
+                    row.effectDetail && el('p', 'tactical-effect-values', tacticalDetailText(row.effectDetail)),
+                    el('small', '', tacticalDetailText(row.counter)), row.effects?.dot?.length ? el('small', '', tacticalDetailText(row.mitigationDetail)) : null)));
         }
     }
-    const phase = state.id === 'boss' ? (state.phase === 2 ? '第二阶段 · ' : '第一阶段 · ') : '';
+    const phase = state.id === 'boss' ? tr(state.phase === 2 ? '第二阶段 · ' : '第一阶段 · ') : '';
     const hasClue = !!cb.answerTacticalClue && !!tacticalClue(battle, save);
-    const toggle = el('summary', '', phase + (hasClue ? '招式详情与口令' : '招式详情'));
+    const toggle = el('summary', '', phase + tr(hasClue ? '招式详情与口令' : '招式详情'));
     const speed = el('input');
     speed.type = 'checkbox';
     speed.checked = !!model.fastChallengePlayback;
@@ -148,6 +151,6 @@ export function tacticalIntentPanel(model, cb, memory) {
         const critical = visible.some(row => ['重击', '群攻', '全体虚弱'].includes(row.effect));
         return el('div', 'tactical-intent-row' + (critical ? ' imminent-threat' : ''), el('b', '', label), el('span', '', summary));
     }), counterReadyText(battle) && el('p', 'tactical-counter-ready', counterReadyText(battle)), details);
-    panel.setAttribute('aria-label', '已锁定的敌方行动');
+    panel.setAttribute('aria-label', tr('已锁定的敌方行动'));
     return panel;
 }

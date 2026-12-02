@@ -42,6 +42,14 @@ test('failed, cancelled, skipped or missing regression suites block publication'
     }
 });
 
+test('source UI evidence cannot stand in for a published build even if its hash is copied', () => {
+    for (const source of [{artifactKind:'source'}, {sourceRoot:'/local/source'}]) {
+        const report = evidence();
+        Object.assign(report.browser, source);
+        assert.throws(() => assertReleaseQualityGate(report, hash, now), /首战浏览器/);
+    }
+});
+
 test('expired evidence cannot be reused by refreshing just the aggregate timestamp', () => {
     assert.throws(() => assertReleaseQualityGate(evidence(), hash, now + 7 * 3600000), /过期/);
     const report = evidence();

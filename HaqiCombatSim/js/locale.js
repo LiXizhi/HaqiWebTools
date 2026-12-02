@@ -290,6 +290,9 @@ export function installLocaleTooltip(doc = document) {
     });
     let pulled = null;
     let suppressClick = false;
+    // A new pointer gesture must not inherit suppression from a drag whose
+    // original node was replaced before its synthetic click could be delivered.
+    doc.addEventListener('pointerdown', () => { suppressClick = false; }, true);
     const textNode = target => {
         const direct = target?.closest?.('[data-zh]');
         if (direct && !tooltip.contains(direct) && !launch.contains(direct)) return direct;
@@ -326,6 +329,7 @@ export function installLocaleTooltip(doc = document) {
     doc.addEventListener('click', event => {
         if (!suppressClick) return;
         suppressClick = false;
+        if (event.detail === 0) return;
         event.preventDefault();
         event.stopPropagation();
     }, true);

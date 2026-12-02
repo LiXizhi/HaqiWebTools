@@ -29,16 +29,25 @@ async function main() {
   const args = {};
   for (let i=2;i<process.argv.length;i+=2) {
     const key=process.argv[i];
-    if (!['--url','--local-root','--output','--playwright','--edge','--expected-hash'].includes(key) || !process.argv[i+1]) throw new Error(`Invalid argument: ${key}`);
+    if (!['--url','--local-root','--source-root','--output','--playwright','--edge','--expected-hash','--school','--viewport'].includes(key) || !process.argv[i+1]) throw new Error(`Invalid argument: ${key}`);
     args[key.slice(2)] = process.argv[i+1];
   }
+  if(args['source-root'] && (args['local-root'] || args['expected-hash'])) throw new Error('Source QA cannot be combined with release artifact verification');
+  const schools={fire:['烈火','火焰爆'],ice:['寒冰','冰霜破'],storm:['风暴','疾电术'],life:['生命','生灵光弧'],death:['死亡','暗灵之咒']};
+  const school=args.school || 'fire';
+  assert(schools[school],`Unknown school: ${school}`);
+  const dimensions=/^(\d{3,4})x(\d{3,4})$/.exec(args.viewport || '1280x900');
+  assert(dimensions,'Viewport must use WIDTHxHEIGHT');
+  const viewport={width:Number(dimensions[1]),height:Number(dimensions[2])};
+  assert(Object.values(viewport).every(value=>value>=320 && value<=3840),'Viewport dimensions must be between 320 and 3840');
   const entryUrl = args.url || 'https://keepwork.com/api/raw/official/apps/MagicHaqi/release/Haqi_v1.html';
   const output = path.resolve(args.output || `tmp/newbie-gate-${new Date().toISOString().replace(/[:.]/g,'-')}`);
   fs.mkdirSync(output,{recursive:true});
   const result = {schemaVersion:1,status:'fail',startedAt:new Date().toISOString(),finishedAt:null,entryUrl,
     resourceBase:null,localRoot:args['local-root']?path.resolve(args['local-root']):null,buildFingerprint:null,
     checks:{freshCharacter:false,firstBattleVictory:false,rewardReceived:false,reloadPersisted:false},
-    observations:{},evidence:[],steps:[],pageErrors:[],error:null};
+    observations:{school,viewport},evidence:[],steps:[],pageErrors:[],error:null};
+  if(args['source-root']) Object.assign(result,{artifactKind:'source',sourceRoot:path.resolve(args['source-root']),sourceFingerprint:null});
   let browser, context, page;
   const stamp = (step, details={}) => { result.steps.push({at:new Date().toISOString(),step,...details}); console.log(JSON.stringify({step,...details})); };
   const save = () => fs.writeFileSync(path.join(output,'result.json'),JSON.stringify(result,null,2)+'\n');
@@ -49,7 +58,7 @@ async function main() {
     if(args.edge || process.env.EDGE_PATH) launch.executablePath=args.edge||process.env.EDGE_PATH;
     else launch.channel='msedge';
     browser=await chromium.launch(launch);
-    context=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});
+    context=await browser.newContext({viewport,serviceWorkers:'block'});
     page=await context.newPage();page.setDefaultTimeout(5000);
     page.on('pageerror',error=>result.pageErrors.push(error.message.slice(0,500)));
     const runtimeScripts=new Map();
@@ -58,7 +67,11 @@ async function main() {
         try {runtimeScripts.set(response.url(),sha256(await response.body()));} catch {}
       }
     });
-    if(result.localRoot) {
+    if(result.sourceRoot) {
+      const {sourceFingerprint,routeSource}=require('./source_runtime.cjs');
+      result.sourceFingerprint=sourceFingerprint(result.sourceRoot);
+      result.resourceBase=await routeSource(context,entryUrl,result.sourceRoot);
+    } else if(result.localRoot) {
       result.buildFingerprint=fingerprint(result.localRoot);
       if(args['expected-hash']) assert.equal(result.buildFingerprint,args['expected-hash'],'Candidate fingerprint mismatch');
       const prefix=new URL('.',entryUrl).href;
@@ -90,7 +103,8 @@ async function main() {
     await page.getByLabel('你的名字',{exact:true}).fill(characterName);
     await click('下一步 · 选择抱抱龙');
     await click('下一步 · 选择系别');
-    await click('确认选择烈火 · 开始冒险');
+    await click(schools[school][0]);
+    await click(`确认选择${schools[school][0]} · 开始冒险`);
     await button('一起出发').waitFor({state:'visible',timeout:60000});
     const wallet=async()=>page.locator('#hud .hero-currency').allTextContents().then(values=>values.map(s=>Number(s.replace(/,/g,''))));
     const hero=async()=>page.locator('#hud .hero-name').innerText();
@@ -107,12 +121,17 @@ async function main() {
     const enemy=()=>page.getByRole('button',{name:/^寒冰侦察兵，生命/});
     const enemyHP=async()=>Number((await enemy().getAttribute('aria-label')).match(/生命 (\d+)/)[1]);
     const initialHP=await enemyHP();assert(initialHP>0,'Opponent must start alive');
+    const allies=page.locator('.roster-near .combatant-status');
+    assert.equal(await allies.count(),2,'Opening pet must occupy an independent battle slot');
+    const openingPetName=await page.locator('.roster-near .combatant-status:not(.is-self) strong').innerText();
+    assert(openingPetName.trim(),'Opening pet has no visible name');
+    result.observations.openingPet={name:openingPetName,battleSlots:await allies.count()};
     result.observations.battleGuidance={firstTurn:await page.locator('.opening-turn-guidance').allTextContents(),firstTurnVisible:await page.locator('.opening-turn-guidance').isVisible(),speedControlVisible:await page.locator('.battle-speed-toggle').isVisible()};
     result.observations.beforeBattle={wallet:await wallet(),enemyHP:initialHP};
     const hpSamples=[initialHP];
     for(let turn=0;turn<8;turn++) {
       if(await button('收下奖励').isVisible()) break;
-      const attack=button('选择火焰爆').first();
+      const attack=button(`选择${schools[school][1]}`).first();
       await attack.waitFor({state:'visible',timeout:45000});
       await attack.click();
       if(turn===0) result.observations.battleGuidance.selectedTarget=await page.locator('.battle-target-instruction').allTextContents();
@@ -130,6 +149,12 @@ async function main() {
     assert.equal(await enemyHP(),0,'Victory requires defeated opponent HP');
     assert(hpSamples.some(hp=>hp<initialHP),'No observed attack damage');
     assert(await page.getByText('对决胜利',{exact:true}).isVisible(),'Victory panel missing');
+    const settlementBounds=await button('收下奖励').evaluate(node=>{
+      const r=node.getBoundingClientRect(),p=node.closest('.result-card').getBoundingClientRect();
+      return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,panelTop:p.top,panelBottom:p.bottom,width:innerWidth,height:innerHeight};
+    });
+    assert(settlementBounds.left>=0 && settlementBounds.right<=settlementBounds.width && settlementBounds.top>=Math.max(0,settlementBounds.panelTop) && settlementBounds.bottom<=Math.min(settlementBounds.height,settlementBounds.panelBottom),'Settlement button is clipped before interaction');
+    result.observations.settlementBounds=settlementBounds;
     result.checks.firstBattleVictory=true;result.observations.enemyHpSamples=hpSamples;
     await shot('01-victory');
     await click('收下奖励');
@@ -152,8 +177,14 @@ async function main() {
     assert.deepEqual(await wallet(),after,'Reward did not survive reload');
     result.checks.reloadPersisted=true;result.observations.afterReload={wallet:await wallet(),hero:await hero()};
     await shot('02-reloaded');
+    await click('宠物');
+    const petSlot=page.locator('.pet-stage-slot:not(.is-hero) .pet-stand').filter({has:page.getByText(openingPetName,{exact:true})});
+    await petSlot.waitFor({state:'visible',timeout:15000});
+    assert.equal(await petSlot.count(),1,'Opening pet must retain exactly one independent formation slot after reload');
+    result.observations.openingPet.reloadSlot=await petSlot.getAttribute('aria-label');
     result.observations.runtimeScripts=Array.from(runtimeScripts,([url,sha256])=>({url,sha256}));
-    if(result.localRoot) assert.equal(fingerprint(result.localRoot),result.buildFingerprint,'Candidate changed during test');
+    if(result.sourceRoot) assert.equal(require('./source_runtime.cjs').sourceFingerprint(result.sourceRoot),result.sourceFingerprint,'Source changed during test');
+    else if(result.localRoot) assert.equal(fingerprint(result.localRoot),result.buildFingerprint,'Candidate changed during test');
     else {
       const runtime=result.observations.runtimeScripts.find(item=>/\/release\/[a-f0-9]{16}\//.test(item.url));
       if(runtime) {result.resourceBase=runtime.url.match(/.*\/release\/[a-f0-9]{16}\//)[0];result.buildFingerprint=runtime.url.match(/\/release\/([a-f0-9]{16})\//)[1];}

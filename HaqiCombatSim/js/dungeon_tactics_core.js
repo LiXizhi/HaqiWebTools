@@ -1,4 +1,4 @@
-import {battleUnitDisplayName} from './battle_unit_labels.js';
+import {battleUnitDisplayName} from './battle_unit_labels_core.js';
 import {isAttackCard} from './combat_cards_core.js';
 import {canEquip} from './adventure_deck_core.js';
 import {validTargets} from './combat_arena_core.js';
@@ -165,15 +165,17 @@ export function dungeonTacticPick(template,round,cards){
   tacticLabel:preparing&&key===planned?LABELS[role]:'攻击'};
 }
 // This is the next scheduled action, not a hit or survival guarantee.
-export function dungeonEnemyIntentInfo(battle){
+export function dungeonEnemyIntentInfo(battle,displayName=battleUnitDisplayName){
  if(battle.finished)return null;
  const units=battle.sides.far.filter(u=>u.hp>0&&u.template?.dungeonTactic);
  if(!units.length)return null;
- const rows=units.map(u=>({name:battleUnitDisplayName(battle,u),...dungeonTacticPick(u.template,battle.turn,battle.resolved.cards)}));
+ const rows=units.map(u=>({name:displayName(battle,u),...dungeonTacticPick(u.template,battle.turn,battle.resolved.cards)}));
  const labels=[...new Set(rows.map(r=>r.tacticLabel))];
  const scripted=rows.length===1&&rows[0].tacticNext;
  const card=rows.length===1&&battle.resolved.cards[rows[0].key];
  const targets=card&&isAttackCard(card)&&!/^Area|^Arena/.test(card.type)?validTargets(battle,units[0],card):[];
  const target=battle.threatRulesVersion>=1?threatTarget(units[0],targets):targets[0];
- return {kind:labels.includes('攻击')?'heavy':rows.some(r=>r.tacticNext&&r.tacticLabel==='护盾')?'guard':'charge',label:labels.join(' / '),...(card?{cardKey:rows[0].key}:{}),...(scripted?{nextLabel:rows[0].tacticNext}:{}),...(target?{targetId:target.id}:{}),detail:rows.map(r=>`${r.name}：${r.tacticLabel}${r.tacticNext?`，下一回合${r.tacticNext}`:''}`).join('；')+(target?`，当前瞄准${battleUnitDisplayName(battle,target)}`:'')+'。仇恨、控制、击倒或状态消耗会改变实际结果。'};
+ return {kind:labels.includes('攻击')?'heavy':rows.some(r=>r.tacticNext&&r.tacticLabel==='护盾')?'guard':'charge',label:labels.join(' / '),labelParts:labels,
+  detailRows:rows.map(r=>({name:r.name,action:r.tacticLabel,next:r.tacticNext||null})),
+  ...(card?{cardKey:rows[0].key}:{}),...(scripted?{nextLabel:rows[0].tacticNext}:{}),...(target?{targetId:target.id,targetName:displayName(battle,target)}:{}),detail:rows.map(r=>`${r.name}：${r.tacticLabel}${r.tacticNext?`，下一回合${r.tacticNext}`:''}`).join('；')+(target?`，当前瞄准${displayName(battle,target)}`:'')+'。仇恨、控制、击倒或状态消耗会改变实际结果。'};
 }

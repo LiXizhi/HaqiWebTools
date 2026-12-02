@@ -30,8 +30,8 @@ export function fill(pattern, vars = {}) {
     for (const [key, value] of Object.entries(vars)) {
         const raw = value == null ? '' : String(value);
         const token = `{${key}}`;
-        text = text.replaceAll(token, slot(value));
-        zh = zh.replaceAll(token, raw);
+        text = text.replaceAll(token, () => slot(value));
+        zh = zh.replaceAll(token, () => raw);
     }
     return { zh, text };
 }

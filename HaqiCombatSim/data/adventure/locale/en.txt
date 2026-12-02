@@ -2595,7 +2595,7 @@ fine！期待我出航的那一刻。||Fine! I cannot wait for the moment I set 
 旧版视角、传送和教学演示改为浏览器操作；原对白与逐条改编记录均保存在章节数据。||The old camera, teleport and tutorial demos are browser controls; the original dialogue and each adaptation note stay in the chapter data.
 毕业后来到哈奇小镇；原任务63014前往火鸟岛，未纳入本章。||After graduation you reach Haqi Town; the original quest 63014 to Firebird Island is not part of this chapter.
 1–10级经验阈值按原任务奖励编排；技能解锁时间为本章安排。||Experience thresholds for levels 1–10 follow the original quest rewards; skill unlock timing is arranged for this chapter.
-原出奇蛋随机结果在本章固定为水咕噜；宠物仅跟随、喂养，不参战。||The original Surprise Egg's random result is fixed as a water Gululu in this chapter; pets only follow and can be fed, and do not fight.
+原出奇蛋随机结果在本章固定为水咕噜；宠物可以跟随、喂养，也可以编入阵容参加战斗。||The original Surprise Egg's random result is fixed as a water Gululu in this chapter. Pets can follow you, be fed, and join your battle formation.
 VIP仙豆礼盒保留为纪念收藏，不开放充值或随机兑换。||The VIP fairy-bean gift box is kept as a souvenir and does not open top-up or random exchange.
 帽子、衣服、鞋子奖励保留本系选项；桌面鼠标提示同步适配触摸。||Hat, clothes and shoe rewards keep your school's options; desktop mouse hints are adapted for touch.
 部分营地居民共用原版立绘，外观资源映射不改变NPC身份。||Some camp residents share original portraits; the art mapping does not change who the NPC is.
@@ -13381,3 +13381,127 @@ Word · 回忆拼写||Word · Recall Spelling
 请对照示范「{answer}」检查词序或重复的词，再试一次。||Compare with “{answer}”, check word order or repeated words, and try again.
 已保留任务进度；本场已使用的符文仍会消耗。||Quest progress is preserved; runes used in this battle are still consumed.
 目前还无法挑战这个目标。可以保留任务，先做其他任务。||This target cannot be challenged yet. You can keep this quest and work on other quests for now.
+这个目标目前还无法挑战||This target cannot be challenged yet.
+这个目标尚未出现在已开放的遭遇中||This target is not available in any unlocked encounter yet.
+
+# battle intent presentation 2026-12-02
+对手这一回合||Opponent's turn
+茜茜 · 边打边试||Cici · Learn in battle
+查看行动分工||View planned actions
+下回合：{action}||Next turn: {action}
+{name}：{action}，下一回合{next}||{name}: {action}; next turn: {next}
+{name}：{action}||{name}: {action}
+，当前瞄准{name}||; targeting {name}
+。仇恨、控制、击倒或状态消耗会改变实际结果。||. Threat, control effects, knockouts or consumed effects may change the outcome.
+增强下一击 · 本回合不攻击||Boosting next hit · No attack this turn
+你可以准备增益，也可以先出手。下一回合要留意它的攻击。||Prepare a buff or attack now. Watch for its attack next turn.
+恢复生命 · 本回合不攻击||Healing · No attack this turn
+它只在这一回合恢复一次。可以准备下一招，也可以继续攻击。||It heals once this turn. Prepare your next move or keep attacking.
+攻击 · 下回合恢复||Attacking · Healing next turn
+留意它的恢复时机。你可以准备增益，让下一击更有效。||Watch its healing timing. A buff can make your next hit more effective.
+加强攻击||Stronger attack
+恢复已经用过。留意自己和伙伴的生命。||Its heal is spent. Watch your and your companion's health.
+先开护盾，再攻击||Shield first, then attack
+护盾会削弱第一击。要先试探，还是直接进攻？||The shield weakens the first hit. Test it first or attack directly?
+蓄力 · 本回合不攻击||Charging · No attack this turn
+下回合有重击。你想抢攻，还是先准备防御？||A heavy hit is coming next turn. Attack now or prepare a defense?
+准备重击||Preparing a heavy hit
+留意生命，也可以检查手里的防御或治疗牌。||Watch your health and check your defense or healing cards.
+准备攻击||Preparing to attack
+下一回合会蓄力，留意这个空当。||It will charge next turn. Make use of that opening.
+看看牌的效果，再决定这一回合怎么出。||Check your cards' effects, then choose your move this turn.
+先手偷袭 · 随后布陷阱||Ambush first · Then set a trap
+陷阱强化后的攻击||Trap-boosted attack
+提交卡牌后，它会先出手攻击，再给下一击布下陷阱。先检查生命，也可以准备防御或恢复。||After you commit a card, it attacks first and sets a trap for its next hit. Check your health and consider defense or healing.
+布下陷阱 · 本回合不攻击||Setting a trap · No attack this turn
+陷阱会加强它的下一击。现在可以抢攻，也可以准备防御或恢复。||The trap boosts its next hit. Attack now or prepare defense or healing.
+强化下一击 · 本回合不攻击||Boosting next attack · No attack this turn
+吸血攻击||Life-draining attack
+它这回合先增强伤害，下回合会攻击并吸取生命。可以趁空当出手，或留好防御。||It boosts damage this turn, then attacks and drains health next turn. Use the opening or prepare a defense.
+这次攻击会让它恢复生命。留意当前生命和防御牌。||This attack restores its health. Watch your health and defense cards.
+陷阱强化的攻击||Attack boosted by a trap
+上一回合布下的陷阱会提高这次攻击的伤害。优先检查防御和生命。||Last turn's trap increases this attack's damage. Check your defense and health first.
+普通攻击回合。可以结合生命和手牌决定抢攻或恢复。||A normal attack turn. Use your health and hand to decide whether to attack or heal.
+烈火怪要蓄力了：给自己加护盾，挡它下一回合的重击。||The Fire Monster is charging: shield yourself against its heavy hit next turn.
+重击要来了：给烈火怪挂虚弱，降低它的伤害。||A heavy hit is coming: weaken the Fire Monster to reduce its damage.
+{name}有盾：先用小攻击消耗护盾。||{name} has a shield: use a small attack to consume it first.
+生命不多了：用治疗恢复，也可以请茜茜帮忙。||Health is low: heal up, or ask Cici for help.
+强化和陷阱都在：用烈火攻击打{name}！||Your buff and trap are ready: hit {name} with a Fire attack!
+身上已有强化：给{name}挂烈火陷阱，再攻击它。||You already have a buff: put a Fire trap on {name}, then attack.
+先把烈火强化给自己，让下一次烈火攻击更强。||Buff yourself with Fire first to strengthen your next Fire attack.
+选手里能用的攻击，和茜茜一起打退{name}。||Choose an available attack and drive {name} back with Cici.
+
+# Battle intent presentation
+战斗预告 · 强化||Damage boost
+战斗预告 · 陷阱||Damage trap
+战斗预告 · 护盾||Shield
+战斗预告 · 虚弱||Weakness
+战斗预告 · 攻击||Attack
+战斗预告 · 恢复||Heal
+{left}；{right}||{left}; {right}
+
+# Tactical challenge intent presentation
+本回合||This turn
+下回合||Next turn
+无行动||No action
+目标已倒下，本招取消||Target defeated; action cancelled
+（持续{count}次）|| ({count} ticks)
+（+{value}%）|| (+{value}%)
+（未减伤命中约{value}，可能击倒{name}）|| (~{value} before mitigation; may defeat {name})
+若本轮蓄力成功||If preparation succeeds this turn
+蓄力已生效||Preparation is active
+{preparation}，重击命中约 {value} 点。护盾、虚弱与抗性另计。||{preparation}: heavy hit deals about {value} on hit. Shields, weakness and resistance apply separately.
+{names}的反击机会：下次本系攻击 +{value}%（含持续伤害）||Counter opportunity for {names}: next matching-school attack +{value}% (including damage over time)
+{names}仍会受到持续伤害||{names} will still take damage over time
+卡牌基础命中率{value}%||Base card accuracy {value}%
+即时：目标当前生命的{value}%||Immediate: {value}% of target current HP
+即时伤害{value}||Immediate damage {value}
+持续{count}次：{value}||{count} damage ticks: {value}
+即时治疗{value}||Immediate healing {value}
+持续治疗{count}次：{value}||{count} healing ticks: {value}
+下次匹配受伤{value}%||Next matching damage taken {value}%
+下次匹配攻击{value}%||Next matching attack {value}%
+蓄力同时获得护盾：下次受伤{value}%||Preparation also grants a shield: next damage taken {value}%
+重击实际消耗护盾或虚弱后，锁定目标获得反击强化：下次本系攻击+{value}%（含持续伤害）||After a heavy hit consumes a shield or weakness, its target gains a counter boost: next matching-school attack +{value}% (including damage over time)
+基础值 · {values}||Base values · {values}
+伤害未计强化、虚弱、护盾与抗性||Damage excludes boosts, weakness, shields and resistance
+实际命中时结算||Resolved on a successful hit
+护盾只作用于下一段匹配伤害，触发后消耗||Shields apply only to the next matching damage tick and are consumed when triggered
+施法时的强化/虚弱同时影响即时与后续持续伤害，之后新增虚弱不改变已有持续伤害。||Boosts and weakness at cast time affect both immediate and subsequent damage over time. Later weakness does not change existing damage over time.
+给锁定目标加盾、削弱施法者，或在出手前击倒施法者||Shield the target, weaken the caster, or defeat the caster before it acts
+本轮不出手||No attack this turn
+已有持续伤害仍结算，可治疗或反击||Existing damage over time still applies; heal or counterattack
+用小攻击消耗虚弱，或用该回合布置强化、陷阱、护盾||Use a small attack to consume weakness, or set up a boost, trap or shield
+守护位与主攻位分别行动，留意护盾消耗顺序||The guardian and attacker act separately; watch shield consumption order
+先打尚未上盾的目标，或用小攻击消耗护盾后再重击||Attack an unshielded target, or consume the shield with a small attack before a heavy hit
+优先击倒治疗者，或集中攻击伤员，避免分散伤害||Defeat the healer first, or focus a wounded target instead of splitting damage
+趁准备期集中进攻，或给锁定目标加盾、对施法者施加虚弱||Attack during preparation, shield the target, or weaken the caster
+利用这一回合布置状态||Use this turn to prepare status effects
+用小攻击或已施加的持续伤害先消耗屏障，再集中进攻||Consume the barrier with a small attack or existing damage over time, then focus your attacks
+用护盾或虚弱减轻重击并存活，可获得一次反击加成。反击加成用于下次本系攻击，治疗不会消耗它。||Survive a heavy hit reduced by a shield or weakness to gain one counter boost. It applies to the next matching-school attack; healing does not consume it.
+第二阶段 · ||Phase 2 ·
+第一阶段 · ||Phase 1 ·
+招式详情与口令||Move details and clue
+招式详情||Move details
+快速播放出招（1.5×）||Fast move playback (1.5×)
+已锁定的敌方行动||Locked enemy actions
+我方全体||All allies
+敌方全体||All enemies
+巡夜预告 · 攻击||Attack
+巡夜预告 · 恢复||Recover
+巡夜预告 · 等待||Wait
+巡夜预告 · 蓄力||Prepare
+巡夜预告 · 蓄力并上盾||Prepare and shield
+巡夜预告 · 守护||Guard
+巡夜预告 · 治疗||Heal
+巡夜预告 · 全体虚弱||Weaken all
+巡夜预告 · 破盾||Break shield
+巡夜预告 · 群攻||Area attack
+巡夜预告 · 重击||Heavy hit
+巡夜预告 · 集火||Focus fire
+
+# Tactical challenge intent presentation
+巡夜试锋||Night Watch Trial
+火种先锋||Ember Vanguard
+火种守护者||Ember Guardian
+余烬守夜者||Ember Night Watcher

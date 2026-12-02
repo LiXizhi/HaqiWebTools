@@ -7524,7 +7524,24 @@
           ],
           "ending": "The black phone. Please ask Angus.",
           "endingGloss": "那部黑色电话。请问问安格斯。",
-          "hint": "black 是黑色。phone 是电话，下一幕会继续练习；这里只帮忙传话。 可以听示范，再说或输入。"
+          "hint": "black 是黑色。phone 是电话，下一幕会继续练习；这里只帮忙传话。 可以听示范，再说或输入。",
+          "alternatives": [
+            {
+              "id": "black-short",
+              "answer": "Black.",
+              "answerGloss": "黑色。"
+            },
+            {
+              "id": "black-statement",
+              "answer": "It is black.",
+              "answerGloss": "它是黑色的。"
+            },
+            {
+              "id": "black-contraction",
+              "answer": "It's black.",
+              "answerGloss": "它是黑色的。"
+            }
+          ]
         },
         {
           "id": "conversation-2",
@@ -7572,6 +7589,36 @@
               "id": "us-spelling",
               "answer": "Gray, please.",
               "answerGloss": "请给我灰色的。"
+            },
+            {
+              "id": "grey-short",
+              "answer": "Grey.",
+              "answerGloss": "灰色。"
+            },
+            {
+              "id": "grey-statement",
+              "answer": "It is grey.",
+              "answerGloss": "它是灰色的。"
+            },
+            {
+              "id": "grey-contraction",
+              "answer": "It's grey.",
+              "answerGloss": "它是灰色的。"
+            },
+            {
+              "id": "gray-short",
+              "answer": "Gray.",
+              "answerGloss": "灰色。"
+            },
+            {
+              "id": "gray-statement",
+              "answer": "It is gray.",
+              "answerGloss": "它是灰色的。"
+            },
+            {
+              "id": "gray-contraction",
+              "answer": "It's gray.",
+              "answerGloss": "它是灰色的。"
             }
           ]
         },
@@ -7615,7 +7662,24 @@
           ],
           "ending": "A brown chair, ready for another day.",
           "endingGloss": "一把棕色椅子，留给以后的某一天。",
-          "hint": "brown 是棕色。这里为故事选颜色；回家园可以自己画或给物品加颜色标记。 可以听示范，再说或输入。"
+          "hint": "brown 是棕色。这里为故事选颜色；回家园可以自己画或给物品加颜色标记。 可以听示范，再说或输入。",
+          "alternatives": [
+            {
+              "id": "brown-short",
+              "answer": "Brown.",
+              "answerGloss": "棕色。"
+            },
+            {
+              "id": "brown-statement",
+              "answer": "It is brown.",
+              "answerGloss": "它是棕色的。"
+            },
+            {
+              "id": "brown-contraction",
+              "answer": "It's brown.",
+              "answerGloss": "它是棕色的。"
+            }
+          ]
         },
         {
           "id": "conversation-6",

@@ -330,7 +330,8 @@ export function createQuestDialogueController({
 
     async function loadCatalogDungeon(id, goal) {
         const ctx = getContext(), { save, roleEpoch } = ctx;
-        const zone = save.zone, position = JSON.stringify(save.position), ids = JSON.stringify(trackedIds(ctx));
+        const zone = save.zone, position = JSON.stringify(save.position), ids = JSON.stringify(trackedQuestIdsFn(save));
+        const progressIdentity = row => row && [row.kind, row.id, row.groupIndex, row.count, row.value];
         let cancelled = false;
         const cancel = () => { cancelled = true; };
         cancelPendingFollow = cancel;
@@ -338,10 +339,10 @@ export function createQuestDialogueController({
             const latest = getContext();
             if (cancelled || latest.save !== save || latest.roleEpoch !== roleEpoch || latest.stage !== 'world'
                 || latest.panel || latest.dialog || latest.destination || latest.path?.length || save.zone !== zone
-                || JSON.stringify(save.position) !== position || JSON.stringify(trackedIds(latest)) !== ids) return false;
+                || JSON.stringify(save.position) !== position || JSON.stringify(trackedQuestIdsFn(save)) !== ids) return false;
             const content = latest.assets.content, quest = content.catalogQuests.byId[id];
             const next = catalogGoalRows(save, content, quest, A.catalogStatSnapshot(save, content)).find(g => g.value < g.count);
-            return A.questState(save, id).accepted && !A.questState(save, id).claimed && JSON.stringify(next) === JSON.stringify(goal);
+            return A.questState(save, id).accepted && !A.questState(save, id).claimed && JSON.stringify(progressIdentity(next)) === JSON.stringify(progressIdentity(goal));
         };
         try {
             await ctx.assets.dungeons.preload();

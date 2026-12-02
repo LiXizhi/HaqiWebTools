@@ -16,3 +16,15 @@ test('fill translates the pattern and Chinese slots', () => {
     assert.equal(fill('没有译文的{name}', { name: '小路' }).text, '没有译文的小路');
     setTranslator(value => value);
 });
+
+test('fill preserves literal replacement syntax in names and translated values', () => {
+    const literal = "Player_$&_$$_$`_$'";
+    setTranslator(source => ({'当前瞄准{name}': 'Targeting {name}', '伙伴': literal}[source] || source));
+    assert.deepEqual(fill('当前瞄准{name}', {name: literal}), {
+        zh: '当前瞄准' + literal, text: 'Targeting ' + literal,
+    });
+    assert.deepEqual(fill('当前瞄准{name}', {name: '伙伴'}), {
+        zh: '当前瞄准伙伴', text: 'Targeting ' + literal,
+    });
+    setTranslator(value => value);
+});

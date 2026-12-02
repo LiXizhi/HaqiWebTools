@@ -77,15 +77,15 @@ export function tacticsFieldCue(battle){
  const charm=(u,sign)=>u.charms.some(id=>Math.sign(Number(battle.resolved.charms[id]?.boost_damage))===sign);
  const id=battle.tacticsField.id;
  const ready=key=>selectableCards(hero).some(h=>h.key===key)&&canCast(hero,battle.resolved.cards[key],battle.resolved);
- const cue=(label,cardKey)=>({kind:'attack',label,cardKey});
+ const cue=(source,cardKey,vars)=>({kind:'attack',label:vars?source.replace(/\{(\w+)\}/g,(_,key)=>String(vars[key])):source,cardKey,...(vars?{labelMessage:{source,vars}}:{})});
  if(id==='guard'&&battle.unitsById.mob0.hp>0&&battle.turn%3===1&&ready(SHIELD))return cue('烈火怪要蓄力了：给自己加护盾，挡它下一回合的重击。',SHIELD);
  else if(id==='guard'&&battle.unitsById.mob0.hp>0&&battle.turn%3===2&&ready(WEAK))return cue('重击要来了：给烈火怪挂虚弱，降低它的伤害。',WEAK);
- else if(ward(target,-1)&&ready(ATTACK))return cue(target.name+'有盾：先用小攻击消耗护盾。',ATTACK);
+ else if(ward(target,-1)&&ready(ATTACK))return cue('{name}有盾：先用小攻击消耗护盾。',ATTACK,{name:target.name});
  else if(hero.hp<hero.maxHp/3&&ready(HEAL))return cue('生命不多了：用治疗恢复，也可以请茜茜帮忙。',HEAL);
- else if(charm(hero,1)&&ward(target,1)&&(ready(ATTACK)||ready(HEAVY)))return cue('强化和陷阱都在：用烈火攻击打'+target.name+'！',ready(ATTACK)?ATTACK:HEAVY);
- else if(charm(hero,1)&&ready(TRAP)&&!ward(target,1))return cue('身上已有强化：给'+target.name+'挂烈火陷阱，再攻击它。',TRAP);
+ else if(charm(hero,1)&&ward(target,1)&&(ready(ATTACK)||ready(HEAVY)))return cue('强化和陷阱都在：用烈火攻击打{name}！',ready(ATTACK)?ATTACK:HEAVY,{name:target.name});
+ else if(charm(hero,1)&&ready(TRAP)&&!ward(target,1))return cue('身上已有强化：给{name}挂烈火陷阱，再攻击它。',TRAP,{name:target.name});
  else if(ready(BLADE)&&!charm(hero,1))return cue('先把烈火强化给自己，让下一次烈火攻击更强。',BLADE);
- else return cue('选手里能用的攻击，和茜茜一起打退'+target.name+'。',ready(ATTACK)?ATTACK:ready(HEAVY)?HEAVY:undefined);
+ else return cue('选手里能用的攻击，和茜茜一起打退{name}。',ready(ATTACK)?ATTACK:ready(HEAVY)?HEAVY:undefined,{name:target.name});
 
 }
 

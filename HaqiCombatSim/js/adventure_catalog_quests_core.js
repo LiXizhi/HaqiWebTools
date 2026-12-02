@@ -1,4 +1,5 @@
 import {learningQuestMatches} from './learning_quest_core.js';
+import {catalogGoalSupply} from './adventure_quest_supply_core.js';
 import {memoryCount,memoryParams,memoryBatch} from './hanzi_memory_core.js';
 import {DARK_ISLAND_STORY_QUESTS} from './dark_island_story_core.js';
 // Kids quest_list progress for every non-obsolete quest outside the 14 chapter lessons.
@@ -133,14 +134,16 @@ function customLive(save, content, id, stats) {
 }
 export function catalogGoalRows(save, content, quest, stats = {}) {
     const state = questRecord(save, quest.id);
-    return quest.groups.flatMap((group, groupIndex) => group.items.map(item => {
+    return (quest.groups || []).flatMap((group, groupIndex) => group.items.map(item => {
         const live = group.kind === 'hanzi' ? {support:'practice',value:state.claimed?item.count:state.wordPracticeVersion===1?(state.progress[progressKey(group.kind,item.id)]||0):0} : group.kind === 'custom' ? customLive(save, content, item.id, stats) : null;
         const stored = state.progress[progressKey(group.kind, item.id)] || 0;
         const value = Math.min(item.count, live && live.support !== 'event' ? live.value : stored);
         const legacyTrialGoal = quest.region === TRIAL_REALM_REGION && group.kind === 'kill' && value < item.count;
-        const blocked = legacyTrialGoal || live?.support === 'unsupported';
-        const blockReason = legacyTrialGoal ? TRIAL_REALM_UNAVAILABLE : blocked ? (BLOCKED[item.id] || `${item.name}需要原服功能，单人冒险无法推进`) : '';
-        return { ...item, kind: group.kind, condition: group.condition, groupIndex, value, blocked, blockReason };
+        const supply = catalogGoalSupply(content, {...item, kind: group.kind, value});
+        const supplyBlocked = supply === 'blocked' || supply === 'missing';
+        const blocked = legacyTrialGoal || live?.support === 'unsupported' || supplyBlocked;
+        const blockReason = legacyTrialGoal ? TRIAL_REALM_UNAVAILABLE : supply === 'blocked' ? '这个目标目前还无法挑战' : supply === 'missing' ? '这个目标尚未出现在已开放的遭遇中' : blocked ? (BLOCKED[item.id] || `${item.name}需要原服功能，单人冒险无法推进`) : '';
+        return { ...item, kind: group.kind, condition: group.condition, groupIndex, value, supply, blocked, blockReason };
     }));
 }
 // Presentation only: completion/rewards must still inspect every authored goal.
@@ -154,6 +157,15 @@ function groupDone(group, rows) {
     const items = rows.filter(row => row.kind === group.kind && group.items.some(item => item.id === row.id));
     if (!items.length) return true;
     return group.condition === 1 ? items.some(row => row.value >= row.count) : items.every(row => row.value >= row.count);
+}
+function encounterSupplyBlock(quest, rows) {
+    for (let groupIndex = 0; groupIndex < (quest.groups || []).length; groupIndex++) {
+        const group = quest.groups[groupIndex], goals = rows.filter(row => row.groupIndex === groupIndex);
+        const unavailable = row => row.value < row.count && (row.supply === 'blocked' || row.supply === 'missing');
+        const impossible = group.condition === 1 ? goals.length > 0 && goals.every(unavailable) : goals.some(unavailable);
+        if (impossible) return goals.find(unavailable).blockReason;
+    }
+    return '';
 }
 export function catalogQuestReady(save, content, quest, stats = {}) {
     const state = questRecord(save, quest.id);
@@ -204,7 +216,8 @@ export function catalogAcceptBlock(save, content, quest, stats = {}) {
             return value < min ? `需要${label}达到 ${min}` : `${label}高于任务上限 ${requirement.max}`;
         }
     }
-    return '';
+    const supplySave = state.claimed ? {...save, quests: {...save.quests, [quest.id]: {accepted: false, claimed: false, progress: {}}}} : save;
+    return encounterSupplyBlock(quest, catalogGoalRows(supplySave, content, quest, stats));
 }
 export function catalogQuestStatus(save, content, quest, stats = {}) {
     const state = questRecord(save, quest.id);
@@ -214,6 +227,7 @@ export function catalogQuestStatus(save, content, quest, stats = {}) {
     if (state.accepted && catalogQuestReady(save, content, quest, stats)) return '可交付';
     if (state.accepted) {
         const rows = catalogGoalRows(save, content, quest, stats);
+        if (encounterSupplyBlock(quest, rows)) return '无法推进';
         const supported = rows.filter(row => !row.blocked);
         if (rows.some(row => row.blocked) && supported.every(row => row.value >= row.count)) return '无法推进';
         return '进行中';

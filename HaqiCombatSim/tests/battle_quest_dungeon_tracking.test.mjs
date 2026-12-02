@@ -5,7 +5,7 @@ import * as A from '../js/adventure_core.js';
 import {installExpansion} from '../js/adventure_expansion_core.js';
 import {installIslandEncounters,catalogGoalEncounter} from '../js/adventure_island_encounters_core.js';
 import {installDungeonIndex,installDungeons} from '../js/adventure_dungeons_core.js';
-import {installCatalogQuests,catalogAcceptBlock,catalogGoalRows} from '../js/adventure_catalog_quests_core.js';
+import {installCatalogQuests,catalogAcceptBlock,catalogGoalRows,catalogQuestStatus} from '../js/adventure_catalog_quests_core.js';
 import {createQuestDialogueController} from '../js/adventure/quest_dialogue_controller.js';
 const read=name=>JSON.parse(fs.readFileSync(new URL(`../data/${name}.json`,import.meta.url)));
 function fixture(questId=62857){
@@ -36,6 +36,7 @@ test('first dungeon objective loads the real encounter and opens its exact dunge
  f.resolve();await pending;
  assert.deepEqual(f.panels,[['dungeons',{dungeonId:'dungeon:CrazyTower_1_to_5'}]]);
  assert.equal(f.goal().value,0);assert.equal(f.save.quests[62857].claimed,false);
+ assert.equal(f.goal().supply,'playable');assert.equal(catalogQuestStatus(f.save,f.content,f.quest),'进行中');
 });
 test('unavailable real loot target keeps its quest and hides internal combat blockers after loading',async()=>{
  const f=fixture(62712),before=structuredClone(f.save.quests[62712]);
@@ -45,6 +46,9 @@ test('unavailable real loot target keeps its quest and hides internal combat blo
  assert.ok(blocked.blocked.length);assert.equal(catalogGoalEncounter(f.content,f.goal(),f.save.zone,f.quest.region),undefined);
  assert.equal(f.messages.at(-1)[0],'目前还无法挑战这个目标。可以保留任务，先做其他任务。');
  assert.deepEqual(f.save.quests[62712],before);assert.equal(f.panels.length,0);assert.equal(f.walks.length,0);
+ assert.equal(f.goal().supply,'blocked');assert.equal(catalogQuestStatus(f.save,f.content,f.quest),'无法推进');
+ delete f.save.quests[62712];
+ assert.equal(catalogAcceptBlock(f.save,f.content,f.quest,A.catalogStatSnapshot(f.save,f.content)),'这个目标目前还无法挑战');
 });
 test('playable match wins over a nearby blocked match and unknown targets retain distinct feedback',()=>{
  const f=fixture(62712);f.install();
@@ -60,6 +64,7 @@ test('cancelled or superseded dungeon navigation cannot open a panel or emit lat
   f=>f.controller.cancelRewardFollow(),f=>{f.state.save=structuredClone(f.save);},f=>{f.state.roleEpoch++;},
   f=>{f.state.stage='title';},f=>{f.save.zone='camp';},f=>{f.state.panel='inventory';},
   f=>{f.state.path=[{x:1,y:1}];},f=>{f.state.destination={x:1,y:1};},
+  f=>{f.save.quests[62857].progress['kill:40147']=1;},
   f=>f.controller.untrack(62857),
   f=>{f.state.panel='inventory';f.controller.cancelRewardFollow();f.state.panel=null;},
  ]){

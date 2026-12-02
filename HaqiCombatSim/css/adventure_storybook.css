@@ -659,6 +659,12 @@
 .forest-ui .result-card>button:is(.primary,.secondary){display:block;width:min(340px,100%);min-height:60px;box-sizing:border-box;margin:22px auto 0;padding:16px 38px;font-size:var(--gui-text-size);line-height:1.5;white-space:normal;overflow-wrap:anywhere;}
 .forest-ui .result-card>button:is(.primary,.secondary)::before{border-image-width:14px 34px;}
 .forest-ui .result-card>details{text-align:left;margin-top:12px;line-height:1.6;}
+.forest-ui .result-card.result-with-action{display:flex;flex-direction:column;overflow:hidden;}
+.forest-ui .result-with-action .battle-result-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
+.forest-ui .result-with-action>.battle-result-error,.forest-ui .result-with-action>button{flex-shrink:0;}
+.forest-ui .battle-result-content>.adventure-guidance{margin:16px 0;text-align:left;overflow-wrap:anywhere;}
+.forest-ui .battle-result-content>details{text-align:left;margin-top:12px;line-height:1.6;}
+.forest-ui .battle-result-content>button:is(.primary,.secondary){display:block;width:min(340px,100%);min-height:60px;box-sizing:border-box;margin:22px auto 0;padding:16px 38px;font-size:var(--gui-text-size);line-height:1.5;white-space:normal;overflow-wrap:anywhere;}
 .forest-ui .battle-watch-retry>summary{min-height:48px;box-sizing:border-box;padding:12px 4px;cursor:pointer;overflow-wrap:anywhere;}
 .forest-ui .battle-watch-retry>summary:focus-visible{outline:3px solid #547951;outline-offset:3px;border-radius:6px;}
 .forest-ui .result-card .battle-watch-retry p{font-size:var(--gui-text-size);padding:8px 12px;margin:8px 0;}

@@ -1,5 +1,6 @@
 // adventure/presenters/battle_view_model.js — 战斗界面视图模型派生（汇总目标校验、捕捉概率与结算摘要）。
 import { castBlockedFeedback } from '../../adventure_cast_feedback_core.js';
+import { battleUnitDisplayName } from '../../battle_unit_labels.js';
 import { dungeonProgress } from '../../adventure_coop_core.js';
 import { dungeonFor } from '../../adventure_dungeons_core.js';
 import { dungeonWatchRetryStory } from '../../dungeon_watch_story_core.js';
@@ -44,7 +45,7 @@ export function buildBattleHandViewModel({ battle, hero, selected, discarded, as
     const canPlay = selected && !discarded.includes(selected.seq) && U.isAlive(hero) && !blockedMessage;
     const catchCard = selected && battle.resolved.cards[selected.key]?.type === 'CatchPet' ? battle.resolved.cards[selected.key] : null;
     const deckRemainingCount = U.deckRemaining(hero) - discarded.length;
-    const intent = battle.tacticalEncounter ? null : tacticsFieldCue(battle) || openingEnemyIntentInfo(battle) || dungeonEnemyIntentInfo(battle) || examinerEnemyIntentInfo(battle);
+    const intent = battle.tacticalEncounter ? null : tacticsFieldCue(battle) || openingEnemyIntentInfo(battle) || dungeonEnemyIntentInfo(battle,battleUnitDisplayName) || examinerEnemyIntentInfo(battle);
     return {
         blockedMessage,
         blockedFeedback,

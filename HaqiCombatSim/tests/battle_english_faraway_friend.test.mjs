@@ -1,13 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {validateLanguageCourses,completeCourseStep,coursePosition} from '../js/language_course_core.js';
+import {validateLanguageCourses,completeCourseStep,coursePosition,courseAcceptedAnswer} from '../js/language_course_core.js';
 import {buildWordIndex,parseWordLexicon,seedWordLexicon,canonicalWord} from '../js/word_lexicon_core.js';
 import {emptyLanguageTree} from '../js/language_tree_core.js';
 import {languageQuestRows,recommendedLanguageQuest} from '../js/language_quest_core.js';
 const data=JSON.parse(fs.readFileSync(new URL('../data/adventure/island-language-courses.json',import.meta.url),'utf8'));
 const index=buildWordIndex(parseWordLexicon(fs.readFileSync(new URL('../data/adventure/locale/word_en.txt',import.meta.url),'utf8'),'en'));
 const course=data.courses.find(c=>c.id==='en-fire-03');
+
+test('color questions accept direct descriptions without requiring an unrelated please',()=>{
+    validateLanguageCourses(data,{en:index});
+    for(const [offset,color] of [[0,'black'],[2,'grey'],[4,'brown']]){
+        const step=course.steps[offset];
+        for(const spelling of color==='grey'?['grey','gray']:[color]){
+            for(const answer of [spelling,`It is ${spelling}.`,`It's ${spelling}.`]){
+                const state=emptyLanguageTree();seedWordLexicon(state,index);
+                state.courses={[course.id]:{scene:{version:1,next:offset}}};
+                const event={id:`color-${offset}`,at:100+offset,input:'text',interaction:{...step.interaction,zone:'fire',distance:20}};
+                assert.ok(courseAcceptedAnswer(step,answer),answer);
+                assert.ok(completeCourseStep(state,course,step.id,answer,event,index),answer);
+                assert.equal(coursePosition(state,course),offset+1);
+                assert.equal(state.words[color].practiceCount,1);
+                assert.equal(completeCourseStep(state,course,step.id,answer,event,index),false);
+            }
+        }
+        for(const answer of ['It is green.','Please.','It is not '+color+'.','I do not know.']){
+            assert.equal(courseAcceptedAnswer(step,answer),null,answer);
+        }
+    }
+});
 
 test('faraway friend invitation needs the actual speaker and counts each explicit target only after a valid reply',()=>{
     validateLanguageCourses(data,{en:index});assert.equal(canonicalWord(index,'gray'),'grey');

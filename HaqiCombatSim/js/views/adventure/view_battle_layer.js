@@ -4,6 +4,7 @@ import { COLORS } from '../../adventure/renderer/primitives.js';
 import { describeCard } from '../../card_description_core.js';
 import { tacticalHandRole } from '../../battle_tactics_core.js';
 import { tr, setText, fill } from '../../locale_runtime.js';
+import { battleIntentText } from '../../adventure/presenters/battle_intent_text.js';
 import { createBattleRoster, updateBattleRoster } from './view_adventure_battle_status.js';
 import { guidanceCard } from './view_adventure_guidance.js';
 import { bindHandGesture } from './view_adventure_hand.js';
@@ -497,16 +498,17 @@ function renderBattleContent(root, model, cb) {
             paint();
             model.assets.skillArt.ensure(base).then(paint).catch(() => {});
         }
-        const caption = el('span', '', el('small', '', battle.tacticsField ? '茜茜 · 边打边试' : '对手这一回合'), el('strong', '', intent.label));
-        if (intent.nextLabel) caption.append(el('small', '', '下回合：' + intent.nextLabel));
+        const intentText = battleIntentText(intent);
+        const caption = el('span', '', el('small', '', battle.tacticsField ? '茜茜 · 边打边试' : '对手这一回合'), el('strong', '', intentText.label));
+        if (intentText.next) caption.append(el('small', '', intentText.next));
         const notice = el('aside', 'opening-enemy-intent intent-' + intent.kind, ...(icon ? [icon] : []), caption);
         if (!battle.tacticsField) {
-            const details = el('details', 'intent-detail', el('summary', '', '查看行动分工'), el('p', '', intent.detail));
+            const details = el('details', 'intent-detail', el('summary', '', '查看行动分工'), el('p', '', intentText.detail));
             notice.append(details);
-            notice.title = intent.detail;
+            notice.title = intentText.detail;
         }
         notice.setAttribute('role', 'status');
-        notice.setAttribute('aria-label', intent.label);
+        notice.setAttribute('aria-label', intentText.label);
         top.append(notice);
     }
     if (!battle.tacticsField && !model.aiHintsMuted) renderCompanionGuide(root, model, cb, { battle: true, state: guideState });
@@ -696,6 +698,13 @@ function renderBattleContent(root, model, cb) {
             );
             result.insertBefore(card, result.lastChild);
         }
+        // Keep settlement reachable while long guidance, loot and reviews scroll.
+        const content = el('div', 'battle-result-content');
+        for (const child of [...result.children]) {
+            if (child !== finishControl && child !== finishError) content.append(child);
+        }
+        result.insertBefore(content, finishError);
+        result.classList.add('result-with-action');
     }
 }
 

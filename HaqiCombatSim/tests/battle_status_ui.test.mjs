@@ -80,6 +80,7 @@ test('capture chance remains visible and accessible after roster updates',()=>{
 
 test('duplicate names keep stable side-local labels in intents and clickable roster after defeat',async()=>{
  const {dungeonEnemyIntentInfo}=await import('../js/dungeon_tactics_core.js');
+ const {battleUnitDisplayName}=await import('../js/battle_unit_labels.js');
  const {setTranslator}=await import('../js/locale_runtime.js');
  const a=unit('mob0','far'),b=unit('mob1','far'),hero=unit('hero','near');
  a.name=b.name=hero.name='火毛怪';
@@ -91,7 +92,8 @@ test('duplicate names keep stable side-local labels in intents and clickable ros
  try{
   const calls=[],options={heroId:'hero',canTarget:()=>true,target:id=>calls.push(id),el,button:(kids,click,cls)=>Object.assign(el('button',cls,kids),{click}),schoolNames:{ice:'Ice'}};
   const roster=createBattleRoster(battle,'far',options);
-  assert.match(dungeonEnemyIntentInfo(battle).detail,/Fire Furball · 1：强化.*Fire Furball · 2：护盾/);
+  assert.match(dungeonEnemyIntentInfo(battle).detail,/火毛怪 · 1：强化.*火毛怪 · 2：护盾/,'core labels are independent of the active UI language');
+  assert.match(dungeonEnemyIntentInfo(battle,battleUnitDisplayName).detail,/Fire Furball · 1：强化.*Fire Furball · 2：护盾/);
   updateBattleRoster(roster.entries);
   for(const [i,row] of roster.entries.entries()){
    assert.equal(row.node.firstChild.children[1].children[0],'Fire Furball · '+(i+1));
@@ -99,7 +101,7 @@ test('duplicate names keep stable side-local labels in intents and clickable ros
    assert.ok(row.node.attrs['aria-label'].startsWith('Fire Furball · '+(i+1)));
   }
   a.hp=0;updateBattleRoster(roster.entries);
-  assert.match(dungeonEnemyIntentInfo(battle).detail,/^Fire Furball · 2：护盾/);
+  assert.match(dungeonEnemyIntentInfo(battle,battleUnitDisplayName).detail,/^Fire Furball · 2：护盾/);
   roster.entries[1].node.click();assert.deepEqual(calls,['mob1']);
   assert.equal(createBattleRoster(battle,'near',options).entries[0].displayName,'Fire Furball');
   assert.equal(a.name,'火毛怪');assert.equal(b.name,'火毛怪');

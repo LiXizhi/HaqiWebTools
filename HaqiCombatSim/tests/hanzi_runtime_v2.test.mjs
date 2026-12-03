@@ -450,7 +450,7 @@ test('Phase 3/4 proof: built v2 pilot story runs all 5 scenes cleanly with balan
   }
 });
 
-test('Top 600 frequency catalog, 600-char dataset, GB override (必), and Top 1-30 V2 stories end-to-end', async () => {
+test('Top 600 frequency catalog, 600-char dataset, GB override (必), and Top 1-61 V2 stories end-to-end', async () => {
   const top600 = JSON.parse(read('hanzi/data/top600_frequency.json'));
   const chars = JSON.parse(read('hanzi/data/characters.json'));
   assert.equal(top600.count, 600);
@@ -470,8 +470,8 @@ test('Top 600 frequency catalog, 600-char dataset, GB override (必), and Top 1-
   assert.equal(chars.characters['必'].gbOrderStatus, 'overridden');
   assert.deepEqual(chars.characters['必'].strokeNames, ['点', '卧钩', '点', '撇', '点']);
 
-  // Top 1-30 must all be completed continuously (25 V2 + 5 legacy: 人中上大国)
-  for (let i = 0; i < 30; i++) {
+  // Top 1-61 must all be completed continuously (55 V2 + 6 legacy: 人中上大国下)
+  for (let i = 0; i < 61; i++) {
     assert.notEqual(top600.entries[i].status, 'pending', `Top ${i + 1} (${top600.entries[i].character}) should be completed`);
   }
 
@@ -503,6 +503,36 @@ test('Top 600 frequency catalog, 600-char dataset, GB override (必), and Top 1-
     ['chu', '出', ['sOpen', 'sStep', 'sMeadow', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['hui', '会', ['sOpen', 'sLift', 'sGather', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['ke', '可', ['sOpen', 'sSing', 'sEcho', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['ye', '也', ['sOpen', 'sPour', 'sTwin', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['ni', '你', ['sOpen', 'sGreet', 'sSmile', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['dui', '对', ['sOpen', 'sMatch', 'sRight', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['sheng', '生', ['sOpen', 'sSprout', 'sThrive', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['neng', '能', ['sOpen', 'sBridge', 'sCapable', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['er_and', '而', ['sOpen', 'sSpan', 'sLink', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['zi', '子', ['sOpen', 'sChime', 'sJoy', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['na', '那', ['sOpen', 'sPoint', 'sAfar', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['de_gain', '得', ['sOpen', 'sPick', 'sTreasure', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['yu_at', '于', ['sOpen', 'sSound', 'sBegin', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['zhe_on', '着', ['sOpen', 'sWrap', 'sSteady', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['zi_self', '自', ['sOpen', 'sScent', 'sMirror', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['zhi_of', '之', ['sOpen', 'sClimb', 'sSummit', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['nian', '年', ['sOpen', 'sHarvest', 'sFestive', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['guo_pass', '过', ['sOpen', 'sCross', 'sAcross', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['fa', '发', ['sOpen', 'sSail', 'sVoyage', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['hou', '后', ['sOpen', 'sFollow', 'sLine', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['zuo', '作', ['sOpen', 'sCraft', 'sSoar', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['li_inside', '里', ['sOpen', 'sWindow', 'sWarm', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['yong', '用', ['sOpen', 'sDraw', 'sNourish', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['dao_way', '道', ['sOpen', 'sLight', 'sHorizon', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['xing', '行', ['sOpen', 'sStride', 'sAvenue', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['suo', '所', ['sOpen', 'sBuild', 'sShelter', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['ran', '然', ['sOpen', 'sKindle', 'sNature', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['jia', '家', ['sOpen', 'sLight', 'sWarmth', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['zhong_seed', '种', ['sOpen', 'sSow', 'sGrain', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['shi_matter', '事', ['sOpen', 'sRecord', 'sOrder', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['cheng', '成', ['sOpen', 'sKeystone', 'sComplete', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['fang', '方', ['sOpen', 'sLash', 'sCompass', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['duo', '多', ['sOpen', 'sShower', 'sPlenty', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
   ];
   for (const [id, glyph, expectedScenes] of v2Batch) {
     const fileName = `hanzi_${id}.html`;

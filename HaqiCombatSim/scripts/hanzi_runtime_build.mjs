@@ -142,7 +142,7 @@ export function renderV2StoryHtml(storyModuleSource, storyMeta, { baseDir = root
     .replace(/^export\s+default\s+/m, 'const STORY_DEF = ')
     .replace(/^export\s+(?=(?:const|let|var|function|async\s+function|class)\b)/gm, '');
 
-  const sourceHash = sha256Short(storyModuleSource);
+  const sourceHash = sha256Short(storyModuleSource.replace(/\r\n/g, '\n'));
 
   return `<!doctype html>
 <!-- Built by scripts/hanzi_runtime_build.mjs (runtime@${RUNTIME_VERSION}, story@${sourceHash}). Edit hanzi/stories/story_${storyMeta.id}.mjs. -->
@@ -286,7 +286,7 @@ export async function buildV2Stories({ baseDir = root, checkOnly = false } = {})
     const relOut = meta.output || `hanzi/stories/built/hanzi_${meta.id}.html`;
     const outPath = path.resolve(baseDir, relOut);
     if (checkOnly) {
-      if (!fs.existsSync(outPath) || fs.readFileSync(outPath, 'utf8') !== html) {
+      if (!fs.existsSync(outPath) || fs.readFileSync(outPath, 'utf8').replace(/\r\n/g, '\n') !== html.replace(/\r\n/g, '\n')) {
         errors.push(`Stale v2 story build: ${relOut}`);
       }
       const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)];

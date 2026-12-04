@@ -360,19 +360,20 @@ export function createDungeonController({
 
     function travel(zone) {
         return safely(async () => {
-            const { save, assets, world } = getContext();
+            const { save, assets, world, roleEpoch } = getContext();
             const status = travelStatus(save, assets.content, zone);
             if (
                 status.allowed
                 && status.requiresConfirmation
                 && !(await askAdventureConfirm({
-                    parent: nodes.overlay,
                     title: tr('危险的地方'),
                     message: tr('那里很危险，确定还要前往吗？'),
                 }))
             ) {
                 return;
             }
+            const latest = getContext();
+            if (latest.save !== save || latest.roleEpoch !== roleEpoch || latest.stage !== 'world') return;
             if (world.isCityDungeon) {
                 while (save.zone.startsWith('city:')) leaveCityDungeon(save, assets.content);
             } else if (dungeonFor(assets.content, save.zone)) {

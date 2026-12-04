@@ -78,7 +78,9 @@ export function renderSparkRescue(root,{save,message='',focus=false},cb){
    const together=button('和守护者约好，等齐再走',()=>act({step:'finish',promise:'together'}),s.signals?'secondary':'primary');
    if(s.signals){
     const signal=el('section','spark-signal');signal.setAttribute('aria-label',tr('灯光回应'));
-    signal.append(el('p','','火种亮一下、暗一下，又亮一下：“这是我还在这里。你也这样回应，好吗？”'),setText(el('strong'),'灯光回应 · {done}/3',{done:s.signals.length}));
+    const prompt='火种亮一下、暗一下，又亮一下：“这是我还在这里。你也这样回应，好吗？”';
+    if(message!==prompt)signal.append(el('p','',prompt));
+    signal.append(setText(el('strong'),'灯光回应 · {done}/3',{done:s.signals.length}));
     const beats=el('ol','spark-signal-beats');
     SPARK_SIGNAL.forEach((lit,index)=>{const beat=el('li','',lit?'亮灯':'遮灯');beat.dataset.state=index<s.signals.length?'done':index===s.signals.length?'current':'next';if(index===s.signals.length)beat.setAttribute('aria-current','step');beats.append(beat);});
     const light=button('亮起灯',()=>act({step:'signal-pulse',lit:true}),'primary'),dark=button('遮住灯',()=>act({step:'signal-pulse',lit:false}),'secondary');

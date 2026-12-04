@@ -127,7 +127,7 @@ export function appendTrackerQuest(tracker, entry, save, c, cb, teach) {
     if (entry.languageQuest?.courseId) {
         const q = entry.languageQuest;
         const open = () => cb.panel('quests', { questId: q.id });
-        const go = () => cb.track(q.id, { pin: false });
+        const go = () => q.status === '已完成' ? cb.panel('home') : cb.track(q.id, { pin: false });
         const link = button(
             [
                 el('span', `quest-state ${q.status === '已完成' ? 'ready' : q.status === '进行中' ? 'active' : 'available'}`, q.status === '已完成' ? '?' : '!'),
@@ -156,7 +156,7 @@ export function appendTrackerQuest(tracker, entry, save, c, cb, teach) {
                 'article',
                 'tracker-quest',
                 el('h3', '', link),
-                el('div', 'tracker-line', follow, button(q.status === '进行中' && q.region === save.zone ? '继续练习' : '前往', go, 'track-button')),
+                el('div', 'tracker-line', follow, button(q.status === '已完成' ? '家园' : q.status === '进行中' && q.region === save.zone ? '继续练习' : '前往', go, 'track-button')),
             ),
         );
         return;
@@ -457,18 +457,22 @@ function renderHudContents(root, model, cb) {
             () => cb.panel('tactics-training'),
             'tracker-tactics',
         );
-        link.title = '巡夜 ' + (goal.challengeDone||0) + '/3 · 练习 ' + goal.done + '/' + goal.total + ' · ' + goal.title + '：' + goal.body;
+        const progress = {challenge: goal.challengeDone||0, done: goal.done, total: goal.total};
+        link.title = fill('巡夜 {challenge}/3 · 练习 {done}/{total} · {title}：{body}', {...progress, title: goal.title, body: goal.body}).text;
         link.setAttribute('aria-label', tr('巡夜挑战 / 战术练习') + '：' + tr(goal.title));
-        tracker.append(el('div', 'tracker-tactics-goal', link, el('small', '', '巡夜 ' + (goal.challengeDone||0) + '/3 · 练习 ' + goal.done + '/' + goal.total)));
+        const summary = el('small', '');
+        setText(summary, '巡夜 {challenge}/3 · 练习 {done}/{total}', progress);
+        tracker.append(el('div', 'tracker-tactics-goal', link, summary));
     }
     appendForestTracker(tracker, vm.forestGoal, cb);
     const hunt=huntParams(c);
     if(save.level>=hunt.level){
         const marks=save.inventory[HUNT_MARK]||0;
         const link=button('余烬讨伐 · 选择珍品',()=>cb.panel('equipment',{tab:'hunt'}),'tracker-tactics');
-        link.title='读懂蓄力、接住重击，胜利固定获得猎印。';
-        tracker.append(el('div','tracker-tactics-goal hunt-tracker',link,
-            el('small','',`猎印 ${marks}/${hunt.exchangeCost} · ${save.hunt?.wins||0} 次胜利`)));
+        link.title=tr('读懂蓄力、接住重击，胜利固定获得猎印。');
+        const summary=el('small','');
+        setText(summary,'猎印 {marks}/{cost} · {wins} 次胜利',{marks,cost:hunt.exchangeCost,wins:save.hunt?.wins||0});
+        tracker.append(el('div','tracker-tactics-goal hunt-tracker',link,summary));
     }
     if (vm.islandExplore) {
         const ex = vm.islandExplore;

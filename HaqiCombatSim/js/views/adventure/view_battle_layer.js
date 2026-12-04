@@ -175,7 +175,7 @@ function renderBattleContent(root, model, cb) {
     }
     const canvas = retainedCanvas || el('canvas', 'battle-canvas');
     canvas.id = 'battle-canvas';
-    canvas.setAttribute('aria-label', '战斗法阵，点击敌人或自己选择目标');
+    canvas.setAttribute('aria-label', tr('战斗法阵，点击敌人或自己选择目标'));
     bindBattleTargeting(canvas, cb.target);
 
     const handVm = buildBattleHandViewModel({ battle, hero, selected, discarded, assets });
@@ -206,7 +206,7 @@ function renderBattleContent(root, model, cb) {
         setText(status, (turnGuidance || huntGuidance).text);
         status.classList.add('opening-turn-guidance');
     }
-    hand.setAttribute('aria-label', petCardsOpen ? '宠物卡牌' : '玩家手牌');
+    hand.setAttribute('aria-label', tr(petCardsOpen ? '宠物卡牌' : '玩家手牌'));
     const togglePets = button(
         petCardsOpen
             ? fill('返回玩家卡（{count}张）', { count: playerHand.length }).text
@@ -236,7 +236,7 @@ function renderBattleContent(root, model, cb) {
     previousRunes.disabled = root.runePage === 0;
     nextRunes.disabled = root.runePage === runePages - 1;
     runePager.append(previousRunes, el('span', '', `${root.runePage + 1} / ${runePages}`), nextRunes);
-    if (runeCardsOpen) hand.setAttribute('aria-label', '符文卡牌');
+    if (runeCardsOpen) hand.setAttribute('aria-label', tr('符文卡牌'));
     root.handBattle = battle;
     root.handSeqs = new Set(visibleHand.map(h => h.seq));
     hand.style.gridTemplateColumns = visibleHand

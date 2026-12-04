@@ -1,6 +1,7 @@
 import { isLocaleId } from '../locale_core.js';
 import { loadLocaleFiles, configureLocale, displayLocale } from '../locale.js';
 import { LOCALE_PREF_KEY, rememberSecondLocale } from './locale_prefs.js';
+import { createPrologueLoading } from '../prologue/view_prologue_loading.js';
 
 // Prologue 《失落的光》 (docs/prologue.md): lazily loaded, shares loaded assets and locale, needs no login
 // and never writes a role save. First-time players see it before character creation.
@@ -27,6 +28,8 @@ export function createPrologueController({ getContext, secondLocaleFor, toast })
         prologueOffered = true;
         const native = isLocaleId(lang) ? lang : displayLocale();
         const target = isLocaleId(second) && second !== native ? second : secondLocaleFor(native);
+        // Reserve focus before the first await, including the cinematic module import.
+        const loadingView = createPrologueLoading(document.body, native);
         prologueRun = (async () => {
             try {
                 if (lang && lang !== displayLocale()) await setPrologueLocale(native, target);
@@ -39,17 +42,16 @@ export function createPrologueController({ getContext, secondLocaleFor, toast })
                     locale: native,
                     second: target,
                     start: scene,
+                    loadingView,
                     onLocaleChange: setPrologueLocale,
                 });
                 return await handle.exited;
             } catch (error) {
                 console.error('序章加载失败', error);
-                const layer = document.querySelector('dialog.prologue-layer');
-                layer?.close();
-                layer?.remove();
                 toast('序章暂时无法播放，可以直接开始冒险。');
                 return null;
             } finally {
+                loadingView.dispose();
                 prologueRun = null;
                 if (fromUrl) {
                     const url = new URL(location.href);

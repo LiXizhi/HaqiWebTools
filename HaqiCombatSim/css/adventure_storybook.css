@@ -720,6 +720,10 @@
 .storybook-ui .dungeon-watch-tip { padding:8px; background:#eee9d5; border-radius:8px; }
 .storybook-ui .quest-tracker:has(.dungeon-tracker-actions)>p { margin-right:0; }
 
+/* Standalone tracking actions must reserve their own space above optional goals. */
+.storybook-ui .quest-tracker>.track-button { position:static; width:100%; margin:8px 0 0; white-space:normal; overflow-wrap:anywhere; }
+.storybook-ui .quest-tracker:has(>.track-button)>p { margin-right:0; }
+
 @media (max-width:420px) and (max-height:740px) {
  .forest-ui .result-card.tactical-result { padding:20px 18px; }
  .forest-ui .tactical-result .eyebrow { padding:4px 10px; }

@@ -107,3 +107,28 @@ test('duplicate names keep stable side-local labels in intents and clickable ros
   assert.equal(a.name,'火毛怪');assert.equal(b.name,'火毛怪');
  }finally{setTranslator(null);}
 });
+
+for(const locale of ['en','ja','ko'])test(`roster announces team, school and pip counts in ${locale}`,async()=>{
+ const fs=await import('node:fs');
+ const {setTranslator}=await import('../js/locale_runtime.js');
+ const {lookup,parseLocaleFile}=await import('../js/locale_core.js');
+ const dictionary=parseLocaleFile(fs.readFileSync(new URL(`../data/adventure/locale/${locale}.txt`,import.meta.url),'utf8'));
+ setTranslator(s=>lookup(s,locale,{[locale]:dictionary}),locale);
+ try{
+  const hero=unit('hero','near'),mob=unit('mob','far'),battle={sides:{near:[hero],far:[mob]},resolved:{}};
+  const calls=[],options={heroId:'hero',canTarget:u=>u.side==='far',target:id=>calls.push(id),el,button:(kids,click,cls)=>Object.assign(el('button',cls,kids),{click}),schoolNames:{ice:'寒冰'}};
+  for(const side of ['near','far']){
+   const {roster,entries}=createBattleRoster(battle,side,options),row=entries[0];
+   assert.equal(roster.attrs['aria-label'],lookup(side==='far'?'敌方队伍状态':'我方队伍状态',locale,{[locale]:dictionary}));
+   assert.equal(row.node.firstChild.firstChild.attrs['aria-label'],lookup('寒冰',locale,{[locale]:dictionary}));
+   assert.doesNotMatch(row.manaLabel,/chance|確率|확률/);
+   assert.match(row.manaLabel,/2/);assert.match(row.manaLabel,/1/);
+   updateBattleRoster(entries);
+   assert.ok(row.node.attrs['aria-label'].includes('100 / 200'));
+   assert.ok(row.node.attrs['aria-label'].includes(row.manaLabel));
+   assert.equal(row.node.disabled,side==='near');
+   if(side==='far')row.node.click();
+  }
+  assert.deepEqual(calls,['mob']);
+ }finally{setTranslator(null);}
+});

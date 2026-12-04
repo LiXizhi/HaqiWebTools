@@ -248,14 +248,15 @@ export function createQuestDialogueController({
         });
     }
 
-    function startLanguageTask(row) {
+    async function startLanguageTask(row) {
         close();
         const ctx = getContext();
+        const { save, roleEpoch } = ctx;
         if (ctx.save.zone !== row.region) {
-            travel(row.region);
-            if (getContext().save.zone !== row.region) return;
+            if (!(await travel(row.region))) return;
         }
         const latest = getContext();
+        if (latest.save !== save || latest.roleEpoch !== roleEpoch || latest.stage !== 'world' || latest.save.zone !== row.region) return;
         const target = languageSceneTarget(row, latest.world);
         if (!target) {
             toast('这个任务的场景尚未准备好，请稍后重试。');
@@ -355,6 +356,15 @@ export function createQuestDialogueController({
         if (current()) return trackCatalog(id, true);
     }
 
+    async function followAfterTravel(ctx, zone, follow) {
+        const { save, roleEpoch } = ctx;
+        if (!(await travel(zone))) return;
+        const latest = getContext();
+        if (latest.save !== save || latest.roleEpoch !== roleEpoch
+            || latest.stage !== 'world' || latest.save.zone !== zone) return;
+        return follow();
+    }
+
     function trackCatalog(id, loaded = false) {
         const ctx = getContext();
         const { save, assets, world } = ctx;
@@ -388,8 +398,7 @@ export function createQuestDialogueController({
         }
         if (npcId && c.npcs[npcId]) {
             if (save.zone !== c.npcs[npcId].zone) {
-                travel(c.npcs[npcId].zone);
-                if (getContext().save.zone !== c.npcs[npcId].zone) return;
+                return followAfterTravel(ctx, c.npcs[npcId].zone, () => trackCatalog(id, loaded));
             }
             const placed = getContext().world.npcs.find(n => n.id === npcId);
             if (placed) {
@@ -424,8 +433,7 @@ export function createQuestDialogueController({
         }
         if (goal?.kind === 'hanzi') {
             if (save.zone !== quest.region) {
-                travel(quest.region);
-                if (getContext().save.zone !== quest.region) return;
+                return followAfterTravel(ctx, quest.region, () => trackCatalog(id, loaded));
             }
             const target = wordLearning.hanziMemory.target();
             if (target) walkTo(target, false);
@@ -437,8 +445,7 @@ export function createQuestDialogueController({
                 return loadCatalogDungeon(id, goal);
             }
             if (encounter && !dungeonFor(c, encounter.zone) && save.zone !== encounter.zone) {
-                travel(encounter.zone);
-                if (getContext().save.zone !== encounter.zone) return;
+                return followAfterTravel(ctx, encounter.zone, () => trackCatalog(id, loaded));
             }
             const placed = encounter && getContext().world.encounters.find(e => e.id === encounter.id);
             if (placed) {
@@ -522,8 +529,7 @@ export function createQuestDialogueController({
             const puzzle = islandPuzzleById(questId.slice('island-puzzle:'.length));
             if (!puzzle) return;
             if (ctx.save.zone !== puzzle.zone) {
-                travel(puzzle.zone);
-                if (getContext().save.zone !== puzzle.zone) return;
+                return followAfterTravel(ctx, puzzle.zone, () => track(questId, options));
             }
             const latest = getContext();
             const mark = latest.world?.landmarks?.find(l => l.name === puzzle.landmark);
@@ -564,8 +570,7 @@ export function createQuestDialogueController({
             return;
         }
         if (latest.save.zone !== c.npcs[chapter.startNpc].zone) {
-            travel(c.npcs[chapter.startNpc].zone);
-            if (getContext().save.zone !== c.npcs[chapter.startNpc].zone) return;
+            return followAfterTravel(latest, c.npcs[chapter.startNpc].zone, () => track(questId, options));
         }
         const nowWorld = getContext().world;
         const nowSave = getContext().save;

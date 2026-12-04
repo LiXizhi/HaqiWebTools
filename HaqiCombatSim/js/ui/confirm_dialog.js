@@ -21,7 +21,7 @@ export function askAdventureConfirm({
             if (settled) return;
             settled = true;
             resolve(value);
-            dialog.close();
+            dialog.destroy();
         };
         dialog.dialog.addEventListener('close', () => finish(false));
         dialog.body.append(el('p', '', message));

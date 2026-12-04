@@ -8507,7 +8507,7 @@ VIP 有效期由账号下所有角色共享；魔豆放入当前角色背包，�
 # 2026-10-05 island story and UI coverage
 未知宠物||Unknown pet
 请先加载已拥有宠物的详情||First, load the details of an owned pet.
-普通魔力 {v0}，超级魔力 {v1}||Regular pips {v0}, power pip chance {v1}
+普通魔力 {v0}，超级魔力 {v1}||Regular pips {v0}, power pips {v1}
 等级 {v0}||Level {v0}
 ，已倒下||, fallen
 {v0}，生命 {v1}，{v2}{v3}{v4}||{v0}, Life {v1}, {v2}{v3}{v4}
@@ -13985,3 +13985,11 @@ Word · 回忆拼写||Word · Recall Spelling
 以为：心里原本猜想的样子。||Thought / Assumed (yiwei): how you first pictured things in your mind.
 善用好办法、好工具，就能把平凡日子种出绿意。||With clever methods and handy tools, even ordinary days can blossom into lush green life.
 轻点水田，荡开清波唤新秧长高||Tap the flooded terraces to send clear ripples helping seedlings grow
+巡夜挑战 / 战术练习||Night watch / Tactics practice
+巡夜 {challenge}/3 · 练习 {done}/{total}||Night watch {challenge}/3 · Practice {done}/{total}
+巡夜 {challenge}/3 · 练习 {done}/{total} · {title}：{body}||Night watch {challenge}/3 · Practice {done}/{total} · {title}: {body}
+巡夜 {challenge}/3 · 战术练习 {done}/{total}||Night watch {challenge}/3 · Tactics {done}/{total}
+余烬讨伐 · 选择珍品||Ember hunt · Choose a treasure
+读懂蓄力、接住重击，胜利固定获得猎印。||Read the charge, withstand the heavy blow, and earn hunt marks with every victory.
+猎印 {marks}/{cost} · {wins} 次胜利||Hunt marks {marks}/{cost} · {wins} wins
+三场巡夜挑战 · 原有战术进度||Three night-watch challenges · Tactics progress

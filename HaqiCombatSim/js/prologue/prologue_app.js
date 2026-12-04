@@ -10,6 +10,7 @@ import {wordCardRow} from './prologue_battle_core.js';
 import {createCinema} from './prologue_cinema.js';
 import {createPrologueDialog} from './view_prologue_dialog.js';
 import {createPrologueStage} from './prologue_stage.js';
+import {createPrologueLoading} from './view_prologue_loading.js';
 
 const CHROME={
     brand:{'zh-CN':'魔法哈奇 · 序章','en':'Magic Haqi · Prologue'},
@@ -31,13 +32,7 @@ export async function mountPrologue(host,ctx){
     const make=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
     const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
     let pair=languagePair(ctx.locale,ctx.second);
-    const layer=make('dialog','prologue-layer');layer.setAttribute('aria-label',CHROME.brand[pair.native]);
-    const stageNode=make('div','pl-stage');
-    const loading=make('p','pl-loading',CHROME.loading[pair.native]);
-    layer.append(stageNode,loading);host.append(layer);
-    // Keep the title screen outside the active focus scope while assets load.
-    layer.oncancel=event=>event.preventDefault();
-    layer.showModal();
+    const {layer,stageNode,loading}=ctx.loadingView||createPrologueLoading(host,pair.native);
 
     const read=createJsonReader();
     const [sourceScript,artManifest,words]=await Promise.all([read('data/prologue/script.json'),read('data/prologue/art.json'),read('data/adventure/dictionary/word-cards.json')]);
@@ -239,6 +234,7 @@ export async function mountPrologue(host,ctx){
     if(!disposed){
         void cinema.preload(order.slice(2));
         loading.remove();
+        layer.removeAttribute('aria-busy');
         const startArt=runner.artAt();if(startArt)cinema.showArt(startArt.art,startArt.move||'still');
     }
 

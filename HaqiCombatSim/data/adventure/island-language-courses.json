@@ -1946,16 +1946,16 @@
           },
           "objective": "去找虾米粒交谈",
           "hint": "虾米粒正在和你说话。先听示范，再试着回应；也可以打字。",
-          "prompt": "Is the wind strong outside today?",
-          "promptGloss": "今天外面的风很冷吗？",
+          "prompt": "Is it cold outside today?",
+          "promptGloss": "今天外面冷吗？",
           "answer": "Yes, it is cold.",
           "answerGloss": "是的，外面很冷。",
-          "ending": "Then let me bring a warm coat first.",
-          "endingGloss": "那我先拿一件暖和的外套。",
+          "ending": "Then I will keep the bed warm for Monk.",
+          "endingGloss": "那我就给蒙克留着这张暖和的床。",
           "words": [
             "cold"
           ],
-          "intro": "今天有点冷。去看雪之前，我们先试试怎么说出这种感觉。",
+          "intro": "虾米粒想和蒙克一起看雪，可蒙克走了很远的路。她说：“我给蒙克留了最后一张空床。他却怕我等太久，想马上出发。你先帮我看看，外面冷不冷？”",
           "alternatives": [
             {
               "id": "short-cold",
@@ -1982,12 +1982,12 @@
           "promptGloss": "前方山岭上盖着什么？",
           "answer": "I see snow.",
           "answerGloss": "我看见了雪。",
-          "ending": "The snow is deep. Monk will want to rest first.",
-          "endingGloss": "雪很厚，蒙克肯定想先休息一下。",
+          "ending": "Deep snow. It is a long walk for tired feet.",
+          "endingGloss": "厚厚的雪。脚累了，走这段路可不轻松。",
           "words": [
             "snow"
           ],
-          "intro": "雪铺在山岭上。你停下脚步，试着说出眼前的雪。",
+          "intro": "你来到北部雪岭，眼前都是雪。虾米粒还在等消息：蒙克要走的是一条什么样的路？先把看见的东西说清楚。",
           "alternatives": [
             {
               "id": "deep-snow",
@@ -2010,16 +2010,16 @@
           },
           "objective": "去找蒙克交谈",
           "hint": "蒙克正在和你说话。先听示范，再试着回应；也可以打字。",
-          "prompt": "Should we keep walking or stop here?",
+          "prompt": "Should we keep walking or rest?",
           "promptGloss": "我们继续走，还是先在这里歇歇？",
           "answer": "Rest, please.",
           "answerGloss": "请先休息一下吧。",
-          "ending": "Thank you. That warm empty bed looks just right.",
-          "endingGloss": "谢谢你，那张暖和的空床正合适。",
+          "ending": "Thank you. I will rest in that warm bed first.",
+          "endingGloss": "谢谢你。那我先去那张暖和的床上休息。",
           "words": [
             "rest"
           ],
-          "intro": "走了一会儿，有点累了吧？我们试试怎么说“休息”。",
+          "intro": "蒙克已经很累，却还惦记着虾米粒：“她等了我这么久，我不能再让她等了。”你告诉蒙克，虾米粒给他留着一张床。蒙克这才问你，要继续走，还是先休息？",
           "alternatives": [
             {
               "id": "let-us-rest",
@@ -2046,12 +2046,12 @@
           "promptGloss": "雪岭上的风现在怎么样？",
           "answer": "It is very cold.",
           "answerGloss": "那边非常冷。",
-          "ending": "Let Monk rest first. The snow will still wait for us.",
-          "endingGloss": "先让蒙克好好休息，雪会等我们的。",
+          "ending": "Then Monk can rest. We can see the snow together later.",
+          "endingGloss": "那就让蒙克休息吧。我们晚一点再一起看雪。",
           "words": [
             "cold"
           ],
-          "intro": "回来啦！外面冷不冷？你可以用刚才听过的话告诉我。",
+          "intro": "你回来告诉虾米粒，蒙克愿意先休息了。虾米粒松了一口气：“我不是想催他。一个人看雪，哪有一起去好？”她又问起雪岭上的天气。",
           "alternatives": [
             {
               "id": "short-cold-2",
@@ -2067,7 +2067,7 @@
         }
       ],
       "sceneVersion": 1,
-      "context": "虾米粒想看雪，蒙克想先休息。去雪岭看看，再回来提醒她。",
+      "context": "虾米粒想和蒙克一起看雪，特意给疲惫的蒙克留了最后一张空床。你去雪岭看天气，再回来商量先休息还是先出发。",
       "beginnerLevel": "外语刚入门；一轮一个新词，默认展示示范和中文释义"
     },
     {

@@ -35,7 +35,13 @@ export function createHomeLanguageGame({getState,onChange=()=>{},voiceFactory=cr
     function countCurrent(s){const state=getState();return !s.game?.counting||homeCountCurrent(s.game.counting,state.objects,state.catalog);}
     function valid(s){const state=getState(),context=languageTreeContext();return session===s&&state.active&&state.homeId===s.homeId&&wordLanguage(state.target)===s.language&&context?.key===s.key&&context?.epoch===s.epoch;}
     function close(){const s=session;if(!s)return;session=null;s.abort.abort();clearInterval(s.timer);clearTimeout(s.recordTimer);void s.voice.cancel();s.intro?.dispose();s.introRoot?.remove();s.bodyView?.destroy();s.view.dispose();onChange();}
-    async function run(s,fn){if(!valid(s)||s.busy)return;s.busy=true;s.view.phase('judging');try{await fn();}catch(e){if(valid(s)){s.intro?.dispose();s.introRoot?.remove();s.intro=null;s.introRoot=null;s.view.visible(true);s.view.message(e.message);}}finally{s.busy=false;if(valid(s))s.view.phase('ready');}}
+    async function run(s,fn){
+        if(!valid(s)||s.busy)return;
+        const ticket=s.actionTicket=(s.actionTicket||0)+1,current=()=>valid(s)&&s.actionTicket===ticket;
+        s.busy=true;s.view.phase('judging');
+        try{await fn();}catch(e){if(current()){s.intro?.dispose();s.introRoot?.remove();s.intro=null;s.introRoot=null;s.view.visible(true);s.view.message(e.message);}}
+        finally{if(current()){s.busy=false;s.view.phase('ready');}}
+    }
     async function persist(s){
         if(!valid(s)||!s.answered||!s.acted||s.saved)return;
         if(!homeGamePetMatches(s.game,getState().pets))throw Error('这位伙伴已经变化，请重新选择故事。');
@@ -86,45 +92,54 @@ export function createHomeLanguageGame({getState,onChange=()=>{},voiceFactory=cr
         if(s.mode==='talk'){s.view.list([s.view.button('听伙伴的回应',()=>talkReply(s)),s.view.button('选择其他游戏',()=>menu(s))]);return;}
 
         if(s.game.requestChoices){requestControls(s);return;}
-        s.view.list([...(s.mode==='jump'?[s.view.button('跳一下',()=>{if(!valid(s)||s.saved||s.jumpTrace&&!s.jumpTrace.landed)return;getState().prepareJump?.();s.acted=false;s.jumpTrace=beginHomeJump(getState().hero,s.game.walking);s.view.message(s.jumpTrace?'跳起来了，等主角双脚落地。':'先让主角走到标出的家具附近停下，再按“跳一下”。');onChange();})]:[]),...(s.game.walking&&s.mode!=='jump'?[s.view.button(s.mode==='stand'?'开始站位':s.mode==='run'?'开始跑步':'开始散步',()=>{if(!valid(s)||s.saved)return;getState().prepareWalk?.();s.walkTrace=(s.mode==='stand'?beginHomeStand:beginHomeWalk)(getState().hero);s.view.message(s.mode==='run'?'点草地或使用移动按键，控制主角跑到标出的家具附近。只点家具或站在原地不算完成；不用赶时间。':s.mode==='stand'?'点草地或使用移动按键，先走一小段路，再在标出的家具附近停下站好。已经很近时，可以先走开再回来。':'点草地或使用移动按键，控制主角走到标出的家具附近。已经很近时，可以先走开一点再回来。');})]:[]),...(s.game.action.kind==='door'?[s.view.button('选中这扇门',()=>getState().editDoor?.(s.game.action.objectId))]:[]),...(s.game.action.kind==='draw'?[s.view.button('开始画画',()=>getState().editDrawing?.(s.game.action.objectId))]:[]),s.view.button('检查并保存练习',()=>run(s,()=>persist(s))),s.view.button('查看动作要求',()=>s.view.message(actionHelp(s))),...(s.game.action.kind==='move'?[s.view.button('开始摆放',()=>getState().editMove?.(s.game.action.objectId,s.game.position?.kind==='under')),s.view.button('选择其他游戏',()=>menu(s))]:[])]);
+        s.view.list([...(s.mode==='jump'?[s.view.button('跳一下',()=>{if(!valid(s)||s.saved||s.jumpTrace&&!s.jumpTrace.landed)return;getState().prepareJump?.();s.acted=false;s.jumpTrace=beginHomeJump(getState().hero,s.game.walking);s.view.message(s.jumpTrace?'跳起来了，等主角双脚落地。':'先让主角走到标出的家具附近停下，再按“跳一下”。');onChange();})]:[]),...(s.game.walking&&s.mode!=='jump'?[s.view.button(s.mode==='stand'?'开始站位':s.mode==='run'?'开始跑步':'开始散步',()=>{if(!valid(s)||s.saved)return;getState().prepareWalk?.();s.walkTrace=(s.mode==='stand'?beginHomeStand:beginHomeWalk)(getState().hero);s.view.message(s.mode==='run'?'点草地或使用移动按键，控制主角跑到标出的家具附近。只点家具或站在原地不算完成；不用赶时间。':s.mode==='stand'?'点草地或使用移动按键，先走一小段路，再在标出的家具附近停下站好。已经很近时，可以先走开再回来。':'点草地或使用移动按键，控制主角走到标出的家具附近。已经很近时，可以先走开一点再回来。');})]:[]),...(s.game.action.kind==='door'?[s.view.button('选中这扇门',()=>getState().editDoor?.(s.game.action.objectId))]:[]),...(s.game.action.kind==='draw'?[s.view.button('开始画画',()=>getState().editDrawing?.(s.game.action.objectId))]:[]),s.view.button('检查并保存练习',()=>run(s,()=>persist(s))),s.view.button('查看动作要求',()=>s.view.message(actionHelp(s))),...(s.game.action.kind==='move'?[s.view.button('开始摆放',()=>getState().editMove?.(s.game.action.objectId,s.game.position?.kind==='under'))]:[]),s.view.button('选择其他游戏',()=>menu(s))]);
     }
-    function actionHelp(s){if(s.mode==='talk')return '点选这位伙伴，或点击听伙伴的回应，继续这段交流。';if(s.game.requestChoices)return '先听伙伴的请求，或改读文字，再到家园点选对应物品。';if(s.game.bodyCue)return '看看角色画上唯一标记的位置，再用当前学习语言说出或输入它的名字。';if(s.game.comparison)return `看看绿框里的参照物，再点一件${({same:'颜色相同',different:'颜色不同',big:'明显更大',small:'明显更小',long:'明显更长',short:'明显更短'})[s.game.comparison.kind]}的物品。不要点参照物本身。`;if(s.game.position)return positionHelp(s);if(s.game.counting)return '绿框内的目标物品已经逐个点过，请用当前学习语言回应伙伴。';const state=getState(),object=state.objects.find(o=>o.id===s.game.action.objectId),name=state.catalog.find(i=>i.id===object?.itemId)?.zh||'目标物品';const {x,y}=object||{};return s.mode==='jump'?`先控制主角走到「${name}」（${x}, ${y}）附近停下，再点“跳一下”。双脚落地才完成，点家具或只回应不算跳跃。`:s.mode==='run'?`点击“开始跑步”，控制主角沿通路跑到「${name}」（${x}, ${y}）附近。要真正跑过一小段路；没有倒计时，可以随时停下。`:s.mode==='stand'?`点击“开始站位”，控制主角走一小段路，到「${name}」（${x}, ${y}）附近停下站好。路过或点选家具不算站位。`:s.game.walking?`点击“开始散步”，再控制主角沿地面走到「${name}」（${x}, ${y}）附近。需要真正走一小段路，不能只点选家具。`:s.game.action.kind==='door'?`点击“选中这扇门”，用场景里的开关按钮${s.game.action.open?'开门':'关门'}。如果已经${s.game.action.open?'打开':'关上'}，先切换一次再试。关门时，请让人物离开门口。`:s.game.action.kind==='draw'?`点击“开始画画”，在「${name}」上画自己的图案并保存；只有画纸实际改变才算完成。`:s.game.action.kind==='label'?`请给「${name}」（${x}, ${y}）写标签并保存；同样文字原样保存不重复计次。`:s.game.action.kind==='find'?`请在家园点击「${name}」（${x}, ${y}）。`:s.game.action.kind==='move'?`请进入布置模式，实际移动「${name}」（${x}, ${y}）。`:`请将宠物「${state.pets.find(p=>p.id===s.game.action.petId)?.name||s.game.action.petId}」拖到「${name}」（${x}, ${y}）上，完成${({sit:'坐下',sleep:'休息',drink:'喝水',eat:'吃饭',bathe:'洗澡',swing:'荡秋千',slide:'滑滑梯',ball:'玩球',read:'读书',water:'浇花',dance:'跳舞',picnic:'野餐'})[s.game.action.activity]||'互动'}动作。`;}
+    function coordinateText(value){return Number.isFinite(value)?Math.round(value*10)/10:value;}
+    function actionHelp(s){if(s.mode==='talk')return '点选这位伙伴，或点击听伙伴的回应，继续这段交流。';if(s.game.requestChoices)return '先听伙伴的请求，或改读文字，再到家园点选对应物品。';if(s.game.bodyCue)return '看看角色画上唯一标记的位置，再用当前学习语言说出或输入它的名字。';if(s.game.comparison)return `看看绿框里的参照物，再点一件${({same:'颜色相同',different:'颜色不同',big:'明显更大',small:'明显更小',long:'明显更长',short:'明显更短'})[s.game.comparison.kind]}的物品。不要点参照物本身。`;if(s.game.position)return positionHelp(s);if(s.game.counting)return '绿框内的目标物品已经逐个点过，请用当前学习语言回应伙伴。';const state=getState(),object=state.objects.find(o=>o.id===s.game.action.objectId),name=state.catalog.find(i=>i.id===object?.itemId)?.zh||'目标物品';const x=coordinateText(object?.x),y=coordinateText(object?.y);return s.mode==='jump'?`先控制主角走到「${name}」（${x}, ${y}）附近停下，再点“跳一下”。双脚落地才完成，点家具或只回应不算跳跃。`:s.mode==='run'?`点击“开始跑步”，控制主角沿通路跑到「${name}」（${x}, ${y}）附近。要真正跑过一小段路；没有倒计时，可以随时停下。`:s.mode==='stand'?`点击“开始站位”，控制主角走一小段路，到「${name}」（${x}, ${y}）附近停下站好。路过或点选家具不算站位。`:s.game.walking?`点击“开始散步”，再控制主角沿地面走到「${name}」（${x}, ${y}）附近。需要真正走一小段路，不能只点选家具。`:s.game.action.kind==='door'?`点击“选中这扇门”，用场景里的开关按钮${s.game.action.open?'开门':'关门'}。如果已经${s.game.action.open?'打开':'关上'}，先切换一次再试。关门时，请让人物离开门口。`:s.game.action.kind==='draw'?`点击“开始画画”，在「${name}」上画自己的图案并保存；只有画纸实际改变才算完成。`:s.game.action.kind==='label'?`请给「${name}」（${x}, ${y}）写标签并保存；同样文字原样保存不重复计次。`:s.game.action.kind==='find'?`请在家园点击「${name}」（${x}, ${y}）。`:s.game.action.kind==='move'?`请进入布置模式，实际移动「${name}」（${x}, ${y}）。`:`请将宠物「${state.pets.find(p=>p.id===s.game.action.petId)?.name||s.game.action.petId}」拖到「${name}」（${x}, ${y}）上，完成${({sit:'坐下',sleep:'休息',drink:'喝水',eat:'吃饭',bathe:'洗澡',swing:'荡秋千',slide:'滑滑梯',ball:'玩球',read:'读书',water:'浇花',dance:'跳舞',picnic:'野餐'})[s.game.action.activity]||'互动'}动作。`;}
     function positionHelp(s){if(s.game.position.kind==='in')return '点击开始摆放，把物品完整拖进绿框房间内部，离开墙边；地板与围墙需要保持完整。';if(s.game.position.kind==='under')return '点击开始摆放，再把物品完全拖进绿框桌子下面；太大时先缩小。桌面摆放不算桌下。';
         const state=getState(),name=id=>state.catalog.find(i=>i.id===id)?.zh||'物品',binding=s.game.position;
-        const target=name(binding.target.itemId),anchors=binding.anchors.map(a=>`「${name(a.itemId)}」（${a.x}, ${a.y}）`).join('和');
+        const target=name(binding.target.itemId),anchors=binding.anchors.map(a=>`「${name(a.itemId)}」（${coordinateText(a.x)}, ${coordinateText(a.y)}）`).join('和');
         const instruction={behind:'后方：从我们看过去，在它画面上侧的地面上，左右对齐并靠近；不要放到桌面',left:'画面左侧，靠近它并放在同一横排',right:'画面右侧，靠近它并放在同一横排','next to':'左右紧挨着的位置，不要重叠',near:'附近，可以放在上下左右；不要重叠',between:'之间，与两件参照物在同一横排',on:'桌面上；要实际放到桌面槽位，不是只与桌子重叠'}[binding.kind];
         return `把「${target}」放到${anchors}${instruction}。点击“开始摆放”，再实际拖动物品。`;
     }
+    function preparationHint(mode){
+        if(['walk','stand','run','jump'].includes(mode))return '请先摆放并认识椅子或桌子，给散步留出通路，再邀请伙伴一起玩。';
+        return {
+            talk:'先摆放一本书或一把椅子，安置伙伴，再选择适合已学词的对话故事。',
+            door:'请先摆放真正可开关的木屋门墙或石堡门墙，再邀请伙伴一起检查家门。',
+            draw:'请先摆放并认识画纸，再邀请伙伴一起画画。',
+            write:'还没有适合当前道具和已学词的标签故事。可以先玩找物游戏，或自由给物品写标签。',
+            read:'请先认识一个家中物品，并摆放至少两种不同物品、安置一位伙伴，再来玩听读找物。',
+            listen:'请先认识一个家中物品，并摆放至少两种不同物品、安置一位伙伴，再来玩听读找物。',
+            place:'当前缺少已认识的物品、参照物或可摆放的空位。请先认识球和椅子，或书和桌子；“之间”需要两件分开的参照物。',
+            count:'请在视野中摆放一至十件同类物品（书、杯子、球、水果或鸡蛋），先认识这种物品，再和家园伙伴来数一数。也可以调整视野后重试。'
+        }[mode];
+    }
     async function generate(s,turn=0,onlyStoryId=null){
+        const ticket=s.menuTicket,current=()=>valid(s)&&s.menuTicket===ticket;
         if(turn===0)s.continuation=null;
         else if(s.game?.pair&&s.saved)s.continuation={pair:s.game.pair,objectId:s.game.action.objectId,petId:s.game.action.petId};
         s.bodyView?.destroy();s.bodyView=null;s.game=null;s.walkTrace=null;s.jumpTrace=null;s.counted=new Set();s.ready=false;s.response=null;s.answered=false;s.acted=false;s.saved=false;s.heard=false;s.requestReady=false;s.comprehensionInput=s.mode;s.assisted=false;s.attempts=0;s.turn=turn;s.receipt=crypto.randomUUID();getState().preparePractice?.();onChange();s.view.message('正在为需要复习的词语准备情境…');
-        const state=getState(),index=await loadWordLexicon(s.language),read=await languageTreeStore.read(wordTreeKey(s.key,s.language));if(!valid(s))return;
+        const state=getState(),index=await loadWordLexicon(s.language);if(!current())return;
+        const read=await languageTreeStore.read(wordTreeKey(s.key,s.language));if(!current())return;
         if(!read.persisted)throw Error('本地学习记录暂时不可用');
         const now=Date.now(),words=homePracticeWords(read.state,index,3,now),actions=homeGameActions(s.mode,state.objects,state.pets,state.catalog);
-        if(!actions.length)throw Error('当前场景缺少可用道具或宠物，请先摆放相关物品并安置宠物。');
+        if(!actions.length)throw Error(preparationHint(s.mode)||'当前场景缺少可用道具或宠物，请先摆放相关物品并安置宠物。');
         const aiActions=actions.slice(0,24),args={mode:s.mode,words,index,actions:aiActions,objects:state.objects.filter(o=>aiActions.some(a=>a.objectId===o.id)),catalog:state.catalog,turn};
         let authored=null;
         try{authored=await loadAuthored(index);}catch{/* The existing AI route remains available if the authored file cannot load. */}
-        if(!valid(s))return;
+        if(!current())return;
         if(onlyStoryId)authored={...authored,games:(authored?.games||[]).filter(g=>g.id===onlyStoryId)};
         if(s.arc){const allowed=s.arc.objectIds;args.objects=state.objects.filter(o=>!allowed.some(id=>state.objects.find(a=>a.id===id)?.itemId===o.itemId)||allowed.includes(o.id));authored={...authored,games:authored.games.filter(g=>g.id===s.arc.storyId)};}
         s.game=selectAuthoredHomeGame(authored,{...args,arcId:s.arc?.id,countArea:state.countArea,actions:s.arc?.petId?actions.filter(a=>a.petId===s.arc.petId):actions,state:read.state,objects:s.arc?args.objects:state.objects,pets:s.arc?.petId?state.pets.filter(p=>p.id===s.arc.petId):state.pets,played:s.played,continuation:s.continuation,now,newWordBudget:homeNewWordBudget(read.state,now,authored?.policy?.maxNewWordsPerVisit||0)});
         if(!s.game&&onlyStoryId)throw Error('这个准备练习的条件变了，请回到故事重新查看需要准备什么。');
         if(!s.game&&s.arc)throw Error('这一步需要原来的物品、可用位置和本次的新词余量。可以先自由布置或休息，下次继续故事。');
         if(!s.game&&s.continuation)throw Error('刚才的伙伴或道具暂时不可用。请恢复它们后重试，或选择其他游戏。');
-        if(!s.game&&['walk','stand','run','jump'].includes(s.mode))throw Error('请先摆放并认识椅子或桌子，给散步留出通路，再邀请伙伴一起玩。');
-        if(!s.game&&s.mode==='talk')throw Error('先摆放一本书或一把椅子，安置伙伴，再选择适合已学词的对话故事。');
-        if(!s.game&&s.mode==='door')throw Error('请先摆放真正可开关的木屋门墙或石堡门墙，再邀请伙伴一起检查家门。');
-        if(!s.game&&s.mode==='draw')throw Error('请先摆放并认识画纸，再邀请伙伴一起画画。');
-        if(!s.game&&s.mode==='write')throw Error('还没有适合当前道具和已学词的标签故事。可以先玩找物游戏，或自由给物品写标签。');
-        if(!s.game&&['read','listen'].includes(s.mode))throw Error('请先认识一个家中物品，并摆放至少两种不同物品、安置一位伙伴，再来玩听读找物。');
-        if(!s.game&&s.mode==='place')throw Error('当前缺少已认识的物品、参照物或可摆放的空位。请先认识球和椅子，或书和桌子；“之间”需要两件分开的参照物。');
-        if(!s.game&&s.mode==='count')throw Error('请在视野中摆放一至十件同类物品（书、杯子、球、水果或鸡蛋），先认识这种物品，再和家园伙伴来数一数。也可以调整视野后重试。');
-        if(!s.game){if(!words.length)throw Error('还没有适合本轮的词语。可以在找物游戏中认识家里已有的物品，或先到岛屿学习。');const result=await s.voice.judge(homeGameMessages(args),s.abort.signal,{maxTokens:900});if(!valid(s))return;s.game=validateHomeGame(result,args);}
+        if(!s.game&&preparationHint(s.mode))throw Error(preparationHint(s.mode));
+        if(!s.game){if(!words.length)throw Error('还没有适合本轮的词语。可以在找物游戏中认识家里已有的物品，或先到岛屿学习。');const result=await s.voice.judge(homeGameMessages(args),s.abort.signal,{maxTokens:900});if(!current())return;s.game=validateHomeGame(result,args);}
         if(!s.game.choices&&!s.game.listenAction)s.assisted=homeGameExposesTarget(s.game,index,state.objects);
         if(s.game.listenAction||s.game.choices)s.assisted=homeComprehensionExposesTarget(s.game,index,state.objects);
-        const exercise=()=>{if(!valid(s))return;s.ready=true;onChange();s.view.visible(true);if(s.game.listenAction){actionListening(s);return;}if(s.game.counting){
+        const exercise=()=>{if(!current())return;s.ready=true;onChange();s.view.visible(true);if(s.game.listenAction){actionListening(s);return;}if(s.game.counting){
             s.view.message('先在绿框内逐个点过要数的物品；有圆点标记的不用再点。');
             s.view.list([s.view.button('选择其他游戏',()=>menu(s))]);const request=document.createElement('p');request.textContent=s.game.prompt;s.view.body.prepend(request);return;
         }if(s.game.choices){
@@ -139,7 +154,7 @@ export function createHomeLanguageGame({getState,onChange=()=>{},voiceFactory=cr
         }if(s.mode==='write'){
             s.view.message(s.game.prompt+'\n'+actionHelp(s));s.view.list([s.view.button('给物品写标签',()=>{const receipt=s.receipt;if(valid(s))getState().editLabel?.(s.game.action.objectId,{prompt:s.game.prompt,examples:[s.game.answer,...(s.game.alternatives||[]).map(a=>a.answer)],onHint:()=>{if(valid(s)&&s.receipt===receipt)s.assisted=true;}});}),s.view.button('看一个例子',()=>{s.assisted=true;s.view.message('可以写：'+s.game.answer+'\n也可以写：'+(s.game.alternatives||[]).map(a=>a.answer).join(' / '));}),s.view.button('检查并保存练习',()=>run(s,()=>persist(s))),s.view.button('选择其他游戏',()=>menu(s))]);return;
         }s.view.exercise({prompt:s.game.prompt,words:s.game.words,showWords:false,example:s.game.answer,onHint:()=>{s.assisted=true;},onSpeak:()=>run(s,async()=>{s.assisted=true;await s.voice.speak(s.game.answer,s.language==='zh'?'zh-CN':s.language,s.abort.signal);})});if(s.game.bodyCue){s.view.body.prepend(s.view.button('看看伙伴指哪里',()=>run(s,()=>showBody(s))));s.view.message('先看角色画上的标记，再用当前学习语言回答；需要时可以查看提示。');}else s.view.message('先回应，再在家园完成动作。此窗口不会阻挡场景操作。');};
-        const begin=()=>{exercise();if(valid(s)&&s.game.intro)s.view.storyContext(s.game.intro);};
+        const begin=()=>{exercise();if(current()&&s.game?.intro)s.view.storyContext(s.game.intro);};
         if(s.game.intro){
             const pet=state.pets.find(p=>p.id===s.game.action.petId)||state.pets[0],actor={id:'home-pet:'+pet.id,name:pet.name||'家园伙伴',locationLabel:state.homeName?'家园 · '+state.homeName:'家园'};
             s.view.visible(false);s.introRoot=document.createElement('div');s.introRoot.style.zIndex='110';document.body.append(s.introRoot);
@@ -148,14 +163,18 @@ export function createHomeLanguageGame({getState,onChange=()=>{},voiceFactory=cr
         }else begin();
     }
     function missingStory(s,id,message){
+        const ticket=s.menuTicket,current=()=>valid(s)&&s.menuTicket===ticket;
         s.view.list([s.view.button('重新准备这个故事',()=>run(s,async()=>{
-            const result=await languageTreeStore.update(wordTreeKey(s.key,s.language),state=>{if(!valid(s))throw Error('故事已结束');resetHomeStory(state,s.homeId,id);});
-            if(!result.persisted)throw Error('重新准备的进度尚未保存，请重试');if(valid(s))await startStory(s,id);
+            const result=await languageTreeStore.update(wordTreeKey(s.key,s.language),state=>{if(!current())throw Error('故事已结束');resetHomeStory(state,s.homeId,id);});
+            if(!current())return;if(!result.persisted)throw Error('重新准备的进度尚未保存，请重试');await startStory(s,id);
         })),s.view.button('选择其他游戏',()=>menu(s))]);throw Error(message);
     }
     async function startStory(s,id){
+        const ticket=s.menuTicket,current=()=>valid(s)&&s.menuTicket===ticket;
         s.returnArc=null;
-        const index=await loadWordLexicon(s.language),data=await loadAuthored(index),read=await languageTreeStore.read(wordTreeKey(s.key,s.language));if(!valid(s))return;
+        const index=await loadWordLexicon(s.language);if(!current())return;
+        const data=await loadAuthored(index);if(!current())return;
+        const read=await languageTreeStore.read(wordTreeKey(s.key,s.language));if(!current())return;
         if(!read.persisted)throw Error('故事进度暂时无法读取，请重试');
         const arc=data?.arcs?.find(a=>a.id===id);if(!arc)throw Error('这个故事暂时不可用');
         const progress=homeStoryProgress(read.state,s.homeId,id),step=arc.steps[progress.next];
@@ -163,12 +182,12 @@ export function createHomeLanguageGame({getState,onChange=()=>{},voiceFactory=cr
             s.arc=null;s.game=null;getState().preparePractice?.();onChange();s.view.message(arc.ending);
             s.view.list([s.view.button('再玩一次这个故事',()=>run(s,async()=>{
                 const result=await languageTreeStore.update(wordTreeKey(s.key,s.language),state=>{
-                    if(!valid(s))throw Error('故事已结束');
+                    if(!current())throw Error('故事已结束');
                     // A second click or another page must not reset an ongoing replay.
                     replayHomeStory(state,s.homeId,id,arc.steps.length);
                 });
                 if(!result.persisted)throw Error('重玩进度尚未保存，请重试');
-                if(valid(s))await startStory(s,id);
+                if(current())await startStory(s,id);
             })),s.view.button('选择其他游戏',()=>menu(s))]);return;
         }
         const lesson=data.games.find(g=>g.id===step.storyId),homeState=getState();
@@ -205,7 +224,7 @@ export function createHomeLanguageGame({getState,onChange=()=>{},voiceFactory=cr
         if(info.futureItems.length||['items','layout','saved-object','choices'].includes(info.status))rows.push(s.view.button('去布置家园',()=>{close();getState().openBuild?.();}));
         rows.push(s.view.button('重新检查准备情况',()=>run(s,()=>startStory(s,arc.id))),s.view.button('选择其他游戏',()=>menu(s)));s.view.list(rows);
     }
-    async function menu(s){s.arc=null;s.returnArc=null;s.game=null;const ticket=s.menuTicket=(s.menuTicket||0)+1;onChange();s.view.message('选一件想和伙伴一起做的事。');const rows=Object.entries(HOME_LANGUAGE_MODES).map(([id,title])=>s.view.button(title,()=>run(s,async()=>{s.menuTicket++;s.mode=id;await generate(s);})));s.view.list(rows);
+    async function menu(s){s.actionTicket=(s.actionTicket||0)+1;s.busy=false;s.view.phase('ready');s.arc=null;s.returnArc=null;s.game=null;s.ready=false;s.answered=false;s.acted=false;s.walkTrace=null;s.jumpTrace=null;s.requestReady=false;s.counted=new Set();s.bodyView?.destroy();s.bodyView=null;const ticket=s.menuTicket=(s.menuTicket||0)+1;onChange();s.view.message('选一件想和伙伴一起做的事。');const rows=Object.entries(HOME_LANGUAGE_MODES).map(([id,title])=>s.view.button(title,()=>run(s,async()=>{s.menuTicket++;s.mode=id;await generate(s);})));s.view.list(rows);
         try{
             const index=await loadWordLexicon(s.language),data=await loadAuthored(index),read=await languageTreeStore.read(wordTreeKey(s.key,s.language));if(!valid(s)||s.menuTicket!==ticket||s.game||!read.persisted)return;
             const state=getState(),args={state:read.state,homeId:s.homeId,index,objects:state.objects,pets:state.pets,catalog:state.catalog,now:Date.now(),countArea:state.countArea};

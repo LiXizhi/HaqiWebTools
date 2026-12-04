@@ -2688,6 +2688,10 @@
       },
       "existingSteps": [
         {
+          "courseId": "en-hanzi-01",
+          "stepId": "conversation-2"
+        },
+        {
           "courseId": "en-hanzi-09",
           "stepId": "conversation-1"
         }
@@ -5909,10 +5913,6 @@
         "writing": true
       },
       "existingSteps": [
-        {
-          "courseId": "en-hanzi-01",
-          "stepId": "conversation-2"
-        },
         {
           "courseId": "en-desert-01",
           "stepId": "conversation-2"

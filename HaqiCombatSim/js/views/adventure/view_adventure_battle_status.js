@@ -1,5 +1,5 @@
 import {battleUnitDisplayName} from '../../battle_unit_labels.js';
-import {fill} from '../../locale_runtime.js';
+import {fill,tr} from '../../locale_runtime.js';
 import {drawSchoolIcon} from '../../card_renderer.js';
 import {battleStatusEffects} from './view_adventure_overhead_status.js';
 
@@ -11,12 +11,12 @@ export function battleStatusLabels(unit,battle) {
 export function createBattleRoster(battle,side,{heroId,canTarget,target,targetHint=()=>'',el,button,schoolNames}) {
     const crowded=Object.values(battle.sides).some(units=>units.length>=3);
     const roster=el('div',`battle-roster roster-${side}${crowded?' roster-crowded':''}`);
-    roster.setAttribute('aria-label',side==='far'?'敌方队伍状态':'我方队伍状态');
+    roster.setAttribute('aria-label',tr(side==='far'?'敌方队伍状态':'我方队伍状态'));
     const entries=[];
     for(const unit of battle.sides[side]){
         const self=unit.id===heroId,displayName=battleUnitDisplayName(battle,unit);
         const school=schoolNames[unit.school]?unit.school:'balance',icon=el('canvas','combatant-school');
-        icon.width=48;icon.height=48;icon.title=schoolNames[school]||'平衡';
+        icon.width=48;icon.height=48;icon.title=tr(schoolNames[school]||'平衡');
         icon.setAttribute('role','img');icon.setAttribute('aria-label',icon.title);
         const context=icon.getContext('2d');
         if(context)drawSchoolIcon(context,school,24,24,36);

@@ -14238,7 +14238,7 @@
         ]
       },
       "intro": "明天我想和你一起画画，今天先准备一个小角落。table 就是桌子。我们先选好一张桌子，后面的纸和铅笔都放在这里。你愿意帮我吗？",
-      "prompt": "What do we need for our snack?",
+      "prompt": "What do we need for our drawing corner?",
       "answer": "A table.",
       "reply": "Let us find the table.",
       "introduces": [
@@ -19006,7 +19006,7 @@
         ]
       },
       "intro": "我想和你玩一个上下摆放的小游戏。table 是桌子。先说 A table.，再帮我找一张桌子，看看桌腿之间的空间。",
-      "prompt": "What do we need for our snack?",
+      "prompt": "What do we need for our game?",
       "answer": "A table.",
       "reply": "Let us find the table.",
       "introduces": [
@@ -27535,7 +27535,7 @@
         ]
       },
       "intro": "我的脚有点不舒服，想停下来。hurt 是疼。Does it hurt? 是“疼吗？”你可以先问我，不用猜我的感受。",
-      "prompt": "Can you ask how I feel?",
+      "prompt": "Can you ask if my foot hurts?",
       "answer": "Does it hurt?",
       "reply": "Yes. Please help me.",
       "replyGloss": "疼。请帮帮我。",
@@ -28473,7 +28473,7 @@
         ]
       },
       "intro": "我想和你准备一个小小故事角。先选一张桌子，等会儿把数书的结果记在这里。table 是桌子。说A table.，再把家园里的桌子点给我看。",
-      "prompt": "What do we need for our snack?",
+      "prompt": "What do we need for our story corner?",
       "answer": "A table.",
       "reply": "Let us find the table.",
       "introduces": [

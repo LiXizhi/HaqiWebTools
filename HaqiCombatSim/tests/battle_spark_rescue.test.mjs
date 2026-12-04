@@ -200,12 +200,12 @@ test('escort dialogue recalls only a solved camp agreement and reacts to the act
  move(s,7);move(s,2);assert.match(spark.sparkRescueStory(s).text,/灯台就在前面/);
 });
 
-function render(save,action=()=>true,close=()=>{},leave=()=>{}){
+function render(save,action=()=>true,close=()=>{},leave=()=>{},message=''){
  const all=[],document={activeElement:null};
  function el(tag,className='',...children){const n={tag,className,children,attributes:{},dataset:{},textContent:typeof children[0]==='string'?children[0]:'',append(...c){this.children.push(...c);},replaceChildren(...c){this.children=c;},setAttribute(k,v){this.attributes[k]=v;},addEventListener(type,handler){this['on'+type]=handler;},getClientRects(){return [{}];},querySelectorAll(){return all.filter(n=>(n.tag==='button'&&!n.disabled&&n.tabIndex!==-1)||n.tag==='summary');},focus(){document.activeElement=this;},querySelector(){return all.find(n=>n.className==='spark-route-cell current')||null;}};all.push(n);return n;}
  const context=vm.createContext({...spark,tr,fill,setText,document,el,createCloseButton:click=>Object.assign(el('button','close-button'),{click}),button:(label,click,cls='')=>Object.assign(el('button',cls,tr(label)),{click})});
  vm.runInContext(fs.readFileSync(new URL('../js/views/adventure/view_spark_rescue.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('export function','function'),context);
- context.renderSparkRescue(el('root'),{save,focus:true},{action,close,leave});return {all,document};
+ context.renderSparkRescue(el('root'),{save,focus:true,message},{action,close,leave});return {all,document};
 }
 
 test('every reachable escort branch either offers a move, a useful pause, or a valid retreat',()=>{
@@ -386,4 +386,18 @@ test('dungeon controller persists rescue before repaint and rejects stale or cha
  const active=callbacks;state.roleEpoch++;assert.equal(active.action({step:'move',to:17}),false);active.close();assert.equal(closed,0);
  state.roleEpoch--;controller.paintSparkRescue();callbacks.close();assert.equal(closed,1);
  state.save.position.x+=111;assert.equal(controller.openSparkRescue(),false);
+});
+
+
+test('starting the light response reads its instruction once and keeps it after retry feedback',()=>{
+ const s=ready();walk(s,'shelter',shelter);
+ const start=apply(s,content,{step:'signal-start'});
+ const first=render(s,()=>true,()=>{},()=>{},start.message);
+ assert.equal(first.all.filter(n=>n.textContent===start.message).length,1);
+ assert.equal(first.all.find(n=>n.attributes.role==='status').textContent,start.message);
+ const bad=apply(s,content,{step:'signal-pulse',lit:false});
+ const retry=render(s,()=>true,()=>{},()=>{},bad.message);
+ assert.equal(retry.all.filter(n=>n.textContent===start.message).length,1);
+ assert.equal(retry.all.find(n=>n.attributes.role==='status').textContent,bad.message);
+ assert.ok(retry.all.some(n=>n.textContent==='灯光回应 · 0/3'));
 });

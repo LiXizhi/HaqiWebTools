@@ -412,6 +412,7 @@ export function createPanelController(options) {
         }
         if (activePanel === 'dungeons') {
             renderDungeons(nodes.overlay, { ...model(), dungeonId: dungeonTargetId }, {
+                quests: () => openPanel('quests', { questId: A.currentQuest(getContext().save, getContext().assets.content)?.id }),
                 close: () => {
                     if (islandSocial().state().pickingDungeon) {
                         islandSocial().cancelDungeonPick();

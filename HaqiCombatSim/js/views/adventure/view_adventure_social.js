@@ -7,6 +7,7 @@ import {renderPartnerProfile} from './view_adventure_social_profile.js';
 import {el, button} from './primitives.js';
 import {createCloseButton} from '../../ui/controls.js';
 import {dungeonStaminaHint} from '../../adventure_stamina_core.js';
+import {dungeonChallengeLevel} from '../../adventure_dungeon_intel_core.js';
 import {tr,fill} from '../../locale_runtime.js';
 import {drawSchoolIcon} from '../../card_renderer.js';
 const schoolNames={fire:'烈火',ice:'寒冰',storm:'风暴',life:'生命',death:'死亡'};
@@ -60,7 +61,7 @@ export function renderSocial(root,state,kind,cb){
         else if(dungeon?.kind)hintLines.push(fill(`固定 {v0}v{v1} · 可使用宠物或组队`,{v0:String(dungeon.partySize),v1:String(dungeon.partySize)}).text);
         if(dungeon?.kind)hintLines.push('按阵位顺序选取出战单位，多余伙伴作为候补；没有组队伙伴时使用当前宠物阵容。');
         if(dungeon){
-            hintLines.push(fill(`首领：{v0} · 建议 {v1} 级`,{v0:String(dungeon.boss?.name||'未知'),v1:String(dungeon.recommendedLevel||1)}).text);
+            hintLines.push(fill(`首领：{v0} · 建议 {v1} 级`,{v0:String(dungeon.boss?.name||'未知'),v1:String(state.partyDungeonLevel||dungeonChallengeLevel(dungeon))}).text);
             const stamina=dungeonStaminaHint(dungeon);
             if(stamina)hintLines.push(stamina.min===stamina.max?fill(`战斗消耗精力 {v0}`,{v0:String(stamina.max)}).text:fill(`战斗消耗精力 {v0}–{v1}`,{v0:String(stamina.min),v1:String(stamina.max)}).text);
             hintLines.push(canCoop?'开放空位后，伙伴会自动加入；也可在下方主动邀请。':'此副本暂仅支持单人出发。');

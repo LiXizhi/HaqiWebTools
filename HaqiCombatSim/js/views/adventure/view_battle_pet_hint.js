@@ -63,8 +63,11 @@ export function updateBattlePetHint(root,battle,save,content,canvas){
     bubble.dataset.petId=pet?.id||'';
     const x=canvas.offsetLeft+pet.x,y=canvas.offsetTop+pet.y-pet.head;
     const statusRects=canvas.battleStatusRects||[];
-    const layoutKey=JSON.stringify([pet.id,x,y,root.clientWidth,root.clientHeight,bubble.offsetWidth,bubble.offsetHeight,statusRects.map(({x,y,width,height})=>[x,y,width,height])]);
-    if(bubble.lastLayoutKey===layoutKey)return;
+    const controls=(root.battleHintObstacles||[]).filter(node=>!node.hidden&&node.offsetWidth&&node.offsetHeight);
+    const bounds=controls.length?root.getBoundingClientRect():null;
+    const controlRects=controls.map(node=>{const rect=node.getBoundingClientRect();return {x:rect.left-bounds.left,y:rect.top-bounds.top,width:rect.width,height:rect.height};});
+    const layoutKey=JSON.stringify([pet.id,x,y,root.clientWidth,root.clientHeight,bubble.offsetWidth,bubble.offsetHeight,[...statusRects,...controlRects].map(({x,y,width,height})=>[x,y,width,height])]);
+    if(bubble.lastLayoutKey===layoutKey){bubble.hidden=!!bubble.lastLayoutHidden;return;}
     bubble.lastLayoutKey=layoutKey;
     // Grow rightwards from the pet instead of centering over the hero. On narrow
     // screens wrap the text within the remaining space rather than shifting left.
@@ -73,11 +76,13 @@ export function updateBattlePetHint(root,battle,save,content,canvas){
     const width=bubble.offsetWidth,height=bubble.offsetHeight;
     bubble.style.left=`${left}px`;bubble.style.top=`${Math.max(8,y-height-8)}px`;
     bubble.style.setProperty('--pet-hint-tail',`${Math.max(14,Math.min(width-14,x-left))}px`);
-    const obstacles=statusRects.map(rect=>({...rect,x:rect.x+canvas.offsetLeft,y:rect.y+canvas.offsetTop}));
+    const obstacles=[...statusRects.map(rect=>({...rect,x:rect.x+canvas.offsetLeft,y:rect.y+canvas.offsetTop})),...controlRects];
+    // Passive advice must leave the hand and action buttons available on phones.
     // Actor speech is laid out afterwards, above this hint when their columns overlap.
     if(obstacles.length){
         placeActorSpeech(bubble,root,{x:left+width/2-14,y},obstacles,{x,y});
     }
+    bubble.lastLayoutHidden=bubble.hidden;
 }
 
 const battleSpeechStates=new WeakMap();

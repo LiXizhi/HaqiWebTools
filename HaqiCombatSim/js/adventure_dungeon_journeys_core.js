@@ -1,8 +1,9 @@
 import {resolveParams} from './combat_params_core.js';
 import {dungeonTacticsProfile} from './dungeon_tactics_core.js';
+import {arenaEnemySummary} from './adventure_dungeon_intel_core.js';
 
 // Authored Web adventures use exported kids templates. No original Lua story is implied.
-export function journeyDungeons(worlds,config,monsters=null,params={}){
+export function journeyDungeons(worlds,config,monsters=null,params={},previewMonsters=monsters){
     if(!config)return [];
     if(config.version!==1||!Array.isArray(config.entries))throw Error('岛屿副本配置无效');
     const balance=resolveParams({cards:{}},params).dungeonJourney;
@@ -13,12 +14,21 @@ export function journeyDungeons(worlds,config,monsters=null,params={}){
         const supported=source.arenas.filter(a=>!a.blocked?.length);
         if(!supported.length)throw Error('副本没有可用关卡：'+entry.name);
         const tower=entry.kind==='tower';
-        if(tower&&monsters)supported.sort((a,b)=>monsters[a.monsterIds[0]].hp-monsters[b.monsterIds[0]].hp);
+        if(tower)supported.sort((a,b)=>(arenaEnemySummary(a,monsters)?.firstHp||0)-(arenaEnemySummary(b,monsters)?.firstHp||0));
         const count=tower?entry.floors:(entry.arenaCount||supported.length);
         const arenas=Array.from({length:count},(_,i)=>{
             const arena=structuredClone(supported[Math.min(supported.length-1,Math.floor(i*supported.length/count))]);
             arena.id=`${entry.id}:floor-${i+1}`;
             arena.blocked=[];
+            if(entry.enemyTemplateIds?.length&&previewMonsters){
+                const id=entry.enemyTemplateIds[Math.min(entry.enemyTemplateIds.length-1,Math.floor(i*entry.enemyTemplateIds.length/count))];
+                arena.enemySummary=arenaEnemySummary({monsterIds:[id]},previewMonsters);
+            }
+            if(arena.enemySummary){
+                const summary=arena.enemySummary;
+                const levels=Array.from({length:tower?1:entry.partySize},(_,slot)=>summary.levels[slot%summary.levels.length]);
+                arena.enemySummary={...summary,minLevel:Math.min(...levels),maxLevel:Math.max(...levels),count:levels.length,levels};
+            }
             if(monsters){
                 let ids=entry.enemyTemplateIds?.length?[entry.enemyTemplateIds[Math.min(entry.enemyTemplateIds.length-1,Math.floor(i*entry.enemyTemplateIds.length/count))]]:arena.monsterIds||arena.slots.filter(Boolean);
                 if(ids.some(id=>!monsters[id]))throw Error('岛屿副本怪物来源缺失：'+entry.id);
@@ -32,6 +42,7 @@ export function journeyDungeons(worlds,config,monsters=null,params={}){
                     ids=[id];
                 }else ids=Array.from({length:entry.partySize},(_,slot)=>ids[slot%ids.length]);
                 arena.slots=ids;arena.monsterIds=ids;
+                arena.enemySummary=arenaEnemySummary(arena,monsters);
             }
             return arena;
         });

@@ -20,7 +20,7 @@ export function projectRuntimeData(relativePath, value) {
             worlds: value.worlds.map(row => ({
                 ...pick(row, ['id', 'name', 'playable', 'recommendedLevel', 'monsterCount', 'bossArenaId', 'battleRewards', 'mapInfo', 'loaded']),
                 boss: row.boss ? {...pick(row.boss, ['name', 'source', 'level']), attributes: pick(row.boss.attributes, ['asset'])} : null,
-                arenas: row.arenas.map(arena => pick(arena, ['id', 'blocked'])),
+                arenas: row.arenas.map(arena => pick(arena, ['id', 'blocked', 'enemySummary'])),
             })),
         };
         case 'monster-art.json': return {

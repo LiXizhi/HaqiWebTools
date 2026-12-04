@@ -14,7 +14,7 @@ export function prepareDungeonBundle(catalog,cards,names,rules){
             xp:d.arenas.some(a=>!a.blocked.length&&a.monsterIds.some(id=>content.monsters[id]?.xp>0)),
             coins:d.arenas.some(a=>!a.blocked.length&&a.monsterIds.some(id=>content.monsters[id]?.coins>0)),
         },
-        mapInfo:content.worldMapIndex.islands[d.id],arenas:d.arenas.map(a=>({id:a.id,blocked:a.blocked})),loaded:false,
+        mapInfo:content.worldMapIndex.islands[d.id],arenas:d.arenas.map(a=>({id:a.id,blocked:a.blocked,enemySummary:a.enemySummary})),loaded:false,
     }))};
     return {index,payload};
 }

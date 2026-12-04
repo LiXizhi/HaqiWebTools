@@ -20,8 +20,23 @@ import {syncEquipmentInstances} from '../js/adventure_equipment_instances_core.j
 import {counterReadyText,tacticalIntentPanel} from '../js/views/adventure/view_tactical_intents.js';
 import {installDungeonIndex} from '../js/adventure_dungeons_core.js';
 import {renderDungeons} from '../js/views/adventure/view_adventure_dungeons.js';
+import {dungeonList} from '../js/adventure_dungeon_recommendations_core.js';
 
-test('tracked dungeon cards are visible on their own page while ordinary entry keeps the island filter',t=>{
+test('an empty recommendation opens quests without changing dungeon or team state',t=>{
+ fakeDom(t);
+ const root=new Element('div'),opened=[],content={dungeons:[]},save={level:1,dungeonRuns:{}};
+ const before=JSON.stringify(save),cb={close:()=>opened.push('close'),quests:()=>opened.push('quests')};
+ const text=node=>node.textContent??node.children.map(text).join('');
+ renderDungeons(root,{assets:{content},save},cb);
+ root.querySelectorAll('button').find(b=>text(b)==='查看冒险任务').onclick();
+ assert.deepEqual(opened,['quests']);assert.equal(JSON.stringify(save),before);
+ renderDungeons(root,{assets:{content},save,social:{pickingDungeon:true}},cb);
+ assert.ok(!root.querySelectorAll('button').some(b=>text(b)==='查看冒险任务'));
+ root.querySelectorAll('button').find(b=>text(b)==='返回冒险').onclick();
+ assert.deepEqual(opened,['quests','close']);assert.equal(JSON.stringify(save),before);
+});
+
+test('tracked dungeon cards are visible on their own page while ordinary entry recommends playable content',t=>{
  fakeDom(t);
  const read=name=>JSON.parse(fs.readFileSync(new URL(`../data/adventure/${name}.json`,import.meta.url)));
  const content=read('chapter');installDungeonIndex(content,read('dungeon-index'));
@@ -30,18 +45,18 @@ test('tracked dungeon cards are visible on their own page while ordinary entry k
  const text=node=>node.textContent??node.children.map(text).join('');
  const target=content.dungeons.find(d=>d.id==='dungeon:CrazyTower_1_to_5');
  renderDungeons(root,{assets:{content},save},cb);
- assert.equal(root.querySelectorAll('button').find(b=>b.dataset.filter==='island').getAttribute('aria-pressed'),'true');
+ assert.equal(root.querySelectorAll('button').find(b=>b.dataset.filter==='recommended').getAttribute('aria-pressed'),'true');
  assert.ok(!root.querySelectorAll('.dungeon-card').some(card=>text(card.querySelector('h3'))===target.name));
  renderDungeons(root,{assets:{content},save,dungeonId:target.id},cb);
  const card=root.querySelectorAll('.dungeon-card').find(row=>text(row.querySelector('h3'))===target.name);
  assert.ok(card);card.querySelector('button').onclick();assert.deepEqual(opened,[target.id]);
- const rows=content.dungeons.filter(d=>d.kind!=='city'&&d.playable&&!/Instance_Test/i.test(d.id)).sort((a,b)=>a.recommendedLevel-b.recommendedLevel);
+ const rows=dungeonList({content,save,filter:'all'});
  assert.ok(rows.length>6);const late=rows.at(-1);
  renderDungeons(root,{assets:{content},save,dungeonId:late.id},cb);
  assert.ok(root.querySelectorAll('.dungeon-card').some(row=>text(row.querySelector('h3'))===late.name));
  assert.ok(text(root.querySelector('.dungeon-pagination')).includes(`${Math.floor((rows.length-1)/6)+1} /`));
  renderDungeons(root,{assets:{content},save},cb);
- assert.equal(root.querySelectorAll('button').find(b=>b.dataset.filter==='island').getAttribute('aria-pressed'),'true');
+ assert.equal(root.querySelectorAll('button').find(b=>b.dataset.filter==='recommended').getAttribute('aria-pressed'),'true');
 });
 
 class Element {

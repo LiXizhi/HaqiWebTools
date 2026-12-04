@@ -581,6 +581,9 @@ export function createLocalPlay(api) {
         get second() {
             return session?.second;
         },
+        get lineupCount() {
+            return session?.formation.slots.filter(Boolean).length || 0;
+        },
         get busy() {
             return busy;
         },

@@ -11,6 +11,7 @@ import {playerSpec} from '../../adventure_core.js';
 import {dungeonProgress} from '../../adventure_coop_core.js';
 import {SPARK_DUNGEON} from '../../spark_rescue_core.js';
 import {dungeonWatchStory} from '../../dungeon_watch_story_core.js';
+import {dungeonChallengeLevel} from '../../adventure_dungeon_intel_core.js';
 
 export function renderDungeonJourney(root,{assets,save,dungeon:d,restart=false},cb){
     root.replaceChildren();root.className='overlay visible';
@@ -22,7 +23,7 @@ export function renderDungeonJourney(root,{assets,save,dungeon:d,restart=false},
     const returnToSpark=d.id===SPARK_DUNGEON&&complete&&!restart;
     const startOver=!tower&&(restart||(complete&&!returnToSpark));
     modal.append(el('header','modal-header',el('h2','',d.name),createCloseButton(cb.close)),body);root.append(modal);
-    body.append(el('p','',fill('要进入建议 {level} 级的{kind}「{name}」吗？',{level:d.recommendedLevel,kind:tower?'试炼之塔':'精英副本',name:d.name}).text));
+    body.append(el('p','',fill('要进入建议 {level} 级的{kind}「{name}」吗？',{level:dungeonChallengeLevel(d,save),kind:tower?'试炼之塔':'精英副本',name:d.name}).text));
     const watch=dungeonWatchStory(save,d,startOver?[]:cleared);
     if(watch){
         const story=el('section','journey-entry-story');story.setAttribute('data-story-id',watch.id);story.setAttribute('aria-label',tr(watch.title));

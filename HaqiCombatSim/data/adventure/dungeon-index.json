@@ -36,7 +36,17 @@
       "arenas": [
         {
           "id": "dungeon:Instance_Test:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 18,
+            "maxLevel": 18,
+            "count": 2,
+            "levels": [
+              18,
+              18
+            ],
+            "firstHp": 490
+          }
         }
       ],
       "loaded": false
@@ -76,15 +86,45 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_FireCavern:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 5,
+            "maxLevel": 5,
+            "count": 2,
+            "levels": [
+              5,
+              5
+            ],
+            "firstHp": 440
+          }
         },
         {
           "id": "dungeon:HaqiTown_FireCavern:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 5,
+            "maxLevel": 7,
+            "count": 2,
+            "levels": [
+              5,
+              7
+            ],
+            "firstHp": 440
+          }
         },
         {
           "id": "dungeon:HaqiTown_FireCavern:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 10,
+            "maxLevel": 12,
+            "count": 2,
+            "levels": [
+              12,
+              10
+            ],
+            "firstHp": 1290
+          }
         }
       ],
       "loaded": false
@@ -124,29 +164,95 @@
       "arenas": [
         {
           "id": "dungeon:FlamingPhoenixIsland_TheGreatTree:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 14,
+            "maxLevel": 14,
+            "count": 2,
+            "levels": [
+              14,
+              14
+            ],
+            "firstHp": 980
+          }
         },
         {
           "id": "dungeon:FlamingPhoenixIsland_TheGreatTree:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 15,
+            "maxLevel": 15,
+            "count": 2,
+            "levels": [
+              15,
+              15
+            ],
+            "firstHp": 1040
+          }
         },
         {
           "id": "dungeon:FlamingPhoenixIsland_TheGreatTree:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 15,
+            "maxLevel": 18,
+            "count": 3,
+            "levels": [
+              15,
+              18,
+              15
+            ],
+            "firstHp": 1040
+          }
         },
         {
           "id": "dungeon:FlamingPhoenixIsland_TheGreatTree:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 17,
+            "maxLevel": 18,
+            "count": 3,
+            "levels": [
+              18,
+              17,
+              18
+            ],
+            "firstHp": 1220
+          }
         },
         {
           "id": "dungeon:FlamingPhoenixIsland_TheGreatTree:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 18,
+            "maxLevel": 25,
+            "count": 4,
+            "levels": [
+              18,
+              25,
+              18,
+              18
+            ],
+            "firstHp": 1220
+          }
         },
         {
           "id": "dungeon:FlamingPhoenixIsland_TheGreatTree:5",
           "blocked": [
             "未支持卡牌：22207"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 30,
+            "count": 4,
+            "levels": [
+              25,
+              30,
+              25,
+              25
+            ],
+            "firstHp": 1640
+          }
         }
       ],
       "loaded": false
@@ -186,31 +292,95 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_LightHouse_S1:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 1,
+            "maxLevel": 1,
+            "count": 1,
+            "levels": [
+              1
+            ],
+            "firstHp": 120
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S1:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 2,
+            "maxLevel": 2,
+            "count": 1,
+            "levels": [
+              2
+            ],
+            "firstHp": 150
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S1:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 3,
+            "maxLevel": 3,
+            "count": 1,
+            "levels": [
+              3
+            ],
+            "firstHp": 150
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S1:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 4,
+            "maxLevel": 4,
+            "count": 1,
+            "levels": [
+              4
+            ],
+            "firstHp": 180
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S1:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 5,
+            "maxLevel": 5,
+            "count": 1,
+            "levels": [
+              5
+            ],
+            "firstHp": 150
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S1:5",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 7,
+            "maxLevel": 7,
+            "count": 1,
+            "levels": [
+              7
+            ],
+            "firstHp": 190
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S1:6",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 5,
+            "maxLevel": 5,
+            "count": 2,
+            "levels": [
+              5,
+              5
+            ],
+            "firstHp": 150
+          }
         }
       ],
       "loaded": false
@@ -250,75 +420,252 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 7,
+            "maxLevel": 7,
+            "count": 1,
+            "levels": [
+              7
+            ],
+            "firstHp": 190
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 9,
+            "maxLevel": 9,
+            "count": 1,
+            "levels": [
+              9
+            ],
+            "firstHp": 200
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 10,
+            "maxLevel": 10,
+            "count": 1,
+            "levels": [
+              10
+            ],
+            "firstHp": 215
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 7,
+            "maxLevel": 7,
+            "count": 2,
+            "levels": [
+              7,
+              7
+            ],
+            "firstHp": 190
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 7,
+            "maxLevel": 9,
+            "count": 2,
+            "levels": [
+              7,
+              9
+            ],
+            "firstHp": 190
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:5",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 9,
+            "maxLevel": 9,
+            "count": 2,
+            "levels": [
+              9,
+              9
+            ],
+            "firstHp": 200
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:6",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 9,
+            "maxLevel": 10,
+            "count": 2,
+            "levels": [
+              9,
+              10
+            ],
+            "firstHp": 200
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:7",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 10,
+            "maxLevel": 15,
+            "count": 2,
+            "levels": [
+              15,
+              10
+            ],
+            "firstHp": 320
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:8",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 10,
+            "maxLevel": 10,
+            "count": 2,
+            "levels": [
+              10,
+              10
+            ],
+            "firstHp": 215
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:9",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 2,
+            "maxLevel": 10,
+            "count": 2,
+            "levels": [
+              2,
+              10
+            ],
+            "firstHp": 105
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:10",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 2,
+            "maxLevel": 2,
+            "count": 2,
+            "levels": [
+              2,
+              2
+            ],
+            "firstHp": 105
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:11",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 2,
+            "maxLevel": 7,
+            "count": 2,
+            "levels": [
+              2,
+              7
+            ],
+            "firstHp": 105
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:12",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 7,
+            "maxLevel": 7,
+            "count": 2,
+            "levels": [
+              7,
+              7
+            ],
+            "firstHp": 180
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:13",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 5,
+            "maxLevel": 7,
+            "count": 2,
+            "levels": [
+              5,
+              7
+            ],
+            "firstHp": 235
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:14",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 5,
+            "maxLevel": 9,
+            "count": 2,
+            "levels": [
+              5,
+              9
+            ],
+            "firstHp": 235
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:15",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 9,
+            "maxLevel": 9,
+            "count": 2,
+            "levels": [
+              9,
+              9
+            ],
+            "firstHp": 160
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:16",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 12,
+            "maxLevel": 12,
+            "count": 2,
+            "levels": [
+              12,
+              12
+            ],
+            "firstHp": 330
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S2:17",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 12,
+            "maxLevel": 20,
+            "count": 2,
+            "levels": [
+              20,
+              12
+            ],
+            "firstHp": 380
+          }
         }
       ],
       "loaded": false
@@ -358,143 +705,494 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 12,
+            "maxLevel": 12,
+            "count": 2,
+            "levels": [
+              12,
+              12
+            ],
+            "firstHp": 330
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 12,
+            "maxLevel": 17,
+            "count": 2,
+            "levels": [
+              12,
+              17
+            ],
+            "firstHp": 330
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 17,
+            "maxLevel": 17,
+            "count": 2,
+            "levels": [
+              17,
+              17
+            ],
+            "firstHp": 420
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 14,
+            "maxLevel": 17,
+            "count": 2,
+            "levels": [
+              17,
+              14
+            ],
+            "firstHp": 420
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 14,
+            "maxLevel": 14,
+            "count": 2,
+            "levels": [
+              14,
+              14
+            ],
+            "firstHp": 350
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:5",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 14,
+            "maxLevel": 15,
+            "count": 2,
+            "levels": [
+              14,
+              15
+            ],
+            "firstHp": 350
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:6",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 15,
+            "maxLevel": 15,
+            "count": 2,
+            "levels": [
+              15,
+              15
+            ],
+            "firstHp": 370
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:7",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 15,
+            "maxLevel": 16,
+            "count": 2,
+            "levels": [
+              15,
+              16
+            ],
+            "firstHp": 370
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:8",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 16,
+            "count": 2,
+            "levels": [
+              16,
+              16
+            ],
+            "firstHp": 480
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:9",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 28,
+            "count": 2,
+            "levels": [
+              16,
+              28
+            ],
+            "firstHp": 480
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:10",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 15,
+            "maxLevel": 15,
+            "count": 2,
+            "levels": [
+              15,
+              15
+            ],
+            "firstHp": 450
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:11",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 15,
+            "maxLevel": 17,
+            "count": 2,
+            "levels": [
+              15,
+              17
+            ],
+            "firstHp": 450
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:12",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 17,
+            "maxLevel": 17,
+            "count": 2,
+            "levels": [
+              17,
+              17
+            ],
+            "firstHp": 360
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:13",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 17,
+            "maxLevel": 18,
+            "count": 2,
+            "levels": [
+              17,
+              18
+            ],
+            "firstHp": 360
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:14",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 18,
+            "maxLevel": 18,
+            "count": 2,
+            "levels": [
+              18,
+              18
+            ],
+            "firstHp": 490
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:15",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 18,
+            "maxLevel": 20,
+            "count": 2,
+            "levels": [
+              20,
+              18
+            ],
+            "firstHp": 480
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:16",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 20,
+            "maxLevel": 20,
+            "count": 2,
+            "levels": [
+              20,
+              20
+            ],
+            "firstHp": 480
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:17",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 20,
+            "maxLevel": 27,
+            "count": 2,
+            "levels": [
+              20,
+              27
+            ],
+            "firstHp": 480
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:18",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 27,
+            "maxLevel": 27,
+            "count": 2,
+            "levels": [
+              27,
+              27
+            ],
+            "firstHp": 550
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:19",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 27,
+            "maxLevel": 33,
+            "count": 2,
+            "levels": [
+              33,
+              27
+            ],
+            "firstHp": 675
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:20",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 27,
+            "count": 2,
+            "levels": [
+              27,
+              16
+            ],
+            "firstHp": 550
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:21",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 16,
+            "count": 2,
+            "levels": [
+              16,
+              16
+            ],
+            "firstHp": 360
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:22",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 16,
+            "count": 2,
+            "levels": [
+              16,
+              16
+            ],
+            "firstHp": 380
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:23",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 16,
+            "count": 2,
+            "levels": [
+              16,
+              16
+            ],
+            "firstHp": 380
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:24",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 18,
+            "count": 2,
+            "levels": [
+              16,
+              18
+            ],
+            "firstHp": 380
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:25",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 18,
+            "maxLevel": 18,
+            "count": 2,
+            "levels": [
+              18,
+              18
+            ],
+            "firstHp": 435
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:26",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 18,
+            "maxLevel": 18,
+            "count": 2,
+            "levels": [
+              18,
+              18
+            ],
+            "firstHp": 435
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:27",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 18,
+            "maxLevel": 18,
+            "count": 2,
+            "levels": [
+              18,
+              18
+            ],
+            "firstHp": 525
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:28",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 18,
+            "count": 2,
+            "levels": [
+              18,
+              16
+            ],
+            "firstHp": 525
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:29",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 16,
+            "count": 2,
+            "levels": [
+              16,
+              16
+            ],
+            "firstHp": 480
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:30",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 25,
+            "count": 2,
+            "levels": [
+              16,
+              25
+            ],
+            "firstHp": 480
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:31",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 25,
+            "count": 2,
+            "levels": [
+              25,
+              25
+            ],
+            "firstHp": 510
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:32",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 28,
+            "count": 2,
+            "levels": [
+              25,
+              28
+            ],
+            "firstHp": 510
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:33",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 28,
+            "maxLevel": 28,
+            "count": 2,
+            "levels": [
+              28,
+              28
+            ],
+            "firstHp": 580
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S3:34",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 38,
+            "count": 3,
+            "levels": [
+              28,
+              38,
+              25
+            ],
+            "firstHp": 580
+          }
         }
       ],
       "loaded": false
@@ -534,163 +1232,588 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 20,
+            "maxLevel": 20,
+            "count": 2,
+            "levels": [
+              20,
+              20
+            ],
+            "firstHp": 475
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 20,
+            "maxLevel": 23,
+            "count": 2,
+            "levels": [
+              20,
+              23
+            ],
+            "firstHp": 475
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 23,
+            "maxLevel": 23,
+            "count": 2,
+            "levels": [
+              23,
+              23
+            ],
+            "firstHp": 613
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 21,
+            "maxLevel": 23,
+            "count": 2,
+            "levels": [
+              21,
+              23
+            ],
+            "firstHp": 610
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 21,
+            "maxLevel": 21,
+            "count": 2,
+            "levels": [
+              21,
+              21
+            ],
+            "firstHp": 610
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:5",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 21,
+            "maxLevel": 25,
+            "count": 2,
+            "levels": [
+              21,
+              25
+            ],
+            "firstHp": 610
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:6",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 25,
+            "count": 2,
+            "levels": [
+              25,
+              25
+            ],
+            "firstHp": 660
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:7",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 27,
+            "count": 2,
+            "levels": [
+              25,
+              27
+            ],
+            "firstHp": 660
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:8",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 27,
+            "maxLevel": 27,
+            "count": 2,
+            "levels": [
+              27,
+              27
+            ],
+            "firstHp": 770
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:9",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 27,
+            "maxLevel": 28,
+            "count": 2,
+            "levels": [
+              27,
+              28
+            ],
+            "firstHp": 770
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:10",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 28,
+            "maxLevel": 28,
+            "count": 2,
+            "levels": [
+              28,
+              28
+            ],
+            "firstHp": 690
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:11",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 28,
+            "count": 2,
+            "levels": [
+              28,
+              25
+            ],
+            "firstHp": 690
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:12",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 28,
+            "maxLevel": 29,
+            "count": 2,
+            "levels": [
+              28,
+              29
+            ],
+            "firstHp": 690
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:13",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 29,
+            "maxLevel": 29,
+            "count": 2,
+            "levels": [
+              29,
+              29
+            ],
+            "firstHp": 615
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:14",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 27,
+            "maxLevel": 29,
+            "count": 2,
+            "levels": [
+              29,
+              27
+            ],
+            "firstHp": 615
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:15",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 27,
+            "maxLevel": 29,
+            "count": 2,
+            "levels": [
+              29,
+              27
+            ],
+            "firstHp": 615
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:16",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 27,
+            "count": 3,
+            "levels": [
+              27,
+              25,
+              27
+            ],
+            "firstHp": 595
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:17",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 21,
+            "maxLevel": 27,
+            "count": 3,
+            "levels": [
+              27,
+              21,
+              27
+            ],
+            "firstHp": 770
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:18",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 28,
+            "maxLevel": 29,
+            "count": 3,
+            "levels": [
+              29,
+              28,
+              29
+            ],
+            "firstHp": 615
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:19",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 29,
+            "maxLevel": 40,
+            "count": 3,
+            "levels": [
+              29,
+              40,
+              29
+            ],
+            "firstHp": 615
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:20",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 20,
+            "maxLevel": 27,
+            "count": 3,
+            "levels": [
+              20,
+              20,
+              27
+            ],
+            "firstHp": 475
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:21",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 21,
+            "maxLevel": 40,
+            "count": 3,
+            "levels": [
+              21,
+              40,
+              21
+            ],
+            "firstHp": 610
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:22",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 21,
+            "maxLevel": 41,
+            "count": 3,
+            "levels": [
+              28,
+              41,
+              21
+            ],
+            "firstHp": 690
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:23",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 38,
+            "count": 3,
+            "levels": [
+              25,
+              38,
+              25
+            ],
+            "firstHp": 660
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:24",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 20,
+            "maxLevel": 23,
+            "count": 3,
+            "levels": [
+              23,
+              23,
+              20
+            ],
+            "firstHp": 613
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:25",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 29,
+            "maxLevel": 29,
+            "count": 3,
+            "levels": [
+              29,
+              29,
+              29
+            ],
+            "firstHp": 615
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:26",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 38,
+            "maxLevel": 38,
+            "count": 3,
+            "levels": [
+              38,
+              38,
+              38
+            ],
+            "firstHp": 850
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:27",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 41,
+            "maxLevel": 41,
+            "count": 3,
+            "levels": [
+              41,
+              41,
+              41
+            ],
+            "firstHp": 1200
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:28",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 40,
+            "maxLevel": 41,
+            "count": 3,
+            "levels": [
+              40,
+              41,
+              41
+            ],
+            "firstHp": 1020
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:29",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 38,
+            "maxLevel": 40,
+            "count": 3,
+            "levels": [
+              40,
+              38,
+              38
+            ],
+            "firstHp": 1020
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:30",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 40,
+            "maxLevel": 41,
+            "count": 3,
+            "levels": [
+              41,
+              40,
+              41
+            ],
+            "firstHp": 980
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:31",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 41,
+            "maxLevel": 41,
+            "count": 3,
+            "levels": [
+              41,
+              41,
+              41
+            ],
+            "firstHp": 1200
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:32",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 38,
+            "maxLevel": 41,
+            "count": 3,
+            "levels": [
+              41,
+              38,
+              38
+            ],
+            "firstHp": 1200
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:33",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 38,
+            "maxLevel": 38,
+            "count": 3,
+            "levels": [
+              38,
+              38,
+              38
+            ],
+            "firstHp": 850
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:34",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 38,
+            "maxLevel": 41,
+            "count": 3,
+            "levels": [
+              38,
+              38,
+              41
+            ],
+            "firstHp": 850
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:35",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 38,
+            "maxLevel": 41,
+            "count": 3,
+            "levels": [
+              38,
+              41,
+              41
+            ],
+            "firstHp": 850
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:36",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 38,
+            "maxLevel": 41,
+            "count": 3,
+            "levels": [
+              41,
+              38,
+              38
+            ],
+            "firstHp": 980
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:37",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 41,
+            "maxLevel": 41,
+            "count": 3,
+            "levels": [
+              41,
+              41,
+              41
+            ],
+            "firstHp": 980
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:38",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 41,
+            "maxLevel": 41,
+            "count": 3,
+            "levels": [
+              41,
+              41,
+              41
+            ],
+            "firstHp": 1200
+          }
         },
         {
           "id": "dungeon:HaqiTown_LightHouse_S4:39",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 40,
+            "maxLevel": 45,
+            "count": 4,
+            "levels": [
+              40,
+              45,
+              41,
+              41
+            ],
+            "firstHp": 1200
+          }
         }
       ],
       "loaded": false
@@ -730,19 +1853,60 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_YYsDream_S1:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 5,
+            "maxLevel": 5,
+            "count": 2,
+            "levels": [
+              5,
+              5
+            ],
+            "firstHp": 440
+          }
         },
         {
           "id": "dungeon:HaqiTown_YYsDream_S1:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 4,
+            "maxLevel": 4,
+            "count": 2,
+            "levels": [
+              4,
+              4
+            ],
+            "firstHp": 380
+          }
         },
         {
           "id": "dungeon:HaqiTown_YYsDream_S1:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 2,
+            "maxLevel": 2,
+            "count": 2,
+            "levels": [
+              2,
+              2
+            ],
+            "firstHp": 260
+          }
         },
         {
           "id": "dungeon:HaqiTown_YYsDream_S1:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 4,
+            "maxLevel": 10,
+            "count": 3,
+            "levels": [
+              5,
+              10,
+              4
+            ],
+            "firstHp": 440
+          }
         }
       ],
       "loaded": false
@@ -782,23 +1946,77 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_YYsDream_S2:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 7,
+            "maxLevel": 7,
+            "count": 2,
+            "levels": [
+              7,
+              7
+            ],
+            "firstHp": 560
+          }
         },
         {
           "id": "dungeon:HaqiTown_YYsDream_S2:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 9,
+            "maxLevel": 9,
+            "count": 2,
+            "levels": [
+              9,
+              9
+            ],
+            "firstHp": 680
+          }
         },
         {
           "id": "dungeon:HaqiTown_YYsDream_S2:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 7,
+            "maxLevel": 9,
+            "count": 3,
+            "levels": [
+              9,
+              9,
+              7
+            ],
+            "firstHp": 680
+          }
         },
         {
           "id": "dungeon:HaqiTown_YYsDream_S2:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 9,
+            "maxLevel": 12,
+            "count": 3,
+            "levels": [
+              12,
+              9,
+              12
+            ],
+            "firstHp": 860
+          }
         },
         {
           "id": "dungeon:HaqiTown_YYsDream_S2:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 9,
+            "maxLevel": 17,
+            "count": 4,
+            "levels": [
+              12,
+              17,
+              12,
+              9
+            ],
+            "firstHp": 860
+          }
         }
       ],
       "loaded": false
@@ -838,7 +2056,17 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_YYsDream_S4:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 55,
+            "maxLevel": 55,
+            "count": 2,
+            "levels": [
+              55,
+              55
+            ],
+            "firstHp": 68300
+          }
         }
       ],
       "loaded": false
@@ -878,7 +2106,16 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_Christmas_Colorful_World:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 51,
+            "maxLevel": 51,
+            "count": 1,
+            "levels": [
+              51
+            ],
+            "firstHp": 40000
+          }
         }
       ],
       "loaded": false
@@ -918,7 +2155,17 @@
       "arenas": [
         {
           "id": "dungeon:DarkForestIsland_MarshNest:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 55,
+            "maxLevel": 55,
+            "count": 2,
+            "levels": [
+              55,
+              55
+            ],
+            "firstHp": 291410
+          }
         }
       ],
       "loaded": false
@@ -1084,23 +2331,77 @@
       "arenas": [
         {
           "id": "dungeon:Global_HaqiTown_TreasureHouse:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 5,
+            "maxLevel": 5,
+            "count": 2,
+            "levels": [
+              5,
+              5
+            ],
+            "firstHp": 145
+          }
         },
         {
           "id": "dungeon:Global_HaqiTown_TreasureHouse:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 7,
+            "maxLevel": 7,
+            "count": 2,
+            "levels": [
+              7,
+              7
+            ],
+            "firstHp": 180
+          }
         },
         {
           "id": "dungeon:Global_HaqiTown_TreasureHouse:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 7,
+            "maxLevel": 9,
+            "count": 3,
+            "levels": [
+              9,
+              7,
+              9
+            ],
+            "firstHp": 160
+          }
         },
         {
           "id": "dungeon:Global_HaqiTown_TreasureHouse:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 9,
+            "maxLevel": 10,
+            "count": 3,
+            "levels": [
+              10,
+              9,
+              10
+            ],
+            "firstHp": 215
+          }
         },
         {
           "id": "dungeon:Global_HaqiTown_TreasureHouse:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 9,
+            "maxLevel": 15,
+            "count": 4,
+            "levels": [
+              10,
+              10,
+              15,
+              9
+            ],
+            "firstHp": 215
+          }
         }
       ],
       "loaded": false
@@ -1140,23 +2441,77 @@
       "arenas": [
         {
           "id": "dungeon:Global_FlamingPhoenixIsland_TreasureHouse:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 12,
+            "maxLevel": 12,
+            "count": 2,
+            "levels": [
+              12,
+              12
+            ],
+            "firstHp": 330
+          }
         },
         {
           "id": "dungeon:Global_FlamingPhoenixIsland_TreasureHouse:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 14,
+            "maxLevel": 14,
+            "count": 2,
+            "levels": [
+              14,
+              14
+            ],
+            "firstHp": 350
+          }
         },
         {
           "id": "dungeon:Global_FlamingPhoenixIsland_TreasureHouse:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 14,
+            "maxLevel": 16,
+            "count": 3,
+            "levels": [
+              16,
+              14,
+              16
+            ],
+            "firstHp": 480
+          }
         },
         {
           "id": "dungeon:Global_FlamingPhoenixIsland_TreasureHouse:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 18,
+            "count": 3,
+            "levels": [
+              18,
+              16,
+              18
+            ],
+            "firstHp": 490
+          }
         },
         {
           "id": "dungeon:Global_FlamingPhoenixIsland_TreasureHouse:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 25,
+            "count": 4,
+            "levels": [
+              18,
+              18,
+              25,
+              16
+            ],
+            "firstHp": 490
+          }
         }
       ],
       "loaded": false
@@ -1196,23 +2551,77 @@
       "arenas": [
         {
           "id": "dungeon:Global_FrostRoarIsland_TreasureHouse:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 22,
+            "maxLevel": 22,
+            "count": 2,
+            "levels": [
+              22,
+              22
+            ],
+            "firstHp": 475
+          }
         },
         {
           "id": "dungeon:Global_FrostRoarIsland_TreasureHouse:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 23,
+            "maxLevel": 23,
+            "count": 2,
+            "levels": [
+              23,
+              23
+            ],
+            "firstHp": 613
+          }
         },
         {
           "id": "dungeon:Global_FrostRoarIsland_TreasureHouse:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 23,
+            "maxLevel": 25,
+            "count": 3,
+            "levels": [
+              25,
+              23,
+              25
+            ],
+            "firstHp": 593
+          }
         },
         {
           "id": "dungeon:Global_FrostRoarIsland_TreasureHouse:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 28,
+            "count": 3,
+            "levels": [
+              28,
+              25,
+              28
+            ],
+            "firstHp": 696
+          }
         },
         {
           "id": "dungeon:Global_FrostRoarIsland_TreasureHouse:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 38,
+            "count": 4,
+            "levels": [
+              28,
+              28,
+              38,
+              25
+            ],
+            "firstHp": 696
+          }
         }
       ],
       "loaded": false
@@ -1252,23 +2661,80 @@
       "arenas": [
         {
           "id": "dungeon:Global_AncientEgyptIsland_TreasureHouse:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 31,
+            "maxLevel": 32,
+            "count": 3,
+            "levels": [
+              31,
+              31,
+              32
+            ],
+            "firstHp": 655
+          }
         },
         {
           "id": "dungeon:Global_AncientEgyptIsland_TreasureHouse:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 31,
+            "maxLevel": 32,
+            "count": 3,
+            "levels": [
+              32,
+              32,
+              31
+            ],
+            "firstHp": 745
+          }
         },
         {
           "id": "dungeon:Global_AncientEgyptIsland_TreasureHouse:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 32,
+            "maxLevel": 34,
+            "count": 3,
+            "levels": [
+              34,
+              34,
+              32
+            ],
+            "firstHp": 834
+          }
         },
         {
           "id": "dungeon:Global_AncientEgyptIsland_TreasureHouse:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 34,
+            "maxLevel": 36,
+            "count": 4,
+            "levels": [
+              36,
+              36,
+              34,
+              34
+            ],
+            "firstHp": 1005
+          }
         },
         {
           "id": "dungeon:Global_AncientEgyptIsland_TreasureHouse:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 34,
+            "maxLevel": 40,
+            "count": 4,
+            "levels": [
+              36,
+              36,
+              40,
+              34
+            ],
+            "firstHp": 1005
+          }
         }
       ],
       "loaded": false
@@ -1406,19 +2872,62 @@
       "arenas": [
         {
           "id": "dungeon:FlamingPhoenixIsland_GoldenOgreTreasureHouse:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 10,
+            "maxLevel": 10,
+            "count": 2,
+            "levels": [
+              10,
+              10
+            ],
+            "firstHp": 740
+          }
         },
         {
           "id": "dungeon:FlamingPhoenixIsland_GoldenOgreTreasureHouse:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 15,
+            "maxLevel": 15,
+            "count": 2,
+            "levels": [
+              15,
+              15
+            ],
+            "firstHp": 1040
+          }
         },
         {
           "id": "dungeon:FlamingPhoenixIsland_GoldenOgreTreasureHouse:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 10,
+            "maxLevel": 15,
+            "count": 3,
+            "levels": [
+              10,
+              15,
+              10
+            ],
+            "firstHp": 740
+          }
         },
         {
           "id": "dungeon:FlamingPhoenixIsland_GoldenOgreTreasureHouse:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 10,
+            "maxLevel": 15,
+            "count": 4,
+            "levels": [
+              10,
+              15,
+              15,
+              10
+            ],
+            "firstHp": 740
+          }
         }
       ],
       "loaded": false
@@ -1598,7 +3107,16 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_FireCavern_110527_1:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 6,
+            "maxLevel": 6,
+            "count": 1,
+            "levels": [
+              6
+            ],
+            "firstHp": 300
+          }
         }
       ],
       "loaded": false
@@ -1638,7 +3156,19 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_FireCavern_110527_2:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 6,
+            "maxLevel": 15,
+            "count": 4,
+            "levels": [
+              6,
+              15,
+              15,
+              15
+            ],
+            "firstHp": 300
+          }
         }
       ],
       "loaded": false
@@ -1678,7 +3208,16 @@
       "arenas": [
         {
           "id": "dungeon:FlamingPhoenixIsland_TheGreatTree_110610_3:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 50,
+            "maxLevel": 50,
+            "count": 1,
+            "levels": [
+              50
+            ],
+            "firstHp": 800
+          }
         }
       ],
       "loaded": false
@@ -1720,30 +3259,84 @@
           "id": "dungeon:FrostRoarIsland_IceBearLair:0",
           "blocked": [
             "未支持卡牌：22226"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 22,
+            "maxLevel": 22,
+            "count": 1,
+            "levels": [
+              22
+            ],
+            "firstHp": 1460
+          }
         },
         {
           "id": "dungeon:FrostRoarIsland_IceBearLair:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 23,
+            "maxLevel": 24,
+            "count": 2,
+            "levels": [
+              23,
+              24
+            ],
+            "firstHp": 1520
+          }
         },
         {
           "id": "dungeon:FrostRoarIsland_IceBearLair:2",
           "blocked": [
             "未支持卡牌：22236"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 24,
+            "maxLevel": 25,
+            "count": 3,
+            "levels": [
+              24,
+              25,
+              24
+            ],
+            "firstHp": 1580
+          }
         },
         {
           "id": "dungeon:FrostRoarIsland_IceBearLair:3",
           "blocked": [
             "未支持卡牌：22246"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 26,
+            "count": 4,
+            "levels": [
+              25,
+              26,
+              25,
+              25
+            ],
+            "firstHp": 1640
+          }
         },
         {
           "id": "dungeon:FrostRoarIsland_IceBearLair:4",
           "blocked": [
             "未支持卡牌：Ice_Absorb_LevelX",
             "未支持卡牌：22226"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 27,
+            "maxLevel": 28,
+            "count": 4,
+            "levels": [
+              27,
+              28,
+              27,
+              27
+            ],
+            "firstHp": 1760
+          }
         }
       ],
       "loaded": false
@@ -1783,26 +3376,79 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_FireCavern_Hero:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 41,
+            "maxLevel": 41,
+            "count": 2,
+            "levels": [
+              41,
+              41
+            ],
+            "firstHp": 1120
+          }
         },
         {
           "id": "dungeon:HaqiTown_FireCavern_Hero:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 42,
+            "maxLevel": 45,
+            "count": 2,
+            "levels": [
+              45,
+              42
+            ],
+            "firstHp": 1612
+          }
         },
         {
           "id": "dungeon:HaqiTown_FireCavern_Hero:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 40,
+            "maxLevel": 42,
+            "count": 3,
+            "levels": [
+              42,
+              41,
+              40
+            ],
+            "firstHp": 1170
+          }
         },
         {
           "id": "dungeon:HaqiTown_FireCavern_Hero:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 42,
+            "maxLevel": 42,
+            "count": 3,
+            "levels": [
+              42,
+              42,
+              42
+            ],
+            "firstHp": 936
+          }
         },
         {
           "id": "dungeon:HaqiTown_FireCavern_Hero:4",
           "blocked": [
             "怪物先手尚未迁移",
             "场景施法脚本尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 42,
+            "maxLevel": 42,
+            "count": 3,
+            "levels": [
+              42,
+              42,
+              42
+            ],
+            "firstHp": 2340
+          }
         }
       ],
       "loaded": false
@@ -1844,21 +3490,53 @@
           "id": "dungeon:FrostRoarIsland_IceKingCave:0",
           "blocked": [
             "未支持卡牌：22226"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 25,
+            "count": 2,
+            "levels": [
+              25,
+              25
+            ],
+            "firstHp": 1640
+          }
         },
         {
           "id": "dungeon:FrostRoarIsland_IceKingCave:1",
           "blocked": [
             "未支持卡牌：22226",
             "未支持卡牌：Fire_AreaAttack_Level4"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 28,
+            "count": 3,
+            "levels": [
+              25,
+              28,
+              25
+            ],
+            "firstHp": 1640
+          }
         },
         {
           "id": "dungeon:FrostRoarIsland_IceKingCave:2",
           "blocked": [
             "未支持卡牌：Ice_Absorb_LevelX",
             "未支持卡牌：22226"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 28,
+            "count": 3,
+            "levels": [
+              25,
+              28,
+              25
+            ],
+            "firstHp": 1640
+          }
         },
         {
           "id": "dungeon:FrostRoarIsland_IceKingCave:3",
@@ -1866,7 +3544,19 @@
             "未支持卡牌：Ice_Absorb_LevelX",
             "未支持卡牌：22226",
             "未支持卡牌：Fire_AreaAttack_Level4"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 28,
+            "maxLevel": 30,
+            "count": 4,
+            "levels": [
+              28,
+              30,
+              28,
+              28
+            ],
+            "firstHp": 1820
+          }
         }
       ],
       "loaded": false
@@ -1909,7 +3599,19 @@
           "blocked": [
             "怪物先手尚未迁移",
             "场景施法脚本尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 35,
+            "maxLevel": 40,
+            "count": 4,
+            "levels": [
+              40,
+              35,
+              35,
+              36
+            ],
+            "firstHp": 3500
+          }
         }
       ],
       "loaded": false
@@ -1949,7 +3651,18 @@
       "arenas": [
         {
           "id": "dungeon:FrostRoarIsland_StormEye:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 35,
+            "maxLevel": 35,
+            "count": 3,
+            "levels": [
+              35,
+              35,
+              35
+            ],
+            "firstHp": 958
+          }
         }
       ],
       "loaded": false
@@ -1989,24 +3702,66 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_YYsNightmare:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 44,
+            "maxLevel": 44,
+            "count": 2,
+            "levels": [
+              44,
+              44
+            ],
+            "firstHp": 1937
+          }
         },
         {
           "id": "dungeon:HaqiTown_YYsNightmare:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 44,
+            "maxLevel": 44,
+            "count": 2,
+            "levels": [
+              44,
+              44
+            ],
+            "firstHp": 1222
+          }
         },
         {
           "id": "dungeon:HaqiTown_YYsNightmare:3",
           "blocked": [
             "未支持卡牌：21192"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 44,
+            "maxLevel": 44,
+            "count": 2,
+            "levels": [
+              44,
+              44
+            ],
+            "firstHp": 1235
+          }
         },
         {
           "id": "dungeon:HaqiTown_YYsNightmare:0",
           "blocked": [
             "未支持卡牌：21192",
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 44,
+            "maxLevel": 44,
+            "count": 4,
+            "levels": [
+              44,
+              44,
+              44,
+              44
+            ],
+            "firstHp": 1937
+          }
         }
       ],
       "loaded": false
@@ -2046,11 +3801,32 @@
       "arenas": [
         {
           "id": "dungeon:AncientEgyptIsland_PharaohFortress:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 39,
+            "maxLevel": 40,
+            "count": 2,
+            "levels": [
+              40,
+              39
+            ],
+            "firstHp": 2800
+          }
         },
         {
           "id": "dungeon:AncientEgyptIsland_PharaohFortress:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 41,
+            "maxLevel": 41,
+            "count": 3,
+            "levels": [
+              41,
+              41,
+              41
+            ],
+            "firstHp": 3200
+          }
         },
         {
           "id": "dungeon:AncientEgyptIsland_PharaohFortress:2",
@@ -2058,7 +3834,18 @@
             "缺少原版怪物模板",
             "怪物先手尚未迁移",
             "场景施法脚本尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 39,
+            "maxLevel": 46,
+            "count": 3,
+            "levels": [
+              40,
+              46,
+              39
+            ],
+            "firstHp": 2800
+          }
         }
       ],
       "loaded": false
@@ -2100,7 +3887,19 @@
           "id": "dungeon:HaqiTown_LightHouse_Hero:0",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 45,
+            "count": 4,
+            "levels": [
+              45,
+              45,
+              45,
+              45
+            ],
+            "firstHp": 2332
+          }
         }
       ],
       "loaded": false
@@ -2140,17 +3939,53 @@
       "arenas": [
         {
           "id": "dungeon:FlamingPhoenixIsland_TheGreatTree_Hero:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 46,
+            "maxLevel": 46,
+            "count": 4,
+            "levels": [
+              46,
+              46,
+              46,
+              46
+            ],
+            "firstHp": 1924
+          }
         },
         {
           "id": "dungeon:FlamingPhoenixIsland_TheGreatTree_Hero:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 46,
+            "count": 4,
+            "levels": [
+              45,
+              46,
+              46,
+              46
+            ],
+            "firstHp": 2532
+          }
         },
         {
           "id": "dungeon:FlamingPhoenixIsland_TheGreatTree_Hero:2",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 57,
+            "count": 4,
+            "levels": [
+              45,
+              46,
+              46,
+              57
+            ],
+            "firstHp": 2532
+          }
         }
       ],
       "loaded": false
@@ -2193,7 +4028,19 @@
           "blocked": [
             "怪物先手尚未迁移",
             "场景施法脚本尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 43,
+            "maxLevel": 60,
+            "count": 4,
+            "levels": [
+              43,
+              60,
+              45,
+              43
+            ],
+            "firstHp": 1651
+          }
         }
       ],
       "loaded": false
@@ -2236,7 +4083,16 @@
           "blocked": [
             "未支持卡牌：Life_SingleHeal_Level4",
             "未支持卡牌：22023"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 55,
+            "maxLevel": 55,
+            "count": 1,
+            "levels": [
+              55
+            ],
+            "firstHp": 5000
+          }
         }
       ],
       "loaded": false
@@ -2304,19 +4160,60 @@
       "arenas": [
         {
           "id": "dungeon:HaqiTown_CampfireChallenge:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 10,
+            "maxLevel": 10,
+            "count": 1,
+            "levels": [
+              10
+            ],
+            "firstHp": 300
+          }
         },
         {
           "id": "dungeon:HaqiTown_CampfireChallenge:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 20,
+            "maxLevel": 20,
+            "count": 1,
+            "levels": [
+              20
+            ],
+            "firstHp": 500
+          }
         },
         {
           "id": "dungeon:HaqiTown_CampfireChallenge:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 30,
+            "maxLevel": 30,
+            "count": 3,
+            "levels": [
+              30,
+              30,
+              30
+            ],
+            "firstHp": 1000
+          }
         },
         {
           "id": "dungeon:HaqiTown_CampfireChallenge:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 30,
+            "maxLevel": 50,
+            "count": 4,
+            "levels": [
+              40,
+              40,
+              50,
+              30
+            ],
+            "firstHp": 2000
+          }
         }
       ],
       "loaded": false
@@ -2390,7 +4287,19 @@
             "未支持目标规则：noshield",
             "未支持卡牌：Fire_Pet_SingleAttack_Level6",
             "未支持卡牌：Fire_Pet_AreaAttack_Level4"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 55,
+            "maxLevel": 57,
+            "count": 4,
+            "levels": [
+              55,
+              55,
+              57,
+              55
+            ],
+            "firstHp": 6000
+          }
         }
       ],
       "loaded": false
@@ -2432,7 +4341,16 @@
           "id": "dungeon:DarkForestIsland_PirateSeamaster:0",
           "blocked": [
             "未支持目标规则：noshield"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 55,
+            "maxLevel": 55,
+            "count": 1,
+            "levels": [
+              55
+            ],
+            "firstHp": 1084732
+          }
         }
       ],
       "loaded": false
@@ -2472,27 +4390,72 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_1_to_5:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 1,
+            "maxLevel": 1,
+            "count": 1,
+            "levels": [
+              1
+            ],
+            "firstHp": 90
+          }
         },
         {
           "id": "dungeon:CrazyTower_1_to_5:1",
           "blocked": [
             "未支持卡牌：22292"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 2,
+            "maxLevel": 2,
+            "count": 1,
+            "levels": [
+              2
+            ],
+            "firstHp": 100
+          }
         },
         {
           "id": "dungeon:CrazyTower_1_to_5:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 3,
+            "maxLevel": 3,
+            "count": 1,
+            "levels": [
+              3
+            ],
+            "firstHp": 200
+          }
         },
         {
           "id": "dungeon:CrazyTower_1_to_5:3",
           "blocked": [
             "未支持卡牌：22292"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 4,
+            "maxLevel": 4,
+            "count": 1,
+            "levels": [
+              4
+            ],
+            "firstHp": 220
+          }
         },
         {
           "id": "dungeon:CrazyTower_1_to_5:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 5,
+            "maxLevel": 5,
+            "count": 1,
+            "levels": [
+              5
+            ],
+            "firstHp": 600
+          }
         }
       ],
       "loaded": false
@@ -2532,27 +4495,72 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_6_to_10:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 6,
+            "maxLevel": 6,
+            "count": 1,
+            "levels": [
+              6
+            ],
+            "firstHp": 140
+          }
         },
         {
           "id": "dungeon:CrazyTower_6_to_10:1",
           "blocked": [
             "未支持卡牌：22292"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 7,
+            "maxLevel": 7,
+            "count": 1,
+            "levels": [
+              7
+            ],
+            "firstHp": 150
+          }
         },
         {
           "id": "dungeon:CrazyTower_6_to_10:2",
           "blocked": [
             "未支持卡牌：22292"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 8,
+            "maxLevel": 8,
+            "count": 1,
+            "levels": [
+              8
+            ],
+            "firstHp": 300
+          }
         },
         {
           "id": "dungeon:CrazyTower_6_to_10:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 9,
+            "maxLevel": 9,
+            "count": 1,
+            "levels": [
+              9
+            ],
+            "firstHp": 320
+          }
         },
         {
           "id": "dungeon:CrazyTower_6_to_10:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 10,
+            "maxLevel": 10,
+            "count": 1,
+            "levels": [
+              10
+            ],
+            "firstHp": 850
+          }
         }
       ],
       "loaded": false
@@ -2592,23 +4600,68 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_11_to_15:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 11,
+            "maxLevel": 11,
+            "count": 1,
+            "levels": [
+              11
+            ],
+            "firstHp": 300
+          }
         },
         {
           "id": "dungeon:CrazyTower_11_to_15:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 12,
+            "maxLevel": 12,
+            "count": 1,
+            "levels": [
+              12
+            ],
+            "firstHp": 400
+          }
         },
         {
           "id": "dungeon:CrazyTower_11_to_15:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 13,
+            "maxLevel": 13,
+            "count": 1,
+            "levels": [
+              13
+            ],
+            "firstHp": 1000
+          }
         },
         {
           "id": "dungeon:CrazyTower_11_to_15:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 14,
+            "maxLevel": 14,
+            "count": 1,
+            "levels": [
+              14
+            ],
+            "firstHp": 1200
+          }
         },
         {
           "id": "dungeon:CrazyTower_11_to_15:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 15,
+            "maxLevel": 15,
+            "count": 1,
+            "levels": [
+              15
+            ],
+            "firstHp": 3500
+          }
         }
       ],
       "loaded": false
@@ -2648,23 +4701,68 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_16_to_20:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 16,
+            "maxLevel": 16,
+            "count": 1,
+            "levels": [
+              16
+            ],
+            "firstHp": 800
+          }
         },
         {
           "id": "dungeon:CrazyTower_16_to_20:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 17,
+            "maxLevel": 17,
+            "count": 1,
+            "levels": [
+              17
+            ],
+            "firstHp": 900
+          }
         },
         {
           "id": "dungeon:CrazyTower_16_to_20:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 18,
+            "maxLevel": 18,
+            "count": 1,
+            "levels": [
+              18
+            ],
+            "firstHp": 2000
+          }
         },
         {
           "id": "dungeon:CrazyTower_16_to_20:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 19,
+            "maxLevel": 19,
+            "count": 1,
+            "levels": [
+              19
+            ],
+            "firstHp": 2200
+          }
         },
         {
           "id": "dungeon:CrazyTower_16_to_20:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 20,
+            "maxLevel": 20,
+            "count": 1,
+            "levels": [
+              20
+            ],
+            "firstHp": 6000
+          }
         }
       ],
       "loaded": false
@@ -2704,23 +4802,68 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_21_to_25:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 21,
+            "maxLevel": 21,
+            "count": 1,
+            "levels": [
+              21
+            ],
+            "firstHp": 820
+          }
         },
         {
           "id": "dungeon:CrazyTower_21_to_25:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 22,
+            "maxLevel": 22,
+            "count": 1,
+            "levels": [
+              22
+            ],
+            "firstHp": 880
+          }
         },
         {
           "id": "dungeon:CrazyTower_21_to_25:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 23,
+            "maxLevel": 23,
+            "count": 1,
+            "levels": [
+              23
+            ],
+            "firstHp": 3290
+          }
         },
         {
           "id": "dungeon:CrazyTower_21_to_25:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 24,
+            "maxLevel": 24,
+            "count": 1,
+            "levels": [
+              24
+            ],
+            "firstHp": 3500
+          }
         },
         {
           "id": "dungeon:CrazyTower_21_to_25:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 25,
+            "maxLevel": 25,
+            "count": 1,
+            "levels": [
+              25
+            ],
+            "firstHp": 8480
+          }
         }
       ],
       "loaded": false
@@ -2760,23 +4903,68 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_26_to_30:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 26,
+            "maxLevel": 26,
+            "count": 1,
+            "levels": [
+              26
+            ],
+            "firstHp": 1120
+          }
         },
         {
           "id": "dungeon:CrazyTower_26_to_30:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 27,
+            "maxLevel": 27,
+            "count": 1,
+            "levels": [
+              27
+            ],
+            "firstHp": 4130
+          }
         },
         {
           "id": "dungeon:CrazyTower_26_to_30:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 28,
+            "maxLevel": 28,
+            "count": 1,
+            "levels": [
+              28
+            ],
+            "firstHp": 4340
+          }
         },
         {
           "id": "dungeon:CrazyTower_26_to_30:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 29,
+            "maxLevel": 29,
+            "count": 1,
+            "levels": [
+              29
+            ],
+            "firstHp": 4550
+          }
         },
         {
           "id": "dungeon:CrazyTower_26_to_30:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 30,
+            "maxLevel": 30,
+            "count": 1,
+            "levels": [
+              30
+            ],
+            "firstHp": 10880
+          }
         }
       ],
       "loaded": false
@@ -2816,23 +5004,68 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_31_to_35:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 31,
+            "maxLevel": 31,
+            "count": 1,
+            "levels": [
+              31
+            ],
+            "firstHp": 2080
+          }
         },
         {
           "id": "dungeon:CrazyTower_31_to_35:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 32,
+            "maxLevel": 32,
+            "count": 1,
+            "levels": [
+              32
+            ],
+            "firstHp": 2170
+          }
         },
         {
           "id": "dungeon:CrazyTower_31_to_35:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 33,
+            "maxLevel": 33,
+            "count": 1,
+            "levels": [
+              33
+            ],
+            "firstHp": 9040
+          }
         },
         {
           "id": "dungeon:CrazyTower_31_to_35:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 34,
+            "maxLevel": 34,
+            "count": 1,
+            "levels": [
+              34
+            ],
+            "firstHp": 9400
+          }
         },
         {
           "id": "dungeon:CrazyTower_31_to_35:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 35,
+            "maxLevel": 35,
+            "count": 1,
+            "levels": [
+              35
+            ],
+            "firstHp": 19520
+          }
         }
       ],
       "loaded": false
@@ -2872,23 +5105,68 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_36_to_40:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 36,
+            "maxLevel": 36,
+            "count": 1,
+            "levels": [
+              36
+            ],
+            "firstHp": 2530
+          }
         },
         {
           "id": "dungeon:CrazyTower_36_to_40:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 37,
+            "maxLevel": 37,
+            "count": 1,
+            "levels": [
+              37
+            ],
+            "firstHp": 2620
+          }
         },
         {
           "id": "dungeon:CrazyTower_36_to_40:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 38,
+            "maxLevel": 38,
+            "count": 1,
+            "levels": [
+              38
+            ],
+            "firstHp": 10840
+          }
         },
         {
           "id": "dungeon:CrazyTower_36_to_40:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 39,
+            "maxLevel": 39,
+            "count": 1,
+            "levels": [
+              39
+            ],
+            "firstHp": 11200
+          }
         },
         {
           "id": "dungeon:CrazyTower_36_to_40:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 40,
+            "maxLevel": 40,
+            "count": 1,
+            "levels": [
+              40
+            ],
+            "firstHp": 23120
+          }
         }
       ],
       "loaded": false
@@ -2928,23 +5206,68 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_41_to_45:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 41,
+            "maxLevel": 41,
+            "count": 1,
+            "levels": [
+              41
+            ],
+            "firstHp": 2660
+          }
         },
         {
           "id": "dungeon:CrazyTower_41_to_45:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 42,
+            "maxLevel": 42,
+            "count": 1,
+            "levels": [
+              42
+            ],
+            "firstHp": 2740
+          }
         },
         {
           "id": "dungeon:CrazyTower_41_to_45:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 43,
+            "maxLevel": 43,
+            "count": 1,
+            "levels": [
+              43
+            ],
+            "firstHp": 16920
+          }
         },
         {
           "id": "dungeon:CrazyTower_41_to_45:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 44,
+            "maxLevel": 44,
+            "count": 1,
+            "levels": [
+              44
+            ],
+            "firstHp": 17400
+          }
         },
         {
           "id": "dungeon:CrazyTower_41_to_45:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 45,
+            "count": 1,
+            "levels": [
+              45
+            ],
+            "firstHp": 38280
+          }
         }
       ],
       "loaded": false
@@ -2984,23 +5307,68 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_46_to_50:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 46,
+            "maxLevel": 46,
+            "count": 1,
+            "levels": [
+              46
+            ],
+            "firstHp": 3560
+          }
         },
         {
           "id": "dungeon:CrazyTower_46_to_50:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 47,
+            "maxLevel": 47,
+            "count": 1,
+            "levels": [
+              47
+            ],
+            "firstHp": 3640
+          }
         },
         {
           "id": "dungeon:CrazyTower_46_to_50:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 48,
+            "count": 1,
+            "levels": [
+              48
+            ],
+            "firstHp": 22320
+          }
         },
         {
           "id": "dungeon:CrazyTower_46_to_50:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 49,
+            "maxLevel": 49,
+            "count": 1,
+            "levels": [
+              49
+            ],
+            "firstHp": 22800
+          }
         },
         {
           "id": "dungeon:CrazyTower_46_to_50:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 50,
+            "maxLevel": 50,
+            "count": 1,
+            "levels": [
+              50
+            ],
+            "firstHp": 42680
+          }
         }
       ],
       "loaded": false
@@ -3040,23 +5408,73 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_51_to_55:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 51,
+            "count": 2,
+            "levels": [
+              45,
+              51
+            ],
+            "firstHp": 20280
+          }
         },
         {
           "id": "dungeon:CrazyTower_51_to_55:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 51,
+            "count": 2,
+            "levels": [
+              45,
+              51
+            ],
+            "firstHp": 20280
+          }
         },
         {
           "id": "dungeon:CrazyTower_51_to_55:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 52,
+            "count": 2,
+            "levels": [
+              48,
+              52
+            ],
+            "firstHp": 21645
+          }
         },
         {
           "id": "dungeon:CrazyTower_51_to_55:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 52,
+            "count": 2,
+            "levels": [
+              48,
+              52
+            ],
+            "firstHp": 21645
+          }
         },
         {
           "id": "dungeon:CrazyTower_51_to_55:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 50,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              50,
+              53
+            ],
+            "firstHp": 22555
+          }
         }
       ],
       "loaded": false
@@ -3098,31 +5516,81 @@
           "id": "dungeon:CrazyTower_56_to_60:0",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 51,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              51,
+              53
+            ],
+            "firstHp": 23010
+          }
         },
         {
           "id": "dungeon:CrazyTower_56_to_60:1",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 52,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              52,
+              53
+            ],
+            "firstHp": 39200
+          }
         },
         {
           "id": "dungeon:CrazyTower_56_to_60:2",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 53,
+            "maxLevel": 54,
+            "count": 2,
+            "levels": [
+              53,
+              54
+            ],
+            "firstHp": 19760
+          }
         },
         {
           "id": "dungeon:CrazyTower_56_to_60:3",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 54,
+            "maxLevel": 54,
+            "count": 2,
+            "levels": [
+              54,
+              54
+            ],
+            "firstHp": 37200
+          }
         },
         {
           "id": "dungeon:CrazyTower_56_to_60:4",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 55,
+            "maxLevel": 55,
+            "count": 2,
+            "levels": [
+              55,
+              55
+            ],
+            "firstHp": 34240
+          }
         }
       ],
       "loaded": false
@@ -3164,31 +5632,81 @@
           "id": "dungeon:CrazyTower_61_to_65:0",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 51,
+            "count": 2,
+            "levels": [
+              45,
+              51
+            ],
+            "firstHp": 33600
+          }
         },
         {
           "id": "dungeon:CrazyTower_61_to_65:1",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 51,
+            "count": 2,
+            "levels": [
+              45,
+              51
+            ],
+            "firstHp": 33600
+          }
         },
         {
           "id": "dungeon:CrazyTower_61_to_65:2",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 52,
+            "count": 2,
+            "levels": [
+              48,
+              52
+            ],
+            "firstHp": 36000
+          }
         },
         {
           "id": "dungeon:CrazyTower_61_to_65:3",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 52,
+            "count": 2,
+            "levels": [
+              48,
+              52
+            ],
+            "firstHp": 36000
+          }
         },
         {
           "id": "dungeon:CrazyTower_61_to_65:4",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 50,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              50,
+              53
+            ],
+            "firstHp": 37600
+          }
         }
       ],
       "loaded": false
@@ -3230,31 +5748,81 @@
           "id": "dungeon:CrazyTower_66_to_70:0",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 51,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              51,
+              53
+            ],
+            "firstHp": 48000
+          }
         },
         {
           "id": "dungeon:CrazyTower_66_to_70:1",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 52,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              52,
+              53
+            ],
+            "firstHp": 28880
+          }
         },
         {
           "id": "dungeon:CrazyTower_66_to_70:2",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 53,
+            "maxLevel": 54,
+            "count": 2,
+            "levels": [
+              53,
+              54
+            ],
+            "firstHp": 24320
+          }
         },
         {
           "id": "dungeon:CrazyTower_66_to_70:3",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 54,
+            "maxLevel": 54,
+            "count": 2,
+            "levels": [
+              54,
+              54
+            ],
+            "firstHp": 46500
+          }
         },
         {
           "id": "dungeon:CrazyTower_66_to_70:4",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 55,
+            "maxLevel": 55,
+            "count": 2,
+            "levels": [
+              55,
+              55
+            ],
+            "firstHp": 42800
+          }
         }
       ],
       "loaded": false
@@ -3296,31 +5864,81 @@
           "id": "dungeon:CrazyTower_71_to_75:0",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 51,
+            "count": 2,
+            "levels": [
+              45,
+              51
+            ],
+            "firstHp": 20480
+          }
         },
         {
           "id": "dungeon:CrazyTower_71_to_75:1",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 51,
+            "count": 2,
+            "levels": [
+              45,
+              51
+            ],
+            "firstHp": 20480
+          }
         },
         {
           "id": "dungeon:CrazyTower_71_to_75:2",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 52,
+            "count": 2,
+            "levels": [
+              48,
+              52
+            ],
+            "firstHp": 21920
+          }
         },
         {
           "id": "dungeon:CrazyTower_71_to_75:3",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 52,
+            "count": 2,
+            "levels": [
+              48,
+              52
+            ],
+            "firstHp": 21920
+          }
         },
         {
           "id": "dungeon:CrazyTower_71_to_75:4",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 50,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              50,
+              53
+            ],
+            "firstHp": 22880
+          }
         }
       ],
       "loaded": false
@@ -3362,33 +5980,83 @@
           "id": "dungeon:CrazyTower_76_to_80:0",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 51,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              51,
+              53
+            ],
+            "firstHp": 23360
+          }
         },
         {
           "id": "dungeon:CrazyTower_76_to_80:1",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 52,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              52,
+              53
+            ],
+            "firstHp": 28880
+          }
         },
         {
           "id": "dungeon:CrazyTower_76_to_80:2",
           "blocked": [
             "未支持卡牌：22295",
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 53,
+            "maxLevel": 54,
+            "count": 2,
+            "levels": [
+              53,
+              54
+            ],
+            "firstHp": 50000
+          }
         },
         {
           "id": "dungeon:CrazyTower_76_to_80:3",
           "blocked": [
             "未支持卡牌：22295",
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 54,
+            "maxLevel": 54,
+            "count": 2,
+            "levels": [
+              54,
+              54
+            ],
+            "firstHp": 46500
+          }
         },
         {
           "id": "dungeon:CrazyTower_76_to_80:4",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 55,
+            "maxLevel": 55,
+            "count": 2,
+            "levels": [
+              55,
+              55
+            ],
+            "firstHp": 42800
+          }
         }
       ],
       "loaded": false
@@ -3430,31 +6098,81 @@
           "id": "dungeon:CrazyTower_81_to_85:0",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 51,
+            "count": 2,
+            "levels": [
+              45,
+              51
+            ],
+            "firstHp": 38400
+          }
         },
         {
           "id": "dungeon:CrazyTower_81_to_85:1",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 51,
+            "count": 2,
+            "levels": [
+              45,
+              51
+            ],
+            "firstHp": 38400
+          }
         },
         {
           "id": "dungeon:CrazyTower_81_to_85:2",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 52,
+            "count": 2,
+            "levels": [
+              48,
+              52
+            ],
+            "firstHp": 41100
+          }
         },
         {
           "id": "dungeon:CrazyTower_81_to_85:3",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 52,
+            "count": 2,
+            "levels": [
+              48,
+              52
+            ],
+            "firstHp": 41100
+          }
         },
         {
           "id": "dungeon:CrazyTower_81_to_85:4",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 50,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              50,
+              53
+            ],
+            "firstHp": 42900
+          }
         }
       ],
       "loaded": false
@@ -3496,32 +6214,82 @@
           "id": "dungeon:CrazyTower_86_to_90:0",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 51,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              51,
+              53
+            ],
+            "firstHp": 53800
+          }
         },
         {
           "id": "dungeon:CrazyTower_86_to_90:1",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 52,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              52,
+              53
+            ],
+            "firstHp": 48880
+          }
         },
         {
           "id": "dungeon:CrazyTower_86_to_90:2",
           "blocked": [
             "未支持卡牌：22295",
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 53,
+            "maxLevel": 54,
+            "count": 2,
+            "levels": [
+              53,
+              54
+            ],
+            "firstHp": 62580
+          }
         },
         {
           "id": "dungeon:CrazyTower_86_to_90:3",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 54,
+            "maxLevel": 54,
+            "count": 2,
+            "levels": [
+              54,
+              54
+            ],
+            "firstHp": 44800
+          }
         },
         {
           "id": "dungeon:CrazyTower_86_to_90:4",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 55,
+            "maxLevel": 55,
+            "count": 2,
+            "levels": [
+              55,
+              55
+            ],
+            "firstHp": 52800
+          }
         }
       ],
       "loaded": false
@@ -3563,31 +6331,81 @@
           "id": "dungeon:CrazyTower_91_to_95:0",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 51,
+            "count": 2,
+            "levels": [
+              45,
+              51
+            ],
+            "firstHp": 34800
+          }
         },
         {
           "id": "dungeon:CrazyTower_91_to_95:1",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 51,
+            "count": 2,
+            "levels": [
+              45,
+              51
+            ],
+            "firstHp": 34800
+          }
         },
         {
           "id": "dungeon:CrazyTower_91_to_95:2",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 52,
+            "count": 2,
+            "levels": [
+              48,
+              52
+            ],
+            "firstHp": 37200
+          }
         },
         {
           "id": "dungeon:CrazyTower_91_to_95:3",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 52,
+            "count": 2,
+            "levels": [
+              48,
+              52
+            ],
+            "firstHp": 37200
+          }
         },
         {
           "id": "dungeon:CrazyTower_91_to_95:4",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 50,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              50,
+              53
+            ],
+            "firstHp": 38800
+          }
         }
       ],
       "loaded": false
@@ -3629,31 +6447,81 @@
           "id": "dungeon:CrazyTower_96_to_100:0",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 51,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              51,
+              53
+            ],
+            "firstHp": 39600
+          }
         },
         {
           "id": "dungeon:CrazyTower_96_to_100:1",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 52,
+            "maxLevel": 53,
+            "count": 2,
+            "levels": [
+              52,
+              53
+            ],
+            "firstHp": 28880
+          }
         },
         {
           "id": "dungeon:CrazyTower_96_to_100:2",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 53,
+            "maxLevel": 54,
+            "count": 2,
+            "levels": [
+              53,
+              54
+            ],
+            "firstHp": 50000
+          }
         },
         {
           "id": "dungeon:CrazyTower_96_to_100:3",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 54,
+            "maxLevel": 54,
+            "count": 2,
+            "levels": [
+              54,
+              54
+            ],
+            "firstHp": 24800
+          }
         },
         {
           "id": "dungeon:CrazyTower_96_to_100:4",
           "blocked": [
             "怪物先手尚未迁移"
-          ]
+          ],
+          "enemySummary": {
+            "minLevel": 55,
+            "maxLevel": 55,
+            "count": 2,
+            "levels": [
+              55,
+              55
+            ],
+            "firstHp": 47400
+          }
         }
       ],
       "loaded": false
@@ -3693,23 +6561,74 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_WaterBubbleSupreme:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 40,
+            "maxLevel": 40,
+            "count": 1,
+            "levels": [
+              40
+            ],
+            "firstHp": 1200
+          }
         },
         {
           "id": "dungeon:CrazyTower_WaterBubbleSupreme:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 42,
+            "maxLevel": 42,
+            "count": 2,
+            "levels": [
+              42,
+              42
+            ],
+            "firstHp": 2100
+          }
         },
         {
           "id": "dungeon:CrazyTower_WaterBubbleSupreme:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 41,
+            "maxLevel": 41,
+            "count": 1,
+            "levels": [
+              41
+            ],
+            "firstHp": 2750
+          }
         },
         {
           "id": "dungeon:CrazyTower_WaterBubbleSupreme:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 44,
+            "maxLevel": 44,
+            "count": 3,
+            "levels": [
+              44,
+              44,
+              44
+            ],
+            "firstHp": 3550
+          }
         },
         {
           "id": "dungeon:CrazyTower_WaterBubbleSupreme:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 45,
+            "count": 4,
+            "levels": [
+              45,
+              45,
+              45,
+              45
+            ],
+            "firstHp": 5200
+          }
         }
       ],
       "loaded": false
@@ -3749,23 +6668,74 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_IroncladSupreme:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 46,
+            "maxLevel": 46,
+            "count": 1,
+            "levels": [
+              46
+            ],
+            "firstHp": 1800
+          }
         },
         {
           "id": "dungeon:CrazyTower_IroncladSupreme:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 47,
+            "maxLevel": 47,
+            "count": 2,
+            "levels": [
+              47,
+              47
+            ],
+            "firstHp": 3650
+          }
         },
         {
           "id": "dungeon:CrazyTower_IroncladSupreme:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 48,
+            "count": 3,
+            "levels": [
+              48,
+              48,
+              48
+            ],
+            "firstHp": 6100
+          }
         },
         {
           "id": "dungeon:CrazyTower_IroncladSupreme:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 48,
+            "count": 1,
+            "levels": [
+              48
+            ],
+            "firstHp": 4800
+          }
         },
         {
           "id": "dungeon:CrazyTower_IroncladSupreme:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 48,
+            "count": 4,
+            "levels": [
+              48,
+              48,
+              48,
+              48
+            ],
+            "firstHp": 7300
+          }
         }
       ],
       "loaded": false
@@ -3805,23 +6775,77 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_SnowmanSupreme:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 49,
+            "maxLevel": 49,
+            "count": 1,
+            "levels": [
+              49
+            ],
+            "firstHp": 3050
+          }
         },
         {
           "id": "dungeon:CrazyTower_SnowmanSupreme:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 49,
+            "maxLevel": 49,
+            "count": 3,
+            "levels": [
+              49,
+              49,
+              49
+            ],
+            "firstHp": 10800
+          }
         },
         {
           "id": "dungeon:CrazyTower_SnowmanSupreme:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 51,
+            "maxLevel": 51,
+            "count": 2,
+            "levels": [
+              51,
+              51
+            ],
+            "firstHp": 6000
+          }
         },
         {
           "id": "dungeon:CrazyTower_SnowmanSupreme:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 52,
+            "maxLevel": 52,
+            "count": 4,
+            "levels": [
+              52,
+              52,
+              52,
+              52
+            ],
+            "firstHp": 9600
+          }
         },
         {
           "id": "dungeon:CrazyTower_SnowmanSupreme:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 50,
+            "maxLevel": 50,
+            "count": 4,
+            "levels": [
+              50,
+              50,
+              50,
+              50
+            ],
+            "firstHp": 11000
+          }
         }
       ],
       "loaded": false
@@ -3861,23 +6885,68 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_WaterBubbleCasern:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 40,
+            "maxLevel": 40,
+            "count": 1,
+            "levels": [
+              40
+            ],
+            "firstHp": 1200
+          }
         },
         {
           "id": "dungeon:CrazyTower_WaterBubbleCasern:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 41,
+            "maxLevel": 41,
+            "count": 1,
+            "levels": [
+              41
+            ],
+            "firstHp": 2750
+          }
         },
         {
           "id": "dungeon:CrazyTower_WaterBubbleCasern:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 44,
+            "maxLevel": 44,
+            "count": 1,
+            "levels": [
+              44
+            ],
+            "firstHp": 3550
+          }
         },
         {
           "id": "dungeon:CrazyTower_WaterBubbleCasern:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 42,
+            "maxLevel": 42,
+            "count": 1,
+            "levels": [
+              42
+            ],
+            "firstHp": 2100
+          }
         },
         {
           "id": "dungeon:CrazyTower_WaterBubbleCasern:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 45,
+            "maxLevel": 45,
+            "count": 1,
+            "levels": [
+              45
+            ],
+            "firstHp": 5200
+          }
         }
       ],
       "loaded": false
@@ -3917,23 +6986,68 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_IroncladCasern:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 46,
+            "maxLevel": 46,
+            "count": 1,
+            "levels": [
+              46
+            ],
+            "firstHp": 1800
+          }
         },
         {
           "id": "dungeon:CrazyTower_IroncladCasern:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 48,
+            "count": 1,
+            "levels": [
+              48
+            ],
+            "firstHp": 6100
+          }
         },
         {
           "id": "dungeon:CrazyTower_IroncladCasern:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 48,
+            "count": 1,
+            "levels": [
+              48
+            ],
+            "firstHp": 4800
+          }
         },
         {
           "id": "dungeon:CrazyTower_IroncladCasern:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 47,
+            "maxLevel": 47,
+            "count": 1,
+            "levels": [
+              47
+            ],
+            "firstHp": 3650
+          }
         },
         {
           "id": "dungeon:CrazyTower_IroncladCasern:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 48,
+            "maxLevel": 48,
+            "count": 1,
+            "levels": [
+              48
+            ],
+            "firstHp": 7300
+          }
         }
       ],
       "loaded": false
@@ -3973,23 +7087,68 @@
       "arenas": [
         {
           "id": "dungeon:CrazyTower_SnowmanCasern:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 49,
+            "maxLevel": 49,
+            "count": 1,
+            "levels": [
+              49
+            ],
+            "firstHp": 3050
+          }
         },
         {
           "id": "dungeon:CrazyTower_SnowmanCasern:1",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 52,
+            "maxLevel": 52,
+            "count": 1,
+            "levels": [
+              52
+            ],
+            "firstHp": 9600
+          }
         },
         {
           "id": "dungeon:CrazyTower_SnowmanCasern:2",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 51,
+            "maxLevel": 51,
+            "count": 1,
+            "levels": [
+              51
+            ],
+            "firstHp": 6000
+          }
         },
         {
           "id": "dungeon:CrazyTower_SnowmanCasern:4",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 49,
+            "maxLevel": 49,
+            "count": 1,
+            "levels": [
+              49
+            ],
+            "firstHp": 10800
+          }
         },
         {
           "id": "dungeon:CrazyTower_SnowmanCasern:3",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 50,
+            "maxLevel": 50,
+            "count": 1,
+            "levels": [
+              50
+            ],
+            "firstHp": 11000
+          }
         }
       ],
       "loaded": false
@@ -4043,7 +7202,19 @@
       "arenas": [
         {
           "id": "dungeon:FrostRoarIsland_HeroStormEye:0",
-          "blocked": []
+          "blocked": [],
+          "enemySummary": {
+            "minLevel": 55,
+            "maxLevel": 55,
+            "count": 4,
+            "levels": [
+              55,
+              55,
+              55,
+              55
+            ],
+            "firstHp": 78710
+          }
         }
       ],
       "loaded": false

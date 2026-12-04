@@ -785,14 +785,22 @@
 .dungeon-card h3{font-size:15px;line-height:1.25;margin:0;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dungeon-card p{margin:0}
 .dungeon-boss-name{font-size:12px;line-height:1.3;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dungeon-enemy-intel{font-size:12px;line-height:1.4;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
 .dungeon-stamina{font-size:11px;line-height:1.3;color:var(--accent,#c47a2c);margin:0}
-.dungeon-actions{display:flex;gap:5px;margin-top:4px}.dungeon-actions button,.storybook-ui .dungeon-actions :is(.primary,.secondary){flex:1;white-space:nowrap;min-height:32px;padding:5px 8px;font-size:13px}
-.dungeon-pagination{flex-shrink:0;display:flex;justify-content:center;align-items:center;gap:20px;padding:8px 14px;border-top:1px solid var(--line);font-size:14px;background:var(--paper)}
+.dungeon-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.dungeon-actions button,.storybook-ui .dungeon-actions :is(.primary,.secondary){flex:1 1 100px;white-space:nowrap;min-height:32px;padding:5px 8px;font-size:13px}
+.dungeon-pagination{flex-shrink:0;display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 10px;border-top:1px solid var(--line);font-size:14px;background:var(--paper)}
 .dungeon-pagination button,.storybook-ui .dungeon-pagination :is(.primary,.secondary){min-height:32px;padding:5px 14px}
+.dungeon-pagination>span{flex:0 0 auto;white-space:nowrap}
 .dungeon-current{flex-shrink:0;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 14px 8px;padding:8px;background:#e4e7c9;border-radius:8px;font-size:12px}.dungeon-current span{flex:1}
 .dungeon-empty{grid-column:1/-1;text-align:center;padding:30px 12px;color:var(--muted)}
 @media(max-width:760px){.dungeon-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){.dungeon-list{grid-template-columns:minmax(0,1fr);gap:8px}.dungeon-card{display:grid;grid-template-columns:88px minmax(0,1fr)}.dungeon-portrait{height:100%;min-height:96px;border-bottom:0;border-right:1px solid #c5a367}.dungeon-portrait canvas{width:78px;height:78px;bottom:2px}.dungeon-portrait>.icon{width:48px;height:48px}.dungeon-level,.dungeon-status,.dungeon-rewards{font-size:10px;padding:1px 4px}.dungeon-tabs button{padding:8px 10px}.modal.dungeon-modal .modal-body{padding:0 10px 8px}.dungeon-toolbar{padding:8px 10px}}
+@media(max-width:440px){
+ .dungeon-portrait .dungeon-level{right:4px;white-space:normal;text-align:center}
+ .dungeon-portrait .dungeon-status{top:auto;bottom:34px;left:4px;right:4px;white-space:normal;text-align:center}
+ .dungeon-portrait .dungeon-rewards{left:4px;white-space:normal;text-align:center;overflow-wrap:anywhere}
+ .dungeon-card h3,.dungeon-card .dungeon-boss-name{white-space:normal;overflow-wrap:anywhere}
+}
 
 /* Full quest journal: filters stay visible; directory and detail scroll separately. */
 .modal.quest-journal-modal .modal-body{flex-direction:column}

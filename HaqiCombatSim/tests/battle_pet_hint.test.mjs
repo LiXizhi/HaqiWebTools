@@ -101,6 +101,31 @@ test('pet speech is passive plain text, suppressed while choosing or muted',()=>
 });
 import {updateBattlePetHint} from '../js/views/adventure/view_battle_pet_hint.js';
 
+test('narrow-screen advice avoids the visible hand and repositions when controls move',()=>{
+ const bubble={style:{setProperty(name,value){this[name]=value;}},dataset:{},offsetWidth:205,offsetHeight:81};
+ const hand={hidden:false,offsetWidth:296,offsetHeight:147,getBoundingClientRect(){return {left:12,top:207,width:296,height:147};}};
+ const controls={hidden:false,offsetWidth:250,offsetHeight:40,getBoundingClientRect(){return {left:35,top:375,width:250,height:40};}};
+ const root={battlePetHint:bubble,clientWidth:320,clientHeight:740,battleHintObstacles:[hand,controls],getBoundingClientRect:()=>({left:0,top:0})};
+ const battle={sides:{near:[{id:'hero',hp:100},{id:'pet',hp:100,speciesId:'pet'}]}};
+ const canvas={clientWidth:320,clientHeight:740,offsetLeft:0,offsetTop:0,battlePositions:{hero:{x:160,y:500},pet:{x:107,y:400}}};
+ const check=()=>{assert.equal(bubble.hidden,false);const top=parseFloat(bubble.style.top),left=parseFloat(bubble.style.left);for(const node of [hand,controls].filter(node=>!node.hidden)){const rect=node.getBoundingClientRect();assert.ok(left+205<=rect.left||left>=rect.left+rect.width||top+81<=rect.top||top>=rect.top+rect.height,'hint must not cover an interactive control');}};
+ updateBattlePetHint(root,battle,{}, {},canvas);check();
+ const first=bubble.style.top;
+ hand.getBoundingClientRect=()=>({left:12,top:100,width:296,height:147});
+ updateBattlePetHint(root,battle,{}, {},canvas);check();assert.notEqual(bubble.style.top,first);
+ hand.hidden=true;controls.hidden=true;
+ updateBattlePetHint(root,battle,{}, {},canvas);assert.equal(bubble.hidden,false);
+ const heading={hidden:false,offsetWidth:320,offsetHeight:190,getBoundingClientRect:()=>({left:0,top:0,width:320,height:190})};
+ const fullHand={hidden:false,offsetWidth:320,offsetHeight:550,getBoundingClientRect:()=>({left:0,top:190,width:320,height:550})};
+ root.battleHintObstacles=[heading,fullHand];
+ updateBattlePetHint(root,battle,{}, {},canvas);
+ assert.equal(bubble.hidden,true,'hide passive advice when it would cover the target roster or hand');
+ for(let frame=0;frame<3;frame++){
+  updateBattlePetHint(root,battle,{}, {},canvas);
+  assert.equal(bubble.hidden,true,'cached frames must preserve the hidden no-space result');
+ }
+});
+
 test('pet advice restores after a cinematic and follows changes to non-first status obstacles',()=>{
  const bubble={style:{setProperty(name,value){this[name]=value;}},dataset:{},offsetWidth:280,offsetHeight:50};
  const root={battlePetHint:bubble,clientWidth:1100,clientHeight:920};

@@ -13993,3 +13993,21 @@ Word · 回忆拼写||Word · Recall Spelling
 读懂蓄力、接住重击，胜利固定获得猎印。||Read the charge, withstand the heavy blow, and earn hunt marks with every victory.
 猎印 {marks}/{cost} · {wins} 次胜利||Hunt marks {marks}/{cost} · {wins} wins
 三场巡夜挑战 · 原有战术进度||Three night-watch challenges · Tactics progress
+
+# js/views/adventure/view_adventure_dungeons.js — level recommendations
+队伍最低 {level} 级 · {size} 位出战 · {count} 个推荐副本||Lowest teammate level {level} · {size} units · {count} recommended dungeons
+{level} 级 · {size} 位出战 · {count} 个推荐副本||Level {level} · {size} units · {count} recommended dungeons
+继续上次的探索||Continue your previous adventure
+已通关 · 可以再练练||Cleared · Replay for practice
+等级相近 · 尚未通关||Close to your level · Not yet cleared
+基础练习 · 尚未通关||Basic practice · Not yet cleared
+暂时没有等级相符的副本。先完成冒险任务提升等级，也可以查看全部副本。||No dungeons match your level yet. Complete adventure quests to level up, or browse all dungeons.
+查看冒险任务||View adventure quests
+查看全部副本||Browse all dungeons
+第 {floor} 层敌人 {level} 级 · 人数随出战阵容匹配||Floor {floor} enemies: level {level} · Count matches your lineup
+敌人 {min}–{max} 级 · 每波最多 {count} 位||Enemies: levels {min}–{max} · Up to {count} per wave
+
+敌人 {level} 级 · 每波最多 {count} 位||Enemies: level {level} · Up to {count} per wave
+剧情精英 · 可携一位伙伴||Story elite · Bring one companion
+
+继续挑战 · 下一层略高 1 级||Continue the challenge · next floor is 1 level higher

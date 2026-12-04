@@ -290,6 +290,7 @@ const islandSocial=createIslandSocial({
         save:state.save,world:state.world,assets:state.assets,
         remotePlayerCount:state.gameServerSession?.remoteCount(`haqi:${String(state.save?.zone||'camp').slice(0,48)}`)||0,
         localSecond:localPlay.second,
+        localLineupCount:localPlay.lineupCount,
         roleId:state.roleStore?.catalog.activeId,
         loadPet,
         membership:membership.state,

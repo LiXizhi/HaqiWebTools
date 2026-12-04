@@ -1,3 +1,4 @@
+import {dungeonChallengeLevel} from '../adventure_dungeon_intel_core.js';
 import {visibleSocialActors} from '../adventure_presence_core.js';
 import {socialSpawnDescriptors,streamSocialActors} from '../adventure_social_stream_core.js';
 import {socialActionOptions,socialActionParams} from '../adventure_social_actions_core.js';
@@ -88,7 +89,7 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
     const partyDungeon=()=>{const {assets}=getState();return ui.partyDungeonId&&assets?dungeonFor(assets.content,ui.partyDungeonId)||null:null;};
     const visibleActors=()=>visibleSocialActors(worldRef===getState().world?actors:[],getState().remotePlayerCount||0,teamMembers().map(p=>p.id));
     const scenePlayers=()=>visibleActors().map(a=>({...a.profile,position:{...a.position}}));
-    const lineupCount=()=>{const allies=teamMembers().length;if(allies)return Math.min(4,(getState().localSecond?2:1)+allies);const save=getState().save;if(!save?.formation)return 1;return Math.min(4,1+save.formation.filter((id,i)=>id&&i!==save.heroSlot).length);};
+    const lineupCount=()=>{const state=getState(),allies=teamMembers().length;if(state.localSecond&&state.localLineupCount>=2)return Math.min(4,state.localLineupCount+allies);if(allies)return Math.min(4,(state.localSecond?2:1)+allies);const save=state.save;if(!save?.formation)return 1;return Math.min(4,1+save.formation.filter((id,i)=>id&&i!==save.heroSlot).length);};
     function arenaLobby(){
         const {save,assets}=getState();
         if(ui.arenaStep!=='team'||!save||!assets)return {seats:[],bench:[]};
@@ -102,7 +103,7 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
         return {id:record.id||key,key,speciesId,stage:petAppearanceStage(record,assets.content)};
     }
     const draftEditor=createSocialDraftEditor({voice,getContext:()=>({save:getState().save,owner:getOwner(),roleId:getState().roleId}),read:key=>ui[key],write:(key,value)=>{ui[key]=value;}});
-    const state=()=>{const lobby=arenaLobby();return {...client.state,...ui,learningTarget:languageId(getState().save?.languageLearning?.target),dungeonMode:getState().save?.dungeonMode||1,lineupCount:lineupCount(),arenaSeats:lobby.seats,arenaBench:lobby.bench,followPet:followPetCard(),scenePlayers:scenePlayers(),team:teamMembers(),teamCapacity:teamCapacity(),localSecond:getState().localSecond,owner:getOwner(),hero:heroCard(),partyDungeon:partyDungeon(),coopCapable:coopCapable(),coopActive:!!getState().save?.coopRun,coopReport:getState().save?.coopRun?.battles||[],rankReady:!!config?.gameId};};
+    const state=()=>{const lobby=arenaLobby();return {...client.state,...ui,learningTarget:languageId(getState().save?.languageLearning?.target),dungeonMode:getState().save?.dungeonMode||1,lineupCount:lineupCount(),arenaSeats:lobby.seats,arenaBench:lobby.bench,followPet:followPetCard(),scenePlayers:scenePlayers(),team:teamMembers(),teamCapacity:teamCapacity(),localSecond:getState().localSecond,owner:getOwner(),hero:heroCard(),partyDungeon:partyDungeon(),partyDungeonLevel:partyDungeon()?dungeonChallengeLevel(partyDungeon(),getState().save):null,coopCapable:coopCapable(),coopActive:!!getState().save?.coopRun,coopReport:getState().save?.coopRun?.battles||[],rankReady:!!config?.gameId};};
     const language=value=>languageId(value)==='zh-CN'?'zh':languageId(value);
     function clearJoinTimers(){for(let i=0;i<3;i++){if(joinTimers[i]!=null){cancel(joinTimers[i]);joinTimers[i]=null;}ui.openSlots[i]=false;}}
     function setAllies(list){ui.allies=[list[0]||null,list[1]||null,list[2]||null];}

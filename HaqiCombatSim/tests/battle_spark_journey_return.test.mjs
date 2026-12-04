@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {enterDungeon} from '../js/adventure_dungeons_core.js';
 import {dungeonProgress} from '../js/adventure_coop_core.js';
+import {dungeonChallengeLevel} from '../js/adventure_dungeon_intel_core.js';
 import {nextTowerMilestone} from '../js/dungeon_tactics_core.js';
 import {towerMilestoneBonus} from '../js/adventure_dungeon_journeys_core.js';
 import {dungeonWatchStory} from '../js/dungeon_watch_story_core.js';
@@ -25,7 +26,7 @@ function render(save,{d=dungeon,restart=false,tactic=null,intel=null,missing=fal
   all.push(node);return node;
  }
  const requests=[];
- const context=vm.createContext({el,tr,fill,SPARK_DUNGEON,dungeonProgress,nextTowerMilestone,towerMilestoneBonus,dungeonWatchStory,createCloseButton:click=>Object.assign(el('button'),{click}),button:(text,click,cls)=>Object.assign(el('button',cls,text),{click}),dungeonTacticsProfile:()=>tactic,dungeonTacticsPreparation:()=>({missing,messages:['check']}),playerSpec:()=>({}),dungeonFirstReward:()=>null,dungeonHonorTitle:()=>'',dungeonChallengeMessages:()=>[],dungeonEnemyIntel:()=>intel,guidanceCard:()=>el('aside'),towerRecord:()=>({floor:0,claimed:[]}),towerRewardSteps:()=>[]});
+ const context=vm.createContext({el,tr,fill,SPARK_DUNGEON,dungeonProgress,dungeonChallengeLevel,nextTowerMilestone,towerMilestoneBonus,dungeonWatchStory,createCloseButton:click=>Object.assign(el('button'),{click}),button:(text,click,cls)=>Object.assign(el('button',cls,text),{click}),dungeonTacticsProfile:()=>tactic,dungeonTacticsPreparation:()=>({missing,messages:['check']}),playerSpec:()=>({}),dungeonFirstReward:()=>null,dungeonHonorTitle:()=>'',dungeonChallengeMessages:()=>[],dungeonEnemyIntel:()=>intel,guidanceCard:()=>el('aside'),towerRecord:()=>({floor:0,claimed:[]}),towerRewardSteps:()=>[]});
  vm.runInContext(fs.readFileSync(new URL('../js/views/adventure/view_dungeon_journey.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('export function','function'),context);
  context.renderDungeonJourney(el('root'),{save,assets:{content},dungeon:d,restart},{close(){},prepare(value){requests.push(value);if(d.id===id)enterDungeon(save,content,id,{restart:value});}});
  return {all,requests,primary:all.find(n=>n.className==='primary')};

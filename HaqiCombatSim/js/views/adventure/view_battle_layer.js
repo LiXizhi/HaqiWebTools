@@ -188,6 +188,7 @@ function renderBattleContent(root, model, cb) {
     const hand = el('div', 'battle-hand');
     if (battle.tacticalEncounter) hand.classList.add('tactical-hand');
     const bottom = el('div', 'battle-controls');
+    root.battleHintObstacles = [top, hand, bottom];
     hand.classList.toggle('hand-focused', !!selected);
     hand.hidden = animating || battle.finished || model.canWatchPartner;
     const petHand = handVm.petHand;

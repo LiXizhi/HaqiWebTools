@@ -7,6 +7,7 @@ import {dressDungeon,dungeonBiome} from './adventure_dungeon_scenery_core.js';
 // Ordered roads and persistent solo clear progress are explicit Web adaptations.
 import {isSupportedType} from './combat_cards_core.js';
 import {parseArenaStaminaCost} from './adventure_stamina_core.js';
+import {arenaEnemySummary} from './adventure_dungeon_intel_core.js';
 import {earthMapInfo} from './adventure_earth_core.js';
 import {cityDungeonState,dungeonFor,dungeonProgress,validateGeneratedCityRoute,generatedCityDungeonId} from './adventure_city_dungeons_core.js';
 export {dungeonFor};
@@ -40,7 +41,7 @@ export function installDungeons(content,dataset,catalog,kidsCards,cardNames={}){
                 }
             }
             const staminaCost=parseArenaStaminaCost(a);
-            return {...a,blocked,monsterIds:a.slots.filter(Boolean),staminaCost};
+            return {...a,blocked,monsterIds:a.slots.filter(Boolean),staminaCost,enemySummary:arenaEnemySummary(a,catalog.monsters)};
         });
         d.loaded=true;
         const leader=d.arenas.flatMap(a=>a.monsterIds).map(id=>catalog.monsters[id]).filter(Boolean).sort((a,b)=>b.hp-a.hp)[0];
@@ -68,7 +69,7 @@ export function installDungeons(content,dataset,catalog,kidsCards,cardNames={}){
 }
 export function installDungeonIndex(content,index){
     assert(index.version===1&&Array.isArray(index.worlds),'副本目录无效');
-    content.dungeons=[...structuredClone(index.worlds),...journeyDungeons(index.worlds,content.dungeonJourneys)];
+    content.dungeons=[...structuredClone(index.worlds),...journeyDungeons(index.worlds,content.dungeonJourneys,null,{},content.monsters)];
     for(const d of content.dungeons)if(d.mapInfo)content.worldMapIndex.islands[d.id]=structuredClone(d.mapInfo);
 }
 export function projectDungeon(d,baseRules){

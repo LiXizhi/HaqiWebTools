@@ -15,7 +15,7 @@ function fixture(questId=62857){
  installIslandEncounters(content,dataset,read('adventure/island-encounters'),cards);
  content.dungeonJourneys=read('adventure/dungeon-journeys');
  installDungeonIndex(content,read('adventure/dungeon-index'));installCatalogQuests(content,read('adventure/quest-runtime'));
- const save=A.createAdventure(content,{name:'导航'});save.xp=content.progression.xpThresholds.at(-1);A.syncProgression(save,content);save.zone='town';
+ let save=A.createAdventure(content,{name:'导航'});save.xp=content.progression.xpThresholds.at(-1);A.syncProgression(save,content);save.zone='town';
  const quest=content.catalogQuests.byId[questId];assert.equal(catalogAcceptBlock(save,content,quest,A.catalogStatSnapshot(save,content)),'');
  A.applyAction(save,content,{type:'accept-catalog',questId:quest.id,npcId:quest.startNpc});
  const goal=()=>catalogGoalRows(save,content,quest,A.catalogStatSnapshot(save,content))[0];
@@ -24,12 +24,12 @@ function fixture(questId=62857){
  let pending;
  const resetLoad=()=>{pending=new Promise((yes,no)=>{resolve=yes;reject=no;});};resetLoad();
  const install=()=>installDungeons(content,dataset,read('adventure/dungeons'),cards);
- const state={save,stage:'world',roleEpoch:1,panel:null,dialog:null,world:{encounters:[]},assets:{content,dungeons:{async preload(){loads++;await pending;install();}}}};
+ const state={save,roleStorage:{getItem:()=>null,setItem(){}},setSave:next=>{save=next;state.save=next;},stage:'world',roleEpoch:1,panel:null,dialog:null,world:{encounters:[]},assets:{content,dungeons:{async preload(){loads++;await pending;install();}}}};
  const panels=[],messages=[],walks=[];
  const controller=createQuestDialogueController({nodes:{overlay:{}},getContext:()=>state,model:()=>state,close(){state.panel=null;state.dialog=null;},persist(){},paintHud(){},
   toast:(...args)=>messages.push(args),openPanel:(...args)=>panels.push(args),safely:fn=>fn(),walkTo:(...args)=>walks.push(args),opening:{},rewardFeedback:{hasPendingItems:false},
  });
- return {state,save,content,quest,goal,controller,panels,messages,walks,resolve:()=>resolve(),reject:error=>reject(error),resetLoad,install,get loads(){return loads;}};
+ return {state,get save(){return save;},content,quest,goal,controller,panels,messages,walks,resolve:()=>resolve(),reject:error=>reject(error),resetLoad,install,get loads(){return loads;}};
 }
 test('first dungeon objective loads the real encounter and opens its exact dungeon without advancing progress',async()=>{
  const f=fixture(),pending=f.controller.track(62857);assert.equal(f.loads,1);assert.equal(f.panels.length,0);

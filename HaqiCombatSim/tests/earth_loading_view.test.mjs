@@ -1,14 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createEarthController} from '../js/adventure/earth_controller.js';
+import {createSaveCommitter} from '../js/adventure_reward_persistence.js';
 
 function fixture(service){
     const states=[];let entered=0;
     const nodes={overlay:{},entry:{hidden:false}};
-    const state={save:{zone:'earth'},roleStore:{catalog:{activeId:'one'}},assets:{content:{}},world:{}};
+    const state={save:{zone:'earth'},stage:'world',roleStorage:{},roleStore:{catalog:{activeId:'one'}},assets:{content:{}},world:{}};
+    const {commitSave}=createSaveCommitter({getContext:()=>state,saveLocal(){},paintHud(){},queueCloudSave(){}});
     const controller=createEarthController({
         nodes,
         getContext:()=>state,
+        commitSave,
         toast(){},
         enterWorld:async()=>entered++,
         showTitle(){},

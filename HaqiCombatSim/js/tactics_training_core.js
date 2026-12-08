@@ -51,10 +51,21 @@ function replay(state){
  for(const row of state.actions)cast(arena,row.actor,row.card,row.target);
  return arena;
 }
+// Preserve the Chinese diagnostic string while exposing complete UI templates.
+function messageText(value){
+ if(typeof value!=='object'||value===null)return String(value??'');
+ let text=value.source;
+ for(const [key,part] of Object.entries(value.vars||{}))text=text.replaceAll('{'+key+'}',()=>messageText(part));
+ return text;
+}
+function setMessage(state,source,vars){
+ state.messageSpec=typeof source==='object'?source:{source,vars};
+ state.message=messageText(state.messageSpec);
+}
 export function createTacticsTraining(dataset,{lessonId='focus',seed=1}={}){
  const lesson=lessonFor(lessonId);if(!lesson)throw Error('没有这项战术演练。');
  const state={dataset,lesson,seed,actions:[],selected:null,done:false,result:null,message:lesson.steps[0].text};
- state.arena=replay(state);return state;
+ setMessage(state,lesson.steps[0].text);state.arena=replay(state);return state;
 }
 export function trainingStep(state){return state.done?null:state.lesson.steps[state.actions.length];}
 export function trainingCards(state){
@@ -67,39 +78,37 @@ export function trainingTargets(state){
 }
 export function selectTrainingCard(state,key){
  if(!trainingCards(state).includes(key))return false;
- state.selected=key;state.message='已选卡牌，再选择要施放的目标。';return true;
+ state.selected=key;setMessage(state,'已选卡牌，再选择要施放的目标。');return true;
 }
 function counterexample(state,trial,step,targetId,result){
  const actor=trial.unitsById[step.actor],target=trial.unitsById[targetId],R=trial.resolved;
- const card=R.cards[state.selected],parts=[];
+ const card=R.cards[state.selected];let example;
  if(['SingleAttack','AreaAttack'].includes(card.type)){
-  parts.push('这次对'+target.name+'造成了 '+result.damage+' 点伤害。');
-  const unspent=[];
-  if(actor.charms.some(id=>Number(R.charms[id]?.boost_damage)>0))unspent.push('进攻者身上的强化');
-  if(target.wards.some(ward=>Number(R.wards[ward.id]?.boost_damage)>0))unspent.push('目标身上的陷阱');
-  if(unspent.length)parts.push(unspent.join('和')+'仍未触发；攻击需要与效果的学派匹配。');
+  const charm=actor.charms.some(id=>Number(R.charms[id]?.boost_damage)>0),ward=target.wards.some(ward=>Number(R.wards[ward.id]?.boost_damage)>0);
+  const unspent=charm&&ward?'进攻者身上的强化和目标身上的陷阱仍未触发；攻击需要与效果的学派匹配。':charm?'进攻者身上的强化仍未触发；攻击需要与效果的学派匹配。':ward?'目标身上的陷阱仍未触发；攻击需要与效果的学派匹配。':'';
+  example={source:'这次对{target}造成了 {damage} 点伤害。{unspent}',vars:{target:target.name,damage:result.damage,unspent}};
  }else if(card.type==='AreaCharm'){
-  parts.push('群体虚弱影响了敌方全体；这张牌的作用不符合本步分工。');
+  example='群体虚弱影响了敌方全体；这张牌的作用不符合本步分工。';
  }else if(targetId!==step.target){
-  parts.push('效果交给了'+target.name+'；本步需要交给'+trial.unitsById[step.target].name+'。');
- }else parts.push('目标选对了，但这张牌的作用不符合本步分工。');
- return '反例演示：'+parts.join('')+' '+step.text+' 演示已还原到本步开始，可以换牌再试。';
+  example={source:'效果交给了{target}；本步需要交给{expected}。',vars:{target:target.name,expected:trial.unitsById[step.target].name}};
+ }else example='目标选对了，但这张牌的作用不符合本步分工。';
+ return {source:'反例演示：{example} {step} 演示已还原到本步开始，可以换牌再试。',vars:{example,step:step.text}};
 }
 export function castTrainingCard(state,targetId){
  const step=trainingStep(state);if(!step)return false;
- if(!state.selected){state.message='先选一张卡牌，再选目标。';return false;}
+ if(!state.selected){setMessage(state,'先选一张卡牌，再选目标。');return false;}
  const trial=replay(state),result=cast(trial,step.actor,state.selected,targetId);
- if(!result){state.message='这张牌不能对这个目标使用。看看它是给伙伴的强化、护盾，还是给敌人的陷阱、削弱。';return false;}
+ if(!result){setMessage(state,'这张牌不能对这个目标使用。看看它是给伙伴的强化、护盾，还是给敌人的陷阱、削弱。');return false;}
  const sharedTarget=state.selected===step.card&&trial.resolved.cards[state.selected].type==='AreaCharm';
  if(state.selected!==step.card||targetId!==step.target&&!sharedTarget){
-  state.message=counterexample(state,trial,step,targetId,result);return false;
+  setMessage(state,counterexample(state,trial,step,targetId,result));return false;
  }
  state.actions.push({...step,target:targetId});state.arena=trial;state.selected=null;
- if(state.actions.length<state.lesson.steps.length){state.message=(step.feedback||'配合成功。')+trainingStep(state).text;return true;}
+ if(state.actions.length<state.lesson.steps.length){setMessage(state,'{feedback}{step}',{feedback:step.feedback||'配合成功。',step:trainingStep(state).text});return true;}
  const baseline=makeArena(state.dataset,state.lesson,state.seed),last=state.actions.at(-1);
  const plain=cast(baseline,last.actor,last.card,last.target).damage;
  state.done=true;state.result={plain,actual:result.damage,kind:state.lesson.id==='guard'?'prevented':'boosted'};
- state.message=state.lesson.id==='guard'?'削弱与护盾一起挡住了伤害。正式战斗还要观察敌人会攻击谁。':'强化与陷阱在同一击触发了。正式战斗还要留意学派、护盾和出手顺序。';
+ setMessage(state,state.lesson.id==='guard'?'削弱与护盾一起挡住了伤害。正式战斗还要观察敌人会攻击谁。':'强化与陷阱在同一击触发了。正式战斗还要留意学派、护盾和出手顺序。');
  return true;
 }
 export function recordTacticsTraining(save,state){

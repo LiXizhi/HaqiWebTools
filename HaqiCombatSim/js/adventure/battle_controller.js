@@ -168,26 +168,33 @@ export function createBattleController({
     }
 
     async function finishBattle(battle, destination, { towerNext = null } = {}) {
-        const { stage, battle: activeBattle, save, roleEpoch, assets } = getContext();
+        const { stage, battle: activeBattle, save, roleEpoch, assets, roleStorage, roleStore, panel } = getContext();
         if (stage !== 'battle' || activeBattle !== battle || !battle.finished || finishingBattles.has(battle)) return;
+        const owner = roleStore?.owner, role = roleStore?.catalog.activeId, zone = save.zone;
+        const isOwner = () => {
+            const current = getContext();
+            return current.save === save && current.roleEpoch === roleEpoch && current.roleStorage === roleStorage
+                && current.roleStore?.owner === owner && current.roleStore?.catalog.activeId === role && save.zone === zone;
+        };
+        const isCurrentBattle = () => {
+            const current = getContext();
+            return isOwner() && current.stage === 'battle' && current.battle === battle && current.panel === panel;
+        };
         finishingBattles.add(battle);
         try {
             if (battle.tacticsField) return await finishTacticsFight();
             if (battle.redMushroom) return leaveArenaCombat();
             let completion = settledBattleOutcomes.get(battle);
-            if (completion && (completion.save !== save || completion.roleEpoch !== roleEpoch)) return;
+            if (completion && !completion.isOwner()) return;
             if (!completion) {
                 const outcome = await settleFinishedEncounter({
                     battle, save, content: assets.content, loadPet,
                     completeLanguageTask: ticket => getLanguageTasks().won(ticket),
-                    isCurrent: () => {
-                        const ctx = getContext();
-                        return ctx.stage === 'battle' && ctx.roleEpoch === roleEpoch && ctx.battle === battle && ctx.save === save;
-                    },
+                    isCurrent: isCurrentBattle,
                 });
-                if (!outcome || getContext().battle !== battle || getContext().save !== save) return;
+                if (!outcome || !isCurrentBattle()) return;
                 // Settlement clears the checkpoint. Keep its result if returning to the world needs a retry.
-                completion = { save, roleEpoch, outcome, notified: false };
+                completion = { isOwner, outcome, notified: false };
                 settledBattleOutcomes.set(battle, completion);
             }
             const { before, settle, encounterId } = completion.outcome;
@@ -200,7 +207,7 @@ export function createBattleController({
             save.careAt = Date.now();
             await enterWorld(save, null, { announceBeans: false });
             const ctx = getContext();
-            if (ctx.roleEpoch !== roleEpoch || ctx.save !== save || ctx.stage !== 'world') return;
+            if (!isOwner() || ctx.stage !== 'world' || ctx.panel) return;
             if (!bus?.emit('rewards:show', { before })) showRewards?.(before);
             if (settle?.insufficientStamina) toast('你的精力值不足，无法得到这场战斗的战利品。');
             if (settle?.huntReward) toast(settle.huntReward.message);
@@ -228,7 +235,7 @@ export function createBattleController({
             }
         } catch (error) {
             const ctx = getContext();
-            if (ctx.roleEpoch !== roleEpoch || ctx.save !== save) return;
+            if (!isOwner() || (!isCurrentBattle() && (ctx.stage !== 'world' || ctx.panel))) return;
             const canRetryReturn = ctx.stage === 'battle' && ctx.battle === battle && settledBattleOutcomes.has(battle);
             toast(canRetryReturn ? '暂时没能返回场景，请再点一次重试。' : error.message);
         } finally {

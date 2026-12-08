@@ -8,6 +8,7 @@ import {restorePveBattle,playPveRound} from '../js/combat_pve_core.js';
 import {cardsInHand} from '../js/combat_unit_core.js';
 import {renderBattle} from '../js/views/adventure/view_battle_layer.js';
 import {createTacticsFieldBattle} from '../js/tactics_field_battle_core.js';
+import {createTacticsChallenge} from '../js/tactics_challenge_core.js';
 import {HUNT_ID,HUNT_MARK} from '../js/adventure_hunt_core.js';
 import {syncProgression} from '../js/adventure_core.js';
 import {installIslandEncounters} from '../js/adventure_island_encounters_core.js';
@@ -96,6 +97,8 @@ test('hunt hand highlights one playable response and selection keeps native targ
  const cb={select(){},target(){},swipePlay(){},discard(){},pass(){},retreat(){},finish(){},sound(){}};
  const text=node=>node.textContent??node.children.map(text).join('');
  const before=JSON.stringify({save,battle});renderBattle(root,model,cb);
+ const controls=root.querySelectorAll('button');
+ for(const control of ['pass','pet-cards','cast'])assert.ok(controls.some(n=>n.dataset.battleControl===control),control+' exposes a stable guide target');
  const marked=root.querySelectorAll('.hunt-suggested-card');assert.equal(marked.length,1);
  assert.match(marked[0].querySelector('.card-select').getAttribute('aria-label'),/挡重击/);
  assert.equal(text(marked[0].querySelector('.tactical-hand-role')),'挡重击');
@@ -215,6 +218,63 @@ test('monster practice uses the full battle HUD with normal cards, targeting, re
   const buttons=result.querySelectorAll('button');assert.equal(buttons.length,2);buttons[0].onclick();buttons[1].onclick();
   assert.equal(next,1);assert.equal(finished,1);
  }
+});
+
+for(const language of ['zh-CN','en','ja','ko'])test(`practice and tactical results translate complete headings and keep actions in ${language}`,t=>{
+ fakeDom(t);t.after(()=>setTranslator(value=>value));
+ const table=language==='zh-CN'?{}:parseLocaleFile(fs.readFileSync(new URL(`../data/adventure/locale/${language}.txt`,import.meta.url),'utf8'));
+ setTranslator(value=>table[value]||value,language);
+ const read=p=>JSON.parse(fs.readFileSync(new URL('../data/'+p,import.meta.url)));
+ const {content,dataset}=installExpansion(...['adventure/chapter.json','adventure/combat.json','adventure/pets.json','adventure/shop-candidates.json','kids/cards.json','kids/charms.json'].map(read));
+ const text=node=>node.textContent??node.children.map(text).join('');
+ for(const tactical of [false,true])for(const winner of ['near','far']){
+  const battle=tactical?createTacticsChallenge(dataset,content,{id:'normal'}):createTacticsFieldBattle(dataset,content,{lessonId:'squad'});
+  battle.finished=true;battle.winner=winner;
+  const save=createAdventure(content,{seed:1}),before=JSON.stringify(save),root=new Element('div'),calls=[];
+  renderBattle(root,{assets:{content,dataset,effects:{cards:{}}},save,battle,discarded:[]},{practiceNext:()=>calls.push('next'),adjustChallenge:()=>calls.push('adjust'),finish:()=>calls.push('finish')});
+  const result=root.querySelector('.result-card');assert.ok(result);
+  const title=tactical?(winner==='near'?'挑战成功':'挑战失利'):(winner==='near'?'拦路怪被打退了！':'再准备一下，重新来！');
+  assert.equal(text(result.querySelector('h2')),table[title]||title);
+  if(!tactical){
+   const pattern=table['{size} 对 {size} · 实战']||'{size} 对 {size} · 实战';
+   assert.equal(text(result.querySelector('.eyebrow')),pattern.replaceAll('{size}','4'));
+  }else if(winner==='near'){
+   const pattern=table['首次通关称号 · {honor}']||'首次通关称号 · {honor}';
+   assert.ok(text(result).includes(pattern.replace('{honor}',table[battle.tacticsField.honor]||battle.tacticsField.honor)));
+  }
+  const buttons=result.querySelectorAll('button');buttons.forEach(button=>button.onclick());
+  assert.deepEqual(calls,tactical?['next','adjust','finish']:['next','finish']);
+  assert.equal(text(buttons.at(-1)),table['返回森林']||'返回森林');
+  assert.doesNotMatch(text(result),/\{(?:size|honor|school|near|far)\}/);
+  assert.equal(JSON.stringify(save),before,'rendering cannot claim rewards or change records');
+ }
+});
+
+for(const language of ['zh-CN','en','ja','ko'])test(`dungeon settlement keeps record counts and equipment requirements translated in ${language}`,t=>{
+ fakeDom(t);t.after(()=>setTranslator(value=>value));
+ const table=language==='zh-CN'?{}:parseLocaleFile(fs.readFileSync(new URL(`../data/adventure/locale/${language}.txt`,import.meta.url),'utf8'));
+ setTranslator(value=>table[value]||value,language);
+ const read=p=>JSON.parse(fs.readFileSync(new URL('../data/'+p,import.meta.url)));
+ const {content,dataset}=installExpansion(...['adventure/chapter.json','adventure/combat.json','adventure/pets.json','adventure/shop-candidates.json','kids/cards.json','kids/charms.json'].map(read));
+ const dungeon={id:'journey:first-watch',kind:'elite',arenas:[{id:'last'}]};content.dungeons=[dungeon];
+ const save=createAdventure(content,{seed:1});save.zone=dungeon.id;
+ save.dungeonRuns={[dungeon.id]:{cleared:[],challenge:{version:1,wins:0,turns:8,defeats:2,recorded:false}}};
+ save.pendingEncounter={encounterId:'last',dungeonMonsterIds:[],tactics:{combo:1}};
+ const battle=createTacticsFieldBattle(dataset,content,{lessonId:'focus'});
+ delete battle.tacticsField;delete battle.tacticalEncounter;Object.assign(battle,{finished:true,winner:'near',turn:4});
+ const before=JSON.stringify(save),root=new Element('div'),text=node=>node.textContent??node.children.map(text).join('');
+ renderBattle(root,{assets:{content,dataset,effects:{cards:{}}},save,battle,discarded:[]},{finish(){}});
+ const result=root.querySelector('.result-card');assert.ok(result);
+ const cards=result.querySelectorAll('.battle-tactics-result');assert.equal(cards.length,3);
+ const summary=table['累计 {turns} 回合 · 期间失利 {defeats} 次']||'累计 {turns} 回合 · 期间失利 {defeats} 次';
+ assert.ok(text(cards[0]).includes(summary.replace('{turns}','12').replace('{defeats}','2')));
+ const requirement=cards[1].querySelectorAll('li').at(-1);assert.ok(requirement);
+ assert.equal(requirement.dataset.zh,'2 级可装备');
+ assert.equal(requirement.textContent,(table['{level} 级可装备']||'{level} 级可装备').replace('{level}','2'));
+ const milestone=cards[2].querySelector('.adventure-guidance-title');
+ assert.equal(milestone.dataset.zh,'首次实绩 · '+(table['一击双重铺垫']||'一击双重铺垫'));
+ assert.doesNotMatch(text(result),/\{(?:turns|defeats|level|titles)\}/);
+ assert.equal(JSON.stringify(save),before,'settlement preview cannot save records or grant equipment');
 });
 
 test('hunt and wild elite results render normal settlement instead of dereferencing a training lesson',t=>{

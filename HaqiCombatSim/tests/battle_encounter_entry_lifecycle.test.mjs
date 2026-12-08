@@ -9,6 +9,7 @@ function setup() {
     const c = {
         save: { position: { x: 10, y: 10 }, languageLearning: { enabled: true, target: 'en' } },
         roleEpoch: 1,
+        roleStorage: {},
         world: { zone: 'camp' },
         roleStore: { owner: 'guest', catalog: { activeId: 'a' } },
         stage: 'world',
@@ -59,10 +60,11 @@ function setup() {
         },
         beginEncounter: save => {
             started++;
-            save.pendingEncounter = { seed: 1 };
+            save.pendingEncounter = { id: 'battle-1', seed: 1 };
         },
         restorePveBattle: () => ({}),
         persist() {},
+        saveLocal() {},
         close() {},
         toast() {},
         perf: { start() {} },
@@ -98,9 +100,10 @@ test('delayed encounter dictionary accepts same-role background save clone and e
 
 test('delayed encounter dictionary refuses obsolete lifecycle and manual movement', async () => {
     const changes = [
-        c => c.roleEpoch++,
-        c => { c.roleStore.owner = 'other'; },
-        c => { c.roleStore.catalog.activeId = 'b'; },
+        c => { c.roleEpoch++; c.encounterStarting = false; },
+        c => { c.roleStore.owner = 'other'; c.encounterStarting = false; },
+        c => { c.roleStore.catalog.activeId = 'b'; c.encounterStarting = false; },
+        c => { c.roleStorage = {}; c.encounterStarting = false; },
         c => { c.world = { zone: 'camp' }; },
         c => { c.stage = 'title'; },
         c => { c.save.languageLearning.target = 'zh'; },

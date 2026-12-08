@@ -11,9 +11,9 @@ const read=f=>JSON.parse(fs.readFileSync(new URL('../data/'+f,import.meta.url)))
 const {content,dataset}=installExpansion(...['adventure/chapter.json','adventure/combat.json','adventure/pets.json','adventure/shop-candidates.json','kids/cards.json','kids/charms.json'].map(read));
 
 function harness(){
- let stored,writes=0,cloud=0,fail=false,worldFail=false,menu,retry;
+ let stored,writes=0,cloud=0,fail=false,worldFail=false,menu,retry,worldHook;
  const ctx={
-  stage:'world',panel:null,roleEpoch:1,save:createAdventure(content,{school:'fire',seed:23}),
+  stage:'world',panel:null,roleEpoch:1,roleStore:{owner:'one',catalog:{activeId:'hero'}},save:createAdventure(content,{school:'fire',seed:23}),
   assets:{content,dataset},roleStorage:{},path:[],destination:null,nodes:{hud:{}},battle:null,
   selected:null,discarded:[],animation:null,petCardsOpen:false,runeCardsOpen:false,
   setSave:next=>{ctx.save=next;},
@@ -33,7 +33,7 @@ function harness(){
   getContext:()=>ctx,
   close:()=>{ctx.panel=null;},
   openPanel:kind=>{ctx.panel=kind;},
-  enterWorld:async()=>{if(worldFail)throw Error('world unavailable');ctx.stage='world';},
+  enterWorld:async()=>{if(worldFail)throw Error('world unavailable');ctx.stage='world';if(worldHook)await worldHook();},
   saveLocal:next=>{if(fail)throw Error('storage unavailable');stored=JSON.stringify(next);writes++;},
   queueCloudSave:()=>cloud++,
   paintBattle(){},
@@ -49,7 +49,7 @@ function harness(){
  }
  return {ctx,state,win,open:options=>opening.openTacticsTraining(options),finish:options=>opening.finishTacticsFight(options),
   menu:()=>menu,retry:()=>retry,
-  failWorld:v=>{worldFail=v;},
+  failWorld:v=>{worldFail=v;},worldHook:fn=>{worldHook=fn;},
   fail:v=>{fail=v;},stored:()=>stored,writes:()=>writes,cloud:()=>cloud};
 }
 
@@ -158,4 +158,39 @@ test('defeat allows a new loadout for the same challenge and keeps the borrowed 
 
 test('shared menu retains all original practice encounters',()=>{
  for(const id of ['focus','break-shield','guard','squad']){const h=harness();h.open();h.menu().lesson(id);assert.equal(h.ctx.battle.tacticsField.id,id);assert.ok(!h.ctx.battle.tacticsField.challenge);}
+});
+
+function switchContext(h,reason){
+ if(reason==='owner')h.ctx.roleStore.owner='two';
+ if(reason==='role')h.ctx.roleStore.catalog.activeId='other';
+ if(reason==='storage')h.ctx.roleStorage={};
+ if(reason==='save')h.ctx.save=structuredClone(h.ctx.save);
+ if(reason==='epoch')h.ctx.roleEpoch++;
+ if(reason==='stage')h.ctx.stage='home';
+ if(reason==='panel')h.ctx.panel='settings';
+ if(reason==='zone')h.ctx.save.zone='ice';
+}
+for(const reason of ['owner','role','storage','save','epoch','stage','zone']){
+ test('practice ignores stale finish before saving after '+reason,async()=>{
+  const h=harness();h.open({lesson:'focus',returnTo:'forest-commission'});h.win();switchContext(h,reason);
+  const before=JSON.stringify(h.ctx.save);await h.finish({next:true});
+  assert.equal(h.writes(),0);assert.equal(JSON.stringify(h.ctx.save),before);assert.equal(h.ctx.panel,null);
+ });
+}
+for(const kind of ['next','adjust','return'])for(const reason of ['owner','role','storage','save','epoch','stage','panel','zone']){
+ test(kind+' does not override a changed context during world return: '+reason,async()=>{
+  const h=harness();h.open({challenge:'normal',returnTo:'forest-commission'});
+  h.ctx.battle.finished=true;h.ctx.battle.winner='far';const battle=h.ctx.battle;
+  let release;h.worldHook(()=>new Promise(resolve=>{release=resolve;}));
+  const pending=h.finish(kind==='next'?{next:true}:kind==='adjust'?{adjust:true}:{});
+  switchContext(h,reason);const panel=h.ctx.panel;release();await pending;
+  assert.equal(h.ctx.panel,panel);assert.equal(h.ctx.battle,battle);assert.equal(h.writes(),0);
+ });
+}
+
+test('repeated finish during world return starts only one next challenge',async()=>{
+ const h=harness();h.open({challenge:'normal'});h.win();let release,returns=0;
+ h.worldHook(()=>{returns++;return new Promise(resolve=>{release=resolve;});});
+ const pending=h.finish({next:true});await h.finish({next:true});assert.equal(returns,1);
+ release();await pending;assert.equal(h.writes(),1);assert.equal(h.ctx.battle.tacticsField.id,'elite');
 });

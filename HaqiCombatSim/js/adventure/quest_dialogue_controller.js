@@ -18,6 +18,7 @@ import { dungeonFor } from '../adventure_dungeons_core.js';
 import { islandPuzzleById } from '../island_puzzles_core.js';
 import { dungeonProgress } from '../adventure_coop_core.js';
 import { rewardSnapshot } from '../adventure_reward_feedback_core.js';
+import { createSaveCommitter } from '../adventure_reward_persistence.js';
 import * as A from '../adventure_core.js';
 import * as W from '../adventure_world_core.js';
 import { createArtCanvas } from '../ui/dom.js';
@@ -31,6 +32,8 @@ export function createQuestDialogueController({
     close = services?.navigation?.close,
     openPanel = services?.navigation?.openPanel,
     persist = services?.persistence?.persist,
+    commitReward = services?.persistence?.commitReward,
+    commitSave = services?.persistence?.commitSave,
     queueCloudSave = services?.persistence?.queueCloudSave,
     paintHud = services?.navigation?.paintHud,
     loadPet,
@@ -51,13 +54,20 @@ export function createQuestDialogueController({
     toast = services?.feedback?.toast,
     safely = services?.feedback?.safely,
     renderDialogue = defaultRenderDialogue,
-    applyAction = A.applyAction,
     currentQuestFn = A.currentQuest,
     trackedQuestIdsFn = trackedQuestIds,
     onTrack,
     onStartLines,
 }) {
+    const saveCommitter = createSaveCommitter({ getContext, queueCloudSave, paintHud });
+    if (commitReward) saveCommitter.commitReward = commitReward;
+    if (commitSave) saveCommitter.commitSave = commitSave;
+    const commitTracking = action => saveCommitter.commitSave(
+        next => A.applyAction(next, getContext().assets.content, action),
+        { paint: 'none', shouldSave: result => result?.changed !== false },
+    );
     let cancelPendingFollow = () => {};
+    const pendingDialogues = new WeakSet();
 
     function cancelRewardFollow() {
         cancelPendingFollow();
@@ -124,19 +134,17 @@ export function createQuestDialogueController({
             next: nextDialogue,
             startQuest: q =>
                 startLines(questStartPresentation(q).lines, questStartPresentation(q).label, () => {
-                    const nowCtx = getContext();
-                    const result = A.applyAction(nowCtx.save, nowCtx.assets.content, { type: 'accept', questId: q.id, npcId: q.startNpc });
+                    const { result } = saveCommitter.commitReward({ type: 'accept', questId: q.id, npcId: q.startNpc }, {}, { paint: 'none', cloud: false });
                     toast(result.full ? '已接取：{title}。追踪已满3个，请先取消一条。' : '已接取：{title}', { title: q.title });
                     if (!result.full && [63002, 63003, 63004, 63005].includes(q.id)) return 'follow';
-                    if (q.id === 63001 || A.questReady(nowCtx.save, q)) return true;
+                    if (q.id === 63001 || A.questReady(getContext().save, q)) return true;
                 }),
             finishQuest: q =>
                 startLines(q.endDialog, '领取奖励', () => {
                     const nowCtx = getContext();
                     const before = rewardSnapshot(nowCtx.save);
-                    A.applyAction(nowCtx.save, nowCtx.assets.content, { type: 'claim', questId: q.id, npcId: q.endNpc });
+                    saveCommitter.commitReward({ type: 'claim', questId: q.id, npcId: q.endNpc }, {}, { paint: 'none', cloud: false });
                     islandSocial().activity('quest');
-                    persist();
                     showRewards(before, 'claim');
                     return 'reward';
                 }),
@@ -145,8 +153,7 @@ export function createQuestDialogueController({
                     q.startDialog || [],
                     '接取任务',
                     () => {
-                        const nowCtx = getContext();
-                        const result = applyAction(nowCtx.save, nowCtx.assets.content, { type: 'accept-catalog', questId: q.id, npcId: q.startNpc });
+                        const { result } = saveCommitter.commitReward({ type: 'accept-catalog', questId: q.id, npcId: q.startNpc }, {}, { paint: 'none', cloud: false });
                         wordLearning.refreshWordGoals();
                         toast(result.full ? '已接取：{title}。追踪已满3个，请先取消一条。' : '已接取：{title}', { title: q.title });
                     },
@@ -159,8 +166,7 @@ export function createQuestDialogueController({
                     () => {
                         const nowCtx = getContext();
                         const before = rewardSnapshot(nowCtx.save);
-                        applyAction(nowCtx.save, nowCtx.assets.content, { type: 'claim-catalog', questId: q.id, npcId: q.endNpc });
-                        persist();
+                        saveCommitter.commitReward({ type: 'claim-catalog', questId: q.id, npcId: q.endNpc }, {}, { paint: 'none', cloud: false });
                         islandSocial().activity('quest');
                         showRewards(before, 'claim-catalog');
                         toast('已完成：{title}', { title: q.title });
@@ -189,7 +195,7 @@ export function createQuestDialogueController({
                 opening.openMentorPractice(talk.npcId);
                 return 'practice';
             }
-            applyAction(nowCtx.save, nowCtx.assets.content, { type: 'talk', npcId: talk.npcId });
+            saveCommitter.commitReward({ type: 'talk', npcId: talk.npcId }, {}, { paint: 'none', cloud: false });
             return catalog ? 'catalog-talk' : true;
         });
     }
@@ -209,43 +215,60 @@ export function createQuestDialogueController({
 
     async function nextDialogue() {
         const ctx = getContext();
-        if (!ctx.dialog) return;
+        if (!ctx.dialog || ctx.stage !== 'world') return;
         if (ctx.dialog.index + 1 < ctx.dialog.lines.length) {
             ctx.dialog.index++;
             paintDialogue();
             return;
         }
         const current = ctx.dialog;
+        if (pendingDialogues.has(current)) return;
+        const expected = { save: ctx.save, epoch: ctx.roleEpoch, storage: ctx.roleStorage,
+            owner: ctx.roleStore?.owner, role: ctx.roleStore?.catalog.activeId,
+            panel: ctx.panel, world: ctx.world, zone: ctx.save?.zone, lines: current.lines, done: ctx.dialogDone };
+        const isCurrent = () => {
+            const latest = getContext();
+            return latest.stage === 'world' && latest.dialog === current && current.lines === expected.lines
+                && latest.dialogDone === expected.done && latest.save === expected.save && latest.roleEpoch === expected.epoch
+                && latest.roleStorage === expected.storage && latest.roleStore?.owner === expected.owner
+                && latest.roleStore?.catalog.activeId === expected.role && latest.panel === expected.panel
+                && latest.world === expected.world && latest.save?.zone === expected.zone;
+        };
+        pendingDialogues.add(current);
         try {
-            await Promise.all(missingRewardPets(currentQuestFn(ctx.save, ctx.assets.content)).map(loadPet));
-        } catch (error) {
-            toast(error.message);
-            return;
-        }
-        if (getContext().dialog !== current) return;
-        safely(() => {
-            const nowCtx = getContext();
-            const npcId = nowCtx.dialog.npcId;
-            const advance = nowCtx.dialogDone?.();
-            if (advance === 'practice') return;
-            petScene().dialogue(`resident:${npcId}`);
-            nowCtx.setDialogDone(null);
-            persist();
-            queueCloudSave();
-            paintHud();
-            if (finishTrackedDialogue()) return;
-            if (advance) {
-                close();
-                if (advance === 'reward' || advance === 'catalog-talk') return;
-                const latest = getContext();
-                const q = currentQuestFn(latest.save, latest.assets.content);
-                const goal = q && A.questProgress(latest.save, q).find(g => g.value < g.count);
-                if (q && (advance === 'follow' || A.questReady(latest.save, q) || goal?.kind === 'talk')) (onTrack || track)();
+            try {
+                await Promise.all(missingRewardPets(currentQuestFn(ctx.save, ctx.assets.content)).map(loadPet));
+            } catch (error) {
+                if (isCurrent()) toast(error.message);
                 return;
             }
-            nowCtx.setDialog({ npcId });
-            paintDialogue();
-        });
+            if (!isCurrent()) return;
+            return safely(() => {
+                const nowCtx = getContext();
+                const npcId = nowCtx.dialog.npcId;
+                const advance = nowCtx.dialogDone?.();
+                if (advance === 'practice') return;
+                petScene().dialogue(`resident:${npcId}`);
+                nowCtx.setDialogDone(null);
+                persist();
+                queueCloudSave();
+                paintHud();
+                if (finishTrackedDialogue()) return;
+                if (advance) {
+                    close();
+                    if (advance === 'reward' || advance === 'catalog-talk') return;
+                    const latest = getContext();
+                    const q = currentQuestFn(latest.save, latest.assets.content);
+                    const goal = q && A.questProgress(latest.save, q).find(g => g.value < g.count);
+                    if (q && (advance === 'follow' || A.questReady(latest.save, q) || goal?.kind === 'talk')) (onTrack || track)();
+                    return;
+                }
+                nowCtx.setDialog({ npcId });
+                paintDialogue();
+            });
+        } finally {
+            pendingDialogues.delete(current);
+        }
     }
 
     async function startLanguageTask(row) {
@@ -323,9 +346,8 @@ export function createQuestDialogueController({
     function untrack(questId) {
         cancelRewardFollow();
         safely(() => {
-            const { save, assets } = getContext();
-            A.applyAction(save, assets.content, { type: 'track-catalog', questId: questId ?? null, remove: questId != null });
-            paintHud();
+            const committed = commitTracking({ type: 'track-catalog', questId: questId ?? null, remove: questId != null });
+            if (committed && !committed.skipped) paintHud();
         });
     }
 
@@ -365,6 +387,20 @@ export function createQuestDialogueController({
         return follow();
     }
 
+    function commitCatalogAction(quest, type) {
+        const claim = type === 'claim-catalog';
+        const before = claim ? rewardSnapshot(getContext().save) : null;
+        const committed = safely(() => saveCommitter.commitReward(
+            { type, questId: quest.id, npcId: claim ? quest.endNpc : quest.startNpc },
+            {},
+            { paint: 'none' },
+        ));
+        if (!committed) return;
+        if (claim) showRewards(before, type);
+        toast(claim ? '已完成：{title}' : '已接取：{title}', { title: quest.title });
+        paintHud();
+    }
+
     function trackCatalog(id, loaded = false) {
         const ctx = getContext();
         const { save, assets, world } = ctx;
@@ -380,20 +416,11 @@ export function createQuestDialogueController({
             return;
         }
         if (!state.accepted && (!c.npcs[quest.startNpc] || quest.startNpc === -1)) {
-            A.applyAction(save, c, { type: 'accept-catalog', questId: id, npcId: quest.startNpc });
-            persist();
-            if (getContext().storageWarning) return;
-            toast('已接取：{title}', { title: quest.title });
-            paintHud();
+            commitCatalogAction(quest, 'accept-catalog');
             return;
         }
         if (ready && (!c.npcs[quest.endNpc] || quest.endNpc === -1)) {
-            const before = rewardSnapshot(save);
-            A.applyAction(save, c, { type: 'claim-catalog', questId: id, npcId: quest.endNpc });
-            persist();
-            showRewards(before, 'claim-catalog');
-            toast('已完成：{title}', { title: quest.title });
-            paintHud();
+            commitCatalogAction(quest, 'claim-catalog');
             return;
         }
         if (npcId && c.npcs[npcId]) {
@@ -414,20 +441,11 @@ export function createQuestDialogueController({
                 return;
             }
             if (!state.accepted) {
-                A.applyAction(save, c, { type: 'accept-catalog', questId: id, npcId: quest.startNpc });
-                persist();
-                if (getContext().storageWarning) return;
-                toast('已接取：{title}', { title: quest.title });
-                paintHud();
+                commitCatalogAction(quest, 'accept-catalog');
                 return;
             }
             if (ready) {
-                const before = rewardSnapshot(save);
-                A.applyAction(save, c, { type: 'claim-catalog', questId: id, npcId: quest.endNpc });
-                persist();
-                showRewards(before, 'claim-catalog');
-                toast('已完成：{title}', { title: quest.title });
-                paintHud();
+                commitCatalogAction(quest, 'claim-catalog');
                 return;
             }
         }
@@ -547,18 +565,16 @@ export function createQuestDialogueController({
             return;
         }
         close();
-        const latest = getContext();
+        let latest = getContext();
         const c = latest.assets.content;
         const id = Number(questId);
         const quest = id && (c.catalogQuests?.byId[id] || c.quests.find(item => item.id === id));
         if (quest && options.pin !== false) {
-            const result = safely(() => A.applyAction(latest.save, c, { type: 'track-catalog', questId: id }));
-            if (result === false) return;
-            if (result?.full) toast('最多同时追踪3个任务，请先取消一条。');
-            if (result?.changed) {
-                persist();
-                paintHud();
-            }
+            const committed = safely(() => commitTracking({ type: 'track-catalog', questId: id }));
+            if (!committed) return;
+            if (committed.result?.full) toast('最多同时追踪3个任务，请先取消一条。');
+            if (!committed.skipped) paintHud();
+            latest = getContext();
         }
         if (c.catalogQuests?.byId[id]) {
             return trackCatalog(id);

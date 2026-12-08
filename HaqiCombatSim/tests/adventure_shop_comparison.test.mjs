@@ -1,3 +1,5 @@
+import {parseLocaleFile} from '../js/locale_core.js';
+import {tr,setTranslator} from '../js/locale_runtime.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -85,4 +87,23 @@ test('successful use navigation, changed panel/session and detached roots do not
 test('disabled replacement is not focused',()=>{
     const f=focusFixture();f.trigger.isConnected=false;f.replacement.disabled=true;
     restoreShopPurchaseFocus(f);assert.deepEqual(f.focused,[]);
+});
+
+for(const language of ['zh-CN','en','ja','ko'])test('bag and equipment comparisons preserve quantities in '+language,()=>{
+ const table=language==='zh-CN'?{}:parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+language+'.txt',import.meta.url),'utf8'));
+ const keys=['卡牌容量 {capacity} → {targetCapacity} 张；同张可带 {copies} → {targetCopies} 张。{status}。','当前使用','容量与同卡张数均无增益','装备后生效，购买不会自动装备','新件试穿（无强化、无宝石）· 主要属性节选','已有实例试穿（含该件强化与宝石）· 主要属性节选'];
+ try{
+  if(language!=='zh-CN')for(const key of keys)assert.ok(table[key],key);
+  setTranslator(text=>table[text]||text);
+  const save=fresh(),before=structuredClone(save);
+  const upgrade=shopBagComparison(save,24001,content);
+  assert.ok(upgrade.includes('10 → 12'));assert.ok(upgrade.includes('2 → 2'));assert.ok(upgrade.includes(tr(keys[3])));
+  save.equipment[24]=24002;
+  assert.ok(shopBagComparison(save,24002,content).includes(tr(keys[1])));
+  assert.ok(shopBagComparison(save,24001,content).includes(tr(keys[2])));
+  delete save.equipment[24];assert.deepEqual(save,before);
+  const equipment=shopEquipmentComparison(hero(),1240,content);assert.equal(equipment.label,tr(keys[4]));
+  assert.doesNotMatch(upgrade,/\{(?:capacity|copies|status|targetCapacity|targetCopies)\}/);
+  if(language==='en')assert.doesNotMatch(upgrade+equipment.label,/[\u4e00-\u9fff]/);
+ }finally{setTranslator(null);}
 });

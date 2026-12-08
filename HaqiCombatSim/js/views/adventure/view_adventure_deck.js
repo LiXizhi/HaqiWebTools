@@ -35,12 +35,12 @@ export function renderDeckEditor(body,{assets,save,shopView,deckAnimationClock='
     const owned={...save.cards},learned=new Set(),lessons=availableCardLessons(save,content),lessonMap=new Map(lessons.map(row=>[row.key,row]));
     layouts[active].deck=save.deck.map(row=>({...row}));
     const tabs=el('div','bag-tabs'),slots=el('div','bag-slots'),library=el('div','bag-library'),detail=el('div','bag-detail');
-    detail.hidden=true;detail.setAttribute('role','dialog');detail.setAttribute('aria-label','卡牌预览');
+    detail.hidden=true;detail.setAttribute('role','dialog');detail.setAttribute('aria-label',tr('卡牌预览'));
     const coach=createCampDeckCoach(save,content,assets.dataset);
     const coachFeedback=coach?el('p','bag-hint'):null;
-    const coachPanel=coach?el('section','bag-equipment',el('strong','',coach.name+' · 考核准备'),el('p','',coach.prompt),coachFeedback,
-        el('details','',el('summary','','看提示'),el('p','bag-hint','加入适合自己学系的陷阱卡，再加入一张护盾卡。陷阱增强对应学系的后续攻击；护盾保护自己或伙伴。保存后，在考核中试用。'))):null;
-    if(coach){coachPanel.setAttribute('aria-label','考核配卡提示');coachPanel.querySelector?.('p')?.setAttribute('lang',coach.language);coachFeedback.setAttribute('lang',coach.language);coachFeedback.setAttribute('role','status');}
+    const coachPanel=coach?el('section','bag-equipment',el('strong','',fill('{name} · 考核准备',{name:coach.name}).text),el('p','',coach.prompt),coachFeedback,
+        el('details','',el('summary','',tr('看提示')),el('p','bag-hint',tr('加入适合自己学系的陷阱卡，再加入一张护盾卡。陷阱增强对应学系的后续攻击；护盾保护自己或伙伴。保存后，在考核中试用。')))):null;
+    if(coach){coachPanel.setAttribute('aria-label',tr('考核配卡提示'));coachPanel.querySelector?.('p')?.setAttribute('lang',coach.language);coachFeedback.setAttribute('lang',coach.language);coachFeedback.setAttribute('role','status');}
     const status=el('span','bag-status');status.setAttribute('aria-live','polite');status.hidden=true;
     const counter=el('strong','');
     const total=()=>layouts[active].deck.reduce((n,row)=>n+row.count,0);
@@ -314,8 +314,8 @@ export function renderDeckEditor(body,{assets,save,shopView,deckAnimationClock='
         library,el('div','bag-pager',countLabel,points,previous,next,saveButton));
     const bagAdvice=shopGuidance({...save,pets:{}},content);
     const hasBag=!!bagAdvice.productId&&bagAdvice.owned;
-    const shop=button(hasBag?'装备已有卡包':'查看可用卡包',()=>cb.panel(hasBag?'equipment':'shop',hasBag?{}:{category:'bag',productId:bagAdvice.productId,mode:'catalog'}),'secondary');
-    shop.title=hasBag?'背包里已有更合适的卡包；当前配卡修改需先保存':'查看符合当前等级与学系的卡包；当前配卡修改需先保存';
+    const shop=button(tr(hasBag?'装备已有卡包':'查看可用卡包'),()=>cb.panel(hasBag?'equipment':'shop',hasBag?{}:{category:'bag',productId:bagAdvice.productId,mode:'catalog'}),'secondary');
+    shop.title=tr(hasBag?'背包里已有更合适的卡包；当前配卡修改需先保存':'查看符合当前等级与学系的卡包；当前配卡修改需先保存');
     body.append(el('div','bag-toolbar',tabs,shop),el('div','bag-workspace',bag,collection),status,detail);
     const shell=body.closest?.('.modal'),closeButton=shell?.querySelector?.('.close-button');
     if(closeButton?.onclick){

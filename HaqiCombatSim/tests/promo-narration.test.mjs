@@ -48,3 +48,19 @@ test('关闭朗读、播放失败和旧音频回调不会阻塞或提前放行�
  const third=f.n.speak({...state,text:'第三句'});await flush();await f.n.speak({...state,enabled:false});assert.equal(f.n.pending,false);
  f.requests[2].resolve({audioUrl:'blob:cancelled'});await third;assert.equal(f.n.pending,false);
 });
+
+for(const [requested,catalogue] of [['ja','ja-JP'],['ko-KR','ko'],['en','en-US'],['EN_us','en-US']]){
+ test(`自动音色匹配同一语言的区域代码 ${requested} / ${catalogue}`,async()=>{
+  const f=fixture();f.voices.push({id:'target',name:'目标音色',language:catalogue});
+  if(requested.toLowerCase().startsWith('en'))f.voices.splice(1,1);
+  const task=f.n.speak({...state,lang:requested});await flush();
+  assert.equal(f.configs[0].voiceType,'target');f.requests[0].resolve({audioUrl:'blob:regional'});await task;f.n.stop();
+ });
+}
+test('自动音色优先完整语言匹配，手选音色仍优先',async()=>{
+ const f=fixture();f.voices.push({id:'us',name:'美式',language:'en-US'},{id:'gb',name:'英式',language:'en-GB'});
+ let task=f.n.speak({...state,lang:'en-GB'});await flush();assert.equal(f.configs[0].voiceType,'gb');
+ f.requests[0].resolve({audioUrl:'blob:exact'});await task;
+ task=f.n.speak({...state,lang:'en-GB',voiceURI:'a'});await flush();assert.equal(f.configs[1].voiceType,'a');
+ f.requests[1].resolve({audioUrl:'blob:manual'});await task;f.n.stop();
+});

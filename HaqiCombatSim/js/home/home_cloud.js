@@ -5,6 +5,8 @@ export function createHomeCloud({store,io,roleId,catalog,uuid=()=>crypto.randomU
  if(!safe(roleId))throw Error('角色编号无效');
  const prefix=`homes/${roleId}/`,indexPath=`${prefix}index.json`;let directory=null,queue=Promise.resolve();const loading=new Map();
  const check=()=>{if(!valid())throw Error('角色或账号已变化，已停止同步');};
+ // Keep cached directory reads and writes in invocation order, including refresh/delete.
+ function enqueue(action){const next=queue.catch(()=>{}).then(action);queue=next;return next;}
  async function list(refresh=false){check();if(!directory||refresh){const value=await io.read(indexPath,{refresh});check();if(value&&(value.version!==1||!value.entries||typeof value.entries!=='object'))throw Error('云端家园目录无效');directory=value||{version:1,entries:{}};}return directory;}
  function partPath(row,key){const path=row.parts[key];if(!/^(inventory|residents|chunk:-?\d+,-?\d+)$/.test(key)||typeof path!=='string'||!path.startsWith(`${prefix}${row.id}/`)||!/^homes\/[\w-]+\/[\w-]+\/[\w-]+\.json$/.test(path))throw Error('云端家园路径无效');return path;}
  async function readPart(row,key){const path=partPath(row,key),file=await io.read(path);check();if(file?.version!==1||file.kind!==key)throw Error('家园分文件无效');return validateHomePart(key.split(':')[0],file.data,catalog);}
@@ -41,5 +43,5 @@ export function createHomeCloud({store,io,roleId,catalog,uuid=()=>crypto.randomU
   const row={id,name:home.name,seed:home.seed,revision,parts,localParts:Object.fromEntries(Object.entries(home.parts).filter(([key])=>key!=='inventory')),updatedAt:Date.now()},next={version:1,entries:{...index.entries,[id]:row}};
   check();await io.write(indexPath,next);check();directory=next;await store.acknowledge(id,home.revision,row);return {row};
  }
- return {list,download,loadPart,sync(id){const next=queue.catch(()=>{}).then(()=>syncNow(id));queue=next;return next;},async remove(id){const index=await list();check();const entries={...index.entries};delete entries[id];const next={version:1,entries};await io.write(indexPath,next);check();directory=next;}};
+ return {list(refresh=false){return enqueue(()=>list(refresh));},download,loadPart,sync(id){return enqueue(()=>syncNow(id));},remove(id){return enqueue(async()=>{const index=await list();check();const entries={...index.entries};delete entries[id];const next={version:1,entries};await io.write(indexPath,next);check();directory=next;});}};
 }

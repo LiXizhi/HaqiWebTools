@@ -53,7 +53,7 @@ const directories=new Map();
 export async function primeHomeDirectory(cloud,role){if(!cloud?.owner||!role)return;const key=homeScope(cloud.owner,role);try{directories.set(key,await cloud.homeRead(`homes/${role}/index.json`,{refresh:true})||{version:1,entries:{}});}catch{directories.delete(key);}}
 export async function openHomeSystem({root,getContext,close,cloud,starterRoom=false,offerStarterRoom=false,assetMode='cdn',loadingAssets,warmHero=()=>{},drawHero,drawTree,onScene=()=>{},catalog:providedCatalog,store:providedStore,voice:providedVoice,practiceVoiceFactory,initialHomeId,initialCategory,initialPosition={x:0,y:0}}){
  const context=getContext(),scope=homeScope(context.owner,context.roleId),store=providedStore||createHomeStore(scope);
- let entering=false,entryTicket=0,retryEntry=null;
+ let entering=false,entryTicket=0,retryEntry=null,retrying=null;
  let spellEpoch=0;let showRoofs=true;
  const editHistory=createHomeEditHistory();
  let objectCache=[],chunkRefs=[];
@@ -239,7 +239,7 @@ export async function openHomeSystem({root,getContext,close,cloud,starterRoom=fa
     void loadChunks().catch(error);
    }
   },
-  retry:async()=>{const job=pending;pending=null;try{await job?.();status='已保存到本机';emit();}catch(e){pending=job;error(e);}},
+  retry:()=>retrySave(),
   close:()=>close(),
   error,
   create,
@@ -335,6 +335,11 @@ export async function openHomeSystem({root,getContext,close,cloud,starterRoom=fa
  }
  function emit(){if(wish&&wish.language!==lang())wish=currentPetWish(wish.petId,wish.expanded);if(valid())view.render({languageAnchors:languageGame.positionAnchors(),languageCount:languageGame.countOverlay(),languageChoices:languageGame.choiceIds(),history:editHistory.state(),showRoofs,hero,secondHero:duo()?secondHero:null,secondSave:getContext().secondSave,pointerOwner:pointerOwner(),destination,heroSave:getContext().save,build,home,homes,guests,catalog,practiceItems:TEMPLATE_PRACTICE,objects:currentObjects(),pets,petBag,camera,scale,status,selection,preview,candidates,quiet,wish,translation,unsaved:!!pending,starterBlanket:canPlaceStarterBlanket(),starterLamp:canRequestStarterLamp(),blockedPetId:petCtrl.blockedPetId(),lang:lang(),assetMode});}
  function error(e){if(!valid())return;status=pending?'未保存：本机存储写入失败，请重试保存。':e.message||'操作未完成，请重试';emit();}
+ function retrySave(){
+  check();if(retrying)return retrying;const job=pending;if(!job)return Promise.resolve();pending=null;
+  const next=mutation.catch(()=>{}).then(async()=>{try{await job();check();status='已保存到本机';emit();}catch(e){if(valid()){pending=job;error(e);}}});
+  mutation=next;retrying=next.finally(()=>{retrying=null;});return retrying;
+ }
  async function refresh(){check();if(!remote)throw Error('请在冒险中登录 Keepwork 后再打开家园');status='正在读取云端目录…';emit();await remote.list(true);await list();}
  async function list(){check();const local=await store.list();check();let index=directories.get(scope);if(remote&&!index){try{index=await remote.list();}catch(e){status=`本地家园已加载；${e.message}`;}}
   const rows=Object.values(index?.entries||{}).filter(row=>!local.some(h=>h.id===row.id));homes=[...local,...rows.map(row=>({...row,cloudOnly:true}))];emit();}
@@ -376,7 +381,11 @@ export async function openHomeSystem({root,getContext,close,cloud,starterRoom=fa
   if(ticket!==entryTicket||!valid())return;
   await warmHero();await view.prepare({isCurrent:()=>valid()&&ticket===entryTicket,onProgress:showLoading});
   if(ticket!==entryTicket||!valid())return;
-  entering=false;loading.hide();void drainPractice(home.id).catch(e=>{pending=()=>drainPractice(home.id);error(e);});
+  entering=false;loading.hide();const practiceHomeId=home.id;
+  void drainPractice(practiceHomeId).catch(e=>{
+   if(!valid()||ticket!==entryTicket||home?.id!==practiceHomeId)return;
+   pending=()=>drainPractice(practiceHomeId);error(e);
+  });
   }catch(e){if(ticket===entryTicket&&valid())showLoading({phase:'error',message:e.message||'家园暂时未能加载，请重试。'});}
  }
  async function back(){spellEpoch++;await mutation.catch(()=>{});check();if(pending)throw Error('请先点击重试保存');await saveVisit(true);await voice.cancel();loadTicket++;onScene(false);clearInput();secondDestination=null;secondPath=[];destination=null;walkPath=[];home=null;editHistory.clear();for(const key of Object.keys(parts))delete parts[key];pets=[];selection=null;preview=null;wish=null;await list();}

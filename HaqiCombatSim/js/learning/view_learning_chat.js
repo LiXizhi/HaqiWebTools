@@ -135,7 +135,9 @@ export function createLearningChatView(cb){
         if(row.feedback){
             const reward=row.learningReward;
             const detail=reward&&Object.hasOwn(DAILY_BUFF_NAMES,reward.key)?fill('今日：{attribute} +1%',{attribute:tr(reward.key==='attack'?'攻击力':DAILY_BUFF_NAMES[reward.key])}).text:'';
-            content.append(el('small','camp-chat-answer-feedback',detail?`${tr(row.feedback)} · ${detail}`:row.feedback));
+            const translated=tr(row.feedback);
+            const feedback=translated===row.feedback?row.feedback.split(' · ').map(tr).join(' · '):translated;
+            content.append(el('small','camp-chat-answer-feedback',detail?`${feedback} · ${detail}`:feedback));
         }
         if(row.label&&!row.feedback)content.append(el('small','camp-chat-message-label',row.label));
         item.append(avatar,content);return item;

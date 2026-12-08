@@ -10,7 +10,7 @@ import {createQuestDialogueController} from '../js/adventure/quest_dialogue_cont
 test('Sissy starts hands-on practice without awarding talk or closing the practice panel',async()=>{
     let opened=0,talks=0,result,closed=0,saved=0;
     const state={
-        save:{},assets:{content:{}},
+        stage:'world',save:{},assets:{content:{}},
         dialog:{npcId:36200,lines:[{}],index:0},
         dialogDone:()=>'practice',
         setDialogDone:next=>{state.dialogDone=next;},
@@ -29,7 +29,7 @@ test('Sissy starts hands-on practice without awarding talk or closing the practi
         opening:{openCompanionPractice:()=>opened++},
         petScene:()=>({dialogue(){}}),
         currentQuestFn:()=>({id:63001}),
-        applyAction:()=>talks++,
+        commitReward:()=>{talks++;return {result:{}};},
         onStartLines:(_lines,_label,done)=>{result=done();},
     });
     controller.startQuestTalk({npcId:36200,dialog:[{}]});
@@ -100,7 +100,7 @@ test('tracking dialogue closes after success and follows only the sole updated t
         const update=()=>{save.ids=scenario.ids;return scenario.advance;};
         const state={
             dialog:{npcId:10,fromQuestTracking:!!scenario.tracked,questDialogue:false,lines:[{}],index:0},
-            dialogDone:update,
+            dialogDone:update,stage:'world',
             save,
             assets:{content:{quests:[quest,{id:2}]}},
             setDialog:next=>{state.dialog=next;},
@@ -123,7 +123,7 @@ test('tracking dialogue closes after success and follows only the sole updated t
             petScene:()=>({dialogue(){}}),
             dialogueVoice:{},
             renderDialogue:(_root,_model,_dialog,cb)=>{callbacks=cb;calls.push('render');},
-            applyAction:()=>{update();return {};},
+            commitReward:()=>{update();return {result:{}};},
             currentQuestFn:()=>scenario.chapter?{id:scenario.chapter}:null,
             trackedQuestIdsFn:s=>s.ids,
             onTrack:(id,options)=>{assert.equal(state.dialog,null);assert.equal(options.pin,false);calls.push(id);},

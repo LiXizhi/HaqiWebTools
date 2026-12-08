@@ -51,6 +51,7 @@ export function createWordLearningController({
     let wordAudioUrl = null;
     let dictionary = null;
     let dictionaryTicket = 0;
+    let islandWordTicket = 0;
 
     const dictionaryCardKey = () => {
         const { roleStore } = getContext();
@@ -87,22 +88,39 @@ export function createWordLearningController({
         return wordCardRows;
     }
 
-    function applyWordLearning(state) {
-        const { save, assets } = getContext();
-        if (syncDictionaryQuestProgress(save, assets.content, state)) {
-            save.revision++;
-            persist();
-            queueCloudSave();
-        }
+    function learningSession() {
+        const ctx = getContext();
+        return { save: ctx.save, storage: ctx.roleStorage, epoch: ctx.roleEpoch,
+            owner: ctx.roleStore?.owner, roleId: ctx.roleStore?.catalog.activeId,
+            stage: ctx.stage, zone: ctx.save.zone, language: ctx.save.languageLearning?.target };
+    }
+
+    function isLearningSessionCurrent(session) {
+        const ctx = getContext();
+        return ctx.save === session.save && ctx.roleStorage === session.storage
+            && ctx.roleEpoch === session.epoch && ctx.roleStore?.owner === session.owner
+            && ctx.roleStore?.catalog.activeId === session.roleId && ctx.stage === session.stage
+            && ctx.save.zone === session.zone && ctx.save.languageLearning?.target === session.language;
+    }
+
+    function applyWordLearning(state, { includeBuff = false } = {}) {
+        const session = learningSession();
+        const { assets } = getContext();
+        return saveCommitter.commitSave(next => {
+            const changed = syncDictionaryQuestProgress(next, assets.content, state);
+            if (includeBuff && state.buff) next.dailyLanguageBuff = structuredClone(state.buff);
+            if (changed || (includeBuff && state.buff)) next.revision++;
+            return changed || !!(includeBuff && state.buff);
+        }, { expected: session, shouldSave: changed => changed, mutateInPlace: true, paint: 'none' });
     }
 
     function refreshWordGoals() {
-        const { save, dialog } = getContext();
-        const current = save;
+        const { dialog } = getContext();
+        const session = learningSession();
         const key = dictionaryCardKey();
         void dictionaryCardsStore.read(key).then(state => {
             const latest = getContext();
-            if (latest.save === current && dictionaryCardKey() === key) {
+            if (isLearningSessionCurrent(session) && dictionaryCardKey() === key) {
                 applyWordLearning(state);
                 paintHud();
                 if (latest.dialog || dialog) paintDialogue();
@@ -112,20 +130,21 @@ export function createWordLearningController({
 
     const wordPractice = createWordCardPractice({
         getState: () => {
-            const { save, assets, roleStore } = getContext();
+            const { save, assets, roleStore, roleStorage, roleEpoch, stage, panel } = getContext();
             return {
                 save,
                 assets,
                 content: assets?.content,
                 owner: roleStore?.owner,
                 role: roleStore?.catalog.activeId,
+                storage: roleStorage,
+                epoch: roleEpoch,
+                stage,
+                panel,
             };
         },
         onSaved: state => {
-            const { save } = getContext();
-            applyWordLearning(state);
-            if (state.buff) save.dailyLanguageBuff = structuredClone(state.buff);
-            persist();
+            applyWordLearning(state, { includeBuff: true });
             paintHud();
         },
         onPause: () => {
@@ -183,30 +202,30 @@ export function createWordLearningController({
     }
 
     async function openIslandWord(id, done) {
-        const { save, roleStore } = getContext();
-        const current = save;
-        const owner = roleStore?.owner;
-        const role = roleStore?.catalog.activeId;
+        const session = learningSession();
+        const ticket = ++islandWordTicket;
+        const valid = () => ticket === islandWordTicket && isLearningSessionCurrent(session)
+            && getContext().stage === 'world' && getContext().panel === 'hanzi-memory';
         try {
             const rows = await loadWordCards();
             const ctx = getContext();
-            if (ctx.save !== current || ctx.roleStore?.owner !== owner || ctx.roleStore?.catalog.activeId !== role || ctx.stage !== 'world' || ctx.panel !== 'hanzi-memory') return;
+            if (!valid()) return;
             ensureWordStyle();
             const islandStory = hanziMemoryContext(ctx.assets?.content, id);
             await wordPractice.open(
                 rows.find(r => r.language === 'zh' && r.entryId === id),
                 () => {
+                    if (!valid()) return;
                     done?.();
                     if (islandStory?.restored) {
                         toast(`已找回「${islandStory.glyph}」：${islandStory.restored}`);
                     }
                 },
-                () => close(),
+                () => { if (valid()) close(); },
                 { islandStory },
             );
         } catch (error) {
-            const ctx = getContext();
-            if (ctx.save === current && ctx.roleStore?.owner === owner && ctx.roleStore?.catalog.activeId === role && ctx.panel === 'hanzi-memory') {
+            if (valid()) {
                 toast(error.message);
                 close();
             }
@@ -295,8 +314,19 @@ export function createWordLearningController({
         const ticket = ++dictionaryTicket;
         const role = ctx.roleStore.catalog.activeId;
         const owner = ctx.roleStore.owner;
+        const save = ctx.save, storage = ctx.roleStorage, epoch = ctx.roleEpoch;
+        const zone = save.zone, targetLanguage = save.languageLearning?.target;
+        const valid = () => {
+            const now = getContext();
+            return ticket === dictionaryTicket && now.stage === 'world' && now.panel === 'dictionary'
+                && now.save === save && now.roleStorage === storage && now.roleEpoch === epoch
+                && now.roleStore?.owner === owner && now.roleStore?.catalog?.activeId === role
+                && now.save.zone === zone && now.save.languageLearning?.target === targetLanguage;
+        };
+        const expected = { save, epoch, owner, roleId: role };
         const fromToolbar = !!returnTarget?.closest?.('.dictionary-launch');
         const returnToScene = () => {
+            if (!valid()) return;
             close();
             const latest = getContext();
             if (latest.stage === 'world' && role === latest.roleStore.catalog.activeId && owner === latest.roleStore.owner) {
@@ -306,13 +336,14 @@ export function createWordLearningController({
         renderOverlayCard(nodes.overlay, '正在翻开字典…', [{ label: '返回', onClick: returnToScene }]);
         try {
             const module = await import('../learning/adventure_dictionary.js');
-            const latest = getContext();
-            if (ticket !== dictionaryTicket || role !== latest.roleStore.catalog.activeId || owner !== latest.roleStore.owner) return;
+            if (!valid()) return;
             ensureStylesheet('dictionary-style', new URL('../../css/dictionary.css', import.meta.url).href);
             dictionary = module.createDictionary({
                 root: nodes.overlay,
                 onLanguageTree: async (host, options) => {
+                    if (!valid()) return;
                     const { mountDictionaryWordTree } = await import('../learning/word_tree_dictionary.js');
+                    if (!valid()) return;
                     const key = dictionaryCardKey();
                     return mountDictionaryWordTree({
                         root: host,
@@ -320,21 +351,19 @@ export function createWordLearningController({
                         ...options,
                         secondaryLanguage: getContext().save.languageLearning?.target,
                         onConfirmed: (confirmedLanguage, words) => {
-                            const nowCtx = getContext();
-                            if (dictionaryCardKey() !== key || nowCtx.panel !== 'dictionary' || nowCtx.stage !== 'world') return;
+                            if (!valid() || dictionaryCardKey() !== key) return;
                             const committed = saveCommitter.commitSave(
                                 draft => claimTreeMasteryRewards(draft, confirmedLanguage, words),
-                                { shouldSave: amount => amount > 0, mutateInPlace: true, paint: 'hud', setWarning: false },
+                                { expected, shouldSave: amount => amount > 0, mutateInPlace: true, paint: 'hud', setWarning: false },
                             );
-                            if (!committed.skipped) toast(`已验证学会，兑换 ${committed.result} 奇豆`);
+                            if (committed && !committed.skipped && !committed.rejected) toast(`已验证学会，兑换 ${committed.result} 奇豆`);
                         },
                         owner: getContext().roleStore.owner,
                         role: getContext().roleStore.catalog.activeId,
                         getKey: () => {
-                            const nowCtx = getContext();
-                            return nowCtx.panel === 'dictionary' && nowCtx.stage === 'world' ? dictionaryCardKey() : null;
+                            return valid() ? dictionaryCardKey() : null;
                         },
-                        online: () => !!getContext().roleStore.owner,
+                        online: () => valid() && !!getContext().roleStore.owner,
                         request: (messages, signal) => dialogueVoice.judge(messages, signal, { maxTokens: 2200 }),
                     });
                 },
@@ -345,20 +374,20 @@ export function createWordLearningController({
                         save: nowCtx.save,
                         assets: nowCtx.assets,
                         content: nowCtx.assets.content,
-                        stage: nowCtx.stage,
+                        stage: valid() ? nowCtx.stage : null,
                         owner: nowCtx.roleStore.owner,
                         role: nowCtx.roleStore.catalog.activeId,
                     };
                 },
                 onClose: returnToScene,
-                onPractice: state => applyWordLearning(state),
-                onRewards: () => openPanel('learning-mode'),
+                onPractice: state => { if (valid()) applyWordLearning(state); },
+                onRewards: () => { if (valid()) openPanel('learning-mode'); },
                 onBuff: (buff, reward) => {
-                    const nowCtx = getContext();
-                    if (role !== nowCtx.roleStore.catalog.activeId || owner !== nowCtx.roleStore.owner) return;
-                    nowCtx.save.dailyLanguageBuff = structuredClone(buff);
-                    persist();
-                    paintHud();
+                    if (!valid()) return;
+                    const committed = saveCommitter.commitSave(draft => {
+                        draft.dailyLanguageBuff = structuredClone(buff);
+                    }, { expected, mutateInPlace: true, paint: 'hud' });
+                    if (!committed || committed.skipped || committed.rejected) return;
                     if (reward) {
                         globalReward.show({
                             title: '学习加成已生效',
@@ -372,9 +401,9 @@ export function createWordLearningController({
             });
             await dictionary.open(language || ({ en: 'en', ja: 'ja', ko: 'ko' }[getContext().save.languageLearning?.target] || 'zh'), entryId);
         } catch (error) {
-            if (ticket === dictionaryTicket) {
+            if (valid()) {
                 renderOverlayCard(nodes.overlay, error.message, [
-                    { label: '重试', onClick: () => openDictionary(language, entryId, returnTarget) },
+                    { label: '重试', onClick: () => { if (valid()) return openDictionary(language, entryId, returnTarget); } },
                     { label: '返回', onClick: returnToScene },
                 ]);
             }
@@ -382,6 +411,7 @@ export function createWordLearningController({
     }
 
     function closeAll() {
+        islandWordTicket++;
         wordPractice.close();
         hanziMemory.close();
         dictionaryTicket++;

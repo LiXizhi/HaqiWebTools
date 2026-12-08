@@ -38,7 +38,7 @@ export function installHuntContent(content){
 export function huntStatus(save,content){
  const p=huntParams(content);
  if(save.pendingEncounter)return {allowed:false,reason:'请先完成当前战斗'};
- if(save.level<p.level)return {allowed:false,reason:`达到${p.level}级后解锁讨伐`};
+ if(save.level<p.level)return {allowed:false,reason:`达到${p.level}级后解锁讨伐`,reasonKey:'达到{level}级后解锁讨伐',reasonVars:{level:p.level}};
  if(!ZONES.has(save.zone)||save.coopRun)return {allowed:false,reason:'请回到营地或普通岛屿再开始讨伐'};
  return {allowed:true,reason:'固定难度 · 可以重复挑战 · 失败不扣猎印'};
 }
@@ -128,9 +128,9 @@ export function bulkSalvageQuote(save,content){
 // version to the three hunt hats with identical native upgrade costs.
 export function huntInheritanceQuote(save,content,sourceGuid,targetGuid){
  const fee=huntParams(content).inheritanceFee;
- const deny=reason=>({allowed:false,reason,fee});
+ const deny=(reason,reasonKey,reasonVars)=>({allowed:false,reason,fee,...(reasonKey?{reasonKey,reasonVars}:{})});
  if(save.pendingEncounter)return deny('请先完成当前战斗');
- if(save.level<huntParams(content).level)return deny('达到8级后解锁强化继承');
+ if(save.level<huntParams(content).level){const level=huntParams(content).level;return deny(`达到${level}级后解锁强化继承`,'达到{level}级后解锁强化继承',{level});}
  const rows=equipmentInstances(save,content).rows;
  const source=rows.find(row=>row.guid===sourceGuid),target=rows.find(row=>row.guid===targetGuid);
  if(!source||!target||!HUNT_EQUIPMENT.includes(source.gsid)||!HUNT_EQUIPMENT.includes(target.gsid)||source.gsid===target.gsid)return deny('请选择两款不同的余烬珍品帽');
@@ -142,7 +142,7 @@ export function huntInheritanceQuote(save,content,sourceGuid,targetGuid){
   const from=upgradeAt(content,source.gsid,n),to=upgradeAt(content,target.gsid,n);
   if(!from||!to||JSON.stringify(from.cost)!==JSON.stringify(to.cost))return deny('两件装备的强化路线不兼容');
  }
- if(count(save,100)<fee)return deny(`还缺 ${fee-count(save,100)} 奇豆`);
+ if(count(save,100)<fee){const coins=fee-count(save,100);return deny(`还缺 ${coins} 奇豆`,'还缺 {coins} 奇豆',{coins});}
  return {allowed:true,source,target,level,fee};
 }
 

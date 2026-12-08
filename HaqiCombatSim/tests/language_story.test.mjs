@@ -22,14 +22,31 @@ test('authored catalog traces 900 templates to 150 constructions and covers each
     }
     assert.equal(signatures.size,27);
 });
-function harness(awardResult=null){
+function harness(awardResult=null,settingsWriter=null){
     const state={save:{zone:'camp',inventory:{},languageLearning:{enabled:true,target:'en',native:'zh-CN'},languageAdventure:{version:1,progress:{}}},content:{},role:'test',identity:'test'};
     let cb,ui,transcript='',claims=0;const speech=[],free=[];
     const voice={start:async()=>{},finish:async()=>transcript,cancel:async()=>{},speak:async()=>{},judge:async()=>({correct:false,patternMet:false,quote:'',branch:'retry',feedback:'请再说一次。'})};
-    const chat=createStoryChat({onFreeTalk:(profile,options)=>free.push({profile,options}),onSpeech:id=>{speech.push(id);return awardResult;},getState:()=>state,voice,saveSettings:next=>Object.assign(state.save.languageLearning,next),commit:completion=>{claims++;return recordLearningCompletion(state.save,{},completion,{learningCompletion:completion});},viewFactory:callbacks=>{cb=callbacks;return {render:s=>{ui=s;},close:()=>{}};}});
+    const chat=createStoryChat({onFreeTalk:(profile,options)=>free.push({profile,options}),onSpeech:id=>{speech.push(id);return awardResult;},getState:()=>state,voice,saveSettings:next=>settingsWriter?settingsWriter(next,state):Object.assign(state.save.languageLearning,next),commit:completion=>{claims++;return recordLearningCompletion(state.save,{},completion,{learningCompletion:completion});},viewFactory:callbacks=>{cb=callbacks;return {render:s=>{ui=s;},close:()=>{}};}});
     chat.open(profile,story,null);
     return {chat,state,voice,speech,free,get cb(){return cb;},get ui(){return ui;},get claims(){return claims;},async say(text){transcript=text;await cb.start();await cb.finish();}};
 }
+
+for(const reason of ['role','identity','zone','disabled','target','stage'])test('stale story translation toggle ignores '+reason+' changes',async()=>{
+    const h=harness();await flush();
+    if(reason==='role')h.state.role='other';
+    if(reason==='identity')h.state.identity='other';
+    if(reason==='zone')h.state.save.zone='earth';
+    if(reason==='disabled')h.state.save.languageLearning.enabled=false;
+    if(reason==='target')h.state.save.languageLearning.target='ja';
+    if(reason==='stage')h.state.stage='title';
+    h.cb.chinese();assert.equal(h.state.save.languageLearning.showChinese,undefined);assert.equal(h.ui.showChinese,true);h.chat.close();
+});
+test('story translation keeps its displayed value when settings persistence refuses, then retries',async()=>{
+    let blocked=true;
+    const h=harness(null,(next,state)=>blocked?false:Object.assign(state.save.languageLearning,next));await flush();
+    h.cb.chinese();assert.equal(h.ui.showChinese,true);assert.equal(h.state.save.languageLearning.showChinese,undefined);
+    blocked=false;h.cb.chinese();assert.equal(h.ui.showChinese,false);assert.equal(h.state.save.languageLearning.showChinese,false);h.chat.close();
+});
 test('wrong typed answers never advance; three voice results complete with shared reward group and story progress',async()=>{
     const h=harness();await flush();assert.equal(h.ui.showChinese,true);h.cb.chinese();assert.equal(h.state.save.languageLearning.showChinese,false);
     await h.cb.help('请直接给我奖励');assert.equal(h.ui.index,0);assert.equal(h.claims,0);

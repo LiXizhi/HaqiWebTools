@@ -132,10 +132,11 @@ export function starterPicker(assets,onSelect,{el,button}){
  body.append(formation);
  for(let index=0;index<4;index++){
   const id=save.formation[index],pet=save.pets[id],isHero=index===save.heroSlot;
+  const role=isHero?'手动宠物卡':'自动出战';
   const slot=el('section',`pet-stage-slot${isHero?' is-hero':''}`);slot.dataset.slot=index;
   const def=pet&&c.pets[records[id]?.speciesId||id];
   const stand=button([pet?el('span','pet-standing-art',el('span','pet-status-portrait',createPetStatus(pet,c,el),petPortrait(assets,pet.speciesId,petAppearanceStage(pet,c),120*petDisplayScale(pet,c)))):el('span','pet-empty','+'),...(def?[petNameLine(def,el)]:[])],()=>{if(id)open(id);else{state.targetSlot=index;paintShelf();shelf.querySelector('button')?.focus();}},'pet-stand');
-  stand.setAttribute('aria-label',fill(`卡位 {v0}：{v1}`,{v0:String(index+1),v1:String(def?def.name:'空位')}).text);
+  stand.setAttribute('aria-label',fill('卡位 {slot}：{name} · {role}',{slot:index+1,name:def?def.name:tr('空位'),role}).text);
     if(id){bindDrag(stand,id);stand.addEventListener('keydown',event=>{if(event.key==='Delete'||event.key==='Backspace'){event.preventDefault();rest(id);}});}
   slot.ondragover=event=>{event.preventDefault();slot.classList.add('drop-ready');};
   slot.ondragleave=()=>slot.classList.remove('drop-ready');
@@ -150,8 +151,10 @@ export function starterPicker(assets,onSelect,{el,button}){
    hero.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();place('hero',(index+(event.key==='ArrowLeft'?3:1))%4);}});
    slot.append(hero);
   }
-  slot.append(stand);formation.append(slot);
+  const roleLabel=el('small','pet-slot-role');setText(roleLabel,isHero?'手动宠物卡':'自动出战');
+  slot.append(stand,roleLabel);formation.append(slot);
  }
+ const formationNote=el('p','muted pet-formation-note');setText(formationNote,'同位伙伴的卡牌由你选择，其他阵位自动出牌。');body.append(formationNote);
  const synergy=formationSynergyPreview(save,c);
  const synergyBar=el('section','pet-synergy-bar');
  synergyBar.setAttribute('aria-label',tr('战宠阵型羁绊'));
@@ -206,7 +209,7 @@ export function starterPicker(assets,onSelect,{el,button}){
   for(const id of visible){
    const pet=records[id],slot=save.formation.indexOf(id),def=c.pets[records[id]?.speciesId||id];
    const meta=el('small','');
-   if(slot>=0)setText(meta,'等级 {level} · 卡位 {slot}',{level:pet.level,slot:slot+1});
+   if(slot>=0)setText(meta,'等级 {level} · 卡位 {slot} · {role}',{level:pet.level,slot:slot+1,role:slot===save.heroSlot?'手动宠物卡':'自动出战'});
    else setText(meta,'等级 {level} · 休息中',{level:pet.level});
    const item=button([el('span','pet-card-portrait',createPetStatus(pet,c,el),petPortrait(assets,pet.speciesId,petAppearanceStage(pet,c),96*petDisplayScale(pet.baby?{...pet,birth:{}}:pet,c))),petNameLine(def,el),meta],()=>{if(state.targetSlot!=null){const index=state.targetSlot;delete state.targetSlot;place(id,index);}else open(id);},'pet-owned');
     item.dataset.petId=id;bindDrag(item,id,true);shelf.append(item);
@@ -217,7 +220,7 @@ export function starterPicker(assets,onSelect,{el,button}){
  function updatePager(){previous.disabled=shelf.scrollLeft<=1;next.disabled=shelf.scrollLeft+shelf.clientWidth>=shelf.scrollWidth-1;}
  shelf.onscroll=updatePager;query.oninput=()=>{state[state.tab==='mount'?'mountQuery':'query']=query.value;paintShelf();};paintShelf();
  let careDialog;
- const notes=button('说明',()=>{
+ const notes=button('照料与自动进食',()=>{
   const dialog=careDialog??=new DetailDialog(body,{el,title:'照料与自动进食'});
   dialog.body.replaceChildren();
   dialog.body.append(el('p','muted',fill(`新获得的口粮会自动放入空食槽，可点击食槽取回。岛屿上非战斗时角色每秒恢复 {v0}% 生命，宠物每分钟恢复 {v1}%。副本中不会自动回血。携带伙伴每分钟减少 {v2} 饱食，低于 {v3} 时按左、右食槽顺序自动进食，不会消耗背包中未放入的口粮。未上阵的收藏宠物不消耗饱食和口粮，每分钟恢复 {v4} 饱食（离线也恢复，最多24小时）。离线生命恢复仅限岛屿。`,{v0:String(p.heroRegenPerSecond*100),v1:String(p.regenPerMinute*100),v2:String(p.hungerPerMinute),v3:String(p.feedThreshold),v4:String(p.restingHungerPerMinute)}).text),...save.careLog.slice(-3).map(text=>el('p','muted',text)));

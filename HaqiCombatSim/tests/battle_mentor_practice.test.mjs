@@ -38,11 +38,12 @@ test('mentor instructions and target names follow all supported target languages
 test('mentor completion survives storage failure and rejects stale callbacks',()=>{
  for(const stale of [null,'closed','role','save','language','native','quest']){
   let save={languageLearning:{target:'ja',native:'zh-CN',enabled:true}},panel='mentor-practice',roleEpoch=1,quest=63010;
-  const session={save,epoch:1,locale:'ja',native:'zh-CN',lesson:{done:true,npcId:36206}};
+  const roleStorage={};
+  const session={save,epoch:1,storage:roleStorage,locale:'ja',native:'zh-CN',lesson:{done:true,npcId:36206}};
   let callbacks,writes=0,tracked=0,awards=0,fail=true;
   const ctrl=createOpeningController({
    nodes:{overlay:{}},
-   getContext:()=>({save,roleEpoch,panel,stage:'world',roleStorage:{},assets:{content:{}},setSave:next=>{save=next;},setStorageWarning:()=>{},setPanel:next=>{panel=next;}}),
+   getContext:()=>({save,roleEpoch,panel,stage:'world',roleStorage,assets:{content:{}},setSave:next=>{save=next;},setStorageWarning:()=>{},setPanel:next=>{panel=next;}}),
    model:()=>({}),
    currentQuestFn:()=>({id:quest}),
    renderMentorPractice:(_r,_m,_l,cb)=>{callbacks=cb;},

@@ -6,6 +6,9 @@ import { createMountPreview } from '../js/views/adventure/view_adventure_mount_p
 import { installExpansion } from '../js/adventure_expansion_core.js';
 import { installMountCatalog, resolveMountDrawPose } from '../js/adventure_mounts_core.js';
 import { createAdventure, applyAction, parseSave } from '../js/adventure_core.js';
+import { addPet } from '../js/adventure_pets_core.js';
+import { parseLocaleFile } from '../js/locale_core.js';
+import { setTranslator } from '../js/locale_runtime.js';
 
 const read=name=>JSON.parse(fs.readFileSync(new URL('../data/'+name,import.meta.url)));
 const {content}=installExpansion(read('adventure/chapter.json'),read('adventure/combat.json'),read('adventure/pets.json'),read('adventure/shop-candidates.json'),read('kids/cards.json'),read('kids/charms.json'));
@@ -53,6 +56,30 @@ function setup(t){
  const detailAction=()=>all().find(node=>node.className==='equipment-detail-footer').children.find(node=>node.tagName==='button');
  paint();return {save,model,body,mounts,paint,all,tab,cards,actions,detailAction};
 }
+
+test('pet role labels follow the hero slot and preserve source text in every supported locale',t=>{
+ const ui=setup(t);t.after(()=>setTranslator(value=>value));
+ const species=Object.keys(content.pets).find(id=>!Object.values(ui.save.pets).some(pet=>pet.speciesId===id));
+ const pet=addPet(ui.save,content,species);ui.save.formation[1]=Object.keys(ui.save.pets).find(id=>ui.save.pets[id]===pet);
+ const labels=()=>ui.all().filter(node=>node.className==='pet-slot-role');
+ for(const language of ['zh','en','ja','ko']){
+  const table=language==='zh'?{}:parseLocaleFile(fs.readFileSync(new URL(`../data/adventure/locale/${language}.txt`,import.meta.url),'utf8'));
+  const translate=value=>table[value]||value;setTranslator(translate);ui.paint();
+  assert.deepEqual(labels().map(node=>node.textContent),['手动宠物卡','自动出战','自动出战','自动出战'].map(translate));
+  assert.deepEqual(labels().map(node=>node.dataset.zh),['手动宠物卡','自动出战','自动出战','自动出战']);
+  const hero=ui.all().find(node=>node.className==='pet-hero-figure');
+  hero.listeners.keydown[0]({key:'ArrowRight',preventDefault(){}});
+  assert.equal(ui.save.heroSlot,1);
+  assert.deepEqual(labels().map(node=>node.textContent),['自动出战','手动宠物卡','自动出战','自动出战'].map(translate));
+  const stands=ui.all().filter(node=>node.className==='pet-stand');
+  assert.ok(stands[1].attributes['aria-label'].endsWith(translate('手动宠物卡')));
+  assert.ok(stands[0].attributes['aria-label'].endsWith(translate('自动出战')));
+  const meta=ui.all().filter(node=>node.dataset.zh?.startsWith('等级 ')&&node.dataset.zh.includes('卡位'));
+  assert.ok(meta.some(node=>node.dataset.zh.endsWith('手动宠物卡')));
+  assert.ok(meta.every(node=>node.textContent.includes(translate(node.dataset.zh.endsWith('手动宠物卡')?'手动宠物卡':'自动出战'))));
+  ui.save.heroSlot=0;
+ }
+});
 
 test('pet tabs default to followers; owned mount details ride, switch and dismount without altering formation',t=>{
  const ui=setup(t),formation=structuredClone(ui.save.formation),pets=structuredClone(ui.save.pets);

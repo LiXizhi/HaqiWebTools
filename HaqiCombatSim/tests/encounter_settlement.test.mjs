@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import * as A from '../js/adventure_core.js';
 import * as P from '../js/combat_pve_core.js';
 import { settleFinishedEncounter } from '../js/adventure/encounter_settlement.js';
+import { installExpansion } from '../js/adventure_expansion_core.js';
+import { petSummary } from '../js/adventure_pet_files_core.js';
 
 const read = name => JSON.parse(fs.readFileSync(new URL(`../data/adventure/${name}.json`, import.meta.url)));
 const content = read('chapter'), dataset = read('combat');
@@ -78,4 +80,30 @@ test('unfinished battles do not load pets or record language progress', async ()
     args.loadPet = args.completeLanguageTask = () => assert.fail('unfinished battle must not start settlement');
     assert.equal(await settleFinishedEncounter(args), null);
     assert.deepEqual(args.save, before);
+});
+
+test('missing captured-pet details cannot partially settle rewards and can be retried', async () => {
+    const files = ['adventure/chapter', 'adventure/combat', 'adventure/pets', 'adventure/shop-candidates', 'kids/cards', 'kids/charms'];
+    const expanded = installExpansion(...files.map(name => JSON.parse(fs.readFileSync(new URL(`../data/${name}.json`, import.meta.url)))));
+    const save = A.createAdventure(expanded.content);
+    A.beginEncounter(save, expanded.content, 'fire-scout');
+    const battle = P.restorePveBattle(expanded.dataset, expanded.content, save.pendingEncounter);
+    battle.finished = true; battle.winner = 'near';
+    const pet = Object.values(save.pets)[0];
+    assert.ok(pet);
+    battle.captured = [pet.speciesId];
+    save.petFileRefs = { [pet.id]: { group: 'pets', summary: petSummary(pet) } };
+    delete save.pets[pet.id];
+    save.pendingEncounter.languageTask = { id: 'lesson' };
+    let languageWrites = 0;
+    const args = { save, battle, content: expanded.content, isCurrent: () => true,
+        loadPet: async () => null, completeLanguageTask: async () => { languageWrites++; } };
+    const before = structuredClone(save);
+    await assert.rejects(settleFinishedEncounter(args), /宠物资料/);
+    assert.deepEqual(save, before);
+    assert.equal(languageWrites, 0);
+    args.loadPet = async () => { save.pets[pet.id] = pet; };
+    assert.ok(await settleFinishedEncounter(args));
+    assert.equal(save.pendingEncounter, null);
+    assert.equal(languageWrites, 1);
 });

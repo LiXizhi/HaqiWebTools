@@ -2,9 +2,9 @@ import {newRelationship,applyAffinity,activityChange} from '../character_relatio
 
 // A single active account/role session. Never handed to the save or cache layers.
 export function createTemporaryRelations(){
-    let scope=null,serial=0;
+    let scope=null,serial=0,generation=0;
     const records=new Map(),histories=new Map(),pending=new Map();
-    function enter(next){if(scope!==next){scope=next;serial=0;records.clear();histories.clear();pending.clear();}}
+    function enter(next,reset=false){if(scope!==next||reset){scope=next;generation++;serial=0;records.clear();histories.clear();pending.clear();}}
     const copy=value=>value==null?value:structuredClone(value);
     function load(id){return copy(records.get(id)||null);}
     function save(row){const next={...row,temporary:true};records.set(row.peer.id,copy(next));return copy(next);}
@@ -14,8 +14,8 @@ export function createTemporaryRelations(){
         return save(applyAffinity(row,activityChange(row,event),{eventId:event.id,now:event.at,activity:true}));
     }
     function wrap(base,canPersist){
-        const expectedScope=scope;
-        const allowed=()=>{if(scope!==expectedScope)throw Error('角色已切换');return canPersist();};
+        const expectedScope=scope,expectedGeneration=generation;
+        const allowed=()=>{if(scope!==expectedScope||generation!==expectedGeneration)throw Error('角色已切换');return canPersist();};
         return {...base,
             load:id=>allowed()?base.load(id):load(id),
             save:row=>allowed()?base.save(row):save(row),

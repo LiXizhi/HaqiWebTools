@@ -23,11 +23,16 @@ const el=(tag,text='')=>{const n=document.createElement(tag);n.textContent=text;
 export function createWordCardPractice({getState,onSaved,onPause=()=>{},storage=createDictionaryStore(),load=loadDictionary,voice=createLearningVoice({getSettings:()=>getState().save.languageLearning})}){
     let session=null;
     const key=()=>{const s=getState();return JSON.stringify([s.owner||'guest',s.role]);};
-    const valid=s=>session===s&&!s.abort.signal.aborted&&key()===s.key&&getState().save===s.save&&getState().save.languageLearning?.target===s.target;
+    const valid=s=>{
+        const current=getState();
+        return session===s&&!s.abort.signal.aborted&&key()===s.key&&current.save===s.save
+            &&current.save.languageLearning?.target===s.target&&current.save.zone===s.zone
+            &&current.storage===s.storage&&current.epoch===s.epoch&&current.stage===s.stage&&current.panel===s.panel;
+    };
     function stopAnimation(s){if(!s)return;s.stopBridge?.();s.stopBridge=null;s.dismissAnimation?.();s.dismissAnimation=null;}
     function close(){const s=session;if(!s)return;session=null;stopAnimation(s);s.abort.abort();clearTimeout(s.timer);clearInterval(s.guard);s.dialogue?.dispose();s.writing?.dispose();void voice.cancel();s.root.remove();onPause(false);s.returnFocus?.focus?.();s.onClosed?.();}
     async function open(card,onAccepted,onClosed,options={}){
-        close();const params=resolveParams({version:'kids'},getState().content?.balanceParams||{});const islandStory=options?.islandStory||null;const s=session={receipt:crypto.randomUUID(),target:getState().save.languageLearning?.target,params,islandStory,voiceAttempts:0,operation:0,card:{...card,readText:card.language==='zh'&&!card.treeEntryId?card.description:card.readText},onAccepted,onClosed,key:key(),save:getState().save,abort:new AbortController(),hinted:false,errors:0,busy:false,recording:false,returnFocus:document.activeElement};
+        close();const current=getState();const params=resolveParams({version:'kids'},current.content?.balanceParams||{});const islandStory=options?.islandStory||null;const s=session={receipt:crypto.randomUUID(),target:current.save.languageLearning?.target,zone:current.save.zone,storage:current.storage,epoch:current.epoch,stage:current.stage,panel:current.panel,params,islandStory,voiceAttempts:0,operation:0,card:{...card,readText:card.language==='zh'&&!card.treeEntryId?card.description:card.readText},onAccepted,onClosed,key:key(),save:current.save,abort:new AbortController(),hinted:false,errors:0,busy:false,recording:false,returnFocus:document.activeElement};
         onPause(true);const root=s.root=el('dialog');root.className=islandStory?'word-practice has-story':'word-practice';root.setAttribute('aria-label',islandStory?'找回文字记忆':'文字卡练习');
         const heading=islandStory?`找回「${islandStory.glyph||''}」字记忆 · ${islandStory.storyTitle}`:(card.language==='zh'?'请大声读出这句话或写出这个字，释放卡片。':'请大声读出这句话或拼写这个单词，释放卡片。');
         const header=el('header'),title=el('h2',heading),body=el('div');header.append(title,createCloseButton(close,islandStory?'关闭文字记忆':'关闭文字卡练习'));root.append(header,body);document.body.append(root);root.showModal();root.addEventListener('cancel',e=>{e.preventDefault();close();});

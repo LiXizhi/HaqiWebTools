@@ -137,7 +137,7 @@ function renderBattleContent(root, model, cb) {
                 'p',
                 'eyebrow',
                 battle.tacticsField
-                    ? '借用' + (SCHOOL_NAMES[hero.school] || '') + '卡组 · ' + battle.sides.near.length + ' 对 ' + battle.sides.far.length
+                    ? fill('借用{school}卡组 · {near} 对 {far}', { school: SCHOOL_NAMES[hero.school] || '', near: battle.sides.near.length, far: battle.sides.far.length }).text
                     : activeBuffTags.length
                         ? activeBuffTags.join(' ｜ ')
                         : '魔法对决',
@@ -215,6 +215,7 @@ function renderBattleContent(root, model, cb) {
         cb.togglePetCards,
         'secondary',
     );
+    togglePets.dataset.battleControl = petCardsOpen ? 'player-cards' : 'pet-cards';
     togglePets.setAttribute('aria-pressed', String(petCardsOpen));
     togglePets.disabled = !petCardsOpen && !petHand.length;
     togglePets.hidden = animating || battle.finished || !hero.petDeckSeq?.length;
@@ -339,13 +340,16 @@ function renderBattleContent(root, model, cb) {
             detail.open = false;
             detail.addEventListener('toggle', syncToggle);
             syncToggle();
-            node.append(brief, detail, select, el('div', 'hand-focus-actions', petCardsOpen || runeCardsOpen ? null : drop, button('重新选择', cb.reselect, 'secondary small')));
+            const reselect = button('重新选择', cb.reselect, 'secondary small');
+            reselect.dataset.battleControl = 'reselect';
+            node.append(brief, detail, select, el('div', 'hand-focus-actions', petCardsOpen || runeCardsOpen ? null : drop, reselect));
         } else {
             node.append(select);
         }
         hand.append(node);
     }
     const pass = button('跳过本回合', cb.pass, 'secondary');
+    pass.dataset.battleControl = 'pass';
     pass.disabled = animating || battle.finished;
     const watch = model.canWatchPartner && !animating ? button('观战至结算', cb.watchPartner, 'primary') : null;
     if (cb.aiHintsToggle && !battle.redMushroom && !battle.tacticsField) {
@@ -363,6 +367,7 @@ function renderBattleContent(root, model, cb) {
     const { legalTargets, kind, canPlay, catchCard, intent } = handVm;
     const targetEnemy = button('对敌方施法', () => cb.target(legalTargets[0]?.id), 'primary');
     const targetSelf = button(legalTargets[0]?.id === hero.id ? '对自己施法' : '对友方施法', () => cb.target(legalTargets[0]?.id), 'primary');
+    targetEnemy.dataset.battleControl = targetSelf.dataset.battleControl = 'cast';
     targetEnemy.hidden = legalTargets.length !== 1 || kind === 'friendly' || kind === 'self';
     targetSelf.hidden = legalTargets.length !== 1 || kind === 'hostile' || kind === 'all';
     targetEnemy.disabled = targetSelf.disabled = animating || battle.finished || !canPlay;
@@ -563,10 +568,10 @@ function renderBattleContent(root, model, cb) {
             const field = battle.tacticsField;
             const cleared = save.tacticsChallenges?.completed?.[field.id];
             root.append(el('div', 'result-card tactical-result',
-                el('p', 'eyebrow', field.title + ' · ' + field.kind),
+                el('p', 'eyebrow', tr(field.title) + ' · ' + tr(field.kind)),
                 el('h2', '', won ? '挑战成功' : '挑战失利'),
                 ...tacticalReview(battle, model.assets?.dataset?.cards).map(line => el('p', '', line)),
-                won ? el('p', '', cleared ? '本次通关计入挑战记录。' : '首次通关称号 · ' + field.honor) : null,
+                won ? el('p', '', cleared ? '本次通关计入挑战记录。' : fill('首次通关称号 · {honor}', { honor: field.honor }).text) : null,
                 button(won ? (field.id === 'boss' ? '重访巡夜试锋' : '迎战下一组') : '再试一次', cb.practiceNext, 'primary'),
                 button('调整配卡再战', cb.adjustChallenge, 'secondary'),
                 button('返回森林', cb.finish, 'secondary')));
@@ -577,7 +582,7 @@ function renderBattleContent(root, model, cb) {
                 el(
                     'div',
                     'result-card',
-                    el('p', 'eyebrow', battle.tacticsField.size + ' 对 ' + battle.tacticsField.size + ' · 实战'),
+                    el('p', 'eyebrow', fill('{size} 对 {size} · 实战', { size: battle.tacticsField.size }).text),
                     el('h2', '', won ? '拦路怪被打退了！' : '再准备一下，重新来！'),
                     el('p', '', won ? '这次胜利会记入实战记录。' : '本场不会扣角色生命和物品。'),
                     button(won ? '继续打下一组' : '再打一次', cb.practiceNext, 'primary'),
@@ -643,7 +648,7 @@ function renderBattleContent(root, model, cb) {
                     guidanceCard({
                         eyebrow: '整轮挑战完成',
                         title: challenge.first ? '首次通关实绩' : challenge.newBest ? '刷新个人最快记录' : '又一次完成挑战',
-                        steps: ['累计 ' + challenge.turns + ' 回合 · 期间失利 ' + challenge.defeats + ' 次'],
+                        steps: [{ source: '累计 {turns} 回合 · 期间失利 {defeats} 次', vars: { turns: challenge.turns, defeats: challenge.defeats } }],
                         footnote: '收下奖励后保存本轮实绩。可从副本入口回看，并从头挑战更少回合。',
                         className: 'battle-tactics-result',
                     }),
@@ -655,7 +660,7 @@ function renderBattleContent(root, model, cb) {
                     guidanceCard({
                         eyebrow: firstRewardExhausted ? '首通奖励待领取' : '首通装备',
                         title: firstReward.item.name,
-                        steps: [firstReward.purpose, firstReward.level + ' 级可装备'],
+                        steps: [firstReward.purpose, { source: '{level} 级可装备', vars: { level: firstReward.level } }],
                         footnote: firstRewardExhausted
                             ? '当前体力不足。本次会保存通关实绩；恢复体力后，再完整挑战一轮即可领取这件装备。'
                             : '点击收下奖励，将装备放入背包。打开背包可比较属性并穿戴。',
@@ -668,7 +673,7 @@ function renderBattleContent(root, model, cb) {
                 result.insertBefore(
                     guidanceCard({
                         eyebrow: '本场战术',
-                        title: firstMilestones.length ? '首次实绩 · ' + firstMilestones.map(row => row.title).join('、') : '你的铺垫生效了',
+                        title: firstMilestones.length ? { source: '首次实绩 · {titles}', vars: { titles: firstMilestones.map(row => tr(row.title)).join(' · ') } } : '你的铺垫生效了',
                         steps: tacticsReport,
                         footnote: won
                             ? '收下奖励后，这场胜利的战术实绩会记入茜茜的战术手册。'
@@ -779,17 +784,17 @@ export function eventLabel(e, battle, assets) {
     const caster = battle.unitsById[e.caster]?.name || '';
     const target = battle.unitsById[e.target]?.name || '';
     const card = e.wordCardText || assets.dataset.cards[e.card]?.name || '';
-    if (e.type === 'tactic_phase') return '第二阶段 · ' + caster + '开始组合施法';
-    if (e.type === 'tactic_prepare_guard') return caster + '升起蓄力护盾 · 可用小攻击先破盾';
+    if (e.type === 'tactic_phase') return fill('第二阶段 · {caster} 开始组合施法', { caster }).text;
+    if (e.type === 'tactic_prepare_guard') return fill('{caster} 升起蓄力护盾 · 可用小攻击先破盾', { caster }).text;
     if (e.type === 'tactic_counter_window') {
-        if (e.kind === 'charm') return (battle.unitsById[e.targetId]?.name || '反制者') + '抓住反击机会！下次本系攻击伤害提高 ' + e.boost + '%';
-        return caster + '露出破绽！下次攻击伤害提高 ' + e.boost + '%';
+        if (e.kind === 'charm') return fill('{target} 抓住反击机会！下次本系攻击伤害提高 {boost}%', { target: battle.unitsById[e.targetId]?.name || '反制者', boost: e.boost }).text;
+        return fill('{caster} 露出破绽！下次攻击伤害提高 {boost}%', { caster, boost: e.boost }).text;
     }
-    if (e.type === 'tactic_block') return '防住了！' + (battle.unitsById[e.targetId]?.name || '') + '的护盾挡下部分' + (e.segment === 'dot' ? '持续伤害' : '伤害');
-    if (e.type === 'tactic_shield_break') return '破盾！' + (e.segment === 'dot' ? '持续伤害消耗了' : '击破了') + (battle.unitsById[e.targetId]?.name || '目标') + '的一层护盾';
-    if (e.type === 'tactic_charge') return caster + '释放了蓄好的强化';
-    if (e.type === 'tactic_clue_ward') return target + '解读口令，获得一层护盾';
-    if (isTacticalPreparation(e, battle)) return caster + '开始蓄力 · ' + card;
+    if (e.type === 'tactic_block') return fill(e.segment === 'dot' ? '防住了！{target} 的护盾挡下部分持续伤害' : '防住了！{target} 的护盾挡下部分伤害', { target: battle.unitsById[e.targetId]?.name || '目标' }).text;
+    if (e.type === 'tactic_shield_break') return fill(e.segment === 'dot' ? '破盾！持续伤害消耗了 {target} 的一层护盾' : '破盾！击破了 {target} 的一层护盾', { target: battle.unitsById[e.targetId]?.name || '目标' }).text;
+    if (e.type === 'tactic_charge') return fill('{caster} 释放了蓄好的强化', { caster }).text;
+    if (e.type === 'tactic_clue_ward') return fill('{target} 解读口令，获得一层护盾', { target }).text;
+    if (isTacticalPreparation(e, battle)) return fill('{caster} 开始蓄力 · {card}', { caster, card }).text;
     if (e.type === 'freeze') return fill(e.success ? '{target} 被冰封了' : '{target} 抵抗了冰封', { target }).text;
     if (e.type === 'guardian') return fill('{target} 获得一次替身守护', { target }).text;
     if (e.type === 'enrage') return fill('{target} 被激怒了', { target }).text;
@@ -810,7 +815,11 @@ export function eventLabel(e, battle, assets) {
     if (e.type === 'capture') return fill(e.success ? '{target}捕获成功！' : e.runeId ? '{target}挣脱了抓宠符文' : '{target}挣脱了晶球', { target }).text;
     if (e.type === 'pass') return fill('{caster} 跳过本回合', { caster }).text;
     if (e.type === 'hanzi_buff') return `${caster} · ${e.description}`;
-    if (e.type === 'fizzle') return fill('{caster} 的魔法失误了', { caster }).text;
+    if (e.type === 'fizzle') {
+        if(e.reason==='dispel')return fill('{caster} 的 {card} 被驱散打断', {caster,card:card||tr('魔法')}).text;
+        if(Number.isFinite(e.accuracy))return fill('{caster} 的 {card} 施法失误（命中 {accuracy}%），未消耗魔力', {caster,card:card||tr('魔法'),accuracy:Math.round(e.accuracy*100)/100}).text;
+        return fill('{caster} 的魔法失误了', { caster }).text;
+    }
     return '';
 }
 

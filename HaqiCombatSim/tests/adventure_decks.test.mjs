@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as A from '../js/adventure_core.js';
 import {prepareDebugEdit} from '../js/adventure_debug_core.js';
+import {setTranslator} from '../js/locale_runtime.js';
+import {lookup,parseLocaleFile} from '../js/locale_core.js';
 const content=JSON.parse(fs.readFileSync(new URL('../data/adventure/chapter.json',import.meta.url)));
 const copy=x=>JSON.parse(JSON.stringify(x));
 test('legacy single deck migrates without losing cards; layouts switch and round-trip independently',()=>{
@@ -209,6 +211,35 @@ test('bag selector stages real equipment and five-copy decks; navigation uses ow
     assert.equal(action,savedAction,'opening the catalog must not issue a purchase');
     assert.deepEqual(s,afterEquip);
 });
+for(const locale of ['zh','en','ja','ko'])test('deck coach and bag navigation use UI language without spending or discarding the draft: '+locale,()=>{
+    const dict=locale==='zh'?null:parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+locale+'.txt',import.meta.url),'utf8'));
+    setTranslator(key=>dict?lookup(key,locale,{[locale]:dict}):key,locale);
+    try{
+        const {content:c,dataset}=expanded(),s=A.createAdventure(c);
+        s.xp=c.progression.xpThresholds[29];A.syncProgression(s,c);s.inventory[24014]=1;
+        s.quests[63012]={accepted:true,claimed:false};
+        const before=copy(s),h=domHelpers(),body=h.el('section');let panel;
+        renderDeckEditor(body,{save:s,assets:{content:c,dataset,effects:{cards:{}},skillArt:{}}},{action(){assert.fail('navigation must not spend or save');},panel:(kind,options)=>panel={kind,options}},h);
+        const all=node=>[node,...(node?.children||[]).flatMap(child=>typeof child==='object'?all(child):[])],nodes=all(body);
+        assert.equal(nodes.find(node=>node.className==='bag-detail').attributes['aria-label'],{zh:'卡牌预览',en:'Card preview',ja:'カードプレビュー',ko:'카드 미리보기'}[locale]);
+        const heading=nodes.find(node=>node.tag==='strong'&&String(node.children[0]).includes({zh:'考核准备',en:'Exam preparation',ja:'試験の準備',ko:'시험 준비'}[locale]));
+        assert.ok(heading);assert.ok(nodes.some(node=>node.attributes?.['aria-label']==={zh:'考核配卡提示',en:'Exam deck hints',ja:'試験用デッキのヒント',ko:'시험 덱 구성 힌트'}[locale]));
+        const shop=nodes.find(node=>node.tag==='button'&&node.children[0]==={zh:'装备已有卡包',en:'Equip an owned card bag',ja:'所持するカードバッグを装備',ko:'보유한 카드 가방 장착'}[locale]);
+        assert.ok(shop);if(locale==='en'){
+            assert.doesNotMatch(shop.title,/[\u4e00-\u9fff]/);
+            assert.ok(nodes.some(node=>node.tag==='summary'&&node.children[0]==='Show hint'));
+            assert.ok(nodes.some(node=>node.tag==='p'&&String(node.children[0]).startsWith('Add a trap card for your school')));
+        }
+        shop.onclick();assert.equal(panel.kind,'equipment');assert.deepEqual(s,before);
+        s.equipment[24]=24014;
+        const equipped=copy(s),equippedBody=h.el('section');
+        renderDeckEditor(equippedBody,{save:s,assets:{content:c,dataset,effects:{cards:{}},skillArt:{}}},{action(){assert.fail('catalog navigation must not purchase');},panel:(kind,options)=>panel={kind,options}},h);
+        const catalog=all(equippedBody).find(node=>node.tag==='button'&&node.children[0]==={zh:'查看可用卡包',en:'View available card bags',ja:'使えるカードバッグを見る',ko:'사용 가능한 카드 가방 보기'}[locale]);
+        assert.ok(catalog);if(locale==='en')assert.doesNotMatch(catalog.title,/[\u4e00-\u9fff]/);
+        catalog.onclick();assert.equal(panel.kind,'shop');assert.equal(panel.options.mode,'catalog');assert.equal(panel.options.category,'bag');assert.deepEqual(s,equipped);
+    }finally{setTranslator(null);}
+});
+
 test('all six schools are searchable; verified cross-school learning spends points and persists',()=>{
     const {content:c,dataset}=expanded(),s=A.createAdventure(c);
     s.xp=c.progression.xpThresholds[7];A.syncProgression(s,c);

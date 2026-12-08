@@ -2,6 +2,7 @@ import {deckLimits,canEquip} from '../../adventure_core.js';
 import {equipmentSummary} from '../../adventure_equipment_core.js';
 import {equipmentInstances,findEquipmentInstance} from '../../adventure_equipment_instances_core.js';
 import {magicStarStatus} from '../../adventure_magic_star_core.js';
+import {fill,tr} from '../../locale_runtime.js';
 
 export function shopEquipmentComparison(save,itemId,content,{membership,now=Date.now()}={}){
     const item=content.items[itemId];
@@ -31,7 +32,7 @@ export function shopEquipmentComparison(save,itemId,content,{membership,now=Date
     if(rows.some(row=>!Number.isFinite(row.value)||!Number.isFinite(row.before)))return null;
     // Include losses before gains, then unchanged values, within four lines.
     rows.sort((a,b)=>(a.delta<0?0:a.delta>0?1:2)-(b.delta<0?0:b.delta>0?1:2));
-    return {label:owned?'已有实例试穿（含该件强化与宝石）· 主要属性节选':'新件试穿（无强化、无宝石）· 主要属性节选',rows:rows.slice(0,4)};
+    return {label:tr(owned?'已有实例试穿（含该件强化与宝石）· 主要属性节选':'新件试穿（无强化、无宝石）· 主要属性节选'),rows:rows.slice(0,4)};
 }
 
 export function shopBagComparison(save,itemId,content){
@@ -40,7 +41,9 @@ export function shopBagComparison(save,itemId,content){
     const equipped=String(save.equipment[24])===String(itemId);
     const noGain=target.capacity<=current.capacity&&target.eachCapacity<=current.eachCapacity;
     const status=equipped?'当前使用':noGain?'容量与同卡张数均无增益':'装备后生效，购买不会自动装备';
-    return `卡牌容量 ${current.capacity} → ${target.capacity} 张；同张可带 ${current.eachCapacity} → ${target.eachCapacity} 张。${status}。`;
+    return fill('卡牌容量 {capacity} → {targetCapacity} 张；同张可带 {copies} → {targetCopies} 张。{status}。',{
+        capacity:current.capacity,targetCapacity:target.capacity,copies:current.eachCapacity,targetCopies:target.eachCapacity,status:tr(status)
+    }).text;
 }
 
 // Membership refresh replaces the modal, so the original trigger may be detached.

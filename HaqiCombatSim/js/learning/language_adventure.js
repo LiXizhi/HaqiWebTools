@@ -9,6 +9,7 @@ import {createLearningView} from './view_language_adventure.js';
 import {createStoryChat} from './language_story.js';
 import {assetMode,assetUrl} from '../adventure_media_core.js';
 import {selectCompanionId} from '../adventure_companion_core.js';
+import {learningSessionContext,learningSessionCurrent} from './learning_session_context.js';
 
 const companionSpeaker=current=>({...current.save.pets?.[selectCompanionId(current.save,current.content)],age:8});
 const companionName=current=>current.content.pets?.[current.save.pets?.[selectCompanionId(current.save,current.content)]?.speciesId||selectCompanionId(current.save,current.content)]?.name||'抱抱龙';
@@ -60,10 +61,10 @@ export function createLanguageAdventure({onSpeech=()=>{},onFreeTalk=null,getStat
         if(!profile)return null;
         return {npcId:profile.npcId,name:profile.name||context.name,position:{x:context.position.x,y:context.position.y}};
     }
-    function valid(s){const now=getState();return session===s&&!s.abort.signal.aborted&&available(now)&&now.role===s.role&&now.save.languageLearning.target===s.locale&&now.save.languageLearning.native===s.native&&now.identity===s.identity;}
+    function valid(s){const now=getState();return !!s&&session===s&&!s.abort.signal.aborted&&available(now)&&learningSessionCurrent(s.contextIdentity,now);}
     function text(source,s,locale=s.locale){return renderLearningTemplate(source,locale,catalog.dictionaries,s.slots[locale]||{});}
     function paint(){
-        const s=session;if(!s)return;
+        const s=session;if(!valid(s))return;
         const current=getState(),p=learningParams(current.content);
         if(!s.course){
             const binding=catalog.npcs[s.source];
@@ -78,11 +79,14 @@ export function createLanguageAdventure({onSpeech=()=>{},onFreeTalk=null,getStat
             score:s.score,goals:s.course.goals.map(g=>({text:text(g.text,s,s.native)||text(g.text,s),done:!!s.completed[g.id]})),turns:s.turns,maxTurns:p.maxTurns,history:s.log,busy:s.busy,recording:s.recording,done:s.done,status:s.status});
     }
     async function open(npc=null,options={}){
-        close();const ticket=opening,current=getState();if(!available(current))return;
-        const role=current.role,identity=current.identity,locale=current.save.languageLearning.target,native=current.save.languageLearning.native;
+        if(options.prepared&&!preparedValid(options.prepared))return;
+        close();const ticket=opening,origin=getState();if(!available(origin)||origin.busy)return;
+        const contextIdentity=learningSessionContext(origin),role=origin.role,locale=origin.save.languageLearning.target;
+        const currentRequest=()=>ticket===opening&&available(getState())&&!getState().busy&&learningSessionCurrent(contextIdentity,getState());
         try{
             await ready();
-            if(ticket!==opening||getState().role!==role||getState().identity!==identity||getState().save.languageLearning.native!==native||getState().save.languageLearning.target!==locale||!available(getState()))return;
+            if(!currentRequest())return;
+            const current=getState();
             const source=npc?.instanceId||npc?.id||invitation?.target?.npcId||invitation?.source||'companion';
             const profiles=catalog.profiles||[];
             const profile=profiles.find(p=>p.id===source||String(p.npcId)===String(source));
@@ -94,56 +98,59 @@ export function createLanguageAdventure({onSpeech=()=>{},onFreeTalk=null,getStat
                 chat.open({...profile,stories:eligibleStories(profile,current.save)},story,portrait,{greeted:options.greeted});return;
             }
             if(!catalog.languages[locale]?.content||!Object.keys(catalog.dictionaries[locale]||{}).length){notify('该语言的营地课程尚未提供');return;}
-            session={speaker:npc||companionSpeaker(current),abort:new AbortController(),role,identity:current.identity,locale,native:current.save.languageLearning.native,source,name:npc?.name||`${companionName(current)} · 营地语言冒险`,slots:{},context:invitation?.context||{},status:'',log:[]};
+            session={contextIdentity,speaker:npc||companionSpeaker(current),abort:new AbortController(),role,identity:current.identity,locale,native:current.save.languageLearning.native,source,name:npc?.name||`${companionName(current)} · 营地语言冒险`,slots:{},context:invitation?.context||{},status:'',log:[]};
             for(const lang of Object.keys(catalog.languages))session.slots[lang]=learningSlots(current.save,current.content,lang,invitation?.context?.itemId,catalog);
             session.context={...session.context,zone:current.save.zone,selectedItem:session.slots[locale],npcId:npc?.instanceId||null,npcName:npc?.name||null};
             if(!npc&&invitation){
                 const lesson=selectLesson(catalog,{event:invitation.event,source,locale,seed:current.save.seed,serial:serial++,slots:session.slots[locale],progress:current.save.languageAdventure?.progress?.[locale]});
                 if(lesson)startCourse(lesson.course.id,lesson.pairs);else paint();
             }else paint();
-        }catch(error){if(ticket===opening)notify(error.message);}
+        }catch(error){if(currentRequest())notify(error.message);}
     }
     function startCourse(id,pairs){
-        const s=session;if(!s)return;
+        const s=session;if(!valid(s)||getState().busy||s.busy||s.recording)return;
         const course=catalog.courses.find(c=>c.id===id);if(!course||!courseAvailable(catalog,course,s.locale))return;
         const eligible=course.pairs.filter(p=>text(p.question,s)&&text(p.answer,s));if(!eligible.length)return;
         Object.assign(s,{course,pairs:pairs||eligible.slice(0,2),index:0,mode:'basic',score:0,completed:{},turns:0,log:[],history:[],status:'听一听，再自己读出回答。',done:false,busy:false,recording:false,attemptId:crypto.randomUUID()});paint();
     }
     function challenge(){
-        const s=session;if(!s||s.busy||s.recording)return;
+        const s=session;if(!valid(s)||getState().busy||s.busy||s.recording)return;
         if(!catalog.languages[s.locale]?.challenge){s.status='该语言暂不支持剧情评估';paint();return;}
         if(!getState().save.languageAdventure?.progress?.[s.locale]?.[s.course.id]?.basic)return;
         Object.assign(s,{mode:'challenge',score:0,completed:{},turns:0,history:[],log:[],reply:null,done:false,status:'用目标语言完成这些交流目标。',attemptId:crypto.randomUUID()});paint();
     }
     function free(){
-        const s=session;if(onFreeTalk&&s){const npc={id:s.source,name:s.name};close();onFreeTalk(npc);return;}if(!s)return;if(!catalog.languages[s.locale]?.challenge){s.status='该语言暂不支持剧情评估';paint();return;}startCourse('greeting');s.mode='free';s.status='自由交谈不发放奖励。';paint();
+        const s=session;if(!valid(s)||getState().busy||s.busy||s.recording)return;if(onFreeTalk){const npc={id:s.source,name:s.name};close();onFreeTalk(npc);return;}if(!catalog.languages[s.locale]?.challenge){s.status='该语言暂不支持剧情评估';paint();return;}startCourse('greeting');s.mode='free';s.status='自由交谈不发放奖励。';paint();
     }
     function listening(){
-        const s=session;if(!s||s.busy||s.recording)return;
+        const s=session;if(!valid(s)||getState().busy||s.busy||s.recording)return;
         const pairs=s.course.pairs.filter(p=>text(p.question,s)&&text(p.question,s,s.native));
         if(pairs.length<2){s.status='该课程尚未提供母语听力选项';paint();return;}
         const at=serial++%pairs.length;
         Object.assign(s,{mode:'listening',heard:false,done:false,listenPair:pairs[at],meanings:pairs.map(p=>({id:p.id,text:text(p.question,s,s.native)})),status:'先听一句话，再选出它的意思。答题不发奖励。',attemptId:crypto.randomUUID()});paint();
     }
     function chooseMeaning(id){
-        const s=session;if(!s||s.mode!=='listening'||s.busy||!s.heard||s.done)return;
+        const s=session;if(!valid(s)||getState().busy||s.mode!=='listening'||s.busy||!s.heard||s.done)return;
         if(id!==s.listenPair.id){s.status='再听一遍，想想它的意思。';s.heard=false;paint();return;}
         try{complete(s);s.status='听力小测通过，已单独记录；不发放奖励。';}catch(error){s.status=error.message;}paint();
     }
-    function retry(){const s=session;if(!s||s.busy||s.recording)return;const mode=s.mode;startCourse(s.course.id);if(mode==='challenge')challenge();else if(mode==='free')free();else if(mode==='listening')listening();}
+    function retry(){const s=session;if(!valid(s)||getState().busy||s.busy||s.recording)return;const mode=s.mode;startCourse(s.course.id);if(mode==='challenge')challenge();else if(mode==='free')free();else if(mode==='listening')listening();}
     async function listen(){
-        const s=session;if(!s||s.busy||s.recording)return;if(!catalog.languages[s.locale]?.speech){s.status='该语言暂不支持朗读';paint();return;}s.busy=true;s.status='正在朗读…';paint();
+        const s=session;if(!valid(s)||getState().busy||s.busy||s.recording)return;if(!catalog.languages[s.locale]?.speech){s.status='该语言暂不支持朗读';paint();return;}s.busy=true;s.status='正在朗读…';paint();
         try{await voice.speak(s.mode==='listening'?text(s.listenPair.question,s):s.mode==='basic'?text(s.pairs[s.index].question,s):s.reply||text(s.course.scenario,s),s.locale,s.abort.signal,s.speaker);if(s.mode==='basic'&&valid(s))await voice.speak(text(s.pairs[s.index].answer,s),s.locale,s.abort.signal,getState().save);if(valid(s)){s.status='';if(s.mode==='listening')s.heard=true;}}
         catch(error){if(valid(s))s.status=error.message;}
         finally{if(valid(s)){s.busy=false;paint();}}
     }
     function complete(s){
+        if(!valid(s))return;
         const completion={course:s.course,mode:s.mode,locale:s.locale,attemptId:s.attemptId,now:Date.now(),score:100,spoken:s.mode!=='listening',heard:s.mode==='listening'&&s.heard};
         const result=commit(completion); // Controller atomically saves currency + progress.
+        if(!result||!Number.isFinite(result.amount))throw new Error('练习结果未能保存，请重试。');
+        if(!valid(s))return;
         s.done=true;s.status=result.amount?fill('交流完成，获得{amount}{currency}。',{amount:result.amount,currency:result.currency===100?'奇豆':'仙豆'}).text:'练习完成；本次没有可领奖励。';
     }
     async function record(){
-        const s=session;if(!s||s.busy||s.done)return;if(!catalog.languages[s.locale]?.recognition){s.status='该语言暂不支持语音识别';paint();return;}s.busy=true;paint();
+        const s=session;if(!valid(s)||getState().busy||s.busy||s.done)return;if(!catalog.languages[s.locale]?.recognition){s.status='该语言暂不支持语音识别';paint();return;}s.busy=true;paint();
         try{
             if(!s.recording){
                 s.status='正在连接麦克风…';paint();await voice.start(s.abort.signal);
@@ -156,6 +163,7 @@ export function createLanguageAdventure({onSpeech=()=>{},onFreeTalk=null,getStat
                 const pair=s.pairs[s.index],answers=[pair.answer,...pair.variants||[]].map(source=>text(source,s)).filter(Boolean);
                 if(!matchesSpeech(transcript,answers,s.locale)){s.status='再试一次：请用目标语言读出示范回答。';return;}
                 onSpeech(`${s.attemptId}:${pair.id}`);
+                if(!valid(s))return;
                 if(s.index+1<s.pairs.length){s.index++;s.status='这句表达通过了，我们再说一句。';}else complete(s);
             }else{
                 s.status='伙伴正在思考…';paint();
@@ -163,6 +171,7 @@ export function createLanguageAdventure({onSpeech=()=>{},onFreeTalk=null,getStat
                 const result=await voice.judge(messages,s.abort.signal);if(!valid(s))return;
                 const outcome=evaluateEvidence(s.course,s.completed,result,transcript,s.locale,[],[s.context.npcName,s.slots[s.locale]?.entityName]);
                 if(transcript.trim()&&(s.mode==='free'||outcome.score>s.score))onSpeech(`${s.attemptId}:turn:${s.turns}`);
+                if(!valid(s))return;
                 s.turns++;s.reply=outcome.reply;s.history.push({role:'user',content:transcript},{role:'assistant',content:s.reply});s.log.push(s.reply);
                 if(s.mode==='challenge'){
                     s.completed=outcome.completed;s.score=outcome.score;
@@ -183,16 +192,17 @@ export function createLanguageAdventure({onSpeech=()=>{},onFreeTalk=null,getStat
         if(invitation&&current.save.languageLearning.autoSpeak&&['en','zh-CN','ja','ko'].includes(current.save.languageLearning.target)){const a=new AbortController();const locale=current.save.languageLearning.target;void voice.speak(learningLesson(locale).invite,locale,a.signal,companionSpeaker(current)).catch(()=>{});}
     }
     async function prepare(npc){
-        const ticket=opening,current=getState(),role=current.role,identity=current.identity,locale=current.save?.languageLearning.target;
+        const ticket=opening,current=getState(),contextIdentity=learningSessionContext(current),role=current.role,identity=current.identity,locale=current.save?.languageLearning.target;
+        if(!available(current)||current.busy)return null;
         await ready();
         const now=getState();
-        if(ticket!==opening||!available(now)||now.role!==role||now.identity!==identity||now.save.languageLearning.target!==locale)return null;
+        if(ticket!==opening||!available(now)||now.busy||!learningSessionCurrent(contextIdentity,now))return null;
         const profile=catalog.profiles?.find(p=>p.id===npc.instanceId||(!npc.instanceId&&String(p.npcId)===String(npc.id)));
         if(!profile||!['en','zh-CN','ja','ko'].includes(locale))return null;
         const story=selectStory(profile,now.save);
-        return story?{npc,story,profile,ticket,role,identity,locale,native:now.save.languageLearning.native}:null;
+        return story?{npc,story,profile,ticket,contextIdentity,role,identity,locale,native:now.save.languageLearning.native}:null;
     }
-    function preparedValid(p){const s=getState();return !!p&&p.ticket===opening&&available(s)&&s.stage==='world'&&s.role===p.role&&s.identity===p.identity&&s.save.languageLearning.target===p.locale&&s.save.languageLearning.native===p.native;}
+    function preparedValid(p){const s=getState();return !!p&&p.ticket===opening&&available(s)&&!s.busy&&learningSessionCurrent(p.contextIdentity,s);}
     function greet(p,now){
         if(!preparedValid(p))return;
         const current=getState(),abort=new AbortController(),line=p.story.turns[0].question;

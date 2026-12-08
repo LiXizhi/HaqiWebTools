@@ -143,7 +143,7 @@ test('the actual adventure controller invalidates paths on manual input, battle,
     const originalDoc=globalThis.document;
     globalThis.document={hidden:false};
     try{
-        for(const change of [c=>c.keys.add('right'),c=>c.joystick.x=1,c=>c.heldPointer={active:true},c=>c.stage='battle',c=>c.encounterStarting=true,c=>c.world={zone:'town'},c=>c.save={position:{x:20,y:0}},c=>c.roleEpoch++,c=>c.roleStore.owner='other-account',c=>c.roleStore.catalog.activeId='other',c=>globalThis.document.hidden=true]){
+        for(const change of [c=>c.keys.add('right'),c=>c.joystick.x=1,c=>c.heldPointer={active:true},c=>c.stage='battle',c=>c.encounterStarting=true,c=>c.world={zone:'town'},c=>c.save={position:{x:20,y:0}},c=>c.roleEpoch++,c=>c.roleStorage={},c=>c.roleStore.owner='other-account',c=>c.roleStore.catalog.activeId='other',c=>globalThis.document.hidden=true]){
             globalThis.document.hidden=false;
             let request,cancels=0;
             const c={world:{zone:'camp'},save:{position:{x:0,y:0}},roleEpoch:1,roleStore:{owner:'guest',catalog:{activeId:'a'}},path:[],keys:new Set(),joystick:{x:0,y:0},heldPointer:null,stage:'world',panel:null,dialog:null,encounterStarting:false};

@@ -21,6 +21,64 @@ function setup(options={}){
     return {f,app,chat,cacheRows,member,voice,get state(){return state;},get callbacks(){return callbacks;},get calls(){return replyCalls;},error:e=>{error=e;},gate:g=>{answerGate=g;}};
 }
 const peer={id:'a',kind:'companion',name:'安娜',native:'en'};
+
+for(const action of ['send','hint','compact','speak','start','details','gift'])for(const boundary of ['roleEpoch','target','localActive'])test(`stale conversation ${action} does no work after ${boundary} changes`,async()=>{
+    let work=0;
+    const t=setup({read:async()=>{work++;return {entries:{}};}});
+    Object.assign(t.app,{identity:{},roleEpoch:1,localActive:false});
+    await t.chat.open(peer);const before=structuredClone(t.state);
+    t.voice.judge=async()=>{work++;return {hint:'old hint'};};t.voice.speak=async()=>{work++;};t.member.refresh=async()=>{work++;return {status:'ready',username:t.app.owner,isVip:true};};
+    const connect=t.f.workspace.connect;
+    t.f.workspace.connect=async(...args)=>{work++;return connect(...args);};
+    t.app.save.languageLearning.target=boundary==='target'?'fr':'en';
+    if(boundary==='roleEpoch')t.app.roleEpoch++;if(boundary==='localActive')t.app.localActive=true;
+    const reads=t.f.reads.length;work=0;
+    try{
+        if(action==='send')await t.chat.send('stale message');
+        else if(action==='compact')await t.chat.compact();
+        else if(action==='speak')await t.callbacks.speak('old speech');
+        else await t.callbacks[action]();
+        await new Promise(resolve=>setImmediate(resolve));
+        assert.equal(work,0);assert.equal(t.f.reads.length,reads);assert.deepEqual(t.state,before);
+    }finally{t.chat.close();}
+});
+
+test('gift catalog failure does not notify a replacement conversation',async()=>{
+    let fail,entered;
+    const notices=[],waiting=new Promise(resolve=>{entered=resolve;});
+    const t=setup({notify:text=>notices.push(text),read:async path=>{
+        if(path.endsWith('gift-rules.json')){entered();return new Promise((resolve,reject)=>{fail=reject;});}
+        return {entries:{}};
+    }});
+    await t.chat.open(peer);t.callbacks.gift();await waiting;t.app.role='other';
+    fail(Error('old gift catalog failed'));await new Promise(resolve=>setImmediate(resolve));
+    assert.deepEqual(notices,[]);t.chat.close();
+});
+
+const conversationChanges={
+    storage:t=>{t.app.identity={};},epoch:t=>{t.app.roleEpoch++;},
+    world:t=>{t.app.world={};},stage:t=>{t.app.stage='battle';},zone:t=>{t.app.save.zone='elsewhere';},
+    target:t=>{t.app.save.languageLearning.target='fr';},native:t=>{t.app.save.languageLearning.native='ja';},
+    learning:t=>{t.app.save.languageLearning.enabled=false;},local:t=>{t.app.localActive=true;},
+};
+for(const [name,change] of Object.entries(conversationChanges))test(`late free conversation response cannot save or award after ${name} changes`,async()=>{
+    let awards=0;const t=setup({onSpeech:()=>{awards++;return {key:'attack'};}});
+    Object.assign(t.app,{identity:{},roleEpoch:1,world:{},stage:'world',localActive:false});t.app.save.zone='town';t.app.save.languageLearning.enabled=true;
+    const judge=t.voice.judge;t.voice.judge=async messages=>({...await judge(messages),learning:{worthy:true,quote:messages.at(-1).content,feedback:'表达清楚'}});
+    let release;t.gate(new Promise(resolve=>{release=resolve;}));
+    try{
+        await t.chat.open(peer,{learningContinuation:true});const sending=t.chat.send('I like magic.');
+        while(!t.calls)await new Promise(resolve=>setImmediate(resolve));change(t);release();await sending;
+        const io=await t.f.workspace.connect('r'),record=await io.load('a');
+        assert.equal(record.messages.length,1,'old response cannot append to the relationship');assert.equal(awards,0);
+    }finally{release();t.chat.close();}
+});
+
+test('background save replacement keeps the same free conversation valid',async()=>{
+    const t=setup();Object.assign(t.app,{identity:{},roleEpoch:1,world:{},stage:'world'});
+    let release;t.gate(new Promise(resolve=>{release=resolve;}));
+    try{await t.chat.open(peer);const sending=t.chat.send('Hello.');while(!t.calls)await new Promise(resolve=>setImmediate(resolve));t.app.save=structuredClone(t.app.save);release();await sending;assert.equal(t.state.messages.length,3);assert.equal(t.state.retryable,false);}finally{release();t.chat.close();}
+});
 test('two successful free messages, role switch cannot refill, hints and compact are free, VIP bypasses',async()=>{
     const t=setup();await t.chat.open(peer);assert.equal(t.state.remaining,2);assert.equal(t.calls,0);
     await t.chat.send('Hello. A second sentence in same message.');assert.equal(t.state.remaining,1);assert.equal(t.calls,1);assert.equal(t.state.draft,'');
@@ -63,6 +121,48 @@ test('activity outbox retries a failure, marks synchronized events and does not 
     t.f.fail(null);await t.chat.syncActivities();assert.equal(t.app.save.relationshipEvents[0].synced,true);
     const io=await t.f.workspace.connect('r'),row=await io.load('a');assert.equal(row.events[0].delta,3);
     t.f.reads.length=0;await t.chat.syncActivities();assert.equal(t.f.reads.length,0);
+});
+
+for(const phase of ['connect','load','save'])for(const boundary of ['owner','role','identity','roleEpoch','localActive'])test(`activity sync ${phase} cannot acknowledge a replaced ${boundary}`,async()=>{
+    let commits=0,release,entered;
+    const notices=[],t=setup({onCommit:()=>{commits++;},notify:text=>notices.push(text)});
+    Object.assign(t.app,{identity:{},roleEpoch:1,localActive:false});
+    t.app.save.relationshipEvents=[{id:'old-win',peer,kind:'dungeon',at:1,reason:'共同通关副本'}];
+    const gate=new Promise(resolve=>{release=resolve;}),waiting=new Promise(resolve=>{entered=resolve;});
+    const connect=t.f.workspace.connect;
+    t.f.workspace.connect=async(...args)=>{
+        if(phase==='connect'){entered();await gate;}
+        const io=await connect(...args);
+        return {...io,...(phase==='connect'?{}:{[phase]:async(...values)=>{entered();await gate;return io[phase](...values);}})};
+    };
+    const syncing=t.chat.syncActivities();await waiting;
+    t.app[boundary]=boundary==='identity'?{}:boundary==='roleEpoch'?2:boundary==='localActive'?true:'other';
+    t.app.save=structuredClone(t.app.save);release();await syncing;
+    assert.equal(commits,0);assert.equal(t.app.save.relationshipEvents[0].synced,undefined);assert.deepEqual(notices,[]);
+});
+
+for(const boundary of ['identity','roleEpoch','localActive'])test(`activity sync failure is silent after ${boundary} replacement`,async()=>{
+    let fail,entered;
+    const notices=[],t=setup({notify:text=>notices.push(text)});
+    Object.assign(t.app,{identity:{},roleEpoch:1,localActive:false});
+    t.app.save.relationshipEvents=[{id:'old-win',peer,kind:'dungeon',at:1}];
+    const waiting=new Promise(resolve=>{entered=resolve;});
+    t.f.workspace.connect=()=>{entered();return new Promise((resolve,reject)=>{fail=reject;});};
+    const syncing=t.chat.syncActivities();await waiting;
+    t.app[boundary]=boundary==='identity'?{}:boundary==='roleEpoch'?2:true;
+    fail(Error('old request failed'));await syncing;assert.deepEqual(notices,[]);
+});
+
+test('background activity sync survives scene, language and save replacement for the same role',async()=>{
+    let release,entered;
+    const t=setup(),connect=t.f.workspace.connect;
+    Object.assign(t.app,{identity:{},roleEpoch:1,localActive:false});
+    t.app.save.relationshipEvents=[{id:'win',peer,kind:'dungeon',at:1}];
+    const gate=new Promise(resolve=>{release=resolve;}),waiting=new Promise(resolve=>{entered=resolve;});
+    t.f.workspace.connect=async(...args)=>{entered();await gate;return connect(...args);};
+    const syncing=t.chat.syncActivities();await waiting;
+    t.app.world={};t.app.stage='elsewhere';t.app.save=structuredClone(t.app.save);t.app.save.languageLearning.target='fr';
+    release();await syncing;assert.equal(t.app.save.relationshipEvents[0].synced,true);
 });
 
 test('retry button resends a released draft instead of generating another greeting',async()=>{
@@ -125,6 +225,36 @@ test('non-friend activities never enter the durable affinity outbox',async()=>{
     t.app.save.relationshipEvents=[event];await t.chat.syncActivities();assert.equal(t.f.writes.length,0);
 });
 
+for(const boundary of ['identity','roleEpoch','localActive'])test(`temporary relationship clears after ${boundary} replacement`,async()=>{
+    const t=setup({isFriend:()=>false});Object.assign(t.app,{identity:{},roleEpoch:1,localActive:false});
+    t.chat.activity({id:'win',peer,kind:'dungeon',at:1});assert.notEqual(await t.chat.affinity(peer),null);
+    t.app[boundary]=boundary==='identity'?{}:boundary==='roleEpoch'?2:true;
+    assert.equal(await t.chat.affinity(peer),null);
+});
+
+test('temporary relationship survives a background save and scene change',async()=>{
+    const t=setup({isFriend:()=>false});Object.assign(t.app,{identity:{},roleEpoch:1,localActive:false});
+    const first=t.chat.activity({id:'win',peer,kind:'dungeon',at:1});
+    t.app.save=structuredClone(t.app.save);t.app.world={};t.app.save.languageLearning.target='fr';
+    assert.equal(await t.chat.affinity(peer),first.affinity);
+});
+
+for(const phase of ['connect','load'])for(const boundary of ['owner','role','identity','roleEpoch','localActive'])test(`affinity ${phase} cannot return a previous ${boundary}`,async()=>{
+    const t=setup();Object.assign(t.app,{identity:{},roleEpoch:1,localActive:false});
+    await t.chat.open(peer);t.chat.close();
+    let release,entered;
+    const waiting=new Promise(resolve=>{entered=resolve;}),gate=new Promise(resolve=>{release=resolve;});
+    const connect=t.f.workspace.connect;
+    t.f.workspace.connect=async(...args)=>{
+        if(phase==='connect'){entered();await gate;}
+        const io=await connect(...args);
+        return {...io,load:async(...values)=>{if(phase==='load'){entered();await gate;}return io.load(...values);}};
+    };
+    const reading=t.chat.affinity(peer);await waiting;
+    t.app[boundary]=boundary==='identity'?{}:boundary==='roleEpoch'?2:boundary==='localActive'?true:'other';
+    release();assert.equal(await reading,null);
+});
+
 test('losing friendship during a reply blocks relationship and pending-cache persistence',async()=>{
     let friend=true;const t=setup({isFriend:()=>friend});await t.chat.open(peer);
     let resolve;t.gate(new Promise(r=>{resolve=r;}));const sending=t.chat.send('late');
@@ -173,6 +303,52 @@ test('positive learning evaluation does not announce payout when daily award ret
     await t.chat.open(peer,{learningContinuation:true});await t.chat.send('I enjoy reading books.');
     assert.equal(t.state.learningReward,null);assert.equal(t.state.learningRewardMessage,'本次未新增学习加成');
     assert.doesNotMatch(t.state.messages.at(-2).feedback,/已计入今日学习奖励/);t.chat.close();
+});
+
+for(const reopen of [false,true])test(`lesson reward persistence retries the saved reply without another request${reopen?' after reopening':''}`,async()=>{
+    let fail=true;const awards=[],t=setup({onSpeech:id=>{awards.push(id);if(fail)throw Error('学习加成未能保存');return {key:'attack',percent:1,total:1};}});
+    t.app.save.languageLearning.enabled=true;
+    const judge=t.voice.judge;t.voice.judge=async messages=>({...await judge(messages),learning:{worthy:true,quote:messages.at(-1).content,feedback:'表达清楚'}});
+    try{
+        await t.chat.open(peer,{learningContinuation:true});await t.chat.send('I enjoy magic.');
+        assert.equal(t.calls,1);assert.equal(t.state.retryable,true);assert.match(t.state.status,/未能保存/);
+        if(reopen){t.chat.close();await t.chat.open(peer,{learningContinuation:true});}
+        await t.callbacks.retry();
+        assert.equal(t.calls,1,'failed reward retry must reuse the completed response');
+        assert.equal(awards.length,2,'failed award remains retryable');
+        fail=false;await t.callbacks.retry();
+        assert.equal(t.calls,1);assert.equal(awards.length,3);assert.equal(new Set(awards).size,1);
+        assert.equal(t.state.remaining,1);assert.equal(t.state.messages.filter(row=>row.role==='user').length,1);
+        assert.equal(t.state.messages.find(row=>row.role==='user').learningReward?.key,'attack');
+        await t.chat.send('I enjoy magic.');assert.equal(awards.length,3,'successfully recorded expression is not rewarded again');
+    }finally{t.chat.close();}
+});
+
+test('last free conversation can recover its failed learning award after quota reaches zero',async()=>{
+    let fail=false;const awards=[],t=setup({onSpeech:id=>{awards.push(id);if(fail)throw Error('学习加成未能保存');return {key:'attack',percent:1,total:1};}});
+    t.app.save.languageLearning.enabled=true;const judge=t.voice.judge;
+    t.voice.judge=async messages=>({...await judge(messages),learning:{worthy:true,quote:messages.at(-1).content,feedback:'表达清楚'}});
+    try{
+        await t.chat.open(peer,{learningContinuation:true});await t.chat.send('I enjoy magic.');
+        fail=true;await t.chat.send('I enjoy reading.');assert.equal(t.state.remaining,0);assert.equal(t.state.retryable,true);
+        fail=false;await t.callbacks.retry();assert.equal(t.calls,2);assert.equal(t.state.remaining,0);
+        assert.equal(awards.length,3);assert.equal(awards[1],awards[2]);
+        assert.equal(t.state.messages.filter(row=>row.role==='user').length,2);
+        assert.equal(t.state.messages.filter(row=>row.role==='user').at(-1).learningReward?.key,'attack');
+    }finally{t.chat.close();}
+});
+
+for(const field of ['target','native','enabled'])test(`reopening a failed reward after changing ${field} does not award the old lesson`,async()=>{
+    let fail=true,awards=0;const t=setup({onSpeech:()=>{awards++;if(fail)throw Error('学习加成未能保存');return {key:'attack'};}});
+    t.app.save.languageLearning.enabled=true;const judge=t.voice.judge;
+    t.voice.judge=async messages=>({...await judge(messages),learning:{worthy:true,quote:messages.at(-1).content,feedback:'表达清楚'}});
+    try{
+        await t.chat.open(peer,{learningContinuation:true});await t.chat.send('I enjoy magic.');t.chat.close();fail=false;
+        t.app.save.languageLearning[field]=field==='enabled'?false:'fr';
+        await t.chat.open(peer,{learningContinuation:true});await t.callbacks.retry();
+        assert.equal(t.calls,1);assert.equal(awards,1);assert.equal(t.state.pending,null);
+        assert.match(t.state.messages.find(row=>row.role==='user').feedback,/语言设置已变化/);
+    }finally{t.chat.close();}
 });
 
 
@@ -229,4 +405,124 @@ test('NPC never restores legacy cloud dialogue or pending receipts even when mar
     assert.ok(t.state.messages.every(row=>!row.text.includes('legacy')));
     assert.ok(t.f.reads.every(path=>!path.includes('/roles/')));
     assert.equal(t.f.writes.length,0);t.chat.close();
+});
+
+
+function giftFixture(options={}){
+ let give;const rules={items:{1:{canGift:true,bindType:0,stackOnly:true,kind:'consumable'}}};
+ const t=setup({...options,read:async path=>path.includes('gift-rules')?rules:{entries:{}},detailsFactory:(_,cb)=>{give=cb.onGift;return {close(){},relation(){},gifts(){}};}});
+ t.app.save.inventory[1]=3;t.app.assets.content.items[1]={id:1,name:'礼物',kind:'consumable'};
+ return {...t,get state(){return t.state;},get callbacks(){return t.callbacks;},get calls(){return t.calls;},give:(...args)=>give(...args)};
+}
+
+function interceptConversationIO(t,overrides){
+ const connect=t.f.workspace.connect;
+ t.f.workspace.connect=async(...args)=>{const io=await connect(...args);return {...io,...overrides(io)};};
+}
+
+async function openGiftFixture(t){await t.chat.open(peer);t.callbacks.gift();await new Promise(resolve=>setImmediate(resolve));}
+
+for(const boundary of ['owner','role','identity','roleEpoch','zone','target','close'])test(`gift response cannot write after ${boundary} changes during the model request`,async()=>{
+ const t=giftFixture();Object.assign(t.app,{identity:{},roleEpoch:1});t.app.save.zone='town';
+ await openGiftFixture(t);
+ let started,release;const waiting=new Promise(resolve=>{started=resolve;}),gate=new Promise(resolve=>{release=resolve;});
+ const judge=t.voice.judge;t.voice.judge=async(...args)=>{started();await gate;return judge(...args);};
+ const giving=t.give(1,1);await waiting;
+ const writes=t.f.writes.length,files=[...t.f.files];
+ if(boundary==='close')t.chat.close();
+ else if(boundary==='target')t.app.save.languageLearning.target='fr';
+ else if(boundary==='zone')t.app.save.zone='other';
+ else t.app[boundary]=boundary==='identity'?{}:boundary==='roleEpoch'?2:'other';
+ release();await giving;
+ assert.equal(t.f.writes.length,writes);assert.deepEqual([...t.f.files],files);
+ assert.equal(t.app.save.inventory[1],2,'the already committed gift is not charged twice or rolled back');
+ t.chat.close();
+});
+
+for(const mode of ['friend','temporary','npc'])test(`${mode} gift save failure cannot consume inventory or award affinity`,async()=>{
+ let fail=true;const t=giftFixture({isFriend:()=>mode!=='temporary',onCommit:()=>{if(fail)throw Error('quota');}}),source=mode==='npc'?{...peer,kind:'npc'}:peer;
+ try{
+  await t.chat.open(source);t.callbacks.gift();await new Promise(resolve=>setImmediate(resolve));
+  const before=await t.chat.affinity(source),calls=t.calls;
+  await assert.rejects(t.give(1,1),/quota/);
+  assert.equal(t.app.save.inventory[1],3);assert.equal(await t.chat.affinity(source),before,'unpaid gift cannot change affinity');
+  assert.equal(t.calls,calls);assert.equal(t.state.giftReply,undefined);
+  fail=false;await t.give(1,1);assert.equal(t.app.save.inventory[1],2);
+  assert.ok((await t.chat.affinity(source))>before);
+ }finally{t.chat.close();}
+});
+
+test('gift read failure retains the paid gift and retry never consumes it again',async()=>{
+ const t=giftFixture();let fail=false;
+ interceptConversationIO(t,io=>({load:async(...args)=>{if(fail){fail=false;throw Error('offline');}return io.load(...args);}}));
+ await openGiftFixture(t);fail=true;
+ await assert.doesNotReject(t.give(1,1));
+ assert.equal(t.app.save.inventory[1],2);assert.equal(t.state.retryable,true);assert.match(t.state.status,/礼物已送出/);
+ t.callbacks.retry();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(t.app.save.inventory[1],2);assert.equal(t.state.retryable,false);assert.equal(t.state.messages.filter(row=>row.label==='赠礼回应').length,1);t.chat.close();
+});
+
+test('a gift waiting on its relationship read rejects another gift and ignores repeated retry',async()=>{
+ const t=giftFixture();let gate,release,reads=0;
+ interceptConversationIO(t,io=>({load:async(...args)=>{reads++;if(gate)await gate;return io.load(...args);}}));
+ await openGiftFixture(t);gate=new Promise(resolve=>{release=resolve;});const giving=t.give(1,1),beforeReads=reads;
+ try{
+  assert.equal(t.app.save.inventory[1],2);assert.equal(t.state.busy,true);
+  await assert.rejects(t.give(1,1));t.callbacks.retry();t.callbacks.retry();
+  assert.equal(t.app.save.inventory[1],2);assert.equal(reads,beforeReads);
+ }finally{release();await giving;t.chat.close();}
+});
+
+for(const change of ['close','role'])test('gift relationship read cannot resume after '+change,async()=>{
+ const t=giftFixture();let gate,release,eventReads=0;
+ interceptConversationIO(t,io=>({load:async(...args)=>{if(gate)await gate;return io.load(...args);},hasEvent:async(...args)=>{eventReads++;return io.hasEvent(...args);}}));
+ await openGiftFixture(t);gate=new Promise(resolve=>{release=resolve;});const giving=t.give(1,1),beforeWrites=t.f.writes.length,beforeEvents=eventReads;
+ if(change==='close')t.chat.close();else t.app.role='other';
+ release();await giving;
+ assert.equal(t.f.writes.length,beforeWrites);assert.equal(eventReads,beforeEvents);assert.equal(t.calls,0);assert.equal(t.app.save.inventory[1],2);t.chat.close();
+});
+
+for(const change of ['close','role'])test('gift activity lookup cannot write after '+change,async()=>{
+ const t=giftFixture();let gate,release,entered;
+ const waiting=new Promise(resolve=>{entered=resolve;});
+ interceptConversationIO(t,io=>({hasEvent:async(...args)=>{if(gate){entered();await gate;}return io.hasEvent(...args);}}));
+ await openGiftFixture(t);gate=new Promise(resolve=>{release=resolve;});const giving=t.give(1,1);await waiting;const before=t.f.writes.length;
+ if(change==='close')t.chat.close();else t.app.role='other';release();await giving;
+ assert.equal(t.f.writes.length,before);assert.equal(t.calls,0);t.chat.close();
+});
+
+for(const persisted of [false,true])test('gift save retry reuses its model response and reconciles an uncertain write: '+persisted,async()=>{
+ const t=giftFixture();let fail=false;
+ interceptConversationIO(t,io=>({save:async row=>{
+  if(fail&&row.messages.some(message=>message.label==='赠礼回应')){fail=false;if(persisted)await io.save(row);throw Error('save interrupted');}
+  return io.save(row);
+ }}));
+ await openGiftFixture(t);fail=true;await t.give(1,1);
+ assert.equal(t.calls,1);assert.equal(t.state.retryable,true);assert.equal(t.app.save.inventory[1],2);
+ const affinity=t.state.record.affinity;
+ t.callbacks.retry();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(t.calls,1,'saving a confirmed response must not call the model again');
+ assert.equal(t.app.save.inventory[1],2);assert.equal(t.state.record.affinity,affinity);
+ assert.equal(t.state.retryable,false);assert.equal(t.state.messages.filter(row=>row.label==='赠礼回应').length,1);
+ const io=await t.f.workspace.connect('r'),record=await io.load(t.state.profile.id);
+ assert.equal(record.messages.filter(row=>row.label==='赠礼回应').length,1,'an uncertain successful write must not duplicate the response');
+ t.chat.close();
+});
+
+for(const outcome of ['resolve','reject'])test('relationship selection ignores a superseded detail '+outcome,async()=>{
+ let select,release,fail,current=true;const details=[],notices=[];
+ const gate=new Promise((resolve,reject)=>{release=resolve;fail=reject;});
+ const t=setup({notify:text=>notices.push(text),detailsFactory:(_,cb)=>{select=cb.onSelect;return {close(){},gifts(){},relation:row=>details.push(row)};}});
+ let hold=false;interceptConversationIO(t,io=>({load:async(...args)=>{if(hold)await gate;return io.load(...args);}}));
+ await t.chat.open(peer);hold=true;const reading=select(peer.id,()=>current);current=false;
+ if(outcome==='resolve')release();else fail(Error('old selection failed'));
+ await reading;assert.equal(details.length,0);assert.deepEqual(notices,[]);t.chat.close();
+});
+
+test('current relationship selection still opens its record and reports its own read failure',async()=>{
+ let select,fail=false;const details=[],notices=[];
+ const t=setup({notify:text=>notices.push(text),detailsFactory:(_,cb)=>{select=cb.onSelect;return {close(){},gifts(){},relation:row=>details.push(row)};}});
+ interceptConversationIO(t,io=>({load:async(...args)=>{if(fail)throw Error('current selection failed');return io.load(...args);}}));
+ await t.chat.open(peer);await select(peer.id,()=>true);assert.equal(details.length,1);assert.equal(details[0].peer.id,peer.id);
+ fail=true;await select(peer.id,()=>true);assert.deepEqual(notices,['current selection failed']);t.chat.close();
 });

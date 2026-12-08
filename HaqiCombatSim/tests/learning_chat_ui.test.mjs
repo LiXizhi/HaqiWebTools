@@ -98,6 +98,23 @@ test('English UI never translates Chinese teaching text; translation toggle work
     assert.ok(nodes().some(n=>n.className==='camp-chat-answer-feedback'&&n.textContent==='答对了 · 今日：攻击力 +1%'));
     view.render({...state,messages:[{role:'user',text:'I like pets.',feedback:'答对了 · +10 奇豆',learningReward:{key:'hp',percent:1,total:1}}]});
     assert.ok(nodes().some(n=>n.className==='camp-chat-answer-feedback'&&n.textContent==='答对了 · +10 奇豆 · 今日：生命 +1%'));
+    for(const locale of ['en','ja','ko']){
+        const table=parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+locale+'.txt',import.meta.url),'utf8'));
+        setTranslator(value=>table[value]||value,locale);
+        for(const suffix of ['本次未新增学习加成','该表达已记录，不重复加分','有效第二语言表达，已计入今日学习奖励']){
+            assert.ok(table[suffix],`${locale}: feedback suffix is translated`);
+            for(const learningReward of [null,{key:'attack'}]){
+                view.render({...state,messages:[{role:'user',text:'I like pets.',feedback:`Nice sentence! · ${suffix}`,learningReward}]});
+                const feedback=nodes().find(n=>n.className==='camp-chat-answer-feedback').textContent;
+                assert.ok(feedback.startsWith(`Nice sentence! · ${table[suffix]}`),`${locale}: translate system feedback while preserving model text`);
+                assert.equal(feedback.includes(suffix),false,`${locale}: no untranslated system suffix`);
+            }
+        }
+        const changed='语言设置已变化，本条回复保留，未新增学习加成。';
+        view.render({...state,messages:[{role:'user',text:'I like pets.',feedback:changed}]});
+        assert.equal(nodes().find(n=>n.className==='camp-chat-answer-feedback').textContent,table[changed]);
+    }
+    setTranslator(null);
     const done={...state,done:true,received:10,reward:{currency:100},messages:[{role:'user',text:'Hello',feedback:'答对了 · +10 奇豆'}]};
     view.render(done);
     const chatLog=nodes().find(n=>n.className==='camp-chat-log');

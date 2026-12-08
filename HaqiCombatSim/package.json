@@ -22,7 +22,7 @@
         "export": "node scripts/export_data.mjs --config ../../config/Aries --out data --version both",
         "check:bindings": "eslint js",
         "pretest": "npm run check:bindings",
-        "test": "node --test tests/*.test.mjs",
+        "test": "node --test tests",
         "test:battle": "node scripts/test_battle_fast.mjs",
         "check:rune-source": "node scripts/check_rune_source.mjs",
         "curriculum:audit": "node scripts/audit_english_level_one.mjs",

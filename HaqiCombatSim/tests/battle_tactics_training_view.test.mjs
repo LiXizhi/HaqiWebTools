@@ -5,6 +5,9 @@ import {installExpansion} from '../js/adventure_expansion_core.js';
 import {createTacticsTraining,trainingStep,selectTrainingCard,castTrainingCard,trainingTargets} from '../js/tactics_training_core.js';
 import {renderTacticsTraining} from '../js/views/adventure/view_tactics_training.js';
 import {equipmentComparison} from '../js/views/adventure/view_adventure_guidance.js';
+import {parseLocaleFile} from '../js/locale_core.js';
+import {setTranslator,tr,fill} from '../js/locale_runtime.js';
+import {TACTICS_MILESTONES} from '../js/battle_tactics_journal_core.js';
 
 const read=f=>JSON.parse(fs.readFileSync(new URL('../data/'+f,import.meta.url)));
 const {content,dataset}=installExpansion(read('adventure/chapter.json'),read('adventure/combat.json'),read('adventure/pets.json'),read('adventure/shop-candidates.json'),read('kids/cards.json'),read('kids/charms.json'));
@@ -23,10 +26,11 @@ function dom(t){
  }
  const previous=globalThis.document;globalThis.document={createElement:tag=>node(tag)};
  t.after(()=>{globalThis.document=previous;});
- return {node,el:node,get focused(){return focused;},button:(label,run,cls)=>Object.assign(node('button',cls,label),{click:run}),spellFace:()=>node('canvas')};
+ const el=(tag,cls,...children)=>node(tag,cls,...children.flat().map(child=>typeof child==='string'?tr(child):child));
+ return {node,el,get focused(){return focused;},button:(label,run,cls)=>Object.assign(el('button',cls,label),{click:run}),spellFace:()=>node('canvas')};
 }
-function paint(ui,state,{saved=true}={}){
- const body=ui.node('main'),model={save:{},assets:{content,dataset},tacticsTrainingSaved:saved};
+function paint(ui,state,{saved=true,save={}}={}){
+ const body=ui.node('main'),model={save,assets:{content,dataset},tacticsTrainingSaved:saved};
  renderTacticsTraining(body,model,state,{target:id=>castTrainingCard(state,id),select:key=>selectTrainingCard(state,key),menu(){},start(){}},ui);
  return body;
 }
@@ -59,4 +63,60 @@ test('reward comparison preserves losses and keeps the original equipment table 
  assert.match(card.textContent,/最大生命-20烈火伤害\+2%/);
  assert.equal(card.querySelector('.equipment-comparison'),null);
  assert.equal(card.querySelector('.equipment-change-list').tag,'dl');
+});
+
+for(const locale of ['zh-CN','en','ja','ko'])test(`tactical classroom translates complete messages and preserves interaction in ${locale}`,t=>{
+ const dict=locale==='zh-CN'?{}:parseLocaleFile(fs.readFileSync(new URL(`../data/adventure/locale/${locale}.txt`,import.meta.url),'utf8'));
+ setTranslator(source=>dict[source]||source,locale);t.after(()=>setTranslator());
+ const ui=dom(t),assertText=(body,source,vars)=>{if(locale!=='zh-CN')assert.ok(dict[source],`missing ${locale}: ${source}`);assert.ok(body.textContent.includes(fill(source,vars).text),source);};
+ const menu=paint(ui,null,{save:{tacticsTraining:{completed:{focus:{runs:2}}},tacticsRecord:{wins:7,combo:1}}});
+ assertText(menu,'已完成 {runs} 次 · 可重复练习',{runs:2});
+ assertText(menu,'战术委托 · {done}/{total}',{done:0,total:4});
+ assertText(menu,'已记录 {wins} 场胜利。重复挑战可以继续积累实绩。',{wins:7});
+ assertText(menu,'已达成 · {title}：{body}',{title:'一击双重铺垫',body:'在正式战斗中，让强化与陷阱一起增强同一击。'});
+ assertText(menu,'待挑战 · {title}：{body}',{title:'让重击轻下来',body:'在正式战斗中，让虚弱与护盾共同削弱同一击。'});
+ if(locale==='en')assert.doesNotMatch(menu.textContent,/[\u3400-\u9fff]/);
+ for(const lessonId of ['focus','break-shield','guard','squad']){
+  const state=createTacticsTraining(dataset,{lessonId});
+  let body=paint(ui,state);body.querySelector('.practice-card').click();body=paint(ui,state);
+  const target=body.querySelector('.tactics-unit.available');
+  assert.ok(target.attrs['aria-label'].toLocaleLowerCase().includes(tr('可选目标').toLocaleLowerCase()));
+  target.click();assert.equal(state.actions.length,1);body=paint(ui,state);
+  if(locale==='en')assert.doesNotMatch(body.textContent+ui.focused.attrs['aria-label'],/[\u3400-\u9fff]/);
+  while(!state.done){const step=trainingStep(state);selectTrainingCard(state,step.card);castTrainingCard(state,step.target);}
+  body=paint(ui,state,{saved:false});
+  assertText(body,state.result.kind==='prevented'?'这一击少受了 {damage} 点伤害':'这一击多造成了 {damage} 点伤害',{damage:Math.abs(state.result.actual-state.result.plain)});
+  assertText(body,lessonId==='break-shield'?'直接攻击带盾目标：{damage} 点伤害':'直接攻击：{damage} 点伤害',{damage:state.result.plain});
+  assertText(body,'完成配合：{damage} 点伤害',{damage:state.result.actual});
+  assertText(body,'演练已完成，进度尚未保存。点击返回课堂可重试；按 Esc 离开后，再进课堂仍可重试。请先保存成功再切换角色或关闭游戏。');
+  assert.equal(ui.focused.textContent,tr('返回课堂，查看记录'));
+  assert.doesNotMatch(body.textContent,/\{(?:damage|step|actor|number|example|feedback)\}/);
+  if(locale==='en')assert.doesNotMatch(body.textContent,/[\u3400-\u9fff]/);
+ }
+ const trial=createTacticsTraining(dataset);
+ for(let i=0;i<2;i++){const step=trainingStep(trial);selectTrainingCard(trial,step.card);castTrainingCard(trial,step.target);}
+ selectTrainingCard(trial,'Ice_SingleAttack_Level0_45');castTrainingCard(trial,'enemy');
+ const example=paint(ui,trial);
+ assertText(example,'进攻者身上的强化和目标身上的陷阱仍未触发；攻击需要与效果的学派匹配。');
+ if(locale==='en')assert.doesNotMatch(example.textContent,/[\u3400-\u9fff]/);
+ const wrong=createTacticsTraining(dataset),untouched=JSON.stringify(wrong.arena);
+ const checkMessage=(key,vars)=>{
+  const body=paint(ui,wrong);assertText(body,key,vars);
+  assert.equal(JSON.stringify(wrong.arena),untouched);assert.equal(wrong.actions.length,0);
+  if(locale==='en')assert.doesNotMatch(body.textContent,/[\u3400-\u9fff]/);
+ };
+ castTrainingCard(wrong,'striker');checkMessage('先选一张卡牌，再选目标。');
+ selectTrainingCard(wrong,'Fire_FireDamageBlade');castTrainingCard(wrong,'enemy');
+ checkMessage('这张牌不能对这个目标使用。看看它是给伙伴的强化、护盾，还是给敌人的陷阱、削弱。');
+ castTrainingCard(wrong,'support');checkMessage('效果交给了{target}；本步需要交给{expected}。',{target:tr('辅助'),expected:tr('主攻')});
+ selectTrainingCard(wrong,'Ice_GlobalShield');castTrainingCard(wrong,'striker');checkMessage('目标选对了，但这张牌的作用不符合本步分工。');
+ selectTrainingCard(wrong,'Death_AreaDamageWeakness');castTrainingCard(wrong,'enemy');checkMessage('群体虚弱影响了敌方全体；这张牌的作用不符合本步分工。');
+ selectTrainingCard(wrong,'Fire_SingleAttack_Level0_45');castTrainingCard(wrong,'enemy');checkMessage('这次对{target}造成了 {damage} 点伤害。{unspent}',{target:tr('训练靶'),damage:45,unspent:''});
+ const fieldSave={tacticsTraining:{completed:Object.fromEntries(['focus','break-shield','guard','squad'].map(id=>[id,{runs:1,fieldWins:1}]))}};
+ const fieldMenu=paint(ui,null,{save:fieldSave});
+ assertText(fieldMenu,'实战委托 · {done}/{total}',{done:0,total:TACTICS_MILESTONES.length});
+ assertText(fieldMenu,'{goal} 胜利后领取战利品，才会保存这项实绩。',{goal:tr(TACTICS_MILESTONES[0].body)});
+ fieldSave.tacticsRecord=Object.fromEntries(TACTICS_MILESTONES.map(row=>[row.id,1]));fieldSave.tacticsRecord.wins=3;
+ const completeMenu=paint(ui,null,{save:fieldSave});assertText(completeMenu,'战术委托已完成');
+ if(locale==='en')assert.doesNotMatch(fieldMenu.textContent+completeMenu.textContent,/[\u3400-\u9fff]/);
 });

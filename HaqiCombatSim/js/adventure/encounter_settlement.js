@@ -11,6 +11,7 @@ export async function settleFinishedEncounter({ save, battle, content, loadPet, 
     const missing = Object.values(ownedPetRecords(save)).filter(pet => captured.has(pet.speciesId) && !save.pets?.[pet.id]);
     await Promise.all(missing.map(pet => loadPet(pet.id)));
     if (!stillPending()) return null;
+    if (missing.some(pet => !save.pets?.[pet.id])) throw Error('宠物资料暂时未能加载，请再点一次重试。');
 
     const before = rewardSnapshot(save);
     if (battle.winner === 'near' && pending.languageTask) {

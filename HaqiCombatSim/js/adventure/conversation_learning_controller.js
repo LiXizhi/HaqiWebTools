@@ -50,6 +50,7 @@ export function createConversationLearningController({
     globalReward=services?.feedback?.globalReward,
 }){
     let secondCharacterChat=null;
+    let localeTicket=null;
     const roleConversation=owner=>owner?(secondCharacterChat||=createRoleConversation(1)):characterChat;
 
     const saveCommitter=(commitSave&&commitReward)?{commitSave,commitReward}:createSaveCommitter({getContext,saveLocal,queueCloudSave,paintHud});
@@ -67,18 +68,21 @@ export function createConversationLearningController({
                 return view;
             },
             getState:()=>{
-                const {save,assets,roleStore}=getContext();
-                return {save:owner?localPlay().second:save,assets,owner:roleStore?.owner,role:owner?localPlay().roleIds[1]:roleStore?.catalog.activeId};
+                const {save,assets,roleStore,roleStorage,roleEpoch,world,stage}=getContext(),local=localPlay();
+                return {save:owner?local.second:save,assets,owner:roleStore?.owner,role:owner?(local.active?local.roleIds[1]:null):roleStore?.catalog.activeId,identity:roleStorage,roleEpoch,world,stage,localActive:local.active};
             },
             membership:membership(),
             getPortrait:source=>resolveConversationPortrait(getContext().assets,source),
             commit:next=>{
-                if(owner&&localPlay().active){
-                    localPlay().commitRole(1,next);
-                    queueCloudSave();paintHud();
+                const local=localPlay();
+                if(owner&&!local.active)throw Error('第二位玩家已退出，赠礼未能保存。');
+                if(local.active){
+                    local.commitRole(owner,next);
+                    queueCloudSave();
                     return;
                 }
-                saveCommitter.commitSave(next,{paint:'hud',setWarning:false,economySource:'gift'});
+                const committed=saveCommitter.commitSave(next,{paint:'hud',setWarning:false,economySource:'gift'});
+                if(!committed||committed.rejected||committed.skipped)throw Error('赠礼未能保存，请重试。');
             },
             onClose:options=>{
                 const {setDialog}=getContext();
@@ -131,12 +135,15 @@ export function createConversationLearningController({
         openSettings:()=>openPanel('settings'),
         useReward:(kind,guid)=>openPanel(kind==='food'?'shop':'upgrade',kind==='food'?{category:'supply'}:{guid}),
         getState:()=>{
-            const {save,assets,world,stage,panel,dialog,battle,animation,roleStore,roleStorage}=getContext();
+            const {save,assets,world,stage,panel,dialog,battle,animation,roleStore,roleStorage,roleEpoch}=getContext();
             return {
                 save,
                 content:assets?.content,
                 role:roleStorage,
                 identity:roleStore?.owner,
+                roleId:roleStore?.catalog.activeId,
+                roleEpoch,
+                world,
                 stage,
                 battle,
                 animating:!!animation,
@@ -175,94 +182,129 @@ export function createConversationLearningController({
         return [...ids];
     }
 
-    function applyLocale(){
-        const {save,learningForced}=getContext();
-        if(!save)return Promise.resolve();
+    function currentLocaleRequest(ticket){
+        const current=getContext();
+        return ticket===localeTicket&&current.save===ticket.save&&current.stage===ticket.stage&&current.roleStorage===ticket.storage&&current.roleStore?.owner===ticket.owner&&current.roleStore?.catalog.activeId===ticket.role;
+    }
+
+    function applyLocale({retryFailed=false}={}){
+        const origin=getContext(),{save,learningForced}=origin;
+        const ticket=localeTicket={save,role:origin.roleStore?.catalog.activeId,owner:origin.roleStore?.owner,storage:origin.roleStorage,stage:origin.stage};
+        if(!save)return Promise.resolve(false);
         enforceLearningMode(save,learningForced);
         const ids=localeFilesToLoad();
         const finish=()=>{
-            const current=getContext().save;
-            if(current)configureLocale({locale:storedLocalePref()||current.locale,languageLearning:current.languageLearning});
+            if(!currentLocaleRequest(ticket))return false;
+            configureLocale({locale:storedLocalePref()||save.locale,languageLearning:save.languageLearning});
+            return true;
         };
-        if(ids.every(hasLocale)){finish();return Promise.resolve();}
-        return loadLocaleFiles(ids).then(finish);
+        if(ids.every(hasLocale))return Promise.resolve(finish());
+        return loadLocaleFiles(ids,undefined,{retryFailed}).then(finish);
     }
 
-    function setLocale(locale){
-        const {save}=getContext();
+    function saveLanguageSettings(change){
+        const {save,stage,learningForced}=getContext();
+        if(!save)return false;
+        const previous={locale:save.locale,learning:save.languageLearning};
+        save.languageLearning={...save.languageLearning};
+        change(save);
+        enforceLearningMode(save,learningForced);
+        if(stage!=='title'){
+            persist();
+            if(getContext().storageWarning){
+                save.locale=previous.locale;
+                save.languageLearning=previous.learning;
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function setLocale(locale,learning=null){
+        if(!isLocaleId(locale)||!saveLanguageSettings(save=>{
+            save.locale=locale;
+            if(learning)save.languageLearning={...save.languageLearning,...learning};
+        }))return false;
         languageAdventure.close();
-        save.locale=locale;
         try{localStorage.setItem(LOCALE_PREF_KEY,locale);}catch{}
-        applyLocale().then(()=>{
+        const loading=applyLocale({retryFailed:true}),ticket=localeTicket;
+        loading.then(applied=>{
+            if(!applied||!currentLocaleRequest(ticket))return;
             document.title=tr('魔法哈奇 · 初心之旅');
             const {stage,panel}=getContext();
             if(stage==='title')paintTitle();
-            else{persist();paintHud();if(panel)paintPanel();}
+            else{paintHud();if(panel)paintPanel();}
             toast('界面语言已更新');
         });
+        return true;
     }
 
     // 首页第一行是母语：界面语言与学习母语一起改，并避开与第二语言相同。
     function setEntryNative(locale){
         if(!isLocaleId(locale))return;
-        if(storedSecondLocale()===locale)rememberSecondLocale(locale==='en'?'zh-CN':'en');
-        const target=secondLocaleFor(locale);
-        const {save}=getContext();
-        if(save?.languageLearning)save.languageLearning={...save.languageLearning,native:locale,target};
-        setLocale(locale);
+        const conflict=storedSecondLocale()===locale;
+        const target=conflict?(locale==='en'?'zh-CN':'en'):secondLocaleFor(locale);
+        if(setLocale(locale,{native:locale,target})&&conflict)rememberSecondLocale(target);
     }
 
     function setSecondLocale(locale){
         const native=displayLocale();
         if(!isLocaleId(locale)||locale===native)return;
+        if(!saveLanguageSettings(save=>{
+            save.languageLearning={...save.languageLearning,native,target:locale,selectionConfirmed:true};
+        }))return;
         languageAdventure.close();
         rememberSecondLocale(locale);
-        const {save}=getContext();
-        if(save?.languageLearning)save.languageLearning={...save.languageLearning,native,target:locale,selectionConfirmed:true};
-        applyLocale().then(()=>{
+        const loading=applyLocale({retryFailed:true}),ticket=localeTicket;
+        loading.then(applied=>{
+            if(!applied||!currentLocaleRequest(ticket))return;
             const {stage,panel}=getContext();
             if(stage==='title')paintTitle();
-            else{persist();paintHud();if(panel)paintPanel();}
+            else{paintHud();if(panel)paintPanel();}
         });
     }
 
     function setLearning(next){
         const {save,panel,learningForced,disposeCourseView}=getContext();
-        if(next.target&&next.target!==save.languageLearning.target){
+        const targetChanged=next.target&&next.target!==save.languageLearning.target;
+        if(learningForced)next={...next,enabled:true};
+        if((next.target&&next.target!==save.languageLearning.target)||(next.native&&next.native!==save.languageLearning.native))next={...next,selectionConfirmed:true};
+        if(!saveLanguageSettings(save=>{
+            save.languageLearning={...save.languageLearning,...next};
+        }))return;
+        if(targetChanged){
             invalidateLanguageTreeCapture();
             wordLearning().wordPractice.close();
             if(panel==='language-scene')close();
             else disposeCourseView();
         }
-        if(learningForced)next={...next,enabled:true};
-        if(next.target!==save.languageLearning.target||next.native!==save.languageLearning.native)next={...next,selectionConfirmed:true};
         languageAdventure.close();
-        save.languageLearning={...save.languageLearning,...next};
-        applyLocale().then(()=>{persist();paintHud();paintPanel();});
+        const loading=applyLocale({retryFailed:true}),ticket=localeTicket;
+        loading.then(applied=>{
+            if(!applied||!currentLocaleRequest(ticket))return;
+            paintHud();paintPanel();
+        });
     }
 
     async function applyLearningMode(draft){
         const {save,panel,disposeCourseView}=getContext();
-        if(draft.target!==save.languageLearning.target){
+        const targetChanged=draft.target!==save.languageLearning.target;
+        if(!saveLanguageSettings(save=>{
+            save.locale=draft.locale;
+            save.languageLearning={...save.languageLearning,enabled:true,target:draft.target,native:draft.native,selectionConfirmed:true,showChinese:true};
+        }))return;
+        if(targetChanged){
             invalidateLanguageTreeCapture();
             wordLearning().wordPractice.close();
             if(panel==='language-scene')close();
             else disposeCourseView();
         }
         languageAdventure.close();
-        const previous={locale:save.locale,learning:save.languageLearning};
-        save.locale=draft.locale;
-        save.languageLearning={...save.languageLearning,enabled:true,target:draft.target,native:draft.native,selectionConfirmed:true,showChinese:true};
-        persist();
-        if(getContext().storageWarning){
-            save.locale=previous.locale;
-            save.languageLearning=previous.learning;
-            return;
-        }
         try{localStorage.setItem(LOCALE_PREF_KEY,draft.locale);}catch{}
-        await applyLocale();
+        const loading=applyLocale({retryFailed:true}),ticket=localeTicket,finishingPanel=getContext().panel;
+        if(!await loading||!currentLocaleRequest(ticket))return;
         queueCloudSave();
-        close();
+        if(getContext().panel===finishingPanel)close();
         paintHud();
     }
 
@@ -273,10 +315,23 @@ export function createConversationLearningController({
 
     function awardLanguageSpeech(eventId,preferredKey=null,owner=0){
         const {save,assets}=getContext();
-        const result=awardDailySpeech(owner?localPlay().second:save,assets.content,eventId,Date.now(),preferredKey);
+        const local=localPlay();
+        if(owner&&!local.active)return null;
+        let result;
+        if(local.active){
+            const next=structuredClone(owner?local.second:save);
+            result=awardDailySpeech(next,assets.content,eventId,Date.now(),preferredKey);
+            if(!result)return null;
+            local.commitRole(owner,next);
+            queueCloudSave();
+        }else{
+            const committed=saveCommitter.commitSave(draft=>awardDailySpeech(draft,assets.content,eventId,Date.now(),preferredKey),{
+                shouldSave:result=>!!result,paint:'hud',mutateInPlace:true,
+            });
+            if(!committed||committed.rejected)throw Error('学习加成未能保存，请重试。');
+            result=committed.skipped?null:committed.result;
+        }
         if(result){
-            persist();
-            paintHud();
             globalReward.show({
                 title:'学习加成已生效',
                 lines:[['{name} +1%',{name:DAILY_BUFF_NAMES[result.key]}],['今日累计 {total} 层',{total:result.total}]],

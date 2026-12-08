@@ -8,17 +8,30 @@ import { createPrologueLoading } from '../prologue/view_prologue_loading.js';
 export function createPrologueController({ getContext, secondLocaleFor, toast }) {
     let prologueRun = null;
     let prologueOffered = false;
+    let localeTicket = null;
 
     async function setPrologueLocale(native, target) {
         if (!isLocaleId(native)) return;
+        const origin = getContext();
+        const ticket = localeTicket = {
+            save: origin.save,
+            stage: origin.stage,
+            storage: origin.roleStorage,
+            owner: origin.roleStore?.owner,
+            role: origin.roleStore?.catalog?.activeId,
+        };
         try {
             localStorage.setItem(LOCALE_PREF_KEY, native);
         } catch {
             /* ignore */
         }
         if (isLocaleId(target) && target !== native) rememberSecondLocale(target);
-        await loadLocaleFiles([native, target].filter(id => isLocaleId(id) && id !== 'zh-CN'));
-        const { save } = getContext();
+        await loadLocaleFiles([native, target].filter(id => isLocaleId(id) && id !== 'zh-CN'), undefined, { retryFailed: true });
+        const current = getContext();
+        if (ticket !== localeTicket || current.save !== ticket.save || current.stage !== ticket.stage
+            || current.roleStorage !== ticket.storage || current.roleStore?.owner !== ticket.owner
+            || current.roleStore?.catalog?.activeId !== ticket.role) return;
+        const { save } = current;
         configureLocale({ locale: native, languageLearning: { ...(save?.languageLearning || {}), native, target } });
         document.documentElement.lang = native;
     }
@@ -51,6 +64,7 @@ export function createPrologueController({ getContext, secondLocaleFor, toast })
                 toast('序章暂时无法播放，可以直接开始冒险。');
                 return null;
             } finally {
+                localeTicket = null;
                 loadingView.dispose();
                 prologueRun = null;
                 if (fromUrl) {

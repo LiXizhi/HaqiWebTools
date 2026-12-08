@@ -10,6 +10,7 @@ import {installExpansion} from '../js/adventure_expansion_core.js';
 import {createAdventure} from '../js/adventure_core.js';
 import {tr,fill,setTranslator} from '../js/locale_runtime.js';
 import {lookup,parseLocaleFile} from '../js/locale_core.js';
+import {captureQuestTracker} from '../js/views/adventure/view_quest_tracker_disclosure.js';
 
 const dungeon={id:'journey:first-watch',kind:'elite',name:'晨雾中的巡夜灯',arenas:Array.from({length:4},(_,i)=>({id:`journey:first-watch:floor-${i+1}`,blocked:[]}))};
 const ids=dungeon.arenas.map(row=>row.id);
@@ -110,8 +111,8 @@ test('HUD refresh preserves the same open journal and keyboard focus, while a ne
  const makeJournal=(id,open=false)=>{const summary={focus(options){this.options=options;this.focused=true;}};return {dataset:{storyId:id},open,summary,ownerDocument:{activeElement:summary},querySelector:()=>summary};};
  for(const sameScene of [true,false])for(const open of [true,false]){
   const previous=makeJournal('S1194-W01',open),next=makeJournal(sameScene?'S1194-W01':'S1194-W02');
-  const root={hidden:false,style:{getPropertyValue:()=>'',getPropertyPriority:()=>''},journal:previous,querySelector(){return this.journal;}};
-  const ctx=vm.createContext({renderHudContents(node){node.journal=next;return 'painted';}});vm.runInContext(wrapper,ctx);
+  const root={hidden:false,style:{getPropertyValue:()=>'',getPropertyPriority:()=>''},journal:previous,querySelector(selector){return selector==='.quest-tracker-toggle'?null:this.journal;}};
+  const ctx=vm.createContext({captureQuestTracker,renderHudContents(node){node.journal=next;return 'painted';}});vm.runInContext(wrapper,ctx);
   assert.equal(ctx.renderHud(root,{},{}),'painted');assert.equal(next.open,sameScene?open:false);
   assert.equal(!!next.summary.focused,sameScene);if(sameScene)assert.equal(next.summary.options.preventScroll,true);
  }

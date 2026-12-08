@@ -133,7 +133,7 @@ test('earned welcome is saved before its deferred display and can recover after 
 test('English companion showcase is acknowledged only when its departure saves successfully',()=>{
  for(const fail of [false,true]){
   const save={languageLearning:{target:'en'},openingJourney:{version:1,phase:'showcase',petId:'rabbit'}},calls=[];let callbacks;
-  const state={save,panel:'opening-journey',storageWarning:false,roleStore:{catalog:{activeId:'test'}}};
+  const state={save,stage:'world',panel:'opening-journey',storageWarning:false,roleStore:{catalog:{activeId:'test'}}};
   const opening=createOpeningController({
    nodes:{overlay:{}},
    getContext:()=>state,

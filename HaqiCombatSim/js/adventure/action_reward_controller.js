@@ -21,6 +21,7 @@ export function createActionRewardController({
     persist=services?.persistence?.persist,
     queueCloudSave=services?.persistence?.queueCloudSave,
     commitReward=services?.persistence?.commitReward,
+    commitSave=services?.persistence?.commitSave,
     close=services?.navigation?.close,
     openPanel=services?.navigation?.openPanel,
     paintHud=services?.navigation?.paintHud,
@@ -46,7 +47,9 @@ export function createActionRewardController({
     playOpeningPetWelcomeFn=playOpeningPetWelcome,
     queueMicrotaskFn=queueMicrotask,
 }){
-    const saveCommitter=commitReward?{commitReward}:createSaveCommitter({getContext,queueCloudSave,paintHud,paintPanel});
+    const saveCommitter=createSaveCommitter({getContext,queueCloudSave,paintHud,paintPanel});
+    if(commitReward)saveCommitter.commitReward=commitReward;
+    if(commitSave)saveCommitter.commitSave=commitSave;
     let buyingVip=false;
     let exchangingBeans=false;
     const needsEquipmentSelection=(reward,save)=>reward.gear&&(save.inventory[reward.id]||0)>1;
@@ -156,20 +159,41 @@ export function createActionRewardController({
         return Object.values(ownedPetRecords(save)).filter(p=>species.has(p.speciesId)&&!save.pets[p.id]).map(p=>p.id);
     }
 
+    function pendingActionContext(){
+        const ctx=getContext();
+        const expected={save:ctx.save,epoch:ctx.roleEpoch,storage:ctx.roleStorage,owner:ctx.roleStore?.owner,
+            role:ctx.roleStore?.catalog.activeId,stage:ctx.stage,panel:ctx.panel,zone:ctx.save?.zone,world:ctx.world};
+        return ()=>{
+            const current=getContext();
+            return expected.stage==='world'&&current.stage==='world'&&current.save===expected.save
+                &&current.roleEpoch===expected.epoch&&current.roleStorage===expected.storage
+                &&current.roleStore?.owner===expected.owner&&current.roleStore?.catalog.activeId===expected.role
+                &&current.panel===expected.panel&&current.save?.zone===expected.zone&&current.world===expected.world;
+        };
+    }
+
     function action(value){
         const {save,assets,panel}=getContext();
         if(value.type==='feed'){
             const legacy=Object.values(ownedPetRecords(save)).find(p=>p.speciesId==='legacy_gululu');
             if(legacy&&!save.pets[legacy.id]){
-                const current=save;
-                return loadPet(legacy.id).then(()=>{if(getContext().save===current)return action(value);}).catch(e=>toast(e.message));
+                const isCurrent=pendingActionContext();
+                return loadPet(legacy.id).then(()=>{
+                    if(!isCurrent())return false;
+                    if(!getContext().save.pets[legacy.id])throw Error('宠物资料尚未就绪，请重试。');
+                    return action(value);
+                }).catch(e=>{if(isCurrent())toast(e.message);return false;});
             }
         }
         if(value.type==='claim'){
             const ids=missingRewardPets(assets.content.quests.find(q=>q.id===value.questId));
             if(ids.length){
-                const current=save;
-                return Promise.all(ids.map(loadPet)).then(()=>{if(getContext().save===current)return action(value);}).catch(e=>toast(e.message));
+                const isCurrent=pendingActionContext();
+                return Promise.all(ids.map(loadPet)).then(()=>{
+                    if(!isCurrent())return false;
+                    if(ids.some(id=>!getContext().save.pets[id]))throw Error('宠物资料尚未就绪，请重试。');
+                    return action(value);
+                }).catch(e=>{if(isCurrent())toast(e.message);return false;});
             }
         }
         if(panel==='quests'&&(value?.type==='abandon-quest'||(value?.type==='track-catalog'&&value.remove)))setSelectedQuestId?.(Number(value.questId));
@@ -183,15 +207,14 @@ export function createActionRewardController({
 
     async function buyVipProduct(value){
         if(buyingVip)return false;
-        const {save:target,roleEpoch:epoch}=getContext();
+        const isCurrent=pendingActionContext();
         buyingVip=true;
         try{
             const status=await membership().refresh();
-            const current=getContext();
-            if(target!==current.save||epoch!==current.roleEpoch||current.stage!=='world')throw Error('角色或游戏状态已变化，请重新操作。');
+            if(!isCurrent())return false;
             if(status.status==='guest')throw Error('请先登录会员账号，再使用会员权益。');
             return performAction(value,{keepworkVip:status.isVip,expiresAt:status.expiresAt,now:Date.now()});
-        }catch(error){toast(error.message);return false;}finally{buyingVip=false;}
+        }catch(error){if(isCurrent())toast(error.message);return false;}finally{buyingVip=false;}
     }
 
     // Cosmetic preference only: written to this device's IndexedDB runtime record through
@@ -199,26 +222,31 @@ export function createActionRewardController({
     function setMagicStarFollow(follow){
         const {save,stage}=getContext();
         if(!save||stage!=='world')return false;
-        save.magicStarFollow=follow===true;
-        persist();paintPanel();
-        toast(save.magicStarFollow?'魔法星会继续跟随主角。':'已取消跟随，场景中不再显示魔法星。');
-        return true;
+        return safely(()=>{
+            const committed=saveCommitter.commitSave(next=>{next.magicStarFollow=follow===true;},{paint:'panel'});
+            toast(committed.save.magicStarFollow?'魔法星会继续跟随主角。':'已取消跟随，场景中不再显示魔法星。');
+            return true;
+        });
     }
 
     // One click retires the camp deck or strengthening hand. The flag lives on the save so reopening the panel stays quiet.
     function seenGuide(key){
         const {save}=getContext();
         if(!save||(key!=='teachDeck'&&key!=='teachUpgrade')||save.tips[key])return;
-        save.tips[key]=true;persist();
+        return safely(()=>{
+            saveCommitter.commitSave(next=>{next.tips[key]=true;},{paint:'none'});
+            return true;
+        });
     }
 
     function setMountVisibility(hidden){
         const {save,stage}=getContext();
         if(!save||stage!=='world')return false;
-        save.mountHidden=hidden===true;
-        persist();paintHud();
-        toast(save.mountHidden?'坐骑已在场景中隐藏，战斗时仍会出现。':'坐骑会跟随主角一起行动。');
-        return true;
+        return safely(()=>{
+            const committed=saveCommitter.commitSave(next=>{next.mountHidden=hidden===true;},{paint:'hud'});
+            toast(committed.save.mountHidden?'坐骑已在场景中隐藏，战斗时仍会出现。':'坐骑会跟随主角一起行动。');
+            return true;
+        });
     }
 
     function performAction(value,access={}){
@@ -233,8 +261,11 @@ export function createActionRewardController({
             const request=value.type==='checkin'?{...value,now:Date.now()}:value;
             let result;
             if([
-                'upgrade','mount-gem','remove-gems','hatch','feed','deck-layouts',
+                'equip','unequip','ride','dismount',
+            'upgrade','mount-gem','remove-gems','hatch','feed','deck-layouts',
+            'starter','formation','pet-deck','pet-appearance',
                 'pet-food-put','pet-food-feed','pet-food-take',
+                'accept','accept-catalog','talk','abandon-quest','track-catalog',
                 'claim','claim-catalog','fishing-bounty','earth-time-claim','daily-bounty-claim',
                 'island-puzzle','stele-rubbing','hanzi-forge','trilogy-curio','trilogy-daily','trilogy-buy',
                 'hunt-forge','forge-commission','campfire-cook','forest-commission','camp-detour','opening-journey',
@@ -245,10 +276,10 @@ export function createActionRewardController({
                 result=committed.result;
             }else{
                 result=A.applyAction(save,assets.content,request,access);
-                if(value.type==='accept-catalog'&&!bus?.emit('word-goals:refresh'))refreshWordGoals?.();
                 persist();
                 if(getContext().storageWarning)return false;
             }
+            if(value.type==='accept-catalog'&&!bus?.emit('word-goals:refresh'))refreshWordGoals?.();
             const nextSave=getContext().save;
             if(equipmentBefore){
                 const changes=equipmentChangeLines(equipmentBefore,equipmentSummary(nextSave,assets.content));

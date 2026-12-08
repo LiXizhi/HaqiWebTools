@@ -1,6 +1,6 @@
 import {fill,tr,setText} from '../../locale_runtime.js';
 import {DetailDialog} from '../../ui/detail_dialog.js';
-import {FOOD_ID,foodInfo,hungryPets} from '../../adventure_pets_core.js';
+import {FOOD_ID,foodInfo,hungryPets,petParams} from '../../adventure_pets_core.js';
 
 // Manual feeding accepts any non-full owned pet; auto-feeding keeps its threshold.
 export function manualFoodCandidate(save){
@@ -15,7 +15,10 @@ export function renderPetFood(parent,model,cb,{el,button,art}){
  function open(index,trigger){
   dialog??=new DetailDialog(parent,{el,title:'放入口粮'});
   const current=save.petFoodSlots?.[index];dialog.body.replaceChildren();dialog.footer.replaceChildren();
-  dialog.body.append(el('p','muted','先吃左槽，再吃右槽。只消耗放入食槽的口粮；战斗和离线期间暂停。'));
+  const automatic=el('p','muted'),manual=el('p','muted');
+  setText(automatic,'新获得的口粮会优先放入空食槽。自动进食只照顾上阵伙伴：饱食低于 {threshold} 时按卡位顺序进食，先吃左槽再吃右槽。战斗和离线期间暂停自动进食。',{threshold:petParams(c).feedThreshold});
+  setText(manual,'手动喂养选择饱食最低且未吃饱的已拥有伙伴，包括休息中的伙伴；请先核对按钮上的名字。');
+  dialog.body.append(automatic,manual);
   if(current){
    dialog.body.append(el('p','',fill(`槽内：{v0} × {v1}`,{v0:String(c.items[current.itemId].name),v1:String(current.count)}).text));
    const hungry=manualFoodCandidate(save);

@@ -45,7 +45,11 @@ export function shopGuidance(save,content){
   return capacityBenefit||copyBenefit;
  }).sort((a,b)=>Number(!!inventory[b.itemId])-Number(!!inventory[a.itemId])||productPrice(a,content)-productPrice(b,content)||String(a.id).localeCompare(String(b.id)));
  const bag=bags[0];
- if(bag){const item=content.items[bag.itemId];return offer(bag,`卡包可装 ${item.stats[167]||10} 张，同张可带 ${item.stats[170]||2} 张。`,'deck',!!inventory[bag.itemId]);}
+ if(bag){
+  const item=content.items[bag.itemId],capacity=item.stats[167]||10,copies=item.stats[170]||2;
+  return {...offer(bag,`卡包可装 ${capacity} 张，同张可带 ${copies} 张。`,'deck',!!inventory[bag.itemId]),
+   textSpec:{source:'卡包可装 {capacity} 张，同张可带 {copies} 张。',vars:{capacity,copies}}};
+ }
  return {text:'现有卡包够用，先试试已有卡牌的搭配。',panel:'deck',owned:true,shortfall:0};
 }
 

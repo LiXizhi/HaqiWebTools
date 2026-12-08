@@ -101,6 +101,7 @@ export function createAdventureSessionState({
         bumpFishingLoadEpoch: () => ++world.fishingLoadEpoch,
         bumpRoleEpoch: () => {
             session.roleEpoch++;
+            battle.encounterStarting = false;
         },
         clearMovementPath: () => {
             world.path = [];
@@ -176,6 +177,9 @@ export function createAdventureSessionState({
     ];
     for (const [method, key] of setterFields) {
         state[method] = next => {
+            if ((key === 'roleStorage' && state[key] !== next) || (key === 'stage' && next !== 'world')) {
+                battle.encounterStarting = false;
+            }
             state[key] = next;
         };
     }

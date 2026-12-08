@@ -9,6 +9,7 @@ import { tr, setText, fill } from '../../locale_runtime.js';
 import { translatedGoal } from './view_adventure_quests.js';
 import { socialHudButton, teamHudButton, bindDungeonMenu } from './view_adventure_social_hud.js';
 import { captureCompanionGuide, renderCompanionGuide } from './view_companion_guide.js';
+import { captureQuestTracker, addQuestTrackerDisclosure } from './view_quest_tracker_disclosure.js';
 import { objectiveProgress } from './view_objective_progress.js';
 import {
     buildCatalogTrackLines,
@@ -131,7 +132,7 @@ export function appendTrackerQuest(tracker, entry, save, c, cb, teach) {
         const link = button(
             [
                 el('span', `quest-state ${q.status === '已完成' ? 'ready' : q.status === '进行中' ? 'active' : 'available'}`, q.status === '已完成' ? '?' : '!'),
-                el('span', 'quest-title', '语言 · ' + q.title),
+                el('span', 'quest-title', fill('语言 · {title}', { title: q.title }).text),
             ],
             open,
             'quest-track-title',
@@ -145,7 +146,7 @@ export function appendTrackerQuest(tracker, entry, save, c, cb, teach) {
                         region: QUEST_REGIONS[q.region] || q.region,
                     }).text
                   : q.battleWon
-                    ? '回到' + q.course.steps[0].interaction.name + '身边交谈'
+                    ? fill('回到{name}身边交谈', { name: q.course.steps[0].interaction.name }).text
                     : q.status === '可接取' && q.interaction?.name
                       ? fill('去找{name}，开始这段故事。', { name: q.interaction.name }).text
                       : q.objective;
@@ -303,6 +304,7 @@ export function appendForestTracker(tracker, forestGoal, cb) {
 }
 
 export function renderHud(root, model, cb) {
+    const trackerState = captureQuestTracker(root);
     // A reward can repaint while the dictionary hides the HUD. display:none
     // reports zero offsets, so measure invisibly and restore before the frame paints.
     const hidden = root.hidden;
@@ -319,7 +321,8 @@ export function renderHud(root, model, cb) {
         root.hidden = false;
     }
     try {
-        const rendered = renderHudContents(root, model, cb);
+        const rendered = renderHudContents(root, model, cb, trackerState);
+        if (trackerState?.focused) root.querySelector('.quest-tracker-toggle')?.focus({ preventScroll: true });
         const nextJournal = root.querySelector('.dungeon-watch-journal');
         if (journalState && nextJournal?.dataset.storyId === journalState.id) {
             nextJournal.open = journalState.open;
@@ -335,7 +338,7 @@ export function renderHud(root, model, cb) {
     }
 }
 
-function renderHudContents(root, model, cb) {
+function renderHudContents(root, model, cb, trackerState) {
     const guideState = captureCompanionGuide(root);
     const { assets, save } = model;
     const c = assets.content;
@@ -554,6 +557,7 @@ function renderHudContents(root, model, cb) {
         chBox.append(button(chLabel, () => cb.panel('archipelago-chronicle', { tab: targetTab, islandId: ch.isTrilogy ? save.zone : null }), 'tracker-tactics'));
         tracker.append(chBox);
     }
+    addQuestTrackerDisclosure(tracker, root, trackerState);
     root.append(tracker);
     const nav = el('nav', 'game-nav');
     nav.setAttribute('aria-label', '游戏菜单');

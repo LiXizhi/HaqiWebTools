@@ -6,11 +6,16 @@ import {heroPortrait} from '../../hero_renderer.js';
 import { fill, setText, tr } from '../../locale_runtime.js';
 import {ItemDetails} from './view_adventure_item_details.js';
 import { canEquip, equipmentBlockReason, SCHOOL_NAMES } from '../../adventure_core.js';
-import { productPrice,foodInfo } from '../../adventure_pets_core.js';
+import { productPrice,foodInfo,petParams } from '../../adventure_pets_core.js';
 import { petPortrait } from './view_adventure_pets.js';
 import { showPetDetails } from './view_adventure_pet_details.js';
 import { createCloseButton } from '../../ui/controls.js';
 import { shopGuidance,adventureShopSelection } from '../../adventure_shop_guidance_core.js';
+
+function shopText(value){
+    if(!value||typeof value!=='object')return tr(String(value??''));
+    return fill(value.source,Object.fromEntries(Object.entries(value.vars||{}).map(([key,part])=>[key,shopText(part)]))).text;
+}
 
 // Layout: HaqiShop.kids1.html (account/preview, two tab rows, 3 × 3 goods).
 // The original GetByCate provider is replaced by the local JSON catalogue.
@@ -32,13 +37,13 @@ export function renderShop(body,model,cb,{el,button,art,tile,spellFace}) {
     modal.classList.add('shop-modal');modal.setAttribute('aria-label',tr(config.title));setText(header.querySelector('h2'),config.title);
     header.querySelector('.eyebrow')?.remove();
     const tabs=el('nav','shop-tabs'),subtabs=el('nav','shop-subtabs');
-    tabs.setAttribute('aria-label','商品分类');subtabs.setAttribute('aria-label','商品子分类');
+    tabs.setAttribute('aria-label',tr('商品分类'));subtabs.setAttribute('aria-label',tr('商品子分类'));
     header.insertBefore(tabs,header.querySelector('.close-button'));
     const playerLine=el('small','');setText(playerLine,'{name} · {level}级',{name:save.name,level:save.level});
     const balance=el('section','shop-wallet',el('div','shop-balances',walletLine(100,'我的奇豆'),walletLine(984,'我的魔豆')),playerLine,
         el('p','shop-item-meta','奇豆用于常规装备、卡包与伙伴补给（战斗/掉落/委托获得）；魔豆由会员天数兑换，用于魔豆坐骑；仙豆用于学习奖励，不用于商城直购。'));
     balance.append(createShopMembershipSummary(model,cb,{el,button}));
-    const preview=el('section','shop-preview');preview.setAttribute('aria-label','商品预览');
+    const preview=el('section','shop-preview');preview.setAttribute('aria-label',tr('商品预览'));
     const aside=el('aside','shop-sidebar',balance,preview);
     const query=el('input','shop-search');query.type='search';query.placeholder=tr('输入商品名称');query.setAttribute('aria-label',tr('搜索商品'));query.value=state.query||'';
     const addOption=(select,label,value)=>{const option=new Option(tr(label),value);if(option.dataset)option.dataset.zh=label;select.append(option);};
@@ -53,7 +58,7 @@ export function renderShop(body,model,cb,{el,button,art,tile,spellFace}) {
     for(const [id,label] of Object.entries(SCHOOL_NAMES))addOption(school,label,id);
     addOption(school,'全学系','all');school.value=state.school||'';
     const grid=el('div','shop-goods'),pager=el('nav','shop-pagination'),status=el('span','shop-count');
-    status.setAttribute('aria-live','polite');pager.setAttribute('aria-label','商品分页');
+    status.setAttribute('aria-live','polite');pager.setAttribute('aria-label',tr('商品分页'));
     const catalog=el('section','shop-catalog',subtabs,el('div','shop-toolbar',query,ownership,level,school),grid,pager);
     const layout=el('div','shop-layout',aside,catalog);body.append(layout);
     body.addEventListener('pointerdown',event=>{if(event.target.closest('.shop-bean'))return;for(const node of body.querySelectorAll('.shop-bean.is-open'))node.classList.remove('is-open');});
@@ -121,30 +126,33 @@ export function renderShop(body,model,cb,{el,button,art,tile,spellFace}) {
         dialog.setAttribute('aria-label',tr('确认购买'));
         const close=()=>dialog.close();
         const exit=createCloseButton(close,'关闭购买');
-        const food=foodInfo(c,item.itemId),quantity=el('input','');quantity.type='number';quantity.min='1';quantity.max='999';quantity.step='1';quantity.value='1';quantity.setAttribute('aria-label','购买数量');
+        const food=foodInfo(c,item.itemId),quantity=el('input','');quantity.type='number';quantity.min='1';quantity.max='999';quantity.step='1';quantity.value='1';quantity.setAttribute('aria-label',tr('购买数量'));
         let pending=false,navigating=false;
         const errorLine=el('p','shop-item-warning');errorLine.setAttribute('role','status');
         const submit=createShopPurchase({
             purchase:()=>cb.action({type:'buy',productId:item.id,...(food?{count:Number(quantity.value)}:{})}),
             onSuccess:()=>{if(!dialog.isConnected||!dialog.open)return;navigating=true;close();const use=shopUse(item,c);cb.panel(use.panel,use.options);},
             onPending:value=>{pending=value;quantity.disabled=value;confirm.disabled=value||!shopOffer(save,item,c,{isVip:model.membership?.isVip===true,count:food?Number(quantity.value):1}).canBuy;},
-            onError:()=>{errorLine.textContent='购买未完成，请稍后重试。';}
+            onError:()=>{setText(errorLine,'购买未完成，请稍后重试。');}
         });
         const confirm=button('确认购买',()=>{if(pending||(food&&!quantity.reportValidity()))return;errorLine.textContent='';void submit();},'primary');
-        confirm.setAttribute('aria-label',fill(`{v0}：确认`,{v0:String(item.name)}).text);
+        confirm.setAttribute('aria-label',fill(`{v0}：确认`,{v0:tr(item.name)}).text);
         const body=el('div','modal-body pet-buy-body',el('div','shop-preview-art',picture(item,112)),el('h3','',item.name),el('p','shop-preview-price',priceLabel(item,' / 件')),confirm);
         const use=shopUse(item,c),quote=offer(item);
-        body.insertBefore(el('p','shop-item-meta',use.purpose),confirm);
+        body.insertBefore(el('p','shop-item-meta',shopText(use.purposeSpec||use.purpose)),confirm);
         body.insertBefore(errorLine,confirm);
-        if(!food)body.insertBefore(el('p','shop-item-meta',`余额 ${quote.balance} ${quote.currencyName} · 买后剩余 ${Math.max(0,quote.balance-quote.total)}`),confirm);
+        if(!food)body.insertBefore(el('p','shop-item-meta',fill('余额 {balance} {currency} · 买后剩余 {remaining}',{balance:quote.balance,currency:tr(quote.currencyName),remaining:Math.max(0,quote.balance-quote.total)}).text),confirm);
         confirm.disabled=!quote.canBuy;
-        if(quote.reason)body.insertBefore(el('p','shop-item-warning',quote.reason),confirm);
+        if(quote.reason)body.insertBefore(el('p','shop-item-warning',shopText(quote.reasonSpec||quote.reason)),confirm);
         if(food){
             const total=el('p','shop-preview-price');
-            const update=()=>{const count=Number(quantity.value),cost=productPrice(item,c)*count;const quote=shopOffer(save,item,c,{isVip:model.membership?.isVip===true,count});total.textContent=Number.isSafeInteger(cost)&&cost>=0?`合计 ${cost} 奇豆 · 买后剩余 ${Math.max(0,quote.balance-cost)}${quote.reason?' · '+quote.reason:''}`:'请输入有效数量';confirm.disabled=!quote.canBuy;};
+            const update=()=>{const count=Number(quantity.value),cost=productPrice(item,c)*count;const quote=shopOffer(save,item,c,{isVip:model.membership?.isVip===true,count});if(Number.isSafeInteger(cost)&&cost>=0)setText(total,'合计 {cost} 奇豆 · 买后剩余 {remaining}{reason}',{cost,remaining:Math.max(0,quote.balance-cost),reason:quote.reason?' · '+shopText(quote.reasonSpec||quote.reason):''});else setText(total,'请输入有效数量');confirm.disabled=!quote.canBuy;};
             quantity.addEventListener('input',update);update();
             body.insertBefore(el('label','pet-food-quantity',el('span','','购买数量'),quantity),confirm);body.insertBefore(total,confirm);
             body.insertBefore(el('p','muted',fill(`每份饱食 +{v0}{v1}。空食槽会自动补入，可到宠物页查看。`,{v0:String(food.restore),v1:String(food.xp?fill(`，经验 +{v0}`,{v0:String(food.xp)}).text:'')}).text),confirm);
+            const feeding=el('p','muted');
+            setText(feeding,'新获得的口粮会优先放入空食槽。自动进食只照顾上阵伙伴：饱食低于 {threshold} 时按卡位顺序进食，先吃左槽再吃右槽。战斗和离线期间暂停自动进食。',{threshold:petParams(c).feedThreshold});
+            body.insertBefore(feeding,confirm);
         }
         const nodes=[el('header','modal-header',el('h2','','确认购买'),exit),body];
 
@@ -159,12 +167,12 @@ export function renderShop(body,model,cb,{el,button,art,tile,spellFace}) {
     function buyButton(item) {
         const quote=offer(item),use=shopUse(item,c);
         const useOwned=quote.owned&&['gear','mount','pet'].includes(item.kind);
-        const label=useOwned?use.label:quote.reason||'购买';
+        const label=useOwned?tr(use.label):shopText(quote.reasonSpec||quote.reason)||tr('购买');
         const buy=button(label,()=>useOwned?cb.panel(use.panel,use.options):openPurchase(item,buy),useOwned?'secondary shop-buy':'primary shop-buy');
         buy.disabled=!useOwned&&!quote.canBuy;
         buy.dataset.shopProductId=String(item.id);
-        buy.setAttribute('aria-label',item.name+'：'+label);
-        if(quote.reason)buy.title=quote.reason;
+        buy.setAttribute('aria-label',fill('{item}：{action}',{item:tr(item.name),action:label}).text);
+        if(quote.reason)buy.title=shopText(quote.reasonSpec||quote.reason);
         return buy;
     }
     function paintPreview(item) {
@@ -172,10 +180,10 @@ export function renderShop(body,model,cb,{el,button,art,tile,spellFace}) {
         if(!item){
             if(tile)preview.append(heroPortrait(assets,save,120,150));
             const advice=shopGuidance(save,c),product=c.shop.find(row=>row.id===advice.productId);
-            preview.append(el('strong','','冒险准备'),el('p','shop-item-meta',advice.text));
+            preview.append(el('strong','','冒险准备'),el('p','shop-item-meta',shopText(advice.textSpec||advice.text)));
             if(product&&!advice.owned){
                 preview.append(el('h3','',product.name),el('p','shop-preview-price',priceLabel(product)));
-                if(advice.shortfall)preview.append(el('small','muted',`还差 ${advice.shortfall} 奇豆`));
+                if(advice.shortfall)preview.append(el('small','muted',fill('还差 {count} 奇豆',{count:advice.shortfall}).text));
                 const choose=button('看看这件',()=>paintPreview(product),'secondary');preview.append(choose);
             }else preview.append(button(advice.panel==='pet'?'去照顾伙伴':'去配卡',()=>cb.panel(advice.panel),'secondary'));
             return;
@@ -188,7 +196,7 @@ export function renderShop(body,model,cb,{el,button,art,tile,spellFace}) {
                 const comparison=shopEquipmentComparison(save,item.itemId,c,{membership:model.membership,now:model.now??Date.now()});
                 if(comparison){
                     preview.append(el('small','muted',comparison.label));
-                    for(const row of comparison.rows)preview.append(el('p','shop-item-meta',`${row.label} ${row.before}${row.unit} → ${row.value}${row.unit}`));
+                    for(const row of comparison.rows)preview.append(el('p','shop-item-meta',fill('{stat} {before}{unit} → {value}{unit}',{stat:tr(row.label),before:row.before,value:row.value,unit:tr(row.unit)}).text));
                 }
             }
             if(gear.iconFallback)preview.append(el('small','muted','原图缺失 · 同部位示意图'));
@@ -202,7 +210,7 @@ export function renderShop(body,model,cb,{el,button,art,tile,spellFace}) {
         }
         if(item.kind==='mount')preview.append(el('small','muted','购买后在宠物页的坐骑栏选择骑乘。骑乘时属性加入战斗。'));
         if(foodInfo(c,item.itemId))preview.append(button('去宠物食槽',()=>cb.panel('pet'),'secondary'));
-        preview.append(el('p','shop-item-meta',shopUse(item,c).purpose),el('p','shop-preview-price',priceLabel(item,' / 件')),buyButton(item));
+        preview.append(el('p','shop-item-meta',shopText(shopUse(item,c).purposeSpec||shopUse(item,c).purpose)),el('p','shop-preview-price',priceLabel(item,' / 件')),buyButton(item));
     }
     function remember(){Object.assign(state,{category:category.id,subcategory:sub,subcategoryCategory:category.id,page,query:query.value,ownership:ownership.value,level:level.value,school:school.value,slot:''});}
     function itemMeta(item,withSchool){
@@ -238,10 +246,10 @@ export function renderShop(body,model,cb,{el,button,art,tile,spellFace}) {
                 const item=c.shop.find(p=>p.id===row.productId),card=el('article','shop-good');
                 card.append(el('strong','shop-good-name',item?.name||(row.panel==='pet'?'已有口粮':'已有卡包')));
                 if(item)card.append(picture(item,80));
-                card.append(el('p','shop-good-level',row.text));
+                card.append(el('p','shop-good-level',shopText(row.textSpec||row.text)));
                 if(row.owned)card.append(button(row.panel==='pet'?'去宠物食槽':'去装备配卡',()=>cb.panel(row.panel),'secondary shop-buy'));
                 else{
-                    card.append(el('span','shop-good-price',priceLabel(item)),el('small','shop-good-level',row.shortfall?`还差 ${row.shortfall} 奇豆`:`买后${row.panel==='pet'?'去食槽喂伙伴':'去配卡使用'}`));
+                    card.append(el('span','shop-good-price',priceLabel(item)),el('small','shop-good-level',row.shortfall?fill('还差 {count} 奇豆',{count:row.shortfall}).text:tr(row.panel==='pet'?'买后去食槽喂伙伴':'买后去配卡使用')));
                     const buy=buyButton(item);card.append(buy);
                 }
                 grid.append(card);
@@ -272,7 +280,7 @@ export function renderShop(body,model,cb,{el,button,art,tile,spellFace}) {
             }
             image.setAttribute('aria-label',fill(`查看{v0}`,{v0:String(item.name)}).text);image.setAttribute('aria-pressed',String(state.selected===item.id));
             const name=el('strong','shop-good-name',item.name);name.title=tr(item.name);
-            card.append(name,image,el('small','shop-good-purpose',shopUse(item,c).purpose),el('span','shop-good-price',priceLabel(item)),el('small','shop-good-level',itemMeta(item,false)),buyButton(item));
+            card.append(name,image,el('small','shop-good-purpose',shopText(shopUse(item,c).purposeSpec||shopUse(item,c).purpose)),el('span','shop-good-price',priceLabel(item)),el('small','shop-good-level',itemMeta(item,false)),buyButton(item));
             grid.append(card);
         }
         if(!visible.length)grid.append(el('p','shop-empty','没有符合条件的商品，请调整分类或筛选。'));
@@ -284,7 +292,7 @@ export function renderShop(body,model,cb,{el,button,art,tile,spellFace}) {
         paintPreview(selected);
     }
     for(const input of [query,ownership,level,school])input.oninput=()=>{page=0;state.selected=null;paint();};
-    const trial=el('select','');trial.setAttribute('aria-label','试炼等级');
+    const trial=el('select','');trial.setAttribute('aria-label',tr('试炼等级'));
     for(let number=1;number<=c.progression.levelCap;number++){const option=new Option(fill(number>save.level?'{level}级试炼（未解锁）':'{level}级试炼',{level:number}).text,number);option.disabled=number>save.level;trial.append(option);}trial.value=save.level;
     aside.append(el('details','shop-trial',el('summary','','赚取奇豆 · 魔法试炼'),trial,button('开始试炼',()=>cb.encounter('trial:'+trial.value),'secondary')));
     paint();

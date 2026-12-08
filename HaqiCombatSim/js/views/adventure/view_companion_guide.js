@@ -82,13 +82,13 @@ function battleGuide(root,model){
  if(model.animating)return {text:'看，这一招出手了！'};
  if(model.selected){
   const advice=companionSelectedAdvice(b,model.selected,model.discarded);
-  if(advice.wait)return {text:advice.text,label:'找到跳过按钮',help:()=>focus([...root.querySelectorAll('button')].find(n=>n.textContent==='跳过本回合'))};
-  if(advice.blocked||advice.reconsider)return {text:advice.text.split('。')[0]+'。',label:'换一张牌',help:()=>focus([...root.querySelectorAll('.hand-focus-actions button')].find(n=>n.textContent==='重新选择'&&!n.disabled))};
-  return {text:advice.text,label:advice.suggestedTargetId?'指给我看':advice.practice?'先选目标':'目标在哪里？',help:()=>focus(root.battleStatusEntries?.find(entry=>entry.unit.id===advice.suggestedTargetId)?.node||[...root.querySelectorAll('.battle-actions button')].find(n=>!n.hidden&&!n.disabled&&/施法|捕捉/.test(n.textContent))||root.querySelector('.battle-roster button:not(:disabled)'))};
+  if(advice.wait)return {text:advice.text,label:'找到跳过按钮',help:()=>focus(battleControl(root,'pass'))};
+  if(advice.blocked||advice.reconsider)return {text:advice.text.split('。')[0]+'。',label:'换一张牌',help:()=>focus(battleControl(root,'reselect'))};
+  return {text:advice.text,label:advice.suggestedTargetId?'指给我看':advice.practice?'先选目标':'目标在哪里？',help:()=>focus(root.battleStatusEntries?.find(entry=>entry.unit.id===advice.suggestedTargetId)?.node||battleControl(root,'cast')||root.querySelector('.battle-roster button:not(:disabled)'))};
  }
  const cards=[...root.querySelectorAll('.hand-card:not(.unavailable) .card-select:not(:disabled)')];
  const advice=companionBattleAdvice(b,cards.map(card=>Number(card.closest('.hand-card').dataset.seq)),model.assets.dataset.cards);
- const petCards=[...root.querySelectorAll('.battle-hand-actions button')].find(node=>!node.hidden&&!node.disabled&&/^使用宠物卡/.test(node.textContent));
+ const petCards=battleControl(root,'pet-cards');
  if(advice.kind!=='wait'&&!cards.length&&petCards)return {text:'试试抱抱龙的宠物卡。',label:'看看宠物卡',help:()=>petCards.click()};
  const suggested=cards.filter(card=>advice.seqs.includes(Number(card.closest('.hand-card').dataset.seq)));
  return {text:advice.text,label:suggested.length?(advice.kind==='practice'?'看看语言卡':advice.kind==='capture'?'看看抓宠符文':'指给我看'):'找到跳过按钮',help:()=>{
@@ -96,8 +96,11 @@ function battleGuide(root,model){
    const clear=()=>{for(const card of suggested)card.classList.remove('companion-guide-highlight');};
    for(const card of suggested)card.addEventListener('click',clear,{once:true});
    suggested[0].focus({preventScroll:true});
-  }else focus([...root.querySelectorAll('button')].find(n=>n.textContent==='跳过本回合'));
+  }else focus(battleControl(root,'pass'));
  }};
+}
+function battleControl(root,control){
+ return [...root.querySelectorAll(`[data-battle-control="${control}"]`)].find(node=>!node.hidden&&!node.disabled);
 }
 function focus(target){
  if(!target||target.disabled||target.hidden)return;

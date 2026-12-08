@@ -1,5 +1,6 @@
 import {loadKeepwork} from '../adventure_cloud.js';
 async function loadSpeech(){const sdk=await loadKeepwork();await sdk.loadAIChat();return sdk;}
+const languageTag=value=>String(value||'').replaceAll('_','-').toLowerCase();
 // Same SDK voice catalogue and SpeechRTC synthesis path as AIChat read-aloud.
 export function createPromoNarration({load=loadSpeech,makeAudio=url=>new Audio(url),revoke=url=>URL.revokeObjectURL(url),onError=()=>{},onState=()=>{}}={}){
     let sdk,loading,current='',generation=0,audio=null,pending=false,starting=false,active=null,warm=null,playReady;
@@ -13,7 +14,10 @@ export function createPromoNarration({load=loadSpeech,makeAudio=url=>new Audio(u
         const clip={key:clipKey(options),disposed:false,url:null,session:null};
         clip.promise=(async()=>{let timer;try{
             await ready();if(clip.disposed)return;
-            const voices=sdk.speech.getSupportedVoices(),voice=voices.find(v=>v.id===options.voiceURI)||voices.find(v=>v.language===options.lang)||voices[0];
+            const voices=sdk.speech.getSupportedVoices(),lang=languageTag(options.lang);
+            const voice=voices.find(v=>v.id===options.voiceURI)
+                ||voices.find(v=>languageTag(v.language)===lang)
+                ||voices.find(v=>lang&&languageTag(v.language).split('-')[0]===lang.split('-')[0])||voices[0];
             if(!voice)throw Error('没有可用音色');
             clip.session=sdk.speechRTC.createSession({voiceType:voice.id,audioFormat:'mp3',autoPlay:false,enableSubtitle:false});
             const request=clip.session.synthesize(options.text,{close:true,closeConnection:false});

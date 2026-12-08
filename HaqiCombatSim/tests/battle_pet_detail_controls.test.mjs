@@ -1,4 +1,4 @@
-import {fill,tr,setTranslator} from '../js/locale_runtime.js';
+import {fill,tr,setText,setTranslator} from '../js/locale_runtime.js';
 import {parseLocaleFile} from '../js/locale_core.js';
 import {createPetTraitBadges} from '../js/views/adventure/view_pet_traits.js';
 import {applyPetTraitStats,petTraitParams,petHungerMultiplier} from '../js/adventure_pet_traits_core.js';
@@ -28,18 +28,37 @@ test('pet detail vital numbers, raw element names and growth stages use real tar
   }
  }finally{setTranslator(null);}
 });
-function render(formation,pendingEncounter=null,petOverrides={},definitionOverrides={}){
- const nodes=[],actions=[];
- const el=(tag,cls='',...children)=>{const node={tag,cls,children,dataset:{},attributes:{},classList:{add(){}},setAttribute(key,value){this.attributes[key]=value;},append(...items){this.children.push(...items);},replaceChildren(){this.children=[];},addEventListener(){},showModal(){},close(){},focus(){}};nodes.push(node);return node;};
+function render(formation,pendingEncounter=null,petOverrides={},definitionOverrides={},actionResult=()=>true){
+ const nodes=[],actions=[],events=[];
+ const el=(tag,cls='',...children)=>{const node={tag,cls,children,dataset:{},attributes:{},classList:{add(){}},setAttribute(key,value){this.attributes[key]=value;},append(...items){this.children.push(...items);},replaceChildren(){this.children=[];},addEventListener(){},showModal(){},close(){events.push('close');},focus(){}};nodes.push(node);return node;};
  const button=(label,action,cls)=>Object.assign(el('button',cls),{label,click:action});
- const context=vm.createContext({fill,tr,STAGE_NAMES:['幼年','青年','成年','隐藏形态'],createPetTraitBadges,applyPetTraitStats,petTraitParams,petHungerMultiplier,powerPipChanceByLevel,petCapacity,document:{activeElement:null,body:el('body')},createCloseButton:()=>button('关闭',()=>{}),petParams:()=>({petXpStep:30,levelCap:50,hungerPerMinute:1}),petAppearanceStage:()=>0,petMaxHp,nutritionStock:()=>0,petDisplayScale:()=>1,createPetEvolution:()=>el('div')});
+ const context=vm.createContext({fill,tr,setText,STAGE_NAMES:['幼年','青年','成年','隐藏形态'],createPetTraitBadges,applyPetTraitStats,petTraitParams,petHungerMultiplier,powerPipChanceByLevel,petCapacity,document:{activeElement:null,body:el('body')},createCloseButton:()=>button('关闭',()=>{}),petParams:()=>({petXpStep:30,levelCap:50,hungerPerMinute:1,petCopies:2}),petAppearanceStage:()=>0,petMaxHp,nutritionStock:()=>0,petDisplayScale:()=>1,createPetEvolution:()=>el('div')});
  vm.runInContext(source.slice(source.indexOf('export function showPetDetails')).replace('export function','function'),context);
  const content={pets:{p:{name:'测试宠物',school:'fire',staticAppearance:true,traits:{elementalAttribute:'火'},...definitionOverrides}}};
  const save={pets:{p:{id:'p',speciesId:'p',deck:[],level:1,xp:0,hp:100,hunger:100,...petOverrides}},formation,heroSlot:0,pendingEncounter};
- context.showPetDetails({content},'p',()=>el('canvas'),{el,button},{save,action:a=>actions.push(a),shop(){}});
+ context.showPetDetails({content,dataset:{cards:{}}},'p',()=>el('canvas'),{el,button},{save,action:a=>{events.push('action');actions.push(a);return actionResult(a);},shop(){}});
  const row=nodes.find(n=>n.cls==='pet-position-actions');
- return {nodes,row,actions,save,content,toggle:row.children[0]};
+ return {nodes,row,actions,events,save,content,toggle:row.children[0]};
 }
+test('failed formation keeps the pet dialog open and a successful retry closes after the action',()=>{
+ let accepted=false;
+ const h=render(['hero',null,null,null],null,{},{},()=>accepted);
+ h.toggle.click();assert.deepEqual(h.events,['action']);
+ accepted=true;h.toggle.click();assert.deepEqual(h.events,['action','action','close']);
+ assert.equal(h.actions.length,2);
+});
+test('failed pet deck save keeps the edited draft available for retry',()=>{
+ let accepted=false;
+ const h=render(['hero',null,null,null],null,{deck:[{key:'first',count:1}]},{lessons:[{key:'first',level:1}]},()=>accepted);
+ h.nodes.find(node=>node.dataset.tab==='growth').click();
+ h.nodes.find(node=>node.label==='+').click();
+ const save=h.nodes.find(node=>node.label==='保存宠物卡包');save.click();
+ assert.deepEqual(h.events,['action']);
+ assert.deepEqual(JSON.parse(JSON.stringify(h.actions[0].deck)),[{key:'first',count:2}]);
+ assert.deepEqual(h.save.pets.p.deck,[{key:'first',count:1}]);
+ accepted=true;save.click();assert.deepEqual(h.events,['action','action','close']);
+ assert.deepEqual(h.actions[1].deck,h.actions[0].deck);
+});
 test('pet care has one formation toggle and nutrition beside it, never a second disabled formation button',()=>{
  for(const formation of [['hero',null,null,null],['hero','p',null,null]]){
   const h=render(formation),deployed=formation.includes('p');

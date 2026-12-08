@@ -8,23 +8,121 @@ import * as A from '../js/adventure_core.js';
 import {migratePetInstances} from '../js/adventure_pet_interactions_core.js';
 import {FOOD_ID,nutritionStock} from '../js/adventure_pets_core.js';
 import {createActionRewardController} from '../js/adventure/action_reward_controller.js';
+import {createQuestDialogueController} from '../js/adventure/quest_dialogue_controller.js';
 import {dailyBountySummary,recordDailyBountyProgress} from '../js/daily_bounties_core.js';
 import {cookCampfireRecipe} from '../js/campfire_cooking_core.js';
+import {installMountCatalog} from '../js/adventure_mounts_core.js';
+import {installNpcCatalog} from '../js/adventure_npc_core.js';
 const read=p=>JSON.parse(fs.readFileSync(new URL('../data/'+p,import.meta.url)));
 const {content,dataset}=installExpansion(read('adventure/chapter.json'),read('adventure/combat.json'),read('adventure/pets.json'),read('adventure/shop-candidates.json'),read('kids/cards.json'),read('kids/charms.json'));
 installCatalogQuests(content,projectQuestRuntime(read('adventure/quest-catalog.json'),content.quests.map(q=>q.id)));
+installNpcCatalog(content,read('adventure/npc-catalog.json'));
 installFishing(content,read('adventure/fishing.json'));
+installMountCatalog(content,read('adventure/mount-catalog.json'));
 content.gemCatalog=read('adventure/gems.json');Object.assign(content.items,content.gemCatalog.items);
 function harness(save){
- const disk=new Map();let fail=true;
+ const disk=new Map(),feedback=[];let fail=true;
  const roleStorage={getItem:key=>disk.get(key)??null,setItem:(key,value)=>{if(fail)throw Error('quota');disk.set(key,value);}};
  const state={save,assets:{content,dataset},roleStorage,storageWarning:false,stage:'world',setSave:next=>state.save=next,setStorageWarning:value=>state.storageWarning=value};
  const controller=createActionRewardController({nodes:{},getContext:()=>state,
-  persist:()=>{state.storageWarning=true;},safely:fn=>{try{return fn();}catch(error){if(!fail)throw error;return false;}},queueCloudSave(){},paintHud(){},paintPanel(){},toast(){},
+  persist:()=>{state.storageWarning=true;},safely:fn=>{try{return fn();}catch(error){if(!fail)throw error;return false;}},queueCloudSave(){feedback.push('cloud');},paintHud(){feedback.push('hud');},paintPanel(){feedback.push('panel');},toast(message){feedback.push(message);},
   languageAdventure:()=>({emit(){}}),islandSocial:()=>({activity(){}}),globalReward:{show(){}},spellSound:{play(){}},rewardSoundFn:()=>null,firstCompanionRewardFn:()=>null,
  });
- return {state,disk,controller,allowWrite:()=>{fail=false;}};
+ return {state,disk,controller,feedback,allowWrite:()=>{fail=false;}};
 }
+
+for(const catalog of [false,true])test(`NPC ${catalog?'catalog delivery':'chapter reward'} dialogue preserves its claim after failed storage`,async()=>{
+ const target=catalog?content.catalogQuests.byId[61153]:content.quests.find(q=>q.id===63003);
+ const save=A.createAdventure(content);
+ if(catalog){
+  save.xp=content.progression.xpThresholds[39];A.syncProgression(save,content);save.inventory[17107]=1;
+  A.applyAction(save,content,{type:'accept-catalog',questId:target.id,npcId:target.startNpc});
+ }else for(const q of content.quests.filter(q=>q.id<=target.id))save.quests[q.id]={accepted:true,claimed:q.id<target.id,progress:Object.fromEntries(q.goals.map(g=>[`${g.kind}:${g.id}`,g.count]))};
+ const disk=new Map(),events=[];let fail=true,callbacks;
+ const roleStorage={getItem:key=>disk.get(key)??null,setItem:(key,value)=>{if(fail)throw Error('quota');disk.set(key,value);}};
+ const state={save,assets:{content,dataset},roleStorage,stage:'world',dialog:{npcId:target.endNpc},dialogDone:null,
+  setSave:next=>state.save=next,setDialog:value=>state.dialog=value,setDialogDone:value=>state.dialogDone=value,setStorageWarning(){}};
+ const controller=createQuestDialogueController({nodes:{overlay:{}},getContext:()=>state,model:()=>({}),
+  renderDialogue:(a,b,c,cb)=>callbacks=cb,close:()=>{events.push('close');state.dialog=null;},
+  persist:()=>{try{A.saveLocal(state.save,roleStorage);}catch{}},queueCloudSave:()=>events.push('cloud'),paintHud(){},
+  safely:fn=>{try{return fn();}catch(error){if(!fail)throw error;events.push('error');return false;}},
+  toast:()=>events.push('toast'),showRewards:()=>events.push('reward'),islandSocial:()=>({activity:()=>events.push('social')}),
+  petScene:()=>({dialogue(){}}),dialogueVoice:{speak(){}},missingRewardPets:()=>[],loadPet(){},
+  rewardFeedback:{hasPendingItems:false},opening:{},wordLearning:{refreshWordGoals(){}},languageAdventure:{open(){}},
+ });
+ controller.paintDialogue();callbacks[catalog?'finishCatalog':'finishQuest'](target);
+ for(let step=0;state.dialog.index+1<state.dialog.lines.length;step++){
+  assert.ok(step<100,'dialogue must advance within its finite lines');await controller.nextDialogue();
+ }
+ const before=structuredClone(state.save),dialog=state.dialog;
+ await controller.nextDialogue();
+ assert.deepEqual(state.save,before);assert.equal(disk.size,0);assert.equal(state.dialog,dialog);
+ assert.equal(typeof state.dialogDone,'function');assert.deepEqual(events,['error']);
+ fail=false;events.length=0;await controller.nextDialogue();
+ assert.equal(state.save.quests[target.id].claimed,true);assert.equal(state.dialog,null);
+ assert.equal(events.filter(e=>e==='reward').length,1);assert.equal(events.filter(e=>e==='social').length,1);
+ const persisted=[...disk.values()].map(value=>{try{return JSON.parse(value);}catch{return null;}}).find(value=>value?.inventory);
+ assert.ok(persisted);assert.equal(persisted.quests[target.id].claimed,true);
+ assert.deepEqual(persisted.inventory,state.save.inventory);
+ const restored=A.parseSave(JSON.stringify(persisted),content),claimed=structuredClone(restored);
+ A.applyAction(restored,content,{type:catalog?'claim-catalog':'claim',questId:target.id,npcId:target.endNpc});
+ assert.deepEqual(restored,claimed);
+});
+
+for(const type of ['accept','accept-catalog','talk'])test(`NPC ${type} keeps progress and dialogue retryable after failed storage`,async()=>{
+ const save=A.createAdventure(content),target=type==='accept'?content.quests.find(q=>q.id===63000):content.catalogQuests.byId[type==='talk'?61129:61153];
+ if(type!=='accept'){save.xp=content.progression.xpThresholds.at(-1);A.syncProgression(save,content);}
+ if(type==='talk')A.applyAction(save,content,{type:'accept-catalog',questId:target.id,npcId:target.startNpc});
+ const disk=new Map(),events=[];let fail=true,callbacks;
+ const state={save,assets:{content,dataset},stage:'world',roleStorage:{getItem:key=>disk.get(key)??null,setItem:(key,value)=>{if(fail)throw Error('quota');disk.set(key,value);}},dialog:{npcId:type==='talk'?target.talks[0].npcId:target.startNpc},
+  setSave:next=>state.save=next,setDialog:value=>state.dialog=value,setDialogDone:value=>state.dialogDone=value,setStorageWarning(){}};
+ const controller=createQuestDialogueController({nodes:{overlay:{}},getContext:()=>state,model:()=>({}),
+  renderDialogue:(a,b,c,cb)=>callbacks=cb,close:()=>{events.push('close');state.dialog=null;},
+  persist:()=>{try{A.saveLocal(state.save,state.roleStorage);}catch{}},queueCloudSave:()=>events.push('cloud'),paintHud(){},
+  safely:fn=>{try{return fn();}catch(error){if(!fail)throw error;events.push('error');return false;}},
+  toast:()=>events.push('toast'),petScene:()=>({dialogue(){}}),dialogueVoice:{speak(){}},missingRewardPets:()=>[],loadPet(){},
+  rewardFeedback:{hasPendingItems:false},opening:{},wordLearning:{refreshWordGoals(){}},languageAdventure:{open(){}},onTrack(){},
+ });
+ controller.paintDialogue();
+ if(type==='talk')callbacks.questTalk(target,target.talks[0]);else callbacks[type==='accept'?'startQuest':'startCatalog'](target);
+ for(let step=0;state.dialog?.index+1<state.dialog?.lines.length;step++){
+  assert.ok(step<100,'dialogue must advance within its finite lines');await controller.nextDialogue();
+ }
+ const before=structuredClone(state.save),dialog=state.dialog;
+ await controller.nextDialogue();
+ assert.deepEqual(state.save,before);assert.equal(disk.size,0);assert.equal(state.dialog,dialog);
+ assert.equal(typeof state.dialogDone,'function');assert.deepEqual(events,['error']);
+ fail=false;events.length=0;await controller.nextDialogue();
+ assert.equal(state.save.quests[target.id].accepted,true);
+ if(type==='talk')assert.equal(state.save.quests[target.id].progress[`talk:${target.talks[0].npcId}`],1);
+ const persisted=[...disk.values()].map(value=>{try{return JSON.parse(value);}catch{return null;}}).find(value=>value?.inventory);
+ assert.ok(persisted);assert.deepEqual(persisted.quests,state.save.quests);
+ assert.equal(events.filter(e=>e==='error').length,0);
+});
+
+for(const claim of [false,true])for(const missing of [false,true])test(`tracker ${claim?'claim':'accept'} with ${missing?'missing':'unplaced'} NPC retries a failed write`,()=>{
+ const c=structuredClone(content),target=c.catalogQuests.byId[61153],save=A.createAdventure(c);
+ save.xp=c.progression.xpThresholds.at(-1);A.syncProgression(save,c);save.inventory[17107]=1;
+ if(claim)A.applyAction(save,c,{type:'accept-catalog',questId:target.id,npcId:target.startNpc});
+ const npcId=claim?target.endNpc:target.startNpc;
+ if(missing)delete c.npcs[npcId];else c.npcs[npcId]={...c.npcs[npcId],id:npcId,zone:save.zone};
+ const disk=new Map(),events=[];let fail=true;
+ const state={save,assets:{content:c,dataset},world:{npcs:[]},stage:'world',
+  roleStorage:{getItem:key=>disk.get(key)??null,setItem:(key,value)=>{if(fail)throw Error('quota');disk.set(key,value);}},
+  setSave:next=>state.save=next,setStorageWarning:value=>state.storageWarning=value};
+ const controller=createQuestDialogueController({nodes:{},getContext:()=>state,close(){},paintHud(){},
+  persist:()=>{try{A.saveLocal(state.save,state.roleStorage);}catch{state.storageWarning=true;}},queueCloudSave:()=>events.push('cloud'),
+  safely:fn=>{try{return fn();}catch(error){if(!fail)throw error;events.push('error');return false;}},
+  toast:()=>events.push('toast'),showRewards:()=>events.push('reward'),
+ });
+ const before=structuredClone(save);controller.track(target.id,{pin:false});
+ assert.deepEqual(state.save,before);assert.equal(disk.size,0);assert.deepEqual(events,['error']);
+ fail=false;events.length=0;controller.track(target.id,{pin:false});
+ assert.equal(state.save.quests[target.id].accepted,true);assert.equal(!!state.save.quests[target.id].claimed,claim);
+ assert.equal(events.filter(e=>e==='reward').length,claim?1:0);assert.equal(events.filter(e=>e==='toast').length,1);
+ const persisted=[...disk.values()].map(value=>{try{return JSON.parse(value);}catch{return null;}}).find(value=>value?.inventory);
+ assert.ok(persisted);assert.deepEqual(persisted.quests,state.save.quests);assert.deepEqual(persisted.inventory,state.save.inventory);
+});
 
 test('cooking and its daily bounty survive failed writes, reload and duplicate claim',()=>{
  const save=A.createAdventure(content,{seed:51});Object.assign(save.inventory,{17107:1,100:100});
@@ -127,6 +225,46 @@ test('actual fishing delivery atomically consumes jellyfish, grants rewards and 
   assert.equal(next.xp,before.xp+2000);
  });
 });
+for(const type of ['starter','formation','pet-deck','pet-appearance'])test(`actual ${type} preserves companion state after a rejected write and commits on retry`,()=>{
+ const save=A.createAdventure(content,{starter:type==='starter'?null:'dragon_green'});
+ const petId=Object.keys(save.pets)[0];
+ if(type==='pet-appearance')save.pets[petId].level=20;
+ const action=type==='starter'?{type,petId:'dragon_green'}:
+  type==='formation'?{type,slots:[null,null,null,petId],heroSlot:3}:
+  type==='pet-deck'?{type,petId,deck:[{...save.pets[petId].deck[0],count:1}]}:{type,petId,stage:1};
+ const before=structuredClone(save),expected=structuredClone(save);
+ A.applyAction(expected,content,action);assert.notDeepEqual(expected,before);
+ const {state,disk,controller,allowWrite}=harness(save);
+ assert.equal(controller.action(action),false);assert.deepEqual(state.save,before);assert.equal(disk.size,0);
+ allowWrite();assert.equal(controller.action(action),true);
+ const persisted=[...disk.values()].map(value=>{try{return JSON.parse(value);}catch{return null;}}).find(value=>value?.inventory);
+ assert.ok(persisted);
+ for(const key of ['pets','formation','heroSlot','starterChosen']){
+  assert.deepEqual(state.save[key],expected[key],key);
+  assert.deepEqual(persisted[key],expected[key],`persisted ${key}`);
+ }
+});
+for(const type of ['equip','unequip','ride','dismount'])test(`actual ${type} preserves the active loadout after a rejected write and commits on retry`,()=>{
+ const save=A.createAdventure(content);save.xp=4654;A.syncProgression(save,content);
+ save.inventory[1912]=1;
+ const mountId=Number(Object.keys(content.mountByItem).find(id=>content.mountByItem[id].art?.cdn));
+ assert.ok(mountId);save.inventory[mountId]=1;
+ if(type==='unequip')A.applyAction(save,content,{type:'equip',itemId:1912});
+ if(type==='dismount')A.applyAction(save,content,{type:'ride',itemId:mountId});
+ const action=type==='equip'?{type,itemId:1912}:type==='unequip'?{type,slot:content.items[1912].slot}:type==='ride'?{type,itemId:mountId}:{type};
+ const before=structuredClone(save),expected=structuredClone(save);
+ A.applyAction(expected,content,action);
+ const {state,disk,controller,allowWrite}=harness(save);
+ assert.equal(controller.action(action),false);
+ assert.deepEqual(state.save,before);
+ assert.equal(disk.size,0);
+ allowWrite();assert.ok(controller.action(action));
+ for(const key of ['equipment','equipmentGuids','equipmentInstances','deck','mountId'])assert.deepEqual(state.save[key],expected[key],key);
+ const persisted=[...disk.values()].map(value=>{try{return JSON.parse(value);}catch{return null;}}).find(value=>value?.inventory);
+ assert.ok(persisted);
+ for(const key of ['equipment','equipmentGuids','equipmentInstances','deck','mountId'])assert.deepEqual(persisted[key],expected[key],`persisted ${key}`);
+});
+
 test('actual equipment upgrade preserves beans and enhancement when storage rejects, then commits both',()=>{
  const save=A.createAdventure(content);save.xp=4654;A.syncProgression(save,content);
  save.inventory[1912]=1;save.inventory[17213]=500;
@@ -187,4 +325,45 @@ for(const type of ['pet-food-put','pet-food-feed','pet-food-take'])test(type+' p
  allowWrite();assert.equal(controller.action(action),true);assert.deepEqual(state.save,expected);
  const persisted=[...disk.values()].map(value=>{try{return JSON.parse(value);}catch{return null;}}).find(value=>value?.inventory);
  assert.deepEqual(persisted.inventory,expected.inventory);assert.deepEqual(persisted.petFoodSlots,expected.petFoodSlots);assert.deepEqual(persisted.pets,expected.pets);
+});
+
+for(const kind of ['accept','accept-catalog','talk','abandon-chapter','abandon-catalog','pin','unpin'])test(kind+' through the shared action route preserves progress after failed storage',()=>{
+ const save=A.createAdventure(content);save.xp=content.progression.xpThresholds.at(-1);A.syncProgression(save,content);
+ const chapter=content.quests.find(q=>q.id===63000),catalog=content.catalogQuests.byId[kind==='talk'?61129:61153];
+ let action;
+ if(kind==='accept')action={type:'accept',questId:chapter.id,npcId:chapter.startNpc};
+ else if(kind==='accept-catalog')action={type:kind,questId:catalog.id,npcId:catalog.startNpc};
+ else if(kind==='abandon-chapter'){
+  A.applyAction(save,content,{type:'accept',questId:chapter.id,npcId:chapter.startNpc});
+  action={type:'abandon-quest',questId:chapter.id};
+ }else{
+  if(kind!=='pin')A.applyAction(save,content,{type:'accept-catalog',questId:catalog.id,npcId:catalog.startNpc});
+  if(kind==='talk')action={type:'talk',npcId:catalog.talks[0].npcId};
+  if(kind==='abandon-catalog')action={type:'abandon-quest',questId:catalog.id};
+  if(kind==='pin'){delete save.trackedQuestIds;action={type:'track-catalog',questId:catalog.id};}
+  if(kind==='unpin'){save.trackedQuestIds=[catalog.id];action={type:'track-catalog',questId:catalog.id,remove:true};}
+ }
+ const before=structuredClone(save),expected=structuredClone(save);A.applyAction(expected,content,action);
+ assert.notDeepEqual(expected,before,'fixture changes real quest progress or pins');
+ const {state,disk,controller,allowWrite}=harness(save);
+ assert.equal(controller.action(action),false);assert.deepEqual(state.save,before);assert.equal(disk.size,0);
+ allowWrite();assert.ok(controller.action(action));assert.deepEqual(state.save,expected);
+ const persisted=[...disk.values()].map(value=>{try{return JSON.parse(value);}catch{return null;}}).find(value=>value?.inventory);
+ assert.deepEqual(persisted.quests,expected.quests);assert.deepEqual(persisted.trackedQuestIds,expected.trackedQuestIds);
+});
+
+for(const kind of ['magic-star-follow','mount-visibility','teachDeck','teachUpgrade'])test(kind+' setting only changes after successful storage',()=>{
+ const save=A.createAdventure(content),before=structuredClone(save),{state,disk,controller,feedback,allowWrite}=harness(save);
+ const invoke=()=>kind==='magic-star-follow'?controller.action({type:kind,follow:false}):kind==='mount-visibility'?controller.action({type:kind,hidden:true}):controller.seenGuide(kind);
+ assert.equal(invoke(),false);assert.deepEqual(state.save,before);assert.equal(disk.size,0);assert.deepEqual(feedback,[]);
+ allowWrite();assert.equal(invoke(),true);
+ const expected=structuredClone(before);
+ if(kind==='magic-star-follow')expected.magicStarFollow=false;
+ else if(kind==='mount-visibility')expected.mountHidden=true;
+ else expected.tips[kind]=true;
+ assert.deepEqual(state.save,expected);
+ const persisted=[...disk.values()].map(value=>{try{return JSON.parse(value);}catch{return null;}}).find(value=>value?.inventory);
+ assert.ok(persisted);
+ for(const key of ['magicStarFollow','mountHidden','tips'])assert.deepEqual(persisted[key],expected[key]);
+ assert.equal(feedback.filter(row=>row==='cloud').length,1);
 });

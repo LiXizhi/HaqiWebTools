@@ -2,8 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {renderForgeCommission} from '../js/views/adventure/view_forge_commission.js';
 import {renderEconomyLedger} from '../js/views/adventure/view_economy_ledger.js';
+import {economySnapshot,recordEconomyChange} from '../js/adventure_economy_ledger_core.js';
 import {FORGE_SITE} from '../js/forge_commission_core.js';
+import {readFileSync} from 'node:fs';
+import {fill,setTranslator} from '../js/locale_runtime.js';
+import {lookup,parseLocaleFile} from '../js/locale_core.js';
 const now=new Date(2026,10,26,12).getTime();
+for(const locale of ['zh','en','ja','ko'])test('commission quantities and practice labels use UI locale independently of learning language: '+locale,()=>{
+ const dict=locale==='zh'?null:parseLocaleFile(readFileSync(new URL('../data/adventure/locale/'+locale+'.txt',import.meta.url),'utf8'));
+ setTranslator(key=>dict?lookup(key,locale,{[locale]:dict}):key);
+ try{
+  const gather=view({language:'en'});
+  assert.ok(gather.text.includes(fill('每次获得草药 ×{count}，不收奇豆。请按线索选出材料。',{count:3}).text));
+  assert.ok(gather.text.includes(fill('准备委托 {step} / 4 · 莫尼转交的修复信',{step:1}).text));
+  const herbs=gather.nodes.find(n=>n.attrs['data-forge-choice']==='herb');herbs.click();assert.deepEqual(gather.calls,[{step:'gather',choice:'herb',language:'en'}]);
+  const report=view({phase:'report',language:'en'}),claim=report.buttons.find(n=>n.children[0]===fill('寄出回信 · 领取 {coins} 奇豆与 {essence} 精华',{coins:80,essence:2}).text);
+  assert.ok(claim);claim.click();assert.deepEqual(report.calls,[{step:'report'}]);
+  const cook=view({phase:'cook',language:'en'}),input=cook.nodes.find(n=>n.tag==='input');
+  assert.ok(input.attrs['aria-label']);
+  if(dict){assert.doesNotMatch(gather.text,/准备委托 1|每次获得草药/);assert.doesNotMatch(input.attrs['aria-label'],/用英语写出茶/);}
+ }finally{setTranslator(null);}
+});
 function view({phase='gather',near=true,pending=false,buff,day='2026-11-26',language='en',teaPractice}={}){
  const nodes=[],calls=[];
  const el=(tag,cls='',...children)=>{const node={tag,className:cls,children,attrs:{},append(...items){this.children.push(...items);},setAttribute(k,v){this.attrs[k]=v;}};nodes.push(node);return node;};
@@ -66,5 +85,25 @@ test('ledger visibly separates repeat income and shows real material costs witho
  renderEconomyLedger(ui.root,ui.save,ui.content,{el:ui.el});
  const summary=ui.nodes.find(n=>n.className==='economy-summary');assert.ok(summary);
  assert.deepEqual(summary.children.map(n=>n.children.map(c=>c.children[0])),[['奇豆收入','115'],['其中首次奖励','80'],['可重复活动收入','35'],['奇豆支出','40']]);
- assert.ok(ui.nodes.some(n=>n.children.includes('草药 -3，奇豆 -40')));
+ assert.ok(ui.nodes.some(n=>n.children.includes('草药 -3, 奇豆 -40')));
+});
+
+for(const locale of ['zh','en','ja','ko'])test('localized ledger separates real first-time gains, repeatable gains and spending: '+locale,()=>{
+ const dict=locale==='zh'?null:parseLocaleFile(readFileSync(new URL('../data/adventure/locale/'+locale+'.txt',import.meta.url),'utf8'));
+ setTranslator(key=>dict?lookup(key,locale,{[locale]:dict}):key);
+ try{
+  const ui=view(),save=ui.save;save.inventory[100]=1000;save.gatherPantry={herb:3};
+  for(const [source,coins,herbs] of [['forge-commission',80,0],['hunt-victory',35,0],['campfire-cook',-40,-3]]){
+   const snapshot=economySnapshot(save);save.inventory[100]+=coins;save.gatherPantry.herb+=herbs;assert.equal(recordEconomyChange(save,snapshot,source),true);
+  }
+  const before=JSON.stringify(save);renderEconomyLedger(ui.root,save,ui.content,{el:ui.el});assert.equal(JSON.stringify(save),before);
+  const summary=ui.nodes.find(n=>n.className==='economy-summary');
+  assert.deepEqual(summary.children.map(n=>n.children[1].children[0]),['115','80','35','40']);
+  const totals=ui.nodes.find(n=>n.tag==='p'&&n.children.some(v=>typeof v==='string'&&v.includes('60'))).children[0];
+  assert.ok(totals.includes('3'));assert.ok(totals.includes({zh:'累计记录',en:'Recorded',ja:'累計',ko:'총'}[locale]));
+  const headings=ui.nodes.filter(n=>n.tag==='strong').map(n=>n.children[0]);
+  assert.ok(headings.some(v=>v.includes({zh:'首次奖励',en:'First-time reward',ja:'初回報酬',ko:'최초 보상'}[locale])));
+  const cost=ui.nodes.find(n=>n.tag==='p'&&n.children.some(v=>typeof v==='string'&&v.includes('-3')&&v.includes('-40'))).children[0];
+  if(locale==='en'){assert.doesNotMatch(cost,/[\u4e00-\u9fff]/);assert.ok(headings.every(v=>!/[\u4e00-\u9fff]/.test(v)));}
+ }finally{setTranslator(null);}
 });

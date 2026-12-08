@@ -1,3 +1,5 @@
+import {parseLocaleFile} from '../js/locale_core.js';
+import {tr,fill,setTranslator} from '../js/locale_runtime.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -60,4 +62,25 @@ test('conditions button navigates only on click and never grants rewards',()=>{
     node.children.at(-1).onClick();
     assert.deepEqual(panels,['membership']);
     assert.deepEqual(save,before);
+});
+
+for(const language of ['zh-CN','en','ja','ko'])test('membership summary respects claim state in '+language,()=>{
+ const table=language==='zh-CN'?{}:parseLocaleFile(readFileSync(new URL('../data/adventure/locale/'+language+'.txt',import.meta.url),'utf8'));
+ const conditions='每角色每周领取一次；法杖需达到魔法星和角色等级，每件只领一次，已拥有不重复发放。';
+ const patterns=['魔法星{level}级 · 本周{amount}仙豆已领取','魔法星{level}级 · 本周可领取{amount}仙豆'];
+ try{
+  if(language!=='zh-CN')for(const key of [...patterns,conditions,linkText])assert.ok(table[key],key);
+  setTranslator(text=>table[text]||text);
+  const panels=[],translatedUi={el:(tag,className,...children)=>ui.el(tag,className,...children.map(child=>typeof child==='string'?tr(child):child)),button:(label,run,className)=>ui.button(tr(label),run,className)};
+  const draw=save=>createShopMembershipSummary({now,assets:{content:{magicStar}},save,membership:active},{panel:panel=>panels.push(panel)},translatedUi);
+  for(const claimed of [false,true]){
+   const save={inventory:{17213:17},magicStarClaims:claimed?{week:magicStarWeek(now)}:{}},before=structuredClone(save),node=draw(save);
+   assert.equal(node.children[0].textContent,fill(patterns[claimed?0:1],{level:1,amount:360}).text);
+   assert.equal(node.children[1].children.join(''),tr(conditions));
+   assert.equal(node.children[2].label,tr(linkText));node.children[2].onClick();assert.deepEqual(save,before);
+   if(language==='en')assert.doesNotMatch(node.children[0].textContent+node.children[1].children.join(''),/[\u4e00-\u9fff]/);
+  }
+  assert.deepEqual(panels,['membership','membership']);
+  assert.equal(draw({magicStarClaims:{week:'bad'}}).children.length,1);
+ }finally{setTranslator(null);}
 });

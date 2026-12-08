@@ -12,6 +12,7 @@ import {forestCommissionAvailable} from '../forest_commission_core.js';
 import {islandPuzzleForLandmark,islandPuzzleStatus} from '../island_puzzles_core.js';
 import {learningParams} from '../language_adventure_core.js';
 import {openingJourney,openingJourneyActive,openingJourneyScene,openingJourneyTarget} from '../opening_journey_core.js';
+import {createSaveCommitter} from '../adventure_reward_persistence.js';
 
 export function createSceneNavigationController({
     nodes,
@@ -21,6 +22,9 @@ export function createSceneNavigationController({
     close=services?.navigation?.close,
     openPanel=services?.navigation?.openPanel,
     persist=services?.persistence?.persist,
+    commitSave=services?.persistence?.commitSave,
+    queueCloudSave=services?.persistence?.queueCloudSave,
+    saveLocal=services?.persistence?.saveLocal,
     paintHud=services?.navigation?.paintHud,
     paintDialogue=services?.navigation?.paintDialogue,
     paintBattle=services?.navigation?.paintBattle,
@@ -52,6 +56,8 @@ export function createSceneNavigationController({
     beginEncounter=A.beginEncounter,
     restorePveBattle=P.restorePveBattle,
 }){
+    const saveCommitter=commitSave?{commitSave}:createSaveCommitter({getContext,saveLocal,queueCloudSave});
+    let encounterEntryTicket=0,invitationTicket=0;
     function interact(target){
         const ctx=getContext();
         const lp=localPlay();
@@ -81,7 +87,7 @@ export function createSceneNavigationController({
             }
             return;
         }
-        persist();
+        if(target.kind!=='encounter')persist();
         if(
             !lp.active
             &&ctx.save.zone==='camp'
@@ -158,36 +164,45 @@ export function createSceneNavigationController({
             toast('{name}：{description}',{name:target.name,description:target.description});
         }
         if(target.kind==='encounter'){
+            const ticket=++encounterEntryTicket;
+            const startStorage=ctx.roleStorage,startEpoch=ctx.roleEpoch;
+            const startRole=ctx.roleStore.catalog.activeId,startOwner=ctx.roleStore.owner;
+            const identityLive=()=>{
+                const c=getContext();
+                return ticket===encounterEntryTicket&&c.roleStorage===startStorage&&c.roleEpoch===startEpoch
+                    &&c.roleStore.catalog.activeId===startRole&&c.roleStore.owner===startOwner;
+            };
             safely(async()=>{
+                if(!identityLive())return;
                 ctx.setEncounterStarting(true);
                 try{
                     perf.start('combat-entry');
                     const nowCtx=getContext();
-                    const startEpoch=nowCtx.roleEpoch;
                     const startWorld=nowCtx.world;
                     const startPosition={...nowCtx.save.position};
                     const startLanguage=nowCtx.save.languageLearning?.target;
-                    const startRole=nowCtx.roleStore.catalog.activeId;
-                    const startOwner=nowCtx.roleStore.owner;
+                    const startLocal=localPlay().active;
                     let learned=null;
                     // Background saves replace the save object; only real lifecycle/input changes cancel entry.
-                    const entryLive=()=>{
+                    const entryLive=(pendingId=null)=>{
                         const c=getContext();
                         const loc=localPlay();
                         return (
-                            c.roleEpoch===startEpoch
+                            identityLive()
                             &&c.world===startWorld
                             &&c.save.languageLearning?.target===startLanguage
                             &&c.roleStore.catalog.activeId===startRole
                             &&c.roleStore.owner===startOwner
                             &&c.stage==='world'
-                            &&!c.save.pendingEncounter
+                            &&(pendingId?c.save.pendingEncounter?.id===pendingId:!c.save.pendingEncounter)
                             &&!c.panel
                             &&!c.dialog
                             &&!languageAdventure.active
                             &&!c.characterChat.active
                             &&!c.secondCharacterChat?.active
                             &&!loc.paused
+                            &&loc.active===startLocal
+                            &&!globalThis.document?.hidden
                             &&!c.keys.size
                             &&!c.joystick.x
                             &&!c.joystick.y
@@ -209,23 +224,21 @@ export function createSceneNavigationController({
                     if(!entryLive())return;
                     const readyCtx=getContext();
                     const m=membership().state;
-                    beginEncounter(readyCtx.save,readyCtx.assets.content,target.id,{
-                        keepworkVip:m.isVip,
-                        expiresAt:m.expiresAt,
-                        now:Date.now(),
-                    });
-                    const languageTicket=languageTasks.battleTicket(target.id);
-                    if(languageTicket)readyCtx.save.pendingEncounter.languageTask=languageTicket;
-                    wordLearning.attachBattleWordCards(
-                        readyCtx.save.pendingEncounter,
-                        learned,
-                        readyCtx.assets.content.balanceParams,
-                        readyCtx.save.languageLearning.target,
-                    );
-                    persist();
-                    const nextBattle=localPlay().active
-                        ?await localPlay().beginBattle()
-                        :restorePveBattle(readyCtx.assets.dataset,readyCtx.assets.content,readyCtx.save.pendingEncounter);
+                    let nextBattle;
+                    const committed=saveCommitter.commitSave(next=>{
+                        beginEncounter(next,readyCtx.assets.content,target.id,{
+                            keepworkVip:m.isVip,expiresAt:m.expiresAt,now:Date.now(),
+                        });
+                        const languageTicket=languageTasks.battleTicket(target.id);
+                        if(languageTicket)next.pendingEncounter.languageTask=languageTicket;
+                        wordLearning.attachBattleWordCards(next.pendingEncounter,learned,
+                            readyCtx.assets.content.balanceParams,next.languageLearning.target);
+                        if(!startLocal)nextBattle=restorePveBattle(readyCtx.assets.dataset,readyCtx.assets.content,next.pendingEncounter);
+                    },{expected:{save:readyCtx.save,epoch:startEpoch,owner:startOwner,roleId:startRole},mutateInPlace:true,paint:'none'});
+                    if(!committed||committed.skipped||committed.rejected)return;
+                    const pendingId=readyCtx.save.pendingEncounter.id;
+                    if(startLocal)nextBattle=await localPlay().beginBattle();
+                    if(!nextBattle||!entryLive(pendingId))return;
                     readyCtx.setBattle(nextBattle);
                     readyCtx.setStage('battle');
                     close();
@@ -241,7 +254,7 @@ export function createSceneNavigationController({
                     if(localPlay().active)paintBattle();
                     else battleIntro.open(nextBattle,readyCtx.assets);
                 }finally{
-                    getContext().setEncounterStarting(false);
+                    if(identityLive())getContext().setEncounterStarting(false);
                 }
             });
         }
@@ -275,6 +288,7 @@ export function createSceneNavigationController({
         const role=ctx.roleStore?.catalog.activeId;
         const epoch=ctx.roleEpoch;
         const owner=ctx.roleStore?.owner;
+        const storage=ctx.roleStorage;
         const from={...ctx.save.position};
         heroNavigation.request(ctx.world,from,target,{
             roleId:role,
@@ -282,6 +296,7 @@ export function createSceneNavigationController({
                 const c=getContext();
                 return (
                     c.roleEpoch===epoch
+                    &&c.roleStorage===storage
                     &&c.roleStore?.owner===owner
                     &&c.world===currentWorld
                     &&c.roleStore?.catalog.activeId===role
@@ -362,11 +377,22 @@ export function createSceneNavigationController({
         if(!npc)return false;
         const target={...npc,kind:'npc'};
         close();
+        heroNavigation.cancel();
         ctx.clearMovementPath();
-        void languageAdventure
-            .prepare(target)
-            .then(prepared=>{
-                if(!prepared||!languageAdventure.preparedValid(prepared))return;
+        const ticket=++invitationTicket,storage=ctx.roleStorage,epoch=ctx.roleEpoch,owner=ctx.roleStore?.owner,roleId=ctx.roleStore?.catalog.activeId,world=ctx.world,zone=ctx.save.zone;
+        const settings={...ctx.save.languageLearning},from={...ctx.save.position},intent=heroNavigation.intentVersion;
+        const live=()=>{
+            const now=getContext();
+            return ticket===invitationTicket&&now.roleStorage===storage&&now.roleEpoch===epoch&&now.roleStore?.owner===owner&&now.roleStore?.catalog.activeId===roleId&&now.world===world&&now.stage==='world'&&now.save.zone===zone
+                &&now.save.languageLearning?.enabled&&now.save.languageLearning.target===settings.target&&now.save.languageLearning.native===settings.native
+                &&heroNavigation.intentVersion===intent&&!now.panel&&!now.dialog&&!now.encounterStarting&&!languageAdventure.active&&!now.characterChat?.active&&!now.secondCharacterChat?.active&&!localPlay().paused&&!document.hidden
+                &&!now.keys.size&&!now.joystick.x&&!now.joystick.y&&!now.heldPointer?.active&&W.distance(from,now.save.position)<1;
+        };
+        void (async()=>{
+                let prepared;
+                try{prepared=await languageAdventure.prepare(target);}
+                catch(error){if(live())toast(error.message);return;}
+                if(!live()||!prepared||!languageAdventure.preparedValid(prepared))return;
                 const nowCtx=getContext();
                 if(W.distance(nowCtx.save.position,target)<=learningParams(nowCtx.assets.content).interactionRange){
                     languageAdventure.greet(prepared,performance.now());
@@ -381,8 +407,7 @@ export function createSceneNavigationController({
                     }
                     getContext().setTalkApproach(prepared);
                 });
-            })
-            .catch(error=>toast(error.message));
+        })().catch(error=>{if(live())toast(error.message);});
         return true;
     }
 
@@ -393,27 +418,26 @@ export function createSceneNavigationController({
         const currentSave=ctx.save;
         const currentWorld=ctx.world;
         const position={...ctx.save.position};
+        const storage=ctx.roleStorage,roleEpoch=ctx.roleEpoch;
+        const owner=ctx.roleStore?.owner,roleId=ctx.roleStore?.catalog?.activeId;
+        const live=()=>{
+            const c=getContext();
+            return epoch===c.fishingLoadEpoch&&c.save===currentSave&&c.world===currentWorld
+                &&c.roleStorage===storage&&c.roleEpoch===roleEpoch
+                &&c.roleStore?.owner===owner&&c.roleStore?.catalog?.activeId===roleId
+                &&c.stage==='world'&&!c.panel&&!c.dialog&&!document.hidden
+                &&!c.keys.size&&!c.path.length&&!c.destination
+                &&!c.joystick?.x&&!c.joystick?.y&&!c.heldPointer?.active
+                &&W.distance(c.save.position,position)<=1;
+        };
         try{
+            if(!live())return;
             if(!ctx.assets.content.fishing)toast('正在准备钓鱼…');
             await ctx.assets.loadFishing();
-            const c=getContext();
-            if(
-                epoch!==c.fishingLoadEpoch
-                ||c.save!==currentSave
-                ||c.world!==currentWorld
-                ||c.stage!=='world'
-                ||c.panel
-                ||c.dialog
-                ||document.hidden
-                ||c.keys.size
-                ||c.path.length
-                ||W.distance(c.save.position,position)>1
-            ){
-                return;
-            }
+            if(!live())return;
             sceneFishing.start(water,model());
         }catch{
-            if(epoch===getContext().fishingLoadEpoch)toast('钓鱼数据加载失败，请再次点击海面重试。');
+            if(live())toast('钓鱼数据加载失败，请再次点击海面重试。');
         }
     }
 

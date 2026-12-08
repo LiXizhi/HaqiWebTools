@@ -6,6 +6,7 @@ import * as A from '../js/adventure_core.js';
 import { installCatalogQuests } from '../js/adventure_catalog_quests_core.js';
 import { installNpcCatalog } from '../js/adventure_npc_core.js';
 import { createQuestDialogueController } from '../js/adventure/quest_dialogue_controller.js';
+import { createSaveCommitter } from '../js/adventure_reward_persistence.js';
 
 const read = name => JSON.parse(fs.readFileSync(new URL(`../data/adventure/${name}.json`, import.meta.url)));
 
@@ -13,13 +14,15 @@ function fixture(kind) {
     const content = read('chapter');
     installCatalogQuests(content, read('quest-runtime'));
     installNpcCatalog(content, read('npc-catalog'));
-    const save = A.createAdventure(content, { name: '跨岛导航' });
+    let save = A.createAdventure(content, { name: '跨岛导航' });
     save.xp = content.progression.xpThresholds.at(-1);
     A.syncProgression(save, content);
     save.zone = 'ice';
     const id = kind === 'puzzle' ? 'island-puzzle:hanzi-road' : kind === 'catalog' ? 61099 : 63000;
     const targetZone = kind === 'puzzle' ? 'hanzi' : content.npcs[(kind === 'catalog' ? content.catalogQuests.byId[id] : content.quests.find(q => q.id === id)).startNpc].zone;
     const state = { save, roleEpoch: 1, stage: 'world', world: {}, assets: { content } };
+    state.roleStorage = { getItem: () => null, setItem() {} };
+    state.setSave = next => { save = next; state.save = next; };
     const walks = [], panels = [], travels = [];
     let resolve;
     const controller = createQuestDialogueController({
@@ -27,7 +30,7 @@ function fixture(kind) {
         walkTo: target => walks.push(target), openPanel: (...args) => panels.push(args),
         travel: zone => { travels.push(zone); return new Promise(done => { resolve = done; }); },
     });
-    return { state, save, id, walks, panels, travels, controller,
+    return { state, get save() { return save; }, id, walks, panels, travels, controller,
         arrive() {
             save.zone = targetZone;
             state.world = { npcs: [{ id: 36211, x: 2, y: 3 }], landmarks: [{ name: '石头路', x: 3, y: 4 }] };
@@ -68,9 +71,12 @@ for (const reason of ['confirmed', 'cancelled', 'role-changed', 'epoch-changed',
     test(`travel confirmation is safe when ${reason}`, async () => {
         let resolve;
         const state = { save: { zone: 'town' }, assets: { content: {} }, world: {}, roleEpoch: 1, stage: 'world' };
+        state.roleStorage = { getItem: () => null, setItem() {} };
+        state.setSave = next => { state.save = next; };
         const calls = [];
         const context = vm.createContext({
             getContext: () => state, safely: fn => fn(), travelStatus: () => ({ allowed: true, requiresConfirmation: true }),
+            saveCommitter: createSaveCommitter({ getContext: () => state }),
             askAdventureConfirm: () => new Promise(done => { resolve = done; }), tr: s => s,
             dungeonFor: () => null, A: { applyAction: (...args) => calls.push(args) },
             earth: { resetSession() {} }, enterWorld() {}, showTeleportEffect() {}, toast() {}, islandName: s => s,

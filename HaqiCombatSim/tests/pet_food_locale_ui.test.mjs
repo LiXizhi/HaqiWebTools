@@ -53,16 +53,22 @@ test('food slot detail translates the feed action and keeps the selected slot an
  }
  globalThis.document={createElement:tag=>node(tag),createElementNS:(_ns,tag)=>node(tag)};
  try{
-  for(const language of ['en','ja','ko']){
-   const table=parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+language+'.txt',import.meta.url),'utf8'));
+  for(const language of ['zh-CN','en','ja','ko']){
+   const table=language==='zh-CN'?{}:parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+language+'.txt',import.meta.url),'utf8'));
    setTranslator(text=>table[text]||text);
    const parent=node('main'),calls=[];
    const save={inventory:{},pets:{companion:{hunger:99,speciesId:'gululu'}},petFoodSlots:[null,{itemId:17172,count:5}]};
-   const box=renderPetFood(parent,{save,assets:{content:{items:{17172:{name:'口粮'}},pets:{gululu:{name:'咕噜噜'}}}}},{action:a=>calls.push(a)},{el:node,button:(text,run,cls)=>({...node('button',cls,text),run}),art:()=>node('canvas')});
+   const box=renderPetFood(parent,{save,assets:{content:{balanceParams:{version:'kids',adventure:{feedThreshold:47}},items:{17172:{name:'口粮'}},pets:{gululu:{name:'咕噜噜'}}}}},{action:a=>calls.push(a)},{el:node,button:(text,run,cls)=>({...node('button',cls,text),run}),art:()=>node('canvas')});
    box.children.find(n=>n.className==='pet-food-slots').children[1].run();
    const dialog=parent.children[0],footer=dialog.children.find(n=>n.className==='equipment-detail-footer'),feed=footer.children[0];
-   assert.ok(table['喂{pet}一份口粮']);
-   assert.equal(feed.children[0],table['喂{pet}一份口粮'].replace('{pet}',table['咕噜噜']||'咕噜噜'));
+   const body=dialog.children.find(n=>n.className==='equipment-detail');
+   for(const paragraph of body.children.slice(0,2)){
+    const source=paragraph.dataset.zh.replace('47','{threshold}');if(language!=='zh-CN')assert.ok(table[source],language+': missing feeding explanation');
+    assert.equal(paragraph.textContent,(table[source]||source).replace('{threshold}','47'));
+   }
+   assert.ok(body.children[0].textContent.includes('47'));
+   if(language!=='zh-CN')assert.ok(table['喂{pet}一份口粮']);
+   assert.equal(feed.children[0],(table['喂{pet}一份口粮']||'喂{pet}一份口粮').replace('{pet}',table['咕噜噜']||'咕噜噜'));
    feed.run();assert.deepEqual(calls,[{type:'pet-food-feed',slot:1,petId:'companion'}]);assert.equal(dialog.open,false);
   }
  }finally{globalThis.document=originalDocument;setTranslator(null);}

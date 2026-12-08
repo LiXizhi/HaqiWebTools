@@ -4,6 +4,7 @@ import { setTranslator,notifyTranslation } from './locale_runtime.js';
 
 const dictionaries = {};
 const loading = new Map();
+const failed = new Set();
 let display = 'zh-CN';
 let learning = null;
 let tooltip;
@@ -15,17 +16,18 @@ export function hasLocale(id) {
     return id === 'zh-CN' || Object.hasOwn(dictionaries, id);
 }
 
-export async function loadLocaleFiles(ids = [], fetchText = defaultFetch) {
-    await Promise.all(ids.map(id => ensureLocale(id, fetchText)));
+export async function loadLocaleFiles(ids = [], fetchText = defaultFetch, {retryFailed = false} = {}) {
+    await Promise.all(ids.map(id => ensureLocale(id, fetchText, retryFailed)));
     applyTranslator();
 }
 
-function ensureLocale(id, fetchText) {
+function ensureLocale(id, fetchText, retryFailed) {
     if (!id || id === 'zh-CN' || Object.hasOwn(dictionaries, id)) return Promise.resolve();
     if (loading.has(id)) return loading.get(id);
-    const task = fetchText(`./data/adventure/locale/${id}.txt`)
-        .then(text => { dictionaries[id] = parseLocaleFile(text); })
-        .catch(() => { dictionaries[id] = {}; })
+    if (failed.has(id) && !retryFailed) return Promise.resolve();
+    const task = Promise.resolve().then(() => fetchText(`./data/adventure/locale/${id}.txt`))
+        .then(text => { dictionaries[id] = parseLocaleFile(text); failed.delete(id); })
+        .catch(() => { failed.add(id); })
         .finally(() => loading.delete(id));
     loading.set(id, task);
     return task;

@@ -3,11 +3,12 @@ import {clearSegment,findPathSteps} from './adventure_world_core.js';
 // One lazy hero worker reuses the island path protocol/algorithm. The fallback
 // drains the same iterator in short slices, including graph and visibility work.
 export function createIslandHeroNavigation({workerFactory=typeof Worker==='undefined'?null:()=>new Worker(new URL('./island_path_worker.js',import.meta.url),{type:'module'}),schedule=fn=>setTimeout(fn,0),cancelSchedule=clearTimeout,now=()=>performance.now(),budget=2,steps=findPathSteps,clear=clearSegment,setTimer=setTimeout,clearTimer=clearTimeout}={}){
-    let worker=null,failed=false,scene=null,sceneVersion=0,sequence=0,pending=null;
+    let worker=null,failed=false,scene=null,sceneVersion=0,sequence=0,pending=null,intentVersion=0;
     const geometry=world=>[world,world.layout,world.paths,world.trees,world.buildings];
     const same=(a,b)=>a?.length===b?.length&&a.every((v,i)=>v===b[i]);
     function valid(row){return pending===row&&row.isLive()&&same(row.geometry,geometry(row.world));}
     function cancel(){
+        intentVersion++;
         const row=pending;if(!row)return;
         pending=null;if(row.task!==null)cancelSchedule(row.task);clearTimer(row.timer);
         try{worker?.postMessage({type:'cancel',id:row.id});}catch{/* A failed worker is handled on the next request. */}
@@ -49,6 +50,7 @@ export function createIslandHeroNavigation({workerFactory=typeof Worker==='undef
             catch{fail();}
         },
         cancel,
+        get intentVersion(){return intentVersion;},
         dispose(){cancel();worker?.terminate();worker=null;scene=null;},
         stats:()=>({pending:!!pending,worker:!!worker,fallback:failed||!workerFactory}),
     };

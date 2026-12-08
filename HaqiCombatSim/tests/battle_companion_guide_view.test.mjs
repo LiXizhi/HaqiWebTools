@@ -100,7 +100,7 @@ test('battle guide retains its tactical action and refreshes focus away from hid
 test('guide chrome, current step and optional activities use each learning language',()=>{
  try{for(const id of ['en','ja','ko']){
   const dict=parseLocaleFile(fs.readFileSync(new URL(`../data/adventure/locale/${id}.txt`,import.meta.url),'utf8'));
-  setTranslator(value=>lookup(dict,value),id);const f=fixture();f.control('toggle').onclick();
+  setTranslator(value=>lookup(value,id,{[id]:dict}),id);const f=fixture();f.control('toggle').onclick();
   for(const [name,source] of [['more','和伙伴做点别的'],['pet','我的伙伴'],['detour','营地寻宝'],['primary','走向出口']])assert.notEqual(f.control(name).textContent,source);
   assert.notEqual(f.control('close').attributes['aria-label'],'收起抱抱龙引导');
   assert.notEqual(f.root.querySelector('.companion-guide-card').querySelector('p').textContent,'火种已经在避风灯台安顿好了。');
@@ -112,7 +112,7 @@ test('the next wordplay instruction renders with the active UI language and a tr
  try{
   for(const locale of ['en','ja','ko']){
    const dict=parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+locale+'.txt',import.meta.url),'utf8'));
-   setTranslator(key=>lookup(dict,key));
+   setTranslator(key=>lookup(key,locale,{[locale]:dict}));
    const f=fixture();
    for(const textKey of ['先用{language}和它打个招呼。','试着用{language}请它跳一下。','用{language}叫它到你身边来。']){
     f.model.save.guide={textKey,vars:{language:'日语'},text:textKey.replace('{language}','日语'),label:'玩口令',track:'companion-wordplay'};
@@ -134,4 +134,36 @@ test('forest records remain reachable in camp after the commission is complete',
  f.model.save.zone='firebird';f.render();f.control('toggle').onclick();assert.equal(f.control('forest'),null);
  f.model.save.zone='camp';delete f.model.save.forestCommission;f.render();assert.equal(f.control('forest'),null);
  f.model.save.forestCommission={};f.render({battle:true});assert.equal(f.control('forest'),null);
+});
+
+
+for(const lang of ['zh','en','ja','ko'])test('battle guide targets controls independently of translated labels: '+lang,()=>{
+ const dict=lang==='zh'?null:parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+lang+'.txt',import.meta.url),'utf8'));
+ const translate=key=>dict?lookup(key,lang,{[lang]:dict}):key;
+ let selectedAdvice={},battleAdvice={kind:'attack',seqs:[],text:'Try a card.'},active=null,clicks=0;
+ const node=(control,label,extra={})=>({dataset:{battleControl:control},textContent:translate(label),disabled:false,hidden:false,
+  classList:{add(){},remove(){}},focus(){active=this;},addEventListener(){},click(){clicks++;},...extra});
+ const pass=node('pass','跳过本回合'),reselect=node('reselect','重新选择'),cast=node('cast','对敌方施法'),pets=node('pet-cards','使用宠物卡（{count}张）');
+ let controls=[pass,reselect,cast,pets];
+ const root={querySelectorAll(selector){
+  const control=/^\[data-battle-control="(.+)"\]$/.exec(selector);
+  if(control)return controls.filter(n=>n.dataset.battleControl===control[1]);
+  if(selector==='button')return controls;
+  if(selector==='.battle-hand-actions button')return [pets];
+  if(selector==='.hand-focus-actions button')return [reselect];
+  if(selector==='.battle-actions button')return [cast];
+  return [];
+ },querySelector(){return null;}};
+ const context=vm.createContext({companionSelectedAdvice:()=>selectedAdvice,companionBattleAdvice:()=>battleAdvice});
+ vm.runInContext(source.slice(source.indexOf('function battleGuide')),context);
+ const model={battle:{},assets:{dataset:{cards:{}}},selected:{seq:1}};
+ const help=()=>context.battleGuide(root,model).help();
+ selectedAdvice={wait:true,text:'Wait.'};help();assert.equal(active,pass,'selected wait finds skip');
+ selectedAdvice={blocked:true,text:'Blocked.'};help();assert.equal(active,reselect,'blocked card finds reselect');
+ selectedAdvice={text:'Cast.'};help();assert.equal(active,cast,'cast shortcut works after translation');
+ cast.textContent=translate('捕捉怪物');active=null;help();assert.equal(active,cast,'capture uses the same cast control');
+ model.selected=null;help();assert.equal(clicks,1,'empty player hand opens available pet cards');
+ pets.dataset.battleControl='player-cards';battleAdvice={kind:'wait',seqs:[],text:'Wait.'};help();assert.equal(active,pass,'empty hand finds skip');
+ pass.disabled=true;active=null;help();assert.equal(active,null,'disabled controls stay untouched');
+ pass.disabled=false;pass.hidden=true;help();assert.equal(active,null,'hidden controls stay untouched');
 });

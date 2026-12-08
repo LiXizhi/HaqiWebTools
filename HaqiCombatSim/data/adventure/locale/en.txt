@@ -14011,3 +14011,596 @@ Word · 回忆拼写||Word · Recall Spelling
 剧情精英 · 可携一位伙伴||Story elite · Bring one companion
 
 继续挑战 · 下一层略高 1 级||Continue the challenge · next floor is 1 level higher
+任务详情||Quest details
+收起详情||Hide details
+{caster} 的 {card} 被驱散打断||{caster}'s {card} was interrupted by a dispel
+{caster} 的 {card} 施法失误（命中 {accuracy}%），未消耗魔力||{caster}'s {card} fizzled ({accuracy}% accuracy); no pips spent
+手动宠物卡||Manual pet cards
+自动出战||Auto battle
+卡位 {slot}：{name} · {role}||Slot {slot}: {name} · {role}
+同位伙伴的卡牌由你选择，其他阵位自动出牌。||Choose cards from the pet sharing your slot; pets in other slots act automatically.
+等级 {level} · 卡位 {slot} · {role}||Level {level} · Slot {slot} · {role}
+新获得的口粮会优先放入空食槽。自动进食只照顾上阵伙伴：饱食低于 {threshold} 时按卡位顺序进食，先吃左槽再吃右槽。战斗和离线期间暂停自动进食。||New food first goes into an empty tray. Auto-feeding serves pets in your formation: when hunger is below {threshold}, pets eat in slot order, using the left tray before the right. Auto-feeding pauses during battles and while offline.
+手动喂养选择饱食最低且未吃饱的已拥有伙伴，包括休息中的伙伴；请先核对按钮上的名字。||Manual feeding selects the owned pet with the lowest hunger that is not full, including resting pets. Check the name on the button first.
+升级只解锁卡牌，不会自动换牌。请在这里选牌并保存；独立出战的伙伴也使用这套卡包。||Leveling up unlocks cards but does not change the saved deck. Choose and save cards here; pets fighting on their own use this deck too.
+
+# js/learning/view_language_learning.js
+任务和练习跟随所选目标语言。录音只在点击后开启。||Quests and practice follow your selected target language. Recording starts only when you tap the record button.
+
+# js/adventure_app.js
+本机状态未能保存，请检查存储后重试。||Could not save on this device. Check available storage and try again.
+
+# js/views/adventure/view_dungeon_journey.js
+这是含高生命首领的挑战，入口等级只是参考；可先挑战较早副本，准备装备与完整队伍后再来。||This challenge includes a boss with high HP. The entry level is only a guide. Try earlier dungeons first, then return with equipment and a full team.
+敌人的生命与卡牌沿用实际模板；建议等级供准备时参考，可以自由选择挑战。||Enemy HP and cards use their actual templates. The suggested level helps you prepare; you are free to choose a challenge.
+安排伙伴时，把它放到与主角不同的卡位才算独立出战；与主角同卡位的伙伴提供支援，不计入出战人数。||Place a pet in a different slot from your hero to have it fight independently. A pet sharing the hero’s slot provides support and does not count toward the team size.
+出发前检查：等级、卡组与生命||Before you go: level, deck, and HP
+本次敌阵||Enemy formation
+敌方按两回合节奏准备与进攻。读懂意图，再决定抢攻或防御。||Enemies prepare and attack in a two-round cycle. Read their intent, then decide whether to attack first or defend.
+带着目标进副本||Enter with a plan
+四人分工，集中突破||Four roles, one focused attack
+双人配合，把伤害打在一起||Two allies, one target
+单人挑战，安排出牌顺序||Solo challenge: plan your card order
+让不同成员承担强化、布置陷阱、保护和主攻；集中攻击同一个目标。||Assign allies to buffs, traps, protection, and attacks. Focus on the same target.
+辅助把强化交给主攻，陷阱挂在集火目标上，再用对应学派攻击。||Buff your main attacker, place a trap on the focus target, then attack with the matching school.
+先强化自己，再给对手挂对应学派陷阱，最后打出攻击。||Buff yourself, place a matching-school trap on the enemy, then attack.
+可选挑战：在一场胜利中触发强化加陷阱，或虚弱加护盾的组合。||Optional challenge: win a battle using a buff-and-trap or weakness-and-shield combination.
+不会额外限制你的打法。战斗结束后可查看实际生效次数，胜利实绩记入冒险手记。||Play however you like. After battle, check how often the effects activated. Winning results are recorded in your adventure journal.
+安排出战伙伴||Arrange your team
+每逢 5 层与 10 层出现机制守关首领，按蓄力、铁壁、控场、破阵轮换战术意图。||Boss encounters appear at floors ending in 5 or 0, cycling through charge, defense, control, and formation-breaking tactics.
+试炼塔守关机制与目标||Trial Tower: bosses and goals
+每 10 层可返回休息并领取阶段奖励；中后期试炼塔额外附带战宠口粮、仙豆与登顶装备。||Every 10 floors, you can return to rest and claim milestone rewards. Later stages also grant pet food, Fairy beans, and summit equipment.
+
+# js/views/adventure/view_adventure_pet_food.js
+口粮经验、饱食效果与奇豆售价采用网页版节奏。满级宠物仍会吃已放入的口粮，但不再获得经验。||Food XP, hunger recovery, and Qi bean prices are tuned for the web version. Max-level pets still eat food placed in the trays but gain no XP.
+
+# js/views/adventure/view_battle_layer.js
+第二阶段 · {caster} 开始组合施法||Phase 2 · {caster} begins combining spells
+{caster} 升起蓄力护盾 · 可用小攻击先破盾||{caster} raises a charging shield · use a small attack to break it first
+{target} 抓住反击机会！下次本系攻击伤害提高 {boost}%||{target} seizes the counterattack! Next same-school attack deals {boost}% more damage
+{caster} 露出破绽！下次攻击伤害提高 {boost}%||{caster} reveals an opening! Next attack deals {boost}% more damage
+防住了！{target} 的护盾挡下部分持续伤害||Blocked! {target}'s shield absorbs some damage over time
+防住了！{target} 的护盾挡下部分伤害||Blocked! {target}'s shield absorbs some damage
+破盾！持续伤害消耗了 {target} 的一层护盾||Shield broken! Damage over time consumes one of {target}'s shields
+破盾！击破了 {target} 的一层护盾||Shield broken! One of {target}'s shields is destroyed
+{caster} 释放了蓄好的强化||{caster} releases the charged enhancement
+{target} 解读口令，获得一层护盾||{target} deciphers the clue and gains a shield
+{caster} 开始蓄力 · {card}||{caster} begins charging · {card}
+反制者||Counterattacker
+
+# js/views/adventure/view_battle_layer.js
+借用{school}卡组 · {near} 对 {far}||Borrowed {school} deck · {near} vs {far}
+弃牌不占出招次数，下回合从待抽牌中补牌||Discarding does not use your action. Draw a replacement next turn.
+没有待抽牌了，弃掉后这张手牌不会自动补回||The draw pile is empty. A discarded card will not be replaced.
+{target} · 魔力 {cost}||{target} · Mana {cost}
+待抽牌已用完，弃掉后手牌会变少。||The draw pile is empty. Discarding will reduce your hand size.
+观战至结算||Watch until the battle ends
+暂时没有可选目标。||No targets are available right now.
+点自己或伙伴施法||Choose yourself or a companion to cast
+点亮着的对手出招||Choose a highlighted opponent to attack
+你已倒下，可用 4 倍速看伙伴打完||You are down. Watch your companions finish at 4× speed.
+待抽 {count} 张||Draw pile: {count}
+降低目标血量或使用更高级符文，可以提高捕捉成功率。||Lower the target’s HP or use a higher-grade rune to improve your capture chance.
+挑战成功||Challenge cleared
+挑战失利||Challenge failed
+本次通关计入挑战记录。||This clear counts toward your challenge record.
+首次通关称号 · {honor}||First-clear title · {honor}
+重访巡夜试锋||Return to the Night Patrol Trial
+迎战下一组||Face the next group
+再试一次||Try again
+调整配卡再战||Adjust your deck and retry
+返回森林||Return to the forest
+{size} 对 {size} · 实战||{size} vs {size} · Practice battle
+拦路怪被打退了！||The monsters have been driven back!
+再准备一下，重新来！||Prepare a little more and try again!
+这次胜利会记入实战记录。||This victory will be added to your battle record.
+本场不会扣角色生命和物品。||This battle costs no character HP or items.
+继续打下一组||Battle the next group
+再打一次||Battle again
+收下奖励 · 查看猎印||Claim rewards · View Hunt Marks
+休整后再挑战||Rest and retry
+收下奖励||Claim rewards
+我们赢了！||We won!
+余烬讨伐||Ember Hunt
+整轮挑战完成||Full challenge completed
+首次通关实绩||First-clear achievement
+刷新个人最快记录||New personal best
+又一次完成挑战||Challenge completed again
+累计 {turns} 回合 · 期间失利 {defeats} 次||{turns} turns total · {defeats} defeats along the way
+收下奖励后保存本轮实绩。可从副本入口回看，并从头挑战更少回合。||Claim rewards to save this run’s record. Review it at the dungeon entrance and try a fresh run in fewer turns.
+首通奖励待领取||First-clear reward pending
+首通装备||First-clear equipment
+{level} 级可装备||Equip at level {level}
+当前体力不足。本次会保存通关实绩；恢复体力后，再完整挑战一轮即可领取这件装备。||You are out of stamina. This clear will be recorded. Recover stamina and complete another full run to claim this equipment.
+点击收下奖励，将装备放入背包。打开背包可比较属性并穿戴。||Claim rewards to put the equipment in your bag. Open your bag to compare stats and equip it.
+本场战术||Battle tactics
+首次实绩 · {titles}||First achievements · {titles}
+你的铺垫生效了||Your setup paid off
+收下奖励后，这场胜利的战术实绩会记入茜茜的战术手册。||After claiming rewards, this victory’s tactical achievements will be recorded in Cici’s tactics handbook.
+这次先看看哪些配合生效，再调整下一场的出牌。||Review which combinations worked, then adjust your card choices for the next battle.
+
+# js/learning/character_conversation.js
+上一份礼物仍在处理中，请返回对话重试。||The previous gift is still being processed. Return to the conversation to retry.
+
+# js/views/adventure/view_character_details.js
+好感度 {affinity} / 100 · 初次相遇 {initial}||Affection {affinity} / 100 · First meeting {initial}
+好感度 {affinity} / 100 · 临时 · 初次相遇 {initial}||Affection {affinity} / 100 · Temporary · First meeting {initial}
+{name} · 好感度 {affinity}||{name} · Affection {affinity}
+送礼物给{name}||Give a gift to {name}
+将实际扣除{item}并赠送给{name}。||{item} will be removed from your Bag and given to {name}.
+
+# js/views/adventure/view_tactics_training.js
+茜茜的战术课堂||Cici’s tactics classroom
+把一张牌，变成一次配合||Turn a card into teamwork
+借用练习卡和训练靶，亲手尝试强化、陷阱、削弱与护盾。不会消耗你的卡牌、生命、体力或背包物品。||Borrow practice cards and training targets to try boosts, traps, weaknesses, and shields. Your cards, HP, stamina, and Bag items are not consumed.
+这里分步演示，不推进正式回合；敌人按说明配合。正式战斗每位角色每回合只行动一次，铺垫需要考虑回合与先后手。||This demonstration goes step by step without advancing normal turns. Enemies follow the instructions. In a real battle, each character acts once per turn, so plan your setup around turns and action order.
+实战委托 · {done}/{total}||Battle goals · {done}/{total}
+战术委托 · {done}/{total}||Tactics goals · {done}/{total}
+任选课程也可以；这里会继续提示下一项未完成的训练。||You may choose any lesson. This panel keeps showing your next unfinished goal.
+实战目标可在任意可用的正式野外战斗或副本中完成，演练不计入。||Complete battle goals in any available real field battle or dungeon. Practice does not count.
+继续这项训练||Continue this training
+已完成 {runs} 次 · 可重复练习||Completed {runs} times · Practice again anytime
+尚未完成||Not completed yet
+开始练习||Start practice
+返回森林委托||Back to the forest task
+从课堂走向冒险||From classroom to adventure
+你的战术实绩||Your tactics achievements
+练习完成后，带上自己的卡牌到野外或副本运用。下面的目标只认可正式战斗胜利中的真实效果。||After practice, use your own cards in the field or a dungeon. The goals below count effects actually used in real battle victories.
+已达成 · {title}：{body}||Achieved · {title}: {body}
+待挑战 · {title}：{body}||To try · {title}: {body}
+已记录 {wins} 场胜利。重复挑战可以继续积累实绩。||{wins} victories recorded. Keep playing to build your achievements.
+还没有正式实绩，先从强化加陷阱的一击开始。||No battle achievements yet. Start with a hit that combines a boost and a trap.
+副本个人实绩||Personal dungeon records
+首次完整通关获得荣誉「{honor}」，可在角色资料和场景名牌上展示。||Your first full clear earns the honor “{honor}”, which you can display in your profile and on your nameplate.
+4 对 4 · 分工演练||4 vs 4 · Team roles practice
+2 对 2 · 配合演练||2 vs 2 · Teamwork practice
+借卡分步演示，练习靶生命提高、命中固定。正式战斗每人每回合只行动一次，还要考虑先后手、装备和抗性。||Borrowed cards are demonstrated step by step, with tougher targets and fixed accuracy. In real battles, each character acts once per turn. Action order, equipment, and resistance also matter.
+演练完成||Practice complete
+第 {step} / {total} 步 · 现在操作：{actor}||Step {step} / {total} · Acting now: {actor}
+本步目标||This step’s goal
+我方||Your team
+陪练方||Practice opponents
+伤害削弱||Damage weakness
+尚无强化、陷阱或护盾||No boost, trap, or shield yet
+可选目标||Available target
+无战术效果||No tactical effects
+{name}，当前行动，生命 {hp}，{effects}，可选目标||{name}, acting now, HP {hp}, {effects}, available target
+{name}，当前行动，生命 {hp}，{effects}||{name}, acting now, HP {hp}, {effects}
+{name}，生命 {hp}，{effects}，可选目标||{name}, HP {hp}, {effects}, available target
+{name}，生命 {hp}，{effects}||{name}, HP {hp}, {effects}
+同一攻击 · 实际计算结果||Same attack · Calculated result
+这一击少受了 {damage} 点伤害||This hit dealt {damage} less damage
+这一击多造成了 {damage} 点伤害||This hit dealt {damage} more damage
+直接攻击带盾目标：{damage} 点伤害||Direct attack on a shielded target: {damage} damage
+直接攻击：{damage} 点伤害||Direct attack: {damage} damage
+完成配合：{damage} 点伤害||After teamwork: {damage} damage
+比较最后一击的伤害，准备动作不计入这一击。这个记录来自练习靶，正式战斗的装备、抗性和其他效果会改变数值。||This compares damage from the final hit only, excluding setup actions. These results use a training target. Equipment, resistance, and other effects change the numbers in real battles.
+演练已完成，进度尚未保存。点击返回课堂可重试；按 Esc 离开后，再进课堂仍可重试。请先保存成功再切换角色或关闭游戏。||Practice is complete, but progress is not saved yet. Return to the classroom to retry. If you leave with Esc, you can still retry when you return. Save successfully before switching characters or closing the game.
+返回课堂，查看记录||Return to class and view records
+返回课堂||Back to class
+选择{card}||Select {card}
+陪练 {number}||Practice partner {number}
+
+# js/tactics_training_core.js
+双人演练 · 把力量送到同一击||Pair practice · Power up one hit
+辅助先强化主攻，再给同一个敌人布陷阱；主攻用烈火攻击接上。||Support boosts the attacker, then places a trap on one enemy. The attacker follows with a Fire attack.
+辅助行动：把烈火强化给主攻。强化留在施法者身上，就帮不到主攻。||Support’s action: give the Fire boost to the attacker. A boost on the caster will not help the attacker.
+辅助行动：给左侧的训练靶布烈火陷阱。下一击要打中这个目标。||Support’s action: place a Fire trap on the left training target. Aim the next hit at that target.
+主攻行动：用烈火攻击命中有陷阱的训练靶，同时用上强化和陷阱。||Attacker’s action: hit the trapped training target with a Fire attack to use both the boost and the trap.
+双人演练 · 先破盾，再蓄力||Pair practice · Break the shield, then prepare
+敌人已经有护盾。辅助先用小攻击消耗护盾，再把强化与陷阱留给主攻的一击。||The enemy already has a shield. Support uses a small attack to consume it, then sets up a boost and trap for the attacker’s hit.
+辅助行动：先用烈火攻击打左侧带盾的训练靶，消耗它的护盾。||Support’s action: first hit the shielded target on the left with a Fire attack to consume its shield.
+护盾已经被这一击消耗，后面的主攻不会再受这层盾削弱。||That hit consumed the shield. It will no longer weaken the attacker’s next hit.
+辅助行动：护盾已破，现在把烈火强化交给主攻。||Support’s action: the shield is gone. Now give the Fire boost to the attacker.
+辅助行动：给已经破盾的左侧训练靶布烈火陷阱。||Support’s action: place a Fire trap on the left target whose shield is gone.
+主攻行动：烈火攻击命中左侧训练靶，让强化和陷阱一起生效。||Attacker’s action: hit the left target with a Fire attack so the boost and trap activate together.
+双人演练 · 让重击轻下来||Pair practice · Soften a heavy hit
+削弱留在敌人身上，护盾留在被攻击的伙伴身上。两者一起降低同一击的伤害。||Put weakness on the enemy and a shield on the ally being attacked. Together they reduce damage from the same hit.
+辅助行动：对任意一个敌人使用群体虚弱，降低敌方全体下一次攻击的威力。||Support’s action: use group weakness on any enemy to weaken every enemy’s next attack.
+群体虚弱已经影响敌方全体，不需要逐个施放。||Group weakness affects all enemies. There is no need to cast it on each one.
+辅助行动：给主攻加护盾。对手下一步会攻击主攻。||Support’s action: give the attacker a shield. The opponent will attack them next.
+换到对手视角：向有护盾的主攻打出烈火攻击，检验这次减伤。||Switch to the opponent’s side: use a Fire attack on the shielded attacker to check the damage reduction.
+四人演练 · 分工与集火||Squad practice · Roles and focused fire
+强化、陷阱、保护、主攻各司其职。人数增加以后，更要看清效果给了谁、攻击打向谁。||Assign boosts, traps, protection, and attacks to different roles. With more teammates, keep track of who gets each effect and who is being attacked.
+强化位：把烈火强化交给主攻。||Boost role: give the Fire boost to the attacker.
+布置位：给左侧训练靶放烈火陷阱，约定集火目标。||Trap role: place a Fire trap on the left target and mark it for focused fire.
+保护位：给主攻加护盾，保护准备出手的伙伴。||Guard role: shield the attacker to protect the ally preparing to strike.
+主攻位：烈火攻击集火左侧目标，兑现队友铺好的效果。||Attacker role: focus a Fire attack on the left target to use your teammates’ setup.
+战术练习卡牌暂未准备好。||The tactics practice cards are not ready yet.
+主攻||Attacker
+辅助||Support
+布置位||Trap role
+保护位||Guard role
+训练靶||Training target
+没有这项战术演练。||This tactics lesson is unavailable.
+已选卡牌，再选择要施放的目标。||Card selected. Now choose a target.
+这次对{target}造成了 {damage} 点伤害。{unspent}||This hit dealt {damage} damage to {target}. {unspent}
+进攻者身上的强化和目标身上的陷阱仍未触发；攻击需要与效果的学派匹配。||The attacker’s boost and the target’s trap did not activate. The attack’s school must match the effects.
+进攻者身上的强化仍未触发；攻击需要与效果的学派匹配。||The attacker’s boost did not activate. The attack’s school must match the effect.
+目标身上的陷阱仍未触发；攻击需要与效果的学派匹配。||The target’s trap did not activate. The attack’s school must match the effect.
+群体虚弱影响了敌方全体；这张牌的作用不符合本步分工。||Group weakness affected all enemies, but this card does not match the role for this step.
+效果交给了{target}；本步需要交给{expected}。||The effect went to {target}. This step needs it on {expected}.
+目标选对了，但这张牌的作用不符合本步分工。||The target is correct, but this card does not match the role for this step.
+反例演示：{example} {step} 演示已还原到本步开始，可以换牌再试。||Try a different approach: {example} {step} The demonstration has reset to the start of this step. Choose another card and try again.
+先选一张卡牌，再选目标。||Choose a card first, then a target.
+这张牌不能对这个目标使用。看看它是给伙伴的强化、护盾，还是给敌人的陷阱、削弱。||This card cannot be used on that target. Check whether it gives an ally a boost or shield, or puts a trap or weakness on an enemy.
+配合成功。||Teamwork successful.
+削弱与护盾一起挡住了伤害。正式战斗还要观察敌人会攻击谁。||Weakness and the shield reduced the damage together. In real battles, also watch who the enemy will attack.
+强化与陷阱在同一击触发了。正式战斗还要留意学派、护盾和出手顺序。||The boost and trap activated on the same hit. In real battles, also watch schools, shields, and action order.
+
+# js/tactics_progress_core.js
+{goal} 胜利后领取战利品，才会保存这项实绩。||{goal} Win and claim the loot to save this achievement.
+战术委托已完成||Tactics goals complete
+四组怪物与三项实战目标都已完成。可以再次出战，或挑战精英副本的个人纪录。||You have completed all four monster groups and three battle goals. Play again or challenge your personal record in an elite dungeon.
+
+# js/tactics_field_battle_core.js
+林边拦路怪||Monsters by the forest
+和茜茜一起打退拦路怪。||Drive back the monsters with Cici.
+带盾的巡逻怪||Shielded patrol
+打退会开盾的怪物。||Defeat the monsters that use shields.
+蓄力的烈火怪||Charging Fire monster
+挡住重击，再反击。||Block the heavy hit, then strike back.
+四人清路小队||Four-person path-clearing squad
+四人一起打通巡逻路。||Clear the patrol path as a team of four.
+
+# js/battle_tactics_journal_core.js
+一击双重铺垫||Two setups, one hit
+在正式战斗中，让强化与陷阱一起增强同一击。||In a real battle, use a boost and a trap to strengthen the same hit.
+让重击轻下来||Soften a heavy hit
+在正式战斗中，让虚弱与护盾共同削弱同一击。||In a real battle, use weakness and a shield to reduce damage from the same hit.
+多人阵容的蓄力一击||A team’s prepared strike
+在双人或四人阵容的正式战斗中，完成一次强化与陷阱组合。||In a real battle with two or four teammates, combine a boost and a trap.
+
+# js/tactics_training_core.js
+{feedback}{step}||{feedback} {step}
+
+# js/views/adventure/view_tactics_training.js
+攻击强化||Attack boost
+烈火秘法（0魔力）||Fire spell (0 pips)
+寒冰秘法（0魔力）||Ice spell (0 pips)
+死亡法术（0魔力）||Death spell (0 pips)
+
+# js/views/adventure/view_adventure_shop.js
+奇豆用于常规装备、卡包与伙伴补给（战斗/掉落/委托获得）；魔豆由会员天数兑换，用于魔豆坐骑；仙豆用于学习奖励，不用于商城直购。||Qidou buy regular equipment, card bags and companion supplies, and come from battles, drops and commissions. Modou come from exchanging membership days and buy Modou mounts. Xiandou reward learning and are not spent in the shop.
+当前能用||Usable now
+当前等级||At your level
+购买未完成，请稍后重试。||Purchase failed. Please try again shortly.
+请输入有效数量||Enter a valid quantity
+每份饱食 +{v0}{v1}。空食槽会自动补入，可到宠物页查看。||Each serving restores {v0} fullness{v1}. Empty food trays are stocked automatically. Check them on the Pets page.
+冒险准备||Adventure preparation
+看看这件||View this item
+去照顾伙伴||Care for companions
+去配卡||Build your deck
+购买后在宠物页的坐骑栏选择骑乘。骑乘时属性加入战斗。||After purchase, choose Ride in the Mounts tab on the Pets page. Mount stats apply in battle while riding.
+去宠物食槽||Go to food trays
+魔豆坐骑||Modou mounts
+查看全部商品||Browse all goods
+回到冒险补给||Back to adventure supplies
+战力装备||Battle equipment
+配卡卡包||Deck bags
+骑乘坐骑||Riding mounts
+战斗伙伴||Battle companions
+伙伴补给||Companion supplies
+当前冒险需要||For your next adventure
+去试试配卡||Try building a deck
+已有口粮||Food in stock
+已有卡包||Card bag owned
+去装备配卡||Equip and build a deck
+每份恢复 {restore} 饱食（上限 100），补入食槽后会自动喂食||Each serving restores {restore} fullness (up to 100). Stock a food tray for automatic feeding.
+地图移动速度 +{speed}%（所有坐骑相同），价格更高不会更快||Map movement speed +{speed}% for every mount. Higher prices do not increase speed.
+{level}级解锁||Unlocks at Lv. {level}
+还差 {count} {currency}||Need {count} more {currency}
+余额 {balance} {currency} · 买后剩余 {remaining}||Balance: {balance} {currency} · After purchase: {remaining}
+合计 {cost} 奇豆 · 买后剩余 {remaining}{reason}||Total: {cost} Qidou · After purchase: {remaining}{reason}
+{item}：{action}||{item}: {action}
+还差 {count} 奇豆||Need {count} more Qidou
+买后去食槽喂伙伴||After purchase, feed companions at the food trays
+买后去配卡使用||After purchase, use it to build your deck
+{stat} {before}{unit} → {value}{unit}||{stat} {before}{unit} → {value}{unit}
+加入伙伴队伍，在宠物页安排上阵和卡牌||Join the companion team, then choose active companions and cards on the Pets page.
+装备卡包后调整可携带卡牌与同卡张数||Equip the card bag, then adjust your deck size and copies of each card.
+在背包查看属性并穿戴，购买不会自动穿上||View its stats and equip it in the Backpack. Purchasing does not equip it automatically.
+购买后在背包查看用途与使用条件||After purchase, check its use and requirements in the Backpack.
+去喂伙伴||Feed companions
+去安排伙伴||Manage companions
+去骑乘||Ride a mount
+去装备卡包||Equip the card bag
+去穿戴装备||Equip your gear
+去背包使用||Use in Backpack
+
+# js/views/adventure/view_adventure_shop_comparison.js; js/views/adventure/view_adventure_shop_membership.js; js/adventure_shop_guidance_core.js
+卡牌容量 {capacity} → {targetCapacity} 张；同张可带 {copies} → {targetCopies} 张。{status}。||Card capacity: {capacity} → {targetCapacity}; copies per card: {copies} → {targetCopies}. {status}.
+当前使用||Currently equipped
+容量与同卡张数均无增益||No increase in capacity or copies per card
+装备后生效，购买不会自动装备||Takes effect when equipped; buying does not equip it automatically
+新件试穿（无强化、无宝石）· 主要属性节选||New item preview (no upgrades or gems) · Selected main stats
+已有实例试穿（含该件强化与宝石）· 主要属性节选||Owned item preview (with its upgrades and gems) · Selected main stats
+魔法星{level}级 · 本周{amount}仙豆已领取||Magic Star level {level} · This week’s {amount} Fairy Beans claimed
+魔法星{level}级 · 本周可领取{amount}仙豆||Magic Star level {level} · Claim {amount} Fairy Beans this week
+每角色每周领取一次；法杖需达到魔法星和角色等级，每件只领一次，已拥有不重复发放。||Each character can claim once per week. Wands require the specified Magic Star and character levels; each is granted once, with no duplicates for items already owned.
+查看每周仙豆与法杖领取条件||View weekly Fairy Bean and wand requirements
+卡包可装 {capacity} 张，同张可带 {copies} 张。||Holds {capacity} cards, up to {copies} copies of each card.
+伙伴饿了，先用已有口粮。||Your companion is hungry. Use the food you already have first.
+备一份口粮，恢复伙伴饱食。||Prepare some food to restore your companion’s fullness.
+已有口粮，暂时不用再买。||You already have food; no need to buy more yet.
+现有卡包够用，先试试已有卡牌的搭配。||Your current card bag is sufficient. Try different combinations of the cards you own.
+
+# js/views/adventure/view_hud.js
+语言 · {title}||Language · {title}
+回到{name}身边交谈||Return to {name} and talk
+完成{name}的实操||Complete {name}’s practical challenge
+稍后查看||View later
+本岛语言任务已完成，可到家园复习。||You have finished this island’s language quests. Review them at home.
+前往||Go
+可用于商城补给和宠物营养餐||Use for shop supplies and nutritious pet meals
+可用于已有装备强化，先留着也没关系||Use to upgrade equipment you own, or save it for later
+用于标注魔豆价格的商品||Use for items priced in Magic beans
+帮咕噜噜找到朋友||Help Gululu find a friend
+换个办法||Try another way
+营地里的歌声||A Song in the Camp
+带我找找||Show me the way
+营地已清理完毕，可以退出副本。||The camp is clear. You can leave the dungeon.
+前往下一处营地||Go to the next camp
+碰一碰{name}||Touch {name}
+挑战精英 · {name}||Elite Challenge · {name}
+
+# js/views/adventure/view_adventure_quests.js
+{region} · 语言任务 · {status}||{region} · Language Quest · {status}
+语言任务 · {status}||Language Quest · {status}
+回到{name}身边，继续交谈||Return to {name} to continue the conversation
+故事进度 {done} / {total}||Story Progress {done} / {total}
+正在读取语言任务…||Loading language quests…
+重试语言任务||Retry language quests
+当前目标||Current Objective
+这段岛屿故事已完成。||This island story is complete.
+到家园练习||Practice at Home
+前往任务岛屿||Go to the quest island
+前往交谈||Go and talk
+前往战斗||Go to battle
+前往场景||Go to the scene
+
+# js/views/adventure/view_companion_guide.js
+赢啦！收下奖励吧。||We won! Collect your rewards.
+调整卡牌，再来一次！||Adjust your cards and try again!
+指给我看||Show me
+看，这一招出手了！||Look, here comes the move!
+找到跳过按钮||Find the Skip button
+换一张牌||Choose another card
+先选目标||Choose a target first
+目标在哪里？||Where is the target?
+试试抱抱龙的宠物卡。||Try Cuddle Dragon’s pet cards.
+看看宠物卡||Show pet cards
+看看语言卡||Show language cards
+看看抓宠符文||Show capture runes
+
+# js/learning/view_learning_chat.js
+这段对话||This conversation
+收起输入||Hide input
+继续冒险||Continue adventuring
+重试准备课程||Retry lesson setup
+换个话题||Change the topic
+回看刚才的对话||Review the conversation
+显示示范||Show an example
+试着回答；不会说就点提示||Try answering. Tap Hint if you need help.
+岛屿任务对话||Island Quest Conversation
+关闭任务对话||Close quest conversation
+这一段已完成||This part is complete
+
+# js/learning/view_bilingual_dialogue.js
+已连线||Words linked
+模型连线||AI word links
+看看词语对应||Show word matches
+收起词语对应||Hide word matches
+
+# js/card_description_core.js
+攻击 -25%，受伤 -30%||Attack -25%, damage taken -30%
+进入防守姿态 {rounds} 回合：自己的攻击伤害 -25%，受到的伤害 -30%。||Enter Defensive Stance for {rounds} rounds: your attack damage -25% and damage taken -30%.
+
+# js/views/adventure/view_adventure_hunt.js
+讨伐委托 · 固定{level}级挑战||Hunt commission · Fixed level {level} challenge
+余烬守卫||Ember Guardian
+“守卫借余烬蓄力时，用护盾或虚弱接住重击。等它喘息，就是我们的机会。”||“When the guardian charges with embers, use a shield or Weakness to weather the heavy strike. Its pause is our chance.”
+本场援助：开局提供两张全系护盾卡，可施放给自己或一名伙伴。仅本场有效，不占用你的牌组。重击前使用，成功接招可获得反击强化。||Battle aid: Start with two all-school shield cards for yourself or one companion. They last for this battle and take no deck slots. Use one before the heavy strike; weathering it grants a counterattack boost.
+读懂预告 → 应对重击 → 抓住反击 → 积攒珍品||Read the warning → Weather the strike → Counterattack → Collect treasures
+挑战余烬守卫||Challenge the Ember Guardian
+当前生命 {hp} / {maxHp}||Current HP {hp} / {maxHp}
+生命尚未恢复满。地图会自动恢复生命，也可以带上治疗卡再挑战。||HP is not full yet. Recover automatically on the map, or bring healing cards before trying again.
+生命充足。出发前建议保留护盾和低耗攻击，准备接住重击。||HP is full. Keep shields and low-cost attacks ready for the heavy strike.
+料理：{meal} · 剩余 {wins} 场胜利。失败不消耗。||Meal: {meal} · {wins} victories remaining. Defeats do not consume it.
+可准备轻露茶：{cost}，连续3场胜利生效。||Prepare Dew Tea: {cost}. Lasts for 3 victories.
+消耗3份草药／野花||use 3 herbs or wildflowers
+消耗40奇豆补齐材料||spend 40 Qi beans for missing ingredients
+补给不足也能挑战。地图自动恢复生命，委托草圃每日提供免费草药。||You can challenge without supplies. HP recovers on the map, and the commission herb garden offers free herbs daily.
+查看料理与补给||View meals and supplies
+去营火准备补给||Prepare supplies at the campfire
+余烬猎印 {marks} / {cost}||Ember Hunting Marks {marks} / {cost}
+装备精华 {count}||Equipment Essence {count}
+猎印兑换进度 {marks}/{cost}||Hunting Mark exchange progress {marks}/{cost}
+每次胜利固定 +{marks} 猎印，并有 {chance}% 概率额外获得所选装备。{cost} 猎印可直接兑换；掉落不会清空猎印。||Each victory grants {marks} Hunting Marks and a {chance}% chance of the selected equipment. Exchange {cost} marks directly; drops do not reset your marks.
+距下一次定向兑换最多还需 {wins} 次胜利。猎印不失效。||At most {wins} more victories until your next chosen reward. Hunting Marks never expire.
+猎印已足够，可以直接兑换所选珍品。||You have enough marks to exchange for the selected treasure.
+先选奖励，再出发||Choose your reward before setting out
+珍品 · {level}级通用 · 绑定||Treasure · All schools, level {level} · Bound
+附加卡 · {card}：{description}||Bonus card · {card}: {description}
+已拥有 {count} 件||Owned: {count}
+当前讨伐目标||Current hunt target
+选择为掉落目标||Select as drop target
+{cost} 猎印兑换||Exchange {cost} Hunting Marks
+达到 {level} 级后可兑换||Exchange at level {level}
+还差 {count} 枚猎印||Need {count} more Hunting Marks
+战斗结束后可兑换||Exchange after the battle
+已穿戴 · 查看与强化||Equipped · View and upgrade
+查看属性对比与穿戴||Compare attributes and equip
+重复件也有用||Duplicates are useful too
+每次讨伐胜利获得一件巡林备用帽。普通重复件回收得1精华，余烬珍品重复件得3精华；穿戴中、已强化、已开孔和最后一件受到保护。||Each hunt victory grants a Spare Ranger Hat. Salvage ordinary duplicates for 1 essence and Ember treasure duplicates for 3. Equipped, upgraded, socketed, and last copies are protected.
+保留第一件收藏。之后的重复备用帽和珍品，可在这里回收。||Keep the first copy. Salvage further duplicate spare hats and treasures here.
+查看重复装备（{count} 件）||View duplicate equipment ({count})
+{item} · 第{index}件||{item} · Copy {index}
+回收 +{count} 精华||Salvage for {count} essence
+优先展示可回收的重复件，每次最多12件；处理后继续展示。受保护装备会保留。||Salvageable duplicates appear first, up to 12 at a time. More appear after processing. Protected equipment is kept.
+核对批量回收（{count} 件）||Review batch salvage ({count} items)
+{item} ×{count} → {essence} 装备精华||{item} ×{count} → {essence} Equipment Essence
+合计获得 {count} 装备精华。每种至少保留一件，穿戴、强化和开孔装备会保留。||Receive {count} Equipment Essence in total. Keep at least one of each type; equipped, upgraded, and socketed items are kept.
+确认回收 {count} 件||Confirm salvage of {count} items
+余烬帽首次强化需要 {count} {material}。获得珍品后，可从上方装备详情进入强化。祝福魔珠供需要它的其他装备使用。||The first Ember hat upgrade needs {count} {material}. After obtaining a treasure, open its equipment details above to upgrade. Blessing Orbs are used by other equipment that requires them.
+{essence} 装备精华 + {coins} 奇豆||{essence} Equipment Essence + {coins} Qi beans
+还缺 {materials}||Still needed: {materials}
+材料齐全，锻造后按上方数量扣除。||All materials are ready. Forging deducts the amounts shown above.
+锻造后剩余 {coins} 奇豆。{tip}||Qi beans after forging: {coins}. {tip}
+轻露茶补料需40奇豆，也可用草药／野花制作。||Dew Tea ingredients cost 40 Qi beans, or you can use herbs or wildflowers.
+可按需留下40奇豆，作为下一份轻露茶的补料费。||Consider keeping 40 Qi beans for the next Dew Tea's ingredients.
+确认锻造||Confirm forging
+锻造必定成功。讨伐失败不扣猎印；批量回收前请展开并核对清单。||Forging always succeeds. Defeats do not cost Hunting Marks. Expand and review the list before batch salvage.
+最近的获得与消耗||Recent gains and spending
+第一次讨伐胜利后，这里会记下猎印和装备的流向。||After your first hunt victory, this records your Hunting Marks and equipment transactions.
+讨伐胜利||Hunt victory
+定向兑换||Chosen reward exchange
+重复件回收||Duplicate salvage
+材料锻造||Material forging
+强化继承||Upgrade inheritance
+
+# js/views/adventure/view_forge_commission.js
+准备委托 {step} / 4 · 莫尼转交的修复信||Preparation {step} / 4 · Repair letter from Moni
+配方线索 · {language}||Recipe clue · {language}
+每次获得草药 ×{count}，不收奇豆。请按线索选出材料。||Receive {count} herbs each time, free of Qi beans. Choose the ingredient using the clue.
+认材料 → 煮轻露茶 → 带料理增益挑战 → 寄出回信。完成获得 {coins} 奇豆、{essence} 装备精华。接取后，委托中途也可每日免费采草药。||Identify ingredients → Brew Dew Tea → Challenge with the meal buff → Send a reply. Earn {coins} Qi beans and {essence} Equipment Essence. After accepting, gather free herbs daily even during the commission.
+寄出回信 · 领取 {coins} 奇豆与 {essence} 精华||Send reply · Claim {coins} Qi beans and {essence} essence
+一路上的{language} · 茶||{language} along the way · Tea
+“{word}”的标签已写好。去完成下一步吧。||The “{word}” label is ready. Continue to the next step.
+用{language}写出茶||Write tea in {language}
+可对照线索写“{word}”。答错可重试，不影响材料、战斗和回信奖励。||Use the clue to write “{word}”. Retry mistakes freely; ingredients, battle, and reply rewards are unaffected.
+修复回信 · 每日免费草药||Repair reply · Free daily herbs
+修补守卫的归路||Repair the guardian's path home
+前往露水草圃||Go to the Dew Herb Garden
+返回营地找草圃||Return to camp for the herb garden
+看看材料提示||View ingredient hint
+可以读出线索，也可以直接点选。选错可重试，不消耗材料。||Read the clue aloud or select an answer directly. Retry mistakes without using ingredients.
+“守卫还记得巡逻的路，却被余烬扰乱了节奏。先用露水草圃的草药煮茶，稳住自己，再去接住它的重击。”||“The guardian remembers its patrol route, but embers disrupt its rhythm. Brew tea with herbs from the Dew Herb Garden, steady yourself, then face its heavy strike.”
+收下修复信||Accept the repair letter
+回信已经寄出，备茶后的胜利已经记下。草圃每天长出一份新材料，留给需要出发的人。||Your reply is sent, and the victory after brewing tea is recorded. The garden grows a fresh batch daily for those setting out.
+今天已采集。明天可免费再采一次；基础休息仍可随时使用。||Already gathered today. Gather free again tomorrow; basic rest remains available anytime.
+叶片上的露珠还没干。把刚采的三份草药煮成轻露茶，让准备真正派上用场。||The leaves are still dewy. Brew the three freshly gathered herbs into Dew Tea and put your preparation to use.
+去营火制作轻露茶||Brew Dew Tea at the campfire
+轻露茶已经备好。带着它的增益战胜余烬守卫，记下应对重击的办法。||Dew Tea is ready. Defeat the Ember Guardian with its buff and record how you handled the heavy strike.
+出发前需要轻露茶增益。若已换成其他料理，可以回营火重新制作；草圃每日免费补料，其他区域的探索也会获得食材。||You need the Dew Tea buff before setting out. If another meal replaced it, brew it again at the campfire. The garden provides free daily ingredients, and exploring other areas also yields ingredients.
+本委托只认本次备茶后的胜利；旧的讨伐记录不会代替挑战。失败可继续尝试。||This commission requires a victory after this tea preparation; earlier hunt records do not count. Keep trying after a defeat.
+重新准备轻露茶||Prepare Dew Tea again
+准备完成 · 从下方开始挑战||Ready · Start the challenge below
+你带着轻露茶的增益取得了胜利。把这次备茶和战斗的经历写进回信，让下一位冒险者少走些弯路。||You won with the Dew Tea buff. Write about preparing tea and fighting in your reply to guide the next adventurer.
+试写一个补给标签（可选）||Try writing a supply label (optional)
+用这段线索里的词，写出“茶”：||Use the word in this clue to write “tea”:
+检查标签||Check label
+新一天的免费补给||A new day's free supplies
+
+# js/adventure_hunt_core.js
+余烬守誓帽||Ember Oathkeeper Hat
+余烬复苏帽||Ember Renewal Hat
+余烬破势帽||Ember Breaker Hat
+巡林备用帽||Spare Ranger Hat
+余烬猎印||Ember Hunting Marks
+装备精华||Equipment Essence
+带来一张全系护盾卡。看准蓄力，替自己或一名伙伴扛住重击。||Grants an all-school shield card. Watch for the charge and shield yourself or one companion from the heavy strike.
+带来一张低耗治疗卡。撑过猛攻，在恢复窗口重整队伍。||Grants a low-cost healing card. Survive the assault and regroup during the recovery window.
+带来一张全体虚弱卡。削弱敌人，再抓住反击窗口。||Grants a group Weakness card. Weaken enemies, then seize the counterattack window.
+
+# js/campfire_cooking_core.js
+轻露茶||Dew Tea
+
+# js/adventure_hunt_core.js
+达到{level}级后解锁讨伐||Unlock hunts at level {level}
+固定难度 · 可以重复挑战 · 失败不扣猎印||Fixed difficulty · Repeatable · No Hunting Marks lost on defeat
+请回到营地或普通岛屿再开始讨伐||Return to camp or a regular island before starting a hunt
+
+# js/views/adventure/view_hunt_equipment_preview.js
+兑换前 · 查看新件穿戴对比||Before exchange · Compare the new equipment
+以新件 +0 替换当前「{item}」+{level}：||Replace your current {item} +{level} with a new +0 copy:
+新件 +0 穿戴后的变化：||Changes when equipping a new +0 copy:
+数值属性不变，附加卡仍随装备替换。||Stats stay the same. Equipment cards still change with the equipment.
+附加卡见上方介绍。兑换只获得新件，不会自动穿戴；强化和宝石不会自动转移。||See equipment cards above. Exchanging gives you a new item without equipping it. Upgrades and gems do not transfer automatically.
+换装后卡包需移出 {count} 张配卡，卡牌仍保留。||After equipping, remove {count} cards from your deck. You still own those cards.
+
+# js/views/adventure/view_hunt_inheritance.js
+换装时继承强化||Transfer upgrades when changing equipment
+仅限三款余烬珍品帽。花费 {fee} 奇豆，旧帽归零，新帽接收全部强化等级；不返还材料。两件装备和各自宝石保留。||Only for the three Ember Treasure hats. Pay {fee} Qi beans to reset the old hat to +0 and transfer all upgrade levels to the new hat. Materials are not refunded. Both hats and their own gems are kept.
+需要一件未穿戴的强化旧帽，以及另一款尚未强化的新帽。若旧帽正在穿戴，请先去装备详情换上新帽。||You need an unequipped upgraded hat and a different, unupgraded hat. If you are wearing the old hat, equip the new one in equipment details first.
+{item} +{level} · 第{number}件||{item} +{level} · Copy {number}
+转出强化的旧帽||Old hat to transfer upgrades from
+接收强化的新帽||New hat to receive upgrades
+确认转移强化||Confirm upgrade transfer
+确认后：{source} +0 → {target} +{level}；扣除 {fee} 奇豆，剩余 {coins}。||After confirming: {source} +0 → {target} +{level}. Spend {fee} Qi beans; {coins} remain.
+
+# js/adventure_hunt_core.js
+达到{level}级后解锁强化继承||Upgrade transfer unlocks at level {level}.
+还缺 {coins} 奇豆||Need {coins} more Qi beans
+请选择两款不同的余烬珍品帽||Choose two different Ember Treasure hats.
+先换上新帽，再转出旧帽的强化||Equip the new hat before transferring upgrades from the old one.
+旧帽没有可以转移的强化||The old hat has no upgrades to transfer.
+新帽必须尚未强化，避免覆盖已有投入||The new hat must be unupgraded to protect existing upgrades.
+两件装备的强化路线不兼容||These items have incompatible upgrade paths.
+
+# js/adventure_equipment_core.js
+战斗结束后可查看新件穿戴对比||Compare the new equipment after the battle.
+已拥有这件唯一装备||You already own this unique item.
+无法预览这件装备||This equipment cannot be previewed.
+
+# js/views/adventure/view_economy_ledger.js
+资源账本 · 获得与消耗||Resource ledger · Gains and spending
+从本次版本开始累计；原有库存不算收入。首次奖励单独列出，便于判断日常收入。每次操作记录实际净变化。||Tracking starts with this version. Existing stock is not income. First-time rewards are shown separately from repeatable income. Each action records its actual net change.
+开始采集、制作或挑战后，这里会记下资源流向。||Start gathering, crafting or battling to track resource changes here.
+奇豆收入||Qi beans gained
+其中首次奖励||From first-time rewards
+可重复活动收入||From repeatable activities
+奇豆支出||Qi beans spent
+最近的资源变化||Recent resource changes
+{source} · 首次奖励||{source} · First-time reward
+累计记录 {count} 次资源变化，存档保留最近60次明细及长期收支汇总。||Recorded {count} resource changes. Your save keeps the latest 60 entries and all-time totals.
+
+# js/adventure_economy_ledger_core.js
+冒险活动||Adventure activity
+战斗结算||Battle rewards
+营火烹饪||Campfire cooking
+猎印锻造||Hunting Mark forging
+修复委托||Repair commission
+营地草圃||Camp herb garden
+森林委托||Forest commission
+首次探索||First exploration
+区域日常||Regional daily activity
+新手任务||Starter quest
+副本首次奖励||First dungeon reward
+钓鱼悬赏||Fishing bounty
+商店购买||Shop purchase
+区域商店||Regional shop
+阶段奖励||Milestone reward
+图鉴奖励||Collection reward
+语言探索奖励||Language exploration reward
+拾取采集奖励||Gathering pickup
+采集冶炼||Gathering and smelting
+伙伴赠礼||Companion gift
+宠物照料||Pet care
+花朵||Flowers
+石块||Stone
+矿石||Ore
+
+# js/views/adventure/view_adventure_hunt.js
+{count} 装备精华||{count} Equipment Essence
+
+# js/views/adventure/view_adventure_deck.js
+{name} · 考核准备||{name} · Exam preparation
+加入适合自己学系的陷阱卡，再加入一张护盾卡。陷阱增强对应学系的后续攻击；护盾保护自己或伙伴。保存后，在考核中试用。||Add a trap card for your school, then a shield card. Traps boost later attacks of the matching school; shields protect you or your companion. Save your deck, then try them in the exam.
+考核配卡提示||Exam deck hints
+装备已有卡包||Equip an owned card bag
+查看可用卡包||View available card bags
+背包里已有更合适的卡包；当前配卡修改需先保存||You already own a better card bag. Save your current deck changes before leaving.
+查看符合当前等级与学系的卡包；当前配卡修改需先保存||View card bags for your current level and school. Save your current deck changes before leaving.
+
+# Adventure persistence and session recovery
+宠物资料尚未就绪，请重试。||Pet details are not ready yet. Please try again.
+第二位玩家已退出，赠礼未能保存。||Player 2 has left. The gift could not be saved.
+赠礼未能保存，请重试。||The gift could not be saved. Please try again.
+学习加成未能保存，请重试。||The learning bonus could not be saved. Please try again.
+练习已结束，请重新打开。||This practice session has ended. Please open it again.
+宠物资料暂时未能加载，请再点一次重试。||Pet details could not be loaded. Tap again to retry.
+语言设置已变化，本条回复保留，未新增学习加成。||Your language settings have changed. This reply is kept, with no new learning bonus.
+
+# Adventure persistence and session recovery
+有效第二语言表达，已计入今日学习奖励||Valid second-language expression; counted toward today’s learning rewards

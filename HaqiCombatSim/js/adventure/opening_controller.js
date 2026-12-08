@@ -80,6 +80,8 @@ export function createOpeningController({
     playOpeningPetWelcomeFn = playOpeningPetWelcome,
     persistRewardFn = persistReward,
     createLearningVoiceFn = createLearningVoice,
+    openCompanionWordplayFn = openCompanionWordplay,
+    recordWordPracticeFn = recordWordPractice,
     onOpenTacticsTraining,
     onTrackOpeningJourney,
 }) {
@@ -90,11 +92,15 @@ export function createOpeningController({
     let companionPractice = null;
     let mentorPractice = null;
     let wordplaySession = null;
+    let wordplayContext = null;
     let wordplayDrain = null;
+    let wordplayDrainRequested = false;
     let openingWelcomeKey = null;
     let openingSpeech = null;
     let forestPracticeTask = null;
     let forestPracticeRequested = false;
+    let forestViewEpoch = 0;
+    let openingViewEpoch = 0;
 
     function openTacticsTraining(options) {
         const ctx = getContext();
@@ -119,7 +125,11 @@ export function createOpeningController({
             ? () => createTacticsChallenge(ctx.assets.dataset,ctx.assets.content,{id:options.challenge,school:options.school||ctx.save.school,loadout:options.loadout,seed:challengeSeed,name:ctx.save.name})
             : () => createTacticsFieldBattle(ctx.assets.dataset, ctx.assets.content, settings);
         const next = create(); // Prepare fully before changing the world or current view.
-        tacticsPractice = { save: ctx.save, epoch: ctx.roleEpoch, create, decisions: [], recorded: false, returnTo: options?.returnTo };
+        tacticsPractice = {
+            save: ctx.save, epoch: ctx.roleEpoch, storage: ctx.roleStorage,
+            owner: ctx.roleStore?.owner, role: ctx.roleStore?.catalog.activeId, zone: ctx.save.zone,
+            create, decisions: [], recorded: false, returnTo: options?.returnTo,
+        };
         close();
         (ctx.clearMovementPath || ctx.clearMovementInput)?.();
         ctx.setBattle(next);
@@ -136,7 +146,10 @@ export function createOpeningController({
     async function finishTacticsFight({ next = false, adjust = false } = {}) {
         const ctx = getContext();
         const session = tacticsPractice;
-        if (!session || session.leaving || ctx.save !== session.save || ctx.roleEpoch !== session.epoch || !ctx.battle?.tacticsField) return;
+        const ownsSession = current => session && current.save === session.save && current.roleEpoch === session.epoch
+            && current.roleStorage === session.storage && current.roleStore?.owner === session.owner
+            && current.roleStore?.catalog.activeId === session.role && current.save.zone === session.zone;
+        if (!session || session.leaving || !ownsSession(ctx) || ctx.stage !== 'battle' || !ctx.battle?.tacticsField) return;
         const lessonId = ctx.battle.tacticsField.id;
         const won = ctx.battle.finished && ctx.battle.winner === 'near';
         if (won && !session.recorded) {
@@ -167,7 +180,7 @@ export function createOpeningController({
         }
         if(tacticsPractice===session)tacticsPractice=null;
         const latest = getContext();
-        if (latest.save !== session.save || latest.roleEpoch !== session.epoch) return;
+        if (!ownsSession(latest) || latest.stage !== 'world' || latest.panel) return;
         if (adjust && challenge) openTacticsTraining({retry:{id:lessonId,school,loadout},returnTo});
         else if (next) openTacticsTraining(challenge?{challenge:following,school,loadout,returnTo}:{ lesson: following, returnTo });
         else if (returnTo) openPanel(returnTo);
@@ -186,6 +199,9 @@ export function createOpeningController({
             lesson,
             save: ctx.save,
             epoch: ctx.roleEpoch,
+            storage: ctx.roleStorage,
+            owner: ctx.roleStore?.owner,
+            role: ctx.roleStore?.catalog?.activeId,
             locale: ctx.save.languageLearning?.target,
             native: ctx.save.languageLearning?.native,
             abort: new AbortController(),
@@ -203,6 +219,9 @@ export function createOpeningController({
                 nowCtx.stage === 'world' &&
                 nowCtx.save === session.save &&
                 nowCtx.roleEpoch === session.epoch &&
+                nowCtx.roleStorage === session.storage &&
+                nowCtx.roleStore?.owner === session.owner &&
+                nowCtx.roleStore?.catalog?.activeId === session.role &&
                 currentQuestFn(nowCtx.save, nowCtx.assets.content)?.id === 63010 &&
                 nowCtx.save.languageLearning?.target === session.locale &&
                 nowCtx.save.languageLearning?.native === session.native
@@ -253,8 +272,10 @@ export function createOpeningController({
                                     if (active()) updateMentorPracticeHealth(field, session.lesson, cast);
                                 },
                             });
-                            spellSound.stopCast();
+                            if (active()) spellSound.stopCast();
                         }
+                    } catch (error) {
+                        if (active()) throw error;
                     } finally {
                         session.busy = false;
                         delete session.lesson.presentation;
@@ -275,12 +296,16 @@ export function createOpeningController({
                 safely(async () => {
                     if (!active()) return;
                     const nowCtx = getContext();
-                    await dialogueVoice().speak(
-                        mentorPracticeCue(session.lesson),
-                        session.locale || 'en',
-                        session.abort.signal,
-                        nowCtx.assets.content.npcs[session.lesson.npcId],
-                    );
+                    try {
+                        await dialogueVoice().speak(
+                            mentorPracticeCue(session.lesson),
+                            session.locale || 'en',
+                            session.abort.signal,
+                            nowCtx.assets.content.npcs[session.lesson.npcId],
+                        );
+                    } catch (error) {
+                        if (active()) throw error;
+                    }
                 }),
             retry: () => {
                 if (!active()) return;
@@ -295,7 +320,11 @@ export function createOpeningController({
             complete: () =>
                 safely(() => {
                     if (!active() || session.busy || !session.lesson.done) return;
-                    saveCommitter.commitReward({ type: 'talk', npcId: session.lesson.npcId }, {}, { paint: 'none' });
+                    const committed = saveCommitter.commitReward({ type: 'talk', npcId: session.lesson.npcId }, {}, {
+                        expected: { save: session.save, epoch: session.epoch, owner: session.owner, roleId: session.role },
+                        paint: 'none',
+                    });
+                    if (!committed || committed.skipped || committed.rejected) return;
                     mentorPractice = null;
                     close();
                     paintHud();
@@ -312,7 +341,10 @@ export function createOpeningController({
         const lesson = createCompanionPractice(ctx.assets.dataset, { school: ctx.save.school, seed: ctx.save.seed });
         close();
         ctx.setPanel('companion-practice');
-        companionPractice = { lesson, save: ctx.save, epoch: ctx.roleEpoch };
+        companionPractice = {
+            lesson, save: ctx.save, epoch: ctx.roleEpoch, storage: ctx.roleStorage,
+            owner: ctx.roleStore?.owner, role: ctx.roleStore?.catalog.activeId,
+        };
         paintCompanionPractice();
     }
 
@@ -321,7 +353,9 @@ export function createOpeningController({
         const session = companionPractice;
         const active = () => {
             const nowCtx = getContext();
-            return session === companionPractice && nowCtx.panel === 'companion-practice' && nowCtx.stage === 'world' && nowCtx.save === session.save && nowCtx.roleEpoch === session.epoch;
+            return session === companionPractice && nowCtx.panel === 'companion-practice' && nowCtx.stage === 'world'
+                && nowCtx.save === session.save && nowCtx.roleEpoch === session.epoch && nowCtx.roleStorage === session.storage
+                && nowCtx.roleStore?.owner === session.owner && nowCtx.roleStore?.catalog.activeId === session.role;
         };
         if (!session || !active()) return;
         renderCompanionPractice(nodes.overlay, model(), session.lesson, {
@@ -346,7 +380,11 @@ export function createOpeningController({
             complete: () =>
                 safely(() => {
                     if (!active() || !session.lesson.done) return;
-                    saveCommitter.commitReward({ type: 'talk', npcId: 36200 }, {}, { paint: 'none' });
+                    const committed = saveCommitter.commitReward({ type: 'talk', npcId: 36200 }, {}, {
+                        expected: { save: session.save, epoch: session.epoch, owner: session.owner, roleId: session.role },
+                        paint: 'none',
+                    });
+                    if (!committed || committed.skipped || committed.rejected) return;
                     companionPractice = null;
                     close();
                     petScene().dialogue('resident:36200');
@@ -357,42 +395,63 @@ export function createOpeningController({
     }
 
     async function drainWordplayPractice() {
-        if (wordplayDrain) return wordplayDrain;
+        if (wordplayDrain) {
+            wordplayDrainRequested = true;
+            return wordplayDrain;
+        }
         const ctx = getContext();
         const epoch = ctx.roleEpoch;
         const owner = ctx.roleStore.owner;
         const role = ctx.roleStore.catalog.activeId;
+        const storage = ctx.roleStorage;
+        let current = ctx.save;
         const valid = () => {
             const nowCtx = getContext();
-            return epoch === nowCtx.roleEpoch && owner === nowCtx.roleStore.owner && role === nowCtx.roleStore.catalog.activeId;
+            return current === nowCtx.save && storage === nowCtx.roleStorage && epoch === nowCtx.roleEpoch
+                && owner === nowCtx.roleStore.owner && role === nowCtx.roleStore.catalog.activeId;
         };
         const task = (async () => {
             while (valid()) {
                 const nowCtx = getContext();
                 const event = nowCtx.save.openingJourney?.wordplay?.practices?.[0];
                 if (!event) break;
-                const result = await recordWordPractice(
+                const result = await recordWordPracticeFn(
                     { ...event, language: learningPracticeLanguage(event.language), words: [event.word], source: 'companion-wordplay' },
                     valid,
                 );
                 const recorded = result?.persisted;
                 if (!recorded || !valid()) break;
-                saveCommitter.commitSave(
+                const committed = saveCommitter.commitSave(
                     draft => {
                         const events = draft.openingJourney.wordplay.practices;
                         draft.openingJourney.wordplay.practices = events.filter(row => row.id !== event.id);
                     },
-                    { expected: { owner, roleId: role, epoch }, paint: 'none', setWarning: false },
+                    { expected: { save: current, owner, roleId: role, epoch }, paint: 'none', setWarning: false },
                 );
+                if (!committed || committed.skipped || committed.rejected) break;
+                if (wordplayContext?.save === current && wordplayContext.storage === storage
+                    && wordplayContext.epoch === epoch && wordplayContext.owner === owner && wordplayContext.role === role) {
+                    wordplayContext.save = committed.save;
+                }
+                current = committed.save;
             }
         })();
-        wordplayDrain = task;
+        const pending = task.catch(() => {});
+        wordplayDrain = pending;
         try {
             await task;
         } catch {
             if (valid()) toast('词语记录会在下次进入时重试，口令进度已经保存。');
         } finally {
-            if (wordplayDrain === task) wordplayDrain = null;
+            if (wordplayDrain === pending) {
+                wordplayDrain = null;
+                const requested = wordplayDrainRequested;
+                wordplayDrainRequested = false;
+                const next = getContext().save;
+                if ((requested || next !== current) && next.openingJourney?.wordplay?.practices?.length) {
+                    await drainWordplayPractice();
+                }
+            }
         }
     }
 
@@ -403,25 +462,35 @@ export function createOpeningController({
         ctx.setPanel('companion-wordplay');
         ctx.clearMovementPath();
         nodes.world.sceneViewportDirty = true;
-        const epoch = ctx.roleEpoch;
-        const owner = ctx.roleStore.owner;
-        const role = ctx.roleStore.catalog.activeId;
+        const session = wordplayContext = {
+            save: ctx.save, storage: ctx.roleStorage, epoch: ctx.roleEpoch,
+            owner: ctx.roleStore.owner, role: ctx.roleStore.catalog.activeId,
+        };
         const active = () => {
             const nowCtx = getContext();
-            return nowCtx.stage === 'world' && nowCtx.panel === 'companion-wordplay' && epoch === nowCtx.roleEpoch && owner === nowCtx.roleStore.owner && role === nowCtx.roleStore.catalog.activeId;
+            return session === wordplayContext && nowCtx.stage === 'world' && nowCtx.panel === 'companion-wordplay'
+                && nowCtx.save === session.save && nowCtx.roleStorage === session.storage && nowCtx.roleEpoch === session.epoch
+                && nowCtx.roleStore.owner === session.owner && nowCtx.roleStore.catalog.activeId === session.role
+                && nowCtx.save.zone === 'camp' && !nowCtx.save.pendingEncounter;
         };
-        wordplaySession = openCompanionWordplay({
+        wordplaySession = openCompanionWordplayFn({
             root: nodes.overlay,
             getState: () => ({ ...model(), active: active() }),
-            voice: createLearningVoice({ getSettings: () => getContext().save.languageLearning }),
+            voice: createLearningVoiceFn({ getSettings: () => getContext().save.languageLearning }),
             commit: action => {
                 if (!active()) return false;
-                const committed = saveCommitter.commitReward(action, {}, { accept: r => !!r?.accepted, paint: 'hud' });
+                const committed = saveCommitter.commitReward(action, {}, {
+                    expected: { save: session.save, epoch: session.epoch, owner: session.owner, roleId: session.role },
+                    accept: r => !!r?.accepted, paint: 'hud',
+                });
+                if (!committed || committed.skipped || committed.rejected) return false;
+                session.save = committed.save;
                 return committed.result;
             },
             drain: drainWordplayPractice,
-            onClose: close,
+            onClose: () => { if (active()) close(); },
             onDone: () => {
+                if (!active()) return;
                 close();
                 track();
             },
@@ -486,6 +555,9 @@ export function createOpeningController({
         const ctx = getContext();
         const current = ctx.save;
         const role = ctx.roleStore.catalog.activeId;
+        const owner = ctx.roleStore.owner;
+        const epoch = ctx.roleEpoch;
+        const storage = ctx.roleStorage;
         if (!hasCommissionPractice(current)) return;
         if (forestPracticeTask) {
             forestPracticeRequested = true;
@@ -493,13 +565,14 @@ export function createOpeningController({
         }
         const valid = () => {
             const nowCtx = getContext();
-            return nowCtx.save === current && nowCtx.roleStore.catalog.activeId === role;
+            return nowCtx.save === current && nowCtx.roleEpoch === epoch && nowCtx.roleStorage === storage
+                && nowCtx.roleStore.owner === owner && nowCtx.roleStore.catalog.activeId === role;
         };
         forestPracticeTask = current;
         try {
             const { flushForestCommissionPractice } = await import('../learning/forest_commission_learning.js');
             await flushForestCommissionPractice(current, {
-                record: recordWordPractice,
+                record: recordWordPracticeFn,
                 valid,
                 persist: () => {
                     persist();
@@ -508,7 +581,7 @@ export function createOpeningController({
             });
             const { flushForgeCommissionPractice } = await import('../learning/forge_commission_learning.js');
             await flushForgeCommissionPractice(current, {
-                record: recordWordPractice, valid,
+                record: recordWordPracticeFn, valid,
                 persist: () => { persist(); return !getContext().storageWarning; },
             });
         } catch {
@@ -526,6 +599,7 @@ export function createOpeningController({
     }
 
     function paintForestCommission() {
+        const viewEpoch = ++forestViewEpoch;
         void drainForestPractice();
         const ctx = getContext();
         if (ctx.panel !== 'forest-commission' || !forestCommissionAvailable(ctx.save)) {
@@ -539,16 +613,21 @@ export function createOpeningController({
         const target = forestTarget();
         const nearby = ctx.save.zone === 'camp' && target && Math.hypot(ctx.save.position.x - target.x, ctx.save.position.y - target.y) <= 110;
         const current = ctx.save, role = ctx.roleStore.catalog.activeId, language = current.languageLearning?.target;
+        const owner = ctx.roleStore.owner, storage = ctx.roleStorage, epoch = ctx.roleEpoch, zone = current.zone;
         const valid = () => {
             const now = getContext();
-            return now.panel === 'forest-commission' && now.save === current && now.roleStore.catalog.activeId === role && now.save.languageLearning?.target === language;
+            return viewEpoch === forestViewEpoch && now.stage === 'world' && now.panel === 'forest-commission'
+                && now.save === current && now.roleStore.catalog.activeId === role && now.roleStore.owner === owner
+                && now.roleStorage === storage && now.roleEpoch === epoch && now.save.zone === zone
+                && now.save.languageLearning?.target === language;
         };
+        const guarded = action => (...args) => valid() ? action(...args) : false;
         renderForestCommissionView(
             nodes.overlay,
             { ...model(), nearby },
             {
-                close,
-                sound: name => spellSound.play(name),
+                close: guarded(close),
+                sound: guarded(name => spellSound.play(name)),
                 recorder: handlers => {
                     const voice = createLearningVoiceFn({getSettings: () => current.languageLearning});
                     return createForestExchangeRecorder({
@@ -559,15 +638,21 @@ export function createOpeningController({
                         },
                     });
                 },
-                listen: (line, language) =>
+                listen: guarded((line, language) =>
                     safely(async () => {
                         nodes.overlay.cancelForestRecording?.();
                         openingSpeech?.abort();
                         const controller = new AbortController();
                         openingSpeech = controller;
-                        await dialogueVoice().speak(line, language, controller.signal);
-                    }),
-                go: () => {
+                        try {
+                            await dialogueVoice().speak(line, language, controller.signal);
+                        } catch (error) {
+                            if (valid() && !controller.signal.aborted) throw error;
+                        } finally {
+                            if (openingSpeech === controller) openingSpeech = null;
+                        }
+                    })),
+                go: guarded(() => {
                     if (getContext().save.zone !== 'camp') {
                         openPanel('worldmap');
                         toast('先回营地，再找茜茜继续委托。');
@@ -578,13 +663,13 @@ export function createOpeningController({
                         return;
                     }
                     walkTo(target, true);
-                },
-                action: value => performAction({ type: 'forest-commission', ...value }, { forestTarget: target }),
-                equipment: () => openPanel('equipment'),
-                training: lesson => (onOpenTacticsTraining || openTacticsTraining)({ lesson, returnTo: 'forest-commission' }),
-                patrol: () => openJourney(FOREST_PATROL_DUNGEON),
-                nextChallenge: () => openJourney('journey:lost-spark'),
-                mainline: () => track(),
+                }),
+                action: guarded(value => performAction({ type: 'forest-commission', ...value }, { forestTarget: target })),
+                equipment: guarded(() => openPanel('equipment')),
+                training: guarded(lesson => (onOpenTacticsTraining || openTacticsTraining)({ lesson, returnTo: 'forest-commission' })),
+                patrol: guarded(() => openJourney(FOREST_PATROL_DUNGEON)),
+                nextChallenge: guarded(() => openJourney('journey:lost-spark')),
+                mainline: guarded(() => track()),
             },
         );
     }
@@ -593,23 +678,28 @@ export function createOpeningController({
         const ctx = getContext();
         const current = ctx.save;
         const role = ctx.roleStore.catalog.activeId;
+        const owner = ctx.roleStore.owner;
+        const epoch = ctx.roleEpoch;
+        const storage = ctx.roleStorage;
         const event = openingJourney(current)?.practice;
         if (!event) return;
         const valid = () => {
             const nowCtx = getContext();
-            return nowCtx.save === current && nowCtx.roleStore.catalog.activeId === role;
+            return nowCtx.save === current && nowCtx.roleEpoch === epoch && nowCtx.roleStorage === storage
+                && nowCtx.roleStore.owner === owner && nowCtx.roleStore.catalog.activeId === role;
         };
         try {
             if (!valid()) return;
-            const result = await recordWordPractice(
+            const result = await recordWordPracticeFn(
                 { ...event, language: learningPracticeLanguage(event.language), words: [learningLesson(event.language).friendWord], source: 'opening-friend' },
                 valid,
             );
             const recorded = result?.persisted;
-            if (!recorded || !valid()) return;
-            delete current.openingJourney.practice;
-            persist();
-            if (getContext().storageWarning) current.openingJourney.practice = event;
+            if (!recorded || !valid() || current.openingJourney.practice !== event) return;
+            saveCommitter.commitSave(draft => { delete draft.openingJourney.practice; }, {
+                expected: { save: current, owner, roleId: role, epoch },
+                mutateInPlace: true, paint: 'none', cloud: false,
+            });
         } catch {
             if (valid()) toast('这次语言练习还没保存好，重新进入时会重试。');
         }
@@ -621,7 +711,19 @@ export function createOpeningController({
             close();
             return;
         }
+        const viewEpoch = ++openingViewEpoch;
+        const save = ctx.save, storage = ctx.roleStorage, epoch = ctx.roleEpoch;
+        const owner = ctx.roleStore?.owner, role = ctx.roleStore?.catalog?.activeId;
+        const zone = save.zone, language = learningLesson(save).language;
+        const valid = () => {
+            const now = getContext();
+            return viewEpoch === openingViewEpoch && now.stage === 'world' && now.panel === 'opening-journey'
+                && now.save === save && now.roleStorage === storage && now.roleEpoch === epoch
+                && now.roleStore?.owner === owner && now.roleStore?.catalog?.activeId === role
+                && now.save.zone === zone && learningLesson(now.save).language === language;
+        };
         const leave = () => {
+            if (!valid()) return false;
             const nowCtx = getContext();
             if (openingJourney(nowCtx.save)?.phase === 'showcase' && !nowCtx.save.openingJourney.welcomeSeen) {
                 nowCtx.save.openingJourney.welcomeSeen = true;
@@ -661,16 +763,13 @@ export function createOpeningController({
                 openPanel('pet');
             },
             listen: async ({ onPlaying } = {}) => {
+                if (!valid()) return false;
                 openingSpeech?.abort();
                 const controller = new AbortController();
                 openingSpeech = controller;
                 const currentContext = getContext();
-                const epoch = currentContext.roleEpoch, owner = currentContext.roleStore?.owner, role = currentContext.roleStore?.catalog?.activeId;
                 const lesson = learningLesson(currentContext.save);
-                const active = () => {
-                    const current = getContext();
-                    return !controller.signal.aborted && openingSpeech === controller && current.stage === 'world' && current.panel === 'opening-journey' && current.roleEpoch === epoch && current.roleStore?.owner === owner && current.roleStore?.catalog?.activeId === role;
-                };
+                const active = () => !controller.signal.aborted && openingSpeech === controller && valid();
                 try {
                     await dialogueVoice().speak(lesson.friend, lesson.language, controller.signal, undefined, {
                         onPlaying: () => { if (active()) onPlaying?.(); }
@@ -687,6 +786,7 @@ export function createOpeningController({
                 routeOpening();
             },
             action: value => {
+                if (!valid()) return false;
                 const result = performAction({ type: 'opening-journey', ...value, receipt: crypto.randomUUID(), at: Date.now() });
                 if (result === false) return false;
                 if (value.step === 'accept') routeOpening();
@@ -705,9 +805,12 @@ export function createOpeningController({
     }
 
     function closeAll() {
+        forestViewEpoch++;
+        openingViewEpoch++;
         if (mentorPractice?.busy) spellSound?.stopCast();
         mentorPractice?.abort?.abort();
         mentorPractice = null;
+        wordplayContext = null;
         wordplaySession?.dispose();
         wordplaySession = null;
         nodes.overlay.disposeForestCommission?.();

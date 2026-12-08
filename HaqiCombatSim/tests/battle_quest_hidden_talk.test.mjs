@@ -10,9 +10,10 @@ const read=name=>JSON.parse(fs.readFileSync(new URL(`../data/adventure/${name}.j
 function fixture(){
  const content=read('chapter');content.worldMaps={town:read('maps/town')};
  installCatalogQuests(content,read('quest-runtime'));installNpcCatalog(content,read('npc-catalog'));
- const save=A.createAdventure(content,{name:'小信使'});
+ let save=A.createAdventure(content,{name:'小信使'});
  save.xp=content.progression.xpThresholds.at(-1);A.syncProgression(save,content);save.zone='town';
  const state={stage:'world',save,assets:{content},world:createWorld('town',content,save),dialog:null};
+ state.roleStorage={getItem:()=>null,setItem(){}};state.setSave=next=>{save=next;state.save=next;};
  state.setDialog=value=>{state.dialog=value;};state.setDialogDone=value=>{state.dialogDone=value;};
  const messages=[],walks=[],snapshots=[];
  const controller=createQuestDialogueController({nodes:{overlay:{}},getContext:()=>state,model:()=>state,
@@ -22,7 +23,7 @@ function fixture(){
  });
  const accept=id=>{const quest=content.catalogQuests.byId[id];assert.equal(catalogAcceptBlock(save,content,quest,A.catalogStatSnapshot(save,content)),'');A.applyAction(save,content,{type:'accept-catalog',questId:id,npcId:quest.startNpc});return quest;};
  const progress=quest=>catalogGoalRows(save,content,quest,A.catalogStatSnapshot(save,content))[0].value;
- return {state,content,save,controller,messages,walks,snapshots,accept,progress};
+ return {state,content,get save(){return save;},controller,messages,walks,snapshots,accept,progress};
 }
 test('messenger original hidden NPC dialogue advances only when read to completion, including the next letter',async()=>{
  const f=fixture();

@@ -7,6 +7,8 @@ import {HUNT_EQUIPMENT,huntInheritanceQuote,salvageQuote} from '../js/adventure_
 import {syncEquipmentInstances,validateEquipmentInstances} from '../js/adventure_equipment_instances_core.js';
 import {persistReward} from '../js/adventure_reward_persistence.js';
 import {renderHuntInheritance} from '../js/views/adventure/view_hunt_inheritance.js';
+import {setTranslator} from '../js/locale_runtime.js';
+import {lookup,parseLocaleFile} from '../js/locale_core.js';
 const read=f=>JSON.parse(fs.readFileSync(new URL('../data/'+f,import.meta.url)));
 const {content:c}=installExpansion(...['adventure/chapter.json','adventure/combat.json','adventure/pets.json','adventure/shop-candidates.json','kids/cards.json','kids/charms.json'].map(read));
 function fixture(level=3){
@@ -85,4 +87,33 @@ test('inheritance view previews a single GUID intent and disables battle actions
  duplicates.save.equipmentInstances.sort((a,b)=>Number(b.guid===sameModel.guid)-Number(a.guid===sameModel.guid));
  const ordered=ui(duplicates.save);assert.equal(ordered.button.disabled,false,'a duplicate sorting first must not obscure an available model pair');
  assert.equal(ordered.selects[1].value,duplicates.action.targetGuid);ordered.button.click();assert.deepEqual(ordered.calls,[duplicates.action]);
+});
+
+for(const lang of ['zh','en','ja','ko'])test('inheritance confirmation keeps fee, balance and instance intent in '+lang,()=>{
+ const dict=lang==='zh'?null:parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+lang+'.txt',import.meta.url),'utf8'));
+ setTranslator(key=>dict?lookup(key,lang,{[lang]:dict}):key);
+ try{
+  const {save,action}=fixture(),view=ui(save),preview=view.nodes.find(n=>n.className==='hunt-inheritance-preview');
+  const intro={zh:'确认后：',en:'After confirming:',ja:'確定後：',ko:'확인 후:'}[lang];
+  assert.ok(preview.textContent.startsWith(intro));
+  assert.match(preview.textContent,/\+0.*\+3/);assert.match(preview.textContent,/50/);assert.match(preview.textContent,/150/);
+  if(lang==='en')assert.doesNotMatch(preview.textContent,/[\u4e00-\u9fff]/);
+  assert.equal(view.button.disabled,false);view.button.click();assert.deepEqual(view.calls,[action]);
+  const option=view.nodes.find(n=>n.tag==='option'&&n.value===action.sourceGuid);
+  assert.ok(option.children[0].includes({zh:'第1件',en:'Copy 1',ja:'1個目',ko:'1번째'}[lang]));
+  save.inventory[100]=49;const poor=ui(save);
+  assert.equal(poor.button.disabled,true);
+  assert.equal(poor.nodes.find(n=>n.className==='hunt-inheritance-preview').textContent,{zh:'还缺 1 奇豆',en:'Need 1 more Qi beans',ja:'奇豆があと1個必要です',ko:'기두가 1개 더 필요해요'}[lang]);
+  view.selects[1].value=action.sourceGuid;view.selects[1].events.change();assert.equal(view.button.disabled,true);
+  assert.equal(preview.textContent,{zh:'请选择两款不同的余烬珍品帽',en:'Choose two different Ember Treasure hats.',ja:'異なる2種類の余燼の珍品帽子を選んでください',ko:'서로 다른 두 종류의 잔불 진귀한 모자를 선택하세요'}[lang]);
+  save.pendingEncounter={};const locked=ui(save);assert.equal(locked.button.disabled,true);assert.ok(locked.selects.every(n=>n.disabled));
+ }finally{setTranslator(null);}
+});
+
+test('inheritance unlock explanation follows the configured level',()=>{
+ const {save,action}=fixture();const custom=structuredClone(c);
+ custom.balanceParams.hunt.level=10;
+ const q=huntInheritanceQuote(save,custom,action.sourceGuid,action.targetGuid);
+ assert.equal(q.allowed,false);assert.equal(q.reason,'达到10级后解锁强化继承');
+ assert.equal(q.reasonKey,'达到{level}级后解锁强化继承');assert.deepEqual(q.reasonVars,{level:10});
 });

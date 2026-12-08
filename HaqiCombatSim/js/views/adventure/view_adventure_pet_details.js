@@ -1,7 +1,7 @@
 import {createPetTraitBadges} from './view_pet_traits.js';
 import {applyPetTraitStats,petTraitParams,petHungerMultiplier} from '../../adventure_pet_traits_core.js';
 import {powerPipChanceByLevel} from '../../combat_formulas_core.js';
-import {fill,tr} from '../../locale_runtime.js';
+import {fill,tr,setText} from '../../locale_runtime.js';
 import {petDisplayScale} from '../../adventure_pet_interactions_core.js';
 import {createCloseButton} from '../../ui/controls.js';
 import { petParams, STAGE_NAMES, petAppearanceStage, petCapacity, petMaxHp, FOOD_ID, nutritionStock } from '../../adventure_pets_core.js';
@@ -23,7 +23,7 @@ export function showPetDetails(assets,id,portrait,{el,button,spellFace},options=
     const p=petParams(assets.content),pet=options.save?.pets[id];
     let draft=pet?.deck.map(row=>({...row}))||[],active=pet?'care':'growth';
     const total=()=>draft.reduce((sum,row)=>sum+row.count,0);
-    const perform=action=>{close();options.action(action);};
+    const perform=action=>{if(options.action(action)!==false)close();};
     const selectAppearance=pet&&options.action&&!options.save.pendingEncounter&&!def.staticAppearance?stage=>{
         if(options.action({type:'pet-appearance',petId:id,stage})===false)return;
         paint();content.querySelector('.pet-growth-stage[aria-pressed="true"]')?.focus({preventScroll:true});
@@ -111,7 +111,9 @@ export function showPetDetails(assets,id,portrait,{el,button,spellFace},options=
                 }
                 cards.append(item);
             }
-            if(pet)heading.append(save);content.append(heading,cards);update();
+            if(pet)heading.append(save);content.append(heading);
+            if(pet){const note=el('p','muted');setText(note,'升级只解锁卡牌，不会自动换牌。请在这里选牌并保存；独立出战的伙伴也使用这套卡包。');content.append(note);}
+            content.append(cards);update();
         }
     }
     tabs.setAttribute('aria-label','宠物详情分类');

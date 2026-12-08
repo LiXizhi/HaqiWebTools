@@ -105,7 +105,7 @@ test('exit and next-wave buttons walk to current scene targets without changing 
 test('new guide buttons and spark advice have translations in all three supported dictionaries',()=>{
  for(const language of ['en','ja','ko']){
   const dict=parseLocaleFile(fs.readFileSync(new URL(`../data/adventure/locale/${language}.txt`,import.meta.url),'utf8'));
-  for(const key of ['查看下一步','走向出口','继续巡逻','去照看火种','火种还在等你。到洞口看看它，再一起离开。','火种已经在避风灯台安顿好了。'])assert.notEqual(lookup(dict,key),key,`${language}: ${key}`);
+  for(const key of ['查看下一步','走向出口','继续巡逻','去照看火种','火种还在等你。到洞口看看它，再一起离开。','火种已经在避风灯台安顿好了。'])assert.notEqual(lookup(key,language,{[language]:dict}),key,`${language}: ${key}`);
  }
 });
 

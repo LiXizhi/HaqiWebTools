@@ -6,6 +6,7 @@ import {defaultParams,resolveParams} from '../js/combat_params_core.js';
 import {createArena,startCombat} from '../js/combat_arena_core.js';
 import {useCard} from '../js/combat_cards_core.js';
 import * as U from '../js/combat_unit_core.js';
+import {eventLabel} from '../js/views/adventure/view_battle_layer.js';
 const dataset=await loadDataset('data/kids',p=>JSON.parse(fs.readFileSync(p)));
 const key='Life_SingleHealWithHOT_Level1';
 for(const forced of [false,true])test(`${forced?'school dispel':'natural miss'} retries conserve original deck size and actual pip cost`,()=>{
@@ -20,6 +21,11 @@ for(const forced of [false,true])test(`${forced?'school dispel':'natural miss'} 
   const hand=U.cardsInHand(actor);assert.equal(hand.length,1);
   if(forced)actor.charms=[22];
   assert.equal(useCard(arena,actor,card,actor,hand[0].seq).fizzled,true);
+  const event=arena.events.findLast(e=>e.type==='fizzle');
+  const label=eventLabel(event,arena,{dataset:{cards:{[key]:{name:'回春术'}}}});
+  assert.ok(label.includes('回春术'));
+  assert.match(label,forced?/被驱散打断/:/未消耗魔力/);
+  if(forced)assert.doesNotMatch(label,/未消耗魔力/);
   assert.equal(actor.hp,hp);assert.equal(actor.hots.length,0);
   assert.equal(actor.pips.normal,forced?6-i:7);
   const counts=U.deckCounts(actor);

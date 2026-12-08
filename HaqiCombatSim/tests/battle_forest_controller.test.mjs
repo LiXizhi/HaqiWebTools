@@ -13,12 +13,12 @@ const read=file=>JSON.parse(fs.readFileSync(new URL('../data/'+file,import.meta.
 const content=read('adventure/chapter.json');
 content.worldMaps={camp:read('adventure/maps/camp.json')};
 
-function harness({voice}={}){
+function harness({voice,speech}={}){
  let callbacks,view,written,fail=false;
  const calls=[],errors=[];
  const ctx={
   save:A.createAdventure(content,{school:'fire',seed:23}),
-  panel:'forest-commission',activeRole:'r1',
+  panel:'forest-commission',activeRole:'r1',owner:'alice',stage:'world',roleEpoch:1,roleStorage:{},
   world:null,
  };
  ctx.world=W.createWorld('camp',content,ctx.save);
@@ -27,8 +27,8 @@ function harness({voice}={}){
  const ctrl=createOpeningController({
   nodes:{overlay},
   createLearningVoiceFn:()=>voice,
-  dialogueVoice:()=>({speak:async()=>{}}),safely:fn=>fn(),
-  getContext:()=>({save:ctx.save,world:ctx.world,panel:ctx.panel,assets:{content},roleStore:{catalog:{activeId:ctx.activeRole}},setPanel:next=>{ctx.panel=next;}}),
+  dialogueVoice:()=>({speak:speech||(async()=>{calls.push({speech:true});})}),safely:fn=>fn(),
+  getContext:()=>({...ctx,assets:{content},roleStore:{owner:ctx.owner,catalog:{activeId:ctx.activeRole}},setPanel:next=>{ctx.panel=next;}}),
   model:()=>({save:ctx.save,assets:{content}}),
   close:()=>{ctx.panel=null;},
   openPanel:panel=>calls.push({panel}),
@@ -37,7 +37,7 @@ function harness({voice}={}){
   walkTo:(target,interact)=>calls.push({walk:target,interact}),
   track:()=>calls.push({mainline:true}),
   toast:line=>calls.push({toast:line}),
-  spellSound:{play(){}},
+  spellSound:{play(name){calls.push({sound:name});}},
   renderForestCommissionView:(_root,model,cb)=>{view=model;callbacks=cb;},
   performAction:(action,access)=>{
    try{const result=persistReward(ctx.save,content,action,access,storage);ctx.save=result.save;ctrl.paintForestCommission();return result.result;}
@@ -110,7 +110,7 @@ test('outside the camp the same saved quest offers return travel, and onboarding
  h.ctx.save.zone='camp';h.ctx.save.openingJourney={version:1,phase:'offer'};h.paint();assert.equal(h.ctx.panel,null);
 });
 
-for(const change of ['save','role','language','panel'])test('forest recording ignores recognition after '+change+' changes',async()=>{
+for(const change of ['save','role','language','panel','owner','storage','epoch','stage','zone','repaint','close'])test('forest recording ignores recognition after '+change+' changes',async()=>{
  let resolve,stops=0;const finish=new Promise(r=>{resolve=r;});
  const h=harness({voice:{start:async()=>{},finish:()=>finish,cancel:()=>{stops++;}}});
  h.ctx.save.languageLearning={target:'en'};
@@ -120,8 +120,43 @@ for(const change of ['save','role','language','panel'])test('forest recording ig
  if(change==='role')h.ctx.activeRole='r2';
  if(change==='language')h.ctx.save.languageLearning.target='ja';
  if(change==='panel')h.ctx.panel='equipment';
+ if(change==='owner')h.ctx.owner='bob';
+ if(change==='storage')h.ctx.roleStorage={};
+ if(change==='epoch')h.ctx.roleEpoch++;
+ if(change==='stage')h.ctx.stage='battle';
+ if(change==='zone')h.ctx.save.zone='earth';
+ if(change==='repaint')h.paint();
+ if(change==='close')h.ctrl.closeAll();
  resolve('Here are the boots.');await pending;
  assert.deepEqual(texts,[]);assert.ok(stops>0);recorder.dispose();
+});
+
+const forestChanges={
+ owner:h=>{h.ctx.owner='bob';},role:h=>{h.ctx.activeRole='r2';},storage:h=>{h.ctx.roleStorage={};},
+ epoch:h=>{h.ctx.roleEpoch++;},save:h=>{h.ctx.save=structuredClone(h.ctx.save);},
+ panel:h=>{h.ctx.panel='equipment';},stage:h=>{h.ctx.stage='battle';},zone:h=>{h.ctx.save.zone='earth';},
+ language:h=>{h.ctx.save.languageLearning={target:'ja'};},repaint:h=>h.paint(),close:h=>h.ctrl.closeAll(),
+};
+for(const [change,invalidate]of Object.entries(forestChanges))test('old forest buttons ignore '+change+' boundary',async()=>{
+ const actions={close:cb=>cb.close(),sound:cb=>cb.sound('tap'),listen:cb=>cb.listen('hello','en'),go:cb=>cb.go(),
+  action:cb=>cb.action({step:'accept'}),equipment:cb=>cb.equipment(),training:cb=>cb.training('focus'),
+  patrol:cb=>cb.patrol(),nextChallenge:cb=>cb.nextChallenge(),mainline:cb=>cb.mainline()};
+ for(const [name,invoke]of Object.entries(actions)){
+  const h=harness(),cb=h.arrive();invalidate(h);
+  const before=JSON.stringify(h.ctx.save),panel=h.ctx.panel,count=h.calls.length;
+  await invoke(cb);
+  assert.equal(JSON.stringify(h.ctx.save),before,name+' changed the save');
+  assert.equal(h.ctx.panel,panel,name+' changed the current panel');
+  assert.equal(h.calls.length,count,name+' performed a stale effect');
+ }
+});
+
+test('forest hint ignores a late failure after ownership changes but reports a current failure',async()=>{
+ let reject;const pending=new Promise((_,no)=>{reject=no;});
+ const h=harness({speech:()=>pending}),cb=h.paint(),task=cb.listen('hello','en');
+ h.ctx.owner='bob';reject(Error('old speech failed'));await task;
+ const current=harness({speech:async()=>{throw Error('current speech failed');}});
+ await assert.rejects(current.paint().listen('hello','en'),/current speech failed/);
 });
 
 test('forest controller cancels recording before a spoken hint and releases it on close',async()=>{

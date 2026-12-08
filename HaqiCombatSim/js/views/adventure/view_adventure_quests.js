@@ -132,9 +132,9 @@ export function renderQuestJournal(body,model,cb,ui) {
     function highlight(id){for(const [qid,b] of entries){b.classList.toggle('selected',qid===id);if(qid===id)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');}}
     function selectLanguage(q){
         highlight(q.id);detail.dataset.questId=q.id;
-        detail.replaceChildren(el('header','journal-detail-heading',el('span','journal-status',`${QUEST_REGIONS[q.region]} · 语言任务 · ${q.status}`),el('h3','',q.title)),el('p','journal-description',q.description));
-        const target=q.battleWon?'回到'+q.course.steps[0].interaction.name+'身边，继续交谈':q.objective;
-        detail.append(el('section','journal-section',el('h4','','当前目标'),el('p','',target||'这段岛屿故事已完成。'),el('p','muted',`故事进度 ${q.next} / ${q.total}`)));
+        detail.replaceChildren(el('header','journal-detail-heading',el('span','journal-status',fill('{region} · 语言任务 · {status}',{region:QUEST_REGIONS[q.region]||q.region,status:q.status}).text),el('h3','',q.title)),el('p','journal-description',q.description));
+        const target=q.battleWon?fill('回到{name}身边，继续交谈',{name:q.course.steps[0].interaction.name}).text:q.objective;
+        detail.append(el('section','journal-section',el('h4','','当前目标'),el('p','',target||'这段岛屿故事已完成。'),el('p','muted',fill('故事进度 {done} / {total}',{done:q.next,total:q.total}).text)));
         const footer=el('footer','journal-footer');
         if(q.status==='已完成')footer.append(button('到家园练习',()=>cb.panel('home'),'primary'));
         else footer.append(button(save.zone!==q.region?'前往任务岛屿':q.interaction?.kind==='npc'||q.battleWon?'前往交谈':q.interaction?.kind==='encounter'?'前往战斗':'前往场景',()=>cb.track(q.id),'primary'));
@@ -202,7 +202,7 @@ export function renderQuestJournal(body,model,cb,ui) {
         page=Math.max(0,Math.min(page,pages-1));entries.clear();list.replaceChildren();pager.replaceChildren();
         setText(counter,'{shown} / {total} 项',{shown:filtered.length,total:rows.length});
         for(const [index,q] of filtered.slice(page*pageSize,(page+1)*pageSize).entries()){
-            const b=button([el('span','journal-index',String(page*pageSize+index+1).padStart(2,'0')),el('span','journal-entry-text',el('strong','',q.title),el('small','',(q.courseId||c.catalogQuests?.byId[q.id]?.learningLanguage?'语言任务 · ':'')+label(q)))],()=>{userSelected=true;select(q);},'journal-entry');
+            const b=button([el('span','journal-index',String(page*pageSize+index+1).padStart(2,'0')),el('span','journal-entry-text',el('strong','',q.title),el('small','',q.courseId||c.catalogQuests?.byId[q.id]?.learningLanguage?fill('语言任务 · {status}',{status:label(q)}).text:tr(label(q))))],()=>{userSelected=true;select(q);},'journal-entry');
             b.dataset.questId=q.id;b.setAttribute('aria-controls',detail.id);entries.set(q.id,b);list.append(b);
         }
         const previous=button('上一页',()=>{page--;renderList();},'secondary'),next=button('下一页',()=>{page++;renderList();},'secondary');

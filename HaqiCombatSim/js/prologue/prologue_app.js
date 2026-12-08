@@ -41,7 +41,7 @@ export async function mountPrologue(host,ctx){
 
     const cinema=createCinema(stageNode,{manifest:artManifest,mode:assets.mode,reducedMotion});
     const dialog=createPrologueDialog(stageNode);
-    let epoch=0,disposed=false,narration=null,readAloud=false,autoPlay=true,tapResolvers=new Set(),skipResolvers=new Set();
+    let epoch=0,disposed=false,narration=null,narrationLoading=null,localeChange=0,readAloud=false,autoPlay=true,tapResolvers=new Set(),skipResolvers=new Set();
     const state={school:null,appearance:null,draft:null,battles:{}};
 
     // ----- waiting primitives (tap / auto / skip) -----
@@ -80,6 +80,7 @@ export async function mountPrologue(host,ctx){
     }
     async function say(line){
         const e=epoch,speaker=script.speakers[line.speaker],text=bilingual(line.text,pair);
+        guard(e);
         dialog.show({
             speaker:speaker?.[pair.native]||'',
             school:speaker?.school,
@@ -142,17 +143,27 @@ export async function mountPrologue(host,ctx){
         layer.setAttribute('aria-label',CHROME.brand[pair.native]);
     }
     langBtn.onclick=async()=>{
+        if(disposed)return;
+        const change=++localeChange,e=epoch;
         pair=languagePair(pair.native==='en'?'zh-CN':'en',['ja','ko'].includes(pair.target)?pair.target:null);paintChrome();
         try{await onLocaleChange(pair.native,pair.target);}catch{}
+        if(disposed||change!==localeChange||e!==epoch)return;
         if(current?.beat.type==='line')say(current.beat).catch(()=>{});
     };
     readBtn.onclick=async()=>{
+        if(disposed)return;
         readAloud=!readAloud;readBtn.setAttribute('aria-pressed',String(readAloud));
-        if(readAloud&&!narration){
-            try{const {createPromoNarration}=await import('../promo/promo_narration.js');narration=createPromoNarration({onError:()=>{status.textContent=CHROME.readFail[pair.native];}});}
-            catch{status.textContent=CHROME.readFail[pair.native];readAloud=false;readBtn.setAttribute('aria-pressed','false');}
+        if(!readAloud){narration?.stop();return;}
+        if(narration)return;
+        try{
+            narrationLoading??=import('../promo/promo_narration.js').finally(()=>{narrationLoading=null;});
+            const {createPromoNarration}=await narrationLoading;
+            if(disposed||!readAloud||narration)return;
+            narration=createPromoNarration({onError:()=>{if(!disposed&&readAloud)status.textContent=CHROME.readFail[pair.native];}});
+        }catch{
+            if(disposed||!readAloud)return;
+            status.textContent=CHROME.readFail[pair.native];readAloud=false;readBtn.setAttribute('aria-pressed','false');
         }
-        if(!readAloud)narration?.stop();
     };
     skipBtn.onclick=()=>skip('scene');
     const onKey=event=>{

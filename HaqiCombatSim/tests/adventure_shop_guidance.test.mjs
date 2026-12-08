@@ -16,7 +16,7 @@ test('preparation remains available after graduation and on other islands withou
 });
 test('capacity pressure gets one useful bag goal with real shortfall and no mutations',()=>{
  const s=fresh(),c=content();learnCards(s,c,6);const before=structuredClone({s,c});
- assert.deepEqual(shopGuidance(s,c),{productId:'bag',text:'卡包可装 14 张，同张可带 2 张。',panel:'deck',owned:false,shortfall:20});
+ assert.deepEqual(shopGuidance(s,c),{productId:'bag',text:'卡包可装 14 张，同张可带 2 张。',panel:'deck',owned:false,shortfall:20,textSpec:{source:'卡包可装 {capacity} 张，同张可带 {copies} 张。',vars:{capacity:14,copies:2}}});
  assert.deepEqual({s,c},before);
 });
 test('empty or partly filled starter pockets never prompt a capacity purchase',()=>{

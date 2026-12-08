@@ -726,6 +726,18 @@
 .storybook-ui .quest-tracker>.track-button { position:static; width:100%; margin:8px 0 0; white-space:normal; overflow-wrap:anywhere; }
 .storybook-ui .quest-tracker:has(>.track-button)>p { margin-right:0; }
 
+/* Keep the current objective usable without covering the world with side goals. */
+.storybook-ui .quest-tracker-primary h3 { margin:0 0 4px; }
+.storybook-ui .quest-tracker-primary-actions { display:flex; gap:4px; align-items:stretch; }
+.storybook-ui .quest-tracker-primary-actions :is(.track-button,.quest-tracker-toggle) { position:static; flex:1; min-width:0; min-height:44px; margin:0; padding:4px; white-space:normal; overflow-wrap:anywhere; font-size:11px; }
+.storybook-ui .quest-tracker-toggle { color:inherit; border:1px solid #a88b55; border-radius:4px; background:#fff2cf; cursor:pointer; }
+.storybook-ui .quest-tracker-toggle:focus-visible { outline:2px solid #395b30; outline-offset:2px; }
+.storybook-ui .quest-tracker-body { position:relative; max-height:min(36dvh,280px); margin-top:6px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.storybook-ui .quest-tracker-body[hidden] { display:none; }
+.storybook-ui .quest-tracker-body>.tracker-top { position:static; text-align:right; margin-bottom:4px; }
+.storybook-ui .quest-tracker-body>p { margin:4px 0; font-size:11px; line-height:1.55; }
+.storybook-ui .quest-tracker-body>.track-button { position:static; width:100%; }
+
 @media (max-width:420px) and (max-height:740px) {
  .forest-ui .result-card.tactical-result { padding:20px 18px; }
  .forest-ui .tactical-result .eyebrow { padding:4px 10px; }

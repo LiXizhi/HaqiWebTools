@@ -56,12 +56,13 @@ import { createQuestDialogueController } from '../js/adventure/quest_dialogue_co
 test('real controller delays accept, reward and talk actions until final reply; closing cancels',async()=>{
     let callbacks;const actions=[];
     let dialog={npcId:30517},dialogDone=null;
+    const save={};
     const ctrl=createQuestDialogueController({
         nodes:{overlay:{}},
-        getContext:()=>({dialog,dialogDone,assets:{content:{quests:[]}},save:{},setDialog:v=>{dialog=v;},setDialogDone:v=>{dialogDone=v;}}),
+        getContext:()=>({stage:'world',dialog,dialogDone,assets:{content:{quests:[]}},save,setDialog:v=>{dialog=v;},setDialogDone:v=>{dialogDone=v;}}),
         model:()=>({}),
         renderDialogue:(a,b,c,cb)=>{callbacks=cb;},
-        applyAction:(s,c,a)=>{actions.push(a);return {};},
+        commitReward:a=>{actions.push(a);return {result:{}};},
         close:()=>{dialog=null;dialogDone=null;},
         dialogueVoice:{speak(){}},
         toast(){},paintHud(){},persist(){},queueCloudSave(){},

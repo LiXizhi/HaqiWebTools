@@ -34,11 +34,12 @@ import { createOpeningController } from '../js/adventure/opening_controller.js';
 test('completion retries a failed save once and ignores closed or stale practice callbacks',()=>{
  for(const stale of [null,'closed','role','save']){
   let save={id:'original'},panel='companion-practice',roleEpoch=1;
-  const session={save,epoch:1,lesson:{done:true}};
+  const roleStorage={};
+  const session={save,epoch:1,storage:roleStorage,lesson:{done:true}};
   let callbacks,writes=0,tracked=0,fail=true;
   const ctrl=createOpeningController({
    nodes:{overlay:{}},
-   getContext:()=>({save,roleEpoch,panel,stage:'world',roleStorage:{},assets:{content:{}},setSave:next=>{save=next;},setStorageWarning:()=>{},setPanel:next=>{panel=next;}}),
+   getContext:()=>({save,roleEpoch,panel,stage:'world',roleStorage,assets:{content:{}},setSave:next=>{save=next;},setStorageWarning:()=>{},setPanel:next=>{panel=next;}}),
    model:()=>({}),
    renderCompanionPractice:(_root,_model,_lesson,cb)=>{callbacks=cb;},
    safely:fn=>{try{return fn();}catch{return false;}},

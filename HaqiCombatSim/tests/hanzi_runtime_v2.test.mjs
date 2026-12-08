@@ -533,6 +533,11 @@ test('Top 600 frequency catalog, 600-char dataset, GB override (必), and Top 1-
     ['cheng', '成', ['sOpen', 'sKeystone', 'sComplete', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['fang', '方', ['sOpen', 'sLash', 'sCompass', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['duo', '多', ['sOpen', 'sShower', 'sPlenty', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['jin', '金', ['sOpen', 'sSmelt', 'sChime', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['qi', '气', ['sOpen', 'sBreathe', 'sFlow', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['mai', '脉', ['sOpen', 'sFlow', 'sPulse', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['yao_herb', '药', ['sOpen', 'sGather', 'sSteep', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['yi_med', '医', ['sOpen', 'sLight', 'sCare', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
   ];
   for (const [id, glyph, expectedScenes] of v2Batch) {
     const fileName = `hanzi_${id}.html`;

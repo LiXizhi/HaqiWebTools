@@ -3231,6 +3231,21 @@
       "pinyin": "zhí",
       "polyphones": [],
       "audio": null
+    },
+    "脉": {
+      "pinyin": "mài",
+      "polyphones": [
+        {
+          "pinyin": "mò",
+          "note": "含情脉脉"
+        }
+      ],
+      "audio": null
+    },
+    "药": {
+      "pinyin": "yào",
+      "polyphones": [],
+      "audio": null
     }
   }
 }

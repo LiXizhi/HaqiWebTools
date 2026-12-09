@@ -899,6 +899,73 @@
         4,
         5
       ]
+    },
+    "金": {
+      "status": "audited-match",
+      "note": "国标：撇、捺、横、横、竖、点、撇、横，与 Make Me a Hanzi 一致。",
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "气": {
+      "status": "audited-match",
+      "note": "国标：撇、横、横、横斜钩，与 Make Me a Hanzi 一致。",
+      "order": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "脉": {
+      "status": "audited-match",
+      "note": "国标：撇、横折钩、横、横、点、横折钩、横撇、撇、捺，与 Make Me a Hanzi 一致。",
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "药": {
+      "status": "audited-match",
+      "note": "国标：横、竖、竖、撇折、撇折、提、撇、横折钩、点，与 Make Me a Hanzi 一致。",
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "医": {
+      "status": "audited-match",
+      "note": "国标：横、撇、横、横、撇、点、竖折（先外顶横、再里矢、最后竖折收底框），与 Make Me a Hanzi 一致。",
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
     }
   },
   "watchlistFor600": [

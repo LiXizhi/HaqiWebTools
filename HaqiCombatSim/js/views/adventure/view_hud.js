@@ -279,7 +279,8 @@ export function renderHeroTitle(model, cb) {
     const heading=el('div','hero-heading',name);
     if(presentation.advanced)heading.append(membership);
     const heroText=el('div','hero-text',heading);
-    if(presentation.advanced)heroText.append(details);
+    details.hidden=!presentation.advanced;
+    heroText.append(details);
     heroText.append(xp);
     const status = el('section', 'hero-status', heroText);
     const warning = el('span', 'save-indicator', model.storageWarning ? '存档未保存' : '');

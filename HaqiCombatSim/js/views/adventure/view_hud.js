@@ -383,8 +383,8 @@ function renderHudContents(root, model, cb, trackerState) {
         ['副本', 'dungeon', () => cb.panel('dungeons')],
         ['设置', 'settings', () => cb.panel('settings')],
     ]) {
-        utilities.append(button([icon(key), el('span', 'utility-label', label)], action, 'utility-button'));
         if(!presentation.advanced&&key!=='settings')continue;
+        utilities.append(button([icon(key), el('span', 'utility-label', label)], action, 'utility-button'));
     }
     root.append(utilities);
     const dungeonButton = [...utilities.querySelectorAll('button')].find(b => b.querySelector('[data-ui-icon="dungeon"]') || b.textContent === '副本');
@@ -589,8 +589,8 @@ function renderHudContents(root, model, cb, trackerState) {
         ['pet', '宠物', 'pet'],
         ['shop', '商店', 'shop'],
     ]) {
-        nav.append(button([icon(key), el('span', '', label)], () => cb.panel(id), 'nav-button'));
         if(id==='deck'?!presentation.deck:id==='pet'?!presentation.pet:!presentation.advanced)continue;
+        nav.append(button([icon(key), el('span', '', label)], () => cb.panel(id), 'nav-button'));
     }
     root.append(nav);
     if(presentation.advanced)renderCompanionGuide(root, model, cb, { state: guideState });
@@ -640,8 +640,8 @@ function renderHudContents(root, model, cb, trackerState) {
         control.style.top = '';
         socialBar.append(control);
     }
-    socialBar.append(socialHudButton('私聊', 'chat', model.social?.chatUnread, cb.panel));
     if(presentation.advanced){
+    socialBar.append(socialHudButton('私聊', 'chat', model.social?.chatUnread, cb.panel));
     const teamControl = teamHudButton(model.social?.team, save.coopRun, cb.panel, model.localSecond);
     if (teamControl) socialBar.append(teamControl);
     const dictionaryMark = el('span', 'social-symbol');
@@ -650,8 +650,8 @@ function renderHudContents(root, model, cb, trackerState) {
     socialBar.append(button([dictionaryMark], () => cb.panel('dictionary'), 'mount-toggle dictionary-launch'));
     socialBar.lastChild.title = tr('字典');
     socialBar.lastChild.setAttribute('aria-label', tr('字典'));
-    root.append(socialBar);
     }
+    root.append(socialBar);
     if (model.timeCity) {
         const time = button('时光长卷', () => cb.panel('time-scroll'), 'secondary time-scroll-launch');
         time.style.cssText = 'position:absolute;right:14px;bottom:100px;pointer-events:auto';

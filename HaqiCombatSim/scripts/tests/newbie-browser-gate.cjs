@@ -183,6 +183,10 @@ async function main() {
     assert.equal(await hero(),result.observations.afterReward.hero,'Hero changed after reload');
     assert.deepEqual(await wallet(),after,'Reward did not survive reload');
     result.checks.reloadPersisted=true;result.observations.afterReload={wallet:await wallet(),hero:await hero()};
+    for(const label of ['家园','商店','世界地图','副本','卡包','私聊']) {
+      assert.equal(await page.locator('#hud').getByRole('button',{name:label,exact:true}).count(),0,`Premature opening menu: ${label}`);
+    }
+    result.observations.quietOpeningMenus=true;
     await shot('02-reloaded');
     await click('宠物');
     const petSlot=page.locator('.pet-stage-slot:not(.is-hero) .pet-stand').filter({has:page.getByText(openingPetName,{exact:true})});

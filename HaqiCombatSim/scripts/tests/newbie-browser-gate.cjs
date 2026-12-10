@@ -175,6 +175,8 @@ async function main() {
     await page.locator('#hud .hero-name').waitFor({state:'visible',timeout:45000});
     await button('一起去找青龙').waitFor({state:'visible',timeout:60000});
     await click('一起去找青龙');
+    const mentorOffer=button('接下任务，带我去');
+    if(await mentorOffer.isVisible()) await mentorOffer.click();
     // A visible HUD can exist behind the loading dialog. Require real pointer
     // actionability after scene loading, not merely pre-rendered DOM balances.
     await page.locator('#hud .hero-name').click({trial:true,timeout:60000});

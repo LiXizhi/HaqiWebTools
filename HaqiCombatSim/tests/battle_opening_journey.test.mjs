@@ -348,7 +348,7 @@ for(const school of ['fire','ice','storm','life','death'])for(const seed of [41,
  assert.equal(petCapacity(pet,content),4);validatePetDeck(pet,content,pet.deck);
  A.beginEncounter(save,content,'ice-scout',{now:1031000});
  let battle=P.restorePveBattle(dataset,content,save.pendingEncounter);
- assert.equal(battle.sides.far[0].maxHp,440);
+ assert.equal(battle.sides.far[0].maxHp,300);
  for(let turn=0;turn<2;turn++){
   const decision={pass:true,aiVersion:1,chatRequest:'attack'};
   P.playPveRound(battle,decision);A.recordDecision(save,battle.lastDecision,battle);

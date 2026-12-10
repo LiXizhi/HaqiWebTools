@@ -111,7 +111,7 @@ export function defaultParams(version = 'teen') {
             openingFireHp:150,openingIceHp:260,openingStormHp:360,
             // v2 paired lesson lasts long enough to respond to the charge; solo and v1 retain 360.
             openingStormPartyHpV2:480,
-            openingIcePartyHpV4:440,openingCompanionCapacity:4,
+            openingIcePartyHpV4:300,openingCompanionCapacity:4,
             openingFirePartyHpV3:380,openingFireSoloHpV3:220,openingStormPartyHpV3:600,
             openingLifePartyHpV3:520,openingLifeSoloHpV3:360,
             fieldEncounterRadius:24,

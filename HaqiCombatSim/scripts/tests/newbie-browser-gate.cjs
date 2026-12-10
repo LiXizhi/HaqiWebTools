@@ -113,7 +113,7 @@ async function main() {
     result.checks.freshCharacter=true;result.observations.characterName=characterName;
     await click('一起出发');
     await click('带抱抱龙去看看');
-    await click('让它跟我们走');
+    await click('先和莫尼聊聊');
     await click('We are friends. · 我们是朋友');
     await click('一起上场');
     await click('带它出发');
@@ -158,7 +158,7 @@ async function main() {
     result.checks.firstBattleVictory=true;result.observations.enemyHpSamples=hpSamples;
     await shot('01-victory');
     await click('收下奖励');
-    await button('先去找青龙').waitFor({state:'visible',timeout:15000});
+    await button('一起去找青龙').waitFor({state:'visible',timeout:15000});
     const after=await wallet();
     assert.equal(after[0]-result.observations.beforeBattle.wallet[0],25,'First battle reward must grant exactly 25 coins');
     assert.equal(after[1],result.observations.beforeBattle.wallet[1],'Unexpected secondary currency mutation');
@@ -168,8 +168,8 @@ async function main() {
     assert((await page.locator('body').innerText()).includes(characterName),'Saved role missing on reload');
     await click('继续旅程');
     await page.locator('#hud .hero-name').waitFor({state:'visible',timeout:45000});
-    await button('先去找青龙').waitFor({state:'visible',timeout:60000});
-    await click('先去找青龙');
+    await button('一起去找青龙').waitFor({state:'visible',timeout:60000});
+    await click('一起去找青龙');
     // A visible HUD can exist behind the loading dialog. Require real pointer
     // actionability after scene loading, not merely pre-rendered DOM balances.
     await page.locator('#hud .hero-name').click({trial:true,timeout:60000});

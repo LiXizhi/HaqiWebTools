@@ -131,8 +131,13 @@ async function main() {
     const hpSamples=[initialHP];
     for(let turn=0;turn<8;turn++) {
       if(await button('收下奖励').isVisible()) break;
-      const attack=page.locator('.card-select:not(:disabled)').first();
-      await attack.waitFor({state:'visible',timeout:45000});
+      let attack=page.locator('.card-select:not(:disabled)').first();
+      if(!await attack.isVisible()) {
+        const petCards=page.getByRole('button',{name:/^使用宠物卡/});
+        if(await petCards.isEnabled()) await petCards.click();
+        attack=page.locator('.card-select:not(:disabled)').first();
+      }
+      if(!await attack.isVisible()) {await click('跳过本回合');continue;}
       await attack.click();
       if(turn===0) result.observations.battleGuidance.selectedTarget=await page.locator('.battle-target-instruction').allTextContents();
       await click('对敌方施法');
@@ -140,7 +145,7 @@ async function main() {
       while(true) {
         const hp=await enemyHP();if(hp!==hpSamples.at(-1)) hpSamples.push(hp);
         if(await button('收下奖励').isVisible()) break;
-        if(await attack.isVisible() && await attack.isEnabled()) break;
+        if(await button('跳过本回合').isVisible() && await button('跳过本回合').isEnabled()) break;
         if(Date.now()>deadline) throw new Error('Battle animation/turn did not finish');
         await page.waitForTimeout(250);
       }
@@ -204,4 +209,5 @@ async function main() {
   }
 }
 if(require.main===module) main().catch(error=>{console.error(error.stack);process.exitCode=1;});
+
 

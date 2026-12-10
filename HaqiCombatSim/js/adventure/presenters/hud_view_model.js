@@ -6,9 +6,11 @@ import {
     trackedQuestIds,
 } from '../../adventure_catalog_quests_core.js';
 import { checkinStatus } from '../../adventure_checkin_core.js';
+import {firstJourneyPresentation} from '../../first_journey_core.js';
 import { dungeonProgress } from '../../adventure_coop_core.js';
 import {
     playerSpec,
+    currentQuest,
     questState,
     questReady,
     questProgress,
@@ -63,7 +65,7 @@ export function buildCheckinViewModel(model) {
 }
 
 export function isOpeningQuiet(save) {
-    return openingJourneyActive(save);
+    return firstJourneyPresentation(save).quiet;
 }
 
 export function buildChapterTrackLines(save, c, quest, withName, objectiveLabel) {
@@ -116,12 +118,16 @@ export function buildHudTrackerViewModel(model) {
     const { assets, save } = model;
     const c = assets.content;
     const chapterDone = c.quests.filter(quest => save.quests[quest.id]?.claimed).length;
+    const presentation=firstJourneyPresentation(save,c);
     const catalogClaimed = c.catalogQuests?.quests.filter(quest => save.quests[quest.id]?.claimed).length || 0;
     const dungeon = dungeonFor(c, save.zone);
 
     let mode = 'quests';
     let payload = {};
-    if (save.zone === 'camp' && !model.localSecond && openingJourneyActive(save)) {
+    if (presentation.cardLesson && !model.localSecond) {
+        mode = 'opening-card';
+        payload = { key: presentation.cardLesson };
+    } else if (save.zone === 'camp' && !model.localSecond && openingJourneyActive(save)) {
         mode = 'opening';
         const state = openingJourney(save);
         const goal = openingJourneyTarget(save);
@@ -151,9 +157,11 @@ export function buildHudTrackerViewModel(model) {
         const ids = trackedQuestIds(save, c).filter(
             id => c.quests.some(quest => quest.id === id) || c.catalogQuests?.byId[id],
         );
-        const tracked = ids.length ? ids.map(id => ({ id, pinned: true })) : [];
+        const primary=currentQuest(save,c);
+        const visibleIds=presentation.quiet?(primary?[primary.id]:[]):ids;
+        const tracked = visibleIds.map(id => ({ id, pinned: true }));
         const languageQuest =
-            save.zone === 'camp' && openingJourney(save)
+            presentation.quiet || save.zone === 'camp' && openingJourney(save)
                 ? null
                 : recommendedLanguageQuest(save, c, model.languageTasks?.rows || [], catalogStatSnapshot(save, c));
         const entries = withLanguageQuest(tracked, languageQuest);

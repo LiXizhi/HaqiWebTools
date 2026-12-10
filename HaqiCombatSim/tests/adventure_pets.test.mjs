@@ -46,14 +46,14 @@ test('version two cloud battles survive added threat defaults without accepting 
  const missing=structuredClone(save);delete missing.pendingEncounter.adventureParams.petCopies;
  assert.throws(()=>A.parseSave(missing,c),/养成参数/);
 });
-test('legacy gululu reuses a four-stage catalog appearance without replacing its identity or lessons',()=>{
+test('legacy gululu retains its identity and original spells, with its basic heal available from level one',()=>{
  const legacy=c.pets.legacy_gululu,template=catalog.pets.pixel_bunny_marshmallow;
  assert.deepEqual(legacy.art,template.art);
  assert.notEqual(legacy.art,c.pets.pixel_bunny_marshmallow.art);
  assert.equal(legacy.art.rows,4);assert.equal(legacy.art.cols,4);
  assert.equal(legacy.id,'legacy_gululu');assert.equal(legacy.sourceId,'legacy_gululu');
  assert.equal(legacy.name,c.pet.name);assert.equal(legacy.school,'life');assert.equal(legacy.legacy,true);
- assert.deepEqual(legacy.lessons,c.learn.life.slice(0,7));
+ assert.deepEqual(legacy.lessons,c.learn.life.slice(0,7).map(row=>row.key==='Life_SingleHeal_Level0'?{...row,level:1}:row));
  assert.equal(Object.values(c.pets).filter(pet=>!pet.legacy).length,359);
 });
 test('pet decks are limited to 2/4/6/8 cards across four stages',()=>{

@@ -13,7 +13,11 @@ export function petStage(level, content) {
 }
 
 export function petCapacity(pet, content) {
-    return petParams(content).petCapacities[petStage(pet.level, content)];
+    const p = petParams(content);
+    const capacity = p.petCapacities[petStage(pet.level, content)];
+    // The opening life companion brings a small support book. Other species and
+    // later progression retain their existing capacities; owned decks stay intact.
+    return pet.speciesId === 'legacy_gululu' ? Math.max(capacity, p.openingCompanionCapacity) : capacity;
 }
 
 export function petXpLevel(xp, content) {

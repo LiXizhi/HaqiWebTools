@@ -81,7 +81,7 @@ test('intent stops announcing a shield after the opening, and no longer promises
 test('new training checkpoints have stable HP across seeds, while old rare-trait battles replay unchanged',()=>{
  for(let seed=1;seed<=100;seed++){
   const {save,battle}=start('ice-scout',seed);
-  assert.equal(save.pendingEncounter.openingTrainingVersion,3);
+  assert.equal(save.pendingEncounter.openingTrainingVersion,4);
   assert.deepEqual(save.pendingEncounter.monsterTraits,[{}]);
   assert.equal(battle.sides.far[0].maxHp,260,`seed ${seed}`);
  }

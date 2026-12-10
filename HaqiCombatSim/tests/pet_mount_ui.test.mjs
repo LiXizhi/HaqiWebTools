@@ -35,7 +35,7 @@ test('mount UI delegates all 66 mounts to the shared renderer without a second r
  }
 });
 
-function setup(t){
+function setup(t,level=10){
  const oldDocument=globalThis.document,oldFrame=globalThis.requestAnimationFrame;
  function el(tag,cls='',...children){
   return {tagName:tag,className:cls,children:children.flat(),dataset:{},style:{},attributes:{},listeners:{},scrollLeft:0,clientWidth:500,scrollWidth:500,
@@ -46,6 +46,7 @@ function setup(t){
  globalThis.document={createElement:el,createElementNS:(_ns,tag)=>el(tag)};globalThis.requestAnimationFrame=fn=>fn();
  t.after(()=>{if(oldDocument===undefined)delete globalThis.document;else globalThis.document=oldDocument;if(oldFrame===undefined)delete globalThis.requestAnimationFrame;else globalThis.requestAnimationFrame=oldFrame;});
  const save=createAdventure(content),model={save,assets:{content,mode:'local',draw(){},dataset:{cards:{}}},petView:{}},body=el('div');
+ save.level=level;
  const mounts=Object.values(content.items).filter(item=>content.mountByItem[item.id]?.art?.cdn).slice(0,3);
  save.inventory[mounts[0].id]=1;save.inventory[mounts[1].id]=1;
  const actions=[];
@@ -56,6 +57,22 @@ function setup(t){
  const detailAction=()=>all().find(node=>node.className==='equipment-detail-footer').children.find(node=>node.tagName==='button');
  paint();return {save,model,body,mounts,paint,all,tab,cards,actions,detailAction};
 }
+
+test('opening companion panel keeps formation and food while advanced destinations return at level ten',t=>{
+ const ui=setup(t,6);
+ assert.ok(ui.all().some(node=>node.className==='pet-stage-line'));
+ assert.ok(ui.all().some(node=>node.className==='pet-food-station'));
+ assert.equal(ui.tab('mount'),undefined);
+ assert.doesNotMatch(ui.body.textContent,/图鉴与商店|营火烹饪锅|前往家园|阵型羁绊|营养餐/);
+ ui.model.petView.tab='mount';ui.model.petView.query='不存在的伙伴';ui.paint();
+ assert.equal(ui.model.petView.tab,'follow');
+ assert.ok(ui.all().some(node=>node.dataset.petId));
+ ui.save.level=10;ui.paint();
+ assert.ok(ui.tab('mount'));
+ assert.match(ui.body.textContent,/图鉴与商店/);
+ assert.match(ui.body.textContent,/营火烹饪锅/);
+ assert.match(ui.body.textContent,/前往家园/);
+});
 
 test('pet role labels follow the hero slot and preserve source text in every supported locale',t=>{
  const ui=setup(t);t.after(()=>setTranslator(value=>value));

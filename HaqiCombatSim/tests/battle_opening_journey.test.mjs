@@ -11,6 +11,8 @@ import {persistReward} from '../js/adventure_reward_persistence.js';
 import {initializePetWorld} from '../js/adventure_pet_world_core.js';
 import {addPet} from '../js/adventure_pets_core.js';
 import {openingResultGuidance} from '../js/opening_result_guidance_core.js';
+import {petCapacity,validatePetDeck} from '../js/adventure_pet_rules_core.js';
+import {selectableCards} from '../js/combat_unit_core.js';
 const read=file=>JSON.parse(fs.readFileSync(new URL('../data/'+file,import.meta.url)));
 test('guide leads toward Moni only during the outdoor guide step without changing the save',()=>{
  const save={zone:'camp',position:{x:0,y:0},openingJourney:{version:1,phase:'guide'}};
@@ -33,8 +35,9 @@ test('supplied English reply advances the story without claiming typed practice'
  assert.equal(save.openingJourney.phase,'rescue');
  assert.equal(save.openingJourney.practice,undefined);
 });
-test('opening battles cannot complete later training before those quests are accepted',()=>{
+test('legacy opening saves retain their previous training progress rules',()=>{
  const save=fresh();guide(save,'battle');fight(save,'fire-scout');act(save,'rescue',{join:true});fight(save,'ice-scout');
+ delete save.openingJourney.firstCardKey;
  const before=JSON.stringify(save.inventory);
  for(const id of [63002,63003]){
   const q=content.quests.find(q=>q.id===id);
@@ -55,6 +58,20 @@ test('opening battles cannot complete later training before those quests are acc
  assert.throws(()=>A.applyAction(save,content,{type:'claim',questId:63003,npcId:36211}),/任务尚未完成/);
  assert.equal(fight(save,'ice-scout',1031000).winner,'near');
  assert.equal(A.questReady(save,ice),true);
+});
+
+test('earned opening victories count toward later chapters without granting unaccepted quest rewards',()=>{
+ const save=fresh();guide(save,'battle');fight(save,'fire-scout');act(save,'rescue',{join:true});fight(save,'ice-scout');
+ assert.ok(save.openingJourney.firstCardKey);
+ const inventory=JSON.stringify(save.inventory),xp=save.xp;
+ for(const id of [63002,63003]){
+  const quest=content.quests.find(row=>row.id===id);
+  assert.ok(A.questProgress(save,quest).every(goal=>goal.value===goal.count));
+  assert.equal(A.questReady(save,quest),false);
+  save.quests[id]={accepted:true,claimed:false,progress:{}};
+  assert.equal(A.questReady(save,quest),true);
+ }
+ assert.equal(JSON.stringify(save.inventory),inventory);assert.equal(save.xp,xp);
 });
 test('friend answer accepts equivalent beginner expressions but never negations or unrelated answers',()=>{
  for(const text of ['We are friends.','Yes, WE’RE friends!',' we  are friends ','He is my friend.',"He's my friend!",'This is my friend.','Yes, he is our friend.'])assert.equal(openingFriendAnswer(text).accepted,true,text);
@@ -79,8 +96,8 @@ test('companion feedback comes only from its actual battle events',()=>{
 });
 const {content,dataset}=installExpansion(read('adventure/chapter.json'),read('adventure/combat.json'),read('adventure/pets.json'),read('adventure/shop-candidates.json'),read('kids/cards.json'),read('kids/charms.json'));
 content.worldMaps={camp:read('adventure/maps/camp.json')};
-function fresh(){
- const save=A.createAdventure(content,{starter:'dragon_green',seed:812});
+function fresh(school='fire',seed=812){
+ const save=A.createAdventure(content,{starter:'dragon_green',school,seed});
  save.openingJourney={version:1,phase:'offer'};
  return save;
 }
@@ -218,6 +235,39 @@ test('retreating from either opening fight preserves the route and resumes a rea
  }
 });
 
+test('losing either opening fight grants no victory reward and preserves a reloadable retry',()=>{
+ for(const phase of ['challenge','showcase']){
+  let save=fresh();guide(save,'battle');
+  if(phase==='showcase'){fight(save,'fire-scout');act(save,'rescue',{join:true});}
+  const encounterId=phase==='challenge'?'fire-scout':'ice-scout';
+  const before={xp:save.xp,cards:JSON.stringify(save.cards),inventory:JSON.stringify(save.inventory),journey:JSON.stringify(save.openingJourney),formation:JSON.stringify(save.formation),pets:Object.keys(save.pets)};
+  A.beginEncounter(save,content,encounterId,{now:1000000});
+  const battle=P.restorePveBattle(dataset,content,save.pendingEncounter);
+  let rounds=0;
+  while(!battle.finished&&rounds++<120){
+   const decision={pass:true,aiVersion:1,aiPicks:Object.fromEntries(battle.sides.near.slice(1).map(unit=>[unit.id,{pass:true}]))};
+   P.playPveRound(battle,decision);A.recordDecision(save,decision,battle);
+  }
+  assert.equal(battle.finished,true);assert.equal(battle.winner,'far');
+  A.settleEncounter(save,content,battle,{now:1000000});
+  assert.equal(save.pendingEncounter,null);assert.ok(save.heroHp>0);
+  assert.equal(save.xp,before.xp);assert.equal(JSON.stringify(save.cards),before.cards);
+  const inventoryBefore=JSON.parse(before.inventory);
+  for(const id of new Set([...Object.keys(save.inventory),...Object.keys(inventoryBefore)]))assert.equal(save.inventory[id]||0,inventoryBefore[id]||0);
+  assert.equal(JSON.stringify(save.openingJourney),before.journey);
+  assert.equal(JSON.stringify(save.formation),before.formation);assert.deepEqual(Object.keys(save.pets),before.pets);
+  save=checkedProgress(JSON.stringify(save),content,dataset).save;
+  assert.equal(openingJourneyTarget(save).id,encounterId);
+  A.beginEncounter(save,content,encounterId,{now:1031000});
+  const retry=P.restorePveBattle(dataset,content,save.pendingEncounter);
+  assert.equal(retry.finished,false);assert.equal(save.pendingEncounter.encounterId,encounterId);
+  const pick=new SimpleBot().pick(retry,retry.sides.near[0]);
+  P.playPveRound(retry,pick);A.recordDecision(save,pick,retry);
+  assert.ok(save.pendingEncounter.decisions.length>0);
+  assert.equal(save.openingJourney.phase,phase);
+ }
+});
+
 test('unrelated encounters do not finish a journey and interactions require proximity',()=>{
  const save=fresh();
  assert.throws(()=>A.applyAction(save,content,{type:'opening-journey',step:'accept'}),/走到/);
@@ -285,4 +335,39 @@ test('visible milestones follow earned progress and survive save restore without
  assert.equal(openingJourneyMilestones(restored)[2].complete,false);
  assert.equal(fight(restored,'ice-scout').winner,'near');
  assert.ok(openingJourneyMilestones(restored).every(x=>x.complete));
+});
+
+for(const school of ['fire','ice','storm','life','death'])for(const seed of [41,812])test(`native opening ${school}/${seed}: usable support book, earned card and healing request survive replay`,()=>{
+ const save=fresh(school,seed);guide(save,'battle');
+ assert.equal(fight(save,'fire-scout').winner,'near');
+ assert.equal(save.level,2);assert.ok(save.openingJourney.firstCardKey);
+ // The first new card stays out of the book until the player equips it.
+ assert.ok(!save.deck.some(row=>row.key===save.openingJourney.firstCardKey));
+ act(save,'rescue',{join:true});
+ const pet=save.pets[save.openingJourney.petId];
+ assert.equal(petCapacity(pet,content),4);validatePetDeck(pet,content,pet.deck);
+ A.beginEncounter(save,content,'ice-scout',{now:1031000});
+ let battle=P.restorePveBattle(dataset,content,save.pendingEncounter);
+ assert.equal(battle.sides.far[0].maxHp,440);
+ for(let turn=0;turn<2;turn++){
+  const decision={pass:true,aiVersion:1,chatRequest:'attack'};
+  P.playPveRound(battle,decision);A.recordDecision(save,battle.lastDecision,battle);
+ }
+ const hero=battle.sides.near[0],ally=battle.sides.near[1];
+ assert.ok(hero.hp<hero.maxHp,'enemy creates a genuine recovery decision');
+ const before=hero.hp;
+ const decision={pass:true,aiVersion:1,chatRequest:'heal'};
+ P.playPveRound(battle,decision);A.recordDecision(save,battle.lastDecision,battle);
+ assert.equal(battle.lastDecision.aiPicks[ally.id].key,'Life_SingleHeal_Level0');
+ assert.equal(battle.lastDecision.aiPicks[ally.id].targetId,hero.id);
+ assert.ok(battle.events.some(e=>e.type==='heal'&&e.target===hero.id&&e.amount>0));
+ assert.ok(battle.sides.near[0].hp>before);
+ const live=JSON.stringify({units:battle.unitsById,winner:battle.winner});
+ battle=P.restorePveBattle(dataset,content,save.pendingEncounter);
+ assert.equal(JSON.stringify({units:battle.unitsById,winner:battle.winner}),live);
+ assert.ok(selectableCards(battle.sides.near[1]).length>0,'support has a legal fourth action left');
+ const bot=new SimpleBot();let turns=0;
+ while(!battle.finished&&turns++<15){const pick={...bot.pick(battle,battle.sides.near[0]),aiVersion:1};P.playPveRound(battle,pick);A.recordDecision(save,battle.lastDecision||pick,battle);}
+ assert.equal(battle.winner,'near');A.settleEncounter(save,content,battle,{now:1031000});
+ assert.equal(save.openingJourney.phase,'done');
 });

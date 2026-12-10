@@ -26,6 +26,7 @@ import {dungeonProgress,coopParty,settleCoopHealth} from './adventure_coop_core.
 import {dungeonFor} from './adventure_dungeons_core.js';
 import {magicStarCombatLevel} from './adventure_magic_star_core.js';
 import {openingJourneyWon} from './opening_journey_core.js';
+import {awardOpeningCard,openingVictoryXp} from './first_journey_core.js';
 import {OPENING_TRAINING_IDS} from './opening_training_core.js';
 // AdventureContent / AdventureSave v1. 任务与存档校验/创建分别拆至 ./adventure_quests_core.js 与 ./adventure_save_core.js 并于此重导出。
 import { dispatchAdventureAction, retreatLanding } from './adventure_actions_core.js';
@@ -152,7 +153,7 @@ export function beginEncounter(save,content,encounterId,access={}) {
         save.pendingEncounter.huntReward={version:snapshot.version,selected:snapshot.selected};
         save.pendingEncounter.tacticalEncounter=snapshot.tactics;
     }
-    if(save.openingJourney?.version===1&&save.zone==='camp'&&OPENING_TRAINING_IDS.includes(encounterId))save.pendingEncounter.openingTrainingVersion=3;
+    if(save.openingJourney?.version===1&&save.zone==='camp'&&OPENING_TRAINING_IDS.includes(encounterId))save.pendingEncounter.openingTrainingVersion=4;
     if(dungeonTacticsProfile(dungeon))Object.assign(save.pendingEncounter,{dungeonTacticsVersion:dungeonTacticsVersion(dungeon),dungeonTacticsId:dungeon.id});
     else if(towerFloorTactic(dungeon,encounterId))Object.assign(save.pendingEncounter,{dungeonTacticsVersion:3,dungeonTacticsId:dungeon.id});
     if(dungeonTacticsProfile(dungeon)?.companionSlots)save.pendingEncounter.journeyPartyVersion=1;
@@ -259,7 +260,9 @@ export function settleEncounter(save,content,battle,{now=0}={}) {
             const defeated=pending.dungeonMonsterIds?pending.dungeonMonsterIds.map(id=>content.monsters[id]):[monster];
             const campfireResult=consumeCampfireBuffOnVictory(save,content,pending,pending.player,{deferRecovery:true});
             campfireRecovery=campfireResult.healed;
-            save.xp += battleHeroExperience(defeated,pending.magicStarExperiencePercent,campfireResult.xpBonusPct);
+            const baseXp=battleHeroExperience(defeated,pending.magicStarExperiencePercent,campfireResult.xpBonusPct);
+            save.xp+=openingVictoryXp(save,content,pending,baseXp);
+            awardOpeningCard(save,content,pending);
             if(campfireResult.xpBonusPct>0&&content.pets){
                 const bonusPetXp=Math.ceil((pending.dungeonMonsterIds?battle.monsterTemplates.reduce((sum,m)=>sum+m.xp,0):battle.monsterTemplates[0].xp)*campfireResult.xpBonusPct/100);
                 for(const id of pending.petIds||[]){const pet=save.pets[id];if(pet){pet.xp+=bonusPetXp;pet.level=Pets.petXpLevel(pet.xp,content);}}

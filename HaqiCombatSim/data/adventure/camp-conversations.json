@@ -2946,6 +2946,7 @@
                 "zh-CN": "我叫小丽。"
               },
               "pattern": "My name is …",
+              "answerSlot": "personal-name",
               "variants": {
                 "en": [
                   "I am Lily",

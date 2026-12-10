@@ -142,6 +142,9 @@
 .pet-mount{touch-action:pan-x}
 .pet-stage-line{--pet-preview-height:120px;overflow:visible}
 .pet-stage-slot,.pet-hero-figure{overflow:visible}
+.opening-pet-collection .pet-stage-slot{padding-bottom:22px}
+.opening-pet-collection .pet-slot-role{position:absolute;bottom:0;left:0;width:100%;white-space:nowrap;line-height:20px}
+@media(max-width:600px){.opening-pet-collection .pet-stage-line{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}.opening-pet-collection .pet-stage-slot{min-height:126px}.opening-pet-collection .pet-hero-figure strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 .pet-mount-preview{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:var(--pet-preview-height,120px);overflow:visible;pointer-events:none}
 @media(max-width:600px){.pet-stage-line{--pet-preview-height:72px}}
 @media(orientation:landscape) and (max-height:550px){.pet-stage-line{--pet-preview-height:64px}}
@@ -698,6 +701,7 @@
 .quest-journal-modal .modal-header{flex:none}
 .modal.quest-journal-modal .modal-body{display:flex;min-height:0;overflow:hidden;padding:14px}
 .journal-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;flex:1;min-height:0;min-width:0}
+.journal-layout.opening-journal-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .journal-sidebar{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);padding-right:14px}
 .journal-chapter{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px 13px;border-bottom:1px solid var(--line);font-size:14px}
 .journal-chapter span{font-size:11px;color:var(--muted)}
@@ -1132,6 +1136,11 @@
 .battle-chat-menu>small{grid-column:1/-1;color:#644224;line-height:1.5}
 .battle-chat-menu>button{min-height:44px;white-space:normal}
 .battle-hand-actions{flex-wrap:wrap}
+.battle-chat-menu>button[aria-pressed="true"]{border-color:#8a5a20;box-shadow:inset 0 0 0 2px #c49a50;background:#ffe5a4}
+.battle-chat>summary[data-request="selected"]{border-color:#8a5a20;background:#ffe5a4}
+.battle-chat-availability{display:block;margin-top:4px;font-size:11px;line-height:1.4;color:#66553a;font-weight:normal}
+.battle-chat-menu>.battle-chat-cancel{grid-column:1/-1}
+.battle-chat-menu>[hidden]{display:none}
 
 /* Shared non-blocking reward surface: body fallback + native top layer. */
 .global-reward-notice{position:fixed;inset: max(12px,env(safe-area-inset-top)) auto auto 50%;transform:translateX(-50%);margin:0;box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);max-height:25dvh;overflow:auto;padding:10px 18px;border:2px solid var(--gold,#b78636);border-radius:18px;background:#fff5d9f5;color:#244f3b;box-shadow:0 10px 40px #16372c55;text-align:center;z-index:2147483647;pointer-events:none;animation:global-reward-enter .2s ease-out}
@@ -1503,15 +1512,15 @@
 .tactical-hand .hunt-suggested-card .card-select{position:relative;outline:2px solid #456f53;outline-offset:2px}
 .tactical-hand .hunt-suggested-card .tactical-hand-role{display:block;position:absolute;top:2px;left:2px;border-radius:4px;padding:2px 5px;background:#285140;color:#fff6da;line-height:1.25;font-size:11px;font-weight:600;pointer-events:none}
 @media(max-width:540px) and (orientation:portrait){
- .battle-hand.tactical-hand:not(.hand-focused):not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px;width:min(362px,calc(100% - 22px));padding:0;bottom:var(--tactical-hand-bottom,103px)}
- .tactical-hand:not(.hand-focused) .hand-card{width:100%;min-width:0}
- .tactical-hand:not(.hand-focused) .card-select{position:relative;height:clamp(49px,8dvh,68px);width:100%;overflow:hidden;border:1px solid #c7ae72;border-radius:6px;background:#e5dac0}
- .tactical-hand:not(.hand-focused) .spell-face{display:block;width:100%;height:auto;aspect-ratio:151/230;position:absolute;left:0;top:50%;transform:translateY(-34%);pointer-events:none}
- .tactical-hand:not(.hand-focused) .spell-art{width:100%;height:auto}
- .tactical-hand:not(.hand-focused) .discard-button{display:none}
- .tactical-hand:not(.hand-focused) .tactical-hand-caption{display:flex;justify-content:space-between;align-items:center;position:absolute;inset:auto 0 0;padding:2px 5px;background:#173a37ed;color:#fff6da;line-height:1.2;font-size:12px;font-weight:600;text-align:left}
+ .battle-hand:is(.tactical-hand,.opening-hand):not(.hand-focused):not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px;width:min(362px,calc(100% - 22px));padding:0;bottom:var(--tactical-hand-bottom,103px)}
+ :is(.tactical-hand,.opening-hand):not(.hand-focused) .hand-card{width:100%;min-width:0}
+ :is(.tactical-hand,.opening-hand):not(.hand-focused) .card-select{position:relative;height:clamp(49px,8dvh,68px);width:100%;overflow:hidden;border:1px solid #c7ae72;border-radius:6px;background:#e5dac0}
+ :is(.tactical-hand,.opening-hand):not(.hand-focused) .spell-face{display:block;width:100%;height:auto;aspect-ratio:151/230;position:absolute;left:0;top:50%;transform:translateY(-34%);pointer-events:none}
+ :is(.tactical-hand,.opening-hand):not(.hand-focused) .spell-art{width:100%;height:auto}
+ :is(.tactical-hand,.opening-hand):not(.hand-focused) .discard-button{display:none}
+ :is(.tactical-hand,.opening-hand):not(.hand-focused) .tactical-hand-caption{display:flex;justify-content:space-between;align-items:center;position:absolute;inset:auto 0 0;padding:2px 5px;background:#173a37ed;color:#fff6da;line-height:1.2;font-size:12px;font-weight:600;text-align:left}
  .tactical-hand-caption b{border-radius:50%;min-width:15px;text-align:center;background:#f2df9a;color:#243f39}
- .tactical-hand:not(.hand-focused) .tactical-hand-role{display:block;position:absolute;top:1px;left:1px;border-radius:3px;padding:1px 4px;background:#203938e8;color:#fff6da;line-height:1.25;font-size:11px;font-weight:600}
+ :is(.tactical-hand,.opening-hand):not(.hand-focused) .tactical-hand-role{display:block;position:absolute;top:1px;left:1px;border-radius:3px;padding:1px 4px;background:#203938e8;color:#fff6da;line-height:1.25;font-size:11px;font-weight:600}
 }
 @media(max-height:540px){.tactical-intent-panel{font-size:11px;padding:2px 8px;max-width:min(420px,65vw);margin:0}.tactical-intent-details summary{font-size:11px;padding:1px 0}.tactical-intent-sheet{max-height:53dvh}}
 @media(max-width:540px) and (orientation:portrait){
@@ -1588,3 +1597,13 @@
 .result-card>.adventure-guidance{margin:16px 0;text-align:left;overflow-wrap:anywhere}
 .opening-join-hint{line-height:1.6;overflow-wrap:anywhere}
 @media(max-width:380px){.spark-route-grid{gap:4px}.spark-route-cell{font-size:13px}}
+
+/* Native first journey: retain the island HUD, reveal controls through milestones. */
+.utility-nav.first-journey-utilities{grid-template-columns:52px}
+.quest-tracker.first-journey-tracker{top:108px;max-width:260px}
+.opening-card-lesson{padding:10px 14px;border:1px solid #d4b878;border-radius:8px;background:#fff5d8;color:#6b4b22;line-height:1.65}
+@media(max-width:650px){.utility-nav.first-journey-utilities{grid-template-columns:48px}.quest-tracker.first-journey-tracker{top:122px;max-width:220px}}
+
+/* Keep the native companion command readable beside the other battle actions. */
+.battle-chat:has(>summary>span:not(.battle-chat-icon))>summary{width:auto;min-width:104px;gap:5px;padding:7px 9px}
+.battle-chat:has(>summary>span:not(.battle-chat-icon)) .battle-chat-icon{width:24px;height:24px;flex:none}

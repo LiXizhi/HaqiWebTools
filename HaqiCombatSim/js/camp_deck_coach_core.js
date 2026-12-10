@@ -1,6 +1,7 @@
 import {learningLanguage} from './learning_language_core.js';
 import {defaultParams,resolveParams} from './combat_params_core.js';
 import {cardSemantics} from './battle_ai/haqi_adapter_core.js';
+import {firstJourneyPresentation} from './first_journey_core.js';
 
 const text={
     en:{name:'英语',prompt:'Add a trap and a shield to your deck. Save your deck, then try them in the test.',trap:'Trap',shield:'Shield',yes:'ready',no:'missing',ready:'Ready. Save your deck and try these cards in the test.'},
@@ -13,7 +14,7 @@ const text={
 // The draft only counts selectable cards; equipment cards are not placed in this deck.
 export function createCampDeckCoach(save,content,dataset){
     if(![63012,63013].some(id=>save?.quests?.[id]?.accepted&&!save.quests[id].claimed))return null;
-    const language=learningLanguage(save),copy=text[language],resolved=resolveParams(dataset,content.balanceParams||defaultParams('kids'));
+    const language=firstJourneyPresentation(save,content).quiet?'zh-CN':learningLanguage(save),copy=text[language],resolved=resolveParams(dataset,content.balanceParams||defaultParams('kids'));
     const roles=new Map(Object.entries(resolved.cards).map(([key,card])=>{
         const semantics=cardSemantics(card,resolved);
         return [key,{

@@ -6,6 +6,7 @@ import { socialBubble, localSocialBubbles } from '../../adventure_social_motion_
 import { drawIslandWeather, stepWeatherFade } from '../../adventure_weather.js';
 import { tr } from '../../locale_runtime.js';
 import { openingGuideAnchor } from '../../opening_journey_core.js';
+import {firstJourneyPresentation} from '../../first_journey_core.js';
 import { createDungeonFog } from '../../views/adventure/view_adventure_dungeon_fog.js';
 import { drawPetSocialEffects } from '../../views/adventure/view_adventure_pet_social.js';
 import { drawRewardEffect } from '../../views/adventure/view_adventure_rewards.js';
@@ -242,7 +243,7 @@ export function createOverlayPass({ assets, ctx, cam, reducedMotion, interaction
             drawGatheringProgress(ctx, { x: (n.x - cam.x) * cam.scale, y: (n.y - cam.y) * cam.scale }, n.progress, '文字记忆');
         }
         const meter = frameMeter.sample(time, !title && !motionHidden);
-        if (!title && !motionHidden) {
+        if (!title && !motionHidden && !firstJourneyPresentation(save).quiet) {
             ctx.save();
             ctx.font = '600 12px monospace';
             ctx.textAlign = 'left';

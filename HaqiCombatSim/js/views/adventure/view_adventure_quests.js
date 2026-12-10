@@ -6,6 +6,7 @@ import { tr, fill, setText } from '../../locale_runtime.js';
 import {currentQuest,questState,questReady,questProgress,rewardsFor,catalogStatSnapshot} from '../../adventure_core.js';
 import {ItemDetails} from './view_adventure_item_details.js';
 import {watchTreeText} from '../../learning/language_tree_capture.js';
+import {firstJourneyPresentation} from '../../first_journey_core.js';
 
 export function rewardChip(content, reward, { el, button, onClick, className = 'dialogue-reward' } = {}) {
     const node = onClick ? button('', onClick, className) : el('span', className);
@@ -52,6 +53,7 @@ export function renderQuestJournal(body,model,cb,ui) {
     },'secondary');
     const untrackButton=quest=>trackedQuestIds(save,c).includes(quest.id)?button('取消追踪',()=>cb.action({type:'track-catalog',questId:quest.id,remove:true}),'secondary'):null;
     const {save,assets}=model,c=assets.content,current=currentQuest(save,c);
+    const quiet=firstJourneyPresentation(save,c).quiet;
     const requestedId=model.pinJournalQuest?model.selectedQuestId??null:null;
     const inspector=new ItemDetails(body,model,ui);
     const box=body.closest('.modal');box.classList.add('quest-journal-modal');
@@ -75,7 +77,7 @@ export function renderQuestJournal(body,model,cb,ui) {
     const counter=el('span','');
     const pager=el('div','journal-pagination');
     const sidebar=el('aside','journal-sidebar',el('div','journal-chapter',el('strong','','任务清单'),counter),list,pager);
-    if(!model.localSecond){
+    if(!quiet&&!model.localSecond){
         const goal=tacticsNextGoal(save),challengeDone=['normal','elite','boss'].filter(id=>save.tacticsChallenges?.completed?.[id]?.wins).length,training=button('',()=>cb.panel('tactics-training'),'journal-tactics-link');
         setText(training,'巡夜 {challenge}/3 · 战术练习 {done}/{total}',{challenge:challengeDone,done:goal.done,total:goal.total});
         training.title=tr('三场巡夜挑战 · 原有战术进度')+' '+goal.done+'/'+goal.total+' · '+tr(goal.title);training.setAttribute('aria-label',tr('巡夜挑战 / 战术练习')+'：'+tr(goal.title));
@@ -88,11 +90,12 @@ export function renderQuestJournal(body,model,cb,ui) {
     region.value=filters.region;
     toolbar.append(region,status);
     const header=box.querySelector('.modal-header');
-    header.insertBefore(toolbar,header.lastElementChild);
+    if(!quiet)header.insertBefore(toolbar,header.lastElementChild);
     const loading=el('div','journal-load-status','正在读取全岛任务…');loading.setAttribute('role','status');
-    body.append(loading,el('div','journal-layout',sidebar,detail));
-    if(model.languageTasks?.loading)body.prepend(el('p','journal-language-status','正在读取语言任务…'));
-    if(model.languageTasks?.error)body.prepend(el('div','journal-language-status',el('span','',model.languageTasks.error),button('重试语言任务',()=>cb.retryLanguageTasks?.(),'secondary')));
+    if(quiet)body.append(el('div','journal-layout opening-journal-layout',detail));
+    else body.append(loading,el('div','journal-layout',sidebar,detail));
+    if(!quiet&&model.languageTasks?.loading)body.prepend(el('p','journal-language-status','正在读取语言任务…'));
+    if(!quiet&&model.languageTasks?.error)body.prepend(el('div','journal-language-status',el('span','',model.languageTasks.error),button('重试语言任务',()=>cb.retryLanguageTasks?.(),'secondary')));
     const entries=new Map();
     function select(row) {
         selectedId=row.id;
@@ -123,8 +126,8 @@ export function renderQuestJournal(body,model,cb,ui) {
         const footer=el('footer','journal-footer');
         if(active&&!state.claimed){
             footer.append(button(state.accepted?(questReady(save,q)?'前往交付':'追踪任务目标'):'前往接取',()=>{cb.close();cb.track(q.id);},'primary'));
-            const unpin=untrackButton(q);if(unpin)footer.append(unpin);
-            if(state.accepted)footer.append(abandonQuestButton(q));
+            const unpin=quiet?null:untrackButton(q);if(unpin)footer.append(unpin);
+            if(!quiet&&state.accepted)footer.append(abandonQuestButton(q));
         }
         else footer.append(el('p','',state.claimed?'任务已完成，奖励已领取。':'完成前置任务后开启。'));
         detail.append(footer);pinFooter();
@@ -186,6 +189,11 @@ export function renderQuestJournal(body,model,cb,ui) {
         detail.append(el('footer','journal-footer',el('p','',fill('任务编号 {id} · 开放后可接取',{id:q.id}).text)));pinFooter();
     }
     function renderList(){
+        if(quiet){
+            if(current)select(current);
+            else detail.replaceChildren(el('p','muted','先和营地导师聊聊，继续你的冒险。'));
+            return;
+        }
         if(locate){
             if(requestedId){
                 const focus=focusJournalQuest(rows,filters,requestedId,pageSize,save,c,stats());
@@ -224,7 +232,7 @@ export function renderQuestJournal(body,model,cb,ui) {
             locate=!userSelected;loading.hidden=true;renderList();
         }catch(error){if(!body.isConnected)return;loading.replaceChildren(el('span','','全岛任务读取失败，已保留教学任务。'),button('重试',load,'secondary'));}
     }
-    load();
+    if(!quiet)load();
     box.addEventListener('keydown',event=>{
         if(event.key!=='Tab'||event.target.closest('dialog'))return;
         const controls=[...box.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href]')].filter(n=>n.getClientRects().length);

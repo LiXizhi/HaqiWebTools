@@ -1,4 +1,5 @@
 import { SCHOOL_NAMES } from '../../adventure_core.js';
+import {firstJourneyPresentation} from '../../first_journey_core.js';
 import { HUNT_MARK, huntParams } from '../../adventure_hunt_core.js';
 import {fieldTacticsProfile} from '../../adventure_field_tactics_core.js';
 import { QUEST_REGIONS } from '../../adventure_quest_journal_core.js';
@@ -274,7 +275,13 @@ export function renderHeroTitle(model, cb) {
     ]) {
         details.append(currency(id, label));
     }
-    const status = el('section', 'hero-status', el('div', 'hero-text', el('div', 'hero-heading', name, membership), details, xp));
+    const presentation=firstJourneyPresentation(save,c);
+    const heading=el('div','hero-heading',name);
+    if(presentation.advanced)heading.append(membership);
+    const heroText=el('div','hero-text',heading);
+    if(presentation.advanced)heroText.append(details);
+    heroText.append(xp);
+    const status = el('section', 'hero-status', heroText);
     const warning = el('span', 'save-indicator', model.storageWarning ? '存档未保存' : '');
     warning.hidden = !model.storageWarning;
     status.querySelector('.hero-text').append(el('div', 'hero-health', el('i'), el('span', 'hero-health-label')), warning);
@@ -343,6 +350,7 @@ function renderHudContents(root, model, cb, trackerState) {
     const { assets, save } = model;
     const c = assets.content;
     root.replaceChildren();
+    const presentation=firstJourneyPresentation(save,c);
     const status = renderHeroTitle(model, cb);
     if (model.localSecond) {
         status.dataset.player = '1';
@@ -364,16 +372,18 @@ function renderHudContents(root, model, cb, trackerState) {
     );
     syncLocaleChrome();
     const utilities = el('nav', 'utility-nav');
+    if(presentation.quiet)utilities.classList.add('first-journey-utilities');
     utilities.setAttribute('aria-label', '其他功能');
     const checkin = button([icon('gourd'), el('span', 'utility-label', '在线奖励'), el('small', '', '')], () => cb.panel('checkin'), 'utility-button checkin-button');
     checkin.title = '米酒葫芦 · 在线领奖';
-    utilities.append(checkin);
+    if(presentation.advanced)utilities.append(checkin);
     for (const [label, key, action] of [
         ['世界地图', 'map', () => cb.panel('map')],
         ['副本', 'dungeon', () => cb.panel('dungeons')],
         ['设置', 'settings', () => cb.panel('settings')],
     ]) {
         utilities.append(button([icon(key), el('span', 'utility-label', label)], action, 'utility-button'));
+        if(!presentation.advanced&&key!=='settings')continue;
     }
     root.append(utilities);
     const dungeonButton = [...utilities.querySelectorAll('button')].find(b => b.querySelector('[data-ui-icon="dungeon"]') || b.textContent === '副本');
@@ -387,7 +397,14 @@ function renderHudContents(root, model, cb, trackerState) {
         claimed: vm.catalogClaimed,
     });
     const tracker = el('section', 'quest-tracker', el('div', 'tracker-top', el('span', 'eyebrow', '冒险手记'), chapterCount));
-    if (vm.mode === 'opening') {
+    if (vm.mode === 'opening-card') {
+        tracker.replaceChildren(
+            el('div', 'tracker-top', el('span', 'eyebrow', '得到了一张新卡')),
+            el('h3', '', '把魔法装进卡包'),
+            el('p', '', '新卡能增强下一次同系攻击。先装进卡包，再和咕噜噜一起出发。'),
+            button('打开卡包', () => cb.panel('deck'), 'track-button'),
+        );
+    } else if (vm.mode === 'opening') {
         const { state, goal, milestones } = vm.payload;
         tracker.replaceChildren(
             el('div', 'tracker-top', el('span', 'eyebrow', `第一次搭档 · ${milestones}/3`)),
@@ -454,6 +471,7 @@ function renderHudContents(root, model, cb, trackerState) {
     }
 
     if (vm.tacticsGoal) {
+    if(presentation.advanced){
         const goal = vm.tacticsGoal;
         const link = button(
             '巡夜挑战 / 战术练习',
@@ -557,7 +575,9 @@ function renderHudContents(root, model, cb, trackerState) {
         chBox.append(button(chLabel, () => cb.panel('archipelago-chronicle', { tab: targetTab, islandId: ch.isTrilogy ? save.zone : null }), 'tracker-tactics'));
         tracker.append(chBox);
     }
-    addQuestTrackerDisclosure(tracker, root, trackerState);
+    }
+    tracker.classList.toggle('first-journey-tracker',presentation.quiet);
+    if(!presentation.quiet)addQuestTrackerDisclosure(tracker, root, trackerState);
     root.append(tracker);
     const nav = el('nav', 'game-nav');
     nav.setAttribute('aria-label', '游戏菜单');
@@ -569,9 +589,10 @@ function renderHudContents(root, model, cb, trackerState) {
         ['shop', '商店', 'shop'],
     ]) {
         nav.append(button([icon(key), el('span', '', label)], () => cb.panel(id), 'nav-button'));
+        if(id==='deck'?!presentation.deck:id==='pet'?!presentation.pet:!presentation.advanced)continue;
     }
     root.append(nav);
-    renderCompanionGuide(root, model, cb, { state: guideState });
+    if(presentation.advanced)renderCompanionGuide(root, model, cb, { state: guideState });
     if (save.mountId || model.localSecond) {
         const mountItem = c.items[save.mountId];
         const mountMark = el('span', 'mount-mark');
@@ -606,7 +627,7 @@ function renderHudContents(root, model, cb, trackerState) {
     learn.title = tr(learningEnabled ? '双语学习 · 已开启' : '双语学习 · 已关闭') + '\n' + vm.dailyBuffText;
     learn.setAttribute('aria-label', learn.title);
     learn.setAttribute('aria-pressed', String(learningEnabled));
-    root.append(learn);
+    if(presentation.advanced)root.append(learn);
     const localeControl = document.querySelector('.locale-launch');
     learn.style.left = `${status.offsetLeft + (localeControl && !localeControl.hidden ? 44 : 0) + (save.mountId ? 44 : 0)}px`;
     learn.style.top = `${status.offsetTop + status.offsetHeight + 8}px`;
@@ -619,6 +640,7 @@ function renderHudContents(root, model, cb, trackerState) {
         socialBar.append(control);
     }
     socialBar.append(socialHudButton('私聊', 'chat', model.social?.chatUnread, cb.panel));
+    if(presentation.advanced){
     const teamControl = teamHudButton(model.social?.team, save.coopRun, cb.panel, model.localSecond);
     if (teamControl) socialBar.append(teamControl);
     const dictionaryMark = el('span', 'social-symbol');
@@ -628,6 +650,7 @@ function renderHudContents(root, model, cb, trackerState) {
     socialBar.lastChild.title = tr('字典');
     socialBar.lastChild.setAttribute('aria-label', tr('字典'));
     root.append(socialBar);
+    }
     if (model.timeCity) {
         const time = button('时光长卷', () => cb.panel('time-scroll'), 'secondary time-scroll-launch');
         time.style.cssText = 'position:absolute;right:14px;bottom:100px;pointer-events:auto';

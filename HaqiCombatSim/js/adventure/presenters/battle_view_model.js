@@ -9,6 +9,7 @@ import { petTraitImprovements, mergePetTraits } from '../../adventure_pet_traits
 import { catchProbability } from '../../adventure_runes_core.js';
 import { previewCombatStamina, encounterStaminaCost } from '../../adventure_stamina_core.js';
 import { battleHeroExperience } from '../../adventure_rewards_core.js';
+import { openingVictoryXp } from '../../first_journey_core.js';
 import { tacticsReportLines, TACTICS_MILESTONES } from '../../battle_tactics_journal_core.js';
 import { validTargets } from '../../combat_arena_core.js';
 import { cardTargetKind } from '../../combat_cards_core.js';
@@ -72,7 +73,7 @@ export function buildBattleResultViewModel({ save, battle, assets, now = Date.no
     const rewardExhausted = won && !battle.redMushroom && !battle.tacticsField &&
         previewCombatStamina(save, assets.content, encounterStaminaCost(assets.content, save.pendingEncounter?.encounterId), now).insufficient;
     const xp = won && !rewardExhausted
-        ? battleHeroExperience(battle.monsterTemplates, save.pendingEncounter?.magicStarExperiencePercent, activeCampfireBuff?.xpBonusPct || 0)
+        ? openingVictoryXp(save,assets.content,save.pendingEncounter,battleHeroExperience(battle.monsterTemplates, save.pendingEncounter?.magicStarExperiencePercent, activeCampfireBuff?.xpBonusPct || 0))
         : 0;
     const coins = won && !rewardExhausted ? battle.monsterTemplates.reduce((sum, m) => sum + m.coins, 0) : 0;
     const droppedItems = [];

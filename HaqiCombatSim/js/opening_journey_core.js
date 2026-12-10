@@ -15,11 +15,12 @@ export function openingJourneyActive(save){
  return !!state&&state.phase!=='done';
 }
 // The opening friendship conversation also satisfies the first chapter talk goal.
-// Preserve credit on old, already-claimed training quests; new quests require a fresh victory.
+// New opening victories remain useful when the matching chapter is accepted later.
+// Saves without the earned-card marker retain their previous quest progress rules.
 export function openingTrainingCredit(save,questId,goal){
  const state=openingJourney(save);if(!state)return 0;
  if(questId===63001&&goal.kind==='talk'&&goal.id===36201&&state.petId)return 1;
- if(save.quests?.[questId]?.claimed){
+ if(state.firstCardKey||save.quests?.[questId]?.claimed){
   if(questId===63002&&goal.kind==='defeat'&&goal.id===40250&&state.route==='battle'&&['rescue','showcase','done'].includes(state.phase))return 1;
   if(questId===63003&&goal.kind==='defeat'&&goal.id===40249&&state.phase==='done')return 1;
  }
@@ -72,6 +73,7 @@ export function validateOpeningJourney(save){
  assert(state.route===undefined||['talk','battle'].includes(state.route),'新手冒险路线无效');
  assert(state.celebrated===undefined||typeof state.celebrated==='boolean','新手冒险完成记录无效');
  assert(state.homeBreakSeen===undefined||typeof state.homeBreakSeen==='boolean','小屋邀请记录无效');
+ assert(state.firstCardKey===undefined||typeof state.firstCardKey==='string'&&state.firstCardKey.length>0&&state.firstCardKey.length<=100,'新手卡牌记录无效');
  assert(state.petId===undefined||typeof state.petId==='string'&&state.petId.length<=200,'新手伙伴记录无效');
  if(state.practice){
   const event=state.practice;
@@ -137,6 +139,8 @@ export function applyOpeningJourney(save,content,action){
   const owned=Object.values(ownedPetRecords(save)).find(p=>p.speciesId===OPENING_PET);
   if(owned)assert(save.pets[save.petInstanceVersion===1?owned.id:OPENING_PET],'先在宠物背包中查看咕噜噜，再回来接它');
   const pet=owned||addPet(save,content,OPENING_PET);
+  // First companion supports the hero with original life spells; existing pets keep their decks.
+  if(!owned)pet.deck=[{key:'Life_SingleAttack_Level0_120_adv',count:2},{key:'Life_SingleHeal_Level0',count:2}];
   state.petId=save.petInstanceVersion===1?pet.id:OPENING_PET;
   state.phase='showcase';
   if(action.join)joinOpeningPet(save,state);

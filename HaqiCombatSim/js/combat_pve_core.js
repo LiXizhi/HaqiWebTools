@@ -416,7 +416,7 @@ function playPveRoundInternal(a,decision) {
             if(actions.has(unit.id)){if(!caught.has(unit.id))actions.get(unit.id)();continue;}
             if(!U.isAlive(unit)||!beforeAct(a,unit))continue;
             if(a.replaying&&decision.aiVersion===1&&!decision.aiPicks[unit.id])throw Error('战报缺少伙伴行动');
-            const pick=decision.aiVersion===1?(decision.aiPicks[unit.id]||chatSupportPick(a,unit,decision.chatRequest)||new ReasoningBot().pick(a,unit,{periodicsApplied:true})):new SimpleBot().pick(a,unit);
+            const pick=decision.aiVersion===1?(decision.aiPicks[unit.id]||chatSupportPick(a,unit,decision.chatRequest,decision.targetId)||new ReasoningBot().pick(a,unit,{periodicsApplied:true})):new SimpleBot().pick(a,unit);
             if(decision.aiVersion===1){
                 if(!pick||typeof pick!=='object'||(pick.discardSeqs!==undefined&&(!Array.isArray(pick.discardSeqs)||pick.discardSeqs.some(seq=>!Number.isInteger(seq)||unit.deckMap[seq]!==1||seq===pick.seq))))throw Error('伙伴弃牌无效');
                 if(!pick.pass&&!U.selectableCards(unit).some(h=>h.seq===pick.seq&&h.key===pick.key&&U.canCast(unit,a.resolved.cards[h.key],a.resolved)&&validTargets(a,unit,a.resolved.cards[h.key]).some(t=>t.id===pick.targetId)))throw Error('伙伴 AI 决定无效');

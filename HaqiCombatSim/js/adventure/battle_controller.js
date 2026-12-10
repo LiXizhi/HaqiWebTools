@@ -1,5 +1,6 @@
 // adventure/battle_controller.js — 战斗回合、入场/计时与结算控制器（AI 提示桥接由 battle_advisor_bridge 管理）。
 import { BATTLE_CHAT } from '../battle_chat_core.js';
+import { firstJourneyPresentation } from '../first_journey_core.js';
 import { HUNT_ID } from '../adventure_hunt_core.js';
 import { createBattleIntro } from '../adventure_battle_intro.js';
 import { createArenaClock } from '../adventure_arena_clock.js';
@@ -148,10 +149,18 @@ export function createBattleController({
 
     function sendBattleChat(id) {
         const { stage, animation, battle, save } = getContext();
+        if (stage !== 'battle' || animation || battle.finished || battle.sides.near[0].hp <= 0) return false;
+        if (id === null) {
+            battleChatRequests.delete(battle);
+            toast('已取消本回合指令，伙伴会自行应战。');
+            return true;
+        }
         const row = BATTLE_CHAT.find(item => item.id === id);
-        if (!row || stage !== 'battle' || animation || battle.finished || battle.sides.near[0].hp <= 0) return;
+        if (!row) return false;
         if (row.intent && !battle.redMushroom) battleChatRequests.set(battle, id);
-        const locale = save.languageLearning?.enabled ? save.languageLearning.target || 'en' : displayLocale();
+        if (row.intent && !battle.redMushroom) toast('本回合指令已选，确认出牌后伙伴按可用卡牌响应。');
+        const quietJourney = firstJourneyPresentation(save).quiet;
+        const locale = !quietJourney && save.languageLearning?.enabled ? save.languageLearning.target || 'en' : displayLocale();
         const text = textFor(row.text, locale);
         const spokenLocale = text === row.text && /[\u3400-\u9fff]/u.test(text) ? 'zh-CN' : locale;
         const speech = battleSpeechController(battle);
@@ -279,6 +288,7 @@ export function createBattleController({
                 battleSpeed: ctx.save?.battleSpeed === 2 ? 2 : 1,
                 fastChallengePlayback,
                 canWatchPartner: canWatchPartner(currentBattle),
+                chatRequest: battleChatRequests.get(currentBattle),
                 resolvingTurn: latest.animation?.turn,
                 aiReview,
                 aiHintsMuted,
@@ -481,7 +491,7 @@ export function createBattleController({
             nowCtx.setPetCardsOpen(false);
             nowCtx.setRuneCardsOpen(false);
             let events = playback.events;
-            if (currentBattle.tacticalEncounter) {
+            if (currentBattle.tacticalEncounter || currentBattle.monsterTemplates?.some(m => m.openingTrainingVersion >= 3)) {
                 if (!tacticalSpellsSeen.has(currentBattle)) tacticalSpellsSeen.set(currentBattle, new Map());
                 events = markRepeatedTacticalCasts(events, tacticalSpellsSeen.get(currentBattle));
             }
@@ -575,7 +585,7 @@ export function createBattleController({
             card: currentBattle.resolved.cards[e.card],
             hp: a.hp[e.target],
             reducedMotion,
-            briskTraining: !!currentBattle.tacticalEncounter || currentBattle.monsterTemplates?.some(m => m.openingTrainingVersion === 3),
+            briskTraining: !!currentBattle.tacticalEncounter || currentBattle.monsterTemplates?.some(m => m.openingTrainingVersion >= 3),
         });
         const userSpeed = ctx.save?.battleSpeed === 2 ? 2 : 1;
         const speed = watchedChallenges.has(currentBattle) ? 4 : Math.max(userSpeed, currentBattle.tacticalEncounter && fastChallengePlayback ? 1.5 : 1);

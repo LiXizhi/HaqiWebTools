@@ -71,6 +71,8 @@ export function defaultParams(version = 'teen') {
         languageAdventure: { inviteRange:150, interactionRange:85, greetingMs:2500, basicReward:10, beginnerReward:30, intermediateReward:50, advancedReward:80, basicDailyCap:100, challengeDailyCap:200, basicCourseLimit:2, challengeCourseLimit:1, promptCooldownMs:90000, sourceCooldownMs:300000, maxTurns:8 },
         // Web progression schedule; original server training-point grant table is unavailable.
         skillLearning: { pointLevels: [4,8,12,16,20,25,30,35,40,45,50] },
+        // Presentation milestones only: never change combat stats or AI randomness.
+        onboarding: { fullHudLevel: 10, deckLevel: 2 },
         // SueSue_equipment_extend_panel.lua GetAllOdds: kids level 1–5.
         gems: { odds: [100,80,60,40,25] },
         fishing: {
@@ -109,6 +111,7 @@ export function defaultParams(version = 'teen') {
             openingFireHp:150,openingIceHp:260,openingStormHp:360,
             // v2 paired lesson lasts long enough to respond to the charge; solo and v1 retain 360.
             openingStormPartyHpV2:480,
+            openingIcePartyHpV4:440,openingCompanionCapacity:4,
             openingFirePartyHpV3:380,openingFireSoloHpV3:220,openingStormPartyHpV3:600,
             openingLifePartyHpV3:520,openingLifeSoloHpV3:360,
             fieldEncounterRadius:24,

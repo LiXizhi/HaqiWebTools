@@ -3,6 +3,7 @@ import {defaultParams,resolveParams} from './combat_params_core.js';
 import {useCard} from './combat_cards_core.js';
 import {canCast} from './combat_unit_core.js';
 import {wordLanguage} from './word_lexicon_core.js';
+import {cardTargetKind,isAreaCard} from './combat_card_targeting_core.js';
 
 // Loaned cards and wounded practice opponents; no real role/save state is shared.
 // Card costs, damage, shields and healing all use the existing combat engine.
@@ -25,6 +26,12 @@ const NAMES={zh:{student:'你',companion:'伙伴',enemy1:'前排敌人',enemy2:'
 export function mentorPracticeLanguage(value){const lang=wordLanguage(value);return CUES.fire[lang]?lang:'en';}
 export function mentorPracticeCue(state,language=state.language){return CUES[(state.presentationPhase??state.phase)==='counter'?'counter':state.school][mentorPracticeLanguage(language)];}
 export function mentorPracticeName(id,language){return NAMES[mentorPracticeLanguage(language)][id]||id;}
+export function mentorPracticeScope(card){
+ const kind=cardTargetKind(card);
+ if(kind==='self')return '自身';
+ if(kind==='all')return '全场';
+ return (isAreaCard(card)?'全体':'单体')+(kind==='friendly'?'友方':'敌方');
+}
 
 export function createMentorPractice(dataset,{npcId,seed=1,language='en'}={}){
  const lesson=MENTOR_PRACTICES[npcId];if(!lesson)throw Error('这位导师没有实操练习。');

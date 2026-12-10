@@ -15,7 +15,7 @@ export function openingResultGuidance(save,battle){
  };
  if(fire)return {title:'咕噜噜可以进入营地了',body:'收下奖励后，回去找莫尼，邀请咕噜噜成为搭档。',lesson:''};
  if(pending.party?.some(row=>row.speciesId===OPENING_PET))return {
-  title:'第一次搭档挑战成功',body:'收下奖励后，你和咕噜噜就完成了这段搭档旅程。回到营地，看看新的冒险目标吧。',lesson:'',
+  title:'第一次搭档挑战成功',body:'收下奖励后，和咕噜噜一起回营地找青龙。刚才的胜利可以记入魔法训练，领取新装备和新法术，不用重复挑战。',lesson:'',
  };
  return {title:'挑战赢了，搭档还没上场',body:'先安排咕噜噜加入队伍，再一起挑战寒冰侦查兵，完成搭档旅程。',lesson:''};
 }

@@ -304,7 +304,7 @@ export function parseSave(raw, content) {
         validateCampfireBuffSnapshot(s.pendingEncounter.campfireBuff);
         validatePetSynergiesSnapshot(s.pendingEncounter.petSynergies);
         assert(s.pendingEncounter.wordCardScalingVersion === undefined || s.pendingEncounter.wordCardScalingVersion === 1, '文字卡成长版本无效');
-        assert(s.pendingEncounter.openingTrainingVersion === undefined || ([1, 2, 3].includes(s.pendingEncounter.openingTrainingVersion) && s.openingJourney?.version === 1 && s.zone === 'camp' && OPENING_TRAINING_IDS.includes(s.pendingEncounter.encounterId)), '新手训练版本无效');
+        assert(s.pendingEncounter.openingTrainingVersion === undefined || ([1, 2, 3, 4].includes(s.pendingEncounter.openingTrainingVersion) && s.openingJourney?.version === 1 && s.zone === 'camp' && OPENING_TRAINING_IDS.includes(s.pendingEncounter.encounterId)), '新手训练版本无效');
         assert((s.pendingEncounter.dungeonTacticsVersion === undefined || s.pendingEncounter.dungeonTacticsId === s.zone) && validDungeonTacticsCheckpoint(s.pendingEncounter, dungeonFor(content, s.zone)), '副本战术版本无效');
         assert(s.pendingEncounter.dailyLanguageVersion === undefined || s.pendingEncounter.dailyLanguageVersion === 1, '语言加成版本无效');
         if (s.pendingEncounter.player?.hanziBattle) validateHanziBattleSpec(s.pendingEncounter.player.hanziBattle);

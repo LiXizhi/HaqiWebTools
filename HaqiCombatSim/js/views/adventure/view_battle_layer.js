@@ -1,4 +1,5 @@
 import { SCHOOL_NAMES } from '../../adventure_core.js';
+import { firstJourneyPresentation } from '../../first_journey_core.js';
 import { isTacticalPreparation } from './view_battle_presentation.js';
 import { COLORS } from '../../adventure/renderer/primitives.js';
 import { describeCard } from '../../card_description_core.js';
@@ -157,7 +158,7 @@ function renderBattleContent(root, model, cb) {
             speedBtn,
             (() => {
                 const turn = el('span', 'badge');
-                const resolvingTurn = battle.tacticalEncounter && animating ? model.resolvingTurn : null;
+                const resolvingTurn = animating ? model.resolvingTurn : null;
                 setText(turn, '第 {turn} 回合', { turn: resolvingTurn ?? battle.turn });
                 return turn;
             })(),
@@ -185,7 +186,9 @@ function renderBattleContent(root, model, cb) {
     status.setAttribute('aria-live', 'polite');
     setText(status, battle.finished ? '对决结束' : animating ? '魔法正在生效…' : model.localDuo ? blockedMessage : '');
     status.classList.toggle('cast-blocked', !!model.localDuo && !!blockedMessage && !animating && !battle.finished);
+    const quietJourney = firstJourneyPresentation(save, assets.content).quiet;
     const hand = el('div', 'battle-hand');
+    if (quietJourney && !model.localBattlePane) hand.classList.add('opening-hand');
     if (battle.tacticalEncounter) hand.classList.add('tactical-hand');
     const bottom = el('div', 'battle-controls');
     root.battleHintObstacles = [top, hand, bottom];
@@ -266,9 +269,9 @@ function renderBattleContent(root, model, cb) {
         }
         const select = button(spellFace(assets, card, artCard), () => cb.select(h), 'card-select');
         const suggested = huntGuidance?.seq === h.seq ? huntGuidance : null;
-        if (battle.tacticalEncounter) {
+        if (battle.tacticalEncounter || quietJourney) {
             const cost = Number(card.pipcost) < 0 || Number(card.pipcost) === 114 ? 'X' : String(card.pipcost ?? 0);
-            const role = suggested?.badge || tacticalHandRole(battle, hero, card);
+            const role = suggested?.badge || (battle.tacticalEncounter ? tacticalHandRole(battle, hero, card) : null);
             if (role) select.append(el('span', 'tactical-hand-role', role));
             if (suggested) node.classList.add('hunt-suggested-card');
             select.append(el('span', 'tactical-hand-caption', el('span', '', artCard.name), el('b', '', cost)));
@@ -394,8 +397,8 @@ function renderBattleContent(root, model, cb) {
     else if (drawPileEmpty) setText(deckLeft, '待抽已空 · 普通手牌 {count} 张，弃牌后不补回', { count: playerHand.length });
     else if (battle.tacticalEncounter) setText(deckLeft, '待抽 {count} 张', { count: handVm.drawPileCount });
     else setText(deckLeft, '卡包剩余 {count} 张', { count: handVm.deckRemainingCount });
-    const chat = cb.battleChat
-        ? createBattleChat({ el, button, onSend: cb.battleChat, disabled: animating || battle.finished || hero.hp <= 0, tactical: !battle.redMushroom })
+    const chat = cb.battleChat && (!quietJourney || battle.sides.near.length > 1)
+        ? createBattleChat({ el, button, onSend: cb.battleChat, battle, cards: assets.dataset.cards, requestId: model.chatRequest, disabled: animating || battle.finished || hero.hp <= 0, tactical: !battle.redMushroom, compact: quietJourney })
         : null;
     bottom.append(el('div', drawPileEmpty ? 'pip-legend battle-draw-empty' : 'pip-legend', deckLeft), el('div', 'battle-actions', targetEnemy, targetSelf, el('div', 'battle-hand-actions', chat, togglePets, toggleRunes, watch, pass)));
     const focusActions = hand.querySelector('.hand-focus-actions');
@@ -676,7 +679,9 @@ function renderBattleContent(root, model, cb) {
                         title: firstMilestones.length ? { source: '首次实绩 · {titles}', vars: { titles: firstMilestones.map(row => tr(row.title)).join(' · ') } } : '你的铺垫生效了',
                         steps: tacticsReport,
                         footnote: won
-                            ? '收下奖励后，这场胜利的战术实绩会记入茜茜的战术手册。'
+                            ? quietJourney
+                                ? '收下奖励后，按主线指引继续冒险。已经完成的任务，可以回去找交付人领取新奖励。'
+                                : '收下奖励后，这场胜利的战术实绩会记入茜茜的战术手册。'
                             : '这次先看看哪些配合生效，再调整下一场的出牌。',
                         className: 'battle-tactics-result',
                     }),

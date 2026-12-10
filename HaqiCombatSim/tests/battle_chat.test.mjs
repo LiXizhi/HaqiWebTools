@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {BATTLE_CHAT,chatSupportPick} from '../js/battle_chat_core.js';
+import {BATTLE_CHAT,chatSupportPick,chatSupportPreview} from '../js/battle_chat_core.js';
 import {createPveBattle,playPveRound} from '../js/combat_pve_core.js';
 import {loadLocaleFiles,textFor} from '../js/locale.js';
 import {createBattleChat} from '../js/views/adventure/view_battle_chat.js';
@@ -34,6 +34,37 @@ test('requests cannot manufacture mana, cards, or bypass cooldowns',()=>{
     assert.equal(chatSupportPick(a,ally,'heal'),null);
     ally.deckMap.fill(2);assert.equal(chatSupportPick(a,ally,'charge'),null);
 });
+
+test('request preview uses the real hand without changing the battle, and excludes unavailable companions',()=>{
+    const a=setup(),ally=a.sides.near[1],before=JSON.stringify(a);
+    const preview=chatSupportPreview(a,'heal');
+    assert.deepEqual(preview,{reason:'ready',responses:[{unitId:ally.id,...chatSupportPick(a,ally,'heal')}]});
+    assert.equal(JSON.stringify(a),before);
+    ally.pips.normal=0;assert.equal(chatSupportPreview(a,'heal').reason,'unavailable');
+    ally.pips.normal=7;ally.stunned=true;assert.equal(chatSupportPreview(a,'heal').reason,'disabled');
+    ally.stunned=false;ally.freezeRounds=1;assert.equal(chatSupportPreview(a,'heal').responses.length,0);
+    ally.freezeRounds=0;a.sides.near[0].hp=10000;assert.equal(chatSupportPreview(a,'heal').reason,'healthy');
+    ally.hp=0;assert.equal(chatSupportPreview(a,'heal').reason,'alone');
+});
+
+test('selected request survives a view redraw, can be cancelled, and a rejected request does not change selection',()=>{
+    const el=(tag,className,...children)=>({tag,className,children,attributes:{},append(...items){this.children.push(...items);},setAttribute(k,v){this.attributes[k]=v;},focus(){}});
+    const button=(label,onclick,className)=>({...el('button',className,label),onclick});
+    const sent=[],options={el,button,battle:setup(),cards:{[heal]:{name:'静水灵体'}},compact:true,onSend:id=>{sent.push(id);return id!=='attack';}};
+    const panel=createBattleChat({...options,requestId:'heal'}),[trigger,menu]=panel.children;
+    const commands=menu.children.filter(node=>node.tag==='button');
+    assert.equal(trigger.children[1].textContent,'给我加血');
+    assert.equal(commands[0].attributes['aria-pressed'],'true');
+    assert.ok(commands[0].children.some(node=>node?.className==='battle-chat-availability'));
+    assert.match(commands[0].children.find(node=>node?.className==='battle-chat-availability').children[0],/静水灵体/);
+    commands[3].onclick();assert.equal(trigger.children[1].textContent,'给我加血');
+    const cancel=commands.at(-1);assert.equal(cancel.hidden,false);cancel.onclick();
+    assert.equal(trigger.children[1].textContent,'伙伴配合');assert.equal(cancel.hidden,true);
+    assert.equal(commands[0].attributes['aria-pressed'],'false');
+    assert.deepEqual(sent,['attack',null]);
+    const redraw=createBattleChat({...options,requestId:'charge'});
+    assert.equal(redraw.children[0].children[1].textContent,'我在憋大招');
+});
 test('companion response is recorded and replays deterministically',()=>{
     const a=setup(),b=setup();
     playPveRound(a,{pass:true,aiVersion:1,chatRequest:'heal'});
@@ -53,6 +84,27 @@ test('charging prefers a matching damage blade and never puts an enemy trap on t
     assert.equal(chatSupportPick(a,ally,'charge').key,'Fire_FireDamageBlade');
     hero.charms.push(11);assert.equal(chatSupportPick(a,ally,'charge'),null);
     hero.charms=[];hero.school='ice';assert.equal(chatSupportPick(a,ally,'charge'),null);
+});
+
+test('attack request follows the player target with a legal affordable card and replays',()=>{
+    const a=setup(),b=setup(),key='Life_SingleAttack_Level0_45';
+    for(const battle of [a,b]){
+        const ally=battle.sides.near[1];ally.deckSeq=[key];ally.deckMap=[1];
+    }
+    const target=a.sides.far[0],pick=chatSupportPick(a,a.sides.near[1],'attack',target.id);
+    assert.equal(pick.key,key);assert.equal(pick.targetId,target.id);
+    playPveRound(a,{pass:true,targetId:target.id,aiVersion:1,chatRequest:'attack'});
+    assert.equal(a.lastDecision.aiPicks.ally.targetId,target.id);
+    b.replaying=true;playPveRound(b,a.lastDecision);assert.deepEqual(a.events,b.events);
+    const empty=setup();assert.equal(chatSupportPick(empty,empty.sides.near[1],'attack'),null);
+});
+
+test('early partner menu shows only tactical requests',()=>{
+    const el=(tag,className,...children)=>({tag,className,children,append(...items){this.children.push(...items);},setAttribute(){},focus(){}});
+    const button=(label,onclick,className)=>({...el('button',className,label),onclick});
+    const panel=createBattleChat({el,button,compact:true,onSend(){}});
+    assert.equal(panel.children[0].children.length,2);
+    assert.equal(panel.children[1].children.filter(node=>node.tag==='button'&&!node.hidden).length,4);
 });
 test('quick chat closes after sending and Escape returns focus to its trigger',()=>{
     const el=(tag,className,...children)=>({tag,className,children,append(...items){this.children.push(...items);},setAttribute(){},focus(){this.focused=true;}});

@@ -2,11 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {installExpansion} from '../js/adventure_expansion_core.js';
-import {createMentorPractice,selectMentorPractice,castMentorPractice,mentorPracticeCue,mentorPracticeName} from '../js/mentor_practice_core.js';
+import {createMentorPractice,selectMentorPractice,castMentorPractice,mentorPracticeCue,mentorPracticeName,mentorPracticeScope} from '../js/mentor_practice_core.js';
 import {createOpeningController} from '../js/adventure/opening_controller.js';
 const read=f=>JSON.parse(fs.readFileSync(new URL('../data/'+f,import.meta.url)));
 const {dataset}=installExpansion(read('adventure/chapter.json'),read('adventure/combat.json'),read('adventure/pets.json'),read('adventure/shop-candidates.json'),read('kids/cards.json'),read('kids/charms.json'));
 const cast=(s,key,id)=>{assert.equal(selectMentorPractice(s,key),true);return castMentorPractice(s,id);};
+test('practice cards expose the real single or area target before casting',()=>{
+ const lesson=createMentorPractice(dataset,{npcId:36206});
+ assert.equal(mentorPracticeScope(lesson.arena.resolved.cards.Fire_SingleAttackWithDOT_Level1),'单体敌方');
+ assert.equal(mentorPracticeScope(lesson.arena.resolved.cards.Fire_AreaAttackWithDOT_Level4),'全体敌方');
+ assert.equal(mentorPracticeScope(lesson.arena.resolved.cards.Life_SingleHeal_Level0),'单体友方');
+});
 test('all five mentors require different real engine effects',()=>{
  const original=JSON.stringify(dataset);
  for(const [npcId,key,target] of [[36206,'Fire_AreaAttackWithDOT_Level4','enemy1'],[36207,'Ice_GlobalShield','companion'],[36208,'Storm_SingleAttack_Level1','enemy2'],[36209,'Life_SingleHeal_Level0','companion'],[36210,'Death_SingleAttackWithLifeTap_Level2','enemy1']]){
@@ -36,10 +42,10 @@ test('mentor instructions and target names follow all supported target languages
  }assert.equal(cues.size,4);
 });
 test('mentor completion survives storage failure and rejects stale callbacks',()=>{
- for(const stale of [null,'closed','role','save','language','native','quest']){
-  let save={languageLearning:{target:'ja',native:'zh-CN',enabled:true}},panel='mentor-practice',roleEpoch=1,quest=63010;
+ for(const [lessonLanguage,expectedAwards] of [['ja',1],['zh',0]])for(const stale of [null,'closed','role','save','language','native','quest']){
+  let save={level:lessonLanguage==='zh'?7:10,languageLearning:{target:'ja',native:'zh-CN',enabled:true}},panel='mentor-practice',roleEpoch=1,quest=63010;
   const roleStorage={};
-  const session={save,epoch:1,storage:roleStorage,locale:'ja',native:'zh-CN',lesson:{done:true,npcId:36206}};
+  const session={save,epoch:1,storage:roleStorage,locale:'ja',native:'zh-CN',lesson:{done:true,npcId:36206,language:lessonLanguage}};
   let callbacks,writes=0,tracked=0,awards=0,fail=true;
   const ctrl=createOpeningController({
    nodes:{overlay:{}},
@@ -60,7 +66,7 @@ test('mentor completion survives storage failure and rejects stale callbacks',()
   if(stale==='closed')panel=null;if(stale==='role')roleEpoch++;if(stale==='save')save={...save};
   if(stale==='language')save.languageLearning.target='ko';if(stale==='native')save.languageLearning.native='en';if(stale==='quest')quest=63011;
   callbacks.complete();assert.equal(writes,stale?0:1);assert.equal(awards,0);
-  if(!stale){assert.equal(ctrl.getMentorPractice(),session);fail=false;callbacks.complete();assert.equal(writes,2);assert.equal(tracked,1);assert.equal(awards,1);callbacks.complete();assert.equal(writes,2);assert.equal(awards,1);}
+  if(!stale){assert.equal(ctrl.getMentorPractice(),session);fail=false;callbacks.complete();assert.equal(writes,2);assert.equal(tracked,1);assert.equal(awards,expectedAwards);callbacks.complete();assert.equal(writes,2);assert.equal(awards,expectedAwards);}
  }
 });
 

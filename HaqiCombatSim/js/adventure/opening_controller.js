@@ -8,6 +8,7 @@ import {
     TACTICS_FIELD_ENCOUNTERS,
 } from '../tactics_field_battle_core.js';
 import { openingJourney, openingJourneyTarget, openingPetDeployed } from '../opening_journey_core.js';
+import { firstJourneyPresentation } from '../first_journey_core.js';
 import { renderOpeningJourney, playOpeningPetWelcome } from '../views/adventure/view_opening_journey.js';
 import { renderForestCommission } from '../views/adventure/view_forest_commission.js';
 import {
@@ -191,7 +192,9 @@ export function createOpeningController({
         const lesson = createMentorPractice(ctx.assets.dataset, {
             npcId,
             seed: ctx.save.seed,
-            language: ctx.save.languageLearning?.target,
+            language: firstJourneyPresentation(ctx.save, ctx.assets.content).quiet
+                ? ctx.save.languageLearning?.native || 'zh'
+                : ctx.save.languageLearning?.target,
         });
         close();
         ctx.setPanel('mentor-practice');
@@ -299,7 +302,7 @@ export function createOpeningController({
                     try {
                         await dialogueVoice().speak(
                             mentorPracticeCue(session.lesson),
-                            session.locale || 'en',
+                            session.lesson.language,
                             session.abort.signal,
                             nowCtx.assets.content.npcs[session.lesson.npcId],
                         );
@@ -313,7 +316,7 @@ export function createOpeningController({
                 session.lesson = createMentorPractice(nowCtx.assets.dataset, {
                     npcId: session.lesson.npcId,
                     seed: nowCtx.save.seed,
-                    language: session.locale,
+                    language: session.lesson.language,
                 });
                 paintMentorPractice();
             },
@@ -329,7 +332,7 @@ export function createOpeningController({
                     close();
                     paintHud();
                     track();
-                    if (session.save.languageLearning?.enabled && ['en', 'ja', 'ko'].includes(session.locale)) {
+                    if (session.save.languageLearning?.enabled && session.lesson.language === session.locale && ['en', 'ja', 'ko'].includes(session.locale)) {
                         awardLanguageSpeech(`mentor-practice:${session.lesson.npcId}`);
                     }
                 }),

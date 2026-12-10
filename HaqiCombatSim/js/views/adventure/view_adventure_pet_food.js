@@ -1,4 +1,5 @@
 import {fill,tr,setText} from '../../locale_runtime.js';
+import {firstJourneyPresentation} from '../../first_journey_core.js';
 import {DetailDialog} from '../../ui/detail_dialog.js';
 import {FOOD_ID,foodInfo,hungryPets,petParams} from '../../adventure_pets_core.js';
 
@@ -36,7 +37,7 @@ export function renderPetFood(parent,model,cb,{el,button,art}){
    dialog.body.append(row);
   }
   dialog.body.append(el('p','muted','口粮经验、饱食效果与奇豆售价采用网页版节奏。满级宠物仍会吃已放入的口粮，但不再获得经验。'));
-  dialog.footer.append(button('前往补给商店',()=>{dialog.close();cb.panel('shop',{category:'supply'});},'secondary'));
+  if(!firstJourneyPresentation(save,c).quiet)dialog.footer.append(button('前往补给商店',()=>{dialog.close();cb.panel('shop',{category:'supply'});},'secondary'));
   dialog.open(trigger);
  }
  const guided=el('div','pet-food-guided');

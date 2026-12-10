@@ -1,4 +1,5 @@
 import {DetailDialog} from '../../ui/detail_dialog.js';
+import {firstJourneyPresentation} from '../../first_journey_core.js';
 import {petDisplayScale} from '../../adventure_pet_interactions_core.js';
 import {renderPetFood} from './view_adventure_pet_food.js';
 import {ownedPetRecords} from '../../adventure_pet_files_core.js';
@@ -34,13 +35,14 @@ export function starterPicker(assets,onSelect,{el,button}){
 }
  export function renderPetCollection(body,model,cb,{el,button,spellFace,tile,icon,art}){
  if(typeof document?.getElementById==='function')ensureStylesheet('campfire-cooking-style', new URL('../../../css/campfire-cooking.css', import.meta.url).href);
- const {save,assets}=model,c=assets.content,p=petParams(c);
+ const {save,assets}=model,c=assets.content,p=petParams(c),quiet=firstJourneyPresentation(save,c).quiet;
  const modal=body.closest('.modal');
  modal.classList.add('pet-collection-modal');
+ modal.classList.toggle('opening-pet-collection',quiet);
  const heading=modal.querySelector('.modal-header h2');
  if(heading)heading.parentElement.prepend(heading);
  const state=model.petView||(model.petView={}),records=ownedPetRecords(save),ids=Object.keys(records);
- state.tab=state.tab==='mount'?'mount':'follow';
+ state.tab=!quiet&&state.tab==='mount'?'mount':'follow';
  const mounts=Object.values(c.items).filter(item=>(save.inventory[item.id]||0)>0&&c.mountByItem?.[item.id]);
  const formation=el('div','pet-stage-line'),shelf=el('div','pet-shelf');
  const commit=(slots,heroSlot=save.heroSlot)=>cb.action({type:'formation',slots,heroSlot});
@@ -155,6 +157,7 @@ export function starterPicker(assets,onSelect,{el,button}){
   slot.append(stand,roleLabel);formation.append(slot);
  }
  const formationNote=el('p','muted pet-formation-note');setText(formationNote,'同位伙伴的卡牌由你选择，其他阵位自动出牌。');body.append(formationNote);
+ if(!quiet){
  const synergy=formationSynergyPreview(save,c);
  const synergyBar=el('section','pet-synergy-bar');
  synergyBar.setAttribute('aria-label',tr('战宠阵型羁绊'));
@@ -169,6 +172,7 @@ export function starterPicker(assets,onSelect,{el,button}){
  synergyBar.append(pills);
  if(synergy.nextHint)synergyBar.append(el('p','pet-synergy-hint',tr(synergy.nextHint)));
  body.append(synergyBar);
+ }
  if(!save.starterChosen)body.append(el('h3','','领取初始抱抱龙（选择后立即领取）'),starterPicker(assets,id=>cb.action({type:'starter',petId:id}),{el,button}));
  const query=el('input','pet-search');
  const previous=button('‹',()=>shelf.scrollBy({left:-shelf.clientWidth,behavior:'smooth'}),'pet-page-arrow'),next=button('›',()=>shelf.scrollBy({left:shelf.clientWidth,behavior:'smooth'}),'pet-page-arrow');
@@ -185,10 +189,11 @@ export function starterPicker(assets,onSelect,{el,button}){
  }
  updateTabs();
  const shelfHeading=el('div','pet-section-heading',collection,query,previous,next);
- body.append(shelfHeading,status,shelf);
+ if(!quiet)body.append(shelfHeading);
+ body.append(status,shelf);
  function paintShelf(){
   shelf.replaceChildren();
-  const q=query.value.trim().toLowerCase();
+  const q=quiet?'':query.value.trim().toLowerCase();
   if(state.tab==='mount'){
    const visible=mounts.filter(item=>!q||item.name.toLowerCase().includes(q)||tr(item.name).toLowerCase().includes(q));
    setText(status,save.pendingEncounter?'战斗中无法换坐骑':'点击坐骑查看详情，或拖到上方骑乘。');
@@ -204,6 +209,7 @@ export function starterPicker(assets,onSelect,{el,button}){
   }
   const visible=ids.filter(id=>{const name=c.pets[records[id]?.speciesId||id].name;return !q||name.toLowerCase().includes(q)||tr(name).toLowerCase().includes(q);});
   if(state.targetSlot!=null)setText(status,'选择卡位 {slot} 的伙伴',{slot:state.targetSlot+1});
+  else if(quiet)setText(status,'{count} 位伙伴',{count:visible.length});
   else setText(status,visible.length===1?'1 位伙伴 · 营养餐 {food}':'{count} 位伙伴 · 营养餐 {food}',{count:visible.length,food:save.inventory[FOOD_ID]||0});
   if(state.targetSlot!=null)status.append(button('取消',()=>{delete state.targetSlot;paintShelf();},'pet-inline-button'));
   for(const id of visible){
@@ -227,8 +233,9 @@ export function starterPicker(assets,onSelect,{el,button}){
   dialog.body.append(el('p','muted',tr('伙伴需有饱食才会恢复生命；饱食耗尽时，可在伙伴面板放入口粮，或先移出阵位休息恢复饱食。')));
   dialog.open(notes);
  },'secondary');
- const footer=el('footer','pet-collection-footer',button('图鉴与商店',()=>cb.panel('shop',{category:state.tab==='mount'?'mount':'pet'}),'secondary'),button('营火烹饪锅',()=>cb.panel('campfire-cooking'),'secondary'),notes);
+ const footer=el('footer','pet-collection-footer');
+ if(!quiet)footer.append(button('图鉴与商店',()=>cb.panel('shop',{category:state.tab==='mount'?'mount':'pet'}),'secondary'),button('营火烹饪锅',()=>cb.panel('campfire-cooking'),'secondary'),notes);
  footer.append(renderPetFood(body,model,cb,{el,button,art}));
- {const link=el('button','pet-home-link',icon('shop'),el('span','','前往家园'));link.type='button';link.onclick=()=>cb.panel('home');footer.append(link);}
+ if(!quiet){const link=el('button','pet-home-link',icon('shop'),el('span','','前往家园'));link.type='button';link.onclick=()=>cb.panel('home');footer.append(link);}
  body.append(footer);
 }

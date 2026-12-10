@@ -1,4 +1,5 @@
 import {createCampDeckCoach} from '../../camp_deck_coach_core.js';
+import {firstJourneyPresentation} from '../../first_journey_core.js';
 import {createCloseButton} from '../../ui/controls.js';
 import {recommendAdventureDeck} from '../../battle_ai/adventure_adapter_core.js';
 import {teachPointer} from '../../learning/view_teaching.js';
@@ -37,6 +38,10 @@ export function renderDeckEditor(body,{assets,save,shopView,deckAnimationClock='
     const tabs=el('div','bag-tabs'),slots=el('div','bag-slots'),library=el('div','bag-library'),detail=el('div','bag-detail');
     detail.hidden=true;detail.setAttribute('role','dialog');detail.setAttribute('aria-label',tr('卡牌预览'));
     const coach=createCampDeckCoach(save,content,assets.dataset);
+    const presentation=firstJourneyPresentation(save,content);
+    const firstCard=presentation.cardLesson;
+    const firstCardHint=firstCard?el('p','bag-hint opening-card-lesson'):null;
+    if(firstCardHint)firstCardHint.setAttribute('role','status');
     const coachFeedback=coach?el('p','bag-hint'):null;
     const coachPanel=coach?el('section','bag-equipment',el('strong','',fill('{name} · 考核准备',{name:coach.name}).text),el('p','',coach.prompt),coachFeedback,
         el('details','',el('summary','',tr('看提示')),el('p','bag-hint',tr('加入适合自己学系的陷阱卡，再加入一张护盾卡。陷阱增强对应学系的后续攻击；护盾保护自己或伙伴。保存后，在考核中试用。')))):null;
@@ -227,10 +232,11 @@ export function renderDeckEditor(body,{assets,save,shopView,deckAnimationClock='
         const rows=lessons.filter(row=>(school==='all'||row.school===school)&&(!ownedOnly||owned[row.key])&&(!query||`${cards[row.key]?.name||row.name||''} ${row.key}`.toLowerCase().includes(query)));
         const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));page=Math.max(0,Math.min(page,pages-1));
         setText(countLabel,'{count} 张 · {page}/{pages}',{count:rows.length,page:page+1,pages});previous.disabled=page===0;next.disabled=page>=pages-1;
-        const guide=total()<8;
+        const guide=!!firstCard&&placed(firstCard)===0||total()<8;
+        previous.hidden=next.hidden=!presentation.advanced&&pages===1;
         let guideKey=null;
         if(guide){
-            const missing=rows.find(lesson=>canPlace(lesson)&&placed(lesson.key)===0);
+            const missing=rows.find(lesson=>lesson.key===firstCard&&canPlace(lesson)&&placed(lesson.key)===0)||rows.find(lesson=>canPlace(lesson)&&placed(lesson.key)===0);
             const next=missing||rows.find(lesson=>canPlace(lesson));
             if(next){
                 const guidePage=Math.floor(rows.indexOf(next)/PAGE_SIZE);
@@ -269,6 +275,7 @@ export function renderDeckEditor(body,{assets,save,shopView,deckAnimationClock='
     function paintCards(){
         if(coach)coachFeedback.textContent=coach.evaluate(layouts[active].deck).feedback;
         setText(counter,'{used}/{capacity} 张 · 单卡最多 {each}',{used:total(),capacity:limits.capacity,each:limits.eachCapacity});slots.replaceChildren();
+        if(firstCardHint)setText(firstCardHint,placed(firstCard)>0?'已放入{card}。保存后，下一战先给自己加刃，再用同系攻击。':'新卡：{card}。点击右侧这张牌放入卡包；它能增强下一次同系攻击。',{card:cards[firstCard]?.name||firstCard});
         for(const row of layouts[active].deck)for(let i=0;i<row.count;i++){
             const card=cards[row.key],slot=button(subject(card),()=>{},'bag-slot');
             slot.dataset.cardKey=row.key;
@@ -307,16 +314,16 @@ export function renderDeckEditor(body,{assets,save,shopView,deckAnimationClock='
     setText(equipmentSummary,'装备附卡 {count} 张 · 不占卡位',{count:equipment.children.length});
     const equipmentPanel=el('details','bag-equipment',equipmentSummary,equipment);
     equipmentPanel.open=true;
-    const bag=el('section','bag-main',...(coachPanel?[coachPanel]:[]),el('div','bag-section-bar',counter,button('推荐',()=>{const recommendation=recommendAdventureDeck({...draftSave(),deck:layouts[active].deck},content,assets.dataset);layouts[active].deck=recommendation.deck;mark();paintCards();say('已按当前拥有的卡牌与卡包容量生成推荐，保存后生效。');},'secondary')),slots,
+    const bag=el('section','bag-main',...(firstCardHint?[firstCardHint]:[]),...(coachPanel?[coachPanel]:[]),el('div','bag-section-bar',counter,button('推荐',()=>{const recommendation=recommendAdventureDeck({...draftSave(),deck:layouts[active].deck},content,assets.dataset);layouts[active].deck=recommendation.deck;mark();paintCards();say('已按当前拥有的卡牌与卡包容量生成推荐，保存后生效。');},'secondary')),slots,
         el('p','bag-hint','拖出移除；长按 / 右键查看详情'),
         equipmentPanel);
-    const collection=el('section','bag-collection',el('div','bag-section-bar',el('strong','','法术牌库'),search,toggle),filters,
-        library,el('div','bag-pager',countLabel,points,previous,next,saveButton));
+    const collection=el('section','bag-collection',el('div','bag-section-bar',el('strong','',presentation.advanced?'法术牌库':'我拥有的法术'),...(presentation.advanced?[search,toggle]:[])),...(presentation.advanced?[filters]:[]),
+        library,el('div','bag-pager',countLabel,...(presentation.advanced?[points]:[]),previous,next,saveButton));
     const bagAdvice=shopGuidance({...save,pets:{}},content);
     const hasBag=!!bagAdvice.productId&&bagAdvice.owned;
     const shop=button(tr(hasBag?'装备已有卡包':'查看可用卡包'),()=>cb.panel(hasBag?'equipment':'shop',hasBag?{}:{category:'bag',productId:bagAdvice.productId,mode:'catalog'}),'secondary');
     shop.title=tr(hasBag?'背包里已有更合适的卡包；当前配卡修改需先保存':'查看符合当前等级与学系的卡包；当前配卡修改需先保存');
-    body.append(el('div','bag-toolbar',tabs,shop),el('div','bag-workspace',bag,collection),status,detail);
+    body.append(el('div','bag-toolbar',tabs,...(presentation.advanced?[shop]:[])),el('div','bag-workspace',bag,collection),status,detail);
     const shell=body.closest?.('.modal'),closeButton=shell?.querySelector?.('.close-button');
     if(closeButton?.onclick){
         const leave=closeButton.onclick;

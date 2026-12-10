@@ -6,6 +6,7 @@ import {learningLesson} from '../js/learning_language_core.js';
 import {parseLocaleFile} from '../js/locale_core.js';
 import {openingFriendAnswer,openingPetDeployed} from '../js/opening_journey_core.js';
 import {tr,fill,setTranslator} from '../js/locale_runtime.js';
+import {firstJourneyPresentation} from '../js/first_journey_core.js';
 const source=fs.readFileSync(new URL('../js/views/adventure/view_opening_journey.js',import.meta.url),'utf8');
 function render(phase,{joined=true,full=false,support=false,generic=false,language='en',actionResult=()=>true,listenResult=()=>true,navigationResult=()=>true}={} ){
  const all=[],document={body:{},activeElement:null};
@@ -13,6 +14,7 @@ function render(phase,{joined=true,full=false,support=false,generic=false,langua
  const calls=[],state={version:1,phase,petId:'gululu'};
  const context=vm.createContext({document,learningLesson,tr,fill,el,button:(label,action,cls)=>Object.assign(el('button',cls,label),{click:action}),art:()=>el('canvas'),petPortrait:()=>el('div','pet-sheet'),guidePet:()=>5,OPENING_PET:6,
  openingJourney:()=>state,openingJourneyMilestones:()=>[{label:'认识伙伴',complete:phase==='done'}],openingFriendAnswer,openingPetDeployed,createCloseButton:action=>Object.assign(el('button','close-button'),{click:action})});
+ context.firstJourneyPresentation=firstJourneyPresentation;
  vm.runInContext(source.slice(source.indexOf('export function')).replaceAll('export function','function'),context);
  const cb=Object.fromEntries(['close','go','pets','continue','explore','listen','wordplay'].map(key=>[key,()=>{calls.push(key);return navigationResult(key);}]));cb.action=value=>{calls.push(value);return actionResult(value);};cb.listen=options=>{calls.push('listen');return listenResult(options);};
  const root=el('div'),model={assets:{content:{npcs:{36201:{portrait:'moni'}},pets:{}}},save:{openingJourney:state,languageLearning:{target:language},heroSlot:0,formation:support?(full?['gululu','a','b','c']:['gululu',null,null,null]):joined?['hero','gululu',null,null]:full?['hero','a','b','c']:['hero',null,null,null],pets:{gululu:{speciesId:6,name:'咕噜噜'}}}};
@@ -27,7 +29,7 @@ for(const [phase,label,expected] of [
  ['challenge','带我去找侦查兵','go'],
  ['rescue','放入宠物背包',{step:'rescue',join:false}],
  ['showcase','带它出发','go'],
- ['done','和伙伴玩口令','wordplay']
+ ['done','一起去找青龙','continue']
 ])test(`opening ${phase} keeps its existing deliberate action`,()=>{
  const ui=render(phase);assert.deepEqual(ui.calls,[],'rendering never mutates progress');
  assert.ok(ui.modal.className.includes('opening-character-dialogue'));
@@ -92,7 +94,7 @@ test('opening friend prompt, input language and choice payload follow the select
  }
 });
 
-for(const [phase,label]of [['offer','带抱抱龙去看看'],['guide','让它跟我们走'],['explain','We are friends. · 我们是朋友'],['rescue','一起上场'],['showcase','加入队伍']]){
+for(const [phase,label]of [['offer','带抱抱龙去看看'],['guide','先和侦查兵切磋'],['explain','We are friends. · 我们是朋友'],['rescue','一起上场'],['showcase','加入队伍']]){
  for(const failure of ['false','throw','reject','unchanged'])test(`${phase}: ${failure} save failure preserves the action and permits retry`,async()=>{
   let attempt=0;
   const ui=render(phase,{joined:false,actionResult:()=>{

@@ -1,7 +1,7 @@
 import {setText,fill} from '../../locale_runtime.js';
 import {monsterArtBinding} from '../../adventure_monster_art_core.js';
 import {heroPortrait} from '../../hero_renderer.js';
-import {mentorPracticeCue,mentorPracticeName} from '../../mentor_practice_core.js';
+import {mentorPracticeCue,mentorPracticeName,mentorPracticeScope} from '../../mentor_practice_core.js';
 import {OPENING_PET} from '../../opening_journey_core.js';
 import {renderDebugEditor} from './view_adventure_debug.js';
 import {renderDeckEditor} from './view_adventure_deck.js';
@@ -12,6 +12,7 @@ import {renderNpcServices} from './view_adventure_npc.js';
 import {renderPetCollection,petPortrait} from './view_adventure_pets.js';
 import {foodInfo} from '../../adventure_pets_core.js';
 import {renderQuestJournal} from './view_adventure_quests.js';
+import {firstJourneyPresentation} from '../../first_journey_core.js';
 import {renderRecharge} from './view_adventure_recharge.js';
 import {renderSettings,settingsView} from './view_adventure_settings.js';
 import {renderShop} from './view_adventure_shop.js';
@@ -73,7 +74,7 @@ export function renderMentorPractice(root,model,lesson,cb){
         const cards=el('div','practice-cards');
         for(const key of lesson.keys){
             const card=lesson.arena.resolved.cards[key],original=assets.dataset.cards[key];
-            const pick=button([spellFace(assets,card,original),el('span','practice-card-caption',spellHint(card,assets.dataset))],()=>cb.select(key),'practice-card'+(lesson.selected===key?' selected':''));
+            const pick=button([spellFace(assets,card,original),el('span','practice-card-caption',mentorPracticeScope(card)+' · '+spellHint(card,assets.dataset))],()=>cb.select(key),'practice-card'+(lesson.selected===key?' selected':''));
             pick.disabled=!!lesson.presentation;pick.setAttribute('aria-label','选择'+original.name);pick.setAttribute('aria-pressed',String(lesson.selected===key));cards.append(pick);
         }
         body.append(cards);
@@ -127,6 +128,7 @@ export function renderPanel(root,kind,model,cb) {
         return;
     }
     const titles={'learning-mode':['双语学习','遇见居民 · 开口交流'],'npc-services':['居民商店与课程',''],checkin:['米酒葫芦','在线相伴 · 每日好礼'],debug:['属性编辑器','调试工具 · 修改当前存档'],shop:['哈奇商城',''],equipment:['我的背包',''],quests:['冒险手记','全岛任务'],inventory:['我的背包',''],deck:['我的魔法卡包','准备你的魔法'],pet:['我的小伙伴','拖动移动角色'],settings:['旅途设置','你的冒险旅程'],map:['世界地图','魔法哈奇']};
+    if(kind==='quests'&&firstJourneyPresentation(model.save,model.assets.content).quiet)titles.quests=['冒险手记','眼前的冒险'];
     const body=modal(root,...titles[kind],cb,['deck','quests','inventory','equipment','pet','shop','map'].includes(kind)||kind==='debug');
     if(kind==='checkin'){
         body.closest('.modal').classList.add('checkin-modal');

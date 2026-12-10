@@ -1,4 +1,5 @@
 import {learningLesson} from '../../learning_language_core.js';
+import {firstJourneyPresentation} from '../../first_journey_core.js';
 import {el,button,art} from './primitives.js';
 import {guidePet} from '../../companion_guide_core.js';
 import {createCloseButton} from '../../ui/controls.js';
@@ -62,9 +63,9 @@ export function renderOpeningJourney(root,model,cb){
   action('带抱抱龙去看看',{step:'accept'},true);
  }else if(state.phase==='guide'){
   say('咕噜噜想进营地。你愿意带它一起走吗？');
-  action('让它跟我们走',{step:'route',route:'talk'},true);
+  action('先和侦查兵切磋',{step:'route',route:'battle'},true);
   const ask=el('details','opening-progress');ask.append(el('summary','','先问问咕噜噜想做什么'),el('p','','咕噜噜：我想找个搭档，一起去营地外看看。你们愿意带上我吗？'));body.append(ask);
-  action('先和侦查兵切磋',{step:'route',route:'battle'});
+  action('先和莫尼聊聊',{step:'route',route:'talk'});
  }else if(state.phase==='explain'){
   say('它是和你们一起的吗？');
   const friendReply=button('',()=>request({step:'explain',text:lesson.friend,language:lesson.language,choice:true}),'primary');
@@ -109,8 +110,8 @@ export function renderOpeningJourney(root,model,cb){
   action('换成战斗的办法',{step:'route',route:'battle'});
  }else if(state.phase==='route'){
   say('告诉我你们是朋友，或和侦查兵切磋一次。');
-  action('我和抱抱龙去挑战',{step:'route',route:'battle'});
-  action('我想先解释一下',{step:'route',route:'talk'},true);
+  action('我和抱抱龙去挑战',{step:'route',route:'battle'},true);
+  action('我想先解释一下',{step:'route',route:'talk'});
  }else if(state.phase==='challenge'){
   say('侦查兵在营地外等你。和抱抱龙配合，赢一场切磋，就能帮咕噜噜进来。');
   actions.append(button('带我去找侦查兵',navigate(cb.go),'primary'));
@@ -135,8 +136,13 @@ export function renderOpeningJourney(root,model,cb){
   }
   else actions.append(button('带它出发',navigate(cb.go),'primary'));
  }else if(state.phase==='done'){
-  say(fill('抱抱龙想和你玩口令，试试用{language}指挥它！',{language:lesson.name}).text);
-  actions.append(button('和伙伴玩口令',navigate(cb.wordplay),'primary'),button('先去找青龙',navigate(cb.continue),'secondary'));
+  if(firstJourneyPresentation(model.save).quiet){
+   say('我们配合得不错！去找青龙登记训练成果，领新装备和新法术吧。');
+   actions.append(button('一起去找青龙',navigate(cb.continue),'primary'));
+  }else{
+   say(fill('抱抱龙想和你玩口令，试试用{language}指挥它！',{language:lesson.name}).text);
+   actions.append(button('和伙伴玩口令',navigate(cb.wordplay),'primary'),button('先去找青龙',navigate(cb.continue),'secondary'));
+  }
  }
  body.append(status,actions);
  if(state.phase!=='showcase')body.append(details);

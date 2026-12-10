@@ -10,6 +10,7 @@ import {createSaveCommitter} from '../adventure_reward_persistence.js';
 import {rewardSound} from '../audio/game_sound_core.js';
 import {fill} from '../locale_runtime.js';
 import {openingJourney} from '../opening_journey_core.js';
+import {firstJourneyPresentation} from '../first_journey_core.js';
 import {createRewardFeedback} from '../views/adventure/view_adventure_rewards.js';
 import {playOpeningPetWelcome} from '../views/adventure/view_opening_journey.js';
 
@@ -131,7 +132,12 @@ export function createActionRewardController({
         const openingPet=actionType==='opening-journey'&&event.items.some(item=>item.kind==='pet');
         const firstPet=!openingPet&&!storageWarning?firstCompanionRewardFn(before,save,event):null;
         const welcomePet=openingPet||!!firstPet;
-        rewardFeedback.push(welcomePet?{...event,items:event.items.filter(item=>item.kind!=='pet')}:event);
+        // The first card already has a persistent HUD lesson. Do not queue another
+        // equip popup behind that lesson's deck panel.
+        const lessonCard=firstJourneyPresentation(save,assets.content).cardLesson;
+        rewardFeedback.push({...event,items:event.items.filter(item=>
+            !(welcomePet&&item.kind==='pet')&&!(item.kind==='card'&&item.key===lessonCard)
+        )});
         const lines=[
             ...(event.level?[['等级 {from} → {to}',{from:event.fromLevel,to:event.level}]]:[]),
             ...(event.xp?[['经验 +{xp}',{xp:event.xp}]]:[]),

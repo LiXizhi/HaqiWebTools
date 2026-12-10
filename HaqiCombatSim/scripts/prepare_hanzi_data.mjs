@@ -150,9 +150,12 @@ export function buildCharacterDataset({ graphicsPath = '', charlistPath = '', ba
     if (!pool.has(ch)) pool.set(ch, obj);
   }
 
-  // Optional 600-character Make Me a Hanzi graphics.txt ingestion (defaults to offline cached mmah_top600.jsonl)
+  // Optional 600-character Make Me a Hanzi graphics.txt ingestion (defaults to offline cached mmah_top600.jsonl + mmah_extra.jsonl)
   const defaultTop600Mmah = path.join(baseDir, 'hanzi/data/mmah_top600.jsonl');
-  const resolvedGraphicsPath = graphicsPath || (fs.existsSync(defaultTop600Mmah) ? defaultTop600Mmah : '');
+  const defaultExtraMmah = path.join(baseDir, 'hanzi/data/mmah_extra.jsonl');
+  const mmahFiles = graphicsPath
+    ? [graphicsPath]
+    : [defaultTop600Mmah, defaultExtraMmah].filter(p => fs.existsSync(p));
   let targetChars = null;
   if (charlistPath) {
     const raw = fs.readFileSync(charlistPath, 'utf8');
@@ -161,8 +164,8 @@ export function buildCharacterDataset({ graphicsPath = '', charlistPath = '', ba
       : [...raw].filter(c => /[\u3400-\u9fff]/.test(c));
     targetChars = new Set(Array.isArray(list) ? list : (list.characters || []));
   }
-  if (resolvedGraphicsPath) {
-    const lines = fs.readFileSync(resolvedGraphicsPath, 'utf8').split(/\r?\n/);
+  for (const mmahPath of mmahFiles) {
+    const lines = fs.readFileSync(mmahPath, 'utf8').split(/\r?\n/);
     for (const line of lines) {
       if (!line.trim()) continue;
       const row = JSON.parse(line);

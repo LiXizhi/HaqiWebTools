@@ -471,18 +471,37 @@
       "audio": null
     },
     "子": {
-      "pinyin": "zi",
-      "polyphones": [],
+      "pinyin": "zǐ",
+      "polyphones": [
+        {
+          "pinyin": "zi",
+          "note": "孩子、桌子（轻声词缀）"
+        }
+      ],
       "audio": null
     },
     "那": {
       "pinyin": "nà",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "nǎ",
+          "note": "同“哪”（古口语）"
+        }
+      ],
       "audio": null
     },
     "得": {
       "pinyin": "dé",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "de",
+          "note": "跑得快（轻声补语助词）"
+        },
+        {
+          "pinyin": "děi",
+          "note": "总得、非得"
+        }
+      ],
       "audio": null
     },
     "于": {
@@ -492,7 +511,20 @@
     },
     "着": {
       "pinyin": "zhe",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "zhuó",
+          "note": "穿着、着落"
+        },
+        {
+          "pinyin": "zháo",
+          "note": "着火、睡着"
+        },
+        {
+          "pinyin": "zhāo",
+          "note": "高着儿"
+        }
+      ],
       "audio": null
     },
     "自": {
@@ -517,7 +549,12 @@
     },
     "发": {
       "pinyin": "fā",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "fà",
+          "note": "头发、白发"
+        }
+      ],
       "audio": null
     },
     "后": {
@@ -547,7 +584,12 @@
     },
     "行": {
       "pinyin": "xíng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "háng",
+          "note": "一行白鹭、行业"
+        }
+      ],
       "audio": null
     },
     "所": {
@@ -567,7 +609,12 @@
     },
     "种": {
       "pinyin": "zhǒng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "zhòng",
+          "note": "种树、种地"
+        }
+      ],
       "audio": null
     },
     "事": {
@@ -3182,6 +3229,21 @@
     },
     "值": {
       "pinyin": "zhí",
+      "polyphones": [],
+      "audio": null
+    },
+    "脉": {
+      "pinyin": "mài",
+      "polyphones": [
+        {
+          "pinyin": "mò",
+          "note": "含情脉脉"
+        }
+      ],
+      "audio": null
+    },
+    "药": {
+      "pinyin": "yào",
       "polyphones": [],
       "audio": null
     }

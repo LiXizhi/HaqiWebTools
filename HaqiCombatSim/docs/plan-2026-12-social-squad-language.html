@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>魔法哈奇 2026-12 图文产品蓝图 · 4v4 社交小队与双语卡牌冒险</title>
+  <style>
+    :root {
+      --bg-page: #f6f1e4;
+      --bg-card: #fffdf8;
+      --bg-card-soft: #f9f5eb;
+      --bg-before-bar: #eef2f5;
+      --bg-after-bar: #ecf6f0;
+      --bg-hero-start: #173c2e;
+      --bg-hero-end: #245743;
+      --ink-main: #1f2a24;
+      --ink-muted: #526158;
+      --ink-soft: #6f7d74;
+      --brand-green: #1e4d3b;
+      --brand-green-mid: #2c6a52;
+      --brand-gold: #b88424;
+      --brand-gold-soft: #f6e7c5;
+      --brand-ember: #b94a26;
+      --brand-before: #465b6e;
+      --border-card: rgba(30, 77, 59, 0.14);
+      --border-strong: rgba(30, 77, 59, 0.24);
+      --shadow-card: 0 10px 28px rgba(24, 52, 40, 0.07);
+      --shadow-img: 0 4px 16px rgba(24, 52, 40, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --nav-height: 58px;
+      --max-width: 1020px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+    }
+
+    /* Top reading progress bar */
+    .read-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(30, 77, 59, 0.12);
+      z-index: 120;
+    }
+
+    .read-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #2c6a52, #d49e3a);
+      transition: width 0.08s linear;
+    }
+
+    /* Sticky chapter bar */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 253, 248, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-card);
+    }
+
+    .top-nav-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--brand-green);
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--brand-gold);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 1px;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active {
+      background: var(--brand-green);
+      color: #fffdf8;
+    }
+
+    /* Hero section */
+    .hero {
+      background: linear-gradient(135deg, var(--bg-hero-start) 0%, var(--bg-hero-end) 100%);
+      color: #fbf7ec;
+      padding: 54px 20px 48px;
+      border-bottom: 4px solid var(--brand-gold);
+    }
+
+    .hero-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f6d992;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(246, 217, 146, 0.36);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(26px, 4.2vw, 40px);
+      line-height: 1.24;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 26px;
+      max-width: 860px;
+      font-size: 16px;
+      line-height: 1.75;
+      color: rgba(251, 247, 236, 0.9);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: #f7d991;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: rgba(251, 247, 236, 0.86);
+    }
+
+    .scroll-hint {
+      margin-top: 22px;
+      font-size: 13px;
+      color: rgba(247, 217, 145, 0.92);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .scroll-hint-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-weight: 600;
+    }
+
+    /* Main container */
+    .main-wrap {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 36px 18px 80px;
+    }
+
+    section[id] {
+      scroll-margin-top: calc(var(--nav-height) + 18px);
+    }
+
+    /* Chapter headings */
+    .chapter-banner {
+      margin: 54px 0 26px;
+      padding: 22px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-left: 6px solid var(--brand-green);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+    }
+
+    .chapter-banner:first-child {
+      margin-top: 0;
+    }
+
+    .chapter-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand-gold);
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .chapter-banner h2 {
+      margin: 0 0 8px;
+      font-size: clamp(20px, 2.8vw, 26px);
+      line-height: 1.32;
+      color: var(--brand-green);
+    }
+
+    .chapter-banner p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-muted);
+    }
+
+    /* 5 Redlines grid */
+    .redlines-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .redline-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .redline-num {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--brand-ember);
+      background: rgba(185, 74, 38, 0.1);
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .redline-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--ink-main);
+    }
+
+    .redline-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    /* Node card: strictly vertical, non-overlapping sequence */
+    .node-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 26px 26px 28px;
+      margin-bottom: 34px;
+    }
+
+    .node-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .node-badge {
+      display: inline-block;
+      background: var(--brand-green);
+      color: #fffdf8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .node-badge.is-gold {
+      background: var(--brand-gold);
+      color: #ffffff;
+    }
+
+    .node-badge.is-ember {
+      background: var(--brand-ember);
+      color: #ffffff;
+    }
+
+    .node-phase {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-card);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .node-title {
+      margin: 0 0 14px;
+      font-size: clamp(19px, 2.4vw, 24px);
+      line-height: 1.35;
+      color: var(--ink-main);
+      font-weight: 800;
+    }
+
+    .node-summary {
+      margin: 0 0 22px;
+      padding: 14px 16px;
+      background: var(--bg-card-soft);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-card);
+      font-size: 14.5px;
+      color: var(--ink-muted);
+    }
+
+    .node-summary strong {
+      color: var(--ink-main);
+    }
+
+    /* Sequential image blocks - ZERO overlap, ZERO overlays on top of image */
+    .media-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .media-block {
+      margin: 0;
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: var(--shadow-img);
+    }
+
+    .media-block.is-before {
+      border-color: rgba(70, 91, 110, 0.28);
+    }
+
+    .media-block.is-after {
+      border-color: rgba(30, 77, 59, 0.34);
+      box-shadow: 0 8px 24px rgba(30, 77, 59, 0.11);
+    }
+
+    .media-label-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-card);
+    }
+
+    .media-block.is-before .media-label-bar {
+      background: var(--bg-before-bar);
+      color: var(--brand-before);
+    }
+
+    .media-block.is-after .media-label-bar {
+      background: var(--bg-after-bar);
+      color: var(--brand-green);
+    }
+
+    .media-pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .media-block.is-before .media-pill {
+      background: #465b6e;
+      color: #ffffff;
+    }
+
+    .media-block.is-after .media-pill {
+      background: var(--brand-green);
+      color: #ffffff;
+    }
+
+    .media-seq {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .media-frame {
+      background: #141916;
+      line-height: 0;
+    }
+
+    .media-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      border: 0;
+    }
+
+    .media-caption {
+      padding: 12px 16px;
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--ink-muted);
+      background: #fffdf9;
+      border-top: 1px solid rgba(30, 77, 59, 0.08);
+    }
+
+    .media-caption strong {
+      color: var(--ink-main);
+    }
+
+    /* Downward flow connector between Before and After */
+    .upgrade-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: linear-gradient(90deg, rgba(246, 231, 197, 0.45), rgba(236, 246, 240, 0.85), rgba(246, 231, 197, 0.45));
+      border: 1px dashed rgba(184, 132, 36, 0.55);
+      border-radius: var(--radius-sm);
+      color: var(--brand-green);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .upgrade-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--brand-gold);
+      color: #ffffff;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Bullet list below media */
+    .node-points {
+      margin: 22px 0 0;
+      padding: 18px 20px 18px 36px;
+      background: var(--bg-card-soft);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-card);
+    }
+
+    .node-points li {
+      margin-bottom: 9px;
+      font-size: 14.5px;
+      color: var(--ink-main);
+    }
+
+    .node-points li:last-child {
+      margin-bottom: 0;
+    }
+
+    .node-points code,
+    .arch-card code,
+    .spec-table code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: rgba(30, 77, 59, 0.08);
+      color: var(--brand-green);
+      padding: 2px 6px;
+      border-radius: 5px;
+      word-break: break-word;
+    }
+
+    /* Architecture & Engineering sections */
+    .arch-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px;
+      margin-bottom: 26px;
+    }
+
+    .arch-card h3 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      color: var(--brand-green);
+    }
+
+    .arch-lead {
+      margin: 0 0 20px;
+      font-size: 14.5px;
+      color: var(--ink-muted);
+    }
+
+    .corpus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .corpus-item {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .corpus-id {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--brand-gold);
+      margin-bottom: 4px;
+    }
+
+    .corpus-item h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: var(--ink-main);
+    }
+
+    .corpus-item p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .brain-flow {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .brain-box {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: #ecf6f0;
+    }
+
+    .brain-box.is-slow {
+      background: #f9f3e2;
+      border-color: rgba(184, 132, 36, 0.36);
+    }
+
+    .brain-box h4 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      color: var(--brand-green);
+    }
+
+    .brain-box p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-main);
+    }
+
+    .bridge-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .bridge-item {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-card);
+      border-left: 4px solid var(--brand-gold);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .bridge-item h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: var(--ink-main);
+    }
+
+    .bridge-item p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: #ffffff;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border-card);
+    }
+
+    .spec-table th {
+      background: var(--brand-green);
+      color: #fffdf8;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .spec-table tr:nth-child(even) td {
+      background: #fcfaf4;
+    }
+
+    .milestone-badge {
+      display: inline-block;
+      background: var(--brand-gold-soft);
+      color: #6b490c;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Footer */
+    .page-footer {
+      margin-top: 48px;
+      padding: 26px 20px 44px;
+      border-top: 1px solid var(--border-card);
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    .page-footer p {
+      margin: 4px 0;
+    }
+
+    .back-top-btn {
+      display: inline-block;
+      margin-top: 12px;
+      text-decoration: none;
+      background: var(--brand-green);
+      color: #fffdf8;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 760px) {
+      .hero {
+        padding: 38px 16px 34px;
+      }
+
+      .hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .top-nav-inner {
+        padding: 9px 12px;
+      }
+
+      .brand-mark {
+        font-size: 13px;
+      }
+
+      .main-wrap {
+        padding: 22px 12px 56px;
+      }
+
+      .node-card {
+        padding: 18px 14px 20px;
+        margin-bottom: 24px;
+      }
+
+      .chapter-banner {
+        padding: 16px 16px;
+        margin: 36px 0 18px;
+      }
+
+      .arch-card {
+        padding: 18px 14px;
+      }
+
+      .brain-flow,
+      .bridge-list {
+        grid-template-columns: 1fr;
+      }
+
+      .media-label-bar {
+        padding: 9px 12px;
+        font-size: 12.5px;
+      }
+
+      .media-caption {
+        padding: 10px 12px;
+        font-size: 13px;
+      }
+
+      .node-points {
+        padding: 14px 14px 14px 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="read-progress-track" aria-hidden="true">
+    <div class="read-progress-fill" id="readProgressFill"></div>
+  </div>
+
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <div class="brand-mark">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>魔法哈奇 2026-12 图文蓝图</span>
+      </div>
+      <nav class="nav-links" aria-label="章节导航">
+        <a class="nav-link" href="#overview">定位与红线</a>
+        <a class="nav-link" href="#islands">七大岛屿 (01-07)</a>
+        <a class="nav-link" href="#combat">4v4 战斗 (08-11)</a>
+        <a class="nav-link" href="#cards">卡包与汉语 (12-13)</a>
+        <a class="nav-link" href="#coop">亲子与留存 (14-15)</a>
+        <a class="nav-link" href="#engineering">AI 对话库与排期</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-kicker">产品图文规划与迭代交接总纲 · 2026-12</div>
+      <h1>4v4 社交小队、离线分身玩伴与双语卡牌咒语附魔</h1>
+      <p class="hero-subtitle">
+        回归《魔法哈奇 3D》真正让人上瘾的灵魂：沿 <strong>魔法营地 → 哈奇岛 → 火鸟岛 → 寒冰岛 → 沙漠岛 → 幽暗岛（+ 字源岛汉语分支）</strong> 的经典故事线探险，把孤单的 2D 单人刷怪升级为<strong>慢节奏、强社交的 4v4 组队卡牌冒险</strong>。真人在线时陪爸爸妈妈、同学或 HelloTalk 跨国语伴一起玩；单人上线时由路上自然结伴、五系互补的“真实玩家离线分身（AI 托管）”无缝陪伴，用海量本地内部词库与 AI 对话库撑起活人感同屏冒泡，用战场战术密码与卡牌温和念咒附魔（+12%）让孩子听得懂、抢着开口。
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-num">30 张</div>
+          <div class="stat-label">14 张现有实机截图 + 16 张改版体验示意，顺序平铺零遮挡</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">15 节点</div>
+          <div class="stat-label">完整覆盖 7 座岛屿、4v4 战斗、卡包、汉语动画与亲子陪玩</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">+12%</div>
+          <div class="stat-label">自愿念咒温和品质附魔，零强制弹窗、不改 kids 原始公式</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">95 篇</div>
+          <div class="stat-label">已有汉字象形 H5 动画直接长进外国人学汉语分支五系卡牌</div>
+        </div>
+      </div>
+
+      <div class="scroll-hint">
+        <span class="scroll-hint-pill">直接从上往下滚动浏览全部 30 张对比图</span>
+        <span>无重叠遮罩、无需点击切换、每张均展示完整原图比例</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-wrap">
+    <!-- Section 0: Overview & 5 Redlines -->
+    <section id="overview">
+      <div class="chapter-banner">
+        <div class="chapter-tag">第 0 章 · 核心共识</div>
+        <h2>后续迭代不可违背的五条产品红线</h2>
+        <p>所有视觉改版、AI 对话库与战斗机制均以此五条红线为验收底线，避免把游乐场重新做成痛苦的做题工具。</p>
+      </div>
+
+      <div class="redlines-grid">
+        <article class="redline-card">
+          <span class="redline-num">红线 01</span>
+          <h3>零强制答题弹窗</h3>
+          <p>普通点击卡牌 100% 直接出牌，绝不以“读不对或没说话”冻结战斗回合或清空玩家输入。</p>
+        </article>
+        <article class="redline-card">
+          <span class="redline-num">红线 02</span>
+          <h3>听懂先于开口</h3>
+          <p>不逼每回合张嘴；靠战场视觉标记、渐进双语气泡与队友斗嘴自然听懂，开口永远是自愿触发的超能力。</p>
+        </article>
+        <article class="redline-card">
+          <span class="redline-num">红线 03</span>
+          <h3>极度宽容识别、零红叉挫败</h3>
+          <p>按关键词或拼音宽容放行；没听清照常打出普通品质牌，绝不扣回合、不弹红叉与扣分提示。</p>
+        </article>
+        <article class="redline-card">
+          <span class="redline-num">红线 04</span>
+          <h3>原版战斗公式零破坏</h3>
+          <p>不改 <code>combat_formulas_core.js</code> 的 kids 原始公式；附魔固定温和 <code>+12%</code>（走 <code>BalanceParams.cardEnchant</code>），公平 PvP 不叠加。</p>
+        </article>
+        <article class="redline-card">
+          <span class="redline-num">红线 05</span>
+          <h3>教务审计退居幕后</h3>
+          <p><code>WordTree</code> 在后台静默记账，仅用于自动淡出已熟词的中文微提示和挑选附魔词，前台绝不考孩子。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Chapter 1: 7 Islands -->
+    <section id="islands">
+      <div class="chapter-banner">
+        <div class="chapter-tag">第一章 · 节点 01 至 07</div>
+        <h2>全岛屿探索体验对照：从“单人看任务列表”到“五系自然结伴与活人感冒泡”</h2>
+        <p>依次对照魔法营地、哈奇岛、火鸟岛、寒冰岛、沙漠岛、幽暗岛以及面向海外学习者的字源岛汉语分支，每座岛先看现有实机截图，再看改版后的 4 人小队与同屏双语冒泡效果。</p>
+      </div>
+
+      <!-- Node 01 -->
+      <article class="node-card" id="node-01">
+        <div class="node-header">
+          <span class="node-badge">节点 01 / 15</span>
+          <span class="node-phase">魔法营地 · 初次结伴</span>
+        </div>
+        <h3 class="node-title">魔法营地：告别孤单起手，路上偶遇互补离线分身主动搭话</h3>
+        <p class="node-summary">
+          <strong>痛点诊断：</strong>现版营地右侧堆满任务框、左下露着 FPS 调试栏，周边角色沉默站桩，玩家独自面对青龙，缺少“走进热闹操场”的第一眼社交感。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有魔法营地实机截图</span>
+              <span class="media-seq">图 01 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_01_camp.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_01_camp.webp" alt="改版前：现有魔法营地实机截图">
+            </div>
+            <figcaption class="media-caption">现版起手画面：右侧为重度任务卡片，左下存在调试信息，场景中角色彼此无交流。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：清理界面噪音，营地出现绿点真人与星月标离线分身，靠近主动挥手邀队</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 魔法营地自然社交与结伴示意（图生图）</span>
+              <span class="media-seq">图 02 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_01_camp_social.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_01_camp_social.webp" alt="改版后：魔法营地自然社交与结伴示意">
+            </div>
+            <figcaption class="media-caption">改版目标：在线真人 <strong>Skye</strong> 与互补分身 <strong>Mia · 分身</strong>、<strong>Owen · 分身</strong> 在广场自由冒泡，一键“加好友并组队”。</figcaption>
+          </figure>
+        </div>
+
+        <ul class="node-points">
+          <li>清理右侧冗长任务栏与左下 FPS 调试条，释放主舞台视野。</li>
+          <li>清晰诚实地以星月微标区分「真实玩家离线分身」与绿点在线真人，不隐瞒 AI 托管身份，但保留真实社交温度。</li>
+          <li>分身按主角系别自动匹配互补职能，靠近后主动挥手冒泡（<code>"Hey! Need a healer? Team up!"</code>、<code>"My Ice shield blocks big hits!"</code>），由玩家自主点击结伴，不做系统生硬分配。</li>
+        </ul>
+      </article>
+
+      <!-- Node 02 -->
+      <article class="node-card" id="node-02">
+        <div class="node-header">
+          <span class="node-badge">节点 02 / 15</span>
+          <span class="node-phase">哈奇岛 · 五系互补小队</span>
+        </div>
+        <h3 class="node-title">哈奇岛：五系互补自然结对 + 精简 4 人小队 HUD</h3>
+        <p class="node-summary">
+          <strong>痛点诊断：</strong>哈奇小镇右侧堆叠 6 个白底任务条，路人头顶仅写“中文/日语”，缺少共同冒险的小队归属感。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有哈奇岛实机截图</span>
+              <span class="media-seq">图 03 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_02_haqi_town.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_02_haqi_town.webp" alt="改版前：现有哈奇岛实机截图">
+            </div>
+            <figcaption class="media-caption">现版哈奇岛：单人走动，右侧被 6 条功能面板遮挡大片画面。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：收拢右侧列表，左上角显示紧凑 4 席位小队栏，全队带宠同行冒泡</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 哈奇岛五系结伴与 4 人小队 HUD 示意（图生图）</span>
+              <span class="media-seq">图 04 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_02_haqi_town_teaming.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_02_haqi_town_teaming.webp" alt="改版后：哈奇岛五系结伴示意">
+            </div>
+            <figcaption class="media-caption">改版目标：烈火主角配生命治疗 <strong>Mia · 分身</strong> 与寒冰护盾 <strong>Owen · 分身</strong>，第 4 席常驻“+ 邀请爸爸/好友”入口。</figcaption>
+          </figure>
+        </div>
+
+        <ul class="node-points">
+          <li>左上角新增紧凑 4 席位小队栏（<code>小队 3/4</code>），一眼看清五系职能互补与空席邀请入口。</li>
+          <li>气泡采用<strong>渐进双语支架</strong>：仅对尚未熟悉的词附极淡中文微提示（如 <code>治疗</code>、<code>护盾</code>），<code>WordTree</code> 记录达标后自动淡出，不再干扰沉浸阅读。</li>
+        </ul>
+      </article>
+
+      <!-- Node 03 -->
+      <article class="node-card" id="node-03">
+        <div class="node-header">
+          <span class="node-badge">节点 03 / 15</span>
+          <span class="node-phase">火鸟岛 · 旅途生活高频词</span>
+        </div>
+        <h3 class="node-title">火鸟岛：4 人主线探险 + 旅途生活高频词双人斗嘴</h3>
+        <p class="node-summary">
+          <strong>痛点诊断：</strong>独自走在熔岩路上，如果全游戏只聊“打怪与伤害”，孩子就接触不到日常饮食、天气、校园等生活高频词。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有火鸟岛实机截图</span>
+              <span class="media-seq">图 05 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_03_fire_island.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_03_fire_island.webp" alt="改版前：现有火鸟岛实机截图">
+            </div>
+            <figcaption class="media-caption">现版火鸟岛：孤单跑图，缺乏同伴互动与情景词汇输入。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：4 人满编携宠逼近 Boss，内部对话库驱动自然生活斗嘴</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 火鸟岛 4 人小队生活闲聊示意（图生图）</span>
+              <span class="media-seq">图 06 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_03_fire_island_banter.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_03_fire_island_banter.webp" alt="改版后：火鸟岛小队生活闲聊示意">
+            </div>
+            <figcaption class="media-caption">改版目标：小哈奇、爸爸与两位分身同行，边走边聊 <code>hot / water / hungry / cook / soup</code> 等真实生活词。</figcaption>
+          </figure>
+        </div>
+
+        <ul class="node-points">
+          <li>烈火首领头顶明确标注「推荐组队」，给孩子直观预期。</li>
+          <li>由海量本地内部 AI 对话库驱动两位分身自然接梗（<code>"So hot here! Did you bring water?"</code> / <code>"I'm hungry! Let's cook hot soup after this!"</code>），零压力高频复现 200+ 日常与校内词。</li>
+        </ul>
+      </article>
+
+      <!-- Node 04 -->
+      <article class="node-card" id="node-04">
+        <div class="node-header">
+          <span class="node-badge">节点 04 / 15</span>
+          <span class="node-phase">寒冰岛 · 冬日生活词剧场</span>
+        </div>
+        <h3 class="node-title">寒冰岛：冰雪主线同行 + 冬日生活词汇自然复现</h3>
+        <p class="node-summary">
+          <strong>改版思路：</strong>顺着经典主线进入寒冰岛，让队友在雪地木桥上自然说出冬日衣物、天气、安全与零食的口语，把赶路变成家庭和伙伴间的轻松小剧场。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有寒冰岛实机截图</span>
+              <span class="media-seq">图 07 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_04_ice_island.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_04_ice_island.webp" alt="改版前：现有寒冰岛实机截图">
+            </div>
+            <figcaption class="media-caption">现版寒冰岛：单人走在雪地南港，周围缺少同行伙伴与互动氛围。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：4 人雪地赛跑过桥，自然带出 cold / gloves / slip / bridge / snacks</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 寒冰岛小队冰雪对话示意（图生图）</span>
+              <span class="media-seq">图 08 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_04_ice_island_banter.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_04_ice_island_banter.webp" alt="改版后：寒冰岛小队冰雪对话示意">
+            </div>
+            <figcaption class="media-caption">改版目标：Mia 找手套、Owen 提醒别滑倒、孩子喊赛跑过桥、爸爸在后面笑喊 <code>"Haha, wait for me!"</code>。</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- Node 05 -->
+      <article class="node-card" id="node-05">
+        <div class="node-header">
+          <span class="node-badge">节点 05 / 15</span>
+          <span class="node-phase">沙漠岛 · 营火休整生活环</span>
+        </div>
+        <h3 class="node-title">沙漠岛：绿洲营火休整环（盘活烹饪、地图与日常对话）</h3>
+        <p class="node-summary">
+          <strong>改版思路：</strong>打通现版已有的烹饪、补给与地图探索系统——战前全队围坐绿洲营火煮面休息，把枯燥点菜单升级为真实的“小队扎营聊天”。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有沙漠岛实机截图</span>
+              <span class="media-seq">图 09 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_05_desert_island.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_05_desert_island.webp" alt="改版前：现有沙漠岛实机截图">
+            </div>
+            <figcaption class="media-caption">现版沙漠岛：独自面对沙海与巨龙，场景虽美但缺少同伴停留和日常社交节奏。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：绿洲营火煮面休整，带出 sunny / dry / water / rest / map / treasure / noodles</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 沙漠岛绿洲营火闲聊示意（图生图）</span>
+              <span class="media-seq">图 10 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_05_desert_island_squad.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_05_desert_island_squad.webp" alt="改版后：沙漠岛绿洲营火闲聊示意">
+            </div>
+            <figcaption class="media-caption">改版目标：4 人小队在绿洲树荫下围炉补给、看地图寻宝，生活词汇与探险节奏水乳交融。</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- Node 06 -->
+      <article class="node-card" id="node-06">
+        <div class="node-header">
+          <span class="node-badge">节点 06 / 15</span>
+          <span class="node-phase">幽暗岛 · 高阶小队探秘</span>
+        </div>
+        <h3 class="node-title">幽暗岛：高阶主线小队驱雾 + 策略线索英语</h3>
+        <p class="node-summary">
+          <strong>改版思路：</strong>随着主线推进到高阶岛屿，引入暗影策略分身 <code>Shade · 分身</code> 组成五系满编 4 人队，对话词汇自然进阶到方向、线索、鼓励与协作策略。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有幽暗岛实机截图</span>
+              <span class="media-seq">图 11 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_06_dark_island.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_06_dark_island.webp" alt="改版前：现有幽暗岛实机截图">
+            </div>
+            <figcaption class="media-caption">现版幽暗岛：独自站在遗迹前，缺乏并肩迎战强敌的史诗小队感。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：提灯驱雾面对法老王 Boss（推荐 4 人小队），高阶情景短句自然出现</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 幽暗岛四人驱雾探险示意（图生图）</span>
+              <span class="media-seq">图 12 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_06_dark_island_squad.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_06_dark_island_squad.webp" alt="改版后：幽暗岛四人驱雾探险示意">
+            </div>
+            <figcaption class="media-caption">改版目标：全队提灯前行，自然冒出 <code>"Check the map! Secret door behind the stone!"</code> 与 <code>"Don't be scared! Our light shines bright!"</code>。</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- Node 07 -->
+      <article class="node-card" id="node-07">
+        <div class="node-header">
+          <span class="node-badge is-gold">节点 07 / 15</span>
+          <span class="node-phase">字源岛 · 海外学汉语分支</span>
+        </div>
+        <h3 class="node-title">字源岛（海外汉语分支）：教外国人学汉语的实景汉字社交岛</h3>
+        <p class="node-summary">
+          <strong>双语对称设计：</strong>当目标语言切为中文（<code>target = zh</code>，面向 HelloTalk 等海外汉语学习者）时，界面自动切为英文引导，海外玩家与中文分身伙伴在东方山水间看实景学汉字。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有字源岛实机截图</span>
+              <span class="media-seq">图 13 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_07_hanzi_island.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_07_hanzi_island.webp" alt="改版前：现有字源岛实机截图">
+            </div>
+            <figcaption class="media-caption">现版字源岛：已有精美的东方山水与汉字入口，但目前为单人浏览、缺少中文语伴同行。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：英文 UI 引导海外玩家 Alex，中文分身伙伴在溪水与森林旁用拼音微注聊汉字</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 海外汉语分支字源岛示意（图生图）</span>
+              <span class="media-seq">图 14 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_07_hanzi_island_overseas.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_07_hanzi_island_overseas.webp" alt="改版后：海外汉语分支字源岛示意">
+            </div>
+            <figcaption class="media-caption">改版目标：溪水、森林旁浮现金色象形字（<code>水 shuǐ</code>、<code>木 mù</code>、<code>光 guāng</code>），中文伙伴自然对话并附拼音与英文微注释。</figcaption>
+          </figure>
+        </div>
+      </article>
+    </section>
+
+    <!-- Chapter 2: 4v4 Combat Flow -->
+    <section id="combat">
+      <div class="chapter-banner">
+        <div class="chapter-tag">第二章 · 节点 08 至 11</div>
+        <h2>核心战斗全流程对照：把慢节奏 4v4 变成“听懂密码 + 指挥改牌 + 念咒变金卡”的社交舞台</h2>
+        <p>完整拆解战败救援、4v4 选牌协商、语音指挥改牌、自愿念咒变金卡，以及慢镜头施法全员实时冒泡五个关键战斗瞬间。</p>
+      </div>
+
+      <!-- Node 08 -->
+      <article class="node-card" id="node-08">
+        <div class="node-header">
+          <span class="node-badge is-ember">节点 08 / 15</span>
+          <span class="node-phase">战斗失败 · 自然社交转化</span>
+        </div>
+        <h3 class="node-title">战斗失败：从“冷冰冰弹窗”变为“单打受挫 → 自然引出互补队友救援”</h3>
+        <p class="node-summary">
+          <strong>痛点诊断：</strong>现版战败只弹出三个冷冰冰的跳转按钮，孩子一个人打不过 Boss 容易直接关掉游戏；而单打偏难恰恰是引导玩家去结交队友的最佳契机。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有战斗失败实机截图</span>
+              <span class="media-seq">图 15 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_08_battle_defeat.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_08_battle_defeat.webp" alt="改版前：现有战斗失败画面">
+            </div>
+            <figcaption class="media-caption">现版战败结算：孤立无援的静态菜单，没有任何队友互动或组队建议。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：零物品惩罚，立刻请出生命治疗与寒冰护盾两位互补分身伸出援手，一键组队再战</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 战败引导互补分身救援示意（图生图）</span>
+              <span class="media-seq">图 16 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_08_battle_defeat_rescue.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_08_battle_defeat_rescue.webp" alt="改版后：战败引导互补分身救援示意">
+            </div>
+            <figcaption class="media-caption">改版目标：<code>Mia · 分身（生命治疗）</code> 与 <code>Owen · 分身（寒冰护盾）</code> 热情挥手喊话，一键点击「加好友并组队再战 (4v4)」。</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- Node 09 -->
+      <article class="node-card" id="node-09">
+        <div class="node-header">
+          <span class="node-badge is-ember">节点 09 / 15</span>
+          <span class="node-phase">核心战斗 · 4v4 待选牌窗</span>
+        </div>
+        <h3 class="node-title">核心战斗待选牌：从“空荡荡 1v1”回归“4v4 热闹法阵 + 战术密码协商窗”</h3>
+        <p class="node-summary">
+          <strong>痛点诊断：</strong>现版 8 座金色法阵左右各空着 3 个席位，1v1 静默出牌完全丢掉了魔法哈奇 3D 最迷人的 4v4 慢节奏社交协商窗口。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有单人战斗待选牌实机截图</span>
+              <span class="media-seq">图 17 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_09_battle_hand.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_09_battle_hand.webp" alt="改版前：现有单人战斗待选牌画面">
+            </div>
+            <figcaption class="media-caption">现版战斗法阵：左右各站 1 人，其余 6 座法阵全部空置，全程无队友交流。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：4v4 满编入阵，战场红圈与准星配对英文密码，底栏提供快捷暗号与语音指挥</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 4v4 战术密码选牌窗示意（图生图）</span>
+              <span class="media-seq">图 18 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_09_battle_4v4_tactics.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_09_battle_4v4_tactics.webp" alt="改版后：4v4 战术密码选牌窗示意">
+            </div>
+            <figcaption class="media-caption">改版目标：18–25 秒协商期内，Boss 蓄力亮红圈、集火目标亮准星，队友同步冒出 <code>"Watch out! Big fire — Shield up!"</code>、<code>"Hit the left one first!"</code>，手牌亮起 1–2 张星光附魔槽。</figcaption>
+          </figure>
+        </div>
+
+        <ul class="node-points">
+          <li>左右法阵回归经典 4v4 / 4v3 阵容（如爸爸 + 小哈奇 + Mia · 分身 + Owen · 分身），每回合保留充裕社交协商窗口。</li>
+          <li>不背词表也能懂：英文密码与战场视觉标记一一对应，听懂即可配合。</li>
+          <li>底部提供 4 枚一键暗号胶囊（<code>[Heal me!]</code> <code>[Shield up!]</code> <code>[Hit left!]</code> <code>[Combo!]</code>）与 <code>[按住喊密码指挥全队]</code>，不方便开麦时点胶囊同样有效。</li>
+        </ul>
+      </article>
+
+      <!-- Node 09B -->
+      <article class="node-card" id="node-09b">
+        <div class="node-header">
+          <span class="node-badge is-gold">节点 09B / 15</span>
+          <span class="node-phase">战中高光 · 语音指令实时响应</span>
+        </div>
+        <h3 class="node-title">战中高光：开口喊出英文密码，AI 分身队友当回合真的改牌救场</h3>
+        <p class="node-summary">
+          <strong>核心爽点：</strong>为什么 10 岁孩子愿意主动开口？不是为了拿一朵小红花，而是因为开口喊一句 <code>"Mia, heal Dad!!"</code>，场上的生命系分身队友真的立刻放下攻击牌、举杖奶住残血的爸爸。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 开口喊密码指挥 AI 队友当回合改牌示意（图生图）</span>
+              <span class="media-seq">图 19 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_09b_battle_voice_command.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_09b_battle_voice_command.webp" alt="改版后：开口喊密码指挥 AI 队友当回合改牌">
+            </div>
+            <figcaption class="media-caption">高光瞬间：爸爸残血（35/650）呼救，孩子语音下令 <code>"Mia, heal Dad!!"</code>，Mia 秒切治疗牌回应 <code>"Gotcha! Healing Dad right now!"</code>，Owen 竖拇指夸赞 <code>"Nice call, captain!"</code>。</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- Node 10 -->
+      <article class="node-card" id="node-10">
+        <div class="node-header">
+          <span class="node-badge is-ember">节点 10 / 15</span>
+          <span class="node-phase">选牌过程 · 自愿念咒附魔</span>
+        </div>
+        <h3 class="node-title">选牌过程：自愿念咒附魔（温和 +12% 品质 +1 变金卡），绝不弹窗拦路</h3>
+        <p class="node-summary">
+          <strong>痛点诊断：</strong>现版选牌只看冰冷伤害数字，而旧文字卡会弹出模态框强锁出牌；改版后把“开口”做成炉石/万智牌式的自愿附魔升金机制。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有选牌瞄准实机截图</span>
+              <span class="media-seq">图 20 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_10_battle_select.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_10_battle_select.webp" alt="改版前：现有选牌瞄准画面">
+            </div>
+            <figcaption class="media-caption">现版选牌阶段：仅显示基础数值与目标瞄准，缺少故事语境与开口激励。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：卡面印生活短咒，随时可普通出牌；自愿念出咒语立刻镀金品质 +1（温和 +12%）</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 卡牌自愿念咒附魔变金卡示意（图生图）</span>
+              <span class="media-seq">图 21 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_10_card_chant_enchant.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_10_card_chant_enchant.webp" alt="改版后：卡牌念咒附魔变金卡示意">
+            </div>
+            <figcaption class="media-caption">改版目标：念出 <code>"The soup is too hot!"</code>，卡牌瞬间绽放金光（伤害由 84~92 温和提升至 94~103），队友齐声欢呼金卡施法。</figcaption>
+          </figure>
+        </div>
+
+        <ul class="node-points">
+          <li>始终保留直接点击「普通出牌」按钮，零强制、零阻塞。</li>
+          <li>附魔增益克制在温和 <code>+12%</code>（统一由 <code>BalanceParams.cardEnchant</code> 控制），足够爽快又不破坏原有战斗数值曲线。</li>
+          <li>没念清也绝不弹红叉或扣回合，平滑退回普通品质施法。</li>
+        </ul>
+      </article>
+
+      <!-- Node 11 -->
+      <article class="node-card" id="node-11">
+        <div class="node-header">
+          <span class="node-badge is-ember">节点 11 / 15</span>
+          <span class="node-phase">施法演出 · 慢镜头实时反应</span>
+        </div>
+        <h3 class="node-title">战斗动画过程中：慢镜头施法不再冷场，全屏队友与怪物实时冒泡欢呼</h3>
+        <p class="node-summary">
+          <strong>痛点诊断：</strong>魔法哈奇的慢节奏大招动画本身极具仪式感，但现版 10–15 秒施法演出全程静默；改版后借助快脑毫秒级对话库，把每一发技能都变成全场互动的狂欢瞬间。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有施法飞行动画实机截图（1/2）</span>
+              <span class="media-seq">图 22 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_11_battle_casting_1.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_11_battle_casting_1.webp" alt="改版前：现有施法飞行动画截图">
+            </div>
+            <figcaption class="media-caption">现版施法起手与弹道飞行：只有特效本身，全场安静无互动。</figcaption>
+          </figure>
+
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有施法命中动画实机截图（2/2）</span>
+              <span class="media-seq">图 23 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_11_battle_casting_2.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_11_battle_casting_2.webp" alt="改版前：现有施法命中动画截图">
+            </div>
+            <figcaption class="media-caption">现版命中结算瞬间：只跳伤害数字，缺乏队友情绪反馈与语言复现。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：快脑毫秒级响应暴击、金卡附魔、挡伤与救场，队友和怪物同帧冒泡</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 慢镜头施法全员冒泡互动示意（图生图）</span>
+              <span class="media-seq">图 24 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_11_battle_midcast_banter.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_11_battle_midcast_banter.webp" alt="改版后：慢镜头施法全员冒泡互动示意">
+            </div>
+            <figcaption class="media-caption">改版目标：顶部闪金横幅播报咒语附魔，队友齐喊 <code>"WHOA!! Critical hit!!"</code>、<code>"BOOM! Did you see that?!"</code>，连挨打的小火怪都在喊 <code>"Ouch!! Too hot!"</code>。</figcaption>
+          </figure>
+        </div>
+      </article>
+    </section>
+
+    <!-- Chapter 3: Deck Collection & Chinese Hanzi Branch -->
+    <section id="cards">
+      <div class="chapter-banner">
+        <div class="chapter-tag">第三章 · 节点 12 至 13</div>
+        <h2>卡包收集与双语双分支对照：英语生活魔典 × 外国人学汉语动画卡牌</h2>
+        <p>不改变卡牌基础数值与机制，为每张牌注入可收集的插画故事、升星镀金轨迹，以及面向海外用户的汉字象形动画卡牌分支。</p>
+      </div>
+
+      <!-- Node 12 -->
+      <article class="node-card" id="node-12">
+        <div class="node-header">
+          <span class="node-badge">节点 12 / 15</span>
+          <span class="node-phase">英语分支 · 魔典生活故事卡包</span>
+        </div>
+        <h3 class="node-title">卡包（英语分支）：从“空白方格”升级为“带插画故事与升星收集的魔典卡册”</h3>
+        <p class="node-summary">
+          <strong>痛点诊断：</strong>现版卡包大面积留白、只有单调小图标，既缺少 10 岁孩子痴迷的集卡升星动力，也没有把生活词和学校生词融进每次出海前的组牌复习。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版前</span> 现有卡包界面实机截图</span>
+              <span class="media-seq">图 25 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_12_deck.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_12_deck.webp" alt="改版前：现有卡包界面实机截图">
+            </div>
+            <figcaption class="media-caption">现版卡包界面：大面积留白，卡牌信息单一，缺少收藏展示与故事语言内容。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：每张卡拥有 3 卷生活词故事与 普通→精良→史诗→传说动态金框 升星收集</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 魔典生活故事与附魔升星卡包示意（图生图）</span>
+              <span class="media-seq">图 26 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_12_deck_story_collection.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_12_deck_story_collection.webp" alt="改版后：魔典生活故事收集与升星卡包示意">
+            </div>
+            <figcaption class="media-caption">改版目标：左侧展示精良蓝框、史诗紫框、传说金框集卡进度；右侧展开故事插画、咒语试念（<code>"Bring an umbrella on a rainy day!"</code>）以及底部仅家长可配置的「本周 5 个校内词已融入卡包」。</figcaption>
+          </figure>
+        </div>
+
+        <ul class="node-points">
+          <li>每累计念咒附魔 3 次升 1 星（最多 3 星），同步解锁下一卷全新生活英语短句，把“刷词复习”变成“养传说金卡”。</li>
+          <li>底部支持家长后台静默配置本周学校生词（<code>save.cardLore.focusWords</code>），悄悄提升相关卡牌进星光槽的权重，孩子前台绝不看到“作业”二字。</li>
+        </ul>
+      </article>
+
+      <!-- Node 13 -->
+      <article class="node-card" id="node-13">
+        <div class="node-header">
+          <span class="node-badge is-gold">节点 13 / 15</span>
+          <span class="node-phase">汉语分支 · 95 篇汉字象形 H5 动画</span>
+        </div>
+        <h3 class="node-title">专门教外国人学汉语分支：95 篇汉字 H5 象形动画直接长进五系卡牌</h3>
+        <p class="node-summary">
+          <strong>独家壁垒：</strong>直接复用仓库已打磨好的 95 篇独立汉字象形故事 H5 动画（<code>hanzi/hanzi_*.html</code>），按五系元素意象绑定到魔法卡牌上，成为面向 HelloTalk 等海外汉语学习者的王牌体验。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-before">
+            <div class="media-label-bar">
+              <span><span class="media-pill">现有基础</span> 已有汉字「火」象形 H5 动画实机截图</span>
+              <span class="media-seq">图 27 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="before_13_hanzi_anim.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/before_13_hanzi_anim.webp" alt="现有基础：已有汉字火象形 H5 动画实机截图">
+            </div>
+            <figcaption class="media-caption">仓库现有资产：单文件独立运行的 1–3 分钟汉字象形故事动画（含甲骨文/金文演进、描红与词组），但尚未融入战斗卡册。</figcaption>
+          </figure>
+
+          <div class="upgrade-connector">
+            <span class="upgrade-arrow" aria-hidden="true">↓</span>
+            <span>改版升级：汉字象形动画直接嵌入五系水墨卡面，点击播放完整故事、念咒或描红均可附魔 +12%</span>
+          </div>
+
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">改版后</span> 外国人学汉语：汉字象形动画卡包示意（图生图）</span>
+              <span class="media-seq">图 28 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_13_chinese_hanzi_card_branch.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_13_chinese_hanzi_card_branch.webp" alt="改版后：外国人学汉语汉字动画卡牌示意">
+            </div>
+            <figcaption class="media-caption">改版目标：烈火配 <code>火/光/日/明</code>、寒冰配 <code>水/泉/川/月</code>、生命配 <code>木/森/生/心</code>、风暴配 <code>云/天/行</code>、暗影配 <code>山/石/门/武</code>；右侧一键展开完整汉字动画，并支持 Chant 或 Trace 触发 +12% 附魔。</figcaption>
+          </figure>
+        </div>
+      </article>
+    </section>
+
+    <!-- Chapter 4: Parent-Child Co-op & Retention -->
+    <section id="coop">
+      <div class="chapter-banner">
+        <div class="chapter-tag">第四章 · 节点 14 至 15</div>
+        <h2>亲子共玩与跨国留存闭环：客厅沙发双机 4v4 × 次日离线分身冒险小报</h2>
+        <p>补全家庭陪伴场景与次日无焦虑回流机制，让父母陪玩零尴尬、孩子第二天主动回来看看自己的分身又认识了哪位新伙伴。</p>
+      </div>
+
+      <!-- Node 14 -->
+      <article class="node-card" id="node-14">
+        <div class="node-header">
+          <span class="node-badge is-gold">节点 14 / 15</span>
+          <span class="node-phase">家庭场景 · 亲子双机 4v4 陪玩</span>
+        </div>
+        <h3 class="node-title">爸爸妈妈双机 4v4 陪玩：客厅沙发上的零尴尬英语时光</h3>
+        <p class="node-summary">
+          <strong>场景设计：</strong>孩子拿平板、爸爸拿手机，通过 4 位房号或扫码 3 秒进入同一支 4 人队，搭配 2 位英语分身队友并肩打怪。爸爸手机角落自带轻量提词角标，英语一般的家长也能轻松接梗。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">场景蓝图</span> 爸爸手机与孩子平板双机 4v4 陪玩示意（文生图）</span>
+              <span class="media-seq">图 29 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_14_parent_child_couch_coop.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_14_parent_child_couch_coop.webp" alt="场景蓝图：爸爸手机与孩子平板双机 4v4 陪玩示意">
+            </div>
+            <figcaption class="media-caption">理想体验：父子同坐沙发并肩作战，孩子喊 <code>"Mia, heal Dad!!"</code>，爸爸笑着回应 <code>"Haha, golden fireball! Nice!"</code>，把“督促背单词”变成全家最期待的游戏时间。</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- Node 15 -->
+      <article class="node-card" id="node-15">
+        <div class="node-header">
+          <span class="node-badge is-gold">节点 15 / 15</span>
+          <span class="node-phase">次日留存 · 离线分身小报与极速开房</span>
+        </div>
+        <h3 class="node-title">次日回归钩子：「昨晚的离线分身冒险小报」 + 「4v4 极速联机小队房」</h3>
+        <p class="node-summary">
+          <strong>留存与 HelloTalk 结合：</strong>下线后你的分身留在岛上帮全球小伙伴打怪交友，次日上线收到带插画战报、星尘奖励与安全跨国明信片；想随时拉爸爸或朋友开黑，4 位房号 3 秒入队、空位自动由互补分身补齐。
+        </p>
+
+        <div class="media-stack">
+          <figure class="media-block is-after">
+            <div class="media-label-bar">
+              <span><span class="media-pill">系统蓝图</span> 离线分身冒险小报与 4v4 极速联机小队房示意（文生图）</span>
+              <span class="media-seq">图 30 / 30</span>
+            </div>
+            <div class="media-frame">
+              <img data-asset="after_15_echo_journal_and_room.webp" src="https://cdn.keepwork.com/haqi/docs/2026-12-social-squad/visuals/after_15_echo_journal_and_room.webp" alt="系统蓝图：离线分身冒险小报与 4v4 极速联机房">
+            </div>
+            <figcaption class="media-caption">左栏为无焦虑、纯正向的次日分身战报与跨国明信片（如来自伦敦的 Alex）；右栏为 4 位房间码 + 扫码 3 秒入队的 4v4 联机房，真人进入即无缝接管席位。</figcaption>
+          </figure>
+        </div>
+      </article>
+    </section>
+
+    <!-- Chapter 5 & 6: AI Corpus Architecture & Engineering Plan -->
+    <section id="engineering">
+      <div class="chapter-banner">
+        <div class="chapter-tag">第五章与第六章 · 工程落地底座</div>
+        <h2>海量本地 AI 对话库、四道生活词桥、模块边界与 4 周交付排期</h2>
+        <p>以下为研发交接核心架构，均已按顺序完整展开，方便负责迭代的同事直接拆解开发与验收任务。</p>
+      </div>
+
+      <!-- 7-module corpus + two-layer brain -->
+      <article class="arch-card">
+        <h3>1. 海量本地内部词库与双层 AI 玩伴大脑（目标 500–1,000+ 条，首版 MVP ≥ 300 条）</h3>
+        <p class="arch-lead">
+          绝不依赖慢速大模型扛战斗实时交互，也彻底弃用旧版 4 句“客服腔”兜底。先用 7 大模块的高质量 10 岁口语化本地双语语料库，配合 18 条防重复环形缓冲，撑起零延迟、永不掉线的自然玩伴体感。
+        </p>
+
+        <div class="corpus-grid">
+          <div class="corpus-item">
+            <div class="corpus-id">语料模块 D1</div>
+            <h4>五系性格人设库</h4>
+            <p>烈火热血、寒冰稳重、风暴速攻、生命暖心吐槽、暗影策略，每位分身说话风格鲜明。</p>
+          </div>
+          <div class="corpus-item">
+            <div class="corpus-id">语料模块 D2 · 40–120 条</div>
+            <h4>路遇结伴与战败救援库</h4>
+            <p>按主角系别推荐互补职能，涵盖营地打招呼、路上挥手邀队与单打失利后热情救援。</p>
+          </div>
+          <div class="corpus-item">
+            <div class="corpus-id">语料模块 D3 · 60–180 条</div>
+            <h4>战中 11 类局势密码喊话库</h4>
+            <p>绑定 Boss 蓄力红圈、低血报警、集火准星、护盾时机等视觉锚点，看画面即懂英语。</p>
+          </div>
+          <div class="corpus-item">
+            <div class="corpus-id">语料模块 D4 · 40–100 条</div>
+            <h4>8 类玩家指令服从回应库</h4>
+            <p>玩家喊密码或点暗号胶囊后，AI 队友当回合改牌并秒回确认语，强化“指挥官”成就感。</p>
+          </div>
+          <div class="corpus-item">
+            <div class="corpus-id">语料模块 D5 · 80–240 条</div>
+            <h4>10 类慢镜头动画毫秒反应库</h4>
+            <p>在暴击、命中、失误、完美挡伤、极限治疗与金卡附魔同帧触发欢呼，告别演出冷场。</p>
+          </div>
+          <div class="corpus-item">
+            <div class="corpus-id">语料模块 D6 · 30–120 条</div>
+            <h4>六大主线岛屿探索台词库</h4>
+            <p>紧贴魔法营地 → 哈奇岛 → 火鸟岛 → 寒冰岛 → 沙漠岛 → 幽暗岛主线剧情与地标彩蛋。</p>
+          </div>
+          <div class="corpus-item">
+            <div class="corpus-id">语料模块 D7 · 25–80 组</div>
+            <h4>双人生活高频词斗嘴剧场</h4>
+            <p>覆盖天气、饮食、作业、图书馆、运动、时间等 200+ 校内与日常高频词，赶路自然互怼。</p>
+          </div>
+        </div>
+
+        <div class="brain-flow">
+          <div class="brain-box">
+            <h4>快脑层（squad_tactics_ai_core · 0 延迟核心）</h4>
+            <p>模拟 1.2–3.2 秒真实人类思考节奏；将玩家意图注入 <code>BattleAIClient</code> 重排出牌；帧级触发动画反应；由 18 条防重复环形缓冲保证长期游玩不串台、不复读。</p>
+          </div>
+          <div class="brain-box is-slow">
+            <h4>慢脑层（异步 LLM + 共同记忆延展）</h4>
+            <p>不卡住任何战斗回合；在战后复盘、岛屿自由闲聊、次日分身小报与自由提问时异步调用，结合 <code>haqi-companion-ai-v1</code> 记忆延展个性化故事。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4 bridges for everyday/school vocabulary -->
+      <article class="arch-card">
+        <h3>2. 覆盖「生活与学校高频词」的四道无痕桥梁</h3>
+        <p class="arch-lead">彻底解决“只打怪只学战斗词、学不到日常生活与考试高频词”的顾虑，全部自然融进游玩循环。</p>
+        <div class="bridge-list">
+          <div class="bridge-item">
+            <h4>桥梁一：卡牌多卷生活魔典铭文</h4>
+            <p><code>data/adventure/card-lore-chants.json</code> 为 600+ 卡牌配 3 卷生活短句，累计覆盖 150–600+ 日常与校内核心词，每次出海组牌都能自然复看。</p>
+          </div>
+          <div class="bridge-item">
+            <h4>桥梁二：分身旅途双人生活斗嘴</h4>
+            <p>两位互补分身在探索和战间围绕 <code>everydayDuoTopics</code> 聊天气、食物、运动、校园与周末计划，孩子边听边懂零压力。</p>
+          </div>
+          <div class="bridge-item">
+            <h4>桥梁三：战前岛屿生活环联动</h4>
+            <p>把分身队友接入现有的商店补给、绿洲营火烹饪、喂养宠物与家园布置，让生活类互动不再是孤单点菜单。</p>
+          </div>
+          <div class="bridge-item">
+            <h4>桥梁四：家长后台「本周悄悄塞词」</h4>
+            <p>家长在后台勾选本周学校 5–10 个生词写入 <code>save.cardLore.focusWords</code>，后台静默提升其进星光附魔槽和旅途闲聊权重，前台绝不提“作业”。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Engineering module map -->
+      <article class="arch-card">
+        <h3>3. 工程模块落点与架构硬规则</h3>
+        <p class="arch-lead">
+          严格遵循 <code>AGENTS.md</code> 与 <code>tests/architecture_boundaries.test.mjs</code>：纯核心 <code>*_core.js</code> 零 DOM/网络依赖、零循环依赖；随机数全走 <code>rng_core.js</code>；参数集中收口 <code>combat_params_core.js</code>；历史检查点通过 <code>cardEnchantVersion: 1</code> 保证 100% 确定性重演兼容。
+        </p>
+
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>模块 / 数据文件</th>
+                <th>职责边界</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>data/adventure/squad-dialogue-bank.json</code>（新增）</td>
+                <td>7 大模块内部 AI 对话库（中/英双语，含防重复稳定 <code>id</code> 与 <code>words[]</code> 词条标签）。</td>
+              </tr>
+              <tr>
+                <td><code>data/adventure/card-lore-chants.json</code>（新增）</td>
+                <td>双语卡牌魔典库：<code>en</code>（五系多卷生活英语）+ <code>zh</code>（外国人学汉语 × 已核验 <code>hanzi/hanzi_*.html</code> 映射）。</td>
+              </tr>
+              <tr>
+                <td><code>js/combat_params_core.js</code>（增量）</td>
+                <td>新增 <code>cardEnchant</code>（<code>bonusPct: 12</code>, <code>slotsPerHand: 2</code>, <code>chantsPerStar: 3</code>, <code>maxStars: 3</code>, <code>minMatchRatio: 0.5</code>, <code>pvpEnabled: false</code>）与 <code>squadEcho</code>（<code>maxSize: 4</code>, <code>thinkMinMs: 1200</code>, <code>thinkMaxMs: 3200</code>, <code>banterCooldownMs: 28000</code>, <code>inviteRadius: 175</code>, <code>antiRepeatWindow: 18</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>js/squad_echo_core.js</code>（新增纯核心）</td>
+                <td>五系互补推荐权重、离线分身透明标识装饰、单人战败引导结伴判定、防重复环形缓冲与话题选句。</td>
+              </tr>
+              <tr>
+                <td><code>js/squad_codes_core.js</code>（新增纯核心）</td>
+                <td>8 类战术密码定义、宽容多语意图解析 <code>parseSquadIntent</code>、战况视觉锚点推导 <code>inferBattleSignal</code>。</td>
+              </tr>
+              <tr>
+                <td><code>js/squad_tactics_ai_core.js</code>（新增纯核心）</td>
+                <td>意图服从型 4v4 AI 出牌器 <code>pickSquadAllyAction</code> + 动画帧级反应 <code>squadEventReaction</code>。</td>
+              </tr>
+              <tr>
+                <td><code>js/card_enchant_core.js</code>（新增纯核心）</td>
+                <td>双语故事与汉字动画解析、星光附魔槽选择、宽容念咒判定、<code>+12%</code> 温和加成与 <code>save.cardLore</code> 升星校验。</td>
+              </tr>
+              <tr>
+                <td><code>js/combat_pve_core.js</code> + <code>js/adventure_core.js</code> + 存档分片（增量）</td>
+                <td>野外 <code>beginEncounter</code> 支持可选 <code>access.squadMembers</code> 带入岛上队友打 4v4；<code>playPveRound</code> 支持确定性 <code>decision.squadIntent</code> 与 <code>decision.chantEnchant</code>（<code>+12%</code> + <code>enchant</code> 事件）；<code>save.cardLore</code> 接入校验与 <code>records</code> 分片。</td>
+              </tr>
+              <tr>
+                <td><code>js/hanzi/hanzi_story_animations.js</code>（增量）</td>
+                <td>补齐磁盘已有但未登记的 5 篇动画（<code>hanzi_guang.html</code>、<code>hanzi_ming.html</code>、<code>hanzi_xiu.html</code>、<code>hanzi_sen.html</code>、<code>hanzi_men.html</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>js/adventure/squad_controller.js</code> + <code>js/views/adventure/view_squad_signals.js</code> + <code>css/squad-play.css</code>（新增）</td>
+                <td>路遇挥手结伴、战败救援弹窗、4v4 战场密码层、手牌星光念咒附魔金光、汉语卡一键播汉字动画；主冒险关闭旧强制战斗答题弹窗。</td>
+              </tr>
+              <tr>
+                <td><code>js/adventure_game_server.js</code> + 独立 <code>HaqiGameServerLite</code> 仓库（M3）</td>
+                <td>4 位房号小队组房与确定性 4v4 回合锁步、暗号广播与附魔同步中继。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 4-week milestones -->
+      <article class="arch-card">
+        <h3>4. 四周分阶段里程碑与验收门槛</h3>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>里程碑</th>
+                <th>周期</th>
+                <th>核心交付</th>
+                <th>验收门槛</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="milestone-badge">M1 · 活过来的 4v4 离线分身小队</span></td>
+                <td>第 1 周</td>
+                <td>落盘内部对话库 v1（≥300 条）；实现五系自然路遇结伴、单人战败救援、野外 4v4 参战、视觉战术密码、点击/语音指挥 AI 当回合改牌、动画实时欢呼；撤除战中强制答题弹窗。</td>
+                <td><code>npm run check:bindings</code>、<code>tests/architecture_boundaries.test.mjs</code>、<code>tests/battle_squad_and_enchant.test.mjs</code>、<code>npm run test:battle</code> 全绿；浏览器跑通哈奇岛单打受挫 → 结伴 → 4v4 指挥改牌闭环。</td>
+              </tr>
+              <tr>
+                <td><span class="milestone-badge">M2 · 双语卡牌故事附魔 (+12%) + 汉语动画分支</span></td>
+                <td>第 2 周</td>
+                <td>落盘 <code>card-lore-chants.json</code>（英语生活 3 卷 + 外国人汉语 36+ 汉字 H5 动画）；实现星光槽、宽容念咒变金卡（+12%）、卡册升星、汉字卡一键播 H5 动画、旅途双人生活斗嘴与家长塞词。</td>
+                <td><code>+12%</code> 精确走 <code>BalanceParams</code>、旧存档重演零漂移、全部 <code>zh</code> 动画路径 100% 有效；中英双分支真机验证无阻断、无红叉。</td>
+              </tr>
+              <tr>
+                <td><span class="milestone-badge">M3 · 爸爸妈妈双机实时 4v4 联机</span></td>
+                <td>第 3 周</td>
+                <td>扩展 <code>HaqiGameServerLite</code> 与前端同步协议支持 4 位房号/扫码 3 秒进房、父子双机同图同行同打 4v4、家长手机端轻量提词角标与离线分身次日小报。</td>
+                <td>双设备真机联机跑通哈奇岛到火鸟岛 Boss，验证附魔金卡、暗号广播、断线重连与同角接管。</td>
+              </tr>
+              <tr>
+                <td><span class="milestone-badge">M4 · 7 天亲子实战打磨 + 语料扩容</span></td>
+                <td>第 4 周</td>
+                <td>与 10 岁孩子真实连玩 7 天调优节奏与识别宽容度；内部对话库扩至 500–800+ 条；邀请同学与 HelloTalk 跨国语伴（含海外学汉语测试者）小范围公测。</td>
+                <td>孩子主动上线追金卡、推寒冰岛、看分身小报；爸爸陪玩自然笑出声；7 天零背诵下自然听懂并脱口说出 25+ 个战斗与生活高频词。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <footer class="page-footer">
+      <p><strong>魔法哈奇 2026-12 图文产品蓝图</strong> · 纯静态原生 H5 展示页（支持离线参数 <code>?assets=local</code>）</p>
+      <p>配套文字规划档案：<code>docs/plan-2026-12-social-squad-language.md</code> · 全部 30 张 WebP 均小于 200KB 并托管于 Keepwork CDN</p>
+      <a class="back-top-btn" href="#top">返回顶部</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('assets') === 'local') {
+        var imgs = document.querySelectorAll('img[data-asset]');
+        for (var i = 0; i < imgs.length; i++) {
+          var name = imgs[i].getAttribute('data-asset');
+          if (name) {
+            imgs[i].src = './visuals/plan-2026-12/' + name;
+          }
+        }
+      }
+
+      var fill = document.getElementById('readProgressFill');
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-link'));
+      var sections = navLinks
+        .map(function (link) {
+          var id = (link.getAttribute('href') || '').replace(/^#/, '');
+          return { link: link, el: document.getElementById(id) };
+        })
+        .filter(function (item) {
+          return !!item.el;
+        });
+
+      function updateScrollUI() {
+        var doc = document.documentElement;
+        var scrollTop = window.pageYOffset || doc.scrollTop || 0;
+        var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+        if (fill) {
+          fill.style.width = Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)).toFixed(2) + '%';
+        }
+
+        var activeItem = sections[0] || null;
+        var threshold = scrollTop + 120;
+        for (var j = 0; j < sections.length; j++) {
+          if (sections[j].el.offsetTop <= threshold) {
+            activeItem = sections[j];
+          }
+        }
+        for (var k = 0; k < sections.length; k++) {
+          sections[k].link.classList.toggle('is-active', sections[k] === activeItem);
+        }
+      }
+
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      window.addEventListener('resize', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+</body>
+</html>

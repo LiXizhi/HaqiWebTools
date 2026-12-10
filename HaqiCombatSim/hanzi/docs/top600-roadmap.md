@@ -2,11 +2,11 @@
 
 > 数据来源：https://hanzicraft.com/lists/frequency（本地归档：[top600_frequency.json](../data/top600_frequency.json)）
 > 笔画来源：Make Me a Hanzi (`bddc96d41bef78427ed0e034e9f7e31d71fd1b92`)，离线缓存：[mmah_top600.jsonl](../data/mmah_top600.jsonl)
-> 总体进度：**52 / 600**（V2 底座新作 **25** 字，既有独立页 **27** 字，待制作 **548** 字）
+> 总体进度：**82 / 600**（V2 底座新作 **55** 字，既有独立页 **27** 字，待制作 **518** 字）
 
 ## 一、当前优先顺延队列（前 30 个待做高频字）
 
-31. **也** (`yě`, 3画) · 32. **你** (`nǐ`, 7画) · 33. **对** (`duì`, 5画) · 34. **生** (`shēng`, 5画) · 35. **能** (`néng`, 10画) · 36. **而** (`ér`, 6画) · 37. **子** (`zi`, 3画) · 38. **那** (`nà`, 6画) · 39. **得** (`dé`, 11画) · 40. **于** (`yú`, 3画) · 41. **着** (`zhe`, 11画) · 43. **自** (`zì`, 6画) · 44. **之** (`zhī`, 3画) · 45. **年** (`nián`, 6画) · 46. **过** (`guò`, 6画) · 47. **发** (`fā`, 5画) · 48. **后** (`hòu`, 6画) · 49. **作** (`zuò`, 7画) · 50. **里** (`lǐ`, 7画) · 51. **用** (`yòng`, 5画) · 52. **道** (`dào`, 12画) · 53. **行** (`xíng`, 6画) · 54. **所** (`suǒ`, 8画) · 55. **然** (`rán`, 12画) · 56. **家** (`jiā`, 10画) · 57. **种** (`zhǒng`, 9画) · 58. **事** (`shì`, 8画) · 59. **成** (`chéng`, 6画) · 60. **方** (`fāng`, 4画) · 61. **多** (`duō`, 6画)
+62. **经** (`jīng`, 8画) · 63. **么** (`me`, 3画) · 64. **去** (`qù`, 5画) · 65. **法** (`fǎ`, 8画) · 66. **学** (`xué`, 8画) · 67. **如** (`rú`, 6画) · 68. **都** (`dōu`, 10画) · 69. **同** (`tóng`, 6画) · 70. **现** (`xiàn`, 8画) · 71. **当** (`dāng`, 6画) · 72. **没** (`méi`, 7画) · 73. **动** (`dòng`, 6画) · 74. **面** (`miàn`, 9画) · 75. **起** (`qǐ`, 10画) · 76. **看** (`kàn`, 9画) · 77. **定** (`dìng`, 8画) · 79. **分** (`fēn`, 4画) · 80. **还** (`hái`, 7画) · 81. **进** (`jìn`, 7画) · 82. **好** (`hǎo`, 6画) · 84. **部** (`bù`, 10画) · 85. **其** (`qí`, 8画) · 86. **些** (`xiē`, 8画) · 87. **主** (`zhǔ`, 5画) · 88. **样** (`yàng`, 10画) · 89. **理** (`lǐ`, 11画) · 91. **她** (`tā`, 6画) · 92. **本** (`běn`, 5画) · 93. **前** (`qián`, 9画) · 94. **开** (`kāi`, 4画)
 
 ## 二、已完成清单（Top 600 内）
 
@@ -42,7 +42,37 @@
 | 28 | 出 | `chū` | 5 | Runtime v2 | [hanzi_chu.html](../hanzi_chu.html) |
 | 29 | 会 | `huì` | 6 | Runtime v2 | [hanzi_hui.html](../hanzi_hui.html) |
 | 30 | 可 | `kě` | 5 | Runtime v2 | [hanzi_ke.html](../hanzi_ke.html) |
+| 31 | 也 | `yě` | 3 | Runtime v2 | [hanzi_ye.html](../hanzi_ye.html) |
+| 32 | 你 | `nǐ` | 7 | Runtime v2 | [hanzi_ni.html](../hanzi_ni.html) |
+| 33 | 对 | `duì` | 5 | Runtime v2 | [hanzi_dui.html](../hanzi_dui.html) |
+| 34 | 生 | `shēng` | 5 | Runtime v2 | [hanzi_sheng.html](../hanzi_sheng.html) |
+| 35 | 能 | `néng` | 10 | Runtime v2 | [hanzi_neng.html](../hanzi_neng.html) |
+| 36 | 而 | `ér` | 6 | Runtime v2 | [hanzi_er_and.html](../hanzi_er_and.html) |
+| 37 | 子 | `zi` | 3 | Runtime v2 | [hanzi_zi.html](../hanzi_zi.html) |
+| 38 | 那 | `nà` | 6 | Runtime v2 | [hanzi_na.html](../hanzi_na.html) |
+| 39 | 得 | `dé` | 11 | Runtime v2 | [hanzi_de_gain.html](../hanzi_de_gain.html) |
+| 40 | 于 | `yú` | 3 | Runtime v2 | [hanzi_yu_at.html](../hanzi_yu_at.html) |
+| 41 | 着 | `zhe` | 11 | Runtime v2 | [hanzi_zhe_on.html](../hanzi_zhe_on.html) |
 | 42 | 下 | `xià` | 3 | 独立手写 | [hanzi_xia.html](../hanzi_xia.html) |
+| 43 | 自 | `zì` | 6 | Runtime v2 | [hanzi_zi_self.html](../hanzi_zi_self.html) |
+| 44 | 之 | `zhī` | 3 | Runtime v2 | [hanzi_zhi_of.html](../hanzi_zhi_of.html) |
+| 45 | 年 | `nián` | 6 | Runtime v2 | [hanzi_nian.html](../hanzi_nian.html) |
+| 46 | 过 | `guò` | 6 | Runtime v2 | [hanzi_guo_pass.html](../hanzi_guo_pass.html) |
+| 47 | 发 | `fā` | 5 | Runtime v2 | [hanzi_fa.html](../hanzi_fa.html) |
+| 48 | 后 | `hòu` | 6 | Runtime v2 | [hanzi_hou.html](../hanzi_hou.html) |
+| 49 | 作 | `zuò` | 7 | Runtime v2 | [hanzi_zuo.html](../hanzi_zuo.html) |
+| 50 | 里 | `lǐ` | 7 | Runtime v2 | [hanzi_li_inside.html](../hanzi_li_inside.html) |
+| 51 | 用 | `yòng` | 5 | Runtime v2 | [hanzi_yong.html](../hanzi_yong.html) |
+| 52 | 道 | `dào` | 12 | Runtime v2 | [hanzi_dao_way.html](../hanzi_dao_way.html) |
+| 53 | 行 | `xíng` | 6 | Runtime v2 | [hanzi_xing.html](../hanzi_xing.html) |
+| 54 | 所 | `suǒ` | 8 | Runtime v2 | [hanzi_suo.html](../hanzi_suo.html) |
+| 55 | 然 | `rán` | 12 | Runtime v2 | [hanzi_ran.html](../hanzi_ran.html) |
+| 56 | 家 | `jiā` | 10 | Runtime v2 | [hanzi_jia.html](../hanzi_jia.html) |
+| 57 | 种 | `zhǒng` | 9 | Runtime v2 | [hanzi_zhong_seed.html](../hanzi_zhong_seed.html) |
+| 58 | 事 | `shì` | 8 | Runtime v2 | [hanzi_shi_matter.html](../hanzi_shi_matter.html) |
+| 59 | 成 | `chéng` | 6 | Runtime v2 | [hanzi_cheng.html](../hanzi_cheng.html) |
+| 60 | 方 | `fāng` | 4 | Runtime v2 | [hanzi_fang.html](../hanzi_fang.html) |
+| 61 | 多 | `duō` | 6 | Runtime v2 | [hanzi_duo.html](../hanzi_duo.html) |
 | 78 | 天 | `tiān` | 4 | 独立手写 | [hanzi_tian_sky.html](../hanzi_tian_sky.html) |
 | 83 | 小 | `xiǎo` | 3 | 独立手写 | [hanzi_xiao.html](../hanzi_xiao.html) |
 | 90 | 心 | `xīn` | 4 | 独立手写 | [hanzi_xin.html](../hanzi_xin.html) |
@@ -67,9 +97,9 @@
 
 ## 三、分段总览（Top 1–600）
 
-### Top 1–100（已完成 34 / 100）
+### Top 1–100（已完成 64 / 100）
 
-**1:的[v2]** **2:一[v2]** **3:是[v2]** **4:不[v2]** **5:了[v2]** **6:在[v2]** **7:人** **8:有[v2]** **9:我[v2]** **10:他[v2]** **11:这[v2]** **12:个[v2]** **13:们[v2]** **14:中** **15:来[v2]** **16:上** **17:大** **18:为[v2]** **19:和[v2]** **20:国** **21:地[v2]** **22:到[v2]** **23:以[v2]** **24:说[v2]** **25:时[v2]** **26:要[v2]** **27:就[v2]** **28:出[v2]** **29:会[v2]** **30:可[v2]** 31:也 32:你 33:对 34:生 35:能 36:而 37:子 38:那 39:得 40:于 41:着 **42:下** 43:自 44:之 45:年 46:过 47:发 48:后 49:作 50:里 51:用 52:道 53:行 54:所 55:然 56:家 57:种 58:事 59:成 60:方 61:多 62:经 63:么 64:去 65:法 66:学 67:如 68:都 69:同 70:现 71:当 72:没 73:动 74:面 75:起 76:看 77:定 **78:天** 79:分 80:还 81:进 82:好 **83:小** 84:部 85:其 86:些 87:主 88:样 89:理 **90:心** 91:她 92:本 93:前 94:开 95:但 96:因 97:只 98:从 99:想 100:实
+**1:的[v2]** **2:一[v2]** **3:是[v2]** **4:不[v2]** **5:了[v2]** **6:在[v2]** **7:人** **8:有[v2]** **9:我[v2]** **10:他[v2]** **11:这[v2]** **12:个[v2]** **13:们[v2]** **14:中** **15:来[v2]** **16:上** **17:大** **18:为[v2]** **19:和[v2]** **20:国** **21:地[v2]** **22:到[v2]** **23:以[v2]** **24:说[v2]** **25:时[v2]** **26:要[v2]** **27:就[v2]** **28:出[v2]** **29:会[v2]** **30:可[v2]** **31:也[v2]** **32:你[v2]** **33:对[v2]** **34:生[v2]** **35:能[v2]** **36:而[v2]** **37:子[v2]** **38:那[v2]** **39:得[v2]** **40:于[v2]** **41:着[v2]** **42:下** **43:自[v2]** **44:之[v2]** **45:年[v2]** **46:过[v2]** **47:发[v2]** **48:后[v2]** **49:作[v2]** **50:里[v2]** **51:用[v2]** **52:道[v2]** **53:行[v2]** **54:所[v2]** **55:然[v2]** **56:家[v2]** **57:种[v2]** **58:事[v2]** **59:成[v2]** **60:方[v2]** **61:多[v2]** 62:经 63:么 64:去 65:法 66:学 67:如 68:都 69:同 70:现 71:当 72:没 73:动 74:面 75:起 76:看 77:定 **78:天** 79:分 80:还 81:进 82:好 **83:小** 84:部 85:其 86:些 87:主 88:样 89:理 **90:心** 91:她 92:本 93:前 94:开 95:但 96:因 97:只 98:从 99:想 100:实
 
 ### Top 101–200（已完成 7 / 100）
 

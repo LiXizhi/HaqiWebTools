@@ -131,7 +131,7 @@ async function main() {
     const hpSamples=[initialHP];
     for(let turn=0;turn<8;turn++) {
       if(await button('收下奖励').isVisible()) break;
-      const attack=button(`选择${schools[school][1]}`).first();
+      const attack=page.locator('.card-select:not(:disabled)').first();
       await attack.waitFor({state:'visible',timeout:45000});
       await attack.click();
       if(turn===0) result.observations.battleGuidance.selectedTarget=await page.locator('.battle-target-instruction').allTextContents();
@@ -204,3 +204,4 @@ async function main() {
   }
 }
 if(require.main===module) main().catch(error=>{console.error(error.stack);process.exitCode=1;});
+

@@ -147,7 +147,7 @@ test('training points enforce exchange prerequisites, class restrictions and ato
 
 test('deck defaults to learned cards and stages learning points until save',t=>{
     t.mock.timers.enable({apis:['setTimeout']});
-    const {content:c,dataset}=expanded(),s=A.createAdventure(c);s.xp=c.progression.xpThresholds[3];A.syncProgression(s,c);
+    const {content:c,dataset}=expanded(),s=A.createAdventure(c);s.xp=c.progression.xpThresholds[9];A.syncProgression(s,c);s.trainingPointsSpent=trainingPoints(s,c)-1;
     const h=domHelpers(),body=h.el('section');let action;
     renderDeckEditor(body,{save:s,assets:{content:c,dataset,effects:{cards:{}},skillArt:{}}},{action:value=>action=value},h);
     const all=node=>[node,...(node?.children||[]).flatMap(child=>typeof child==='object'?all(child):[])];

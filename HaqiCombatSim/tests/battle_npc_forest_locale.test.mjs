@@ -1,3 +1,4 @@
+import {firstJourneyPresentation} from '../js/first_journey_core.js';
 import {forgeCommissionAvailable,forgeCommissionPhase} from '../js/forge_commission_core.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,13 +29,13 @@ function descendants(node){return node.children.filter(n=>n&&typeof n==='object'
 for(const language of ['en','ja','ko'])test(`forest NPC commission actions render and route in ${language}`,()=>{
  const table=parseLocaleFile(fs.readFileSync(new URL(`../data/adventure/locale/${language}.txt`,import.meta.url),'utf8'));
  setTranslator(text=>lookup(text,language,{[language]:table}),language);
- const context=vm.createContext({tr,fill,setText,el:element,button:(label,run,cls)=>({...element('button',cls,label),click:run}),
+ const context=vm.createContext({firstJourneyPresentation,tr,fill,setText,el:element,button:(label,run,cls)=>({...element('button',cls,label),click:run}),
   forgeCommissionAvailable,forgeCommissionPhase,forestCommissionAvailable,forestCommissionPhase,FOREST_NPCS,npcCharacter:()=>null,art:()=>element('canvas'),createCloseButton:()=>element('button'),islandName:()=>'',
   currentQuest:()=>null,catalogStatSnapshot:()=>({}),catalogQuestsForNpc:()=>({accept:[],claim:[]}),catalogTalksForNpc:()=>[],pendingQuestTalk:()=>null,npcPurpose:()=>null,npcServices:()=>[],dialogueLearningLines:()=>[],bindDialogue(){}});
  vm.runInContext(renderSource,context);
  try{
   for(const state of states)for(const npcId of Object.values(FOREST_NPCS)){
-   const save={zone:'camp',openingJourney:{phase:'done'},forestCommission:state.commission,languageLearning:{enabled:false}},root=element('main'),calls=[];
+   const save={level:10,zone:'camp',openingJourney:{phase:'done'},forestCommission:state.commission,languageLearning:{enabled:false}},root=element('main'),calls=[];
    assert.equal(forestCommissionAvailable(save),true);assert.equal(forestCommissionPhase(save),state.phase);
    context.renderDialogue(root,{save,assets:{content:chapter}},{npcId},{close(){},panel:(...args)=>calls.push(args)});
    assert.ok(table[state.label],`${language}: missing ${state.label}`);

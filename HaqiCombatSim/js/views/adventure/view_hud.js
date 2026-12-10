@@ -470,8 +470,8 @@ function renderHudContents(root, model, cb, trackerState) {
         }
     }
 
-    if (vm.tacticsGoal) {
     if(presentation.advanced){
+    if (vm.tacticsGoal) {
         const goal = vm.tacticsGoal;
         const link = button(
             '巡夜挑战 / 战术练习',

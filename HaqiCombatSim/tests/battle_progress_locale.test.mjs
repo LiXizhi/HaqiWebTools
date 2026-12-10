@@ -26,10 +26,10 @@ for(const locale of ['zh-CN','en','ja','ko']){
     const {nodes,el,button}=fixture(),calls=[],tracker=el('div'),sidebar=el('aside');
     const goal={challengeDone:challenge,done,total:4,title:'强化术',body:'陷阱'};
     const save={level:10,inventory:{mark:marks},hunt:{wins},tacticsChallenges:{completed:Object.fromEntries(['normal','elite','boss'].slice(0,challenge).map(id=>[id,{wins:1}]))}};
-    const context=vm.createContext({tr,fill,setText,el,button,tracker,sidebar,list:el('nav'),vm:{tacticsGoal:goal},save,c:{},model:{},cb:{panel:id=>calls.push(id)},appendForestTracker(){},huntParams:()=>({level:10,exchangeCost:40}),HUNT_MARK:'mark',tacticsNextGoal:()=>goal});
+    const context=vm.createContext({tr,fill,setText,el,button,tracker,sidebar,presentation:{advanced:true},quiet:false,list:el('nav'),vm:{tacticsGoal:goal},save,c:{},model:{},cb:{panel:id=>calls.push(id)},appendForestTracker(){},huntParams:()=>({level:10,exchangeCost:40}),HUNT_MARK:'mark',tacticsNextGoal:()=>goal});
     // Execute the production blocks, including their real formatting and callbacks.
     vm.runInContext(hud.slice(hud.indexOf('    if (vm.tacticsGoal)'),hud.indexOf('    if (vm.islandExplore)')),context);
-    vm.runInContext(journal.slice(journal.indexOf('    if(!model.localSecond)'),journal.indexOf("    const toolbar=el('div','journal-filters')")),context);
+    vm.runInContext(journal.slice(journal.indexOf('    if(!quiet&&!model.localSecond)'),journal.indexOf("    const toolbar=el('div','journal-filters')")),context);
     const summaries=nodes.filter(n=>n.dataset.zh);
     assert.equal(summaries.length,3);
     for(const node of summaries){

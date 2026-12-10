@@ -1,3 +1,4 @@
+import {firstJourneyPresentation} from '../js/first_journey_core.js';
 import {forgeCommissionAvailable,forgeCommissionPhase} from '../js/forge_commission_core.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -53,7 +54,7 @@ test('rendered forest HUD translates each goal and preserves its commission acti
  }finally{setTranslator(null);}
 });
 function completedSave(status){
- const save=createAdventure(content);save.zone='camp';
+ const save=createAdventure(content);save.zone='camp';save.level=10;
  save.forestCommission={version:1,phase:'done',clearBaseline:0,...(status?{mystery:{version:1,status,route:'tracks',observed:[]}}:{})};
  return save;
 }
@@ -79,21 +80,21 @@ function npcDialogue(save,npcId,{localSecond=false}={}){
   node.classList={add(){},toggle(){}};all.push(node);return node;
  }
  const button=(label,click,cls='')=>Object.assign(el('button',cls,label),{click});
- const context=vm.createContext({forgeCommissionAvailable,forgeCommissionPhase,...forest,tr,fill,setText,el,button,art:()=>el('canvas'),npcCharacter:()=>null,
+ const context=vm.createContext({firstJourneyPresentation,forgeCommissionAvailable,forgeCommissionPhase,...forest,tr,fill,setText,el,button,art:()=>el('canvas'),npcCharacter:()=>null,
   islandName:()=>'',currentQuest:()=>null,catalogStatSnapshot:()=>({}),catalogQuestsForNpc:()=>({accept:[],claim:[]}),catalogTalksForNpc:()=>[],pendingQuestTalk:()=>null,
   npcPurpose:()=>null,npcServices:()=>[],npcHasActiveQuest:()=>false,createCloseButton:click=>button('close',click),bindDialogue(){},dialogueLearningLines:()=>[]});
  vm.runInContext(source.replace(/^import .*;\r?\n/gm,'').replace('export function','function'),context);
  context.renderDialogue(el('div'),{save,assets:{content},localSecond},{npcId},{close(){},panel:(panel,opts)=>{calls.push(panel);options.push(opts);}});
  return {all,calls,options};
 }
-test('Moni introduces the preparation letter after level eight and reopens its real hunt tab',()=>{
+test('Moni introduces the preparation letter after the opening UI unlock and reopens its real hunt tab',()=>{
  for(const phase of ['offer','challenge','report','done']){
-  const save=completedSave();save.level=8;
+  const save=completedSave();save.level=10;
   if(phase!=='offer')save.forgeCommission={version:1,phase,gatherDay:'2026-11-26'};
   const ui=npcDialogue(save,36201),entry=ui.all.find(n=>n.tag==='button'&&/修复信|修复回信|每日免费草药/.test(n.textContent));
   assert.ok(entry,phase);entry.click();assert.deepEqual(ui.calls,['equipment']);assert.equal(ui.options.length,1);assert.equal(ui.options[0].tab,'hunt');
  }
- for(const opts of [{level:7},{level:8,localSecond:true}]){
+ for(const opts of [{level:7},{level:8},{level:10,localSecond:true}]){
   const save=completedSave();save.level=opts.level;
   const ui=npcDialogue(save,36201,opts);
   assert.equal(ui.all.some(n=>n.tag==='button'&&/修复信|修复回信|每日免费草药/.test(n.textContent)),false);

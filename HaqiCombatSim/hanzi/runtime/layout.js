@@ -39,6 +39,7 @@ export function createCamera({
   const firstView = viewsWide.intro || Object.values(viewsWide)[0] || { x: anchor.x, y: anchor.y, z: 1 };
   const cam = { x: firstView.x, y: firstView.y, z: firstView.z ?? 1, orbitX: 0 };
   const cv = { x: cam.x, y: cam.y, k: 1 };
+  let move = 0, destination = 'intro';
 
   function currentLayout() {
     return portrait ? (Object.keys(tall).length ? tall : wide) : wide;
@@ -50,10 +51,15 @@ export function createCamera({
   }
 
   function resize(canvas, width, height, deviceRatio = 1, doc = globalThis.document) {
+    const wasTall = portrait;
     dpr = Math.min(Math.max(1, deviceRatio || 1), dprCap);
     sw = Math.max(1, width || 1);
     sh = Math.max(1, height || 1);
     portrait = sw < sh * portraitRatio;
+    if (portrait !== wasTall && destination) {
+      move++;
+      Object.assign(cam, view(destination));
+    }
     if (doc?.body?.classList) {
       doc.body.classList.toggle('portrait', portrait);
     }
@@ -115,10 +121,20 @@ export function createCamera({
     if (height > 0) ctx.fillRect(c.x - halfWidth, horizon, 2 * halfWidth, height);
   }
 
-  async function camTo(target, ms, tk, tweenFn, ez = ease.inOut) {
+  async function camTo(target, ms, tk, tweenFn, ez = ease.inOut, held) {
+    const serial = ++move;
+    destination = typeof target === 'string' ? target : null;
     const dst = typeof target === 'string' ? view(target) : target;
     const from = { x: cam.x, y: cam.y, z: cam.z };
+    let stopped = false;
     await tweenFn(ms, t => {
+      // Finish the shot at its current position on contact. The next move
+      // starts there, so a held finger never slips away from the object.
+      if (serial !== move || stopped) return;
+      if (held?.()) {
+        stopped = true;
+        return;
+      }
       cam.x = lerp(from.x, dst.x, t);
       cam.y = lerp(from.y, dst.y, t);
       cam.z = lerp(from.z, dst.z ?? 1, t);
@@ -139,6 +155,7 @@ export function createCamera({
     fillGround,
     camTo,
     view,
+    reset() { move++; destination = 'intro'; Object.assign(cam, view('intro'), { orbitX: 0 }); },
     get layout() { return currentLayout(); },
     get sw() { return sw; },
     get sh() { return sh; },

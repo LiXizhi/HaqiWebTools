@@ -1,6 +1,8 @@
 // Top #21 Hanzi v2 Story: 地 (dì / de) — 辽阔大地，万物安居
 // Bespoke sunlit spring prairie horizon with blooming wildflowers & soaring kite on hanzi-runtime@2.0.0. Design card: hanzi/docs/top021_di.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'di',
   glyph: '地',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'harvest');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -166,6 +169,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#3b2b1d');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 0.8);
@@ -258,6 +262,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Seal "土 + 也" -> Kaishu "地"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

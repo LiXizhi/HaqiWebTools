@@ -1,6 +1,8 @@
 // Top #55 Hanzi v2 Story: 然 (rán) — 星谷篝火，照见自然
 // Bespoke deep-indigo starry mountain meadow with four lively golden-amber bonfire flames on hanzi-runtime@2.0.0. Design card: hanzi/docs/top055_ran.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'ran',
   glyph: '然',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'night');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -161,6 +164,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#142126');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -223,6 +227,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Upper components + 4-flame base 火/灬 -> Kaishu "然"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

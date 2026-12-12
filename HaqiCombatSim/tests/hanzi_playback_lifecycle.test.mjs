@@ -115,6 +115,19 @@ function voices() {
   return { win, voice, synth, phrases };
 }
 
+test('new polyphones get a phrase for the lesson reading only', async () => {
+  const { win } = voices();
+  const sound = createSound({ win });
+  for (const [glyph, pinyin, expected] of [
+    ['只', 'zhī', '一只鸟'], ['都', 'dōu', '全都'], ['么', 'me', '什么'],
+    ['长', 'zhǎng', '长大'], ['重', 'zhòng', '轻重'], ['应', 'yīng', '应该'],
+  ]) {
+    assert.equal((await sound.narrate(glyph, { kind: 'glyph', pinyin })).text, expected);
+  }
+  assert.equal((await sound.narrate('古都', { kind: 'word' })).text, '古都');
+  sound.close();
+});
+
 test('narration uses the selected reading in context, preserves whole words, and has an independent mute', async () => {
   const { win, synth, voice, phrases } = voices();
   const sound = createSound({ win });

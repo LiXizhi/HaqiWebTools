@@ -2,7 +2,7 @@
 
 本目录存放面向儿童与跨产品复用的汉字互动故事页（`hanzi_<拼音>.html`）。每个汉字动画既可以**独立打开或嵌入外网多个产品播放**，也可以通过统一的 `window.parent.postMessage` 协议无缝接入游戏内的**字源岛任务（文字记忆）**与**汉字字典**。
 
-当前正式页面：门（`hanzi_men.html`）、休（`hanzi_xiu.html`）、森（`hanzi_sen.html`）、光（`hanzi_guang.html`）、国（`hanzi_guo.html`）、雨（`hanzi_yu.html`）、明（`hanzi_ming.html`）、武（`hanzi_wu.html`）。在线入口：[hanzi_index.html](./hanzi_index.html)（`<https://cdn.keepwork.com/keepwork/cdn/hanzi/hanzi_index.html>`）。
+**新作和精修先读[汉字互动动画设计与验收规范](./docs/animation-design-standard.md)**，对照场景图和动作分解图，按[单字设计卡](./docs/design-card-template.md)逐字设计、实现和验收。完整目录见[本地索引](./hanzi_index.html)与[在线入口](https://cdn.keepwork.com/keepwork/cdn/hanzi/hanzi_index.html)。
 
 ---
 
@@ -21,6 +21,8 @@
 - 后续所有发送给 `parent` 的消息均携带绑定的 `entryId` 与 `sessionId`，并以 `context.origin` 作为 `targetOrigin`。
 
 ### 3. 生命周期事件：`written`（完成书写）与 `completed`（故事结束）
+以下是完整故事的协议约定。v2 的分段预览、直接描红、演示与跳章按[播放模式](./docs/runtime-v2-playback.md)处理。事件由 `runtime/runner.js` 统一派发，故事模块不直接发消息。
+
 - **`window.haqiHanziWritten()` -> `{ type: 'written' }`**：
   - 在用户（或笔画演示）**刚完成动画内的描字/书写环节**时立即调用（例如 `sceneTrace` / `sWrite` / `finishStroke` 全部笔画完成时；若某字为自动书写演示如 `hanzi_guo.html` 的 `sceneJian`，则在演示书写完成时调用）。
   - 字源岛任务与汉字字典收到 `type: 'written'` 后，立即将该字的书写练习计为已完成并发放书写奖励。
@@ -43,7 +45,7 @@
 ## 二、先定故事，再定技术
 
 - 核对汉字的读音、含义、部件和笔顺。真实字源、教学约定和艺术化想象要分清；画面隐喻不能冒充文字学事实。
-- 用一句话写清本字的情感和动作主题，再安排「引子 → 探索 → 变化 → 成字 → 亲手写字 → 余韵」六段分镜。每一段都让孩子看见或完成一个变化，避免连续播放很久却没有参与点。
+- 用一句话写清本字的情感和动作主题。书法片头后安排「初见 → 探索 → 变化 → 成字 → 亲手写字 → 三组词意 → 余韵」。检查两次核心操作的动作前、接触时、完成后三帧，确保每张词卡的例句与画面一致。
 - 让物件、人物和动作逐步组成字的结构。成字转场应当是故事的结果，不能在最后突然叠上一张汉字图片。
 - 页面标题、拼音、提示、旁白和结尾都服务于同一个字。用户可见文案使用简短、自然的中文，不堆百科知识，不使用 emoji。
 - 先画出桌面宽屏和手机竖屏的构图草图，再选择 Canvas 2D 或 3D。技术应服务于字形和叙事；简单、清楚的 2D 比勉强加入 3D 更合适。
@@ -66,8 +68,8 @@
 
 ## 五、新增或更新故事的流程
 
-1. 在本目录编写或更新 `hanzi_<拼音>.html`，接入 `<head>` 中的 Haqi H5 Protocol v1 脚本，在描字完成处调用 `window.haqiHanziWritten?.()`，在尾声完成处调用 `window.haqiHanziComplete()`，字幕与动态 UI 分别接入 `haqiHanziCaption` / `haqiHanziUi`。
-2. 如该字用于游戏字典或字源岛任务，在 `js/adventure_dictionary.js` 的 `localAnimations` 中登记本地路径映射，并在 `data/adventure/locale/en.txt`、`ja.txt`、`ko.txt` 中补齐新增字幕与 UI 词条。
+1. 先写或更新 `docs/` 下的单字卡。v2 编辑 `stories/story_<id>.mjs`，从 `HaqiCombatSim` 目录运行 `npm run hanzi:build` 内联协议和播放器，生成 `hanzi_<id>.html`。旧版手写页按第一节接入协议。
+2. 如该字用于游戏字典或字源岛任务，核对 `js/hanzi/hanzi_story_animations.js` 中的本地映射和相应字典条目。所有新增字幕与 UI 词条均补齐 `data/adventure/locale/en.txt`、`ja.txt`、`ko.txt`。
 3. 在 [hanzi_index.html](./hanzi_index.html) 的 `<nav class="list">` 中加入或更新入口。
-4. 本地验证：独立打开页面验证开场、互动、描字、重播；在游戏字典与字源岛中验证 `ready -> init -> translate -> written -> completed` 消息流、双语字幕与单语 UI 切换；运行 `npm run test:battle` 与 `npm run locale:check`。
+4. 运行 `npm run hanzi:check`、`npm run hanzi:qa -- --page <id>`，按设计规范常速复看、转屏并记录结果。独立验证开场、互动、描字、重播，在游戏字典与字源岛验证完整消息流、双语字幕与单语 UI。运行 `npm run test:battle` 与 `npm run locale:check`。
 5. 需要发布到 CDN 时，按 [AGENT.md](./AGENT.md) 中的七牛上传流程显式指定 `--prefix keepwork/cdn/hanzi/` 上传（除非用户明确要求，平时修改不自动上传）。

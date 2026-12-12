@@ -1,6 +1,8 @@
 // Top #45 Hanzi v2 Story: 年 (nián) — 金禾满场，灯火丰年
 // Bespoke golden autumn harvest courtyard stacked with ripe sheaves & festive red lanterns on hanzi-runtime@2.0.0. Design card: hanzi/docs/top045_nian.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'nian',
   glyph: '年',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'harvest');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -159,6 +162,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#2a1811');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -224,6 +228,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Oracle-bone ripe grain 禾 above person 人 carrying harvest -> Kaishu "年"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

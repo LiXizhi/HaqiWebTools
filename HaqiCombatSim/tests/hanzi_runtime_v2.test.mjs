@@ -450,7 +450,7 @@ test('Phase 3/4 proof: built v2 pilot story runs all 5 scenes cleanly with balan
   }
 });
 
-test('Top 600 frequency catalog, 600-char dataset, GB override (必), and Top 1-61 V2 stories end-to-end', async () => {
+test('Top 600 frequency catalog, GB override (必), and Top 1–150 V2 stories end-to-end', async () => {
   const top600 = JSON.parse(read('hanzi/data/top600_frequency.json'));
   const chars = JSON.parse(read('hanzi/data/characters.json'));
   assert.equal(top600.count, 600);
@@ -470,8 +470,7 @@ test('Top 600 frequency catalog, 600-char dataset, GB override (必), and Top 1-
   assert.equal(chars.characters['必'].gbOrderStatus, 'overridden');
   assert.deepEqual(chars.characters['必'].strokeNames, ['点', '卧钩', '点', '撇', '点']);
 
-  // Top 1-61 must all be completed continuously (55 V2 + 6 legacy: 人中上大国下)
-  for (let i = 0; i < 61; i++) {
+  for (let i = 0; i < 150; i++) {
     assert.notEqual(top600.entries[i].status, 'pending', `Top ${i + 1} (${top600.entries[i].character}) should be completed`);
   }
 
@@ -539,6 +538,22 @@ test('Top 600 frequency catalog, 600-char dataset, GB override (必), and Top 1-
     ['yao_herb', '药', ['sOpen', 'sGather', 'sSteep', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['yi_med', '医', ['sOpen', 'sLight', 'sCare', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
   ];
+  for (const entry of top600.entries.slice(61, 150)) {
+    const { character: glyph, rank, file } = entry;
+    if ('天小心日明知手'.includes(glyph)) continue;
+    assert.equal(entry.status, 'completed-v2', glyph);
+    const id = file.match(/^hanzi\/hanzi_([a-z_]+)\.html$/)[1];
+    const { meta } = await import('../hanzi/stories/story_' + id + '.mjs');
+    assert.equal(meta.rank, rank, glyph);
+    assert.equal(meta.glyph, glyph);
+    assert.equal(meta.pinyin, chars.characters[glyph].pinyin, glyph);
+    assert.equal(chars.characters[glyph].strokeNamesVerified, true, glyph);
+    assert.ok(read('hanzi/docs/top' + String(rank).padStart(3, '0') + '_' + id + '.md').includes(glyph));
+    assert.ok(meta.compare.includes(glyph), glyph);
+    assert.equal(meta.words.length, 3, glyph);
+    for (const text of meta.words) assert.ok(text.split('：')[0].includes(glyph), text);
+    v2Batch.push([id, glyph, ['sOpen', 'sExplore', 'sChange', 'sGlyph', 'sWrite', 'sWords', 'sFinale']]);
+  }
   for (const [id, glyph, expectedScenes] of v2Batch) {
     const fileName = `hanzi_${id}.html`;
     assert.ok(indexHtml.includes(`href="${fileName}"`), `missing ${fileName} in hanzi_index.html`);

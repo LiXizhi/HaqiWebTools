@@ -639,12 +639,30 @@
     },
     "经": {
       "pinyin": "jīng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "jìng",
+          "note": "经纱（作动词，指织布前绷齐梳理纱线）"
+        }
+      ],
       "audio": null
     },
     "么": {
       "pinyin": "me",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "yāo",
+          "note": "旧同“幺”"
+        },
+        {
+          "pinyin": "mó",
+          "note": "幺么（细小）"
+        },
+        {
+          "pinyin": "ma",
+          "note": "同“吗”，用在问句末尾"
+        }
+      ],
       "audio": null
     },
     "去": {
@@ -669,12 +687,22 @@
     },
     "都": {
       "pinyin": "dōu",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "dū",
+          "note": "首都、古都"
+        }
+      ],
       "audio": null
     },
     "同": {
       "pinyin": "tóng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "tòng",
+          "note": "胡同（也读轻声）"
+        }
+      ],
       "audio": null
     },
     "现": {
@@ -684,12 +712,22 @@
     },
     "当": {
       "pinyin": "dāng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "dàng",
+          "note": "恰当、当作"
+        }
+      ],
       "audio": null
     },
     "没": {
       "pinyin": "méi",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "mò",
+          "note": "淹没、沉没"
+        }
+      ],
       "audio": null
     },
     "动": {
@@ -709,7 +747,12 @@
     },
     "看": {
       "pinyin": "kàn",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "kān",
+          "note": "看门、看守"
+        }
+      ],
       "audio": null
     },
     "定": {
@@ -719,12 +762,22 @@
     },
     "分": {
       "pinyin": "fēn",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "fèn",
+          "note": "本分、分量"
+        }
+      ],
       "audio": null
     },
     "还": {
       "pinyin": "hái",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "huán",
+          "note": "归还、还书"
+        }
+      ],
       "audio": null
     },
     "进": {
@@ -734,7 +787,12 @@
     },
     "好": {
       "pinyin": "hǎo",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "hào",
+          "note": "爱好、好学"
+        }
+      ],
       "audio": null
     },
     "部": {
@@ -744,12 +802,22 @@
     },
     "其": {
       "pinyin": "qí",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "jī",
+          "note": "郦食其（人名）"
+        }
+      ],
       "audio": null
     },
     "些": {
       "pinyin": "xiē",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "suò",
+          "note": "《楚辞·招魂》中的句末语气词"
+        }
+      ],
       "audio": null
     },
     "主": {
@@ -799,12 +867,22 @@
     },
     "只": {
       "pinyin": "zhī",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "zhǐ",
+          "note": "只有、只是"
+        }
+      ],
       "audio": null
     },
     "从": {
       "pinyin": "cóng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "zòng",
+          "note": "古同“纵”，合纵（旧写合从）"
+        }
+      ],
       "audio": null
     },
     "想": {
@@ -834,7 +912,12 @@
     },
     "无": {
       "pinyin": "wú",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "mó",
+          "note": "南无"
+        }
+      ],
       "audio": null
     },
     "力": {
@@ -849,17 +932,36 @@
     },
     "与": {
       "pinyin": "yǔ",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "yù",
+          "note": "参与"
+        },
+        {
+          "pinyin": "yú",
+          "note": "古同“欤”，用于句末"
+        }
+      ],
       "audio": null
     },
     "长": {
       "pinyin": "zhǎng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "cháng",
+          "note": "长短、长城"
+        }
+      ],
       "audio": null
     },
     "把": {
       "pinyin": "bǎ",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "bà",
+          "note": "刀把儿、话把儿"
+        }
+      ],
       "audio": null
     },
     "机": {
@@ -944,7 +1046,12 @@
     },
     "正": {
       "pinyin": "zhèng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "zhēng",
+          "note": "正月"
+        }
+      ],
       "audio": null
     },
     "业": {
@@ -959,7 +1066,16 @@
     },
     "将": {
       "pinyin": "jiāng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "jiàng",
+          "note": "将领"
+        },
+        {
+          "pinyin": "qiāng",
+          "note": "将进酒（古代用法）"
+        }
+      ],
       "audio": null
     },
     "两": {
@@ -974,7 +1090,12 @@
     },
     "间": {
       "pinyin": "jiān",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "jiàn",
+          "note": "间隔、相间"
+        }
+      ],
       "audio": null
     },
     "由": {
@@ -999,12 +1120,22 @@
     },
     "重": {
       "pinyin": "zhòng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "chóng",
+          "note": "重复、重新"
+        }
+      ],
       "audio": null
     },
     "并": {
       "pinyin": "bìng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "bīng",
+          "note": "并州（古地名）"
+        }
+      ],
       "audio": null
     },
     "物": {
@@ -1014,7 +1145,12 @@
     },
     "应": {
       "pinyin": "yīng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "yìng",
+          "note": "回应、答应"
+        }
+      ],
       "audio": null
     },
     "战": {
@@ -1029,7 +1165,12 @@
     },
     "头": {
       "pinyin": "tóu",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "tou",
+          "note": "石头、木头（后缀读轻声）"
+        }
+      ],
       "audio": null
     },
     "文": {
@@ -1039,7 +1180,12 @@
     },
     "体": {
       "pinyin": "tǐ",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "tī",
+          "note": "体己"
+        }
+      ],
       "audio": null
     },
     "政": {

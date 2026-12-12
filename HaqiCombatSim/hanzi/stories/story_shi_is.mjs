@@ -1,6 +1,8 @@
 // Top #3 Hanzi v2 Story: 是 (shì) — 日正中天，校准光影
 // Bespoke Han-dynasty bronze sundial terrace world on hanzi-runtime@2.0.0. Design card: hanzi/docs/top003_shi_is.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'shi_is',
   glyph: '是',
@@ -58,9 +60,108 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'sun');
   const { TAU, lerp, clamp, ease, mixCol, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
+
+  function terrace(p,g,d,edge,t,light) {
+    const {path,line,box,wash,oval} = p;
+    g.save();
+    g.translate(d.cx,d.cy);
+    box(-1220,50,2440,1050,wash(0,50,0,358,'#bfa877','#516572','#172e42','#081725'));
+    for(let i=-6;i<=6;i++) line([135*i,50,400*i,450],'#11233780',3);
+    for(const y of [66,104,172,307]) {
+      box(-1220,y,2440,5,'#15243284');
+      box(-1220,y+5,2440,2,'#ffe8b935');
+    }
+    for(const sign of [-1,1]) {
+      g.save();
+      g.scale(sign,1);
+      // Stone balusters in perspective, with the warm face towards the dial.
+      const marble = wash(0,-46,0,60,'#f6daa2','#778b89','#324654');
+      box(96,-36,1130,12,marble,2,'#e0c995',2);
+      box(96,-24,1130,6,'#334755');
+      for(let x=180;x<1200;x+=48) {
+        box(x,-18,12,67,marble,2);
+        box(x-4,-14,20,5,'#a5a58c');
+      }
+      box(136,28,1100,24,marble,3);
+      line([136,27,1200,27],'#f9d193',2);
+      for(let i=0;i<4;i++) {
+        g.save();
+        g.translate(edge+203*i,0);
+        const stone = wash(-28,0,28,0,'#eed1a0','#929987','#425c6a','#1e3749');
+        box(-25,-95,50,149,stone,3,'#354c56',2);
+        box(-12,-50,24,76,'#2e4955',4,'#cfb17a',1.5);
+        line([0,-38,8,-17,0,7,-8,-17,0,-38],'#bf9964',2);
+        for(const y of [-89,-75,34,49])box(-34,y,68,11,stone,2,'#6c695d',2);
+        oval(0,-109,18,21,'#b2b49b',0,'#ffda8c',2);
+        path('M-25-115Q-19-88 0-89Q20-88 25-115L12-100L0-114L-11-100Z',stone);
+        g.restore();
+      }
+      // Silhouettes of swallows bank across the saddle.
+      for(let i=0;i<3;i++) {
+        const phase = .11*t+i*.09 + sign*.77;
+        g.save();
+        g.translate(420+Math.sin(phase)*200+i*24,-349+45*Math.cos(phase*2)+i*19);
+        g.rotate(.21*Math.sin(phase*2));
+        g.scale(.8-.12*i, .8-.12*i);
+        const lift = -13*Math.sin(4.2*t+i);
+        g.beginPath();
+        g.moveTo(-23,lift);g.quadraticCurveTo(-6,-8,0,0);g.quadraticCurveTo(6,-9,24,lift);
+        g.quadraticCurveTo(10,lift+4,2,4);g.lineTo(3,9);g.lineTo(-2,4);
+        g.quadraticCurveTo(-10,lift+4,-23,lift);
+        g.fillStyle='#203747';g.fill();g.restore();
+      }
+      g.restore();
+    }
+    if(light>0) p.glow(0,-165,650,'#ffc870',light*.3);
+    g.restore();
+  }
+
+  function bronze(p,g,d,w,t) {
+    const {wash,line,oval,glow,path} = p;
+    const {rx:a,ry:b} = d;
+    g.save();
+    g.translate(d.cx,d.cy);
+    const brass = wash(-a,0,a,0,'#62402a','#f5bf64','#986238','#ffe7a3','#b57e47','#57301e','#dcac61');
+    const base = wash(-a,0,a,0,'#1b2d38','#244c53','#588080','#203944','#0d222e');
+    const jade = wash(0,-b,0,b,'#eac489','#537d75','#133c49','#0d2032','#2c6769');
+    oval(0,114,a*1.45,b*.86,'#000b173e');
+    for(const [y,r,fill] of [[84,.94,base],[76,.95,brass],[72,.95,base],[64,.84,base],[54,.86,brass],[49,.86,base],[30,.98,brass],[24,1,base],[7,1,brass]]) {
+      oval(0,y,a*r,b*r,fill,0,'#171e24',2);
+    }
+    for(let i=0;i<40;i++) {
+      const u=Math.PI*(i+.5)/40, x=Math.cos(u)*a*.99, y=Math.sin(u)*b+13;
+      const r=Math.sin(u)*6;
+      line([x-r,y,x,y-6,x+r,y,x,y+6,x-r,y],'#dea863',1.6);
+    }
+    oval(0,0,a,b,jade,0,brass,6);
+    for(const r of [.97,.91,.73,.695,.47,.29])oval(0,0,a*r,b*r,null,0,brass,r===.73?3:1.5);
+    for(let k=0;k<96;k++) {
+      const u=k/96*TAU-Math.PI/2, x=a*Math.cos(u), y=b*Math.sin(u);
+      const major=k%8===0, r=major?.72:k%4===0?.81:.87;
+      line([x*r,y*r,x*.945,y*.945],major?'#fff2bd':'#dcb173',major?3:1.3);
+      if(major) {
+        line([x*.29,y*.29,x*.69,y*.69],'#fdd19b59',1.5);
+        oval(x*.815,y*.815,8,5,'#1d544e',0,'#f2c372',2);
+        oval(x*.815-1,y*.815-1,3,2,'#b8efcc');
+      }
+      const flash=1-Math.abs(Math.min(k,96-k)/48-w.noonGlow*1.16)/.17;
+      if(w.noonGlow && flash>0) {
+        glow(x*.89,y*.89,major?35:15,'#ffcf5b',flash*.73);
+        oval(x*.89,y*.89,major?5:2,major?3:1.6,'#fff8c5');
+      }
+    }
+    for(const sign of [-1,1]) {
+      g.save();g.scale(sign,1);
+      path('M81 0 Q118-13 186 0 Q118 13 81 0L116-3Q130 1 116 3Z',brass);
+      g.restore();
+    }
+    glow(-Math.sin(w.tilt)*a,-.55*b,119,'#fff8ad',.20+.045*Math.cos(t*2));
+    g.restore();
+  }
 
   return {
     ...meta,
@@ -80,17 +181,17 @@ export default function createStory(RT, CHAR_DATA) {
       },
       viewsWide: {
         intro: { x: 1200, y: 495, z: 1.0 },
-        align: { x: 1200, y: 520, z: 1.06 },
-        noon: { x: 1200, y: 485, z: 1.02 },
-        glyph: { x: 1200, y: 465, z: 1.08 },
+        align: { x: 1200, y: 506, z: 1.17 },
+        noon: { x: 1200, y: 478, z: 1.11 },
+        glyph: { x: 1200, y: 465, z: 1.29 },
         words: { x: 1200, y: 475, z: 1.02 },
         finale: { x: 1200, y: 495, z: 0.98 },
       },
       viewsTall: {
         intro: { x: 1200, y: 530, z: 1.0 },
-        align: { x: 1200, y: 560, z: 1.04 },
+        align: { x: 1200, y: 527, z: 1.22 },
         noon: { x: 1200, y: 520, z: 1.0 },
-        glyph: { x: 1200, y: 525, z: 1.06 },
+        glyph: { x: 1200, y: 525, z: 1.19 },
         words: { x: 1200, y: 520, z: 1.0 },
         finale: { x: 1200, y: 535, z: 0.96 },
       },
@@ -107,6 +208,7 @@ export default function createStory(RT, CHAR_DATA) {
         wordIdx: -1,
         wordFade: 0,
         chimes: [],
+        returning: false,
       };
     },
     reset(ctx) {
@@ -121,35 +223,37 @@ export default function createStory(RT, CHAR_DATA) {
         wordIdx: -1,
         wordFade: 0,
         chimes: [],
+        returning: false,
       });
     },
     update(ctx, dt) {
       const W = ctx.state;
+      if (W.returning) {
+        W.tilt *= ctx.flags.reduceMotion ? 0 : Math.exp(-dt * .0046);
+        if (Math.abs(W.tilt) < .007) {
+          W.tilt = 0;
+          W.returning = false;
+          W.chimes.push({t:0});
+        }
+      }
       for (let i = W.chimes.length - 1; i >= 0; i--) {
         W.chimes[i].t += dt * 0.0014;
         if (W.chimes[i].t >= 1) W.chimes.splice(i, 1);
       }
     },
-    drawSketch(g, W, opacity = 1) {
-      g.save();
-      g.globalAlpha = W.sealAlpha * opacity;
-      g.strokeStyle = '#ffe59c';
-      g.lineWidth = 3.2;
-      g.lineCap = 'round';
-      g.lineJoin = 'round';
-      // Top "日"
-      g.beginPath();
-      if (g.roundRect) g.roundRect(34, 12, 32, 26, 7);
-      else g.rect(34, 12, 32, 26);
-      g.moveTo(42, 25); g.lineTo(58, 25);
-      // Bottom "正" (top bar + upright stem + foot)
-      g.moveTo(22, 49); g.lineTo(78, 49);
-      g.moveTo(50, 49); g.lineTo(50, 82);
-      g.moveTo(50, 65); g.lineTo(68, 65);
-      g.moveTo(33, 60); g.lineTo(33, 82);
-      g.moveTo(18, 84); g.lineTo(84, 84);
-      g.stroke();
-      g.restore();
+    morphSource({layout:{dial:d,sun}}) {
+      const h = sun.y-d.cy, r = sun.r, x = d.rx, y = d.ry;
+      return { origin:[d.cx,d.cy], rows:[
+        [[0,h-r,-r*.74,h-.72*r,-r,h,-r*.72,h+r*.74,0,h+r],[34,12,34,38]],
+        [[0,h-r,r*.7,h-.72*r,r,h,r*.72,h+r*.74,0,h+r],[34,12,66,12,66,38]],
+        [[-r,h,r,h],[34,25,66,25]],
+        [[-r*.7,h+r*.74,0,h+r,r*.7,h+r*.74],[34,38,66,38]],
+        [[-x,0,-x*.7,-y*.7,0,-y,x*.7,-y*.7,x,0],[19,48,81,48]],
+        [[0,-128,0,0,0,y*.72],[50,48,50,80]],
+        [[0,0,x*.69,0],[50,63,71,63]],
+        [[0,y*.72,-x*.45,y*.85,-x,y*.24],[35,59,32,74,19,86]],
+        [[0,y*.72,x*.45,y*.85,x,y*.24],[35,67,51,80,63,85,85,85]],
+      ].map(([a,b],i)=>[a,b,i<4?'#fff9db':'#e1a75b',i<4?'#ffdf83':'#b4eadb'])};
     },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
@@ -164,6 +268,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, mixCol('#10232e', '#1c404b', W.noonGlow));
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      const pen = surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -173,14 +278,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.save();
         g.globalAlpha = sceneVis;
 
-        // Observatory stone pillars & terrace steps
-        g.fillStyle = '#142934';
-        camera.fillGround(g, dial.cy + 68);
-        g.fillStyle = '#1c3745';
-        g.fillRect(480, dial.cy + 36, 1440, 44);
-        g.strokeStyle = 'rgba(156,224,210,0.22)';
-        g.lineWidth = 2;
-        g.strokeRect(480, dial.cy + 36, 1440, 44);
+        const t = ctx.flags.reduceMotion ? 0 : clock/1000;
+        terrace(pen,g,dial,portrait?285:460,t,W.noonGlow);
 
         // Noon sun position shifts slightly with tilt
         const sx = sun.x - Math.sin(W.tilt) * 260;
@@ -220,38 +319,9 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillStyle = '#fff5cf';
         g.beginPath(); g.arc(sx, sy, sun.r, 0, TAU); g.fill();
 
-        // Bronze & blue-stone sundial disc
-        g.fillStyle = '#244550';
-        g.beginPath();
-        g.ellipse(dial.cx, dial.cy + 14, dial.rx, dial.ry, 0, 0, TAU);
-        g.fill();
-
-        const disc = g.createRadialGradient(dial.cx, dial.cy - 20, 12, dial.cx, dial.cy, dial.rx);
-        disc.addColorStop(0, mixCol('#355e67', '#4e888a', W.noonGlow));
-        disc.addColorStop(0.82, '#24454e');
-        disc.addColorStop(1, '#193138');
-        g.fillStyle = disc;
-        g.beginPath();
-        g.ellipse(dial.cx, dial.cy, dial.rx, dial.ry, 0, 0, TAU);
-        g.fill();
-        g.strokeStyle = mixCol('rgba(156,224,210,0.48)', '#f7c957', W.noonGlow);
-        g.lineWidth = 3.5;
-        g.stroke();
-
-        // Twelve hour ticks around dial
-        for (let k = 0; k < 12; k++) {
-          const ang = (k / 12) * TAU - Math.PI / 2;
-          const isMeridian = k === 0 || k === 6;
-          const rIn = isMeridian ? 0.68 : 0.78;
-          g.strokeStyle = isMeridian
-            ? mixCol('rgba(247,201,87,0.75)', '#fff3c4', W.noonGlow)
-            : `rgba(156,224,210,${(0.38 + W.noonGlow * 0.45).toFixed(3)})`;
-          g.lineWidth = isMeridian ? 4 : 2;
-          g.beginPath();
-          g.moveTo(dial.cx + Math.cos(ang) * dial.rx * rIn, dial.cy + Math.sin(ang) * dial.ry * rIn);
-          g.lineTo(dial.cx + Math.cos(ang) * dial.rx * 0.94, dial.cy + Math.sin(ang) * dial.ry * 0.94);
-          g.stroke();
-        }
+        pen.oval(sx,sy,sun.r+10,sun.r+10,null,0,'#ffeaaaab',1.7);
+        pen.oval(sx,sy,sun.r+16,sun.r+16,null,0,'#fff9d453',1.3);
+        bronze(pen,g,dial,W,t);
 
         // Meridian target groove (straight north-south line)
         g.strokeStyle = `rgba(255,232,162,${(0.45 + aligned * 0.55).toFixed(3)})`;
@@ -264,7 +334,7 @@ export default function createStory(RT, CHAR_DATA) {
         g.setLineDash([]);
 
         // Cast shadow & bronze gnomon needle
-        const shAng = Math.PI / 2 + W.tilt * 1.45;
+        const shAng = Math.PI / 2 - W.tilt * 1.45;
         const shX = dial.cx + Math.cos(shAng) * dial.rx * 0.72;
         const shY = dial.cy + Math.sin(shAng) * dial.ry * 0.72;
         g.strokeStyle = aligned > 0.85 ? 'rgba(255,235,168,0.92)' : 'rgba(9,19,26,0.68)';
@@ -278,16 +348,20 @@ export default function createStory(RT, CHAR_DATA) {
         // Bronze gnomon pin tilting toward upright
         const tipX = dial.cx + Math.sin(W.tilt) * 110;
         const tipY = dial.cy - Math.cos(W.tilt) * 128;
-        g.strokeStyle = '#f2c76e';
-        g.lineWidth = 8;
-        g.beginPath();
-        g.moveTo(dial.cx, dial.cy);
-        g.lineTo(tipX, tipY);
-        g.stroke();
-        g.fillStyle = '#fff3cf';
-        g.beginPath();
-        g.arc(tipX, tipY, 9, 0, TAU);
-        g.fill();
+        g.save();
+        g.translate(dial.cx,dial.cy);
+        const brass = pen.wash(-19,0,19,0,'#69401b','#ffdc89','#fff7cb','#b07030','#602912');
+        pen.oval(0,0,38,16,'#222d30',0,brass,4);
+        pen.oval(0,-6,31,14,brass);
+        g.rotate(Math.atan2(tipX-dial.cx,dial.cy-tipY));
+        const height=Math.hypot(tipX-dial.cx,tipY-dial.cy);
+        g.scale(1,height/128);
+        pen.path('M-20-8L-7-109L0-128L7-109L20-8Q0 0-20-8Z',brass,'#49301d',2);
+        pen.line([0,-117,0,-9],'#fffddf',2);
+        pen.oval(0,-113,12,6,brass);
+        pen.oval(0,-128,8,10,'#94d9ca',0,'#fff5b0',3);
+        pen.glow(0,-128,32,'#ffec8c',.5+aligned*.3);
+        g.restore();
 
         // Chime light rings
         for (const ch of W.chimes) {
@@ -300,6 +374,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.restore();
       }
 
+      surroundings.finish(ctx);
+
       // sGlyph: Small-seal "日 + 正" -> Kaishu "是"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {
         const gl = layout.gl;
@@ -307,10 +383,6 @@ export default function createStory(RT, CHAR_DATA) {
         g.translate(gl.cx, gl.cy);
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
-        if (W.sealAlpha > 0.01) {
-          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
-          if (opacity > 0) this.drawSketch(g, W, opacity);
-        }
         if (W.kaiAlpha > 0.01) {
           g.save();
           g.globalAlpha = W.kaiAlpha;
@@ -410,6 +482,7 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.action(null);
           ctx.hint(null);
           ctx.mode(null);
+          this.onPointer = null;
           const fromTilt = ctx.state.tilt;
           await ctx.tween(680 * ctx.flags.motionScale, t => {
             ctx.state.tilt = lerp(fromTilt, 0, ease.out(t));
@@ -435,9 +508,9 @@ export default function createStory(RT, CHAR_DATA) {
         id: 'sGlyph',
         label: '成字',
         async enter(ctx, tk) {
-          ctx.bg(ctx.camTo('glyph', 800, tk));
-          await ctx.tween(750 * ctx.flags.motionScale, t => {
-            ctx.state.morphFade = t;
+          ctx.bg(ctx.camTo('glyph', 1860, tk));
+          await ctx.tween(1860 * ctx.flags.motionScale, t => {
+            ctx.state.morphFade = RT.smooth((t-.23)/.77);
             ctx.state.veil = t * 0.65;
             ctx.state.sealAlpha = t;
           }, tk);
@@ -461,6 +534,7 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.writeStage.glyphAlpha = 1 - t;
             ctx.writeStage.stampProgress = 1 - t;
             ctx.state.veil = lerp(0.65, 0.3, t);
+            ctx.state.morphFade = lerp(1,.35,t);
           }, tk);
           const rows = [
             '是非：像阳光照出直影，分清什么是对、什么是错。',
@@ -485,13 +559,15 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.bg(ctx.camTo('finale', 850, tk));
           await ctx.tween(750 * ctx.flags.motionScale, t => {
             ctx.state.veil = lerp(0.3, 0, t);
-            ctx.state.morphFade = 1 - t;
+            ctx.state.morphFade = .35 * (1 - t);
           }, tk);
           ctx.sound.bell(ctx.sound.NOTE.D5, 0.09);
           ctx.mode('play');
           ctx.hint('轻点石盘，转动阳光看影子归正');
           this.onPointer = (c, ev) => {
+            if (ev.type === 'up' || ev.type === 'cancel') c.state.returning = true;
             if (ev.type !== 'down' && ev.type !== 'move') return;
+            c.state.returning = false;
             const dx = (ev.world.x - c.layout.dial.cx) / 300;
             c.state.tilt = clamp(dx, -0.6, 0.6);
             if (ev.type === 'down') {

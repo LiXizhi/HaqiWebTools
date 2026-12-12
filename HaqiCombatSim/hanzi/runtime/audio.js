@@ -22,6 +22,12 @@ const HANZI_READING_EXAMPLES = {
   '了le': '好了', '脉mài': '山脉', '那nà': '那里', '说shuō': '说话',
   '为wèi': '为了', '行xíng': '行走', '要yào': '重要', '有yǒu': '有趣',
   '这zhè': '这里', '着zhe': '看着', '种zhǒng': '种子', '子zǐ': '子女',
+  '经jīng': '经线', '么me': '什么', '都dōu': '全都', '同tóng': '相同',
+  '当dāng': '应当', '没méi': '没有', '看kàn': '看见', '分fēn': '分开',
+  '还hái': '还有', '好hǎo': '美好', '其qí': '其中', '只zhī': '一只鸟',
+  '长zhǎng': '长大', '把bǎ': '把手', '与yǔ': '我与你',
+  '正zhèng': '正好', '将jiāng': '将来', '间jiān': '中间', '重zhòng': '轻重',
+  '并bìng': '并排', '应yīng': '应该', '体tǐ': '身体',
 };
 
 export function createSound({ seed = 5309, masterVolume = 0.58, pronunciationBaseUrl = '', win = globalThis } = {}) {

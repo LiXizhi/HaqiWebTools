@@ -1,6 +1,8 @@
 // Top #58 Hanzi v2 Story: 事 (shì) — 灯下展简，记事有条
 // Bespoke pine-ink scholar's desk with celadon lamp, bamboo slips & upright brush recording items on hanzi-runtime@2.0.0. Design card: hanzi/docs/top058_shi_matter.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'shi_matter',
   glyph: '事',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'studio');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -147,6 +150,7 @@ export default function createStory(RT, CHAR_DATA) {
       bg.addColorStop(1, '#141b18');
       g.fillStyle = bg;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -214,6 +218,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Oracle-bone hand 彐 holding upright brush/banner -> Kaishu "事"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

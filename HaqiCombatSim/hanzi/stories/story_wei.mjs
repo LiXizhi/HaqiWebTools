@@ -1,6 +1,8 @@
 // Top #18 Hanzi v2 Story: 为 (wèi / wéi) — 牵象同行，用心去做
 // Bespoke terracotta dusk trail with gentle baby elephant building a log bridge on hanzi-runtime@2.0.0. Design card: hanzi/docs/top018_wei.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'wei',
   glyph: '为',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'harvest');
   const { TAU, lerp, clamp, ease, mixCol, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -168,6 +171,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, mixCol('#9c5a32', '#df9444', W.sunset));
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 0.8);
@@ -261,6 +265,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Oracle hand-leading-elephant ("為") -> Kaishu "为"
       if (W.oracleAlpha > 0.01 || W.kaiAlpha > 0.01) {

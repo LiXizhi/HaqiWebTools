@@ -1,6 +1,8 @@
 // Top #15 Hanzi v2 Story: 来 (lái) — 麦浪翻金，远客归来
 // Bespoke sunlit midsummer golden wheat field on hanzi-runtime@2.0.0. Design card: hanzi/docs/top015_lai.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'lai',
   glyph: '来',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'harvest');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -173,6 +176,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, mixCol('#4a4332', '#9c7840', W.golden));
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 0.78);
@@ -262,6 +266,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Oracle whole wheat plant ("來") -> Kaishu "来"
       if (W.oracleAlpha > 0.01 || W.kaiAlpha > 0.01) {

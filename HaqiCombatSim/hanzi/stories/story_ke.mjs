@@ -1,6 +1,8 @@
 // Top #30 Hanzi v2 Story: 可 (kě) — 谷夜欢歌，灯火赞可
 // Bespoke pine-green mountain valley night lantern singing stage & musical notes on hanzi-runtime@2.0.0. Design card: hanzi/docs/top030_ke.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'ke',
   glyph: '可',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'night');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -176,6 +179,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#122a2a');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -325,6 +329,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Ancient "口 + 丂 (curving breath/melody)" -> Kaishu "可"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

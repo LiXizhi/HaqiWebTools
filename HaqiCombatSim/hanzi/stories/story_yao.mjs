@@ -1,6 +1,8 @@
 // Top #26 Hanzi v2 Story: 要 (yào) — 朱红腰带，系住要紧
 // Bespoke plum-violet theatre stage & crimson silk sash dance on hanzi-runtime@2.0.0. Design card: hanzi/docs/top026_yao.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'yao',
   glyph: '要',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'studio');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -168,6 +171,7 @@ export default function createStory(RT, CHAR_DATA) {
       bg.addColorStop(1, '#190e1f');
       g.fillStyle = bg;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -330,6 +334,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Ancient bronze "hands-on-waist" -> Kaishu "要"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

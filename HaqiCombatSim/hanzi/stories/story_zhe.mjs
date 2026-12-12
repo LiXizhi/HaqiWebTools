@@ -1,6 +1,8 @@
 // Top #11 Hanzi v2 Story: 这 (zhè) — 踏步向前，就是这里
 // Bespoke misty pine-blue stone footpath with apricot blossom lantern on hanzi-runtime@2.0.0. Design card: hanzi/docs/top011_zhe.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'zhe',
   glyph: '这',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'ridge');
   const { TAU, lerp, clamp, ease, mixCol, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -161,6 +164,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#101d22');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -253,6 +257,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Schematic "文 + 辶" -> Kaishu "这"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

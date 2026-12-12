@@ -1,21 +1,43 @@
-import { clamp, lerp, smooth, mixCol } from './lifecycle.js';
-import { resamplePoly } from './writing.js';
+import { lerp, smooth, mixCol, ease, TAU } from './lifecycle.js';
+import { resamplePoly, sampleAt, penTiming } from './writing.js';
 
-// Allow a longer transition for complex characters. Start with the whole sketch,
-// then stagger the pen strokes while their guide lines settle onto the medians.
+export function drawPenLight(g, points, progress, lightPaper = false) {
+  if (progress <= 0 || progress >= 1 || points.length < 2) return;
+  const [x, y] = sampleAt(points, (points.length - 1) * progress);
+  g.save();
+  g.globalAlpha = smooth(Math.min(progress, 1 - progress) * 7);
+  const glow = g.createRadialGradient(x, y, 0, x, y, 6);
+  glow.addColorStop(0, lightPaper ? '#b64122' : '#ffdf8c');
+  glow.addColorStop(1, '#ef973500');
+  g.fillStyle = glow;
+  g.fillRect(x - 6, y - 6, 12, 12);
+  g.fillStyle = lightPaper ? '#c63a1e' : '#fffbeb';
+  g.beginPath();
+  g.arc(x, y, 1.12, 0, TAU);
+  g.fill();
+  g.restore();
+}
+
 export async function formGlyph(ctx, tk) {
   const { state, flags } = ctx;
   const field = 'sealAlpha' in state ? 'sealAlpha' : 'oracleAlpha';
-  const n = state.kaiProg.length;
-  const duration = flags.reduceMotion ? 450 : 1200 + n * 200;
+  const timing = ctx.penTiming || penTiming(state.kaiProg.map(() => []));
+  // Finish aligning the lines before inking. A global ease-in-out would rush
+  // the middle strokes, particularly on characters with many short dots.
+  const align = 780;
+  const duration = flags.reduceMotion ? 450 : align + timing.duration;
   await ctx.tween(duration, t => {
-    state[field] = 1 - t;
-    state.kaiAlpha = t;
-    const elapsed = clamp((t - 0.18) / 0.82) * (n + 0.4);
-    for (let i = 0; i < n; i++) {
-      state.kaiProg[i] = flags.reduceMotion ? t : smooth((elapsed - i) / 1.4);
+    if (flags.reduceMotion) {
+      state[field] = 1 - t;
+      state.kaiAlpha = t;
+      state.kaiProg.fill(1);
+      return;
     }
-  }, tk);
+    const elapsed = t * duration;
+    state.kaiAlpha = smooth(elapsed / align);
+    state[field] = 1 - smooth((elapsed - duration + 180) / 180);
+    timing.sample(elapsed - align, state.kaiProg);
+  }, tk, ease.lin);
   await ctx.holdGlyph(tk);
   await ctx.captionDone(tk);
 }
@@ -84,10 +106,10 @@ function readSketch(draw) {
 
 function matchSketch(lines, targets) {
   if (!lines.length) return [];
-  const pairs = [], result = [], used = new Set();
+  const pairs = [], candidates = [], selected = [], used = new Set();
   targets.forEach((target, i) => {
     if (target.length < 2) return;
-    for (const line of lines) {
+    candidates[i] = lines.map((line, source) => {
       let forward = 0, backward = 0;
       for (let j = 0; j < target.length; j += 4) {
         const [x, y] = target[j];
@@ -95,20 +117,41 @@ function matchSketch(lines, targets) {
         forward += (a - x) ** 2 + (b - y) ** 2;
         backward += (c - x) ** 2 + (d - y) ** 2;
       }
-      pairs.push({ i, line, reverse: backward < forward, cost: Math.min(forward, backward) });
-    }
+      return { i, source, reverse: backward < forward, cost: Math.min(forward, backward) };
+    });
+    pairs.push(...candidates[i]);
   });
   // Prefer one-to-one matches, then let a single early line split into
   // multiple strokes if the modern character needs more than the sketch.
   pairs.sort((a, b) => a.cost - b.cost);
   for (const reuse of [false, true]) {
-    for (const { i, line, reverse } of pairs) {
-      if (result[i] || (!reuse && used.has(line))) continue;
-      used.add(line);
-      result[i] = reverse ? { ...line, sketch: line.sketch.slice().reverse() } : line;
+    for (const pair of pairs) {
+      if (selected[pair.i] || (!reuse && used.has(pair.source))) continue;
+      used.add(pair.source);
+      selected[pair.i] = pair;
     }
   }
-  return result;
+  // A locally close match can send a neighbouring horizontal across a whole
+  // component (得). Exchange sources only when their combined travel improves.
+  for (let pass = 0; pass < selected.length; pass++) {
+    let changed = false;
+    for (let i = 0; i < selected.length; i++) {
+      if (!selected[i]) continue;
+      for (let j = i + 1; j < selected.length; j++) {
+        if (!selected[j]) continue;
+        const a = candidates[i][selected[j].source], b = candidates[j][selected[i].source];
+        if (a.cost + b.cost >= selected[i].cost + selected[j].cost) continue;
+        selected[i] = a;
+        selected[j] = b;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+  return selected.map(({ source, reverse }) => {
+    const line = lines[source];
+    return reverse ? { ...line, sketch: line.sketch.slice().reverse() } : line;
+  });
 }
 
 // One row per pen stroke: object coordinates relative to origin, a sketch in
@@ -166,21 +209,33 @@ export function createStoryMorph(story, medians) {
       if (!line) continue;
       const { object, sketch, target, colors } = line;
       const lag = 0.16 * i / Math.max(1, lines.length - 1);
-      const gather = !object || flags.reduceMotion || ink ? 1 : smooth((outline - 0.09 - lag) / 0.75);
+      const gather = !object || flags.reduceMotion || ink ? 1 : smooth((outline - 0.23 - lag) / 0.61);
       const settle = flags.reduceMotion ? 0 : custom ? smooth(ink * 2.4 - lag) : smooth((ink - 0.08 - lag) / 0.55);
       const written = w.kaiProg?.[i] || 0;
-      const alpha = custom ? smooth(outline * 5) * (1 - ink * written)
-        : smooth(ink * 7) * (1 - ink * written) * smooth(outline * 5);
+      const appear = custom ? smooth((outline - lag) * 6) : smooth(ink * 7);
+      const alpha = flags.reduceMotion ? outline : appear * smooth(outline * 5) * (1 - settle * 0.63) * (1 - written);
+      if (!flags.reduceMotion) drawPenLight(g, medians[i], written, lightPaper);
       if (alpha < 0.01) continue;
       g.globalAlpha = alpha;
-      g.lineWidth = lerp(line.width || 3.4, 2.2, settle);
+      g.lineWidth = lerp(line.width || 3.4, 1.65, settle);
       g.strokeStyle = colors ? mixCol(colors[0], colors[1], gather) : line.color || color;
+      // Keep the lifted outline legible against bright areas of the painting.
+      // Its contact shadow disappears as the ink reaches the paper.
+      if (custom && !flags.reduceMotion && !ink) {
+        g.shadowColor = '#2613219e';
+        g.shadowBlur = 5 * camera.dpr;
+        g.shadowOffsetY = 1.5 * camera.dpr;
+      }
       g.beginPath();
-      for (let j = 0; j < target.length; j++) {
+      // Trace the object first, then lift its contour into the sketch.
+      const end = object && !ink && !flags.reduceMotion
+        ? Math.ceil(smooth((outline - lag) / 0.23) * (target.length - 1)) : target.length - 1;
+      const start = flags.reduceMotion ? 0 : Math.floor(written * (target.length - 1));
+      for (let j = start; j <= end; j++) {
         const a = object?.[j] || sketch[j], b = sketch[j], c = target[j];
         const x = lerp(lerp(a[0], b[0], gather), c[0], settle);
         const y = lerp(lerp(a[1], b[1], gather), c[1], settle);
-        if (!j) g.moveTo(x, y);
+        if (j === start) g.moveTo(x, y);
         else g.lineTo(x, y);
       }
       g.stroke();

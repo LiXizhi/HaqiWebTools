@@ -1,6 +1,8 @@
 // Top #51 Hanzi v2 Story: 用 (yòng) — 汲水木桶，派上用场
 // Bespoke sunlit courtyard stone well, windlass, banded cedar bucket & lush garden sprouts on hanzi-runtime@2.0.0. Design card: hanzi/docs/top051_yong.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'yong',
   glyph: '用',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'garden');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -166,6 +169,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#203b2c');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -373,6 +377,8 @@ export default function createStory(RT, CHAR_DATA) {
 
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Oracle-bone wooden bucket with hoops & handle -> Kaishu "用"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

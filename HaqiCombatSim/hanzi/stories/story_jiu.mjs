@@ -1,6 +1,8 @@
 // Top #27 Hanzi v2 Story: 就 (jiù) — 登高楼台，点亮成就
 // Bespoke misty dawn vermilion high pavilion & golden lantern stairs on hanzi-runtime@2.0.0. Design card: hanzi/docs/top027_jiu.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'jiu',
   glyph: '就',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'night');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -170,6 +173,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, mixCol('#26384a', '#9c7246', W.dawnGlow));
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -293,6 +297,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Schematic "京 (high tower) + 尤" -> Kaishu "就"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

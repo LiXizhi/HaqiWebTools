@@ -132,14 +132,20 @@ export function renderV2StoryHtml(storyModuleSource, storyMeta, { baseDir = root
     audio: storyMeta.audio?.pronunciationUrl || charEntry.audio || '',
   }).replaceAll('<', '\\u003c');
 
-  // Inline story module source: strip ESM imports/exports cleanly into classic IIFE scope
-  const inlineStory = storyModuleSource
-    .replace(/\r\n/g, '\n')
-    .replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '')
+  // Keep self-contained author files readable. For stories sharing local playback
+  // helpers, include the dependencies in both the standalone script and its hash.
+  const source = storyModuleSource.replace(/\r\n/g, '\n');
+  const bundled = /^import\s/m.test(source);
+  const inlineStory = bundled ? buildSync({
+    absWorkingDir: baseDir,
+    stdin: { contents: source, resolveDir: path.join(baseDir, 'hanzi/stories') },
+    write: false, bundle: true, platform: 'browser', format: 'iife', globalName: 'storyExports',
+    target: 'es2020', charset: 'utf8', minify: true, lineLimit: 180,
+  }).outputFiles[0].text + 'const STORY_DEF = storyExports.default;' : source
     .replace(/^export\s+default\s+/m, 'const STORY_DEF = ')
     .replace(/^export\s+(?=(?:const|let|var|function|async\s+function|class)\b)/gm, '');
 
-  const sourceHash = sha256Short(storyModuleSource.replace(/\r\n/g, '\n'));
+  const sourceHash = sha256Short(bundled ? inlineStory : source);
 
   return `<!doctype html>
 <!-- Built by scripts/hanzi_runtime_build.mjs (runtime@${RUNTIME_VERSION}, story@${sourceHash}). Edit hanzi/stories/story_${storyMeta.id}.mjs. -->
@@ -291,8 +297,10 @@ export async function buildV2Stories({ baseDir = root, checkOnly = false } = {})
     const html = renderV2StoryHtml(source, meta, { baseDir, coreTag });
     const relOut = meta.output || `hanzi/stories/built/hanzi_${meta.id}.html`;
     const outPath = path.resolve(baseDir, relOut);
+    const stale = !fs.existsSync(outPath) ||
+      fs.readFileSync(outPath, 'utf8').replace(/\r\n/g, '\n') !== html.replace(/\r\n/g, '\n');
     if (checkOnly) {
-      if (!fs.existsSync(outPath) || fs.readFileSync(outPath, 'utf8').replace(/\r\n/g, '\n') !== html.replace(/\r\n/g, '\n')) {
+      if (stale) {
         errors.push(`Stale v2 story build: ${relOut}`);
       }
       const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)];
@@ -303,7 +311,7 @@ export async function buildV2Stories({ baseDir = root, checkOnly = false } = {})
           errors.push(`${relOut}#script${i}: JS syntax error: ${err.message}`);
         }
       }
-    } else {
+    } else if (stale) {
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(outPath, html, 'utf8');
     }
@@ -379,6 +387,7 @@ export async function extractAndCheckLocales({ baseDir = root, scanAll = false }
   for (const t of RUNTIME_SHARED_UI_TEXTS) addText(t, 'hanzi/runtime');
 
   const modules = await listV2StoryModules(baseDir);
+  const { characters } = JSON.parse(fs.readFileSync(path.join(baseDir, 'hanzi/data/characters.json'), 'utf8'));
   for (const modPath of modules) {
     const rel = path.relative(baseDir, modPath).replace(/\\/g, '/');
     const mod = await import(pathToFileURL(modPath).href);
@@ -390,7 +399,7 @@ export async function extractAndCheckLocales({ baseDir = root, scanAll = false }
     for (const sc of meta.scenes || []) {
       addText(sc.label || sc.title, rel);
     }
-    const names = meta.writing?.strokeNames || [];
+    const names = meta.writing?.strokeNames || characters[meta.glyph]?.strokeNames || [];
     for (const name of names) addText(`${name}：从红点起笔，顺着虚线写`, rel);
     const n = names.length;
     for (let i = 1; i <= n; i++) addText(`第 ${i} 笔，共 ${n} 笔。`, rel);

@@ -3,6 +3,8 @@
 // a woven bamboo basket, warm terracotta clay pot simmering aromatic herbal steam ribbons,
 // phono-semantic structure ("艹" grass radical + "约" phonetic) -> 9-stroke GB Kaishu "药".
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'yao_herb',
   glyph: '药',
@@ -62,6 +64,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'ridge');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawWritingBoard, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -296,6 +299,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#1d271c');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -413,6 +417,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillRect(0, 0, camera.sw, camera.sh);
         camera.setCam(g, 1);
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Xuan paper + highlighted 艹 (herbs) + 约 (phonetic) -> Kaishu "药"
       if (W.plateAlpha > 0.01 || W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

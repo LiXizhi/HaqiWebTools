@@ -1,6 +1,8 @@
 // Top #50 Hanzi v2 Story: 里 (lǐ) — 良田乡舍，屋里暖光
 // Bespoke dusk countryside gridded paddy fields, warm earth path & cozy cottage window on hanzi-runtime@2.0.0. Design card: hanzi/docs/top050_li_inside.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'li_inside',
   glyph: '里',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'harvest');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -166,6 +169,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, mixCol('#3c3548', '#5c4640', W.warmGlow));
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -416,6 +420,8 @@ export default function createStory(RT, CHAR_DATA) {
 
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Ancient "田 (gridded field) + 土 (earth foundation)" -> Kaishu "里"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

@@ -2,6 +2,8 @@
 // Bespoke moonlit indigo-jade branching river valley & steady warm lotus-coral pulse ripples:
 // left "月" (肉月旁, body) + right "永" (endlessly branching stream), 9-stroke GB tracing.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'mai',
   glyph: '脉',
@@ -61,6 +63,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'night');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawWritingBoard, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -214,6 +217,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#101d28');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -349,6 +353,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillRect(0, 0, camera.sw, camera.sh);
         camera.setCam(g, 1);
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Xuan paper + Seal (left 肉月 + right branching 永) -> Kaishu "脉"
       if (W.plateAlpha > 0.01 || W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

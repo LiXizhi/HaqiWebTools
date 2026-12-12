@@ -1,6 +1,8 @@
 // Top #57 Hanzi v2 Story: 种 (zhǒng) — 垄中播谷，新禾抽穗
 // Bespoke sunlit terracotta spring furrow where a golden grain seed is planted dead-center & sprouts on hanzi-runtime@2.0.0. Design card: hanzi/docs/top057_zhong_seed.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'zhong_seed',
   glyph: '种',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'harvest');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -149,6 +152,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#3d2518');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -206,6 +210,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Grain stalk 禾 + center 中 -> Kaishu "种"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

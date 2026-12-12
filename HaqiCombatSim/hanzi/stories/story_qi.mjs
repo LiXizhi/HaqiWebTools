@@ -2,6 +2,8 @@
 // Bespoke Song-style celadon dawn mountain valley where warm sunrise breath lifts three layered
 // vapor bands echoing the oracle-bone & seal glyph "气", flowing gently through misty pines.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'qi',
   glyph: '气',
@@ -61,6 +63,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'ridge');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawWritingBoard, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -216,6 +219,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#192a2e');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -307,6 +311,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillRect(0, 0, camera.sw, camera.sh);
         camera.setCam(g, 1);
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Xuan paper + Oracle-bone 3 horizontal vapor waves -> Small Seal -> Kaishu "气"
       if (W.plateAlpha > 0.01 || W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

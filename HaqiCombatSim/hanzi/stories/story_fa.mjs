@@ -1,6 +1,8 @@
 // Top #47 Hanzi v2 Story: 发 (fā) — 晨港扬帆，乘风出发
 // Bespoke sapphire morning harbor where a sailboat hoists its white sail into golden sunbeams on hanzi-runtime@2.0.0. Design card: hanzi/docs/top047_fa.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'fa',
   glyph: '发',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'bay');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -160,6 +163,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#0d3554');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -180,6 +184,7 @@ export default function createStory(RT, CHAR_DATA) {
         // Deep sapphire sea & shimmering sun glints
         g.fillStyle = '#10466e';
         camera.fillGround(g, st.cy - 20);
+        surroundings.water(ctx, clock, st.cy - 20, sunX);
         for (const glt of W.glints) {
           const tw = ctx.flags.reduceMotion ? 0.65 : 0.35 + 0.65 * Math.sin(clock * 0.003 + glt.ph);
           g.fillStyle = `rgba(247,201,92,${(0.5 * tw).toFixed(3)})`;
@@ -228,6 +233,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Bow & arrow launch curves -> Kaishu "发"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

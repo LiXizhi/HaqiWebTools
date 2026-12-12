@@ -1,6 +1,8 @@
 // Top #24 Hanzi v2 Story: 说 (shuō) — 围炉夜话，娓娓道来
 // Bespoke autumn-night hearthside tea chat with rising warm speech clouds on hanzi-runtime@2.0.0. Design card: hanzi/docs/top024_shuo.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'shuo',
   glyph: '说',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'studio');
   const { TAU, lerp, clamp, ease, mixCol, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -151,6 +154,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#1a0f12');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -231,6 +235,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Schematic "讠 + 兑" -> Kaishu "说"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

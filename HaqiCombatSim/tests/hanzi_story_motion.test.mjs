@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import * as RT from '../hanzi/runtime/index.js';
+import { photography } from '../hanzi/stories/photography.mjs';
 
 const { characters } = JSON.parse(readFileSync(new URL('../hanzi/data/characters.json', import.meta.url)));
 const directory = new URL('../hanzi/stories/', import.meta.url);
@@ -18,6 +19,160 @@ async function load(id) {
   const data = characters[meta.glyph];
   return { story: build(RT, data), medians: RT.prepareMedians(data.medians).local };
 }
+
+test('the sketch settles before the first stroke, then the pen lifts between short and long strokes', async () => {
+  const timing = RT.penTiming([[[0,0], [6,3]], [[0,0], [24,0], [94,0]]]);
+  const state = { kaiProg: [0, 0], kaiAlpha: 0, sealAlpha: 1 };
+  const calls = [], drawing = [0, 0];
+  await RT.formGlyph({
+    state, flags: {}, penTiming: timing,
+    tween(ms, update, tk, ease) {
+      assert.equal(ease, RT.ease.lin);
+      const before = [0, 0];
+      for (let frame = 0; frame <= 200; frame++) {
+        update(ease(frame / 200));
+        const [first, second] = state.kaiProg;
+        if (first > 0) assert.equal(state.kaiAlpha, 1);
+        if (second > 0) assert.equal(first, 1);
+        state.kaiProg.forEach((p, i) => {
+          assert.ok(p >= before[i] && p <= 1);
+          if (p > 0 && p < 1) drawing[i]++;
+          before[i] = p;
+        });
+      }
+    },
+    holdGlyph() { calls.push('hold'); },
+    captionDone() { calls.push('caption'); },
+  }, {});
+  assert.ok(drawing[0] > 0 && drawing[1] > drawing[0] * 1.5);
+  assert.deepEqual(calls, ['hold', 'caption']);
+  assert.deepEqual(state, { kaiAlpha: 1, sealAlpha: 0, kaiProg: [1,1] });
+});
+
+test('inked strokes have no guide over them and reduced motion fades in the complete glyph', async () => {
+  const { story, medians } = await load('xue');
+  const c = fixture(story, false);
+  const morph = RT.createStoryMorph(story, medians);
+  Object.assign(c.state, { kaiAlpha: 1, sealAlpha: 1 });
+  c.state.kaiProg[0] = 1;
+  morph.draw(c);
+  assert.equal(c.paths.length, medians.length - 1);
+  assert.deepEqual(c.paths[0][0], medians[1][0]);
+  c.flags.reduceMotion = true;
+  c.tween = (ms, update) => {
+    update(0.5);
+    assert.equal(c.state.kaiAlpha, 0.5);
+    assert.ok(c.state.kaiProg.every(p => p === 1));
+    update(1);
+  };
+  c.holdGlyph = c.captionDone = () => {};
+  await RT.formGlyph(c, {});
+  assert.equal(c.state.sealAlpha, 0);
+  c.balanced();
+});
+
+test('static scenery follows the lens without repainting and refreshes on rotation or a new set', () => {
+  const original = globalThis.OffscreenCanvas;
+  const blits = [];
+  let paints = 0;
+  try {
+    globalThis.OffscreenCanvas = class {
+      constructor(width, height) { this.width = width; this.height = height; }
+      getContext() { return { canvas: this, setTransform() {} }; }
+    };
+    const camera = RT.createCamera();
+    const lens = photography(RT, { rank: 64 }, () => ({}));
+    const g = { drawImage(...args) { blits.push(args); } };
+    const draw = (name = 'cove') => lens.still(g, camera, name, () => { paints++; }, { distance: .4 });
+    camera.resize(null, 1440, 900, 2);
+    draw();
+    camera.cam.x += 50;
+    camera.updateView();
+    draw();
+    assert.equal(paints, 1);
+    assert.equal(blits[0][0], blits[1][0]);
+    assert.equal(blits[1][1] - blits[0][1], 20);
+    camera.resize(null, 390, 844, 2);
+    draw();
+    draw();
+    assert.equal(paints, 2);
+    assert.notEqual(blits[2][0], blits[0][0]);
+    draw('pier');
+    assert.equal(paints, 3);
+    assert.ok(blits.every(([layer]) => layer.width * layer.height < 4300000));
+  } finally {
+    if (original === undefined) delete globalThis.OffscreenCanvas;
+    else globalThis.OffscreenCanvas = original;
+  }
+});
+
+test('a held gesture freezes the shot at contact until the next move, including after release', async () => {
+  const { story } = await load('xue');
+  const camera = RT.createCamera(story.layout);
+  camera.resize(null, 1440, 900, 2);
+  const initial = { ...camera.cam };
+  let held = false, contact;
+  await camera.camTo('close', 1080, {}, (_, step) => {
+    step(.25);
+    camera.updateView();
+    contact = { ...camera.cam };
+    assert.notDeepEqual(contact, initial);
+    const finger = camera.toScreen(1130, 504);
+    for (const t of [.5, .8, 1]) {
+      held = t === .5;
+      step(t);
+      camera.updateView();
+      assert.deepEqual(camera.cam, contact);
+      assert.deepEqual(camera.toScreen(1130, 504), finger);
+    }
+  }, RT.ease.lin, () => held);
+  await camera.camTo('detail', 1560, {}, (_, step) => {
+    step(0);
+    assert.deepEqual(camera.cam, contact);
+    step(1);
+    assert.deepEqual(camera.cam, { ...camera.view('detail'), orbitX: 0 });
+  });
+});
+
+test('rotating during a move selects the matching view and rejects stale landscape frames', async () => {
+  const { story } = await load('xue');
+  const camera = RT.createCamera(story.layout);
+  camera.resize(null, 844, 390, 2);
+  await camera.camTo('detail', 1560, {}, (_, step) => {
+    step(.3);
+    const mid = { ...camera.cam };
+    camera.resize(null, 780, 360, 2);
+    assert.deepEqual(camera.cam, mid);
+    step(.4);
+    assert.notDeepEqual(camera.cam, mid);
+    camera.resize(null, 390, 844, 2);
+    const portrait = { ...story.layout.viewsTall.detail, orbitX: 0 };
+    assert.deepEqual(camera.cam, portrait);
+    step(1);
+    assert.deepEqual(camera.cam, portrait);
+    camera.resize(null, 844, 390, 2);
+    assert.deepEqual(camera.cam, { ...story.layout.viewsWide.detail, orbitX: 0 });
+  });
+});
+
+test('later camera moves and replay invalidate outstanding frames', async () => {
+  const { story } = await load('xue');
+  const camera = RT.createCamera(story.layout);
+  camera.resize(null, 1440, 900, 1);
+  await camera.camTo('approach', 3100, {}, async (_, earlier) => {
+    earlier(.3);
+    await camera.camTo('close', 1080, {}, (_, later) => {
+      later(.6);
+      const latest = { ...camera.cam };
+      earlier(.9);
+      assert.deepEqual(camera.cam, latest);
+      camera.reset();
+      later(1);
+      earlier(1);
+      assert.deepEqual(camera.cam, { ...camera.view('intro'), orbitX: 0 });
+    });
+  });
+});
 
 test('ground and courtyard backdrops reach the bottom through portrait zooms and rotation', () => {
   const camera = RT.createCamera();
@@ -66,6 +221,24 @@ function fixture(story, portrait) {
     balanced() { assert.equal(depth, 0); },
   };
 }
+
+test('去 takes all five strokes from the landed boat in each layout, with a shared glyph destination', async () => {
+  const { story } = await load('qu');
+  const wide = story.morphSource({ portrait: false });
+  const tall = story.morphSource({ portrait: true });
+  assert.equal(wide.rows.length, 5);
+  for (const [i, [source, target]] of wide.rows.entries()) {
+    const [portraitSource, portraitTarget] = tall.rows[i];
+    assert.deepEqual(portraitTarget, target);
+    // Portrait shortens the voyage by 100 world units without changing the waterline.
+    assert.equal(portraitSource.length, source.length);
+    source.forEach((v, j) => assert.ok(Math.abs(v - portraitSource[j] - (j % 2 ? 0 : 100)) < 1e-6));
+  }
+  // At the end of the voyage the canopy is scaled with the hull.
+  const [x, y] = wide.rows[0][0];
+  assert.ok(Math.abs(x - (280 - 26 * .66)) < 1e-6);
+  assert.ok(Math.abs(y - (55 - 134 * .66)) < 1e-6);
+});
 
 test('every story with a glyph transition uses finite stroke paths in both layouts', async () => {
   for (const file of readdirSync(directory).filter(f => /^story_(?!pilot_).*\.mjs$/.test(f))) {
@@ -187,6 +360,75 @@ test('multistep progress tracks the live story state, including counts, arrays a
   }
 });
 
+test('scroll gestures fit the phone and automatic playback completes each beat in both orientations', async () => {
+  for (const file of readdirSync(directory).filter(f => /^story_.*\.mjs$/.test(f))) {
+    const { meta } = await import(new URL(file, directory));
+    if (!meta.acts) continue;
+    const { story } = await load(meta.id);
+    for (const [width, height] of [[320, 780], [667, 320]]) {
+      const c = fixture(story, width < height);
+      c.camera.resize(null, width, height, 2);
+      c.camera.reset();
+      c.flags.AUTO = true;
+      c.captionDone = c.wait = () => {};
+      c.frame = () => assert.fail(file + ' waited for input in auto mode');
+      c.camTo = (target, ms, tk) => c.camera.camTo(target, ms, tk, c.tween);
+      for (const [i, act] of story.acts.entries()) {
+        const notes = [];
+        c.sound.bell = c.sound.pluck = pitch => notes.push(pitch);
+        const scene = { ...story.scenes[i + 1] };
+        await scene.enter(c, {});
+        assert.equal(c.state[i ? 'b' : 'a'], 1, file);
+        assert.equal(scene.onPointer, null, file);
+        assert.equal(notes.length, act[4] ?? 1, file);
+        assert.ok(notes.every(Number.isFinite), file);
+        c.camera.updateView();
+        const { cx, cy } = c.layout.stage;
+        for (const j of [0, 2]) {
+          const p = c.camera.toScreen(cx + act[3][j], cy + act[3][j + 1]);
+          // Keep the full 20px guide ring visible, including on narrow phones.
+          assert.ok(Math.min(p.x, width - p.x, p.y, height - p.y) >= 20,
+            file + ' action ' + i + ' clips its guide at ' + width + 'x' + height);
+        }
+      }
+    }
+  }
+});
+
+test('a brush dragged across the plum blossom plays all four beats once, just like four taps', async () => {
+  const { story } = await load('dian');
+  const scene = story.scenes[2];
+  for (const mode of ['drag', 'tap', 'auto']) {
+    const c = fixture(story, true);
+    const notes = [];
+    c.sound.bell = pitch => notes.push(pitch);
+    c.captionDone = c.wait = () => {};
+    c.flags.AUTO = mode === 'auto';
+    const playing = scene.enter(c, {});
+    await Promise.resolve();
+    if (mode === 'drag') {
+      const [x, y, u, v] = story.acts[1][3];
+      const point = (type, p) => scene.onPointer(c, {
+        type, world: { x: 1200 + x + (u - x) * p, y: 480 + y + (v - y) * p },
+      });
+      point('down', 0);
+      point('move', 0.48);
+      point('move', 0.1);
+      assert.equal(notes.length, 2);
+      point('up', 1);
+      c.tick();
+    } else if (mode === 'tap') {
+      for (let i = 0; i < 4; i++) c.activate();
+      c.tick();
+    }
+    await playing;
+    assert.equal(c.state.b, 1);
+    assert.equal(notes.length, 4);
+    assert.ok(notes.every(Number.isFinite));
+    assert.equal(scene.onPointer, null);
+  }
+});
+
 test('a cancelled chapter cannot clear the new drag guide on replay', async () => {
   const { story } = await load('yi');
   const c = fixture(story, true);
@@ -246,3 +488,39 @@ for (const [id, [key, dx, dy]] of Object.entries(examples)) {
     assert.equal(scene.onPointer, null);
   });
 }
+
+test('neighbouring sketch strokes keep their order when the closest individual match would cross', async () => {
+  const { story } = await load('he');
+  story.drawSketch = g => {
+    for (const [y, color] of [[18, '#b42'], [44, '#732']]) {
+      g.strokeStyle = color;
+      g.beginPath();
+      g.moveTo(88, y);
+      g.lineTo(12, y);
+      g.stroke();
+    }
+  };
+  const morph = RT.createStoryMorph(story, [[[12, 42], [88, 42]], [[88, 54], [12, 54]]]);
+  const c = fixture(story, false);
+  Object.assign(c.state, { sealAlpha: 0.92, kaiAlpha: 0.08 });
+  morph.draw(c);
+  assert.deepEqual(c.paths.map(path => path[0]), [[12, 18], [88, 44]]);
+  assert.deepEqual(c.pens.map(([color]) => color), ['#b42', '#732']);
+});
+
+test('得 keeps the stacked horizontals near their destinations in both layouts', async () => {
+  const { story, medians } = await load('de_gain');
+  const morph = RT.createStoryMorph(story, medians);
+  for (const portrait of [false, true]) {
+    const c = fixture(story, portrait);
+    Object.assign(c.state, { sealAlpha: 0.92, kaiAlpha: 0.08 });
+    morph.draw(c);
+    assert.equal(c.paths.length, medians.length);
+    c.paths.forEach((path, i) => {
+      const target = RT.resamplePoly(medians[i], path.length - 1);
+      const distance = path.reduce((sum, [x, y], j) =>
+        sum + Math.hypot(x - target[j][0], y - target[j][1]), 0);
+      assert.ok(distance / path.length < 20, 'stroke ' + (i + 1) + ' travels over a fifth of the glyph');
+    });
+  }
+});

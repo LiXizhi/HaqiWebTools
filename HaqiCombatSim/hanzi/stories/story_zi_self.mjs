@@ -3,6 +3,8 @@
 // golden fragrance wisps rising to the nose ("自" = nose!), and clear water mirror reflecting a bright
 // smiling child's face! Design card: hanzi/docs/top043_zi_self.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'zi_self',
   glyph: '自',
@@ -62,6 +64,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'garden');
   const { TAU, lerp, clamp, ease, mixCol, prepareMedians, drawWritingBoard, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -383,6 +386,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#0f3330');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -398,6 +402,7 @@ export default function createStory(RT, CHAR_DATA) {
         pond.addColorStop(1, '#0c2927');
         g.fillStyle = pond;
         camera.fillGround(g, st.cy - 120);
+        surroundings.water(ctx, clock, st.cy - 120, st.cx);
 
         // Wooden lakeside boardwalk deck at top edge where the viewer leans over the pond!
         g.fillStyle = '#5c3f2c';
@@ -478,6 +483,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillRect(0, 0, camera.sw, camera.sh);
         camera.setCam(g, 1);
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Xuan board + Oracle-bone front nose pictograph -> Small Seal -> Kaishu "自"
       if (W.plateAlpha > 0.01 || W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

@@ -1,5 +1,5 @@
 // A5 & A6 & A10: Forgiving trend-projection writing stage, 3 difficulty tiers, 4 writing boards, cinnabar seal.
-import { TAU, clamp, lerp } from './lifecycle.js';
+import { TAU, clamp, lerp, smooth } from './lifecycle.js';
 
 export const DIFFICULTY_PRESETS = {
   easy: {
@@ -109,23 +109,33 @@ export function drawWritingBoard(ctx, style = 'xuan', alpha = 1) {
     ctx.lineWidth = 1.1;
     ctx.strokeRect(-8, -8, 116, 116);
   } else if (style === 'bamboo') {
-    for (const [x0, w, f] of [[-22, 42, 0.48], [24, 52, 1], [80, 42, 0.48]]) {
-      ctx.globalAlpha = alpha * f;
+    // Keep dark ink legible across both the side slips and their seams.
+    ctx.fillStyle = '#b89965';
+    ctx.fillRect(-22, -6, 144, 112);
+    for (const [x0, w] of [[-22, 45], [24, 52], [77, 45]]) {
       const g = ctx.createLinearGradient(x0, 0, x0 + w, 0);
-      g.addColorStop(0, '#bfa066');
-      g.addColorStop(0.5, '#e6d3a4');
-      g.addColorStop(1, '#b5945c');
+      g.addColorStop(0, '#c29865');
+      g.addColorStop(0.04, '#f4d8a6');
+      g.addColorStop(0.45, '#f9e6ba');
+      g.addColorStop(0.95, '#e6c48e');
+      g.addColorStop(1, '#b08855');
       ctx.fillStyle = g;
       ctx.fillRect(x0, -8, w, 116);
-      ctx.strokeStyle = 'rgba(90,66,36,0.35)';
-      ctx.lineWidth = 0.4;
-      for (let k = 1; k < 5; k++) {
-        ctx.beginPath(); ctx.moveTo(x0 + (w * k) / 5, -8); ctx.lineTo(x0 + (w * k) / 5, 108); ctx.stroke();
+      ctx.strokeStyle = 'rgba(90,66,36,0.11)';
+      ctx.lineWidth = 0.23;
+      ctx.beginPath();
+      for (let k = 1; k < 22; k++) {
+        const x = x0 + (w * k) / 22 + Math.sin(k * 7) * 0.7;
+        ctx.moveTo(x, -8);
+        ctx.quadraticCurveTo(x + Math.sin(k + x0), 44, x, 108);
       }
-      ctx.strokeStyle = 'rgba(70,48,24,0.5)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(x0 - 2, 16); ctx.lineTo(x0 + w + 2, 16); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x0 - 2, 84); ctx.lineTo(x0 + w + 2, 84); ctx.stroke();
+      ctx.stroke();
+    }
+    for (const y of [-3, 103]) {
+      ctx.fillStyle = '#754128';
+      ctx.fillRect(-23, y - 1.2, 146, 2.4);
+      ctx.fillStyle = '#dba865';
+      ctx.fillRect(-23, y - 0.6, 146, 0.4);
     }
   } else if (style === 'stone') {
     // 青砖拓片 (Blue-gray brick rubbing plate)
@@ -155,11 +165,17 @@ export function drawWritingBoard(ctx, style = 'xuan', alpha = 1) {
     // 宣纸米字格 (Xuan paper rice grid - default)
     ctx.fillStyle = 'rgba(28,20,12,0.2)';
     ctx.fillRect(-5, -4, 114, 114);
-    ctx.fillStyle = '#faf4e6';
+    const g = ctx.createLinearGradient(-8, -8, 108, 108);
+    g.addColorStop(0, '#f4e5c8');
+    g.addColorStop(0.4, '#fffbef');
+    g.addColorStop(1, '#f4e7c9');
+    ctx.fillStyle = g;
     ctx.fillRect(-8, -8, 116, 116);
     ctx.strokeStyle = '#8a4a1c';
     ctx.lineWidth = 1.2;
     ctx.strokeRect(-8, -8, 116, 116);
+    ctx.lineWidth = 0.32;
+    ctx.strokeRect(-6.4, -6.4, 112.8, 112.8);
     ctx.strokeStyle = 'rgba(138,74,28,0.26)';
     ctx.lineWidth = 0.5;
     ctx.setLineDash([2, 2]);
@@ -171,7 +187,25 @@ export function drawWritingBoard(ctx, style = 'xuan', alpha = 1) {
     ctx.stroke();
     ctx.setLineDash([]);
   }
+  // Keep the corners outside the area used for writing.
+  const light = style === 'bamboo' || style === 'xuan';
+  ctx.strokeStyle = light ? '#89582fa8' : '#efcc84ad';
+  ctx.lineWidth = .58;
+  for (const x of [-1,1]) for (const y of [-1,1]) {
+    const u = 50+x*(style === 'bamboo' ? 68 : 55), v=50+y*55;
+    ctx.beginPath();
+    ctx.moveTo(u-11*x,v); ctx.lineTo(u,v); ctx.lineTo(u,v-11*y);
+    ctx.moveTo(u-3*x,v); ctx.lineTo(u-3*x,v-3*y);ctx.lineTo(u,v-3*y);
+    ctx.stroke();
+  }
   ctx.restore();
+}
+
+// Keep the ink front and the guide on the same fractional median position.
+export function sampleAt(points, index) {
+  const k = Math.floor(index);
+  const a = points[k], b = points[k + 1] || a;
+  return [lerp(a[0], b[0], index - k), lerp(a[1], b[1], index - k)];
 }
 
 export function drawMmahGlyph(ctx, strokePaths, denseMedians, progressList, {
@@ -186,7 +220,7 @@ export function drawMmahGlyph(ctx, strokePaths, denseMedians, progressList, {
 
   if (ghostAlpha > 0.005) {
     ctx.save();
-    ctx.globalAlpha = ghostAlpha;
+    ctx.globalAlpha *= ghostAlpha;
     ctx.fillStyle = ghostColor;
     for (const p of strokePaths) ctx.fill(p);
     ctx.restore();
@@ -203,21 +237,24 @@ export function drawMmahGlyph(ctx, strokePaths, denseMedians, progressList, {
     }
     ctx.save();
     ctx.clip(path);
-    ctx.lineWidth = 175;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = inkColor;
     const pts = denseMedians[i];
     const count = (pts.length - 1) * q;
-    const k = Math.floor(count);
+    // A wide round stroke cap used to uncover most of a short dot at once.
+    // Sweep the median with overlapping dabs instead. Each grows behind the
+    // pen, including around corners, and the outline clips the whole wash.
+    const end = sampleAt(pts, count);
+    let last = end, distance = 0;
+    const tip = 14 * clamp(q * 14) + 24 * clamp((q - 0.9) * 10);
     ctx.beginPath();
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    for (let j = 1; j <= k && j < pts.length; j++) ctx.lineTo(pts[j][0], pts[j][1]);
-    if (k < pts.length - 1) {
-      const a = pts[k], b = pts[k + 1], f = count - k;
-      ctx.lineTo(lerp(a[0], b[0], f), lerp(a[1], b[1], f));
+    for (let j = Math.ceil(count); j >= 0; j--) {
+      const p = j >= count ? end : pts[j];
+      distance += Math.hypot(p[0] - last[0], p[1] - last[1]);
+      last = p;
+      const r = Math.min(87, distance * 0.74 + tip);
+      ctx.moveTo(p[0] + r, p[1]);
+      ctx.arc(p[0], p[1], r, 0, TAU);
     }
-    ctx.stroke();
+    ctx.fill();
     ctx.restore();
   }
   ctx.restore();
@@ -225,6 +262,7 @@ export function drawMmahGlyph(ctx, strokePaths, denseMedians, progressList, {
 
 export function drawTraceGuide(ctx, localPoints, {
   pen = null,
+  progress = 0,
   clock = 0,
   alpha = 1,
   reduceMotion = false,
@@ -232,48 +270,70 @@ export function drawTraceGuide(ctx, localPoints, {
 } = {}) {
   if (!localPoints || localPoints.length < 2 || alpha <= 0.01) return;
   ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 0.72;
-  ctx.setLineDash([1.6, 1.7]);
-  ctx.beginPath();
-  ctx.moveTo(localPoints[0][0], localPoints[0][1]);
-  for (const p of localPoints) ctx.lineTo(p[0], p[1]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // End arrow
+  ctx.globalAlpha *= alpha;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  const light = '#fff5dc';
+  const [x, y] = pen || localPoints[0];
   const a = localPoints[Math.max(0, localPoints.length - 3)];
   const b = localPoints[localPoints.length - 1];
-  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
-  ctx.fillStyle = accent;
-  ctx.beginPath();
-  ctx.moveTo(b[0] + Math.cos(ang) * 2.5, b[1] + Math.sin(ang) * 2.5);
-  ctx.lineTo(b[0] + Math.cos(ang + 2.5) * 2.3, b[1] + Math.sin(ang + 2.5) * 2.3);
-  ctx.lineTo(b[0] + Math.cos(ang - 2.5) * 2.3, b[1] + Math.sin(ang - 2.5) * 2.3);
-  ctx.closePath();
-  ctx.fill();
-
-  // Pulsing start dot
-  const [sx, sy] = localPoints[0];
-  const pulse = reduceMotion ? 0.5 : 0.5 + 0.5 * Math.sin(clock * 0.006);
-  ctx.strokeStyle = `rgba(194,64,44,${(0.32 + pulse * 0.4).toFixed(3)})`;
-  ctx.lineWidth = 0.7;
-  ctx.beginPath();
-  ctx.arc(sx, sy, 3.2 + pulse * 2.1, 0, TAU);
-  ctx.stroke();
-  ctx.fillStyle = '#c2402c';
-  ctx.beginPath();
-  ctx.arc(sx, sy, 2.2, 0, TAU);
-  ctx.fill();
-
-  // Active pen point
-  if (pen) {
-    ctx.fillStyle = '#ffab52';
+  const remaining = Math.hypot(b[0] - x, b[1] - y);
+  if (progress < 0.75 || remaining > 3.2) {
+    // Trim by index, so the guide cannot jump ahead at a crossing.
+    const first = Math.floor(clamp(progress) * (localPoints.length - 1)) + 1;
+    ctx.setLineDash([1.35, 2.0]);
     ctx.beginPath();
-    ctx.arc(pen[0], pen[1], 2.7, 0, TAU);
+    ctx.moveTo(x, y);
+    for (let i = first; i < localPoints.length; i++) ctx.lineTo(...localPoints[i]);
+    ctx.lineWidth = 1.42;
+    ctx.strokeStyle = light;
+    ctx.stroke();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 0.86;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.save();
+    ctx.translate(...b);
+    ctx.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]));
+    ctx.fillStyle = accent;
+    ctx.strokeStyle = light;
+    ctx.lineWidth = 0.46;
+    ctx.beginPath();
+    ctx.moveTo(2.7, 0);
+    ctx.lineTo(-2, -1.95);
+    ctx.lineTo(-1.45, 0);
+    ctx.lineTo(-2, 1.95);
+    ctx.closePath();
     ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
+
+  if (pen) {
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, 6);
+    glow.addColorStop(0, '#ffdc77');
+    glow.addColorStop(0.4, '#ffb3349c');
+    glow.addColorStop(1, '#ff8f1100');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 6, y - 6, 12, 12);
+    ctx.fillStyle = '#fffcde';
+    ctx.strokeStyle = '#bb5118';
+    ctx.lineWidth = 0.6;
+  } else {
+    const pulse = reduceMotion ? 0.5 : 0.5 + 0.5 * Math.sin(clock * 0.004);
+    ctx.strokeStyle = `rgba(194,64,44,${0.7 - pulse * 0.48})`;
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.arc(x, y, 3.3 + pulse * 1.7, 0, TAU);
+    ctx.stroke();
+    ctx.fillStyle = '#c13923';
+    ctx.strokeStyle = light;
+    ctx.lineWidth = 0.55;
+  }
+  ctx.beginPath();
+  ctx.arc(x, y, pen ? 1.75 : 2.25, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -305,6 +365,54 @@ function measureStroke(samples) {
     lengths.push(lengths[i - 1] + Math.hypot(samples[i][0] - samples[i - 1][0], samples[i][1] - samples[i - 1][1]));
   }
   return { samples, lengths, total: lengths[lengths.length - 1] };
+}
+
+// A turn costs a little extra time on both sides of the corner. Use the
+// measured distance rather than the number of points supplied by the author.
+function demoPacing({ samples, lengths, total }) {
+  const time = lengths.slice();
+  for (let i = 1; i + 1 < samples.length; i++) {
+    const [a, b] = samples[i - 1], [x, y] = samples[i], [c, d] = samples[i + 1];
+    const scale = (lengths[i] - lengths[i - 1]) * (lengths[i + 1] - lengths[i]);
+    if (!scale) continue;
+    const bend = 1 - ((x - a) * (c - x) + (y - b) * (d - y)) / scale;
+    if (bend < 0.08) continue;
+    const start = Math.max(0, lengths[i] - 4), end = Math.min(total, lengths[i] + 4);
+    for (let j = 1; j < time.length; j++) {
+      time[j] += 6 * clamp(bend) * smooth((lengths[j] - start) / (end - start));
+    }
+  }
+  const duration = time[time.length - 1];
+  return {
+    scale: clamp(0.48 + duration / 90, 0.62, 1.45),
+    index(t) {
+      if (t >= 1) return samples.length - 1;
+      const target = duration * clamp(t);
+      let j = 0;
+      while (j + 2 < time.length && time[j + 1] < target) j++;
+      return j + (target - time[j]) / (time[j + 1] - time[j] || 1);
+    },
+  };
+}
+
+// The opening and the morph use the same pace as the demonstration, with
+// a shorter overall duration and a brief pen lift between strokes.
+export function penTiming(medians) {
+  let duration = 0;
+  const strokes = medians.map(points => {
+    const pace = demoPacing(measureStroke(points));
+    const start = duration, ms = 355 * pace.scale;
+    duration += ms + 65;
+    return { start, ms, pace, last: points.length - 1 };
+  });
+  function sample(elapsed, progress) {
+    for (let i = 0; i < strokes.length; i++) {
+      const { start, ms, pace, last } = strokes[i];
+      const p = clamp((elapsed - start) / ms);
+      progress[i] = last > 0 ? pace.index(lerp(p, smooth(p), 0.52)) / last : p;
+    }
+  }
+  return { duration, sample };
 }
 
 function projectStroke({ samples, lengths }, point, startIndex, limit) {
@@ -425,7 +533,7 @@ export function createStrokeTracer({
       lastQ: { ...localPt }, sample: { ...localPt }, remainder: 0,
     };
     progress[stroke] = (start.index + start.u) / (samples.length - 1);
-    pen = samples[Math.round(start.index + start.u)];
+    pen = sampleAt(samples, start.index + start.u);
     onStrokeProgress?.(stroke, progress[stroke], pen);
     return true;
   }
@@ -446,7 +554,7 @@ export function createStrokeTracer({
     drag.index = match.index;
     drag.arc = match.arc;
     progress[stroke] = (match.index + match.u) / (path.samples.length - 1);
-    pen = path.samples[Math.round(match.index + match.u)];
+    pen = sampleAt(path.samples, match.index + match.u);
   }
 
   function pointerMove(localPt) {
@@ -513,15 +621,16 @@ export function createStrokeTracer({
       while (current() && stroke < count) {
         const i = stroke;
         const pts = localMedians[i];
+        const pace = demoPacing(paths[i]);
         progress[i] = 0;
-        await tween(strokeMs, t => {
+        await tween(strokeMs * pace.scale, t => {
           if (!current()) return;
-          progress[i] = t;
-          pen = pts[Math.round(t * (pts.length - 1))];
-          onStrokeProgress?.(i, t, pen);
+          const index = pace.index(t);
+          progress[i] = index / Math.max(1, pts.length - 1);
+          pen = sampleAt(pts, index);
+          onStrokeProgress?.(i, progress[i], pen);
         }, tk, easeFn);
         if (!current()) return false;
-        pen = null;
         if (single) {
           await wait?.(gapMs, tk);
           if (!current()) return false;

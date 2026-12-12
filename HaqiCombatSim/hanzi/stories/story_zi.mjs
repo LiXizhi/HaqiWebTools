@@ -2,6 +2,8 @@
 // Bespoke warm nursery arched lattice window with golden crescent moon outside, 3 real 5-point star
 // wind-chimes, woven rattan cradle, and giggling baby with rosy cheeks & outstretched arms! Design card: hanzi/docs/top037_zi.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'zi',
   glyph: '子',
@@ -61,6 +63,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'studio');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawWritingBoard, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -225,6 +228,7 @@ export default function createStory(RT, CHAR_DATA) {
       bg.addColorStop(1, '#1e1419');
       g.fillStyle = bg;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -477,6 +481,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillRect(0, 0, camera.sw, camera.sh);
         camera.setCam(g, 1);
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Silk board + Oracle-bone swaddled baby -> Small Seal -> Kaishu "子"
       if (W.plateAlpha > 0.01 || W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

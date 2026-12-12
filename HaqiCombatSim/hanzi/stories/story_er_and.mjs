@@ -2,6 +2,8 @@
 // Bespoke misty twin mountain cliffs: gnarled emerald pine on left cliff, crimson autumn maple on right cliff,
 // 4 hanging vine cords + wooden plank suspension bridge & lantern traveler. Design card: hanzi/docs/top036_er_and.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'er_and',
   glyph: '而',
@@ -61,6 +63,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'ridge');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawWritingBoard, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -264,6 +267,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#2a384a');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -485,6 +489,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillRect(0, 0, camera.sw, camera.sh);
         camera.setCam(g, 1);
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Silk board + Oracle/Seal hanging-whiskers form -> Kaishu "而"
       if (W.plateAlpha > 0.01 || W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

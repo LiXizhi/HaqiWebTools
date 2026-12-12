@@ -1,6 +1,8 @@
 // Top #48 Hanzi v2 Story: 后 (hòu) — 雁阵相随，紧跟身后
 // Bespoke amber-violet autumn sky over reed marshes with wild geese flying in formation on hanzi-runtime@2.0.0. Design card: hanzi/docs/top048_hou.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'hou',
   glyph: '后',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'bay');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -158,6 +161,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#d98c54');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -225,6 +229,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Shelter/cliff curve + mouth 口 -> Kaishu "后"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

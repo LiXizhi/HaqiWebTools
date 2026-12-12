@@ -9,10 +9,12 @@ import {
   drawMmahGlyph,
   drawTraceGuide,
   drawCinnabarSeal,
+  penTiming,
 } from './writing.js';
 import { createSound, NOTE, PENTA } from './audio.js';
 import { createStoryInteraction } from './interaction.js';
 import { createStoryMorph } from './morph.js';
+import { createOpening } from './opening.js';
 import { PLAY_MODES, planScenes, prepareChapter } from './timeline.js';
 import { createPerfSampler } from './perf.js';
 
@@ -68,6 +70,8 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
   const boardStyle = writingCfg.board || 'xuan';
 
   const morph = createStoryMorph(story, prepared.local);
+  const timing = penTiming(prepared.local);
+  const opening = createOpening(doc, ui.intro, story.theme, strokePaths, prepared, timing);
   const interaction = createStoryInteraction(story);
   const writingButtons = [ui.strokeDemo, ui.demo, ui.retry].filter(Boolean);
   const W = story.createState ? story.createState() : {};
@@ -199,8 +203,9 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     return { x: cx + (lx - 50) * s, y: cy + (ly - 50) * s };
   }
 
-  function fitLayers() {
+  function fitLayers(resized = false) {
     const { sw, sh } = camera;
+    if (!hasStarted) opening.resize(camera);
     const nav = ui.nav;
     if (nav?.clientWidth) {
       for (const item of ui.progress) item.title = item.textContent;
@@ -212,7 +217,7 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     cardTop = (bar?.bottom || 46) + 10;
     cardBottom = sh - (ui.cap?.offsetHeight || 108) - 22;
     // The paper is fading out. Removing the writing controls must not move it.
-    if (writeStage.entered && !writeStage.active && tracer.done && playMode !== 'write') return;
+    if (!resized && writeStage.entered && !writeStage.active && tracer.done && playMode !== 'write') return;
     const r = ui.boardArea?.getBoundingClientRect?.();
     if (!r?.width || !r?.height || !Number.isFinite(r.bottom)) {
       writeStage.gl = { cx: sw / 2, cy: sh / 2, s: Math.min(sw, sh) / 220 };
@@ -235,6 +240,15 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
       const layer = paper.getContext('2d');
       layer.scale(size / 148, size / 148);
       layer.translate(24, 24);
+      // Only the silhouette needs a shadow. Rasterize it once with the paper.
+      const half = boardStyle === 'bamboo' ? 72 : 58;
+      layer.save();
+      layer.fillStyle = '#201724';
+      layer.shadowColor = '#0b071260';
+      layer.shadowOffsetY = size / 74;
+      layer.shadowBlur = 3 * size / 148;
+      layer.fillRect(51 - half, -7, half * 2 - 2, 114);
+      layer.restore();
       drawWritingBoard(layer, boardStyle);
     }
     ctx.save();
@@ -248,8 +262,19 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     if (!writeStage.active && writeStage.glyphAlpha <= 0.01 && writeStage.boardAlpha <= 0.01) return;
     ctx.save();
     camera.resetTransform(ctx);
-    ctx.translate(writeStage.gl.cx, writeStage.gl.cy);
-    ctx.scale(writeStage.gl.s, writeStage.gl.s);
+    const gl = writeStage.gl, source = camera.layout.gl;
+    const entering = source && playMode !== 'write' && !lifecycle.flags.reduceMotion &&
+      !writeStage.active && !tracer.done && writeStage.boardAlpha < 1;
+    if (entering) {
+      const from = camera.toScreen(source.cx, source.cy);
+      const p = writeStage.boardAlpha;
+      const scale = lerp(source.s * camera.cv.k, gl.s, p);
+      ctx.translate(lerp(from.x,gl.cx,p),lerp(from.y,gl.cy,p));
+      ctx.scale(scale,scale);
+    } else {
+      ctx.translate(gl.cx, gl.cy);
+      ctx.scale(gl.s, gl.s);
+    }
     ctx.translate(-50, -50);
     drawPaper();
     if (writeStage.glyphAlpha > 0.01) {
@@ -258,11 +283,12 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
       drawMmahGlyph(ctx, strokePaths, prepared.denseMmah, tracer.progress, {
         ghostAlpha: writeStage.ghostAlpha,
         inkColor: boardStyle === 'stone' ? '#eef4fa' : boardStyle === 'silk' ? '#f7ebd0' : '#1b1a20',
-        ghostColor: boardStyle === 'stone' ? 'rgba(210,224,238,0.24)' : boardStyle === 'silk' ? 'rgba(240,214,158,0.26)' : 'rgba(138,74,28,0.2)',
+        ghostColor: boardStyle === 'stone' ? '#d2e0ee' : boardStyle === 'silk' ? '#f0d69e' : '#8a4a1c',
       });
       if (writeStage.active && !tracer.done) {
         drawTraceGuide(ctx, prepared.local[tracer.stroke], {
           pen: tracer.pen,
+          progress: tracer.progress[tracer.stroke],
           clock: lifecycle.clock,
           alpha: 1,
           reduceMotion: lifecycle.flags.reduceMotion,
@@ -275,6 +301,7 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
   }
 
   const runtimeCtx = {
+    penTiming: timing,
     get state() { return W; },
     get canvas() { return cvs; },
     get ctx() { return ctx; },
@@ -299,7 +326,8 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     wait: (ms, tk) => lifecycle.wait(ms, tk),
     tween: (ms, fn, tk, ez) => lifecycle.tween(ms, fn, tk, ez),
     bg: p => lifecycle.bg(p),
-    camTo: (v, ms, tk, ez) => camera.camTo(v, ms, tk, lifecycle.tween, ez),
+    camTo: (v, ms, tk, ez) => camera.camTo(v, lifecycle.flags.reduceMotion ? 0 : ms, tk,
+      lifecycle.tween, ez, () => activePointer !== null && !!currentSceneObj?.onPointer && !chapterFlags?.AUTO),
     speak: () => sound.narrate(story.glyph, { src: story.audio?.pronunciationUrl, kind: 'glyph', pinyin: story.pinyin }),
     async holdGlyph(tk) {
       void runtimeCtx.speak();
@@ -318,17 +346,24 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
       doc.body.classList.add('writing');
       writeStage = { entered: true, active: false, boardAlpha: 0, ghostAlpha: 0, stampProgress: 0, glyphAlpha: 0, gl: writeStage.gl };
       tracer.reset();
-      fitLayers();
-      if (introCaption && playMode !== 'write') {
-        await caption('写字', introCaption, tk);
-        await captionDone(tk);
-      }
+      const explain = introCaption && playMode !== 'write';
+      const guideOpacity = boardStyle === 'stone' ? 0.24 : boardStyle === 'silk' ? 0.26 : 0.2;
+      if (explain) await caption('写字', introCaption, tk);
       for (const btn of writingButtons) { btn.hidden = false; btn.disabled = true; }
-      await lifecycle.tween(440, t => {
+      fitLayers();
+      const plate = W.plateAlpha;
+      await lifecycle.tween(lifecycle.flags.reduceMotion ? 200 : 640, t => {
+        if (plate) W.plateAlpha = plate * (1 - t);
         writeStage.boardAlpha = t;
-        writeStage.ghostAlpha = t;
+        writeStage.ghostAlpha = explain ? 0.8 : guideOpacity;
         writeStage.glyphAlpha = t;
       }, tk);
+      if (explain) {
+        // Show the complete example while the stroke order is being explained.
+        // Never use tracer.progress to preview it: no stroke has been written.
+        await captionDone(tk);
+        await lifecycle.tween(320, t => { writeStage.ghostAlpha = lerp(0.8, guideOpacity, t); }, tk);
+      }
       // Pointer ownership begins only after the paper is visible.
       writeStage.active = true;
       setMode('trace');
@@ -371,7 +406,7 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
       writeStage.active = false;
       win.haqiHanziWritten?.(tracer.mode);
       void runtimeCtx.speak();
-      await lifecycle.tween(300, t => { writeStage.ghostAlpha = 1 - t; }, tk);
+      await lifecycle.tween(300, t => { writeStage.ghostAlpha = guideOpacity * (1 - t); }, tk);
       await lifecycle.tween(420, t => { writeStage.stampProgress = t; }, tk, ease.out);
       sound.stamp();
       sound.pluck(NOTE.C5, 0.1);
@@ -398,7 +433,11 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     onRender(clock, dt) {
       camera.resetTransform(ctx);
       ctx.clearRect(0, 0, camera.sw, camera.sh);
+      // Some older stories fade the in-world sheet out again during sWords.
+      // Once the interactive sheet took over it must stay the only one.
+      if (writeStage.entered && currentScene === 'sWords' && W.plateAlpha) W.plateAlpha = 0;
       story.draw?.(runtimeCtx, clock, dt);
+      if (!hasStarted) opening.draw(clock, lifecycle.flags.reduceMotion);
       currentSceneObj?.draw?.(runtimeCtx, clock, dt);
       if (currentScene === 'sGlyph') morph.draw(runtimeCtx);
       if (actionFn && !writeStage.active) interaction.draw(runtimeCtx);
@@ -440,13 +479,14 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     fitLayers();
     if (lifecycle.paused) lifecycle.step(0);
   });
-  for (const el of [ui.cap, ui.hint, ui.controls, ui.boardArea]) if (el) observer?.observe(el);
+  for (const el of [ui.cap, ui.hint, ui.controls, ui.boardArea, opening.footer]) if (el) observer?.observe(el);
 
   function handleResize() {
     releasePointer();
+    const resized = camera.sw !== win.innerWidth || camera.sh !== win.innerHeight;
     camera.resize(cvs, win.innerWidth, win.innerHeight, win.devicePixelRatio || 1, doc);
     story.onResize?.(runtimeCtx);
-    fitLayers();
+    fitLayers(resized);
     lifecycle.step(win.performance?.now?.() ?? Date.now());
   }
 
@@ -554,8 +594,9 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     demoFn = null;
     writeStage = { active: false, boardAlpha: 0, ghostAlpha: 0, stampProgress: 0, glyphAlpha: 0, gl: writeStage.gl };
     tracer.reset();
-    Object.assign(camera.cam, camera.view('intro'), { orbitX: 0 });
+    camera.reset();
     chapterFlags = { ...lifecycle.flags, AUTO: playMode === 'auto', GLYPH_ONLY: playMode === 'glyph' };
+    doc.body.classList.toggle('autoplay', chapterFlags.AUTO);
     story.reset?.(runtimeCtx);
     setAction(null);
     setHint(null);

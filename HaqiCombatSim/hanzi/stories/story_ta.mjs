@@ -1,6 +1,8 @@
 // Top #10 Hanzi v2 Story: 他 (tā) — 街灯彼岸，遇见同伴
 // Bespoke rainy Jiangnan arched stone bridge with glowing warm lanterns on hanzi-runtime@2.0.0. Design card: hanzi/docs/top010_ta.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'ta',
   glyph: '他',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'night');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -176,6 +179,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#101a26');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -191,6 +195,7 @@ export default function createStory(RT, CHAR_DATA) {
         water.addColorStop(1, '#0b141f');
         g.fillStyle = water;
         camera.fillGround(g, by + 56);
+        surroundings.water(ctx, clock, by + 56, 1200);
 
         // Distant canal houses silhouette
         g.fillStyle = '#14202e';
@@ -292,6 +297,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.stroke();
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Seal "亻 + 也" -> Kaishu "他"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

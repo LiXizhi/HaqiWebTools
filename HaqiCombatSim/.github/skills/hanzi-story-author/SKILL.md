@@ -13,19 +13,22 @@ This skill encodes the production standard for creating 600+ standalone Hanzi in
 
 ## Step 1: Design Card First (Mandatory)
 
-1. Copy [design-card-template.md](../../../hanzi/docs/design-card-template.md) to `hanzi/docs/<num>_<id>.md`.
-2. Fill every section:
+1. Read the [visual design and acceptance standard](../../../hanzi/docs/animation-design-standard.md). Pick a [scene](../../../hanzi/docs/animation-visuals.webp) and a [gesture](../../../hanzi/docs/animation-motion.webp) to study. Describe the lighting, material response or movement you are borrowing. Give the new character its own subject and setting.
+2. Copy [design-card-template.md](../../../hanzi/docs/design-card-template.md) to the character's design file, e.g. `hanzi/docs/top064_qu.md`. Update the existing card for revisions. Work through design, implementation and review one character at a time.
+3. Fill the design sections before implementation and the verification record after testing.
    - **Etymology vs. teaching boundary**: separate verified oracle/bronze/seal facts from modern visual associations. Never fabricate etymology.
    - **Phono-semantic characters (形声字)**: use **形旁造境 + 声旁点题** (build the world from the semantic radical, cue pronunciation cleanly from the phonetic component) rather than forcing contrived metaphors.
    - **8-color palette & material**: establish a distinct look from sibling characters.
    - **Dual camera framing**: plan both `LAYOUT_WIDE` (1440×900) and `LAYOUT_TALL` (390×844) explicitly.
-   - **Interactive story arc**: `intro -> scene1 -> explore -> transform -> glyph morph -> writing -> words -> finale`. Every act must deliver a visible change and a touch/mouse/keyboard interaction.
+   - **Interactive story arc** follows the calligraphic opening with `sOpen → sExplore → sChange → sGlyph → sWrite → sWords → sFinale`. Plan 1–3 minutes at normal speed, two connected gestures, a visible source for each stroke, three contextual words and a replayable ending. Preserve mouse, touch and keyboard paths through the story.
+   - **Visible evidence** includes the state before each gesture, the decisive contact and the settled result. Check that the action reads with captions hidden. Keep essential distinctions between historical evidence and teaching imagery in the caption, since the note may be hidden in portrait.
 
 ---
 
 ## Step 2: Verify Character Data (Strokes, GB Stroke Order, Names, Pronunciation)
 
 1. Check whether the character exists in `hanzi/data/characters.json`.
+   Check stroke names, order and pronunciation against the underlying references even for existing entries. Generated names and an empty pronunciation can pass consistency checks.
 2. If importing new characters from pinned Make Me a Hanzi (`bddc96d41bef78427ed0e034e9f7e31d71fd1b92`):
    - Add verified Chinese stroke names to `hanzi/data/stroke_names.json`.
    - Verify stroke order against **《通用规范汉字笔顺规范》(GF 0023-2020)**. If Make Me a Hanzi differs, add a 0-based `order` permutation to `hanzi/data/stroke_order_overrides.json` with a short audit note.
@@ -39,6 +42,10 @@ This skill encodes the production standard for creating 600+ standalone Hanzi in
 ---
 
 ## Step 3: Author the Story Module (`hanzi/stories/story_<id>.mjs`)
+
+For two connected gestures, see [the seven-scene authoring notes](../../../hanzi/docs/runtime-v2-playback.md), [去](../../../hanzi/stories/story_qu.mjs) and [问](../../../hanzi/stories/story_wen_ask.mjs). Use `makeMeta` and `makeStory` from `scroll.mjs` when they fit. Keep moving elements out of `still` caches, map `lines` and `groups` in stroke order and check each word against its visible action. Reset local timing on chapter jumps and replay.
+
+The following abbreviated example shows the lower-level interface for custom stories. Implement the full arc described in Step 1.
 
 Create `hanzi/stories/story_<id>.mjs` exporting a default story factory or object matching the `hanzi-runtime` v2 contract:
 
@@ -119,8 +126,9 @@ node scripts/verify_hanzi_all.mjs --page <id>
 ```
 
 Check:
-1. `tmp/hanzi-qa/report.json`: `passed: true`, 0 console/page errors, 0 unexpected external requests, real pointer stroke tracing passed, `written -> completed` event order verified, replay reset verified, HTML size `<= 150KB`.
+1. Open `tmp/hanzi-qa/report.json`. Check the entry for this page, console errors, unexpected requests, desktop pointer tracing, mobile autoplay, event order, replay and the 150 KiB page limit.
 2. `tmp/hanzi-qa/sheets/hanzi_<id>_sheet.png` (or `tmp/hanzi-qa/index.html`): visually inspect all 6 panels (Intro, Story, Morph, Write, Finale, Portrait) in 10 seconds for composition, legibility, safe areas, and zero template feel.
+3. At normal speed, compare the three frames for each gesture with the design card. Verify contact, occlusion, reaction, stroke origins, all three word scenes and continuity into the finale. Check tablet, rotation, touch, real translations, muted playback and reduced motion. Record evidence and untested cases in the card. Measure performance separately from accelerated QA.
 
 ---
 

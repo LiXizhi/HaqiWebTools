@@ -2,6 +2,8 @@
 // Bespoke sunrise ocean beach ("旦"): rolling white-foam surf, distant sailboat, paired footsteps ("彳"),
 // finely ribbed coral scallop shell ("贝") & warm hands ("寸") cradling a luminous pearl! Design card: hanzi/docs/top039_de_gain.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'de_gain',
   glyph: '得',
@@ -61,6 +63,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'bay');
   const { TAU, lerp, clamp, ease, mixCol, prepareMedians, drawWritingBoard, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -229,6 +232,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#3b2616');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -413,6 +417,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillRect(0, 0, camera.sw, camera.sh);
         camera.setCam(g, 1);
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Bamboo slip board + Oracle 彳 + 贝 + 寸 -> Seal 彳 + 旦 + 寸 -> Kaishu "得"
       if (W.plateAlpha > 0.01 || W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

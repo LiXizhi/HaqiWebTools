@@ -1,6 +1,8 @@
 // Top #59 Hanzi v2 Story: 成 (chéng) — 拱石合龙，大功告成
 // Bespoke misty river canyon where the central keystone locks into a grand stone arch bridge on hanzi-runtime@2.0.0. Design card: hanzi/docs/top059_cheng.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'cheng',
   glyph: '成',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'ridge');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -143,6 +146,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#122633');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -155,6 +159,7 @@ export default function createStory(RT, CHAR_DATA) {
         // Canyon river & sheer rock piers
         g.fillStyle = '#1b5063';
         camera.fillGround(g, st.cy + 40);
+        surroundings.water(ctx, clock, st.cy + 40, st.cx);
 
         if (stP > 0.75) {
           const k = (stP - 0.75) / 0.25;
@@ -220,6 +225,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Bronze halberd 戊 + nail 丁 -> Kaishu "成"
       if (W.kaiAlpha > 0.01) {

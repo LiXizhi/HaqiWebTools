@@ -4,6 +4,8 @@
 // bronze-script ("金文": roof + two ore nuggets + earth) -> seal -> 8-stroke GB Kaishu "金",
 // and an interactive 5-bell Bianzhong pavilion finale.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'jin',
   glyph: '金',
@@ -63,6 +65,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'studio');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawWritingBoard, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -268,6 +271,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#19120d');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -447,6 +451,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillRect(0, 0, camera.sw, camera.sh);
         camera.setCam(g, 1);
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Xuan paper board + Bronze-script "金" (roof + earth + 2 ore dots) -> Seal -> Kaishu "金"
       if (W.plateAlpha > 0.01 || W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

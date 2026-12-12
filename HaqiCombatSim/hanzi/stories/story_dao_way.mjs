@@ -1,6 +1,8 @@
 // Top #52 Hanzi v2 Story: 道 (dào) — 石灯引路，大道朝阳
 // Bespoke misty mountain ridge at sunrise, curving bluestone highway & sequential stone guide-lanterns on hanzi-runtime@2.0.0. Design card: hanzi/docs/top052_dao_way.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'dao_way',
   glyph: '道',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'ridge');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -182,6 +185,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, mixCol('#2b384e', '#8f5b3c', W.sunRise));
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -334,6 +338,8 @@ export default function createStory(RT, CHAR_DATA) {
 
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Bronze-inscription "辵 (road/footstep) + 首 (head & eye)" -> Kaishu "道"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

@@ -1,6 +1,8 @@
 // Top #13 Hanzi v2 Story: 们 (men) — 推门相聚，变成我们
 // Bespoke snowy winter-night courtyard gate & warm hearth gathering on hanzi-runtime@2.0.0. Design card: hanzi/docs/top013_men_pl.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'men_pl',
   glyph: '们',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'ridge');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -176,6 +179,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#181214');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -293,6 +297,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.arc(fl.x + sway, fl.y, fl.r, 0, TAU);
         g.fill();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Schematic "亻 + 门" -> Kaishu "们"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

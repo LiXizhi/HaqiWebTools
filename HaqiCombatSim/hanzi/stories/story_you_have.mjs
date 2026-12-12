@@ -1,6 +1,8 @@
 // Top #8 Hanzi v2 Story: 有 (yǒu) — 掌心捧月，怀里珍藏
 // Bespoke mid-autumn plum-indigo harvest courtyard on hanzi-runtime@2.0.0. Design card: hanzi/docs/top008_you_have.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'you_have',
   glyph: '有',
@@ -58,9 +60,98 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
-  const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
+  const surroundings = createSetting(RT, meta, 'garden');
+  const { TAU, lerp, clamp, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
+
+  function courtyard(ctx,clock,b) {
+    const {ctx:g,state:w,layout:{hands,moon},portrait,flags}=ctx;
+    const {oval,glow,line,path,wash}=b;
+    const {sin,cos,PI}=Math;
+    const t=flags.reduceMotion?0:clock*.001;
+    function at(x,y,a,s,draw){
+      g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);draw();g.restore();
+    }
+    function flower(x,y,r,a){
+      for(let i=0;i<4;i++){
+        const f=i*PI/2+a;
+        oval(x+.54*r*cos(f),y+.54*r*sin(f),.63*r,.42*r,i%2?'#ffd575':'#ffedac',f);
+      }
+      oval(x,y,.29*r,.29*r,'#c76a27');
+    }
+    g.lineJoin=g.lineCap='round';
+    g.translate(hands.x,hands.y);
+    for(const d of [-1,1]){
+      g.save();g.scale(d,1);
+      // Flower clusters hang from the same twigs as the paired leaves.
+      g.translate(portrait?153:199,d===1?-420:-374);
+      g.rotate(d===1?-.16:.09);
+      if(portrait)g.scale(.78,.91);
+      path('M910 198Q655 32 487 46L327-34Q234-25 157-53L14-9L152-73L259-63L384-71L508-5Q680-55 935 30Z','#261931');
+      path('M671 1L502 10L381-56L264-55M337-38L241-125L129-152M317-42Q203 42 97 68M475 11L415 146L341 204',null,'#56334a',13);
+      path('M494 8L380-51L261-51M315-40Q201 44 97 68M465 18L413 141L335 203',null,'#b57045',3);
+      for(const [x,y,a] of [[28,-12,2.7],[109,-53,2.4],[180,-55,-.2],[264,-45,1.1],[140,-150,3.3],[218,-126,2],[331,-66,-1],[119,61,2.6],[197,39,1.6],[349,194,2.2],[411,123,1.2],[461,19,2.5],[520,17,-1],[571,32,1.9]]){
+        at(x,y,a+.07*sin(t*1.4+x),.91+.21*sin(x),()=>{
+          for(const k of [-1,1])at(0,0,k*.55,1,()=>{
+            path('M0 0Q28-43 93-8Q37 32 0 0','#143745','#352037',2);
+            path('M0 0Q30-40 93-8Q31-11 0 0','#37706a');
+            path('M0 0Q42-11 83-8',null,'#b8b57d',1.7);
+          });
+          for(let j=0;j<8;j++)flower(13+12*sin(j*2.3),13*cos(j*3.6),6+j%4,j);
+        });
+      }
+      g.restore();
+    }
+
+    // Arms arrive first. From contact on, both the moon and wrists carry
+    // the same downward impulse, settling together above the sleeves.
+    const k=w.cradle, reach=RT.smooth(clamp(k/.63)), contact=RT.smooth(clamp((k-.58)/.42));
+    const bob=flags.reduceMotion?0:sin(t*1.7)*7;
+    const base=40-85*reach+18*sin(PI*contact)-12*contact+bob*contact*.36;
+    const r=moon.r;
+    const my=lerp(moon.y-hands.y-34+bob,base-r+8,RT.smooth(clamp(k/.61)));
+    glow(0,my,445,'#ffcb79',.43+.27*contact);
+    glow(0,my,r*1.39,'#ffe499',.97);
+    at(0,my,0,r/120,()=>{
+      const light=g.createRadialGradient(-21,-28,18,0,0,123);
+      light.addColorStop(0,'#fffff1');light.addColorStop(.87,'#fff0c2');light.addColorStop(1,'#e7b565');
+      oval(0,0,120,120,light,0,'#fff2bd',3);
+      path('M-110 9Q-109-53-50-88Q-74-46-48-35Q-24-31-44-12Q-90-21-72 14Q-99 2-87 43Z M49-87Q103-64 105-19Q92-22 92-8Q53-11 69-51Q40-51 49-87','#e5b47544');
+      path('M-96 44Q-42 51-26 69Q43 84 92 38Q61 99 3 108Q-67 103-96 44','#e1aa5540');
+      // A moon hare in the pale, ochre lunar markings.
+      const fur='#e6b56b90';
+      path('M-16 4C-33-3-30-28-12-32Q-23-63-12-74Q3-61-2-34Q20-74 34-68Q32-46 9-27Q17-16 10-6Q46 2 42 33Q56 17 62 32Q68 48 43 49Q28 61-18 50Q-25 47-11 38L-15 19Q-34 34-40 25Q-43 17-16 4Z',fur);
+      oval(-15,-16,3,3,'#aa744d');oval(-14,-17,1,1,'#ffefc0');
+      for(const [x,y,r] of [[-45,-62,8],[-61,-60,3],[66,2,9],[82,9,5],[63,17,3],[-46,39,6]])oval(x,y,r,r,'#dfa7533d');
+    });
+
+    for(const d of [-1,1]){
+      g.save();g.scale(d,1);g.translate(48*(1-reach)+5,base);
+      g.rotate(.14*(1-reach));
+      const sleeve=wash(156,50,280,241,'#559c93','#2f6271','#1c2846','#231634');
+      path('M146 83L222-5Q345 42 502 160L1300 1450H554Q306 484 146 83Z',sleeve,'#21182c',5);
+      path('M210 69Q294 170 346 315Q235 182 210 69M238 48Q316 76 439 210Q301 116 238 48','#14244180');
+      path('M240 28Q395 115 490 216M174 86Q286 261 351 588',null,'#98ccb072',4);
+      if(contact>0)at(99,-72+39*contact,0,contact,()=>{
+        glow(0,0,97,'#ffac46',.48);
+        oval(0,0,40,34,wash(0,-31,0,32,'#ffdb63','#ee772d','#a92827'),0,'#722943',2);
+        path('M-2-30Q-23-50-36-38Q-28-25-4-27Q11-8 23-20L6-29Q31-28 34-47Q16-54-2-30','#51713e','#344939',2);
+        line([0,-28,6,-52],'#5a3e23',5);
+        oval(-21,-12,9,4,'#ffe99f',-.6);
+      });
+      const skin=wash(60,-24,133,88,'#ffebbd','#ffc58b','#de8260','#a84c46');
+      path('M222 17Q187-1 169-38L149-84Q136-100 126-81Q121-69 133-42L137-24Q111-4 74-5L19-22C4-26-1-11 9-4C-2-3-4 9 5 15Q0 25 12 33Q10 42 26 49L90 76Q135 88 163 108Z',skin,'#783b3f',3);
+      path('M9-4L65 14L92 14M5 15L62 34L82 35M12 33L64 53M137-24Q125-16 117 12',null,'#bc604a',2.5);
+      path('M13-17Q90 9 136-23M131-75L143-46',null,'#fff2c4',4);
+      path('M120 98L207-10L253 17L165 139Z',wash(173,13,214,129,'#f2ce78','#af4e3c','#642543'),'#ebac60',4);
+      path('M136 106L218 0M157 124L242 11',null,'#f8d47d',3);
+      for(let i=0;i<4;i++)flower(158+i*19,101-i*25,8,.6);
+      g.restore();
+    }
+    for(const b of w.blossoms)flower(b.x-hands.x,b.y-hands.y,b.sz,b.ph+t);
+    for(const p of w.bursts)flower(p.x-hands.x,p.y-hands.y,p.r*1.9*clamp(p.life),7*p.life);
+  }
 
   function makeBlossoms(seed) {
     const r = mulberry32(seed);
@@ -79,13 +170,13 @@ export default function createStory(RT, CHAR_DATA) {
     seed: 20261208,
     layout: {
       wide: {
-        moon: { x: 1200, y: 375, r: 96 },
+        moon: { x: 1200, y: 375, r: 145 },
         hands: { x: 1200, y: 605 },
         gl: { cx: 1200, cy: 465, s: 3.35 },
         wordPos: { x: 1200, y: 455 },
       },
       tall: {
-        moon: { x: 1200, y: 405, r: 88 },
+        moon: { x: 1200, y: 405, r: 125 },
         hands: { x: 1200, y: 660 },
         gl: { cx: 1200, cy: 525, s: 4.1 },
         wordPos: { x: 1200, y: 495 },
@@ -176,8 +267,7 @@ export default function createStory(RT, CHAR_DATA) {
     },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
-      const moon = layout.moon;
-      const hands = layout.hands;
+
 
       // 1. Mid-autumn deep plum-indigo night sky
       const sky = g.createLinearGradient(0, 0, 0, camera.sh);
@@ -186,108 +276,18 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, mixCol('#181122', '#4a2926', W.warmth));
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
-
-      g.save();
-      camera.setCam(g, 0.85);
-      // Courtyard pavilion roof eaves & osmanthus boughs
-      g.fillStyle = '#1b1228';
-      g.beginPath();
-      g.moveTo(200, camera.bottomEdge(1140, 0.85));
-      g.lineTo(200, 740);
-      g.quadraticCurveTo(640, 700, 1200, 735);
-      g.quadraticCurveTo(1760, 700, 2200, 740);
-      g.lineTo(2200, camera.bottomEdge(1140, 0.85));
-      g.closePath();
-      g.fill();
-
-      // Osmanthus tree canopy upper left & right
-      g.fillStyle = '#251735';
-      g.beginPath();
-      g.arc(540, 220, 210, 0, TAU);
-      g.arc(1870, 235, 195, 0, TAU);
-      g.fill();
-      g.restore();
-
+      const brushes=surroundings(ctx, clock);
       g.save();
       camera.setCam(g, 1);
-
       const sceneVis = clamp(1 - W.morphFade);
-      if (sceneVis > 0.02) {
+      if (sceneVis > .02) {
         g.save();
-        g.globalAlpha = sceneVis;
-
-        // Floating harvest moon settling down into cupped hands
-        const bob = ctx.flags.reduceMotion ? 0 : Math.sin(clock * 0.002) * 8;
-        const my = lerp(moon.y - 45, hands.y - 102, ease.inOut(W.cradle)) + bob * (1 - W.cradle * 0.6);
-        const mx = moon.x;
-
-        // Warm golden halo
-        const haloR = moon.r * (2.4 + W.warmth * 1.1);
-        const hg = g.createRadialGradient(mx, my, moon.r * 0.25, mx, my, haloR);
-        hg.addColorStop(0, `rgba(255,246,216,${(0.55 + W.warmth * 0.3).toFixed(3)})`);
-        hg.addColorStop(0.45, `rgba(245,199,103,${(0.2 + W.warmth * 0.26).toFixed(3)})`);
-        hg.addColorStop(1, 'rgba(245,199,103,0)');
-        g.fillStyle = hg;
-        g.beginPath(); g.arc(mx, my, haloR, 0, TAU); g.fill();
-
-        // Moon disc with warm golden rim
-        g.fillStyle = '#fff6df';
-        g.beginPath(); g.arc(mx, my, moon.r, 0, TAU); g.fill();
-        g.strokeStyle = 'rgba(245,199,103,0.75)';
-        g.lineWidth = 4;
-        g.stroke();
-
-        // Subtle autumn harvest fruit silhouettes glowing inside cradle when held
-        if (W.warmth > 0.2) {
-          const fa = clamp((W.warmth - 0.2) / 0.8);
-          for (const [ox, oy, rad, col] of [[-195, 6, 26, '#e06b3c'], [195, 4, 28, '#f0a647'], [-138, 36, 20, '#f5c767'], [142, 34, 22, '#e07b42']]) {
-            g.fillStyle = col;
-            g.globalAlpha = sceneVis * fa;
-            g.beginPath();
-            g.arc(hands.x + ox, hands.y + oy, rad, 0, TAU);
-            g.fill();
-          }
-          g.globalAlpha = sceneVis;
-        }
-
-        // Stylized cradling sleeves & open hands lifting toward the moon
-        const lift = ease.out(W.cradle) * 32;
-        const hy = hands.y - lift;
-        g.strokeStyle = '#c96f3c';
-        g.lineWidth = 14;
-        g.lineCap = 'round';
-        // Left arm & palm arc
-        g.beginPath();
-        g.moveTo(hands.x - 270, hy + 115);
-        g.quadraticCurveTo(hands.x - 140, hy + 28, hands.x - 24, hy + 12);
-        // Right arm & palm arc
-        g.moveTo(hands.x + 270, hy + 115);
-        g.quadraticCurveTo(hands.x + 140, hy + 28, hands.x + 24, hy + 12);
-        g.stroke();
-
-        // Golden ribbon cradle connecting palms
-        g.strokeStyle = `rgba(255,232,168,${(0.35 + W.cradle * 0.6).toFixed(3)})`;
-        g.lineWidth = 5;
-        g.beginPath();
-        g.arc(mx, my + 8, moon.r + 18, 0.18 * Math.PI, 0.82 * Math.PI);
-        g.stroke();
+        g.globalAlpha=sceneVis;
+        courtyard(ctx,clock,brushes);
         g.restore();
       }
 
-      // Osmanthus golden blossoms
-      for (const b of W.blossoms) {
-        const tw = ctx.flags.reduceMotion ? 0.8 : 0.45 + 0.55 * Math.sin(clock * 0.003 + b.ph);
-        g.fillStyle = `rgba(245,199,103,${(0.75 * tw).toFixed(3)})`;
-        g.beginPath();
-        g.arc(b.x, b.y, b.sz, 0, TAU);
-        g.fill();
-      }
-      for (const p of W.bursts) {
-        g.fillStyle = `rgba(255,234,170,${clamp(p.life).toFixed(3)})`;
-        g.beginPath();
-        g.arc(p.x, p.y, p.r * clamp(p.life), 0, TAU);
-        g.fill();
-      }
+      surroundings.finish(ctx);
 
       // sGlyph: Oracle "又 (hand) + 肉 (meat)" -> Kaishu "有"
       if (W.oracleAlpha > 0.01 || W.kaiAlpha > 0.01) {
@@ -396,8 +396,8 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.hint(null);
           ctx.mode(null);
           ctx.sound.bell(ctx.sound.NOTE.C5, 0.11);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.cradle = ease.out(t);
+          await ctx.tween(1620 * ctx.flags.motionScale, t => {
+            ctx.state.cradle = t;
             ctx.state.warmth = lerp(0.15, 0.95, t);
           }, tk);
         },

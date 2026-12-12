@@ -1,6 +1,8 @@
 // Top #61 Hanzi v2 Story: 多 (duō) — 湖月成双，金桂繁多
 // Bespoke sapphire autumn lake with sky-and-water twin crescent moons & showering golden osmanthus blossoms on hanzi-runtime@2.0.0. Design card: hanzi/docs/top061_duo.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'duo',
   glyph: '多',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'garden');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -159,6 +162,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#101d38');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -171,6 +175,7 @@ export default function createStory(RT, CHAR_DATA) {
         // Mirror lake horizon
         g.fillStyle = '#122240';
         camera.fillGround(g, st.cy - 20);
+        surroundings.water(ctx, clock, st.cy - 20, st.cx);
         g.strokeStyle = 'rgba(250,246,234,0.22)';
         g.lineWidth = 2;
         g.beginPath(); g.moveTo(260, st.cy - 20); g.lineTo(2140, st.cy - 20); g.stroke();
@@ -220,6 +225,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Twin stacked crescents 夕 + 夕 -> Kaishu "多"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

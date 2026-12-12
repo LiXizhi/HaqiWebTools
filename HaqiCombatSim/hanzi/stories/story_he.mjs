@@ -1,6 +1,8 @@
 // Top #19 Hanzi v2 Story: 和 (hé) — 稻香笛韵，声声相和
 // Bespoke late-autumn golden rice terrace & jade bamboo flute soundscape on hanzi-runtime@2.0.0. Design card: hanzi/docs/top019_he.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'he',
   glyph: '和',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'harvest');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -174,6 +177,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#1d2b24');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 0.75);
@@ -261,6 +265,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Seal "禾 + 口" -> Kaishu "和"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

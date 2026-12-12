@@ -2,6 +2,8 @@
 // Bespoke summer-night willow creek arched wooden footbridge, two expressive children with hair buns,
 // woven bamboo lanterns, water reflections & firefly swarms. Design card: hanzi/docs/top032_ni.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'ni',
   glyph: '你',
@@ -61,6 +63,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'garden');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawWritingBoard, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -393,6 +396,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#0e262b');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -429,6 +433,7 @@ export default function createStory(RT, CHAR_DATA) {
         waterGrad.addColorStop(1, '#0a1d26');
         g.fillStyle = waterGrad;
         camera.fillGround(g, st.cy + 10);
+        surroundings.water(ctx, clock, st.cy + 10, st.cx);
 
         // Hanging willow fronds swaying at both creek banks
         g.strokeStyle = 'rgba(66,128,112,0.55)';
@@ -593,6 +598,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillRect(0, 0, camera.sw, camera.sh);
         camera.setCam(g, 1);
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Silk board + 亻 (semantic person in cinnabar) + 尔 (phonetic in warm gold) -> Kaishu "你"
       if (W.plateAlpha > 0.01 || W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

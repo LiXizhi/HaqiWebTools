@@ -1,6 +1,8 @@
 // Top #22 Hanzi v2 Story: 到 (dào) — 飞鸟归巢，准时抵达
 // Bespoke violet-coral sunset sea-cliff lighthouse & homing swallows on hanzi-runtime@2.0.0. Design card: hanzi/docs/top022_dao.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'dao',
   glyph: '到',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'bay');
   const { TAU, lerp, clamp, ease, mixCol, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -152,6 +155,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#162233');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -167,6 +171,7 @@ export default function createStory(RT, CHAR_DATA) {
         sea.addColorStop(1, '#111826');
         g.fillStyle = sea;
         camera.fillGround(g, sy);
+        surroundings.water(ctx, clock, sy, layout.tower.x);
         for (let i = 0; i < 8; i++) {
           const w = 180 - i * 16;
           g.strokeStyle = `rgba(255,204,138,${(0.35 - i * 0.035).toFixed(3)})`;
@@ -255,6 +260,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Seal "至 (bird diving to ground) + 刂" -> Kaishu "到"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

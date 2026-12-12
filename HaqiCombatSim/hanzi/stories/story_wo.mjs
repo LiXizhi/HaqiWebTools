@@ -1,6 +1,8 @@
 // Top #9 Hanzi v2 Story: 我 (wǒ) — 持戈照影，认识自己
 // Bespoke obsidian-bronze mirror hall & inlaid gold ceremonial halberd on hanzi-runtime@2.0.0. Design card: hanzi/docs/top009_wo.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'wo',
   glyph: '我',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'studio');
   const { TAU, lerp, clamp, ease, mixCol, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -157,6 +160,7 @@ export default function createStory(RT, CHAR_DATA) {
       bg.addColorStop(1, '#0d1217');
       g.fillStyle = bg;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -254,6 +258,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Oracle serrated ceremonial weapon -> Kaishu "我"
       if (W.oracleAlpha > 0.01 || W.kaiAlpha > 0.01) {

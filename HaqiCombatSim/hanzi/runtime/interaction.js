@@ -101,13 +101,27 @@ export function createStoryInteraction(story) {
       const u = state[drag.key] >= 1 ? 1 : k % 1;
       g.translate(p.x, p.y);
       g.rotate(Math.atan2(q.y - p.y, q.x - p.x));
-      g.setLineDash([3, 7]);
       g.lineDashOffset = -t * 12;
-      g.globalAlpha = 0.82;
-      g.beginPath(); g.moveTo(n * u, 0); g.lineTo(n, 0); g.stroke();
-      g.setLineDash([]);
-      g.beginPath(); g.moveTo(n - 7, -5); g.lineTo(n, 0); g.lineTo(n - 7, 5); g.stroke();
+      for (const dark of [true, false]) {
+        g.strokeStyle = dark ? '#170f21' : accent;
+        g.lineWidth = dark ? 4 : 2;
+        g.globalAlpha = dark ? 0.54 : 1;
+        g.setLineDash([3, 7]);
+        g.beginPath(); g.moveTo(n * u, 0); g.lineTo(n, 0); g.stroke();
+        g.setLineDash([]);
+        g.beginPath(); g.moveTo(n - 8, -6); g.lineTo(n, 0); g.lineTo(n - 8, 6); g.stroke();
+      }
+      if (!flags.reduceMotion && n * (1 - u) > 36) {
+        const beat = (t / 1.55) % 1;
+        g.globalAlpha = Math.sin(Math.PI * beat);
+        g.beginPath(); g.arc(n * (u + beat * (1 - u)), 0, 3.2, 0, TAU); g.fill();
+        g.globalAlpha = 1;
+      }
       g.translate(n * u, 0);
+      const breath = flags.reduceMotion ? 0 : (t / 1.55) % 1;
+      g.globalAlpha = (1 - breath) * 0.9;
+      g.beginPath(); g.arc(0, 0, 10 + breath * 10, 0, TAU); g.stroke();
+      g.globalAlpha = 1;
       g.lineWidth = 3;
       g.strokeStyle = '#212427';
       g.beginPath(); g.arc(0, 0, 5, 0, TAU); g.stroke(); g.fill();

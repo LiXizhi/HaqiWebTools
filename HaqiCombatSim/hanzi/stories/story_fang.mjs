@@ -1,6 +1,8 @@
 // Top #60 Hanzi v2 Story: 方 (fāng) — 双舟并连，星盘四方
 // Bespoke teal-blue misty twilight river with twin skiffs lashed side-by-side & glowing brass star-compass on hanzi-runtime@2.0.0. Design card: hanzi/docs/top060_fang.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'fang',
   glyph: '方',
@@ -58,6 +60,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'bay');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -145,6 +148,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#0d2b36');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -177,6 +181,7 @@ export default function createStory(RT, CHAR_DATA) {
         // Misty teal river surface
         g.fillStyle = '#144454';
         camera.fillGround(g, st.cy - 10);
+        surroundings.water(ctx, clock, st.cy - 10, st.cx);
 
         // Twin wooden skiffs drawing together & lashed by horizontal crossbeam ("并船为方")!
         const sep = lerp(125, 48, bd);
@@ -207,6 +212,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
         g.restore();
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Seal-script 方 curves -> Kaishu "方"
       if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

@@ -2,6 +2,8 @@
 // Bespoke vermilion-lacquer scholar desk with brocade mat, twin bronze lamps, and interlocking celadon
 // jade half-pendants inlaid with glowing gilded cloud scrolls & twin silk tassels. Design card: hanzi/docs/top033_dui.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'dui',
   glyph: '对',
@@ -61,6 +63,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'studio');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawWritingBoard, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -273,6 +276,7 @@ export default function createStory(RT, CHAR_DATA) {
       bg.addColorStop(1, '#160a0c');
       g.fillStyle = bg;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -470,6 +474,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillRect(0, 0, camera.sw, camera.sh);
         camera.setCam(g, 1);
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Bamboo slip board + 又 (left hand) & 寸 (right measure) -> Kaishu "对"
       if (W.plateAlpha > 0.01 || W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

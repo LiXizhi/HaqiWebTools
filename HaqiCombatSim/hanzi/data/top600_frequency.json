@@ -6,10 +6,10 @@
   "count": 600,
   "summary": {
     "total": 600,
-    "completedTotal": 82,
+    "completedTotal": 167,
     "completedLegacy": 27,
-    "completedV2": 55,
-    "pending": 518
+    "completedV2": 140,
+    "pending": 433
   },
   "entries": [
     {
@@ -817,8 +817,8 @@
       "strokeCount": 8,
       "radical": "纟",
       "decomposition": "⿰纟⿱？工",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_jing_warp.html"
     },
     {
       "rank": 63,
@@ -830,8 +830,8 @@
       "strokeCount": 3,
       "radical": "丿",
       "decomposition": "⿱丿厶",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_me.html"
     },
     {
       "rank": 64,
@@ -843,8 +843,8 @@
       "strokeCount": 5,
       "radical": "厶",
       "decomposition": "⿱土厶",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_qu.html"
     },
     {
       "rank": 65,
@@ -856,8 +856,8 @@
       "strokeCount": 8,
       "radical": "氵",
       "decomposition": "⿰氵去",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_fa_rule.html"
     },
     {
       "rank": 66,
@@ -869,8 +869,8 @@
       "strokeCount": 8,
       "radical": "子",
       "decomposition": "⿱⿱⺍冖子",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_xue.html"
     },
     {
       "rank": 67,
@@ -882,8 +882,8 @@
       "strokeCount": 6,
       "radical": "女",
       "decomposition": "⿰女口",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ru.html"
     },
     {
       "rank": 68,
@@ -895,8 +895,8 @@
       "strokeCount": 10,
       "radical": "阝",
       "decomposition": "⿰者阝",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_dou.html"
     },
     {
       "rank": 69,
@@ -908,8 +908,8 @@
       "strokeCount": 6,
       "radical": "口",
       "decomposition": "⿵凡口",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_tong.html"
     },
     {
       "rank": 70,
@@ -921,8 +921,8 @@
       "strokeCount": 8,
       "radical": "王",
       "decomposition": "⿰王见",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_xian.html"
     },
     {
       "rank": 71,
@@ -934,8 +934,8 @@
       "strokeCount": 6,
       "radical": "⺌",
       "decomposition": "⿱⺌彐",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_dang.html"
     },
     {
       "rank": 72,
@@ -947,8 +947,8 @@
       "strokeCount": 7,
       "radical": "氵",
       "decomposition": "⿰氵殳",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_mei_not.html"
     },
     {
       "rank": 73,
@@ -960,8 +960,8 @@
       "strokeCount": 6,
       "radical": "力",
       "decomposition": "⿰云力",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_dong_move.html"
     },
     {
       "rank": 74,
@@ -973,8 +973,8 @@
       "strokeCount": 9,
       "radical": "面",
       "decomposition": "⿱？？",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_mian.html"
     },
     {
       "rank": 75,
@@ -986,8 +986,8 @@
       "strokeCount": 10,
       "radical": "走",
       "decomposition": "⿺走己",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_qi_rise.html"
     },
     {
       "rank": 76,
@@ -999,8 +999,8 @@
       "strokeCount": 9,
       "radical": "目",
       "decomposition": "⿱手目",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_kan.html"
     },
     {
       "rank": 77,
@@ -1012,8 +1012,8 @@
       "strokeCount": 8,
       "radical": "宀",
       "decomposition": "⿱宀疋",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ding.html"
     },
     {
       "rank": 78,
@@ -1038,8 +1038,8 @@
       "strokeCount": 4,
       "radical": "刀",
       "decomposition": "⿱八刀",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_fen.html"
     },
     {
       "rank": 80,
@@ -1051,8 +1051,8 @@
       "strokeCount": 7,
       "radical": "辶",
       "decomposition": "⿺辶不",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_hai_still.html"
     },
     {
       "rank": 81,
@@ -1064,8 +1064,8 @@
       "strokeCount": 7,
       "radical": "辶",
       "decomposition": "⿺辶井",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_jin_enter.html"
     },
     {
       "rank": 82,
@@ -1077,8 +1077,8 @@
       "strokeCount": 6,
       "radical": "女",
       "decomposition": "⿰女子",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_hao.html"
     },
     {
       "rank": 83,
@@ -1103,8 +1103,8 @@
       "strokeCount": 10,
       "radical": "阝",
       "decomposition": "⿰咅阝",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_bu_part.html"
     },
     {
       "rank": 85,
@@ -1116,8 +1116,8 @@
       "strokeCount": 8,
       "radical": "八",
       "decomposition": "⿱甘⿱一八",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_qi_its.html"
     },
     {
       "rank": 86,
@@ -1129,8 +1129,8 @@
       "strokeCount": 8,
       "radical": "二",
       "decomposition": "⿱此二",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_xie.html"
     },
     {
       "rank": 87,
@@ -1142,8 +1142,8 @@
       "strokeCount": 5,
       "radical": "丶",
       "decomposition": "⿱丶王",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_zhu.html"
     },
     {
       "rank": 88,
@@ -1155,8 +1155,8 @@
       "strokeCount": 10,
       "radical": "木",
       "decomposition": "⿰木羊",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_yang.html"
     },
     {
       "rank": 89,
@@ -1168,8 +1168,8 @@
       "strokeCount": 11,
       "radical": "王",
       "decomposition": "⿰王里",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_li_order.html"
     },
     {
       "rank": 90,
@@ -1194,8 +1194,8 @@
       "strokeCount": 6,
       "radical": "女",
       "decomposition": "⿰女也",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ta_she.html"
     },
     {
       "rank": 92,
@@ -1207,8 +1207,8 @@
       "strokeCount": 5,
       "radical": "木",
       "decomposition": "⿻木一",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ben.html"
     },
     {
       "rank": 93,
@@ -1220,8 +1220,8 @@
       "strokeCount": 9,
       "radical": "刂",
       "decomposition": "⿱⿱丷一刖",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_qian_front.html"
     },
     {
       "rank": 94,
@@ -1233,8 +1233,8 @@
       "strokeCount": 4,
       "radical": "廾",
       "decomposition": "⿱一廾",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_kai.html"
     },
     {
       "rank": 95,
@@ -1246,8 +1246,8 @@
       "strokeCount": 7,
       "radical": "亻",
       "decomposition": "⿰亻旦",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_dan_but.html"
     },
     {
       "rank": 96,
@@ -1259,8 +1259,8 @@
       "strokeCount": 6,
       "radical": "囗",
       "decomposition": "⿴囗大",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_yin_cause.html"
     },
     {
       "rank": 97,
@@ -1272,8 +1272,8 @@
       "strokeCount": 5,
       "radical": "口",
       "decomposition": "⿱口八",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_zhi_count.html"
     },
     {
       "rank": 98,
@@ -1285,8 +1285,8 @@
       "strokeCount": 4,
       "radical": "人",
       "decomposition": "⿰人人",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_cong.html"
     },
     {
       "rank": 99,
@@ -1298,8 +1298,8 @@
       "strokeCount": 13,
       "radical": "心",
       "decomposition": "⿱相心",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_xiang_think.html"
     },
     {
       "rank": 100,
@@ -1311,8 +1311,8 @@
       "strokeCount": 8,
       "radical": "宀",
       "decomposition": "⿱宀头",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_shi_full.html"
     },
     {
       "rank": 101,
@@ -1337,8 +1337,8 @@
       "strokeCount": 6,
       "radical": "车",
       "decomposition": "⿱冖车",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_jun.html"
     },
     {
       "rank": 103,
@@ -1350,8 +1350,8 @@
       "strokeCount": 8,
       "radical": "耂",
       "decomposition": "⿸耂日",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_zhe_person.html"
     },
     {
       "rank": 104,
@@ -1363,8 +1363,8 @@
       "strokeCount": 13,
       "radical": "心",
       "decomposition": "⿱音心",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_yi_idea.html"
     },
     {
       "rank": 105,
@@ -1376,8 +1376,8 @@
       "strokeCount": 4,
       "radical": "无",
       "decomposition": "⿱一尢",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_wu_none.html"
     },
     {
       "rank": 106,
@@ -1389,8 +1389,8 @@
       "strokeCount": 2,
       "radical": "力",
       "decomposition": "⿻丿？",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_li_power.html"
     },
     {
       "rank": 107,
@@ -1402,8 +1402,8 @@
       "strokeCount": 5,
       "radical": "宀",
       "decomposition": "⿱宀匕",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ta_it.html"
     },
     {
       "rank": 108,
@@ -1415,8 +1415,8 @@
       "strokeCount": 3,
       "radical": "一",
       "decomposition": "⿹？一",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_yu_with.html"
     },
     {
       "rank": 109,
@@ -1428,8 +1428,8 @@
       "strokeCount": 4,
       "radical": "长",
       "decomposition": "⿻？一",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_chang_long.html"
     },
     {
       "rank": 110,
@@ -1441,8 +1441,8 @@
       "strokeCount": 7,
       "radical": "扌",
       "decomposition": "⿰扌巴",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ba_hold.html"
     },
     {
       "rank": 111,
@@ -1454,8 +1454,8 @@
       "strokeCount": 6,
       "radical": "木",
       "decomposition": "⿰木几",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ji_machine.html"
     },
     {
       "rank": 112,
@@ -1467,8 +1467,8 @@
       "strokeCount": 2,
       "radical": "十",
       "decomposition": "⿻一丨",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_shi_ten.html"
     },
     {
       "rank": 113,
@@ -1480,8 +1480,8 @@
       "strokeCount": 5,
       "radical": "民",
       "decomposition": "⿻巳戈",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_min.html"
     },
     {
       "rank": 114,
@@ -1493,8 +1493,8 @@
       "strokeCount": 11,
       "radical": "⺮",
       "decomposition": "⿱⺮弟",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_di_order.html"
     },
     {
       "rank": 115,
@@ -1506,8 +1506,8 @@
       "strokeCount": 4,
       "radical": "八",
       "decomposition": "⿱八厶",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_gong_public.html"
     },
     {
       "rank": 116,
@@ -1519,8 +1519,8 @@
       "strokeCount": 6,
       "radical": "止",
       "decomposition": "⿰止匕",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ci.html"
     },
     {
       "rank": 117,
@@ -1532,8 +1532,8 @@
       "strokeCount": 3,
       "radical": "己",
       "decomposition": "？",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_yi_already.html"
     },
     {
       "rank": 118,
@@ -1545,8 +1545,8 @@
       "strokeCount": 3,
       "radical": "工",
       "decomposition": "⿱一丄",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_gong_work.html"
     },
     {
       "rank": 119,
@@ -1558,8 +1558,8 @@
       "strokeCount": 8,
       "radical": "亻",
       "decomposition": "⿰亻吏",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_shi_send.html"
     },
     {
       "rank": 120,
@@ -1571,8 +1571,8 @@
       "strokeCount": 11,
       "radical": "忄",
       "decomposition": "⿰忄青",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_qing_feel.html"
     },
     {
       "rank": 121,
@@ -1597,8 +1597,8 @@
       "strokeCount": 8,
       "radical": "忄",
       "decomposition": "⿰忄生",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_xing_nature.html"
     },
     {
       "rank": 123,
@@ -1623,8 +1623,8 @@
       "strokeCount": 6,
       "radical": "入",
       "decomposition": "⿱入玉",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_quan_all.html"
     },
     {
       "rank": 125,
@@ -1636,8 +1636,8 @@
       "strokeCount": 3,
       "radical": "一",
       "decomposition": "⿱一二",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_san.html"
     },
     {
       "rank": 126,
@@ -1649,8 +1649,8 @@
       "strokeCount": 2,
       "radical": "又",
       "decomposition": "？",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_you_again.html"
     },
     {
       "rank": 127,
@@ -1662,8 +1662,8 @@
       "strokeCount": 6,
       "radical": "丷",
       "decomposition": "⿱丷天",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_guan.html"
     },
     {
       "rank": 128,
@@ -1675,8 +1675,8 @@
       "strokeCount": 9,
       "radical": "灬",
       "decomposition": "⿱占灬",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_dian.html"
     },
     {
       "rank": 129,
@@ -1688,8 +1688,8 @@
       "strokeCount": 5,
       "radical": "止",
       "decomposition": "⿱一止",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_zheng.html"
     },
     {
       "rank": 130,
@@ -1701,8 +1701,8 @@
       "strokeCount": 5,
       "radical": "一",
       "decomposition": "⿱？一",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ye_work.html"
     },
     {
       "rank": 131,
@@ -1714,8 +1714,8 @@
       "strokeCount": 5,
       "radical": "夕",
       "decomposition": "⿰夕卜",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_wai.html"
     },
     {
       "rank": 132,
@@ -1727,8 +1727,8 @@
       "strokeCount": 9,
       "radical": "丬",
       "decomposition": "⿰丬⿱夕寸",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_jiang_future.html"
     },
     {
       "rank": 133,
@@ -1740,8 +1740,8 @@
       "strokeCount": 7,
       "radical": "一",
       "decomposition": "⿱一⿻冂从",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_liang.html"
     },
     {
       "rank": 134,
@@ -1753,8 +1753,8 @@
       "strokeCount": 10,
       "radical": "高",
       "decomposition": "⿳亠口冋",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_gao.html"
     },
     {
       "rank": 135,
@@ -1766,8 +1766,8 @@
       "strokeCount": 7,
       "radical": "门",
       "decomposition": "⿵门日",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_jian_gap.html"
     },
     {
       "rank": 136,
@@ -1779,8 +1779,8 @@
       "strokeCount": 5,
       "radical": "田",
       "decomposition": "田",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_you_from.html"
     },
     {
       "rank": 137,
@@ -1792,8 +1792,8 @@
       "strokeCount": 6,
       "radical": "门",
       "decomposition": "⿵门口",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_wen_ask.html"
     },
     {
       "rank": 138,
@@ -1805,8 +1805,8 @@
       "strokeCount": 9,
       "radical": "彳",
       "decomposition": "⿰彳艮",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_hen.html"
     },
     {
       "rank": 139,
@@ -1818,8 +1818,8 @@
       "strokeCount": 12,
       "radical": "曰",
       "decomposition": "⿱日取",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_zui.html"
     },
     {
       "rank": 140,
@@ -1831,8 +1831,8 @@
       "strokeCount": 9,
       "radical": "里",
       "decomposition": "⿻千里",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_zhong_heavy.html"
     },
     {
       "rank": 141,
@@ -1844,8 +1844,8 @@
       "strokeCount": 6,
       "radical": "干",
       "decomposition": "⿱丷开",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_bing.html"
     },
     {
       "rank": 142,
@@ -1857,8 +1857,8 @@
       "strokeCount": 8,
       "radical": "牛",
       "decomposition": "⿰牛勿",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_wu_thing.html"
     },
     {
       "rank": 143,
@@ -1883,8 +1883,8 @@
       "strokeCount": 7,
       "radical": "广",
       "decomposition": "⿸广⿱⺍一",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ying.html"
     },
     {
       "rank": 145,
@@ -1896,8 +1896,8 @@
       "strokeCount": 9,
       "radical": "戈",
       "decomposition": "⿰占戈",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_zhan.html"
     },
     {
       "rank": 146,
@@ -1909,8 +1909,8 @@
       "strokeCount": 6,
       "radical": "口",
       "decomposition": "⿵？口",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_xiang_to.html"
     },
     {
       "rank": 147,
@@ -1922,8 +1922,8 @@
       "strokeCount": 5,
       "radical": "大",
       "decomposition": "⿻⺀大",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_tou.html"
     },
     {
       "rank": 148,
@@ -1935,8 +1935,8 @@
       "strokeCount": 4,
       "radical": "文",
       "decomposition": "⿱亠乂",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_wen.html"
     },
     {
       "rank": 149,
@@ -1948,8 +1948,8 @@
       "strokeCount": 7,
       "radical": "亻",
       "decomposition": "⿰亻本",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_ti_body.html"
     },
     {
       "rank": 150,
@@ -1961,8 +1961,8 @@
       "strokeCount": 9,
       "radical": "攵",
       "decomposition": "⿰正攵",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_zheng_rule.html"
     },
     {
       "rank": 151,
@@ -2832,7 +2832,7 @@
       "strokeCount": 4,
       "radical": "气",
       "decomposition": "⿱亻？",
-      "status": "completed",
+      "status": "completed-v2",
       "file": "hanzi/hanzi_qi.html"
     },
     {
@@ -3391,7 +3391,7 @@
       "strokeCount": 8,
       "radical": "金",
       "decomposition": "⿱人⿻王丷",
-      "status": "completed",
+      "status": "completed-v2",
       "file": "hanzi/hanzi_jin.html"
     },
     {
@@ -6278,7 +6278,7 @@
       "strokeCount": 7,
       "radical": "匸",
       "decomposition": "⿷匸矢",
-      "status": "completed",
+      "status": "completed-v2",
       "file": "hanzi/hanzi_yi_med.html"
     },
     {

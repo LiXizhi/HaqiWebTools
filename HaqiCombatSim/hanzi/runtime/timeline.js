@@ -18,7 +18,7 @@ export async function prepareChapter(scenes, target, writingId, ctx, tk) {
   let ticks = 0;
   const preview = {
     state: ctx.state, layout: ctx.layout, portrait: ctx.portrait,
-    camera: ctx.camera, flags: { ...ctx.flags, AUTO: true }, sound, writeStage: {},
+    camera: ctx.camera, flags: { ...ctx.flags, AUTO: true }, sound, writeStage: {}, penTiming: ctx.penTiming,
     rand: ctx.rand, hint: silent, action: silent, mode: silent, caption: silent,
     captionDone: silent, speak: silent, progress: silent, showCaption: silent,
     bg: promise => promise, wait: silent, holdGlyph: silent,
@@ -28,7 +28,7 @@ export async function prepareChapter(scenes, target, writingId, ctx, tk) {
       if (++ticks > 500) throw new Error('Unresolved chapter before ' + target.id);
     },
     tween(ms, fn) { fn(1); },
-    camTo(name) { Object.assign(ctx.camera.cam, ctx.camera.view(name)); },
+    camTo(name) { return ctx.camera.camTo(name, 0, tk, preview.tween); },
   };
   for (const scene of scenes) {
     if (scene === target || tk.dead) return;

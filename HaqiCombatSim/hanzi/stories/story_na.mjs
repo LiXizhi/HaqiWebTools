@@ -2,6 +2,8 @@
 // Bespoke crisp autumn maple pavilion terrace in foreground, layered cloud valleys & migrating geese,
 // golden swallowtail kite soaring to ignite "那" distant walled town beacon tower! Design card: hanzi/docs/top038_na.md.
 
+import { createSetting } from './setting.mjs';
+
 export const meta = {
   id: 'na',
   glyph: '那',
@@ -61,6 +63,7 @@ export const meta = {
 };
 
 export default function createStory(RT, CHAR_DATA) {
+  const surroundings = createSetting(RT, meta, 'night');
   const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawWritingBoard, drawMmahGlyph } = RT;
   const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
   const prepared = prepareMedians(CHAR_DATA?.medians || []);
@@ -236,6 +239,7 @@ export default function createStory(RT, CHAR_DATA) {
       sky.addColorStop(1, '#de965d');
       g.fillStyle = sky;
       g.fillRect(0, 0, camera.sw, camera.sh);
+      surroundings(ctx, clock);
 
       g.save();
       camera.setCam(g, 1);
@@ -462,6 +466,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillRect(0, 0, camera.sw, camera.sh);
         camera.setCam(g, 1);
       }
+
+      surroundings.finish(ctx);
 
       // sGlyph: Xuan board + Left phonetic + Right 邑 (walled town -> 阝) -> Kaishu "那"
       if (W.plateAlpha > 0.01 || W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {

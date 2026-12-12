@@ -134,10 +134,10 @@ export function createActionRewardController({
         const welcomePet=openingPet||!!firstPet;
         // The first card already has a persistent HUD lesson. Do not queue another
         // equip popup behind that lesson's deck panel.
-        const lessonCard=firstJourneyPresentation(save,assets.content).cardLesson;
+        const {quiet,cardLesson:lessonCard}=firstJourneyPresentation(save,assets.content);
         rewardFeedback.push({...event,items:event.items.filter(item=>
             !(welcomePet&&item.kind==='pet')&&!(item.kind==='card'&&item.key===lessonCard)
-        )});
+        ).map(item=>quiet&&item.kind==='honor'?{...item,bannerOnly:true}:item)});
         const lines=[
             ...(event.level?[['等级 {from} → {to}',{from:event.fromLevel,to:event.level}]]:[]),
             ...(event.xp?[['经验 +{xp}',{xp:event.xp}]]:[]),

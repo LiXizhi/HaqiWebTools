@@ -25,9 +25,9 @@ import {journeyParty,journeyEnemyFormation,recordTowerWin,journeyRewardPets} fro
 import {dungeonProgress,coopParty,settleCoopHealth} from './adventure_coop_core.js';
 import {dungeonFor} from './adventure_dungeons_core.js';
 import {magicStarCombatLevel} from './adventure_magic_star_core.js';
-import {openingJourneyWon} from './opening_journey_core.js';
+import {openingJourneyWon,openingRetryRest} from './opening_journey_core.js';
 import {awardOpeningCard,openingVictoryXp} from './first_journey_core.js';
-import {OPENING_TRAINING_IDS} from './opening_training_core.js';
+import {OPENING_TRAINING_IDS,openingTrainingVersion} from './opening_training_core.js';
 // AdventureContent / AdventureSave v1. 任务与存档校验/创建分别拆至 ./adventure_quests_core.js 与 ./adventure_save_core.js 并于此重导出。
 import { dispatchAdventureAction, retreatLanding } from './adventure_actions_core.js';
 import * as Pets from './adventure_pets_core.js';
@@ -109,6 +109,8 @@ export { readStamina, ensureDailyStamina, dungeonStaminaHint, parseArenaStaminaC
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
+export { canClaimOpeningVictory } from './adventure_quests_core.js';
+
 export function applyAction(save, content, action, access={}) {
     const economyBefore=economySnapshot(save);
     const before={...save.inventory};
@@ -153,7 +155,7 @@ export function beginEncounter(save,content,encounterId,access={}) {
         save.pendingEncounter.huntReward={version:snapshot.version,selected:snapshot.selected};
         save.pendingEncounter.tacticalEncounter=snapshot.tactics;
     }
-    if(save.openingJourney?.version===1&&save.zone==='camp'&&OPENING_TRAINING_IDS.includes(encounterId))save.pendingEncounter.openingTrainingVersion=4;
+    if(save.openingJourney?.version===1&&save.zone==='camp'&&OPENING_TRAINING_IDS.includes(encounterId))save.pendingEncounter.openingTrainingVersion=openingTrainingVersion(encounterId,initialParty);
     if(dungeonTacticsProfile(dungeon))Object.assign(save.pendingEncounter,{dungeonTacticsVersion:dungeonTacticsVersion(dungeon),dungeonTacticsId:dungeon.id});
     else if(towerFloorTactic(dungeon,encounterId))Object.assign(save.pendingEncounter,{dungeonTacticsVersion:3,dungeonTacticsId:dungeon.id});
     if(dungeonTacticsProfile(dungeon)?.companionSlots)save.pendingEncounter.journeyPartyVersion=1;
@@ -241,7 +243,6 @@ export function settleEncounter(save,content,battle,{now=0}={}) {
     settleRunes(save,battle);
     let insufficientStamina=false,staminaSpent=0,droppedItems=[],huntReward=null,campfireRecovery=false;
     if (battle.winner === 'near') {
-        openingJourneyWon(save,pending);
         if(save.petTraitEncounters)delete save.petTraitEncounters[pending.encounterId];
         const cityDungeon=dungeonFor(content,save.zone);
         if(cityDungeon?.kind==='city')recordCityBattleWin(save,cityDungeon,encounter.id);
@@ -278,6 +279,8 @@ export function settleEncounter(save,content,battle,{now=0}={}) {
         }else if(pending.campfireBuff){
             campfireRecovery=consumeCampfireBuffOnVictory(save,content,pending,pending.player,{deferRecovery:true}).healed;
         }
+        // Award the first card from the same phase and lineup used by the result screen.
+        openingJourneyWon(save,pending);
         const activeDungeon=dungeonFor(content,save.zone);
         if(pending.dungeonMonsterIds && activeDungeon)dungeonProgress(save)[save.zone].cleared.push(encounter.id);
         recordTowerWin(save,activeDungeon,encounter?.id);
@@ -296,6 +299,14 @@ export function settleEncounter(save,content,battle,{now=0}={}) {
         syncProgression(save,content);
     } else if(content.pets) {
         settleParty(save,content,battle);
+        if(openingRetryRest(save,pending)){
+            save.heroHp=Pets.specMaxHp(pending.player);
+            for(const unit of pending.party){
+                if(!unit.speciesId||unit.hp<=0)continue;
+                const pet=save.pets[save.petInstanceVersion===1?unit.id:unit.speciesId];
+                if(pet)pet.hp=Pets.petMaxHp(pet,content);
+            }
+        }
     }
     // Both outcomes leave the hero beside this encounter, outside contact range.
     save.position=retreatLanding(save,content).position;

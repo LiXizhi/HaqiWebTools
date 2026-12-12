@@ -189,6 +189,8 @@ function renderBattleContent(root, model, cb) {
     const quietJourney = firstJourneyPresentation(save, assets.content).quiet;
     const hand = el('div', 'battle-hand');
     if (quietJourney && !model.localBattlePane) hand.classList.add('opening-hand');
+    const training = quietJourney && !model.localBattlePane && !battle.redMushroom && !battle.tacticsField && !battle.tacticalEncounter;
+    root.classList.toggle('training-arena', training);
     if (battle.tacticalEncounter) hand.classList.add('tactical-hand');
     const bottom = el('div', 'battle-controls');
     root.battleHintObstacles = [top, hand, bottom];
@@ -206,7 +208,8 @@ function renderBattleContent(root, model, cb) {
     const visibleHand = runeCardsOpen ? runeHand.slice(root.runePage * runePageSize, root.runePage * runePageSize + runePageSize) : petCardsOpen ? petHand : playerHand;
     const turnGuidance = model.localDuo ? null : openingTurnGuidance({ battle, hero, selected, visibleHand, discarded, animating });
     const huntGuidance = model.localDuo ? null : huntTurnGuidance({ save, battle, hero, selected, visibleHand, discarded, animating });
-    if ((turnGuidance || huntGuidance) && !selected) {
+    const intentGuide = !selected && turnGuidance && handVm.intent && !battle.tacticalEncounter && !model.localBattlePane ? turnGuidance : null;
+    if (!intentGuide && (turnGuidance || huntGuidance) && !selected) {
         setText(status, (turnGuidance || huntGuidance).text);
         status.classList.add('opening-turn-guidance');
     }
@@ -228,7 +231,7 @@ function renderBattleContent(root, model, cb) {
         'secondary',
     );
     toggleRunes.setAttribute('aria-pressed', String(runeCardsOpen));
-    toggleRunes.hidden = animating || battle.finished || battle.redMushroom || !!battle.tacticsField;
+    toggleRunes.hidden = animating || battle.finished || battle.redMushroom || !!battle.tacticsField || (training && !runeCardsOpen && !runeHand.length);
     toggleRunes.disabled = !runeCardsOpen && !model.runeHand?.length;
     const runePager = el('div', 'battle-hand-actions');
     runePager.hidden = !runeCardsOpen || runePages === 1 || animating || battle.finished;
@@ -445,7 +448,7 @@ function renderBattleContent(root, model, cb) {
         const capture = button(catchStock ? fill('抓宠符文（{count}）', { count: catchStock }).text : '没有抓宠符文', () => cb.openRunes?.(), 'secondary');
         capture.disabled = animating || battle.finished || hero.hp <= 0 || !catchStock;
         if (!catchStock) capture.title = '向哈奇岛的安卓婆婆购买普通或高级抓宠符文';
-        targets.append(capture);
+        if (catchStock || !training) targets.append(capture);
     }
     bottom.append(targets, runePager);
     if (model.localBattlePane) {
@@ -508,18 +511,25 @@ function renderBattleContent(root, model, cb) {
             model.assets.skillArt.ensure(base).then(paint).catch(() => {});
         }
         const intentText = battleIntentText(intent);
-        const caption = el('span', '', el('small', '', battle.tacticsField ? '茜茜 · 边打边试' : '对手这一回合'), el('strong', '', intentText.label));
+        const heading = el('small', '', battle.tacticsField ? '茜茜 · 边打边试' : '对手这一回合');
+        const caption = el('span', '', ...(intentGuide ? [] : [heading]), el('strong', '', intentText.label));
+        if (intentGuide) caption.append(el('small', 'opening-turn-guidance', intentGuide.text));
         if (intentText.next) caption.append(el('small', '', intentText.next));
         const notice = el('aside', 'opening-enemy-intent intent-' + intent.kind, ...(icon ? [icon] : []), caption);
+        if (turnGuidance) notice.setAttribute('data-training', '');
         if (!battle.tacticsField) {
             const details = el('details', 'intent-detail', el('summary', '', '查看行动分工'), el('p', '', intentText.detail));
             notice.append(details);
             notice.title = intentText.detail;
         }
         notice.setAttribute('role', 'status');
-        notice.setAttribute('aria-label', intentText.label);
+        notice.setAttribute('aria-label', [intentText.label, intentGuide?.text, intentText.next].filter(Boolean).join(' '));
         top.append(notice);
     }
+    // Speech must leave the round controls and targeting surface usable.
+    root.battleSpeechObstacles = training
+        ? [foes.roster, top.querySelector('.battle-heading-actions'), top.querySelector('.opening-enemy-intent'), hand, bottom].filter(Boolean)
+        : [];
     if (!battle.tacticsField && !model.aiHintsMuted) renderCompanionGuide(root, model, cb, { battle: true, state: guideState });
     attachStatusTooltips(root, canvas);
     root.oncontextmenu = e => {
@@ -638,7 +648,20 @@ function renderBattleContent(root, model, cb) {
             const {title,body,steps,footnote}=resultVm.huntFeedback;
             result.insertBefore(guidanceCard({eyebrow:'余烬讨伐',title,body,steps,footnote}),result.lastChild);
         }
-        if(resultVm.openingGuidance){
+        const scoutResult = training && battle.monsterTemplates?.some(m => m.openingTrainingVersion);
+        const quickWin = scoutResult && won && !resultVm.firstMilestones.length;
+        if (quickWin) {
+            result.classList.add('training-win');
+            const newCard = assets.dataset.cards[resultVm.openingCard]?.name;
+            if (newCard) rewardLine.append(' · ', fill('新卡 · {card}', { card: tr(newCard) }).text);
+            if (resultVm.openingGuidance && resultVm.openingTeam) {
+                result.insertBefore(el('p', 'team-receipt', tr(resultVm.openingTeam)), result.lastChild);
+            }
+            if (resultVm.tacticsReport.length) {
+                result.insertBefore(el('p', 'team-receipt', resultVm.tacticsReport.map(line => tr(line)).join(' · ')), result.lastChild);
+            }
+        }
+        if(resultVm.openingGuidance && !quickWin){
             const {title,body,lesson}=resultVm.openingGuidance;
             result.insertBefore(guidanceCard({eyebrow:'第一次搭档',title,body,footnote:lesson}),result.lastChild);
         }
@@ -672,7 +695,7 @@ function renderBattleContent(root, model, cb) {
                     result.lastChild,
                 );
             }
-            if (tacticsReport.length) {
+            if (tacticsReport.length && !quickWin) {
                 result.insertBefore(
                     guidanceCard({
                         eyebrow: '本场战术',
@@ -700,6 +723,11 @@ function renderBattleContent(root, model, cb) {
                     result.insertBefore(button(route.title, () => cb.aiNavigate(route.entry), 'secondary'), result.lastChild);
                 }
             }
+        }
+        if (quickWin) {
+            const heading = resultVm.openingGuidance?.title || resultVm.openingTeam;
+            if (heading) result.querySelector('h2').textContent = tr(heading);
+            if (resultVm.openingGuidance) result.insertBefore(el('p', 'training-next', tr(resultVm.openingGuidance.body)), result.lastChild);
         }
         for (const row of resultVm.captures) {
             const card = el('section', 'capture-growth-result', el('strong', '', row.name), createPetTraitBadges(row.traits, assets.content, el));
@@ -815,7 +843,7 @@ export function eventLabel(e, battle, assets) {
     }
     if (e.type === 'cast') return fill('{caster} → {target} · {card}', { caster, target, card }).text;
     if (e.type === 'damage' || e.type === 'dot') return fill('{target} 受到 {amount} 点伤害', { target, amount: e.amount }).text;
-    if (e.type === 'heal' || e.type === 'hot') return fill('{target} 恢复 {amount} 点生命', { target, amount: e.amount }).text;
+    if (e.type === 'heal' || e.type === 'hot') return fill('{target} 恢复 {amount} 点生命', { target, amount: e.effective ?? e.amount }).text;
     if (e.type === 'speak') return fill('{caster}：{text}', { caster, text: e.text }).text;
     if (e.type === 'capture') return fill(e.success ? '{target}捕获成功！' : e.runeId ? '{target}挣脱了抓宠符文' : '{target}挣脱了晶球', { target }).text;
     if (e.type === 'pass') return fill('{caster} 跳过本回合', { caster }).text;

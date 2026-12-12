@@ -40,3 +40,20 @@ test('loss and draw previews only report recorded rune consumption without mutat
   assert.equal(JSON.stringify(state),before);
  }
 });
+
+test('arena and tactics wins keep their result even without PvE templates and never promise loot',()=>{
+ for(const mode of ['redMushroom','tacticsField'])for(const templates of [false,true]){
+  const state=fixture(1);
+  state.battle[mode]={};
+  if(!templates)delete state.battle.monsterTemplates;
+  state.save.pendingEncounter=null;
+  const before=JSON.stringify(state),result=buildBattleResultViewModel(state);
+  assert.equal(result.won,true);
+  assert.equal(result.rewardExhausted,false);
+  assert.equal(result.xp,0);
+  assert.equal(result.coins,0);
+  assert.equal(result.openingCard,null);
+  assert.deepEqual(result.droppedItems,[]);
+  assert.equal(JSON.stringify(state),before);
+ }
+});

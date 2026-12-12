@@ -4,6 +4,50 @@ import { validTargets } from './combat_arena_core.js';
 import { cardTargetKind } from './combat_cards_core.js';
 import * as U from './combat_unit_core.js';
 
+import { SCHOOL_NAMES } from './adventure_quests_core.js';
+import { openingEnemyIntentInfo } from './opening_training_core.js';
+import { chatSupportPreview } from './battle_chat_core.js';
+
+function schoolBlade(battle, hero, card) {
+    const charm = card?.type === 'Charms' && battle.resolved.charms?.[card.params?.charms];
+    return charm?.school === hero.school && Number(charm.boost_damage) > 0 ? charm : null;
+}
+
+function schoolTrap(battle, hero, id) {
+    const ward = battle.resolved.wards?.[id];
+    return ward?.school === hero.school && Number(ward.boost_damage) > 0 ? ward : null;
+}
+
+// Advise only on legal, visible plays. No hand sorting or simulated rolls here.
+function openingChoice(battle, hero, cards) {
+    const attacks = cards.filter(card => ['SingleAttack', 'SingleAttackWithDOT'].includes(card.type) && card.params?.damage_school === hero.school);
+    const small = attacks.some(card => Number(card.pipcost) === 0);
+    const big = attacks.some(card => Number(card.pipcost) > 0);
+    const blade = cards.some(card => schoolBlade(battle, hero, card));
+    const armed = hero.charms?.some(id => {
+        const charm = battle.resolved.charms?.[id];
+        return charm?.school === hero.school && Number(charm.boost_damage) > 0;
+    });
+    const foes = battle.sides.far.filter(U.isAlive);
+    const trapped = foes.length === 1 && foes[0].wards?.some(ward => schoolTrap(battle, hero, ward.id));
+    const trap = cards.some(card => card.type === 'Wards' && schoolTrap(battle, hero, card.params?.wards));
+    const intent = openingEnemyIntentInfo(battle);
+    if (intent?.kind === 'guard' && !armed) {
+        if (blade && chatSupportPreview(battle, 'attack').responses.length) return '① 可以先强化自己，喊伙伴进攻破盾。';
+        if (small && big) return '① 小招能破盾，把大招留到下一回合。';
+    }
+    if (intent?.kind === 'charge' && battle.turn === 2 && foes.length === 1 &&
+        battle.monsterTemplates[0].id === 'fire-scout' && chatSupportPreview(battle, 'heal').responses.length &&
+        chatSupportPreview(battle, 'attack').responses.length) return '① 点“伙伴配合”，让伙伴加血或继续进攻。';
+    if (armed && trapped && attacks.length) return '① 强化和陷阱都在，同系攻击会一起触发。';
+    if ((armed && trap && !trapped) || (trapped && blade && !armed)) return '① 可以叠加强化和陷阱，也可以现在出手。';
+    if (trapped && attacks.length) return '① 陷阱只用一次，谁先打中同系魔法谁受益。';
+    if (armed && small && big) return '① 强化只用一次，小招也会消耗它。';
+    if (armed && attacks.length) return '① 你的下一张同系攻击有强化。';
+    if (blade && attacks.length) return '① 直接出招，或先给下一击加成。';
+    return '① 先选一张亮着的牌，再选择施法目标。';
+}
+
 export function openingTurnGuidance({ battle, hero, selected, visibleHand = [], discarded = [], animating = false }) {
     if (!battle?.monsterTemplates?.some(monster => monster.openingTrainingVersion) || battle.finished || animating || !hero) return null;
     if (!U.isAlive(hero)) return { step: 'watch', text: '你已倒下，伙伴还在战斗。可以观看，也可以撤退。' };
@@ -19,6 +63,14 @@ export function openingTurnGuidance({ battle, hero, selected, visibleHand = [], 
         if (discarded.includes(selected.seq)) return { step: 'blocked', text: '这张牌已准备弃掉。点“重新选择”，换一张牌。' };
         const targets = validTargets(battle, hero, card);
         if (!targets.length) return { step: 'blocked', text: '这张牌没有可选目标。点“重新选择”，换一张牌。' };
+        const blade = schoolBlade(battle, hero, card);
+        if (blade && targets.some(target => target.id === hero.id)) {
+            return { step: 'target', text: `② 点自己，下一次${SCHOOL_NAMES[hero.school]}攻击 +${blade.boost_damage}%。` };
+        }
+        const trap = card.type === 'Wards' && schoolTrap(battle, hero, card.params?.wards);
+        if (trap && targets.every(target => target.side !== hero.side)) {
+            return { step: 'target', text: `② 点对手，谁先用${SCHOOL_NAMES[hero.school]}攻击，谁就加 ${trap.boost_damage}%。` };
+        }
         const kind = cardTargetKind(card);
         const text = kind === 'all'
             ? '② 点亮起的角色，确认施放群体魔法。'
@@ -29,7 +81,8 @@ export function openingTurnGuidance({ battle, hero, selected, visibleHand = [], 
                 : '② 点亮起的对手出招。选错牌可以重新选择。';
         return { step: 'target', text };
     }
-    if (visibleHand.some(available)) return { step: 'card', text: '① 先选一张亮着的牌，再选择施法目标。' };
+    const playable = visibleHand.filter(available).map(entry => battle.resolved.cards[entry.key]);
+    if (playable.length) return { step: 'card', text: openingChoice(battle, hero, playable) };
     const otherHand = [...U.cardsInHand(hero), ...U.petCardsInHand(hero)].filter(entry => !visibleHand.some(visible => visible.seq === entry.seq));
     if (otherHand.some(available)) return { step: 'switch', text: '这一页暂时没有能用的牌。切换玩家手牌或宠物卡，也可以跳过本回合。' };
     return { step: 'pass', text: '暂时没有能用的牌。点“跳过本回合”，等下一回合再选。' };

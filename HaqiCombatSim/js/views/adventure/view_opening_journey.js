@@ -136,9 +136,14 @@ export function renderOpeningJourney(root,model,cb){
   }
   else actions.append(button('带它出发',navigate(cb.go),'primary'));
  }else if(state.phase==='done'){
-  if(firstJourneyPresentation(model.save).quiet){
-   say('我们配合得不错！去找青龙登记训练成果，领新装备和新法术吧。');
-   actions.append(button('一起去找青龙',navigate(cb.continue),'primary'));
+  const {quiet,cardLesson}=firstJourneyPresentation(model.save,model.assets.content);
+  if(quiet){
+   const card=cardLesson&&cb.deck&&model.assets.dataset?.cards?.[cardLesson];
+   if(card){
+    say(fill('赢啦！把「{card}」装进卡包吧。下次你先加刃，我来打头阵！',{card:card.name}).text);
+    actions.append(button('装上新卡',navigate(cb.deck),'primary'));
+   }else say('我们配合得不错！去找青龙登记训练成果，领新装备和新法术吧。');
+   actions.append(button('一起去找青龙',navigate(cb.continue),card?'secondary':'primary'));
   }else{
    say(fill('抱抱龙想和你玩口令，试试用{language}指挥它！',{language:lesson.name}).text);
    actions.append(button('和伙伴玩口令',navigate(cb.wordplay),'primary'),button('先去找青龙',navigate(cb.continue),'secondary'));

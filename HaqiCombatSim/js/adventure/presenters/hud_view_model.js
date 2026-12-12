@@ -114,17 +114,18 @@ export function buildTrackerEntryState(save, c, entry, teach) {
     return { chapter, quest, ready, state, campQuest, teachNow, statusLabel, goals };
 }
 
-export function buildHudTrackerViewModel(model) {
+export function buildHudTrackerViewModel(model, presentation=firstJourneyPresentation(model.save,model.assets.content)) {
     const { assets, save } = model;
     const c = assets.content;
     const chapterDone = c.quests.filter(quest => save.quests[quest.id]?.claimed).length;
-    const presentation=firstJourneyPresentation(save,c);
     const catalogClaimed = c.catalogQuests?.quests.filter(quest => save.quests[quest.id]?.claimed).length || 0;
     const dungeon = dungeonFor(c, save.zone);
 
     let mode = 'quests';
     let payload = {};
-    if (presentation.cardLesson && !model.localSecond) {
+    // Closing the paired victory dialogue must leave the main quest reachable,
+    // even if the player chose to equip later or removed the blade again.
+    if (presentation.cardLesson && !save.openingJourney?.celebrated && !model.localSecond) {
         mode = 'opening-card';
         payload = { key: presentation.cardLesson };
     } else if (save.zone === 'camp' && !model.localSecond && openingJourneyActive(save)) {
@@ -157,7 +158,7 @@ export function buildHudTrackerViewModel(model) {
         const ids = trackedQuestIds(save, c).filter(
             id => c.quests.some(quest => quest.id === id) || c.catalogQuests?.byId[id],
         );
-        const primary=currentQuest(save,c);
+        const primary=presentation.departureId?c.catalogQuests.byId[presentation.departureId]:currentQuest(save,c);
         const visibleIds=presentation.quiet?(primary?[primary.id]:[]):ids;
         const tracked = visibleIds.map(id => ({ id, pinned: true }));
         const languageQuest =

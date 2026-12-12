@@ -44,6 +44,10 @@ test('request preview uses the real hand without changing the battle, and exclud
     ally.pips.normal=7;ally.stunned=true;assert.equal(chatSupportPreview(a,'heal').reason,'disabled');
     ally.stunned=false;ally.freezeRounds=1;assert.equal(chatSupportPreview(a,'heal').responses.length,0);
     ally.freezeRounds=0;a.sides.near[0].hp=10000;assert.equal(chatSupportPreview(a,'heal').reason,'healthy');
+    assert.equal(chatSupportPick(a,ally,'heal'),null);
+    ally.pips.normal=0;assert.equal(chatSupportPreview(a,'heal').reason,'unavailable');
+    ally.pips.normal=7;ally.cooldowns[a.resolved.cards[heal].spellName]=2;
+    assert.equal(chatSupportPreview(a,'heal').reason,'unavailable');
     ally.hp=0;assert.equal(chatSupportPreview(a,'heal').reason,'alone');
 });
 
@@ -124,4 +128,18 @@ test('all quick phrases have translations for every supported second language',a
         await loadLocaleFiles([locale],path=>Promise.resolve(fs.readFileSync(new URL('../'+path,import.meta.url),'utf8')));
         for(const row of BATTLE_CHAT)assert.notEqual(textFor(row.text,locale),row.text,`${locale}: ${row.text}`);
     }
+});
+
+test('training menu merges identical reactions, keeps shields and never advertises a missing attack',()=>{
+    const el=(tag,className,...children)=>({tag,className,children,attributes:{},append(...items){this.children.push(...items);},setAttribute(k,v){this.attributes[k]=v;},focus(){}});
+    const button=(label,onclick,className)=>({...el('button',className,label),onclick});
+    const battle=setup();battle.monsterTemplates[0].openingTrainingVersion=5;
+    const show=()=>createBattleChat({el,button,battle,compact:true,onSend:()=>true}).children[1].children.filter(node=>node.tag==='button');
+    const normal=show();
+    assert.deepEqual(normal.map(row=>row.children[0]),['给我加血','我在憋大招','一起进攻吧','取消本回合指令']);
+    assert.equal(normal[2].disabled,true);
+    battle.sides.near[0].hp=battle.sides.near[0].maxHp;
+    const healthy=show();
+    assert.deepEqual(healthy.map(row=>row.children[0]),['给我加血','救我','一起进攻吧','取消本回合指令']);
+    assert.ok(!healthy[0].disabled);
 });

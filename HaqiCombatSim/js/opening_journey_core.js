@@ -57,12 +57,22 @@ export function openingJourneyScene(save,npc){
  return {x:npc.x+(free?-40:48),y:npc.y+28,free,label:free?'咕噜噜 · 想和你一起走':'咕噜噜 · 等你帮忙'};
 }
 export function openingCompanionEvent(save,battle,event){
- if(openingJourney(save)?.phase!=='showcase')return '';
- const unit=battle?.unitsById?.[event.caster];
+ const phase=openingJourney(save)?.phase,unit=battle?.unitsById?.[event.caster];
  if(!unit||unit.speciesId!==OPENING_PET)return '';
+ const healed=event.effective??event.amount;
+ if(phase==='done'&&battle.monsterTemplates?.some(m=>m.openingTrainingVersion)){
+  const decision=battle.lastDecision,pick=decision?.aiPicks?.[event.caster];
+  if(!pick||pick.key!==event.card||pick.targetId!==event.target||event.label||event.periodic)return '';
+  if(decision.chatRequest==='heal'&&event.type==='heal'&&event.target===battle.sides.near[0].id&&healed>0)
+   return '给你补了 '+healed+' 点生命！';
+  if(decision.chatRequest==='attack'&&event.type==='damage'&&event.amount>0)
+   return '一起打！我打了 '+event.amount+' 点！';
+  return '';
+ }
+ if(phase!=='showcase')return '';
  if(event.type==='cast')return '这回我来！';
  if(event.type==='damage'&&event.amount>0)return '打中了，'+event.amount+' 点伤害！';
- if(event.type==='heal'&&event.amount>0)return '恢复了 '+event.amount+' 点生命！';
+ if(event.type==='heal'&&healed>0)return '恢复了 '+healed+' 点生命！';
  if(event.type==='fizzle')return '失误了，下回合再来！';
  return '';
 }
@@ -83,6 +93,13 @@ export function validateOpeningJourney(save){
 export function openingPetDeployed(save){
  const petId=openingJourney(save)?.petId;
  return !!petId&&!!save.formation?.some((id,index)=>id===petId&&index!==save.heroSlot);
+}
+// Only the active tutorial can restore its participants after a loss.
+export function openingRetryRest(save,pending){
+ const state=openingJourney(save);
+ if(save.zone!=='camp'||!pending?.openingTrainingVersion||!pending.party?.length||save.coopRun)return false;
+ return (state?.phase==='challenge'&&pending.encounterId==='fire-scout')
+  ||(state?.phase==='showcase'&&pending.encounterId==='ice-scout');
 }
 export function openingJourneyTarget(save){
  const state=openingJourney(save);

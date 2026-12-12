@@ -20,7 +20,7 @@ import { cardsInHand, selectableCards, PET_CARD_SEQ_BASE } from '../combat_unit_
 import { validTargets } from '../combat_arena_core.js';
 import { resolveHandSwipe } from '../adventure_hand_core.js';
 import { castBlockedFeedback } from '../adventure_cast_feedback_core.js';
-import { openingStrategyCue } from '../opening_training_core.js';
+import { openingStrategyCue, trainingPlayback } from '../opening_training_core.js';
 import { openingCompanionEvent } from '../opening_journey_core.js';
 import { playTacticsFieldRound } from '../tactics_field_battle_core.js';
 import { createLearningVoice } from '../audio/language_adventure_voice.js';
@@ -151,7 +151,10 @@ export function createBattleController({
         const { stage, animation, battle, save } = getContext();
         if (stage !== 'battle' || animation || battle.finished || battle.sides.near[0].hp <= 0) return false;
         if (id === null) {
-            battleChatRequests.delete(battle);
+            if (battleChatRequests.delete(battle)) {
+                stopBattleChatVoice();
+                battleSpeechController(battle).clear(battle.sides.near[0].id);
+            }
             toast('已取消本回合指令，伙伴会自行应战。');
             return true;
         }
@@ -493,6 +496,7 @@ export function createBattleController({
             let events = playback.events;
             if (currentBattle.tacticalEncounter || currentBattle.monsterTemplates?.some(m => m.openingTrainingVersion >= 3)) {
                 if (!tacticalSpellsSeen.has(currentBattle)) tacticalSpellsSeen.set(currentBattle, new Map());
+                events = trainingPlayback(events, turn, currentBattle.sides.far);
                 events = markRepeatedTacticalCasts(events, tacticalSpellsSeen.get(currentBattle));
             }
             nowCtx.setAnimation({

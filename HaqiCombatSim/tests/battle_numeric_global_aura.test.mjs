@@ -37,3 +37,14 @@ test('scheduled real DOT and HOT use the currently active global aura after repl
  assert.equal(caster.totals.damageDealt,22);assert.equal(caster.totals.healDone,185);
  assert.equal(target.dots.length,0);assert.equal(caster.hots.length,0);
 });
+
+test('direct and periodic heals report actual HP restored separately from the rolled amount',()=>{
+ const a=setup(),target=a.sides.far[0];
+ target.hp=target.maxHp-12;
+ cast(a,target,'Life_SingleHealWithHOT_Level1');
+ assert.equal(target.hp,target.maxHp);
+ tickHots(a,target);
+ const events=a.events.filter(event=>['heal','hot'].includes(event.type));
+ assert.deepEqual(events.map(event=>[event.type,event.amount,event.effective]),[['heal',80,12],['hot',80,0]]);
+ assert.equal(target.totals.healDone,12);
+});

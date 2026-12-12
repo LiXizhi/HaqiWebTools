@@ -27,10 +27,15 @@ export function chatSupportPreview(battle,id,focusId){
     });
     const reason=responses.length?'ready':!companions.length?'alone':
         companions.every(unit=>unit.stunned||unit.freezeRounds>0)?'disabled':
-        id==='heal'&&hero.hp>=hero.maxHp?'healthy':'unavailable';
+        id==='heal'&&hero.hp>=hero.maxHp&&companions.some(unit=>!unit.stunned&&!(unit.freezeRounds>0)&&
+            supportPick(battle,unit,id,focusId,true))?'healthy':'unavailable';
     return {responses,reason};
 }
 export function chatSupportPick(battle,unit,id,focusId){
+    return supportPick(battle,unit,id,focusId,false);
+}
+// A full-health preview may reserve a heal only if a legal heal is in hand.
+function supportPick(battle,unit,id,focusId,previewHeal){
     const intent=BATTLE_CHAT.find(row=>row.id===id)?.intent,hero=battle.sides.near[0];
     if(!intent||battle.finished||unit===hero||unit.side!==hero.side||!isAlive(unit)||!isAlive(hero))return null;
     if(intent==='attack'){
@@ -49,7 +54,7 @@ export function chatSupportPick(battle,unit,id,focusId){
         const card=battle.resolved.cards[h.key];
         return card&&canCast(unit,card,battle.resolved)&&validTargets(battle,unit,card).some(t=>t.id===hero.id);
     });
-    const healing=choices.find(h=>isHealCard(battle.resolved.cards[h.key])&&hero.hp<hero.maxHp);
+    const healing=choices.find(h=>isHealCard(battle.resolved.cards[h.key])&&(previewHeal||hero.hp<hero.maxHp));
     const protection=choices.find(h=>{
         const card=battle.resolved.cards[h.key];
         if(/^(Absorb|AreaAbsorb|SingleStealth)$/.test(card.type))return true;

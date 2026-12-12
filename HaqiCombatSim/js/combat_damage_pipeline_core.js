@@ -229,7 +229,7 @@ export function tickHots(arena, unit) {
         const done = U.takeHeal(unit, heal);
         const caster = arena.unitsById[hot.casterId];
         if (caster) caster.totals.healDone += done;
-        emit(arena, { type: 'hot', caster: hot.casterId, target: unit.id, card: hot.cardKey, amount: heal });
+        emit(arena, { type: 'hot', caster: hot.casterId, target: unit.id, card: hot.cardKey, amount: heal, effective: done });
     }
 }
 
@@ -245,7 +245,7 @@ export function applyHeal(arena, caster, target, card, baseHeal, casterBuffs, la
     heal = applyHealPenalty(Math.ceil(heal), R.global.healPenalty);
     const done = U.takeHeal(target, heal);
     caster.totals.healDone += done;
-    emit(arena, { type: 'heal', caster: caster.id, target: target.id, card: card.key, amount: heal, label: label || '' });
+    emit(arena, { type: 'heal', caster: caster.id, target: target.id, card: card.key, amount: heal, effective: done, label: label || '' });
     return heal;
 }
 

@@ -1,5 +1,5 @@
 import { SCHOOL_NAMES } from '../../adventure_core.js';
-import {firstJourneyPresentation} from '../../first_journey_core.js';
+import {firstJourneyPresentation,journeyHudPresentation} from '../../first_journey_core.js';
 import { HUNT_MARK, huntParams } from '../../adventure_hunt_core.js';
 import {fieldTacticsProfile} from '../../adventure_field_tactics_core.js';
 import { QUEST_REGIONS } from '../../adventure_quest_journal_core.js';
@@ -207,7 +207,7 @@ export function appendTrackerQuest(tracker, entry, save, c, cb, teach) {
     tracker.append(card);
 }
 
-export function renderHeroTitle(model, cb) {
+export function renderHeroTitle(model, cb, presentation=firstJourneyPresentation(model.save,model.assets.content)) {
     const { assets, save } = model;
     const c = assets.content;
     const ratio = computeHeroXpRatio(save, c);
@@ -275,7 +275,6 @@ export function renderHeroTitle(model, cb) {
     ]) {
         details.append(currency(id, label));
     }
-    const presentation=firstJourneyPresentation(save,c);
     const heading=el('div','hero-heading',name);
     if(presentation.advanced)heading.append(membership);
     const heroText=el('div','hero-text',heading);
@@ -351,8 +350,9 @@ function renderHudContents(root, model, cb, trackerState) {
     const { assets, save } = model;
     const c = assets.content;
     root.replaceChildren();
-    const presentation=firstJourneyPresentation(save,c);
-    const status = renderHeroTitle(model, cb);
+    const playerKey=JSON.stringify([save.seed,save.name,save.school]);
+    const presentation=journeyHudPresentation(save,c,!!model.localSecond||root.expandedJourney===playerKey);
+    const status = renderHeroTitle(model, cb, presentation);
     if (model.localSecond) {
         status.dataset.player = '1';
         const second = renderHeroTitle({ ...model, save: model.localSecond }, { ...cb, panel: kind => cb.playerPanel(1, kind) });
@@ -374,6 +374,7 @@ function renderHudContents(root, model, cb, trackerState) {
     syncLocaleChrome();
     const utilities = el('nav', 'utility-nav');
     if(presentation.quiet)utilities.classList.add('first-journey-utilities');
+    if(presentation.departureId)utilities.classList.add('journey-departure');
     utilities.setAttribute('aria-label', '其他功能');
     const checkin = button([icon('gourd'), el('span', 'utility-label', '在线奖励'), el('small', '', '')], () => cb.panel('checkin'), 'utility-button checkin-button');
     checkin.title = '米酒葫芦 · 在线领奖';
@@ -383,7 +384,7 @@ function renderHudContents(root, model, cb, trackerState) {
         ['副本', 'dungeon', () => cb.panel('dungeons')],
         ['设置', 'settings', () => cb.panel('settings')],
     ]) {
-        if(!presentation.advanced&&key!=='settings')continue;
+        if(!presentation.advanced&&key!=='settings'&&!(presentation.departureId&&key==='map'))continue;
         utilities.append(button([icon(key), el('span', 'utility-label', label)], action, 'utility-button'));
     }
     root.append(utilities);
@@ -391,7 +392,7 @@ function renderHudContents(root, model, cb, trackerState) {
     if (dungeonButton) bindDungeonMenu(dungeonButton, cb.panel);
 
     updateCheckin(root, model);
-    const vm = buildHudTrackerViewModel(model);
+    const vm = buildHudTrackerViewModel(model,presentation);
     const chapterCount = el('span', 'chapter-count');
     setText(chapterCount, vm.catalogClaimed ? '{done} / 14 · 全岛 {claimed}' : '{done} / 14', {
         done: vm.chapterDone,
@@ -592,6 +593,10 @@ function renderHudContents(root, model, cb, trackerState) {
         if(id==='deck'?!presentation.deck:id==='pet'?!presentation.pet:!presentation.advanced)continue;
         nav.append(button([icon(key), el('span', '', label)], () => cb.panel(id), 'nav-button'));
     }
+    if(presentation.departureId)nav.append(button([icon('bag'),el('span','','更多')],()=>{
+        root.expandedJourney=playerKey;
+        renderHud(root,model,cb);
+    },'nav-button'));
     root.append(nav);
     if(presentation.advanced)renderCompanionGuide(root, model, cb, { state: guideState });
     if (save.mountId || model.localSecond) {

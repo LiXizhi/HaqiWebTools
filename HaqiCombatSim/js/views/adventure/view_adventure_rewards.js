@@ -80,7 +80,7 @@ export function createRewardFeedback(root,{describe,activate,showBanner=true,onB
         popup.append(use,skip);
     }
     function next(){active.items.shift();paint();notifyHandled();}
-    function actionable(item){return item.kind==='honor'||item.kind==='dictionary'||item.gear||item.kind==='card'||item.kind==='pet';}
+    function actionable(item){return !item.bannerOnly&&(item.kind==='honor'||item.kind==='dictionary'||item.gear||item.kind==='card'||item.kind==='pet');}
     return {
         get hasPendingItems(){return hasPendingItems();},
         afterItemsHandled(callback){

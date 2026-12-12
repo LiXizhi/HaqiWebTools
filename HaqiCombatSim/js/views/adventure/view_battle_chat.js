@@ -33,7 +33,18 @@ export function createBattleChat({el,button,onSend,battle,cards,requestId,disabl
         cancel.hidden=!row;
         for(const {row:option,action} of actions)action.setAttribute('aria-pressed',String(option.id===id));
     }
+    // In scout fights show one button per distinct playable response. A shield
+    // or boost should still be a separate choice when the partner has one.
+    const training=compact&&tactical&&battle?.monsterTemplates?.some(monster=>monster.openingTrainingVersion);
+    const shown=new Set();
     for(const row of BATTLE_CHAT.filter(row=>!compact||row.intent)){
+        const preview=tactical&&row.intent&&battle?chatSupportPreview(battle,row.id):null;
+        if(training){
+            const key=JSON.stringify(preview.responses);
+            if(!preview.responses.length&&row.id!==requestId&&!['heal','attack'].includes(row.id))continue;
+            if(preview.responses.length&&shown.has(key)&&row.id!==requestId)continue;
+            shown.add(key);
+        }
         const action=button(row.emoji||row.text,()=>{
             if(onSend(row.id)===false)return;
             if(tactical&&row.intent)updateRequest(row.id);
@@ -41,11 +52,13 @@ export function createBattleChat({el,button,onSend,battle,cards,requestId,disabl
         },'secondary');
         action.disabled=disabled;action.setAttribute('aria-label',tr(row.text));
         if(tactical&&row.intent&&battle){
-            const preview=chatSupportPreview(battle,row.id);
+            if(training&&!preview.responses.length&&preview.reason!=='healthy')action.disabled=true;
+            const unavailable=training&&preview.reason==='unavailable'
+                ?tr(row.id==='attack'?'这回合没有可用的攻击牌':'这回合没有可用的支援牌'):null;
             const text=preview.responses.length?preview.responses.map(pick=>fill('{partner} · {card}',{
                 partner:battleUnitDisplayName(battle,battle.unitsById[pick.unitId]),
                 card:cards?.[pick.key]?.name||battle.resolved.cards[pick.key].name||pick.key,
-            }).text).join('、'):tr({alone:'当前没有可行动的伙伴',disabled:'伙伴当前无法行动',healthy:'你现在满血，可在受伤前预先求助',unavailable:'当前手牌无法配合，伙伴会自行应战'}[preview.reason]);
+            }).text).join('、'):unavailable||tr({alone:'当前没有可行动的伙伴',disabled:'伙伴当前无法行动',healthy:'你现在满血，可在受伤前预先求助',unavailable:'当前手牌无法配合，伙伴会自行应战'}[preview.reason]);
             action.append(el('small','battle-chat-availability',text));
         }
         if(tactical&&row.intent)actions.push({row,action});

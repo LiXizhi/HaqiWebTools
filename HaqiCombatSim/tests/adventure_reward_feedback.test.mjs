@@ -161,3 +161,19 @@ test('overlay pauses effects and later rewards are not blocked by an unhandled i
   assert.equal(next.level,2);assert.equal(root.children[1].hidden,false);
  }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
+
+test('an opening honor stays on the banner without blocking a useful reward',()=>{
+ const previous=globalThis.document;globalThis.document={createElement:()=>new NodeStub()};
+ try{
+  const root=new NodeStub(),feedback=createRewardFeedback(root,{describe:()=>({label:'立即配卡'}),activate:()=>true});
+  feedback.push({items:[{kind:'honor',id:'combo',count:1,name:'战术学徒',bannerOnly:true}]});
+  assert.equal(feedback.hasPendingItems,false);
+  feedback.push({items:[{kind:'card',key:'fire',name:'烈火陷阱',count:1}]});
+  assert.equal(feedback.hasPendingItems,true);feedback.tick(100,true);
+  const [banner,popup]=root.children;
+  assert.ok(banner.children.some(row=>row.textContent==='解锁称号 · 战术学徒'));
+  assert.ok(popup.children.some(row=>row.textContent==='烈火陷阱'));
+  popup.children.find(row=>row.textContent==='立即配卡').onclick();
+  assert.equal(feedback.hasPendingItems,false);
+ }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

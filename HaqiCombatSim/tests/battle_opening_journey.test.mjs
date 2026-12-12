@@ -371,3 +371,132 @@ for(const school of ['fire','ice','storm','life','death'])for(const seed of [41,
  assert.equal(battle.winner,'near');A.settleEncounter(save,content,battle,{now:1031000});
  assert.equal(save.openingJourney.phase,'done');
 });
+
+import {openingVictoryXp,awardOpeningCard} from '../js/first_journey_core.js';
+
+function firstPair(school){
+ const s=fresh(school);guide(s,'talk');
+ act(s,'explain',{text:'We are friends.',receipt:'a',at:1,choice:true});
+ act(s,'rescue',{join:true});
+ return s;
+}
+test('first paired win gives each school its own blade once, separate from deck and unplayed quests',()=>{
+ for(const school of Object.keys(content.learn)){
+  const s=firstPair(school);
+  const key=content.learn[school].find(row=>row.key.endsWith('DamageBlade')).key;
+  const original=structuredClone(s.deck);
+  assert.equal(fight(s,'ice-scout').winner,'near');
+  const saved=checkedProgress(JSON.stringify(s),content,dataset).save;
+  assert.equal(saved.level,2);assert.equal(saved.xp,content.progression.xpThresholds[1]);
+  assert.equal(saved.openingJourney.firstCardKey,key);assert.equal(saved.cards[key],1);
+  assert.deepEqual(saved.deck,original);
+  for(const [id,value] of [[63002,0],[63003,1]]){
+   const quest=content.quests.find(q=>q.id===id);
+   assert.equal(A.questReady(saved,quest),false);
+   assert.equal(A.questProgress(saved,quest)[0].value,value);
+  }
+  assert.equal(fight(saved,'fire-scout',1031000).winner,'near');
+  assert.equal(saved.cards[key],1);
+ }
+});
+test('paired blade respects the actual party and only lands after a successful retry',()=>{
+ const s=firstPair('storm'),priorXp=s.xp;
+ A.beginEncounter(s,content,'ice-scout',{now:1000000});
+ const solo={...s.pendingEncounter,party:[]};
+ assert.equal(openingVictoryXp(s,content,solo,10),10);
+ assert.equal(awardOpeningCard(s,content,solo),null);
+ assert.equal(openingVictoryXp(s,content,s.pendingEncounter,10),content.progression.xpThresholds[1]-priorXp);
+ const battle=P.restorePveBattle(dataset,content,s.pendingEncounter);
+ for(let i=0;!battle.finished&&i<120;i++){
+  const pick={pass:true,aiVersion:1,aiPicks:Object.fromEntries(battle.sides.near.slice(1).map(u=>[u.id,{pass:true}]))};
+  P.playPveRound(battle,pick);A.recordDecision(s,pick,battle);
+ }
+ assert.equal(battle.winner,'far');
+ A.settleEncounter(s,content,battle,{now:1000000});
+ const retry=A.parseSave(s,content);
+ assert.equal(retry.heroHp,battle.unitsById.hero.maxHp);
+ const pal=battle.sides.near.find(u=>u.speciesId);
+ assert.equal(retry.pets[retry.openingJourney.petId].hp,pal.maxHp);
+ assert.equal(retry.xp,priorXp);assert.equal(retry.openingJourney.phase,'showcase');
+ assert.equal(retry.openingJourney.firstCardKey,undefined);
+ assert.equal(fight(retry,'ice-scout',1031000).winner,'near');
+ assert.equal(retry.cards[retry.openingJourney.firstCardKey],1);
+});
+
+test('Qinglong exchanges each earned scout victory once in a single persisted claim',()=>{
+ let save=fresh();guide(save,'battle');fight(save,'fire-scout');act(save,'rescue',{join:true});fight(save,'ice-scout');
+ save.quests[63001]={accepted:true,claimed:true,progress:{}};
+ for(const id of [63002,63003]){
+  const quest=A.currentQuest(save,content);
+  assert.equal(quest.id,id);
+  assert.ok(A.canClaimOpeningVictory(save,quest));
+  const action={type:'claim',questId:id,npcId:quest.endNpc,openingCredit:true};
+  const before=structuredClone(save);
+  assert.throws(()=>A.applyAction(save,content,{...action,npcId:36201}),/任务尚未完成/);
+  assert.throws(()=>persistReward(save,content,action,{},{},()=>{throw Error('quota');}),/quota/);
+  assert.deepEqual(save,before);
+  let writes=0;
+  save=persistReward(save,content,action,{},{},()=>writes++).save;
+  assert.equal(writes,1);
+  assert.equal(save.quests[id].claimed,true);
+  const after=structuredClone(save);
+  assert.equal(A.applyAction(save,content,action).changed,false);
+  assert.deepEqual(save,after);
+  assert.equal(A.canClaimOpeningVictory(save,quest),false);
+ }
+ assert.equal(A.currentQuest(save,content).id,63004);
+ assert.throws(()=>A.applyAction(save,content,{type:'claim',questId:63004,npcId:36211,openingCredit:true}),/任务尚未完成/);
+});
+test('talk route must fight the fire scout before collecting the hat',()=>{
+ const save=fresh();guide(save,'talk');act(save,'explain',{text:'We are friends.',receipt:'r',at:1,choice:true});act(save,'rescue',{join:true});fight(save,'ice-scout');
+ save.quests[63001]={accepted:true,claimed:true,progress:{}};
+ const q=A.currentQuest(save,content);
+ assert.equal(q.id,63002);
+ assert.equal(A.canClaimOpeningVictory(save,q),false);
+ assert.throws(()=>A.applyAction(save,content,{type:'claim',questId:q.id,npcId:q.endNpc,openingCredit:true}),/任务尚未完成/);
+ assert.equal(save.quests[q.id],undefined);
+});
+
+import {openingEnemyIntentInfo} from '../js/opening_training_core.js';
+
+test('paired fire gives each school a real round-two choice and replays the recorded support',()=>{
+ for(const school of ['fire','ice','life','death','storm']){
+  const s=fresh(school);guide(s,'talk');
+  act(s,'explain',{text:'We are friends.',receipt:'a',at:1,choice:true});
+  act(s,'rescue',{join:true});fight(s,'ice-scout');
+  const k=s.openingJourney.firstCardKey;s.deck.push({key:k,count:1});
+  A.beginEncounter(s,content,'fire-scout',{now:1031000});
+  assert.equal(s.pendingEncounter.openingTrainingVersion,5);
+  const legacy=P.restorePveBattle(dataset,content,{...s.pendingEncounter,openingTrainingVersion:4});
+  assert.equal(openingEnemyIntentInfo(legacy).cardKey,'Fire_FireDamageBlade');
+  const totals={};
+  for(const command of ['heal','attack']){
+   const copy=structuredClone(s);
+   const b=P.restorePveBattle(dataset,content,copy.pendingEncounter),[h,a]=b.sides.near,f=b.sides.far[0];
+   const start=h.hp,op=selectableCards(h).find(item=>b.resolved.cards[item.key].pipcost==1);
+   assert.equal(openingEnemyIntentInfo(b).cardKey,'Fire_SingleAttackWithDOT_Level1');
+   const play=pick=>{
+    P.playPveRound(b,pick);A.recordDecision(copy,b.lastDecision,b);
+   };
+   play({seq:op.seq,key:op.key,targetId:f.id,aiVersion:1,chatRequest:'attack'});
+   assert.ok(h.hp<start);
+   assert.equal(openingEnemyIntentInfo(b).kind,'charge');
+   play({seq:h.deckSeq.indexOf(k),key:k,targetId:h.id,aiVersion:1,chatRequest:command});
+   const response=b.lastDecision.aiPicks[a.id];
+   assert.equal(response.targetId,command==='heal'?h.id:f.id);
+   const event=b.events.findLast(e=>e.caster===a.id&&e.type===(command==='heal'?'heal':'damage'));
+   assert.match(openingCompanionEvent(copy,b,event),command==='heal'?/给你补了/:/一起打/);
+   assert.equal(openingCompanionEvent(copy,b,{...event,target:a.id}),'');
+   assert.equal(openingCompanionEvent(copy,b,{...event,label:'reflection'}),'');
+   if(command==='heal'){
+    assert.equal(openingCompanionEvent(copy,b,{...event,effective:0}),'');
+    assert.match(openingCompanionEvent(copy,b,{...event,effective:6}),/补了 6 点/);
+   }
+   totals[command]=[h.hp,a.hp,f.hp];
+   const restored=P.restorePveBattle(dataset,content,checkedProgress(JSON.stringify(copy),content,dataset).save.pendingEncounter);
+   assert.deepEqual([...restored.sides.near,...restored.sides.far].map(u=>u.hp),totals[command]);
+  }
+  assert.ok(totals.heal[0]>totals.attack[0]);
+  assert.ok(totals.heal[2]>totals.attack[2]);
+ }
+});

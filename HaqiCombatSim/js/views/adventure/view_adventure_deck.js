@@ -232,12 +232,14 @@ export function renderDeckEditor(body,{assets,save,shopView,deckAnimationClock='
         const rows=lessons.filter(row=>(school==='all'||row.school===school)&&(!ownedOnly||owned[row.key])&&(!query||`${cards[row.key]?.name||row.name||''} ${row.key}`.toLowerCase().includes(query)));
         const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));page=Math.max(0,Math.min(page,pages-1));
         setText(countLabel,'{count} 张 · {page}/{pages}',{count:rows.length,page:page+1,pages});previous.disabled=page===0;next.disabled=page>=pages-1;
-        const guide=!!firstCard&&placed(firstCard)===0||total()<8;
+        const opening=presentation.quiet&&save.openingJourney?.version===1;
+        const guide=firstCard?placed(firstCard)===0:total()<8;
+        if(firstCard)saveButton.dataset.openingSave=String(placed(firstCard)>0);
         previous.hidden=next.hidden=!presentation.advanced&&pages===1;
         let guideKey=null;
         if(guide){
             const missing=rows.find(lesson=>lesson.key===firstCard&&canPlace(lesson)&&placed(lesson.key)===0)||rows.find(lesson=>canPlace(lesson)&&placed(lesson.key)===0);
-            const next=missing||rows.find(lesson=>canPlace(lesson));
+            const next=missing||(!opening&&rows.find(lesson=>canPlace(lesson)));
             if(next){
                 const guidePage=Math.floor(rows.indexOf(next)/PAGE_SIZE);
                 if(guidePage!==page){page=guidePage;paintLibrary();return;}
@@ -262,7 +264,7 @@ export function renderDeckEditor(body,{assets,save,shopView,deckAnimationClock='
             if(lesson.key===guideKey)teachEntry=entry;
         }
         if(!rows.length)library.append(el('p','muted','没有符合条件的卡牌'));
-        // 不自动放牌。任意岛屿，卡包少于 8 张时箭头一直指向下一张已学、还能放的牌，点击不会消失。
+        // Opening lessons teach one new spell. Later decks may also suggest extra copies.
         teachPointer(teachEntry,save,content,{guide:true});
     }
     function placed(key){return layouts[active].deck.find(row=>row.key===key)?.count||0;}
@@ -275,7 +277,7 @@ export function renderDeckEditor(body,{assets,save,shopView,deckAnimationClock='
     function paintCards(){
         if(coach)coachFeedback.textContent=coach.evaluate(layouts[active].deck).feedback;
         setText(counter,'{used}/{capacity} 张 · 单卡最多 {each}',{used:total(),capacity:limits.capacity,each:limits.eachCapacity});slots.replaceChildren();
-        if(firstCardHint)setText(firstCardHint,placed(firstCard)>0?'已放入{card}。保存后，下一战先给自己加刃，再用同系攻击。':'新卡：{card}。点击右侧这张牌放入卡包；它能增强下一次同系攻击。',{card:cards[firstCard]?.name||firstCard});
+        if(firstCardHint)setText(firstCardHint,placed(firstCard)>0?'已放入{card}。点保存，下场先给自己用这张牌，再用同系攻击。':'点「{card}」放进卡包，能增强下一次同系攻击。',{card:cards[firstCard]?.name||firstCard});
         for(const row of layouts[active].deck)for(let i=0;i<row.count;i++){
             const card=cards[row.key],slot=button(subject(card),()=>{},'bag-slot');
             slot.dataset.cardKey=row.key;

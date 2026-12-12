@@ -761,6 +761,10 @@ export function createOpeningController({
                 if (!leave()) return false;
                 if (performAction({ type: 'camp-detour', step: 'start' }) !== false) trackCampDetour();
             },
+            deck: () => {
+                if (!leave()) return false;
+                openPanel('deck');
+            },
             pets: () => {
                 if (!leave()) return false;
                 openPanel('pet');

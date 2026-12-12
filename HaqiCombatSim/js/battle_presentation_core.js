@@ -21,12 +21,16 @@ export function markRepeatedTacticalCasts(events, seenByCaster) {
 export function presentationEffectDuration(effects, card, reducedMotion = false, repeated = false) {
     if (reducedMotion) return effectDuration(effects, card, true);
     const authored = effectDuration(effects, card);
-    return repeated && card?.pipcost === 0 ? Math.max(900, authored * 1.1) : Math.max(1500, authored * 1.65);
+    if (repeated && card?.pipcost === 0) return Math.max(900, authored * 1.1);
+    // Keep the first reveal and multi-pip finishers. A familiar basic spell
+    // keeps all its frames but needs less slow motion on the next turn.
+    if (repeated && card?.pipcost === 1) return Math.max(1200, authored * 1.2);
+    return Math.max(1500, authored * 1.65);
 }
 
 export function presentationEventDurationMs(event, {effects, card, hp = 0, reducedMotion = false, briskTraining = false} = {}) {
     if (!event?.type || event.type === 'combat_end') return 0;
-    if (event.type === 'movearrow') return POINTER_TURN_MS;
+    if (event.type === 'movearrow') return briskTraining && event.from && event.from === event.caster ? 0 : POINTER_TURN_MS;
     if (event.type === 'status') return briskTraining ? 450 : 700;
     if (event.type === 'aura') return 1;
     if (event.type === 'speak') return briskTraining ? 900 : 1300;

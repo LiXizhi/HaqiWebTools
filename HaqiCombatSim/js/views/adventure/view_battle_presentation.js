@@ -44,7 +44,10 @@ export function captureBattlePresentation(battle,resolve) {
             type:'cast',sourceType:'reflection',label:'reflection',card:event.card,
             caster:event.caster,target:event.target,round:event.round,status,
         });
-        if(visible.has(event.type)||changed)events.push({...event,sourceType:event.type,type:visible.has(event.type)?event.type:'status',status:next,pips});
+        // The engine retains the rolled amount for calculations and replays.
+        const display = (event.type==='heal'||event.type==='hot') && Number.isFinite(event.effective)
+            ? {...event,amount:event.effective} : event;
+        if(visible.has(event.type)||changed)events.push({...display,sourceType:event.type,type:visible.has(event.type)?event.type:'status',status:next,pips});
         status=next;
     }
     const final=snapshotBattleStatus(battle);

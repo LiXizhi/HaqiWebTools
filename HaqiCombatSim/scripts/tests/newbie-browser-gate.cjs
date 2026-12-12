@@ -111,6 +111,11 @@ async function main() {
     assert((await hero()).includes(characterName),'Created character name absent');
     assert.deepEqual(await wallet(),[0,0,0],'Fresh guest has unexpected balances');
     result.checks.freshCharacter=true;result.observations.characterName=characterName;
+    const quietMenus=async labels=>{
+      for(const label of labels)assert.equal(await page.locator('#hud').getByRole('button',{name:label,exact:true}).count(),0,`Premature opening menu: ${label}`);
+    };
+    const later=['家园','商店','世界地图','副本','私聊'];
+    await quietMenus([...later,'卡包','宠物']);
     await click('一起出发');
     await click('带抱抱龙去看看');
     await click('先和莫尼聊聊');
@@ -119,7 +124,7 @@ async function main() {
     await click('带它出发');
     await page.getByRole('button',{name:/^寒冰侦察兵，生命/}).waitFor({state:'visible',timeout:60000});
     const enemy=()=>page.getByRole('button',{name:/^寒冰侦察兵，生命/});
-    const enemyHP=async()=>Number((await enemy().getAttribute('aria-label')).match(/生命 (\d+)/)[1]);
+    const enemyHP=async()=>Number((await enemy().getAttribute('aria-label',{timeout:45000})).match(/生命 (\d+)/)[1]);
     const initialHP=await enemyHP();assert(initialHP>0,'Opponent must start alive');
     const allies=page.locator('.roster-near .combatant-status');
     assert.equal(await allies.count(),2,'Opening pet must occupy an independent battle slot');
@@ -143,7 +148,11 @@ async function main() {
       await click('对敌方施法');
       const deadline=Date.now()+45000;
       while(true) {
-        const hp=await enemyHP();if(hp!==hpSamples.at(-1)) hpSamples.push(hp);
+        // The roster temporarily unmounts during cut-ins. Sample visible HP
+        // only, keeping the hard turn deadline and final zero-HP assertion.
+        const label=await enemy().evaluateAll(nodes=>nodes[0]?.getAttribute('aria-label'));
+        const hp=label?.match(/生命 (\d+)/)?.[1];
+        if(hp!==undefined&&Number(hp)!==hpSamples.at(-1)) hpSamples.push(Number(hp));
         if(await button('收下奖励').isVisible()) break;
         if(await button('跳过本回合').isVisible() && await button('跳过本回合').isEnabled()) break;
         if(Date.now()>deadline) throw new Error('Battle animation/turn did not finish');
@@ -152,6 +161,7 @@ async function main() {
     }
     await button('收下奖励').waitFor({state:'visible',timeout:45000});
     assert.equal(await enemyHP(),0,'Victory requires defeated opponent HP');
+    if(hpSamples.at(-1)!==0)hpSamples.push(0);
     assert(hpSamples.some(hp=>hp<initialHP),'No observed attack damage');
     assert(await page.getByText('对决胜利',{exact:true}).isVisible(),'Victory panel missing');
     const settlementBounds=await button('收下奖励').evaluate(node=>{
@@ -164,6 +174,7 @@ async function main() {
     await shot('01-victory');
     await click('收下奖励');
     await button('一起去找青龙').waitFor({state:'visible',timeout:15000});
+    assert(await button('装上新卡').isVisible(),'First paired victory must offer the new school card');
     const after=await wallet();
     assert.equal(after[0]-result.observations.beforeBattle.wallet[0],25,'First battle reward must grant exactly 25 coins');
     assert.equal(after[1],result.observations.beforeBattle.wallet[1],'Unexpected secondary currency mutation');
@@ -174,18 +185,20 @@ async function main() {
     await click('继续旅程');
     await page.locator('#hud .hero-name').waitFor({state:'visible',timeout:45000});
     await button('一起去找青龙').waitFor({state:'visible',timeout:60000});
+    assert(await button('装上新卡').isVisible(),'First card offer lost across reload');
     await click('一起去找青龙');
-    const mentorOffer=button('接下任务，带我去');
-    if(await mentorOffer.isVisible()) await mentorOffer.click();
+    // Reaching Qinglong is asynchronous. A one-frame visibility check can
+    // miss his dialogue, which then covers the pet button during the click.
+    await click('接下任务，带我去');
     // A visible HUD can exist behind the loading dialog. Require real pointer
     // actionability after scene loading, not merely pre-rendered DOM balances.
     await page.locator('#hud .hero-name').click({trial:true,timeout:60000});
     assert.equal(await hero(),result.observations.afterReward.hero,'Hero changed after reload');
     assert.deepEqual(await wallet(),after,'Reward did not survive reload');
     result.checks.reloadPersisted=true;result.observations.afterReload={wallet:await wallet(),hero:await hero()};
-    for(const label of ['家园','商店','世界地图','副本','卡包','私聊']) {
-      assert.equal(await page.locator('#hud').getByRole('button',{name:label,exact:true}).count(),0,`Premature opening menu: ${label}`);
-    }
+    await quietMenus(later);
+    assert(await button('卡包').isVisible(),'Deck must unlock with the first earned card');
+    result.observations.firstCardOfferPersisted=true;
     result.observations.quietOpeningMenus=true;
     await shot('02-reloaded');
     await click('宠物');

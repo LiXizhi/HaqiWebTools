@@ -5,7 +5,7 @@ import * as A from '../js/adventure_core.js';
 import * as P from '../js/combat_pve_core.js';
 import {SimpleBot} from '../js/combat_policy_core.js';
 import {installExpansion} from '../js/adventure_expansion_core.js';
-import {firstJourneyPresentation,openingBladeKey} from '../js/first_journey_core.js';
+import {firstJourneyPresentation,openingBladeKey,journeyHudPresentation} from '../js/first_journey_core.js';
 import {buildHudTrackerViewModel} from '../js/adventure/presenters/hud_view_model.js';
 
 const read=file=>JSON.parse(fs.readFileSync(new URL('../data/'+file,import.meta.url)));
@@ -67,4 +67,35 @@ test('presentation follows real collection, partner and level milestones without
     save.level=9;assert.equal(firstJourneyPresentation(save,content).advanced,false);
     save.level=10;assert.equal(firstJourneyPresentation(save,content).advanced,true);
     assert.deepEqual(save.pendingEncounter,before);
+});
+
+test('graduation follows the captain without locking level ten features or suppressing legacy menus',()=>{
+    const departure={id:63014,title:'启程火鸟岛'};
+    const catalog={...content,catalogQuests:{byId:{63014:departure},quests:[departure]}};
+    const save=A.createAdventure(content,{});
+    Object.assign(save,{level:10,graduated:true,zone:'camp',openingJourney:{version:1,phase:'done',celebrated:true}});
+    for(const quest of content.quests)save.quests[quest.id]={accepted:true,claimed:true};
+    const ui=journeyHudPresentation(save,catalog);
+    assert.equal(ui.departureId,63014);
+    assert.equal(ui.advanced,false);
+    assert.ok(ui.deck&&ui.pet);
+    assert.equal(firstJourneyPresentation(save,catalog).advanced,true);
+    assert.equal(journeyHudPresentation(save,catalog,true).advanced,true);
+    assert.equal(journeyHudPresentation(save,content).advanced,true);
+    assert.equal(journeyHudPresentation({...save,openingJourney:null},catalog).advanced,true);
+    assert.equal(journeyHudPresentation({...save,zone:'fire'},catalog).advanced,true);
+    assert.equal(journeyHudPresentation({...save,level:11},catalog).advanced,true);
+    save.quests[63014]={accepted:true};
+    assert.equal(journeyHudPresentation(save,catalog).departureId,63014);
+    save.zone='fire';
+    assert.equal(journeyHudPresentation(save,catalog).departureId,63014);
+    assert.equal(journeyHudPresentation({...save,zone:'town'},catalog).advanced,true);
+    save.quests[63014].claimed=true;
+    assert.equal(journeyHudPresentation(save,catalog).advanced,true);
+    catalog.catalogQuests.byId[62101]={id:62101,title:'伍迪渴望的玄冰葫芦'};
+    assert.equal(journeyHudPresentation(save,catalog).departureId,62101);
+    assert.equal(journeyHudPresentation(save,catalog,true).advanced,true);
+    assert.equal(journeyHudPresentation({...save,zone:'camp'},catalog).advanced,true);
+    save.quests[62101]={accepted:true,claimed:true};
+    assert.equal(journeyHudPresentation(save,catalog).advanced,true);
 });

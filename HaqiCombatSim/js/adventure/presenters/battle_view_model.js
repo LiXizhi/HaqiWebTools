@@ -9,7 +9,7 @@ import { petTraitImprovements, mergePetTraits } from '../../adventure_pet_traits
 import { catchProbability } from '../../adventure_runes_core.js';
 import { previewCombatStamina, encounterStaminaCost } from '../../adventure_stamina_core.js';
 import { battleHeroExperience } from '../../adventure_rewards_core.js';
-import { openingVictoryXp } from '../../first_journey_core.js';
+import { openingVictoryXp, previewOpeningCard } from '../../first_journey_core.js';
 import { tacticsReportLines, TACTICS_MILESTONES } from '../../battle_tactics_journal_core.js';
 import { validTargets } from '../../combat_arena_core.js';
 import { cardTargetKind } from '../../combat_cards_core.js';
@@ -18,7 +18,7 @@ import { dungeonChallengePreview } from '../../dungeon_challenge_core.js';
 import { dungeonFirstReward } from '../../dungeon_first_rewards_core.js';
 import { dungeonEnemyIntentInfo, towerFloorNumber } from '../../dungeon_tactics_core.js';
 import { openingEnemyIntentInfo } from '../../opening_training_core.js';
-import { openingResultGuidance } from '../../opening_result_guidance_core.js';
+import { openingResultGuidance, openingTeamResult } from '../../opening_result_guidance_core.js';
 import { examinerEnemyIntentInfo } from '../../examiner_intent_core.js';
 import { tacticsFieldCue } from '../../tactics_field_battle_core.js';
 import { describeDrop, rollMonsterDrops, waterBubbleDrop } from '../../monster_loot_core.js';
@@ -70,14 +70,16 @@ export function buildBattleResultViewModel({ save, battle, assets, now = Date.no
     const won = battle.winner === 'near';
     const usedRuneCount = Object.values(battle.runeUsed || {}).reduce((sum, count) => sum + count, 0);
     const activeCampfireBuff = campfireBuffDetail(battle.campfireBuff || save.pendingEncounter?.campfireBuff);
-    const rewardExhausted = won && !battle.redMushroom && !battle.tacticsField &&
+    const monsterVictory = won && !battle.redMushroom && !battle.tacticsField;
+    const rewardExhausted = monsterVictory &&
         previewCombatStamina(save, assets.content, encounterStaminaCost(assets.content, save.pendingEncounter?.encounterId), now).insufficient;
-    const xp = won && !rewardExhausted
+    const grantsLoot = monsterVictory && !rewardExhausted;
+    const xp = grantsLoot
         ? openingVictoryXp(save,assets.content,save.pendingEncounter,battleHeroExperience(battle.monsterTemplates, save.pendingEncounter?.magicStarExperiencePercent, activeCampfireBuff?.xpBonusPct || 0))
         : 0;
-    const coins = won && !rewardExhausted ? battle.monsterTemplates.reduce((sum, m) => sum + m.coins, 0) : 0;
+    const coins = grantsLoot ? battle.monsterTemplates.reduce((sum, m) => sum + m.coins, 0) : 0;
     const droppedItems = [];
-    if (won && !battle.redMushroom && !battle.tacticsField && !rewardExhausted) {
+    if (grantsLoot) {
         const { content } = assets;
         const pending = save.pendingEncounter;
         const monsterId = pending?.monster?.id ?? content.encounters?.find(encounter => encounter.id === pending?.encounterId)?.monsterId;
@@ -168,6 +170,8 @@ export function buildBattleResultViewModel({ save, battle, assets, now = Date.no
         firstMilestones,
         captures,
         openingGuidance: openingResultGuidance(save, battle),
+        openingCard: grantsLoot ? previewOpeningCard(save, assets.content, save.pendingEncounter) : null,
+        openingTeam: openingTeamResult(battle),
         retryStory: dungeonWatchRetryStory(save, dungeonFor(assets.content, save.zone), battle),
     };
 }

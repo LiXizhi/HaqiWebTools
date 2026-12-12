@@ -70,7 +70,7 @@ import { validateSpeechClaims } from './language_speech_rewards_core.js';
 import { validateTreeClaims } from './language_tree_rewards_core.js';
 import { normalizeLocaleSave } from './locale_core.js';
 import { validateOpeningJourney } from './opening_journey_core.js';
-import { OPENING_TRAINING_IDS } from './opening_training_core.js';
+import { OPENING_TRAINING_IDS, OPENING_TRAINING_VERSIONS } from './opening_training_core.js';
 import { publicPhotoHead } from './photo_head_core.js';
 import { hashSeed } from './rng_core.js';
 import { validateTacticsTraining } from './tactics_training_core.js';
@@ -304,7 +304,7 @@ export function parseSave(raw, content) {
         validateCampfireBuffSnapshot(s.pendingEncounter.campfireBuff);
         validatePetSynergiesSnapshot(s.pendingEncounter.petSynergies);
         assert(s.pendingEncounter.wordCardScalingVersion === undefined || s.pendingEncounter.wordCardScalingVersion === 1, '文字卡成长版本无效');
-        assert(s.pendingEncounter.openingTrainingVersion === undefined || ([1, 2, 3, 4].includes(s.pendingEncounter.openingTrainingVersion) && s.openingJourney?.version === 1 && s.zone === 'camp' && OPENING_TRAINING_IDS.includes(s.pendingEncounter.encounterId)), '新手训练版本无效');
+        assert(s.pendingEncounter.openingTrainingVersion === undefined || (OPENING_TRAINING_VERSIONS.includes(s.pendingEncounter.openingTrainingVersion) && s.openingJourney?.version === 1 && s.zone === 'camp' && OPENING_TRAINING_IDS.includes(s.pendingEncounter.encounterId)), '新手训练版本无效');
         assert((s.pendingEncounter.dungeonTacticsVersion === undefined || s.pendingEncounter.dungeonTacticsId === s.zone) && validDungeonTacticsCheckpoint(s.pendingEncounter, dungeonFor(content, s.zone)), '副本战术版本无效');
         assert(s.pendingEncounter.dailyLanguageVersion === undefined || s.pendingEncounter.dailyLanguageVersion === 1, '语言加成版本无效');
         if (s.pendingEncounter.player?.hanziBattle) validateHanziBattleSpec(s.pendingEncounter.player.hanziBattle);

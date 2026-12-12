@@ -74,3 +74,41 @@ test('incapacitated heroes, animations and non-opening encounters never get a fa
     state.battle.finished = false; state.battle.monsterTemplates = [{ id: 'ordinary' }];
     assert.equal(openingTurnGuidance(state), null);
 });
+
+function lessonHand(state, keys) {
+    state.hero.deckSeq = keys;
+    state.hero.deckMap = keys.map(() => 1);
+    state.hero.pips = { normal: 4, power: 0 };
+    state.visibleHand = U.cardsInHand(state.hero);
+    return state;
+}
+
+test('shield and blade lessons follow the visible legal hand, not the rest of the deck', () => {
+    const state = lessonHand(fixture('fire'), ['Fire_SingleAttack_Level0_120_adv', 'Fire_SingleAttackWithDOT_Level1', 'Fire_FireDamageBlade']);
+    state.battle.monsterTemplates[0].id = 'ice-scout';
+    assert.match(openingTurnGuidance(state).text, /小招能破盾/);
+    assert.doesNotMatch(openingTurnGuidance({ ...state, discarded: [0] }).text, /小招/);
+    assert.doesNotMatch(openingTurnGuidance({ ...state, visibleHand: state.visibleHand.slice(0, 1) }).text, /小招|强化|加成/);
+    const blade = state.visibleHand[2], id = state.battle.resolved.cards[blade.key].params.charms;
+    assert.match(openingTurnGuidance({ ...state, selected: blade }).text, /自己.*烈火.*45%/);
+    state.hero.charms = [id];
+    assert.match(openingTurnGuidance(state).text, /小招也会消耗/);
+    state.hero.pips.normal = 0;
+    assert.doesNotMatch(openingTurnGuidance(state).text, /小招也会消耗/);
+});
+
+test('only active matching charms and wards suggest a combined hit', () => {
+    const state = lessonHand(fixture('fire'), ['Fire_FireDamageTrap', 'Fire_FireDamageBlade', 'Fire_SingleAttackWithDOT_Level1']);
+    const [trap, blade] = state.visibleHand, { cards } = state.battle.resolved;
+    assert.match(openingTurnGuidance({ ...state, selected: trap }).text, /点对手.*谁先.*烈火.*40%/);
+    const foe = state.battle.sides.far[0];
+    foe.wards = [{ id: cards[trap.key].params.wards }];
+    assert.match(openingTurnGuidance(state).text, /叠加/);
+    assert.match(openingTurnGuidance({ ...state, discarded: [1] }).text, /陷阱只用一次/);
+    state.hero.charms = [cards[blade.key].params.charms];
+    const before = JSON.stringify(state.battle);
+    assert.match(openingTurnGuidance(state).text, /一起触发/);
+    assert.equal(JSON.stringify(state.battle), before);
+    foe.wards[0].id = 0;
+    assert.doesNotMatch(openingTurnGuidance({ ...state, discarded: [0] }).text, /陷阱/);
+});

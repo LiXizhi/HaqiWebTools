@@ -49,6 +49,13 @@ export function pendingQuestTalk(save, quest, npcId) {
     return pending ? quest.talks.find(t => t.npcId === npcId) || null : null;
 }
 
+// Only a real prologue victory can stand in for the later camp challenge.
+export function canClaimOpeningVictory(save, quest) {
+    return !!quest && [63002, 63003].includes(quest.id) && !save.quests[quest.id] &&
+        quest.startNpc === quest.endNpc && quest.goals.length > 0 &&
+        quest.goals.every(goal => openingTrainingCredit(save, quest.id, goal) >= goal.count);
+}
+
 export function questReady(save, quest) {
     return !!quest && questState(save, quest.id).accepted && questProgress(save, quest).every(g => g.value >= g.count);
 }

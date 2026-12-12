@@ -47,3 +47,37 @@ test('a returning spell shortens the name hold only after its own caster success
     assert.equal(presentationEffectDuration(effects, quick, true, true), 500);
     assert.equal(presentationEffectDuration(effects, card, false, true), presentationEffectDuration(effects, card));
 });
+
+import { trainingPlayback, trainingSpeechVisible } from '../js/opening_training_core.js';
+test('only training filler and already announced lines lose their wait', () => {
+ const notice = '我先开护盾！';
+ const enemy = {id:'e', template:{openingTrainingVersion:4, sequences:[[{round:'1-', speak:notice}]]}};
+ const talk = text => ({type:'speak', caster:'e', text});
+ const events = [talk(notice),talk('轮到你了！'),talk('接招！'),talk('下回合重击'),{type:'speak', caster:'p', text:'接招！'},{type:'cast'},{type:'damage'}];
+ assert.equal(trainingSpeechVisible(enemy.template, notice),true);
+ assert.equal(trainingSpeechVisible(enemy.template, '接招！'),false);
+ assert.deepEqual(trainingPlayback(events, 1, [enemy]), events.slice(3));
+ assert.deepEqual(trainingPlayback(events, 2, [enemy]), [events[0], ...events.slice(3)]);
+ assert.deepEqual(trainingPlayback(events, 1, [{id:'e',template:{}}]),events);
+ assert.equal(events.length,7);
+});
+
+test('beginner rounds skip only stationary pointers and keep the impact of repeated one-pip spells', () => {
+    const stationary = {type:'movearrow', from:'hero', caster:'hero'};
+    const options = {briskTraining:true};
+    assert.equal(presentationEventDurationMs(stationary, options), 0);
+    assert.equal(presentationEventDurationMs({...stationary, caster:'pet'}, options), presentationEventDurationMs(stationary));
+    const effects = JSON.parse(readFileSync(new URL('../data/adventure/spell-effects.json', import.meta.url)));
+    const card = {key:Object.keys(effects.cards)[0], pipcost:1};
+    const cast = {type:'cast', card:card.key, caster:'hero'};
+    const [,again] = markRepeatedTacticalCasts([cast,cast], new Map());
+    const opts = {effects,card};
+    const full = presentationEffectDuration(effects,card);
+    const effect = presentationEffectDuration(effects,card,false,true);
+    assert.ok(effect >= 1200 && effect < full);
+    assert.equal(presentationEventDurationMs(cast, opts), 1900 + full * .88);
+    const duration = presentationEventDurationMs(again, opts);
+    assert.equal(duration, 650 + effect * .88);
+    assert.ok(Math.abs(presentationEventProgress(again, (650 + .48 * effect) / duration, opts) - .60) < 1e-8);
+    assert.equal(presentationEventProgress(again, 1, opts), 1);
+});

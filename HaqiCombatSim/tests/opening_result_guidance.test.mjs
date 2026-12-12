@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {openingResultGuidance} from '../js/opening_result_guidance_core.js';
+import {openingResultGuidance,openingTeamResult} from '../js/opening_result_guidance_core.js';
 import {openingJourneyTarget} from '../js/opening_journey_core.js';
 
 function fixture(phase='challenge',winner='near',party=[]){
@@ -32,4 +32,27 @@ test('a stored companion directs the tracker to preparation before a paired chal
  assert.equal(JSON.stringify(save),before);
  save.formation[1]=save.openingJourney.petId;
  assert.equal(openingJourneyTarget(save).id,'ice-scout');
+});
+
+test('only active training checkpoints announce recovery after defeat',()=>{
+ for(const phase of ['challenge','showcase']){
+  const {save,battle}=fixture(phase,'far',[{id:'hero',hp:315}]);
+  save.pendingEncounter.openingTrainingVersion=4;
+  assert.match(openingResultGuidance(save,battle).body,/恢复生命/);
+  save.openingJourney.phase='done';assert.equal(openingResultGuidance(save,battle),null);
+ }
+});
+
+test('a scout result credits real teamwork and never credits overheal, self-heal or a reflected hit',()=>{
+ const battle={finished:true,monsterTemplates:[{openingTrainingVersion:5}],sides:{near:[{id:'hero'},{id:'pet',speciesId:'legacy_gululu'}],far:[{id:'a'},{id:'b'}]},events:[]};
+ const hit={turn:2,type:'damage',caster:'hero',target:'a',amount:90},pet={...hit,caster:'pet'};
+ const heal={turn:2,type:'heal',caster:'pet',target:'hero',amount:100,effective:0};
+ battle.events.push(hit,{...pet,target:'b'},{...pet,label:'reflect'},{...pet,turn:1},heal,{...heal,target:'pet',effective:55});
+ assert.equal(openingTeamResult(battle),'');
+ battle.events.push(pet,hit,pet);
+ assert.equal(openingTeamResult(battle),'你和咕噜噜有 1 回合一起击中了对手');
+ battle.events.push({...heal,effective:17},{...heal,turn:4,effective:12});
+ assert.equal(openingTeamResult(battle),'咕噜噜为你恢复了 29 点生命');
+ battle.monsterTemplates=[{}];
+ assert.equal(openingTeamResult(battle),'');
 });

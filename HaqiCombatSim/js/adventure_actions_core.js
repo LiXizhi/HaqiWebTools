@@ -58,6 +58,7 @@ import {
     currentQuest,
     questState,
     questReady,
+    canClaimOpeningVictory,
     signal,
     syncGoals,
     petLevel,
@@ -342,6 +343,10 @@ export const ADVENTURE_ACTION_HANDLERS = {
         const target = content.quests.find(x => x.id === Number(action.questId));
         if (save.quests[target?.id]?.claimed) return { early: { changed: false } };
         assert(target?.id !== 63000 || !openingJourneyActive(save) || save.openingJourney.phase === 'showcase', '先和莫尼一起帮咕噜噜解围');
+        if (action.openingCredit && target === q && canClaimOpeningVictory(save, q) && q.endNpc === Number(action.npcId)) {
+            // Use the normal accept handler inside this one persisted claim.
+            ADVENTURE_ACTION_HANDLERS.accept({ save, content, action, quest: q });
+        }
         assert(target === q && questReady(save, q) && q.endNpc === Number(action.npcId), '任务尚未完成');
         grantQuestRewards(save, content, q);
         save.quests[q.id].claimed = true;

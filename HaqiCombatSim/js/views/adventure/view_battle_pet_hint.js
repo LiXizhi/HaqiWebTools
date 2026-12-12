@@ -2,6 +2,7 @@ import {selectableCards,canCast,PET_CARD_SEQ_BASE} from '../../combat_unit_core.
 import {validTargets} from '../../combat_arena_core.js';
 import {createActorSpeech,placeActorSpeech} from './view_actor_speech.js';
 import {fill,setText} from '../../locale_runtime.js';
+import {trainingSpeechVisible} from '../../opening_training_core.js';
 import {battleViewport} from '../../battle_viewport_core.js';
 // DOM speech balloon anchored to the same screen positions as battle actors.
 export function nearestBattlePet(battle,save,content,positions,scale=1){
@@ -91,7 +92,7 @@ export function battleSpeech(battle,now,event=null){
     if(!state){
         const queue=[];
         if(!battle.finished&&!(battle.completedDecisions>0))for(const unit of battle.sides.far){
-            const lines=(unit.template?.sequences||[]).flat().filter(row=>['1','1-'].includes(String(row.round))&&row.speak);
+            const lines=(unit.template?.sequences||[]).flat().filter(row=>['1','1-'].includes(String(row.round))&&row.speak&&trainingSpeechVisible(unit.template,row.speak));
             for(const text of new Set(lines.map(row=>row.speak)))queue.push({caster:unit.id,text});
         }
         state={speech:createActorSpeech(),seen:new WeakSet(),opening:new Set(queue.map(row=>`${row.caster}:${row.text}`))};
@@ -120,6 +121,14 @@ export function updateBattleSpeech(root,battle,canvas,now,event=null){
         return [id,{x:canvas.offsetLeft+head.x,y:canvas.offsetTop+head.y,aboveOthers:id===heroId}];
     }));
     const obstacles=(canvas.battleStatusRects||[]).map(rect=>({...rect,x:rect.x+canvas.offsetLeft,y:rect.y+canvas.offsetTop}));
+    if(root.battleSpeechObstacles?.length){
+        const bounds=root.getBoundingClientRect();
+        for(const node of root.battleSpeechObstacles){
+            if(node.hidden)continue;
+            const r=node.getBoundingClientRect();
+            if(r.width&&r.height)obstacles.push({x:r.left-bounds.left,y:r.top-bounds.top,width:r.width,height:r.height});
+        }
+    }
     const hint=root.battlePetHint;
     const speechObstacles=hint&&!hint.hidden?[{x:parseFloat(hint.style.left),y:parseFloat(hint.style.top),width:hint.offsetWidth,height:hint.offsetHeight,node:hint}]:[];
     battleSpeechController(battle).render(root,anchors,now,obstacles,speechObstacles);

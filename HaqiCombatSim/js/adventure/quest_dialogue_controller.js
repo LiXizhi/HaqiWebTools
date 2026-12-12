@@ -109,13 +109,23 @@ export function createQuestDialogueController({
 
     function questStartPresentation(q) {
         const { save } = getContext();
-        const credited = [63002, 63003].includes(q.id) && A.questProgress(save, q).every(goal => goal.value >= goal.count);
-        return credited
-            ? { lines: [{ npcId: q.startNpc, text: '刚才那场切磋我看到了，这份奖励是你的。' }], label: '记下这场胜利' }
+        return A.canClaimOpeningVictory(save, q)
+            ? { lines: [{ npcId: q.startNpc, text: q.id === 63002
+                ? '你已经战胜了烈火侦察兵！戴上这顶帽子，试试它带来的新魔法。'
+                : '你和咕噜噜打赢了寒冰侦察兵！穿上这件法袍，试试把陷阱和强化一起用。' }],
+                label: '领取奖励', credited: true }
             : {
                   lines: q.startDialog,
                   label: q.id === 63001 ? '接下任务，带我去' : [63002, 63003, 63004, 63005].includes(q.id) ? '接下挑战，带我去' : '接取任务',
               };
+    }
+
+    function claimQuest(q, credited = false) {
+        const before = rewardSnapshot(getContext().save);
+        saveCommitter.commitReward({ type: 'claim', questId: q.id, npcId: q.endNpc, ...(credited ? {openingCredit: true} : {}) }, {}, { paint: 'none', cloud: false });
+        islandSocial().activity('quest');
+        showRewards(before, 'claim');
+        return 'reward';
     }
 
     function paintDialogue() {
@@ -132,22 +142,17 @@ export function createQuestDialogueController({
             mapDialogue,
             readDialogue: (text, locale, signal, speaker) => dialogueVoice.speak(text, locale, signal, speaker),
             next: nextDialogue,
-            startQuest: q =>
-                startLines(questStartPresentation(q).lines, questStartPresentation(q).label, () => {
+            startQuest: q => {
+                const { lines, label, credited } = questStartPresentation(q);
+                return startLines(lines, label, () => {
+                    if (credited) return claimQuest(q, true);
                     const { result } = saveCommitter.commitReward({ type: 'accept', questId: q.id, npcId: q.startNpc }, {}, { paint: 'none', cloud: false });
                     toast(result.full ? '已接取：{title}。追踪已满3个，请先取消一条。' : '已接取：{title}', { title: q.title });
                     if (!result.full && [63002, 63003, 63004, 63005].includes(q.id)) return 'follow';
                     if (q.id === 63001 || A.questReady(getContext().save, q)) return true;
-                }),
-            finishQuest: q =>
-                startLines(q.endDialog, '领取奖励', () => {
-                    const nowCtx = getContext();
-                    const before = rewardSnapshot(nowCtx.save);
-                    saveCommitter.commitReward({ type: 'claim', questId: q.id, npcId: q.endNpc }, {}, { paint: 'none', cloud: false });
-                    islandSocial().activity('quest');
-                    showRewards(before, 'claim');
-                    return 'reward';
-                }),
+                });
+            },
+            finishQuest: q => startLines(q.endDialog, '领取奖励', () => claimQuest(q)),
             startCatalog: q =>
                 startLines(
                     q.startDialog || [],

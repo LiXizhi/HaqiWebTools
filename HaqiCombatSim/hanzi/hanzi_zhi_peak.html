@@ -161,7 +161,7 @@ body.portrait #capText{font-size:clamp(18px,4.6vw,22px);line-height:1.58}
 @media (max-height:540px){.sub,.meta{display:none}#caption{padding:8px 14px 6px}.actions{margin-top:6px}}
 @media (prefers-reduced-motion:reduce){#intro,#caption{transition-duration:.35s}#hint.on,.btn-main{animation:none}#capText .ch{animation-duration:.2s;animation-delay:0s}}
 </style>
-<script data-haqi-runtime="runtime@2.0.0" data-haqi-sha256="b806f9802e96">
+<script data-haqi-runtime="runtime@2.0.0" data-haqi-sha256="8fb6d96b53bb">
 // Haqi H5 protocol v1 + hanzi-runtime@2.0.0 unified bridge (standalone-safe, zero external deps).
 (()=>{
 const RUNTIME_VERSION='2.0.0';
@@ -173,8 +173,8 @@ const readQueryDiff=()=>{
     return normDiff(new URLSearchParams(location.search).get('difficulty'));
   }catch{return '';}
 };
-let context=null,written=false,finished=false,serial=0,difficulty=readQueryDiff()||'normal';
-const callbacks=new Map(),subCache=new Map(),uiCache=new Map(),pending=new Set(),uiNodes=new Map();
+let context=null,written=false,writtenMode='',finished=false,serial=0,difficulty=readQueryDiff()||'normal';
+const callbacks=new Map(),subCache=new Map(),uiCache=new Map(),pending=new Set(),requested=new Set(),uiNodes=new Map();
 const initListeners=new Set(),events=[];
 const isZh=loc=>!loc||/^zh\b/i.test(loc);
 const send=data=>{
@@ -212,17 +212,17 @@ const refreshDom=()=>{
 };
 const flushPending=()=>{
   if(!context||!pending.size)return;
+  if(isZh(context.locale)&&isZh(context.subtitleLocale))return;
   const texts=[...pending];
   pending.clear();
-  window.haqiHanziTranslate(texts);
+  for(let i=0;i<texts.length;i+=100)window.haqiHanziTranslate(texts.slice(i,i+100));
 };
 const ensureTexts=texts=>{
-  const need=[];
   for(const t of texts){
     const s=typeof t==='string'?t.trim():'';
-    if(s&&(!subCache.has(s)||!uiCache.has(s))&&!pending.has(s)){pending.add(s);need.push(s);}
+    if(s&&!requested.has(s))pending.add(s);
   }
-  if(need.length&&context)flushPending();
+  flushPending();
 };
 const renderCaption=(el,zh)=>{
   if(!el)return;
@@ -246,7 +246,7 @@ const trackUi=(el,zh,kind='')=>{
   uiNodes.set(el,zh);
   ensureTexts([zh]);
 };
-const DEFAULT_SEL='#start,#replay,#mute,#pause,#demo,#action,#progress li,#seasonBar button,#moodBar button,#note,.introBottom .mean,.introBottom .sub,.introBottom .meta,.heading .eyebrow,.heading h1,.heading .deck,.edition,.colophon,#glyphLabel,#targets .svg-label';
+const DEFAULT_SEL='#start,#replay,#mute,#pause,#demo,#action,#playMode option,#voice,#strokeDemo,#retry,#progress li,#seasonBar button,#moodBar button,#note,.introBottom .mean,.introBottom .sub,.introBottom .meta,.heading .eyebrow,.heading h1,.heading .deck,.edition,.colophon,#glyphLabel,#targets .svg-label';
 const LEAF_SEL='#prompt,#prompt-text,#act-btn,#hud-label,#stroke-counter,#fact-note,.intro-sub,.start-btn,.mini-btn,.w-desc';
 const extractText=el=>{
   const z=el.querySelector?.('.zh');
@@ -300,21 +300,21 @@ const getConfig=()=>({
   connected:!!context,
 });
 window.haqiHanziConfig=getConfig;
+window.haqiHanziDismiss=()=>send({type:'dismiss'});
 window.haqiHanziOnInit=fn=>{
   if(typeof fn==='function'){initListeners.add(fn);if(context)try{fn(getConfig());}catch{}}
   return ()=>initListeners.delete(fn);
 };
-window.haqiHanziWritten=()=>{
+const sendWritten=()=>send(writtenMode?{type:'written',mode:writtenMode}:{type:'written'});
+window.haqiHanziWritten=mode=>{
   written=true;
+  // Older stories sometimes pass a glyph id or metadata here.
+  writtenMode=['manual','assisted','demo'].includes(mode)?mode:'';
   if(!events.includes('written'))events.push('written');
-  send({type:'written'});
+  sendWritten();
 };
 window.haqiHanziComplete=()=>{
-  if(!written){
-    written=true;
-    if(!events.includes('written'))events.push('written');
-    send({type:'written'});
-  }
+  if(!written)window.haqiHanziWritten();
   finished=true;
   if(!events.includes('completed'))events.push('completed');
   send({type:'completed'});
@@ -325,7 +325,7 @@ window.haqiHanziProgress=detail=>{
   events.push(payload);
   send(payload);
 };
-window.haqiHanziResetEvents=()=>{events.length=0;};
+window.haqiHanziResetEvents=()=>{events.length=0;written=false;writtenMode='';finished=false;};
 window.haqiHanziPrefetch=texts=>ensureTexts(Array.isArray(texts)?texts:[texts]);
 window.haqiHanziUi=(zh,el)=>{
   if(zh&&typeof zh==='object'){
@@ -366,9 +366,13 @@ window.haqiHanziTranslate=texts=>new Promise(resolve=>{
   const list=(Array.isArray(texts)?texts:[]).map(t=>typeof t==='string'?t.trim():'').filter(Boolean);
   if(!context||!list.length){resolve({});return;}
   const requestId=String(++serial);
-  const timer=setTimeout(()=>{callbacks.delete(requestId);resolve({});},1500);
+  // Missing entries also count as answered. Rendering the Chinese fallback
+  // must not trigger another lookup on every host response.
+  for(const s of list)requested.add(s);
+  const timer=setTimeout(()=>{callbacks.delete(requestId);for(const s of list)requested.delete(s);resolve({});},1500);
   callbacks.set(requestId,msg=>{
     clearTimeout(timer);
+    if(!msg){resolve({});return;}
     const sub=msg?.translations||{},ui=msg?.uiTranslations||sub;
     for(const[k,v]of Object.entries(sub))if(typeof v==='string'&&v.trim())subCache.set(k,v.trim());
     for(const[k,v]of Object.entries(ui))if(typeof v==='string'&&v.trim())uiCache.set(k,v.trim());
@@ -382,6 +386,11 @@ addEventListener('message',event=>{
   if(event.source!==parent||parent===window||m?.channel!=='haqi-hanzi'||m.version!==1)return;
   if(m.type==='init'&&typeof m.sessionId==='string'&&typeof m.entryId==='string'){
     if(document.referrer&&event.origin!==new URL(document.referrer).origin)return;
+    if(context&&(context.locale!==m.locale||context.subtitleLocale!==m.subtitleLocale||context.sessionId!==m.sessionId||context.entryId!==m.entryId)){
+      for(const s of requested)pending.add(s);
+      for(const callback of callbacks.values())callback(null);
+      callbacks.clear();requested.clear();uiCache.clear();subCache.clear();
+    }
     context={...m,origin:event.origin};
     const d=normDiff(m.difficulty);
     if(d)difficulty=d;
@@ -389,7 +398,7 @@ addEventListener('message',event=>{
     flushPending();
     refreshDom();
     for(const fn of initListeners)try{fn(getConfig());}catch{}
-    if(written)send({type:'written'});
+    if(written)sendWritten();
     if(finished)send({type:'completed'});
   }else if(context&&event.origin===context.origin&&m.sessionId===context.sessionId&&m.type==='translations'){
     callbacks.get(m.requestId)?.(m);
@@ -400,18 +409,23 @@ if(parent!==window)parent.postMessage({channel:'haqi-hanzi',version:1,type:'read
 
 // Unified debug interface (window.__hanzi) + lightweight performance sampler (A3/A9/D3).
 const perfSamples=[];
-let perfLast=0,perfDropped=0,perfFrames=0,perfRaf=0,firstInteractiveMs=null;
+let customProvider=null;
+let perfLast=0,perfDropped=0,perfFrames=0,perfRaf=null,firstInteractiveMs=null;
 const perfStart=typeof performance!=='undefined'&&performance.now?performance.now():0;
 const markInteractive=()=>{
   if(firstInteractiveMs===null&&typeof performance!=='undefined'&&performance.now){
     firstInteractiveMs=Math.round(performance.now()-perfStart);
   }
 };
+const stopPerfLoop=()=>{
+  if(perfRaf!==null&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(perfRaf);
+  perfRaf=null;perfLast=0;
+};
 const startPerfLoop=()=>{
-  if(perfRaf||typeof requestAnimationFrame!=='function'||typeof performance==='undefined')return;
+  if(customProvider?.perf||document.hidden||perfRaf!==null||typeof requestAnimationFrame!=='function'||typeof performance==='undefined')return;
   const step=now=>{
-    perfRaf=0;
-    if(document.hidden){perfLast=0;return;}
+    perfRaf=null;
+    if(document.hidden||customProvider?.perf){perfLast=0;return;}
     if(perfLast>0){
       const dt=now-perfLast;
       if(dt>0&&dt<500){
@@ -430,10 +444,11 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',()=>{markInteractive();startPerfLoop();},{once:true});
   else{markInteractive();startPerfLoop();}
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){if(perfRaf&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(perfRaf);perfRaf=0;}perfLast=0;}
+    if(document.hidden)stopPerfLoop();
     else startPerfLoop();
   });
-  addEventListener('pagehide',()=>{if(perfRaf&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(perfRaf);perfRaf=0;}},{once:true});
+  addEventListener('pagehide',stopPerfLoop);
+  addEventListener('pageshow',startPerfLoop);
 }
 const getPerf=()=>{
   if(!perfSamples.length)return{fps:0,avgFrameMs:0,p95FrameMs:0,frames:perfFrames,droppedFrames:perfDropped,firstInteractiveMs};
@@ -444,8 +459,11 @@ const getPerf=()=>{
 };
 
 const LEGACY_KEYS=['__sun','__chuan','__shou','__quan','__da','__er','__guang','__guo','__huo','__jing','__kou','__li','__men','__ming','__mu','__mueye','__ren','__ri','__sen','__shan','__shang','__shi','__shui','__tian','__tianSky','__tu','__wu','__wuDance','__xi','__xia','__xiao','__xin','__you','__yu','__yue','__yun','__zhi','__zhiPeak','__zhong'];
-let customProvider=null;
-window.__hanziRegister=provider=>{customProvider=provider||null;};
+window.__hanziRegister=provider=>{
+  customProvider=provider||null;
+  if(customProvider?.perf)stopPerfLoop();
+  else startPerfLoop();
+};
 const findLegacy=()=>{
   for(const k of LEGACY_KEYS)if(window[k]&&typeof window[k]==='object')return window[k];
   return null;
@@ -567,6 +585,7 @@ window.__hanzi={
     return !!(leg?.finished||finished);
   },
   get written(){return written||!!findLegacy()?.state?.writtenDone;},
+  get writtenMode(){return writtenMode;},
   get paused(){
     if(customProvider&&'paused'in customProvider)return !!customProvider.paused;
     const leg=findLegacy();
@@ -583,7 +602,7 @@ window.__hanzi={
   get state(){return customProvider?.state??findLegacy()?.state??null;},
   get events(){return events.slice();},
   get config(){return getConfig();},
-  get perf(){return getPerf();},
+  get perf(){return customProvider?.perf??getPerf();},
   toScreen:toScreenFn,
   strokeScreenPoints,
   completeCurrentStroke(){

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@c5ecaad6140a). Edit hanzi/stories/story_zhe_on.mjs. -->
+<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@94bdeb290c03). Edit hanzi/stories/story_zhe_on.mjs. -->
 <!-- Stroke data: Make Me a Hanzi / Arphic Technology (着).
 Source: https://github.com/skishore/makemeahanzi
 ARPHIC PUBLIC LICENSE
@@ -78,18 +78,6 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--accent-hi);out
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 body.interact #stage,body.play #stage{cursor:pointer}
 body.trace #stage{cursor:crosshair}
-#brand{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;gap:9px;z-index:8;pointer-events:none;font-family:var(--kai);font-size:15px;letter-spacing:.22em;color:var(--paper);text-shadow:0 1px 10px rgba(0,0,0,.7)}
-#brand .seal{background:var(--cinnabar);color:#fff6e8;border-radius:3px;padding:4px 6px 3px;font-size:15px;line-height:1;letter-spacing:0}
-#progress{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;list-style:none;margin:0;padding:0;gap:clamp(8px,1.8vw,20px);z-index:10;opacity:0;transition:opacity .6s;pointer-events:none}
-#progress::before{content:"";position:absolute;top:3px;left:12px;right:12px;height:1px;background:rgba(233,198,132,.28)}
-body.started #progress{opacity:1}
-#progress li{position:relative;font-family:var(--kai);font-size:13px;letter-spacing:.08em;padding-top:12px;color:rgba(244,236,217,.58);white-space:nowrap}
-#progress li::before{content:"";position:absolute;top:0;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:rgba(233,198,132,.34)}
-#progress li.done{color:var(--paper)}#progress li.done::before{background:var(--accent)}
-#progress li.on{color:var(--accent-hi);font-weight:600}#progress li.on::before{background:var(--accent-hi);transform:scale(1.45)}
-#controls{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;z-index:12;opacity:0;pointer-events:none;transition:opacity .5s}
-body.started #controls{opacity:1;pointer-events:auto}
-#controls button{font-family:var(--kai);font-size:14px;letter-spacing:.14em;color:var(--paper);background:rgba(14,24,38,.78);border:1px solid rgba(233,198,132,.46);border-radius:4px;padding:6px 11px}
 #hint{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;max-width:calc(100vw - 32px);top:max(58px,calc(env(safe-area-inset-top) + 46px));text-align:center;color:#fff4dd;opacity:0;transition:opacity .35s;pointer-events:none;z-index:9;padding:7px 18px 8px;border:1px solid rgba(233,198,132,.55);border-radius:22px;background:rgba(12,22,38,.88)}
 #hint span{font-family:var(--kai);font-size:clamp(14px,2vh,18px);letter-spacing:.08em}
 #hint.on{opacity:1}
@@ -101,7 +89,7 @@ body.started #controls{opacity:1;pointer-events:auto}
 .actions{display:flex;justify-content:center;gap:12px;margin-top:10px}
 .actions button{pointer-events:auto;font-family:var(--kai);letter-spacing:.18em;border-radius:4px}
 #action{font-size:16px;padding:8px 20px;color:#fff6e6;border:1px solid var(--accent);background:linear-gradient(180deg,#a4632a,#5e3312)}
-#demo{font-size:15px;padding:7px 16px;color:var(--ink);background:rgba(250,245,233,.94);border:1px solid rgba(138,74,28,.45)}
+.actions button:not(#action){font-size:15px;padding:7px 16px;color:var(--ink);background:rgba(250,245,233,.94);border:1px solid rgba(138,74,28,.45)}
 #note{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));font-size:11px;color:rgba(214,206,186,.68);z-index:4;pointer-events:none;max-width:48vw}
 #intro{position:fixed;inset:0;z-index:20;pointer-events:none;transition:opacity .8s,transform .8s}
 #intro.off{opacity:0;transform:scale(1.03)}#intro.off *{pointer-events:none!important}
@@ -114,15 +102,157 @@ body.started #controls{opacity:1;pointer-events:auto}
 .sub{font-family:var(--kai);font-size:clamp(14px,1.9vh,17px);color:#d5dae2;margin:2px 0 0;line-height:1.6}
 .btn-main{pointer-events:auto;margin-top:8px;font-family:var(--kai);font-size:clamp(18px,2.4vh,21px);letter-spacing:.35em;padding:10px 26px 10px 32px;color:#fff7ea;background:linear-gradient(180deg,#b06c2c,#5b3111);border:1px solid var(--accent);border-radius:4px}
 .meta{font-size:12px;color:#a9b4c2;margin:2px 0 0}
-body.portrait #brand,body.portrait #note{display:none}
-body.portrait #controls{top:max(56px,calc(env(safe-area-inset-top) + 46px))}
-body.portrait #hint{top:max(102px,calc(env(safe-area-inset-top) + 92px))}
-body.portrait #progress li{font-size:11px}
+body.portrait #note{display:none}
 @media (max-height:560px){.sub,.meta,#note{display:none}#caption{padding:8px 14px 6px}}
 @media (prefers-reduced-motion:reduce){#intro,#caption,#hint{transition-duration:.25s}}
+/* The nav and buttons share a real layout row. Compact chapter labels collapse to dots. */
+:root {
+  --edge: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --top: max(10px, env(safe-area-inset-top));
+  --bottom: max(12px, env(safe-area-inset-bottom));
+  --bar: 44px;
+}
+#topbar {
+  position: fixed; z-index: 12; inset: var(--top) var(--edge) auto;
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
+  pointer-events: none; font: 14px var(--kai);
+}
+#brand { display: flex; align-items: center; gap: 8px; letter-spacing: .12em; text-shadow: 0 1px 8px #000; }
+.seal { color: #fff; background: var(--cinnabar); padding: 4px 6px; border-radius: 3px; }
+#progress, #controls { visibility: hidden; margin: 0; display: flex; gap: 6px; }
+body.started :is(#progress,#controls) { visibility: visible; pointer-events: auto; }
+#progress {
+  flex: 1; max-width: 680px; padding: 0; list-style: none; position: relative;
+  align-items: center; justify-content: space-evenly; min-width: 0;
+}
+#progress::before { content: ""; position: absolute; top: 7px; left: 6%; right: 6%; height: 1px; background: #f2d69b48; }
+#progress li {
+  flex: 1; position: relative; cursor: pointer; padding: 16px 0 4px; text-align: center;
+  font-size: 13px; color: #fffbecd9; text-shadow: 0 1px 4px #06090d; white-space: nowrap;
+}
+#progress li::before {
+  content: ""; position: absolute; top: 4px; left: 50%; margin-left: -3.5px;
+  width: 7px; height: 7px; background: #fff8; border-radius: 50%;
+}
+#progress li.done::before { background: var(--accent); }
+#progress li.on { color: var(--accent-hi); font-weight: 600; }
+#progress li.on::before { background: var(--accent-hi); box-shadow: 0 0 0 3px #fff3; transform: scale(1.2); }
+#progress li:hover, #progress li:focus-visible { color: white; text-decoration: underline; }
+#controls { align-items: center; }
+#controls :is(button,summary), #playMode {
+  min-height: 34px; padding: 5px 10px; background: #0d182ae6; color: var(--paper);
+  border: 1px solid #f3d39377; border-radius: 7px; font: 14px var(--kai); cursor: pointer;
+}
+#controls button:hover, #controls button[aria-pressed=true] { border-color: var(--accent); color: var(--accent-hi); }
+#controls button:disabled, .actions button:disabled { opacity: .58; cursor: default; }
+#playMode { max-width: min(160px, 46vw); color: var(--accent-hi); pointer-events: auto; }
+.startRow { display: flex; align-items: stretch; justify-content: center; gap: 10px; margin-top: 8px; }
+.startRow .btn-main { margin: 0; letter-spacing: .15em; padding: 10px 26px; border-radius: 7px; }
+.startRow #playMode { font-size: 16px; }
+#hint { top: calc(var(--top) + max(var(--bar), var(--bar-content, 0px)) + 5px); }
+#hint span { letter-spacing: .03em; }
+#caption { bottom: var(--bottom); }
+#capTitle { letter-spacing: .13em; }
+.actions { gap: 8px; flex-wrap: wrap; }
+.actions button { letter-spacing: .04em; min-height: 36px; }
+.actions button:not(#action) { padding: 6px 12px; font-size: 14px; }
+#strokeDemo { background: var(--accent); }
+#boardArea {
+  position: fixed; top: calc(var(--top) + var(--bar) + 20px);
+  bottom: calc(var(--bottom) + 22px); left: var(--edge); right: var(--edge); pointer-events: none;
+}
+body.writing #caption { padding: 10px 8px; border-radius: 14px; background: #0a101ec9; width: fit-content; max-width: calc(100vw - 24px); min-width: min(340px, calc(100vw - 24px)); }
+body.started #note { display: none; }
+body.writing #hint { padding: 6px 14px; }
+body.writing #capTitle { margin-bottom: 2px; }
+body.writing #capText { font-size: clamp(17px, 2.3vh, 23px); line-height: 1.35; }
+body.writing .haqi-sub-trans { line-height: 1.25; }
+body.trace #stage { cursor: crosshair; }
+body.embed #topbar { right: calc(var(--edge) + 44px); }
+#progress.compact li, body #progress.compact li.on { font-size: 0; min-height: 32px; }
+#progress.compact::before { top: 16px; }
+#progress.compact li::before { top: 13px; }
+#progress.compact li.on::before { box-shadow: 0 0 0 4px #fffc; background: var(--cinnabar); }
+@media (max-width: 1120px) { #brand { display: none; } }
+@media (max-width: 850px) {
+  #controls { gap: 4px; }
+  #controls :is(button,summary), #controls #playMode { font-size: 13px; padding: 5px 6px; min-height: 32px; }
+  #topbar { gap: 6px; }
+  #progress { gap: 0; }
+}
+@media (max-width: 640px), (max-aspect-ratio: 9/10) {
+  :root { --bar: 76px; }
+  #topbar { flex-direction: column; gap: 4px; }
+  #progress { width: 100%; max-width: 460px; }
+  #controls { max-width: 100%; flex-wrap: wrap; justify-content: center; }
+  #controls :is(button,summary), #controls #playMode { font-size: 12px; padding: 5px; min-height: 32px; }
+  body.embed #topbar { right: var(--edge); }
+  body.embed #progress { width: calc(100% - 80px); }
+  #caption { padding: 8px; width: calc(100% - 16px); }
+  #capText { line-height: 1.36; }
+  .actions { gap: 5px; }
+  .actions button:not(#action) { font-size: 13px; padding: 5px 8px; }
+  .introTop .tag { letter-spacing: .12em; }
+  .introBottom .mean { letter-spacing: .08em; }
+}
+/* Low landscape: a dedicated column keeps multilingual captions clear of the pen. */
+@media (min-width: 400px) and (max-height: 560px) and (orientation: landscape) {
+  :root { --top: max(5px,env(safe-area-inset-top)); --bar: 38px; --bottom: max(6px,env(safe-area-inset-bottom)); }
+  #topbar { flex-direction: row; }
+  body.embed #topbar { right: calc(var(--edge) + 44px); }
+  #brand, .introTop { display: none; }
+  #progress { flex: 1; }
+  #progress li { font-size: 11px; }
+  #controls { flex-wrap: nowrap; }
+  #controls :is(button,summary), #controls #playMode { font-size: 12px; padding: 5px 6px; }
+  .introBottom { bottom: var(--bottom); gap: 1px; }
+  .introBottom .pinyin { font-size: 22px; }
+  .introBottom .mean { letter-spacing: .06em; }
+  .startRow { margin-top: 4px; }
+  .startRow .btn-main { padding: 5px 20px; font-size: 16px; }
+  #hint { padding: 4px 10px; }
+  #caption { padding: 4px 10px; }
+  #capTitle { margin: 0; }
+  #capText { font-size: 16px; line-height: 1.3; }
+  .actions { margin-top: 5px; }
+  body.writing #boardArea { top: calc(var(--bar) + var(--top)); bottom: var(--bottom); right: 47%; }
+  body.writing #hint, body.writing #caption {
+    left: 54%; right: var(--edge); width: auto; min-width: 0; max-width: none;
+    margin: 0; transform: none; padding: 6px 8px; border-radius: 10px;
+  }
+  body.writing #hint { top: calc(var(--bar) + var(--top) + 4px); }
+  body.writing #caption { bottom: var(--bottom); }
+  body.writing .actions { gap: 5px; }
+  body.writing .actions button { font-size: 13px; padding: 5px 7px; min-height: 32px; }
+}
+@media (max-width: 570px) and (orientation: landscape) {
+  #topbar { gap: 3px; }
+  #controls { gap: 2px; max-width: 76%; }
+  #progress { min-width: 94px; }
+  #controls #playMode { min-width: 54px; max-width: 80px; }
+  #controls :is(button,summary), #controls #playMode { font-size: 11px; padding: 3px; }
+  body.writing #hint span, body.writing .actions button, body.writing .haqi-sub-trans { font-size: 12px; }
+  body.writing .actions button { min-height: 28px; padding: 4px 6px; }
+  body.writing #capText { font-size: 15px; }
+  body.writing #capTitle { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { #intro, #caption, #hint { transition: none; } }
+
+#soundMenu { position: relative; }
+#soundMenu summary { list-style: none; display: flex; align-items: center; }
+#soundMenu summary::-webkit-details-marker { display: none; }
+#soundMenu[open] summary { color: var(--accent-hi); border-color: var(--accent); }
+#soundMenu > div {
+  position: absolute; right: 0; top: calc(100% + 6px); width: max-content;
+  padding: 6px 12px; color: #fff8eb; background: #0c172bf7;
+  border: 1px solid #f3d39377; border-radius: 10px; box-shadow: 0 6px 18px #0004;
+}
+#soundMenu label { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+#soundMenu input { margin: 0; width: 17px; height: 17px; accent-color: #b35826; }
+
 
 </style>
-<script data-haqi-runtime="runtime@2.0.0" data-haqi-sha256="b806f9802e96">
+<script data-haqi-runtime="runtime@2.0.0" data-haqi-sha256="8fb6d96b53bb">
 // Haqi H5 protocol v1 + hanzi-runtime@2.0.0 unified bridge (standalone-safe, zero external deps).
 (()=>{
 const RUNTIME_VERSION='2.0.0';
@@ -134,8 +264,8 @@ const readQueryDiff=()=>{
     return normDiff(new URLSearchParams(location.search).get('difficulty'));
   }catch{return '';}
 };
-let context=null,written=false,finished=false,serial=0,difficulty=readQueryDiff()||'normal';
-const callbacks=new Map(),subCache=new Map(),uiCache=new Map(),pending=new Set(),uiNodes=new Map();
+let context=null,written=false,writtenMode='',finished=false,serial=0,difficulty=readQueryDiff()||'normal';
+const callbacks=new Map(),subCache=new Map(),uiCache=new Map(),pending=new Set(),requested=new Set(),uiNodes=new Map();
 const initListeners=new Set(),events=[];
 const isZh=loc=>!loc||/^zh\b/i.test(loc);
 const send=data=>{
@@ -173,17 +303,17 @@ const refreshDom=()=>{
 };
 const flushPending=()=>{
   if(!context||!pending.size)return;
+  if(isZh(context.locale)&&isZh(context.subtitleLocale))return;
   const texts=[...pending];
   pending.clear();
-  window.haqiHanziTranslate(texts);
+  for(let i=0;i<texts.length;i+=100)window.haqiHanziTranslate(texts.slice(i,i+100));
 };
 const ensureTexts=texts=>{
-  const need=[];
   for(const t of texts){
     const s=typeof t==='string'?t.trim():'';
-    if(s&&(!subCache.has(s)||!uiCache.has(s))&&!pending.has(s)){pending.add(s);need.push(s);}
+    if(s&&!requested.has(s))pending.add(s);
   }
-  if(need.length&&context)flushPending();
+  flushPending();
 };
 const renderCaption=(el,zh)=>{
   if(!el)return;
@@ -207,7 +337,7 @@ const trackUi=(el,zh,kind='')=>{
   uiNodes.set(el,zh);
   ensureTexts([zh]);
 };
-const DEFAULT_SEL='#start,#replay,#mute,#pause,#demo,#action,#progress li,#seasonBar button,#moodBar button,#note,.introBottom .mean,.introBottom .sub,.introBottom .meta,.heading .eyebrow,.heading h1,.heading .deck,.edition,.colophon,#glyphLabel,#targets .svg-label';
+const DEFAULT_SEL='#start,#replay,#mute,#pause,#demo,#action,#playMode option,#voice,#strokeDemo,#retry,#progress li,#seasonBar button,#moodBar button,#note,.introBottom .mean,.introBottom .sub,.introBottom .meta,.heading .eyebrow,.heading h1,.heading .deck,.edition,.colophon,#glyphLabel,#targets .svg-label';
 const LEAF_SEL='#prompt,#prompt-text,#act-btn,#hud-label,#stroke-counter,#fact-note,.intro-sub,.start-btn,.mini-btn,.w-desc';
 const extractText=el=>{
   const z=el.querySelector?.('.zh');
@@ -261,21 +391,21 @@ const getConfig=()=>({
   connected:!!context,
 });
 window.haqiHanziConfig=getConfig;
+window.haqiHanziDismiss=()=>send({type:'dismiss'});
 window.haqiHanziOnInit=fn=>{
   if(typeof fn==='function'){initListeners.add(fn);if(context)try{fn(getConfig());}catch{}}
   return ()=>initListeners.delete(fn);
 };
-window.haqiHanziWritten=()=>{
+const sendWritten=()=>send(writtenMode?{type:'written',mode:writtenMode}:{type:'written'});
+window.haqiHanziWritten=mode=>{
   written=true;
+  // Older stories sometimes pass a glyph id or metadata here.
+  writtenMode=['manual','assisted','demo'].includes(mode)?mode:'';
   if(!events.includes('written'))events.push('written');
-  send({type:'written'});
+  sendWritten();
 };
 window.haqiHanziComplete=()=>{
-  if(!written){
-    written=true;
-    if(!events.includes('written'))events.push('written');
-    send({type:'written'});
-  }
+  if(!written)window.haqiHanziWritten();
   finished=true;
   if(!events.includes('completed'))events.push('completed');
   send({type:'completed'});
@@ -286,7 +416,7 @@ window.haqiHanziProgress=detail=>{
   events.push(payload);
   send(payload);
 };
-window.haqiHanziResetEvents=()=>{events.length=0;};
+window.haqiHanziResetEvents=()=>{events.length=0;written=false;writtenMode='';finished=false;};
 window.haqiHanziPrefetch=texts=>ensureTexts(Array.isArray(texts)?texts:[texts]);
 window.haqiHanziUi=(zh,el)=>{
   if(zh&&typeof zh==='object'){
@@ -327,9 +457,13 @@ window.haqiHanziTranslate=texts=>new Promise(resolve=>{
   const list=(Array.isArray(texts)?texts:[]).map(t=>typeof t==='string'?t.trim():'').filter(Boolean);
   if(!context||!list.length){resolve({});return;}
   const requestId=String(++serial);
-  const timer=setTimeout(()=>{callbacks.delete(requestId);resolve({});},1500);
+  // Missing entries also count as answered. Rendering the Chinese fallback
+  // must not trigger another lookup on every host response.
+  for(const s of list)requested.add(s);
+  const timer=setTimeout(()=>{callbacks.delete(requestId);for(const s of list)requested.delete(s);resolve({});},1500);
   callbacks.set(requestId,msg=>{
     clearTimeout(timer);
+    if(!msg){resolve({});return;}
     const sub=msg?.translations||{},ui=msg?.uiTranslations||sub;
     for(const[k,v]of Object.entries(sub))if(typeof v==='string'&&v.trim())subCache.set(k,v.trim());
     for(const[k,v]of Object.entries(ui))if(typeof v==='string'&&v.trim())uiCache.set(k,v.trim());
@@ -343,6 +477,11 @@ addEventListener('message',event=>{
   if(event.source!==parent||parent===window||m?.channel!=='haqi-hanzi'||m.version!==1)return;
   if(m.type==='init'&&typeof m.sessionId==='string'&&typeof m.entryId==='string'){
     if(document.referrer&&event.origin!==new URL(document.referrer).origin)return;
+    if(context&&(context.locale!==m.locale||context.subtitleLocale!==m.subtitleLocale||context.sessionId!==m.sessionId||context.entryId!==m.entryId)){
+      for(const s of requested)pending.add(s);
+      for(const callback of callbacks.values())callback(null);
+      callbacks.clear();requested.clear();uiCache.clear();subCache.clear();
+    }
     context={...m,origin:event.origin};
     const d=normDiff(m.difficulty);
     if(d)difficulty=d;
@@ -350,7 +489,7 @@ addEventListener('message',event=>{
     flushPending();
     refreshDom();
     for(const fn of initListeners)try{fn(getConfig());}catch{}
-    if(written)send({type:'written'});
+    if(written)sendWritten();
     if(finished)send({type:'completed'});
   }else if(context&&event.origin===context.origin&&m.sessionId===context.sessionId&&m.type==='translations'){
     callbacks.get(m.requestId)?.(m);
@@ -361,18 +500,23 @@ if(parent!==window)parent.postMessage({channel:'haqi-hanzi',version:1,type:'read
 
 // Unified debug interface (window.__hanzi) + lightweight performance sampler (A3/A9/D3).
 const perfSamples=[];
-let perfLast=0,perfDropped=0,perfFrames=0,perfRaf=0,firstInteractiveMs=null;
+let customProvider=null;
+let perfLast=0,perfDropped=0,perfFrames=0,perfRaf=null,firstInteractiveMs=null;
 const perfStart=typeof performance!=='undefined'&&performance.now?performance.now():0;
 const markInteractive=()=>{
   if(firstInteractiveMs===null&&typeof performance!=='undefined'&&performance.now){
     firstInteractiveMs=Math.round(performance.now()-perfStart);
   }
 };
+const stopPerfLoop=()=>{
+  if(perfRaf!==null&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(perfRaf);
+  perfRaf=null;perfLast=0;
+};
 const startPerfLoop=()=>{
-  if(perfRaf||typeof requestAnimationFrame!=='function'||typeof performance==='undefined')return;
+  if(customProvider?.perf||document.hidden||perfRaf!==null||typeof requestAnimationFrame!=='function'||typeof performance==='undefined')return;
   const step=now=>{
-    perfRaf=0;
-    if(document.hidden){perfLast=0;return;}
+    perfRaf=null;
+    if(document.hidden||customProvider?.perf){perfLast=0;return;}
     if(perfLast>0){
       const dt=now-perfLast;
       if(dt>0&&dt<500){
@@ -391,10 +535,11 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',()=>{markInteractive();startPerfLoop();},{once:true});
   else{markInteractive();startPerfLoop();}
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){if(perfRaf&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(perfRaf);perfRaf=0;}perfLast=0;}
+    if(document.hidden)stopPerfLoop();
     else startPerfLoop();
   });
-  addEventListener('pagehide',()=>{if(perfRaf&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(perfRaf);perfRaf=0;}},{once:true});
+  addEventListener('pagehide',stopPerfLoop);
+  addEventListener('pageshow',startPerfLoop);
 }
 const getPerf=()=>{
   if(!perfSamples.length)return{fps:0,avgFrameMs:0,p95FrameMs:0,frames:perfFrames,droppedFrames:perfDropped,firstInteractiveMs};
@@ -405,8 +550,11 @@ const getPerf=()=>{
 };
 
 const LEGACY_KEYS=['__sun','__chuan','__shou','__quan','__da','__er','__guang','__guo','__huo','__jing','__kou','__li','__men','__ming','__mu','__mueye','__ren','__ri','__sen','__shan','__shang','__shi','__shui','__tian','__tianSky','__tu','__wu','__wuDance','__xi','__xia','__xiao','__xin','__you','__yu','__yue','__yun','__zhi','__zhiPeak','__zhong'];
-let customProvider=null;
-window.__hanziRegister=provider=>{customProvider=provider||null;};
+window.__hanziRegister=provider=>{
+  customProvider=provider||null;
+  if(customProvider?.perf)stopPerfLoop();
+  else startPerfLoop();
+};
 const findLegacy=()=>{
   for(const k of LEGACY_KEYS)if(window[k]&&typeof window[k]==='object')return window[k];
   return null;
@@ -528,6 +676,7 @@ window.__hanzi={
     return !!(leg?.finished||finished);
   },
   get written(){return written||!!findLegacy()?.state?.writtenDone;},
+  get writtenMode(){return writtenMode;},
   get paused(){
     if(customProvider&&'paused'in customProvider)return !!customProvider.paused;
     const leg=findLegacy();
@@ -544,7 +693,7 @@ window.__hanzi={
   get state(){return customProvider?.state??findLegacy()?.state??null;},
   get events(){return events.slice();},
   get config(){return getConfig();},
-  get perf(){return getPerf();},
+  get perf(){return customProvider?.perf??getPerf();},
   toScreen:toScreenFn,
   strokeScreenPoints,
   completeCurrentStroke(){
@@ -559,20 +708,33 @@ window.__hanzi={
 </head>
 <body>
 <canvas id="stage" tabindex="0" role="img" aria-label="着：红巾戴着，暖灯亮着"></canvas>
+<div id="boardArea" aria-hidden="true"></div>
+<header id="topbar">
 <div id="brand"><span class="seal">着</span>一字一画卷</div>
-<ol id="progress" aria-label="故事进度"><li>初见</li><li>披巾</li><li>亮着</li><li>成字</li><li>写字</li><li>词意</li><li>余韵</li></ol>
+<ol id="progress" aria-label="故事进度"><li role="button" tabindex="0">初见</li><li role="button" tabindex="0">披巾</li><li role="button" tabindex="0">亮着</li><li role="button" tabindex="0">成字</li><li role="button" tabindex="0">写字</li><li role="button" tabindex="0">词意</li><li role="button" tabindex="0">余韵</li></ol>
 <div id="controls">
   <button id="pause" type="button" aria-pressed="false">暂停</button>
   <button id="mute" type="button" aria-pressed="false">静音</button>
+  <details id="soundMenu">
+    <summary id="soundLabel">声音</summary>
+    <div>
+      <label><input id="ambience" type="checkbox" checked><span id="ambientLabel">环境声</span></label>
+      <label><input id="effects" type="checkbox" checked><span id="effectLabel">交互音效</span></label>
+      <label><input id="narration" type="checkbox" checked><span id="voice">朗读</span></label>
+    </div>
+  </details>
   <button id="replay" type="button">重播</button>
 </div>
+</header>
 <div id="hint" role="status"></div>
 <section id="caption" aria-live="polite" aria-atomic="true">
   <h2 id="capTitle"></h2>
   <p id="capText"></p>
   <div class="actions">
     <button id="action" type="button" hidden></button>
-    <button id="demo" type="button" hidden>看示范</button>
+    <button id="strokeDemo" type="button" hidden>看这一笔</button>
+    <button id="demo" type="button" hidden>完整示范</button>
+    <button id="retry" type="button" hidden>重新练习</button>
   </div>
 </section>
 <div id="note">本由“著”省变楷化而来，表附着、穿戴与动作持续进行；雪夜披红围巾与暖灯亮着为教学情景，书写依规范楷书。</div>
@@ -582,1718 +744,254 @@ window.__hanzi={
     <div class="pinyin">zhe</div>
     <div class="mean">着 · 红巾戴着，暖灯亮着</div>
     <p class="sub">雪夜小院给雪人稳稳披着红围巾，木屋窗里的暖灯一直静静亮“着”！</p>
-    <button id="start" class="btn-main" type="button">开始</button>
+    <div class="startRow">
+      <select id="playMode" aria-label="播放方式">
+        <option value="story">完整故事</option>
+        <option value="review">快速复习</option>
+        <option value="glyph">字形演变</option>
+        <option value="write">直接描红</option>
+        <option value="auto">自动播放</option>
+      </select>
+      <button id="start" class="btn-main" type="button">开始</button>
+    </div>
     <p class="meta">十一笔规范描红 · 缣帛底板 · 建议开启声音</p>
   </div>
 </div>
-<script data-haqi-runtime="core@2.0.0" data-haqi-sha256="9965055f41e0">
-// hanzi-runtime core@2.0.0 (bundled inline, zero external deps)
-window.HanziRuntime = (() => {
-'use strict';
-/* --- runtime/lifecycle.js --- */
-// A4: Lifecycle, deterministic RNG, virtual clock, visibility/pagehide freeze, ?auto/?fast, reduced-motion.
-
-const TAU = Math.PI * 2;
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const smooth = t => {
-  const u = clamp(t);
-  return u * u * (3 - 2 * u);
-};
-const bump = (s, c, w) => Math.exp(-(((s - c) / w) ** 2));
-
-const ease = {
-  inOut: t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2),
-  out: t => 1 - Math.pow(1 - t, 3),
-  in: t => t * t * t,
-  sine: t => -(Math.cos(Math.PI * t) - 1) / 2,
-  lin: t => t,
-};
-
-function mulberry32(seed = 20261201) {
-  let a = seed | 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function parseCol(c) {
-  if (Array.isArray(c)) return c;
-  if (typeof c === 'string' && c[0] === '#') {
-    const h = c.length === 4
-      ? c[1] + c[1] + c[2] + c[2] + c[3] + c[3]
-      : c.slice(1, 7);
-    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-  }
-  const m = String(c).match(/\d+(?:\.\d+)?/g);
-  return m ? [+m[0], +m[1], +m[2]] : [0, 0, 0];
-}
-
-function mixCol(c1, c2, t) {
-  const a = parseCol(c1), b = parseCol(c2), u = clamp(t);
-  return `rgb(${Math.round(lerp(a[0], b[0], u))},${Math.round(lerp(a[1], b[1], u))},${Math.round(lerp(a[2], b[2], u))})`;
-}
-
-class Cancelled extends Error {
-  constructor() {
-    super('Cancelled');
-    this.name = 'Cancelled';
-  }
-}
-
-function readRuntimeFlags(win = globalThis) {
-  let search = '';
-  try {
-    search = win?.location?.search || '';
-  } catch {
-    search = '';
-  }
-  const query = typeof URLSearchParams === 'function' ? new URLSearchParams(search) : null;
-  let reduceMotion = false;
-  try {
-    reduceMotion = !!win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-  } catch {
-    reduceMotion = false;
-  }
-  const fast = !!query?.has('fast');
-  const auto = !!query?.has('auto');
-  const diffRaw = (query?.get('difficulty') || '').trim().toLowerCase();
-  const difficulty = (diffRaw === 'easy' || diffRaw === 'normal' || diffRaw === 'strict') ? diffRaw : '';
-  return {
-    query,
-    reduceMotion,
-    FAST: fast ? 0.06 : 1,
-    AUTO: auto,
-    motionScale: reduceMotion ? 0.55 : 1,
-    difficulty,
-  };
-}
-
-function createLifecycle({
-  seed = 20261201,
-  onTick,
-  onRender,
-  onPauseChange,
-  onVisibilityChange,
-  onDispose,
-  win = globalThis,
-  doc = globalThis.document,
-} = {}) {
-  const flags = readRuntimeFlags(win);
-  let clock = 0;
-  let dt = 16;
-  let paused = false;
-  let visible = !(doc && doc.hidden);
-  let lastNow = null;
-  let rafId = 0;
-  let disposed = false;
-  let waiters = [];
-  let token = { dead: true };
-  let rand = mulberry32(seed);
-
-  function frame(tk) {
-    if (tk?.dead) return Promise.reject(new Cancelled());
-    return new Promise((res, rej) => waiters.push({ tk, res, rej }));
-  }
-
-  async function wait(ms, tk) {
-    const dur = ms * flags.FAST;
-    const t0 = clock;
-    while (clock - t0 < dur) await frame(tk);
-  }
-
-  async function tween(ms, fn, tk, ez = ease.inOut) {
-    const dur = ms * flags.FAST;
-    if (dur <= 0) {
-      fn(1);
-      return;
-    }
-    const t0 = clock;
-    for (;;) {
-      await frame(tk);
-      const t = clamp((clock - t0) / dur);
-      fn(ez(t));
-      if (t >= 1) return;
-    }
-  }
-
-  function bg(promise) {
-    return promise.catch(e => {
-      if (!(e instanceof Cancelled)) console.error(e);
-    });
-  }
-
-  function stopAll() {
-    token.dead = true;
-    const list = waiters;
-    waiters = [];
-    for (const w of list) w.rej(new Cancelled());
-  }
-
-  function nextToken() {
-    stopAll();
-    token = { dead: false };
-    return token;
-  }
-
-  function resetClock({ resetRng = true } = {}) {
-    clock = 0;
-    dt = 16;
-    lastNow = null;
-    if (paused) setPaused(false);
-    if (resetRng) rand = mulberry32(seed);
-  }
-
-  function setPaused(v) {
-    const next = !!v;
-    if (paused === next) return;
-    paused = next;
-    lastNow = null;
-    onPauseChange?.(paused);
-  }
-
-  function step(now) {
-    if (disposed) return;
-    if (!visible || paused) {
-      lastNow = null;
-      onRender?.(clock, 0);
-      return;
-    }
-    if (lastNow === null) lastNow = now;
-    dt = clamp(now - lastNow, 0, 50);
-    lastNow = now;
-    clock += dt;
-
-    const list = waiters;
-    waiters = [];
-    for (const w of list) {
-      if (w.tk?.dead) w.rej(new Cancelled());
-      else w.res(dt);
-    }
-
-    onTick?.(dt, clock);
-    onRender?.(clock, dt);
-  }
-
-  function loop(now) {
-    rafId = 0;
-    if (disposed || !visible) return;
-    step(now);
-    if (!disposed && visible && typeof win?.requestAnimationFrame === 'function') {
-      rafId = win.requestAnimationFrame(loop);
-    }
-  }
-
-  function startLoop() {
-    if (disposed || rafId || !visible || typeof win?.requestAnimationFrame !== 'function') return;
-    lastNow = null;
-    rafId = win.requestAnimationFrame(loop);
-  }
-
-  function stopLoop() {
-    if (rafId && typeof win?.cancelAnimationFrame === 'function') {
-      win.cancelAnimationFrame(rafId);
-    }
-    rafId = 0;
-    lastNow = null;
-  }
-
-  const handleVisibility = () => {
-    visible = !(doc && doc.hidden);
-    lastNow = null;
-    if (!visible) stopLoop();
-    else startLoop();
-    onVisibilityChange?.(visible);
-  };
-
-  const handlePageHide = () => {
-    dispose();
-  };
-
-  if (doc && typeof doc.addEventListener === 'function') {
-    doc.addEventListener('visibilitychange', handleVisibility);
-  }
-  if (win && typeof win.addEventListener === 'function') {
-    win.addEventListener('pagehide', handlePageHide, { once: true });
-  }
-
-  function dispose() {
-    if (disposed) return;
-    disposed = true;
-    stopLoop();
-    stopAll();
-    if (doc && typeof doc.removeEventListener === 'function') {
-      doc.removeEventListener('visibilitychange', handleVisibility);
-    }
-    onDispose?.();
-  }
-
-  return {
-    Cancelled,
-    flags,
-    frame,
-    wait,
-    tween,
-    bg,
-    stopAll,
-    nextToken,
-    resetClock,
-    setPaused,
-    step,
-    startLoop,
-    stopLoop,
-    dispose,
-    rand: () => rand(),
-    get clock() { return clock; },
-    get dt() { return dt; },
-    get paused() { return paused; },
-    get visible() { return visible; },
-    get disposed() { return disposed; },
-    get rafActive() { return rafId !== 0; },
-    get token() { return token; },
-  };
-}
-
-/* --- runtime/layout.js --- */
-// A7: Dual-camera responsive layout (LAYOUT_WIDE / LAYOUT_TALL), safe areas, DPR cap <= 2.
-
-function readSafeArea(win = globalThis, doc = globalThis.document) {
-  const fallback = { top: 0, right: 0, bottom: 0, left: 0 };
-  if (!win || !doc || typeof win.getComputedStyle !== 'function' || !doc.documentElement) {
-    return fallback;
-  }
-  try {
-    const cs = win.getComputedStyle(doc.documentElement);
-    const px = name => parseFloat(cs.getPropertyValue(name)) || 0;
-    return {
-      top: px('--sat') || px('padding-top') || 0,
-      right: px('--sar') || 0,
-      bottom: px('--sab') || 0,
-      left: px('--sal') || 0,
-    };
-  } catch {
-    return fallback;
-  }
-}
-
-function createCamera({
-  wide = {},
-  tall = {},
-  viewsWide = { intro: { x: 1200, y: 500, z: 1 } },
-  viewsTall = null,
-  anchor = { x: 1200, y: 500 },
-  portraitRatio = 0.92,
-  dprCap = 2,
-  wideWidthRange = [1500, 2060],
-  wideBaseHeight = 940,
-  tallWidth = 1120,
-  tallBaseHeight = 1560,
-  tallOffsetY = 30,
-  onResize,
-} = {}) {
-  let sw = 1280, sh = 800, dpr = 1, portrait = false;
-  const firstView = viewsWide.intro || Object.values(viewsWide)[0] || { x: anchor.x, y: anchor.y, z: 1 };
-  const cam = { x: firstView.x, y: firstView.y, z: firstView.z ?? 1, orbitX: 0 };
-  const cv = { x: cam.x, y: cam.y, k: 1 };
-
-  function currentLayout() {
-    return portrait ? (Object.keys(tall).length ? tall : wide) : wide;
-  }
-
-  function view(name) {
-    const map = portrait && viewsTall ? viewsTall : viewsWide;
-    return map[name] || viewsWide[name] || firstView;
-  }
-
-  function resize(canvas, width, height, deviceRatio = 1, doc = globalThis.document) {
-    dpr = Math.min(Math.max(1, deviceRatio || 1), dprCap);
-    sw = Math.max(1, width || 1);
-    sh = Math.max(1, height || 1);
-    portrait = sw < sh * portraitRatio;
-    if (doc?.body?.classList) {
-      doc.body.classList.toggle('portrait', portrait);
-    }
-    if (canvas) {
-      canvas.width = Math.max(1, Math.round(sw * dpr));
-      canvas.height = Math.max(1, Math.round(sh * dpr));
-    }
-    updateView();
-    onResize?.({ sw, sh, dpr, portrait, layout: currentLayout() });
-    return { sw, sh, dpr, portrait, layout: currentLayout() };
-  }
-
-  function updateView(shake = 0, clock = 0) {
-    const ar = sw / sh;
-    const vw = portrait
-      ? tallWidth
-      : lerp(wideWidthRange[0], wideWidthRange[1], clamp((ar - 0.9) / 0.8));
-    cv.k = Math.max(sw / vw, sh / (portrait ? tallBaseHeight : wideBaseHeight)) * cam.z;
-    cv.x = cam.x + cam.orbitX * 40 + (shake ? Math.sin(clock * 0.085) * shake : 0);
-    cv.y = cam.y + (portrait ? tallOffsetY : 0) + (shake ? Math.cos(clock * 0.11) * shake * 0.6 : 0);
-  }
-
-  function camCenter(px = 1) {
-    return {
-      x: (cv.x - cam.orbitX * 62 * (px - 0.6)) * px + anchor.x * (1 - px),
-      y: cv.y * (0.4 + 0.6 * px) + anchor.y * 0.6 * (1 - px),
-    };
-  }
-
-  function setCam(ctx, px = 1) {
-    const k = cv.k;
-    const c = camCenter(px);
-    ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (sw / 2 - c.x * k), dpr * (sh / 2 - c.y * k));
-  }
-
-  function resetTransform(ctx) {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function toWorld(sx, sy, px = 1) {
-    const c = camCenter(px);
-    return { x: (sx - sw / 2) / cv.k + c.x, y: (sy - sh / 2) / cv.k + c.y };
-  }
-
-  function toScreen(wx, wy, px = 1) {
-    const c = camCenter(px);
-    return { x: (wx - c.x) * cv.k + sw / 2, y: (wy - c.y) * cv.k + sh / 2 };
-  }
-
-  async function camTo(target, ms, tk, tweenFn, ez = ease.inOut) {
-    const dst = typeof target === 'string' ? view(target) : target;
-    const from = { x: cam.x, y: cam.y, z: cam.z };
-    await tweenFn(ms, t => {
-      cam.x = lerp(from.x, dst.x, t);
-      cam.y = lerp(from.y, dst.y, t);
-      cam.z = lerp(from.z, dst.z ?? 1, t);
-    }, tk, ez);
-  }
-
-  return {
-    cam,
-    cv,
-    resize,
-    updateView,
-    camCenter,
-    setCam,
-    resetTransform,
-    toWorld,
-    toScreen,
-    camTo,
-    view,
-    get layout() { return currentLayout(); },
-    get sw() { return sw; },
-    get sh() { return sh; },
-    get dpr() { return dpr; },
-    get portrait() { return portrait; },
-  };
-}
-
-/* --- runtime/writing.js --- */
-// A5 & A6 & A10: Forgiving trend-projection writing stage, 3 difficulty tiers, 4 writing boards, cinnabar seal.
-
-const DIFFICULTY_PRESETS = {
-  easy: {
-    name: 'easy',
-    tolScale: 1.35,
-    startScale: 2.1,
-    moveScale: 1.6,
-    projScale: 3.0,
-    needRatio: 0.45,
-    backwardDot: -0.35,
-    endGuardScale: 1.0,
-  },
-  normal: {
-    name: 'normal',
-    tolScale: 1.0,
-    startScale: 1.75,
-    moveScale: 1.35,
-    projScale: 2.6,
-    needRatio: 0.56,
-    backwardDot: -0.25,
-    endGuardScale: 1.2,
-  },
-  strict: {
-    name: 'strict',
-    tolScale: 0.72,
-    startScale: 1.35,
-    moveScale: 1.05,
-    projScale: 1.85,
-    needRatio: 0.72,
-    backwardDot: -0.1,
-    endGuardScale: 1.35,
-  },
-};
-
-function resolveDifficulty(name) {
-  const key = typeof name === 'string' ? name.trim().toLowerCase() : '';
-  return DIFFICULTY_PRESETS[key] || DIFFICULTY_PRESETS.normal;
-}
-
-function densify(pts, step = 10) {
-  if (!pts || !pts.length) return [];
-  const out = [[pts[0][0], pts[0][1]]];
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1], b = pts[i];
-    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
-    for (let k = 1; k <= n; k++) {
-      out.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]);
-    }
-  }
-  return out;
-}
-
-function resamplePoly(pts, count = 64) {
-  if (!pts || pts.length < 2) return pts ? pts.slice() : [];
-  const d = [0];
-  for (let i = 1; i < pts.length; i++) {
-    d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  }
-  const total = d[d.length - 1] || 1;
-  const out = [];
-  let j = 0;
-  for (let i = 0; i <= count; i++) {
-    const target = (total * i) / count;
-    while (j < d.length - 2 && d[j + 1] < target) j++;
-    const seg = (d[j + 1] - d[j]) || 1;
-    const f = clamp((target - d[j]) / seg);
-    out.push([lerp(pts[j][0], pts[j + 1][0], f), lerp(pts[j][1], pts[j + 1][1], f)]);
-  }
-  return out;
-}
-
-function mmahToLocal(pt) {
-  return [pt[0] / 10.24, (900 - pt[1]) / 10.24];
-}
-
-function prepareMedians(medians, step = 10) {
-  const denseMmah = medians.map(m => densify(m, step));
-  const local = denseMmah.map(pts => pts.map(mmahToLocal));
-  const resampled = local.map(pts => resamplePoly(pts, 64));
-  return { denseMmah, local, resampled };
-}
-
-const BOARD_STYLES = ['xuan', 'bamboo', 'silk', 'stone'];
-
-// Draws one of the 4 shared writing boards in local 0..100 glyph coordinates.
-function drawWritingBoard(ctx, style = 'xuan', alpha = 1) {
-  if (alpha <= 0.01) return;
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  if (style === 'silk') {
-    const g = ctx.createLinearGradient(-8, -8, 108, 108);
-    g.addColorStop(0, '#4a3f2c');
-    g.addColorStop(0.55, '#332b1e');
-    g.addColorStop(1, '#221c14');
-    ctx.fillStyle = g;
-    ctx.fillRect(-8, -8, 116, 116);
-    ctx.strokeStyle = 'rgba(233,198,132,0.13)';
-    ctx.lineWidth = 0.35;
-    for (let k = -8; k <= 108; k += 2.6) {
-      ctx.beginPath(); ctx.moveTo(k, -8); ctx.lineTo(k, 108); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-8, k); ctx.lineTo(108, k); ctx.stroke();
-    }
-    ctx.strokeStyle = '#c9a464';
-    ctx.lineWidth = 1.1;
-    ctx.strokeRect(-8, -8, 116, 116);
-  } else if (style === 'bamboo') {
-    for (const [x0, w, f] of [[-22, 42, 0.48], [24, 52, 1], [80, 42, 0.48]]) {
-      ctx.globalAlpha = alpha * f;
-      const g = ctx.createLinearGradient(x0, 0, x0 + w, 0);
-      g.addColorStop(0, '#bfa066');
-      g.addColorStop(0.5, '#e6d3a4');
-      g.addColorStop(1, '#b5945c');
-      ctx.fillStyle = g;
-      ctx.fillRect(x0, -8, w, 116);
-      ctx.strokeStyle = 'rgba(90,66,36,0.35)';
-      ctx.lineWidth = 0.4;
-      for (let k = 1; k < 5; k++) {
-        ctx.beginPath(); ctx.moveTo(x0 + (w * k) / 5, -8); ctx.lineTo(x0 + (w * k) / 5, 108); ctx.stroke();
-      }
-      ctx.strokeStyle = 'rgba(70,48,24,0.5)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(x0 - 2, 16); ctx.lineTo(x0 + w + 2, 16); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x0 - 2, 84); ctx.lineTo(x0 + w + 2, 84); ctx.stroke();
-    }
-  } else if (style === 'stone') {
-    // 青砖拓片 (Blue-gray brick rubbing plate)
-    const g = ctx.createLinearGradient(-8, -8, 108, 108);
-    g.addColorStop(0, '#2a333c');
-    g.addColorStop(0.5, '#1e252c');
-    g.addColorStop(1, '#14191f');
-    ctx.fillStyle = g;
-    ctx.fillRect(-8, -8, 116, 116);
-    ctx.strokeStyle = 'rgba(210,224,238,0.16)';
-    ctx.lineWidth = 0.45;
-    for (let k = 0; k <= 100; k += 10) {
-      ctx.beginPath(); ctx.moveTo(-6, k); ctx.lineTo(106, k); ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(220,232,244,0.55)';
-    ctx.lineWidth = 1.1;
-    ctx.strokeRect(-8, -8, 116, 116);
-    ctx.strokeStyle = 'rgba(220,232,244,0.22)';
-    ctx.lineWidth = 0.5;
-    ctx.setLineDash([2, 2]);
-    ctx.beginPath();
-    ctx.moveTo(50, -8); ctx.lineTo(50, 108);
-    ctx.moveTo(-8, 50); ctx.lineTo(108, 50);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  } else {
-    // 宣纸米字格 (Xuan paper rice grid - default)
-    ctx.fillStyle = 'rgba(28,20,12,0.2)';
-    ctx.fillRect(-5, -4, 114, 114);
-    ctx.fillStyle = '#faf4e6';
-    ctx.fillRect(-8, -8, 116, 116);
-    ctx.strokeStyle = '#8a4a1c';
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(-8, -8, 116, 116);
-    ctx.strokeStyle = 'rgba(138,74,28,0.26)';
-    ctx.lineWidth = 0.5;
-    ctx.setLineDash([2, 2]);
-    ctx.beginPath();
-    ctx.moveTo(50, -8); ctx.lineTo(50, 108);
-    ctx.moveTo(-8, 50); ctx.lineTo(108, 50);
-    ctx.moveTo(-8, -8); ctx.lineTo(108, 108);
-    ctx.moveTo(108, -8); ctx.lineTo(-8, 108);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  ctx.restore();
-}
-
-function drawMmahGlyph(ctx, strokePaths, denseMedians, progressList, {
-  ghostAlpha = 0,
-  inkColor = '#1b1a20',
-  ghostColor = 'rgba(138,74,28,0.18)',
-} = {}) {
-  ctx.save();
-  ctx.scale(100 / 1024, 100 / 1024);
-  ctx.translate(0, 900);
-  ctx.scale(1, -1);
-
-  if (ghostAlpha > 0.005) {
-    ctx.save();
-    ctx.globalAlpha = ghostAlpha;
-    ctx.fillStyle = ghostColor;
-    for (const p of strokePaths) ctx.fill(p);
-    ctx.restore();
-  }
-
-  ctx.fillStyle = inkColor;
-  for (let i = 0; i < strokePaths.length; i++) {
-    const q = progressList[i] || 0;
-    if (q <= 0) continue;
-    const path = strokePaths[i];
-    if (q >= 1) {
-      ctx.fill(path);
-      continue;
-    }
-    ctx.save();
-    ctx.clip(path);
-    ctx.lineWidth = 175;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = inkColor;
-    const pts = denseMedians[i];
-    const count = (pts.length - 1) * q;
-    const k = Math.floor(count);
-    ctx.beginPath();
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    for (let j = 1; j <= k && j < pts.length; j++) ctx.lineTo(pts[j][0], pts[j][1]);
-    if (k < pts.length - 1) {
-      const a = pts[k], b = pts[k + 1], f = count - k;
-      ctx.lineTo(lerp(a[0], b[0], f), lerp(a[1], b[1], f));
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
-function drawTraceGuide(ctx, localPoints, {
-  pen = null,
-  clock = 0,
-  alpha = 1,
-  reduceMotion = false,
-  accent = 'rgba(194,64,44,0.88)',
-} = {}) {
-  if (!localPoints || localPoints.length < 2 || alpha <= 0.01) return;
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 0.72;
-  ctx.setLineDash([1.6, 1.7]);
-  ctx.beginPath();
-  ctx.moveTo(localPoints[0][0], localPoints[0][1]);
-  for (const p of localPoints) ctx.lineTo(p[0], p[1]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // End arrow
-  const a = localPoints[Math.max(0, localPoints.length - 3)];
-  const b = localPoints[localPoints.length - 1];
-  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
-  ctx.fillStyle = accent;
-  ctx.beginPath();
-  ctx.moveTo(b[0] + Math.cos(ang) * 2.5, b[1] + Math.sin(ang) * 2.5);
-  ctx.lineTo(b[0] + Math.cos(ang + 2.5) * 2.3, b[1] + Math.sin(ang + 2.5) * 2.3);
-  ctx.lineTo(b[0] + Math.cos(ang - 2.5) * 2.3, b[1] + Math.sin(ang - 2.5) * 2.3);
-  ctx.closePath();
-  ctx.fill();
-
-  // Pulsing start dot
-  const [sx, sy] = localPoints[0];
-  const pulse = reduceMotion ? 0.5 : 0.5 + 0.5 * Math.sin(clock * 0.006);
-  ctx.strokeStyle = `rgba(194,64,44,${(0.32 + pulse * 0.4).toFixed(3)})`;
-  ctx.lineWidth = 0.7;
-  ctx.beginPath();
-  ctx.arc(sx, sy, 3.2 + pulse * 2.1, 0, TAU);
-  ctx.stroke();
-  ctx.fillStyle = '#c2402c';
-  ctx.beginPath();
-  ctx.arc(sx, sy, 2.2, 0, TAU);
-  ctx.fill();
-
-  // Active pen point
-  if (pen) {
-    ctx.fillStyle = '#ffab52';
-    ctx.beginPath();
-    ctx.arc(pen[0], pen[1], 2.7, 0, TAU);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawCinnabarSeal(ctx, glyph, stampProgress, { x = 92, y = 92, size = 14 } = {}) {
-  if (stampProgress <= 0.01) return;
-  ctx.save();
-  ctx.globalAlpha = clamp(stampProgress);
-  const s = lerp(1.55, 1, clamp(stampProgress));
-  ctx.translate(x, y);
-  ctx.scale(s, s);
-  ctx.fillStyle = '#c2402c';
-  ctx.fillRect(-size / 2, -size / 2, size, size);
-  ctx.strokeStyle = 'rgba(255,244,228,0.82)';
-  ctx.lineWidth = 0.8;
-  ctx.strokeRect(-size / 2 + 1.1, -size / 2 + 1.1, size - 2.2, size - 2.2);
-  ctx.fillStyle = '#fff5e4';
-  ctx.font = `bold ${(size * 0.62).toFixed(1)}px "Kaiti SC","STKaiti","KaiTi",serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(glyph || '印', 0, 0.5);
-  ctx.restore();
-}
-
-function createStrokeTracer({
-  localMedians,
-  strokeNames = [],
-  difficulty = 'normal',
-  baseTol = () => 20,
-  now = () => Date.now(),
-  onStrokeProgress,
-  onStrokeComplete,
-  onAllComplete,
-  onHint,
-  onProgressEvent,
-} = {}) {
-  let preset = resolveDifficulty(difficulty);
-  let stroke = 0;
-  let drag = null;
-  let pen = null;
-  let demoing = false;
-  let attempts = 0;
-  let usedDemoForStroke = false;
-  let strokeStartedAt = now();
-  let invalidHintAt = -1e9;
-  const count = localMedians.length;
-  const progress = new Array(count).fill(0);
-  const strokeStats = [];
-
-  function setDifficulty(next) {
-    preset = resolveDifficulty(next);
-  }
-
-  function reset() {
-    stroke = 0;
-    drag = null;
-    pen = null;
-    demoing = false;
-    attempts = 0;
-    usedDemoForStroke = false;
-    strokeStartedAt = now();
-    invalidHintAt = -1e9;
-    progress.fill(0);
-    strokeStats.length = 0;
-  }
-
-  function finishStroke({ usedDemo = false } = {}) {
-    if (stroke >= count) return false;
-    const idx = stroke;
-    progress[idx] = 1;
-    const elapsedMs = Math.max(0, Math.round(now() - strokeStartedAt));
-    const stat = {
-      stroke: idx,
-      strokeCount: count,
-      strokeName: strokeNames[idx] || '',
-      attempts: Math.max(1, attempts),
-      usedDemo: !!(usedDemo || usedDemoForStroke),
-      elapsedMs,
-      difficulty: preset.name,
-    };
-    strokeStats.push(stat);
-    onProgressEvent?.(stat);
-    if (typeof globalThis.window?.haqiHanziProgress === 'function') {
-      globalThis.window.haqiHanziProgress(stat);
-    }
-    stroke++;
-    drag = null;
-    pen = null;
-    attempts = 0;
-    usedDemoForStroke = false;
-    strokeStartedAt = now();
-    onStrokeComplete?.(idx, stroke, stat);
-    if (stroke >= count) onAllComplete?.(strokeStats.slice());
-    return true;
-  }
-
-  function pointerDown(localPt) {
-    if (demoing || stroke >= count) return false;
-    const samples = localMedians[stroke];
-    const t = Math.max(10, baseTol()) * preset.tolScale;
-    const lastPt = samples[samples.length - 1];
-    const dEnd = Math.hypot(localPt.x - lastPt[0], localPt.y - lastPt[1]);
-    let startIdx = -1, bestD = Infinity;
-    const startLimit = Math.max(1, Math.floor(samples.length * 0.35));
-    for (let j = 0; j < startLimit; j++) {
-      const d = Math.hypot(localPt.x - samples[j][0], localPt.y - samples[j][1]);
-      if (d < bestD) { bestD = d; startIdx = j; }
-    }
-    attempts++;
-    if (bestD > t * preset.startScale || (bestD > dEnd * 1.15 && dEnd < t * preset.endGuardScale)) {
-      const ts = now();
-      if (ts - invalidHintAt > 500) {
-        invalidHintAt = ts;
-        onHint?.('从这一笔的红点开始哦');
-      }
-      return false;
-    }
-    drag = { idx: startIdx, fIdx: startIdx, lastQ: { x: localPt.x, y: localPt.y } };
-    progress[stroke] = drag.idx / Math.max(1, samples.length - 1);
-    pen = samples[drag.idx];
-    onStrokeProgress?.(stroke, progress[stroke], pen);
-    return true;
-  }
-
-  function pointerMove(localPt) {
-    if (!drag || stroke >= count) return false;
-    const samples = localMedians[stroke];
-    const t = Math.max(10, baseTol()) * preset.tolScale;
-    const prev = drag.lastQ || localPt;
-    const distMove = Math.hypot(localPt.x - prev.x, localPt.y - prev.y);
-    const steps = Math.max(1, Math.min(8, Math.ceil(distMove / 4)));
-    const lastIdx = samples.length - 1;
-
-    for (let s = 1; s <= steps; s++) {
-      const u = s / steps;
-      const sx = lerp(prev.x, localPt.x, u);
-      const sy = lerp(prev.y, localPt.y, u);
-      const win = Math.max(18, Math.ceil(lastIdx * 0.55));
-      let best = drag.idx, bd = Infinity;
-      for (let j = Math.max(0, drag.idx - 2); j <= Math.min(lastIdx, drag.idx + win); j++) {
-        const d = Math.hypot(sx - samples[j][0], sy - samples[j][1]);
-        if (d < bd) { bd = d; best = j; }
-      }
-      if (bd <= t * preset.moveScale && best >= drag.idx) {
-        const a = samples[drag.idx], b = samples[best];
-        const mvx = localPt.x - prev.x, mvy = localPt.y - prev.y;
-        const svx = b[0] - a[0], svy = b[1] - a[1];
-        if (
-          best === drag.idx ||
-          distMove < 0.5 ||
-          (mvx * svx + mvy * svy) >= preset.backwardDot * distMove * Math.hypot(svx, svy)
-        ) {
-          drag.idx = best;
-          drag.fIdx = Math.max(drag.fIdx || 0, best);
-        }
-      }
-    }
-
-    if (distMove > 0.4 && drag.idx < lastIdx) {
-      const curIdx = Math.min(lastIdx - 1, drag.idx);
-      const lookIdx = Math.min(lastIdx, curIdx + Math.max(6, Math.ceil(lastIdx * 0.18)));
-      const tx = samples[lookIdx][0] - samples[curIdx][0];
-      const ty = samples[lookIdx][1] - samples[curIdx][1];
-      const tLen = Math.hypot(tx, ty) || 1;
-      const forwardProj = ((localPt.x - prev.x) * tx + (localPt.y - prev.y) * ty) / tLen;
-      const curD = Math.hypot(localPt.x - samples[curIdx][0], localPt.y - samples[curIdx][1]);
-      if (forwardProj > 0.15 && curD <= t * preset.projScale) {
-        let totalLen = 0;
-        for (let j = 1; j <= lastIdx; j++) {
-          totalLen += Math.hypot(samples[j][0] - samples[j - 1][0], samples[j][1] - samples[j - 1][1]);
-        }
-        const avgSeg = Math.max(0.6, totalLen / Math.max(1, lastIdx));
-        drag.fIdx = Math.min(lastIdx, Math.max(drag.fIdx || drag.idx, drag.idx) + (forwardProj / avgSeg) * 1.25);
-        drag.idx = Math.max(drag.idx, Math.floor(drag.fIdx));
-      }
-    }
-
-    drag.lastQ = { x: localPt.x, y: localPt.y };
-    progress[stroke] = drag.idx / Math.max(1, lastIdx);
-    pen = samples[drag.idx];
-    onStrokeProgress?.(stroke, progress[stroke], pen);
-    return true;
-  }
-
-  function pointerUp({ cancel = false } = {}) {
-    if (!drag) return { accepted: false, rollbackFrom: 0 };
-    const d = drag;
-    drag = null;
-    pen = null;
-    const samples = localMedians[stroke];
-    const lastIdx = samples.length - 1;
-    const needIdx = Math.min(Math.max(1, lastIdx - 2), Math.max(3, Math.ceil(lastIdx * preset.needRatio)));
-    if (!cancel && d.idx >= needIdx) {
-      finishStroke({ usedDemo: false });
-      return { accepted: true, rollbackFrom: 0 };
-    }
-    const rollbackFrom = progress[stroke];
-    progress[stroke] = 0;
-    const ts = now();
-    if (!cancel && ts - invalidHintAt > 400) {
-      invalidHintAt = ts;
-      onHint?.('顺着虚线方向写到箭头附近即可');
-    }
-    return { accepted: false, rollbackFrom };
-  }
-
-  async function runDemo({ tween, wait, tk, strokeMs = 720, gapMs = 150, easeFn }) {
-    if (demoing || stroke >= count) return;
-    demoing = true;
-    usedDemoForStroke = true;
-    drag = null;
-    try {
-      while (stroke < count) {
-        const i = stroke;
-        const pts = localMedians[i];
-        progress[i] = 0;
-        await tween(strokeMs, t => {
-          progress[i] = t;
-          pen = pts[Math.round(t * (pts.length - 1))];
-          onStrokeProgress?.(i, t, pen);
-        }, tk, easeFn);
-        pen = null;
-        finishStroke({ usedDemo: true });
-        if (stroke < count) await wait(gapMs, tk);
-      }
-    } finally {
-      demoing = false;
-      pen = null;
-    }
-  }
-
-  return {
-    pointerDown,
-    pointerMove,
-    pointerUp,
-    finishStroke,
-    runDemo,
-    setDifficulty,
-    reset,
-    get stroke() { return stroke; },
-    get count() { return count; },
-    get done() { return stroke >= count; },
-    get demoing() { return demoing; },
-    get pen() { return pen; },
-    get progress() { return progress; },
-    get difficulty() { return preset.name; },
-    get stats() { return strokeStats.slice(); },
-  };
-}
-
-/* --- runtime/audio.js --- */
-// A8: Shared WebAudio synthesizer (pentatonic pluck, bell, wind/water/fire noise, stamp) + standard pronunciation playback.
-
-const NOTE = {
-  C3: 130.81, G3: 196.0,
-  C4: 261.63, D4: 293.66, E4: 329.63, G4: 392.0, A4: 440.0,
-  C5: 523.25, D5: 587.33, E5: 659.26, G5: 783.99, A5: 880.0,
-  C6: 1046.5, D6: 1174.66, E6: 1318.51,
-};
-
-const PENTA = [
-  NOTE.C4, NOTE.D4, NOTE.E4, NOTE.G4, NOTE.A4,
-  NOTE.C5, NOTE.D5, NOTE.E5, NOTE.G5, NOTE.A5, NOTE.C6,
-];
-
-function createSound({ seed = 5309, masterVolume = 0.58, pronunciationBaseUrl = '' } = {}) {
-  let ctx = null;
-  let master = null;
-  let noise = null;
-  let muted = false;
-  let nCursor = 0;
-  let activeAudio = null;
-  const rng = mulberry32(seed);
-
-  function init() {
-    if (ctx) {
-      if (ctx.state === 'suspended') void ctx.resume?.().catch?.(() => {});
-      return true;
-    }
-    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
-    if (!AC) return false;
-    try {
-      ctx = new AC();
-    } catch {
-      return false;
-    }
-    master = ctx.createGain();
-    master.gain.value = muted ? 0 : masterVolume;
-    master.connect(ctx.destination);
-
-    const len = Math.floor(ctx.sampleRate * 2);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = rng() * 2 - 1;
-    noise = buf;
-    return true;
-  }
-
-  function setMuted(v) {
-    muted = !!v;
-    if (master && ctx) {
-      master.gain.setTargetAtTime(muted ? 0 : masterVolume, ctx.currentTime, 0.05);
-    }
-    if (activeAudio) {
-      try {
-        activeAudio.muted = muted;
-        if (muted) activeAudio.pause();
-      } catch {}
-    }
-  }
-
-  function setSuspended(v) {
-    if (!ctx) return;
-    if (v) {
-      if (ctx.state === 'running') void ctx.suspend?.().catch?.(() => {});
-      if (activeAudio) try { activeAudio.pause(); } catch {}
-    } else if (ctx.state === 'suspended') {
-      void ctx.resume?.().catch?.(() => {});
-    }
-  }
-
-  function close() {
-    if (activeAudio) {
-      try { activeAudio.pause(); } catch {}
-      activeAudio = null;
-    }
-    if (ctx) {
-      const c = ctx;
-      ctx = null;
-      master = null;
-      noise = null;
-      void c.close?.().catch?.(() => {});
-    }
-  }
-
-  function pluck(freq = NOTE.C5, vol = 0.12, dur = 1.7) {
-    if (!ctx || muted) return;
-    const t = ctx.currentTime;
-    for (const [m, a, tp] of [[1, 1, 'triangle'], [2, 0.34, 'sine'], [3.01, 0.14, 'sine'], [4.98, 0.06, 'sine']]) {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = tp;
-      o.frequency.value = freq * m;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol * a, t + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur / m);
-      o.connect(g); g.connect(master);
-      o.start(t); o.stop(t + dur + 0.05);
-    }
-  }
-
-  function bell(freq = NOTE.C5, vol = 0.09) {
-    if (!ctx || muted) return;
-    const t = ctx.currentTime;
-    for (const [r, a, d] of [[1, 1, 2.6], [2.01, 0.38, 1.9], [2.98, 0.2, 1.3], [4.2, 0.09, 0.8]]) {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine';
-      o.frequency.value = freq * r;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol * a, t + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g); g.connect(master);
-      o.start(t); o.stop(t + d + 0.05);
-    }
-  }
-
-  function filteredNoise({ dur = 0.8, vol = 0.05, freq = 1200, endFreq = null, q = 0.8 } = {}) {
-    if (!ctx || !noise || muted) return;
-    const t = ctx.currentTime;
-    const s = ctx.createBufferSource();
-    s.buffer = noise;
-    const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(freq, t);
-    if (endFreq !== null) bp.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + dur);
-    bp.Q.value = q;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(vol, t + Math.min(0.14, dur * 0.3));
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(bp); bp.connect(g); g.connect(master);
-    nCursor = (nCursor + 0.29) % 1.2;
-    s.start(t, nCursor);
-    s.stop(t + dur + 0.06);
-  }
-
-  function wind(dur = 1.6, vol = 0.032, freq = 580) {
-    filteredNoise({ dur, vol, freq, endFreq: freq * 0.8, q: 0.55 });
-  }
-
-  function water(dur = 0.45, vol = 0.05) {
-    filteredNoise({ dur, vol, freq: 920, endFreq: 2200, q: 1.8 });
-    if (ctx && !muted) {
-      const t = ctx.currentTime;
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(520, t);
-      o.frequency.exponentialRampToValueAtTime(880, t + 0.14);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol * 0.9, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-      o.connect(g); g.connect(master);
-      o.start(t); o.stop(t + 0.25);
-    }
-  }
-
-  function fire(dur = 0.32, vol = 0.045) {
-    filteredNoise({ dur, vol, freq: 2400 + rng() * 1400, endFreq: 900, q: 2.6 });
-  }
-
-  function stamp() {
-    if (!ctx || muted) return;
-    const t = ctx.currentTime;
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(180, t);
-    o.frequency.exponentialRampToValueAtTime(62, t + 0.16);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.16, t + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
-    o.connect(g); g.connect(master);
-    o.start(t); o.stop(t + 0.46);
-    filteredNoise({ dur: 0.22, vol: 0.05, freq: 900, q: 1.1 });
-  }
-
-  // Standard pronunciation playback: on-demand, fails silently when unavailable or muted.
-  async function speak(audioSrc, { volume = 0.85 } = {}) {
-    if (muted || !audioSrc) return { played: false, reason: muted ? 'muted' : 'missing' };
-    const url = /^https?:|^data:|^blob:|^\//.test(audioSrc)
-      ? audioSrc
-      : (pronunciationBaseUrl ? `${pronunciationBaseUrl.replace(/\/$/, '')}/${audioSrc}` : audioSrc);
-    if (typeof globalThis.Audio !== 'function') {
-      return { played: false, reason: 'no-audio-element' };
-    }
-    try {
-      if (activeAudio) {
-        try { activeAudio.pause(); } catch {}
-      }
-      const el = new globalThis.Audio();
-      el.preload = 'none';
-      el.volume = clamp(volume, 0, 1);
-      el.muted = muted;
-      el.src = url;
-      activeAudio = el;
-      const playPromise = el.play();
-      if (playPromise && typeof playPromise.then === 'function') {
-        await playPromise;
-      }
-      return { played: true, url };
-    } catch {
-      return { played: false, reason: 'load-or-play-failed' };
-    }
-  }
-
-  return {
-    NOTE,
-    PENTA,
-    init,
-    setMuted,
-    setSuspended,
-    close,
-    pluck,
-    bell,
-    wind,
-    water,
-    fire,
-    stamp,
-    filteredNoise,
-    speak,
-    get muted() { return muted; },
-    get ctx() { return ctx; },
-  };
-}
-
-/* --- runtime/perf.js --- */
-// A9: Performance sampler & budget checks (<=150KB excluding Three.js, >=45fps target, <=1.5s first interactive).
-
-const PERF_BUDGET = {
-  maxHtmlBytes: 150 * 1024,
-  minFps: 45,
-  maxFirstInteractiveMs: 1500,
-  droppedFrameThresholdMs: 25,
-};
-
-function createPerfSampler({ windowSize = 120, now = () => (globalThis.performance?.now?.() ?? Date.now()) } = {}) {
-  const start = now();
-  const samples = [];
-  let last = null;
-  let frames = 0;
-  let droppedFrames = 0;
-  let firstInteractiveMs = null;
-
-  function recordFrame(ts = now()) {
-    if (last !== null) {
-      const dt = ts - last;
-      if (dt > 0 && dt < 500) {
-        frames++;
-        if (dt > PERF_BUDGET.droppedFrameThresholdMs) droppedFrames++;
-        if (samples.length >= windowSize) samples.shift();
-        samples.push(dt);
-      }
-    }
-    last = ts;
-  }
-
-  function resetClock() {
-    last = null;
-  }
-
-  function markInteractive(ts = now()) {
-    if (firstInteractiveMs === null) {
-      firstInteractiveMs = Math.max(0, Math.round(ts - start));
-    }
-  }
-
-  function snapshot() {
-    if (!samples.length) {
-      return { fps: 0, avgFrameMs: 0, p95FrameMs: 0, frames, droppedFrames, firstInteractiveMs };
-    }
-    const sorted = samples.slice().sort((a, b) => a - b);
-    const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
-    const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
-    return {
-      fps: +(1000 / avg).toFixed(1),
-      avgFrameMs: +avg.toFixed(2),
-      p95FrameMs: +p95.toFixed(2),
-      frames,
-      droppedFrames,
-      firstInteractiveMs,
-    };
-  }
-
-  return { recordFrame, resetClock, markInteractive, snapshot };
-}
-
-function evaluateBudget({ htmlBytes = 0, fps = null, firstInteractiveMs = null } = {}) {
-  const warnings = [];
-  if (htmlBytes > PERF_BUDGET.maxHtmlBytes) {
-    warnings.push(`HTML size ${(htmlBytes / 1024).toFixed(1)}KB exceeds 150KB budget`);
-  }
-  if (typeof fps === 'number' && fps > 0 && fps < PERF_BUDGET.minFps) {
-    warnings.push(`FPS ${fps} below ${PERF_BUDGET.minFps}fps budget`);
-  }
-  if (typeof firstInteractiveMs === 'number' && firstInteractiveMs > PERF_BUDGET.maxFirstInteractiveMs) {
-    warnings.push(`First interactive ${firstInteractiveMs}ms exceeds ${PERF_BUDGET.maxFirstInteractiveMs}ms budget`);
-  }
-  return { ok: warnings.length === 0, warnings };
-}
-
-/* --- runtime/runner.js --- */
-// Section 3: Declarative v2 Story Runner.
-// Orchestrates story.scenes, writing stage, protocol events, layout, audio, lifecycle, and window.__hanzi.
-
-
-
-
-
-function mountHanziStory(story, { win = globalThis, doc = globalThis.document } = {}) {
-  const $ = s => doc.querySelector(s);
-  const cvs = $('#stage');
-  const ctx = cvs.getContext('2d');
-  const ui = {
-    intro: $('#intro'),
-    start: $('#start'),
-    pause: $('#pause'),
-    mute: $('#mute'),
-    replay: $('#replay'),
-    progress: [...doc.querySelectorAll('#progress li')],
-    hint: $('#hint'),
-    cap: $('#caption'),
-    capTitle: $('#capTitle'),
-    capText: $('#capText'),
-    action: $('#action'),
-    demo: $('#demo'),
-  };
-
-  const sound = createSound({
-    seed: story.seed || 5309,
-    pronunciationBaseUrl: story.audio?.pronunciationBaseUrl || '',
-  });
-  const perf = createPerfSampler();
-  const camera = createCamera({
-    wide: story.layout?.wide || {},
-    tall: story.layout?.tall || {},
-    viewsWide: story.layout?.viewsWide || { intro: { x: 1200, y: 500, z: 1 } },
-    viewsTall: story.layout?.viewsTall || null,
-    anchor: story.layout?.anchor || { x: 1200, y: 500 },
-  });
-
-  const writingCfg = story.writing || {};
-  const strokePaths = (writingCfg.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
-  const prepared = prepareMedians(writingCfg.medians || []);
-  const strokeNames = writingCfg.strokeNames || [];
-  const boardStyle = writingCfg.board || 'xuan';
-
-  const W = story.createState ? story.createState() : {};
-  let currentScene = 'intro';
-  let currentSceneObj = null;
-  let finished = false;
-  let actionFn = null;
-  let demoFn = null;
-  let activePointer = null;
-  let capMinEnd = 0;
-  let writeStage = {
-    active: false,
-    boardAlpha: 0,
-    ghostAlpha: 0,
-    stampProgress: 0,
-    glyphAlpha: 0,
-    gl: { cx: 1200, cy: 480, s: 3.4 },
-  };
-
-  let lifecycle = null;
-  const tracer = createStrokeTracer({
-    localMedians: prepared.local,
-    strokeNames,
-    difficulty: win.haqiHanziConfig?.().difficulty || 'normal',
-    baseTol: () => Math.max(20, 48 / Math.max(0.01, camera.cv.k * writeStage.gl.s)),
-    now: () => (lifecycle ? lifecycle.clock : 0),
-    onHint: msg => setHint(msg),
-    onStrokeComplete: i => {
-      sound.pluck(PENTA[i % PENTA.length], 0.12, 1.4);
-      if (tracer.stroke < tracer.count) showCurrentStrokePrompt();
-    },
-  });
-
-  win.haqiHanziOnInit?.(cfg => {
-    if (cfg?.difficulty) tracer.setDifficulty(cfg.difficulty);
-  });
-
-  function setHint(text) {
-    if (!ui.hint) return;
-    if (text) {
-      const span = doc.createElement('span');
-      span.textContent = win.haqiHanziUi ? win.haqiHanziUi(text, span) : text;
-      ui.hint.replaceChildren(span);
-      ui.hint.classList.add('on');
-    } else {
-      ui.hint.classList.remove('on');
-    }
-  }
-
-  function showCaption(title, text) {
-    if (ui.capTitle) {
-      ui.capTitle.textContent = title ? (win.haqiHanziUi ? win.haqiHanziUi(title, ui.capTitle) : title) : '';
-    }
-    if (ui.capText) {
-      ui.capText.textContent = text || '';
-    }
-    if (ui.cap) {
-      win.haqiHanziCaption?.(ui.cap, text || '');
-      ui.cap.classList.toggle('on', !!(title || text));
-    }
-  }
-
-  async function caption(title, text, tk, hold = 260) {
-    showCaption(title, text);
-    const n = [...(text || '')].length;
-    const ms = Math.max(lifecycle.flags.reduceMotion ? 700 : n * 65 + 750, 900) + hold;
-    capMinEnd = lifecycle.clock + ms * lifecycle.flags.FAST;
-    await lifecycle.wait(120, tk);
-  }
-
-  async function captionDone(tk) {
-    while (lifecycle.clock < capMinEnd) await lifecycle.frame(tk);
-  }
-
-  function setProgress(idx) {
-    ui.progress.forEach((li, i) => {
-      li.classList.toggle('on', i === idx);
-      li.classList.toggle('done', i < idx);
-    });
-  }
-
-  function setAction(label, fn) {
-    actionFn = fn || null;
-    if (!ui.action) return;
-    if (label) {
-      ui.action.textContent = win.haqiHanziUi ? win.haqiHanziUi(label, ui.action) : label;
-      ui.action.hidden = false;
-    } else {
-      ui.action.hidden = true;
-    }
-  }
-
-  function setMode(m) {
-    doc.body.classList.remove('interact', 'trace', 'play');
-    if (m) doc.body.classList.add(m);
-  }
-
-  function showCurrentStrokePrompt() {
-    const i = tracer.stroke;
-    const total = tracer.count;
-    showCaption('写字', `第 ${i + 1} 笔，共 ${total} 笔。`);
-    const name = strokeNames[i] ? `${strokeNames[i]}：` : '';
-    setHint(`${name}从红点起笔，顺着虚线写`);
-  }
-
-  function localFromWorld(wx, wy) {
-    return {
-      x: (wx - writeStage.gl.cx) / writeStage.gl.s + 50,
-      y: (wy - writeStage.gl.cy) / writeStage.gl.s + 50,
-    };
-  }
-
-  function localToScreen(lx, ly) {
-    return camera.toScreen(
-      writeStage.gl.cx + (lx - 50) * writeStage.gl.s,
-      writeStage.gl.cy + (ly - 50) * writeStage.gl.s,
-      1
-    );
-  }
-
-  function drawSharedWritingLayer() {
-    if (!writeStage.active && writeStage.glyphAlpha <= 0.01 && writeStage.boardAlpha <= 0.01) return;
-    ctx.save();
-    camera.setCam(ctx, 1);
-    ctx.translate(writeStage.gl.cx, writeStage.gl.cy);
-    ctx.scale(writeStage.gl.s, writeStage.gl.s);
-    ctx.translate(-50, -50);
-    drawWritingBoard(ctx, boardStyle, writeStage.boardAlpha);
-    if (writeStage.glyphAlpha > 0.01) {
-      ctx.save();
-      ctx.globalAlpha = writeStage.glyphAlpha;
-      drawMmahGlyph(ctx, strokePaths, prepared.denseMmah, tracer.progress, {
-        ghostAlpha: writeStage.ghostAlpha,
-        inkColor: boardStyle === 'stone' ? '#eef4fa' : boardStyle === 'silk' ? '#f7ebd0' : '#1b1a20',
-        ghostColor: boardStyle === 'stone' ? 'rgba(210,224,238,0.24)' : boardStyle === 'silk' ? 'rgba(240,214,158,0.26)' : 'rgba(138,74,28,0.2)',
-      });
-      if (writeStage.active && !tracer.done) {
-        drawTraceGuide(ctx, prepared.local[tracer.stroke], {
-          pen: tracer.pen,
-          clock: lifecycle.clock,
-          alpha: 1,
-          reduceMotion: lifecycle.flags.reduceMotion,
-        });
-      }
-      drawCinnabarSeal(ctx, story.glyph, writeStage.stampProgress);
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-
-  const runtimeCtx = {
-    get state() { return W; },
-    get canvas() { return cvs; },
-    get ctx() { return ctx; },
-    get camera() { return camera; },
-    get sound() { return sound; },
-    get tracer() { return tracer; },
-    get writeStage() { return writeStage; },
-    get flags() { return lifecycle.flags; },
-    get clock() { return lifecycle.clock; },
-    get dt() { return lifecycle.dt; },
-    get portrait() { return camera.portrait; },
-    get layout() { return camera.layout; },
-    caption,
-    captionDone,
-    showCaption,
-    hint: setHint,
-    action: setAction,
-    mode: setMode,
-    progress: setProgress,
-    rand: () => lifecycle.rand(),
-    frame: tk => lifecycle.frame(tk),
-    wait: (ms, tk) => lifecycle.wait(ms, tk),
-    tween: (ms, fn, tk, ez) => lifecycle.tween(ms, fn, tk, ez),
-    bg: p => lifecycle.bg(p),
-    camTo: (v, ms, tk, ez) => camera.camTo(v, ms, tk, lifecycle.tween, ez),
-    speak: () => sound.speak(story.audio?.pronunciationUrl || ''),
-    async runWritingScene(tk, { introCaption, doneCaption, glWide, glTall } = {}) {
-      const gl = (camera.portrait ? glTall : glWide) || camera.layout?.gl || { cx: 1200, cy: 480, s: 3.4 };
-      writeStage = { active: true, boardAlpha: 0, ghostAlpha: 0, stampProgress: 0, glyphAlpha: 1, gl: { ...gl } };
-      tracer.reset();
-      if (introCaption) {
-        await caption('写字', introCaption, tk);
-        await captionDone(tk);
-      }
-      await lifecycle.tween(520, t => {
-        writeStage.boardAlpha = t;
-        writeStage.ghostAlpha = t;
-      }, tk);
-      showCurrentStrokePrompt();
-      setMode('trace');
-      if (ui.demo) { ui.demo.hidden = false; ui.demo.disabled = false; }
-
-      const startDemo = () => {
-        if (tracer.demoing || tracer.done) return;
-        if (ui.demo) ui.demo.disabled = true;
-        setHint('看笔尖光点走过每一笔');
-        lifecycle.bg(tracer.runDemo({
-          tween: lifecycle.tween,
-          wait: lifecycle.wait,
-          tk,
-          strokeMs: 700 * lifecycle.flags.motionScale,
-          gapMs: 140,
-          easeFn: ease.sine,
-        }));
-      };
-      demoFn = startDemo;
-      let lastInput = lifecycle.clock;
-      let nudged = false;
-      if (lifecycle.flags.AUTO) startDemo();
-
-      while (!tracer.done) {
-        await lifecycle.frame(tk);
-        if (tracer.pen) lastInput = lifecycle.clock;
-        if (!tracer.demoing && !nudged && lifecycle.clock - lastInput > 14000) {
-          setHint('写不出来也没关系，点“看示范”');
-          nudged = true;
-        }
-        if (!tracer.demoing && tracer.stroke === 0 && lifecycle.clock - lastInput > 26000) {
-          startDemo();
-        }
-      }
-
-      demoFn = null;
-      setMode(null);
-      setHint(null);
-      if (ui.demo) { ui.demo.hidden = true; ui.demo.disabled = false; }
-      writeStage.active = false;
-      win.haqiHanziWritten?.();
-      sound.speak(story.audio?.pronunciationUrl || '');
-      await lifecycle.tween(420, t => { writeStage.ghostAlpha = 1 - t; }, tk);
-      await lifecycle.tween(420, t => { writeStage.stampProgress = t; }, tk, ease.out);
-      sound.stamp();
-      sound.pluck(NOTE.C5, 0.1);
-      if (doneCaption) {
-        await caption('写字', doneCaption, tk);
-        await captionDone(tk);
-      }
-    },
-  };
-
-  lifecycle = createLifecycle({
-    seed: story.seed || 20261201,
-    onTick(dt, clock) {
-      perf.recordFrame();
-      camera.updateView(W.shake || 0, clock);
-      currentSceneObj?.update?.(runtimeCtx, dt);
-      story.update?.(runtimeCtx, dt);
-    },
-    onRender(clock, dt) {
-      camera.resetTransform(ctx);
-      ctx.clearRect(0, 0, camera.sw, camera.sh);
-      story.draw?.(runtimeCtx, clock, dt);
-      currentSceneObj?.draw?.(runtimeCtx, clock, dt);
-      drawSharedWritingLayer();
-    },
-    onPauseChange(p) {
-      sound.setSuspended(p || !lifecycle.visible);
-      if (ui.pause) {
-        ui.pause.setAttribute('aria-pressed', String(p));
-        const zh = p ? '继续' : '暂停';
-        ui.pause.textContent = win.haqiHanziUi ? win.haqiHanziUi(zh, ui.pause) : zh;
-      }
-    },
-    onVisibilityChange(v) {
-      perf.resetClock();
-      sound.setSuspended(!v || lifecycle.paused);
-    },
-    onDispose() {
-      sound.close();
-    },
-    win,
-    doc,
-  });
-
-  function handleResize() {
-    camera.resize(cvs, win.innerWidth, win.innerHeight, win.devicePixelRatio || 1, doc);
-    story.onResize?.(runtimeCtx);
-    if (writeStage.active || writeStage.boardAlpha > 0) {
-      const gl = camera.layout?.gl;
-      if (gl) writeStage.gl = { ...gl };
-    }
-    lifecycle.step(win.performance?.now?.() ?? Date.now());
-  }
-
-  cvs.addEventListener('pointerdown', e => {
-    if (lifecycle.paused || !e.isPrimary || activePointer !== null) return;
-    activePointer = e.pointerId;
-    try { cvs.setPointerCapture(e.pointerId); } catch {}
-    e.preventDefault();
-    const wpt = camera.toWorld(e.clientX, e.clientY, 1);
-    if (writeStage.active) {
-      tracer.pointerDown(localFromWorld(wpt.x, wpt.y));
-      return;
-    }
-    currentSceneObj?.onPointer?.(runtimeCtx, { type: 'down', world: wpt, screen: { x: e.clientX, y: e.clientY }, raw: e });
-  });
-  cvs.addEventListener('pointermove', e => {
-    if (lifecycle.paused || e.pointerId !== activePointer) return;
-    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-    for (const ev of (list.length ? list : [e])) {
-      const wpt = camera.toWorld(ev.clientX, ev.clientY, 1);
-      if (writeStage.active) {
-        tracer.pointerMove(localFromWorld(wpt.x, wpt.y));
-      } else {
-        currentSceneObj?.onPointer?.(runtimeCtx, { type: 'move', world: wpt, screen: { x: ev.clientX, y: ev.clientY }, raw: ev });
-      }
-    }
-  });
-  function endPointer(e, cancel) {
-    if (e.pointerId !== activePointer) return;
-    activePointer = null;
-    const wpt = camera.toWorld(e.clientX, e.clientY, 1);
-    if (writeStage.active) {
-      tracer.pointerUp({ cancel });
-      return;
-    }
-    currentSceneObj?.onPointer?.(runtimeCtx, { type: cancel ? 'cancel' : 'up', world: wpt, screen: { x: e.clientX, y: e.clientY }, raw: e });
-  }
-  cvs.addEventListener('pointerup', e => endPointer(e, false));
-  cvs.addEventListener('pointercancel', e => endPointer(e, true));
-  cvs.addEventListener('lostpointercapture', e => endPointer(e, true));
-  cvs.addEventListener('keydown', e => {
-    if (lifecycle.paused || e.repeat) return;
-    if (e.code !== 'Space' && e.code !== 'Enter') return;
-    e.preventDefault();
-    if (writeStage.active && demoFn) demoFn();
-    else if (actionFn) actionFn();
-  });
-
-  ui.action?.addEventListener('click', () => { if (!lifecycle.paused && actionFn) actionFn(); });
-  ui.demo?.addEventListener('click', () => { if (!lifecycle.paused && demoFn) demoFn(); });
-  ui.pause?.addEventListener('click', () => { sound.init(); lifecycle.setPaused(!lifecycle.paused); });
-  ui.mute?.addEventListener('click', e => {
-    sound.init();
-    sound.setMuted(!sound.muted);
-    const btn = e.currentTarget;
-    btn.setAttribute('aria-pressed', String(sound.muted));
-    const zh = sound.muted ? '开启声音' : '静音';
-    btn.textContent = win.haqiHanziUi ? win.haqiHanziUi(zh, btn) : zh;
-  });
-
-  async function begin() {
-    const tk = lifecycle.nextToken();
-    lifecycle.resetClock({ resetRng: true });
-    capMinEnd = 0;
-    finished = false;
-    actionFn = null;
-    demoFn = null;
-    writeStage = { active: false, boardAlpha: 0, ghostAlpha: 0, stampProgress: 0, glyphAlpha: 0, gl: { ...(camera.layout?.gl || { cx: 1200, cy: 480, s: 3.4 }) } };
-    tracer.reset();
-    story.reset?.(runtimeCtx);
-    setAction(null);
-    setHint(null);
-    setMode(null);
-    if (ui.demo) { ui.demo.hidden = true; ui.demo.disabled = false; }
-    ui.cap?.classList.remove('on');
-    win.haqiHanziResetEvents?.();
-
-    const scenes = story.scenes || [];
-    try {
-      for (let i = 0; i < scenes.length; i++) {
-        const sc = scenes[i];
-        currentScene = sc.id;
-        currentSceneObj = sc;
-        setProgress(i);
-        if (sc.id === writingCfg.scene) {
-          if (sc.enter) await sc.enter(runtimeCtx, tk);
-          else await runtimeCtx.runWritingScene(tk, writingCfg);
-        } else if (sc.enter) {
-          await sc.enter(runtimeCtx, tk);
-        }
-        if (sc.done) await sc.done(runtimeCtx, tk);
-      }
-      finished = true;
-      win.haqiHanziComplete?.();
-      for (;;) await lifecycle.frame(tk);
-    } catch (e) {
-      if (!(e instanceof lifecycle.Cancelled)) console.error(e);
-    }
-  }
-
-  const startHandler = () => {
-    sound.init();
-    ui.intro?.classList.add('off');
-    doc.body.classList.add('started');
-    void begin();
-  };
-  ui.start?.addEventListener('click', startHandler);
-  ui.replay?.addEventListener('click', startHandler);
-
-  win.__hanziRegister?.({
-    id: story.id,
-    glyph: story.glyph,
-    get scene() { return currentScene; },
-    get finished() { return finished; },
-    get paused() { return lifecycle.paused; },
-    get muted() { return sound.muted; },
-    get strokes() { return writingCfg.strokes || []; },
-    get medians() { return writingCfg.medians || []; },
-    get strokeNames() { return strokeNames; },
-    get state() { return W; },
-    toScreen: (wx, wy, px = 1) => camera.toScreen(wx, wy, px),
-    localToScreen,
-    strokeScreenPoints: i => (prepared.local[i] || []).map(([x, y]) => localToScreen(x, y)),
-    completeCurrentStroke: () => tracer.finishStroke({ usedDemo: false }),
-    setDifficulty: d => tracer.setDifficulty(d),
-    replay: () => startHandler(),
-    get perf() { return perf.snapshot(); },
-  });
-
-  if (Array.isArray(story.texts)) {
-    win.haqiHanziPrefetch?.(story.texts);
-  } else if (story.texts && typeof story.texts === 'object') {
-    win.haqiHanziPrefetch?.(Object.values(story.texts).flat());
-  }
-
-  handleResize();
-  win.addEventListener('resize', handleResize);
-  perf.markInteractive();
-  lifecycle.startLoop();
-
-  if (lifecycle.flags.AUTO) {
-    startHandler();
-  }
-
-  return { lifecycle, camera, sound, tracer, perf, begin, runtimeCtx };
-}
-return {
-  version: '2.0.0',
-  TAU, clamp, lerp, smooth, bump, ease, mulberry32, parseCol, mixCol, Cancelled,
-  readRuntimeFlags, createLifecycle, readSafeArea, createCamera,
-  DIFFICULTY_PRESETS, resolveDifficulty, densify, resamplePoly, mmahToLocal, prepareMedians,
-  BOARD_STYLES, drawWritingBoard, drawMmahGlyph, drawTraceGuide, drawCinnabarSeal, createStrokeTracer,
-  NOTE, PENTA, createSound, PERF_BUDGET, createPerfSampler, evaluateBudget, mountHanziStory,
-};
-})();
+<script data-haqi-runtime="core@2.0.0" data-haqi-sha256="5dd7a9aac7cf">
+(()=>{var Ze=Object.defineProperty;var et=(e,o)=>{for(var s in o)Ze(e,s,{get:o[s],enumerable:!0})};var Ve={};et(Ve,{BOARD_STYLES:()=>rt,Cancelled:()=>ie,DIFFICULTY_PRESETS:()=>Ce,NOTE:()=>ne,PENTA:()=>ye,PERF_BUDGET:()=>fe,PLAY_MODES:()=>Ue,TAU:()=>re,bump:()=>tt,clamp:()=>Q,createCamera:()=>Ae,
+createLifecycle:()=>we,createPerfSampler:()=>We,createSound:()=>ze,createStoryDrag:()=>st,createStoryInteraction:()=>He,createStoryMorph:()=>Ge,createStrokeTracer:()=>Fe,densify:()=>Xe,
+drawCinnabarSeal:()=>qe,drawMmahGlyph:()=>De,drawTraceGuide:()=>Re,drawWritingBoard:()=>Pe,ease:()=>ue,evaluateBudget:()=>it,formGlyph:()=>lt,lerp:()=>$,mixCol:()=>Me,mmahToLocal:()=>Qe,
+mountHanziStory:()=>ft,mulberry32:()=>de,parseCol:()=>Se,planScenes:()=>Oe,prepareChapter:()=>xe,prepareMedians:()=>Ee,readRuntimeFlags:()=>_e,readSafeArea:()=>nt,resamplePoly:()=>pe,
+resolveDifficulty:()=>Le,smooth:()=>oe});var re=Math.PI*2,Q=(e,o=0,s=1)=>Math.max(o,Math.min(s,e)),$=(e,o,s)=>e+(o-e)*s,oe=e=>{let o=Q(e);return o*o*(3-2*o)},tt=(e,o,s)=>Math.exp(-(((e-o)/s)**2)),ue={inOut:e=>e<.5?2*e*e:1-
+Math.pow(-2*e+2,2)/2,out:e=>1-Math.pow(1-e,3),in:e=>e*e*e,sine:e=>-(Math.cos(Math.PI*e)-1)/2,lin:e=>e};function de(e=20261201){let o=e|0;return()=>{o|=0,o=o+1831565813|0;let s=Math.
+imul(o^o>>>15,1|o);return s=s+Math.imul(s^s>>>7,61|s)^s,((s^s>>>14)>>>0)/4294967296}}function Se(e){if(Array.isArray(e))return e;if(typeof e=="string"&&e[0]==="#"){let s=e.length===
+4?e[1]+e[1]+e[2]+e[2]+e[3]+e[3]:e.slice(1,7);return[parseInt(s.slice(0,2),16),parseInt(s.slice(2,4),16),parseInt(s.slice(4,6),16)]}let o=String(e).match(/\d+(?:\.\d+)?/g);return o?
+[+o[0],+o[1],+o[2]]:[0,0,0]}function Me(e,o,s){let i=Se(e),r=Se(o),l=Q(s);return`rgb(${Math.round($(i[0],r[0],l))},${Math.round($(i[1],r[1],l))},${Math.round($(i[2],r[2],l))})`}var ie=class extends Error{constructor(){
+super("Cancelled"),this.name="Cancelled"}};function _e(e=globalThis){let o="";try{o=e?.location?.search||""}catch{o=""}let s=typeof URLSearchParams=="function"?new URLSearchParams(
+o):null,i=!1;try{i=!!e?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches}catch{i=!1}let r=!!s?.has("fast"),l=!!s?.has("auto"),t=(s?.get("difficulty")||"").trim().toLowerCase();
+return{query:s,reduceMotion:i,FAST:r?.06:1,AUTO:l,motionScale:i?.55:1,difficulty:t==="easy"||t==="normal"||t==="strict"?t:""}}function we({seed:e=20261201,onTick:o,onRender:s,onPauseChange:i,
+onVisibilityChange:r,onDispose:l,win:t=globalThis,doc:h=globalThis.document}={}){let p=_e(t),a=0,m=16,c=!1,u=!(h&&h.hidden),d=!1,k=!1,S=null,M=null,q=!1,P=[],L={dead:!0},E=de(e);function G(b){
+return b?.dead?Promise.reject(new ie):new Promise((w,z)=>P.push({tk:b,res:w,rej:z}))}async function H(b,w){let z=b*p.FAST,W=a;for(;a-W<z;)await G(w)}async function V(b,w,z,W=ue.inOut){
+let _=b*p.FAST;if(_<=0){w(1);return}let K=a;for(;;){await G(z);let x=Q((a-K)/_);if(w(W(x)),x>=1)return}}function U(b){return b.catch(w=>{w instanceof ie||console.error(w)})}function j(){
+L.dead=!0;let b=P;P=[];for(let w of b)w.rej(new ie)}function Y(){return j(),L={dead:!1},L}function X({resetRng:b=!0}={}){a=0,m=16,S=null,c&&I(!1),b&&(E=de(e))}function I(b){let w=!!b;
+q||c===w||(c=w,c?T():N(),i?.(c))}function J(b){if(q||!u)return;if(c){s?.(a,0);return}S===null&&(S=b),m=Q(b-S,0,50),S=b,a+=m;let w=P;P=[];for(let z of w)z.tk?.dead?z.rej(new ie):z.res(
+m);o?.(m,a),s?.(a,m)}function B(b){M=null,!(!k||q||c||!u)&&(J(b),N())}function N(){!k||q||c||!u||M!==null||typeof t?.requestAnimationFrame!="function"||(M=t.requestAnimationFrame(B))}
+function T(){M!==null&&t?.cancelAnimationFrame?.(M),M=null,S=null}function A(){q||k||(k=!0,S=null,N())}function C(){k=!1,T()}let R=()=>{let b=!d&&!h?.hidden;q||b===u||(u=b,u?N():T(),
+r?.(u))},v=b=>{if(!b?.persisted)return f();d=!0,R()},g=()=>{d&&(d=!1,R())};h&&typeof h.addEventListener=="function"&&h.addEventListener("visibilitychange",R),t&&typeof t.addEventListener==
+"function"&&(t.addEventListener("pagehide",v),t.addEventListener("pageshow",g));function f(){q||(q=!0,C(),j(),h&&typeof h.removeEventListener=="function"&&h.removeEventListener("vi\
+sibilitychange",R),t?.removeEventListener?.("pagehide",v),t?.removeEventListener?.("pageshow",g),l?.())}return{Cancelled:ie,flags:p,frame:G,wait:H,tween:V,bg:U,stopAll:j,nextToken:Y,
+resetClock:X,setPaused:I,step:J,startLoop:A,stopLoop:C,dispose:f,rand:()=>E(),get clock(){return a},get dt(){return m},get paused(){return c},get visible(){return u},get disposed(){
+return q},get rafActive(){return M!==null},get token(){return L}}}function nt(e=globalThis,o=globalThis.document){let s={top:0,right:0,bottom:0,left:0};if(!e||!o||typeof e.getComputedStyle!="function"||!o.documentElement)return s;try{let i=e.getComputedStyle(
+o.documentElement),r=l=>parseFloat(i.getPropertyValue(l))||0;return{top:r("--sat")||r("padding-top")||0,right:r("--sar")||0,bottom:r("--sab")||0,left:r("--sal")||0}}catch{return s}}
+function Ae({wide:e={},tall:o={},viewsWide:s={intro:{x:1200,y:500,z:1}},viewsTall:i=null,anchor:r={x:1200,y:500},portraitRatio:l=.92,dprCap:t=2,wideWidthRange:h=[1500,2060],wideBaseHeight:p=940,
+tallWidth:a=1120,tallBaseHeight:m=1560,tallOffsetY:c=30,onResize:u}={}){let d=1280,k=800,S=1,M=!1,q=s.intro||Object.values(s)[0]||{x:r.x,y:r.y,z:1},P={x:q.x,y:q.y,z:q.z??1,orbitX:0},
+L={x:P.x,y:P.y,k:1};function E(){return M&&Object.keys(o).length?o:e}function G(T){return(M&&i?i:s)[T]||s[T]||q}function H(T,A,C,R=1,v=globalThis.document){return S=Math.min(Math.max(
+1,R||1),t),d=Math.max(1,A||1),k=Math.max(1,C||1),M=d<k*l,v?.body?.classList&&v.body.classList.toggle("portrait",M),T&&(T.width=Math.max(1,Math.round(d*S)),T.height=Math.max(1,Math.
+round(k*S))),V(),u?.({sw:d,sh:k,dpr:S,portrait:M,layout:E()}),{sw:d,sh:k,dpr:S,portrait:M,layout:E()}}function V(T=0,A=0){let C=d/k,R=M?a:$(h[0],h[1],Q((C-.9)/.8));L.k=Math.max(d/R,
+k/(M?m:p))*P.z,L.x=P.x+P.orbitX*40+(T?Math.sin(A*.085)*T:0),L.y=P.y+(M?c:0)+(T?Math.cos(A*.11)*T*.6:0)}function U(T=1){return{x:(L.x-P.orbitX*62*(T-.6))*T+r.x*(1-T),y:L.y*(.4+.6*T)+
+r.y*.6*(1-T)}}function j(T,A=1){let C=L.k,R=U(A);T.setTransform(S*C,0,0,S*C,S*(d/2-R.x*C),S*(k/2-R.y*C))}function Y(T){T.setTransform(S,0,0,S,0,0)}function X(T,A,C=1){let R=U(C);return{
+x:(T-d/2)/L.k+R.x,y:(A-k/2)/L.k+R.y}}function I(T,A,C=1){let R=U(C);return{x:(T-R.x)*L.k+d/2,y:(A-R.y)*L.k+k/2}}function J(T,A=1){return Math.max(T,U(A).y+(k/2+1)/L.k)}function B(T,A){
+let C=U(),R=(d/2+1)/L.k,v=C.y+(k/2+1)/L.k-A;v>0&&T.fillRect(C.x-R,A,2*R,v)}async function N(T,A,C,R,v=ue.inOut){let g=typeof T=="string"?G(T):T,f={x:P.x,y:P.y,z:P.z};await R(A,b=>{
+P.x=$(f.x,g.x,b),P.y=$(f.y,g.y,b),P.z=$(f.z,g.z??1,b)},C,v)}return{cam:P,cv:L,resize:H,updateView:V,camCenter:U,setCam:j,resetTransform:Y,toWorld:X,toScreen:I,bottomEdge:J,fillGround:B,
+camTo:N,view:G,get layout(){return E()},get sw(){return d},get sh(){return k},get dpr(){return S},get portrait(){return M}}}var Ce={easy:{name:"easy",tolScale:1.35,startScale:2.1,moveScale:1.6,startRatio:.36,endRatio:.38,needRatio:.45,backwardDot:-.35,endGuardScale:1},normal:{name:"normal",tolScale:1,startScale:1.75,
+moveScale:1.35,startRatio:.3,endRatio:.28,needRatio:.56,backwardDot:-.25,endGuardScale:1.2},strict:{name:"strict",tolScale:.72,startScale:1.35,moveScale:1.05,startRatio:.22,endRatio:.18,
+needRatio:.72,backwardDot:-.1,endGuardScale:1.35}};function Le(e){let o=typeof e=="string"?e.trim().toLowerCase():"";return Ce[o]||Ce.normal}function Xe(e,o=10){if(!e||!e.length)return[];
+let s=[[e[0][0],e[0][1]]];for(let i=1;i<e.length;i++){let r=e[i-1],l=e[i],t=Math.max(1,Math.ceil(Math.hypot(l[0]-r[0],l[1]-r[1])/o));for(let h=1;h<=t;h++)s.push([$(r[0],l[0],h/t),$(
+r[1],l[1],h/t)])}return s}function pe(e,o=64){if(!e||e.length<2)return e?e.slice():[];let s=[0];for(let t=1;t<e.length;t++)s.push(s[t-1]+Math.hypot(e[t][0]-e[t-1][0],e[t][1]-e[t-1][1]));
+let i=s[s.length-1]||1,r=[],l=0;for(let t=0;t<=o;t++){let h=i*t/o;for(;l<s.length-2&&s[l+1]<h;)l++;let p=s[l+1]-s[l]||1,a=Q((h-s[l])/p);r.push([$(e[l][0],e[l+1][0],a),$(e[l][1],e[l+
+1][1],a)])}return r}function Qe(e){return[e[0]/10.24,(900-e[1])/10.24]}function Ee(e,o=10){let s=e.map(l=>Xe(l,o)),i=s.map(l=>l.map(Qe)),r=i.map(l=>pe(l,64));return{denseMmah:s,local:i,
+resampled:r}}var rt=["xuan","bamboo","silk","stone"];function Pe(e,o="xuan",s=1){if(!(s<=.01)){if(e.save(),e.globalAlpha=s,o==="silk"){let i=e.createLinearGradient(-8,-8,108,108);i.
+addColorStop(0,"#4a3f2c"),i.addColorStop(.55,"#332b1e"),i.addColorStop(1,"#221c14"),e.fillStyle=i,e.fillRect(-8,-8,116,116),e.strokeStyle="rgba(233,198,132,0.13)",e.lineWidth=.35;for(let r=-8;r<=
+108;r+=2.6)e.beginPath(),e.moveTo(r,-8),e.lineTo(r,108),e.stroke(),e.beginPath(),e.moveTo(-8,r),e.lineTo(108,r),e.stroke();e.strokeStyle="#c9a464",e.lineWidth=1.1,e.strokeRect(-8,-8,
+116,116)}else if(o==="bamboo")for(let[i,r,l]of[[-22,42,.48],[24,52,1],[80,42,.48]]){e.globalAlpha=s*l;let t=e.createLinearGradient(i,0,i+r,0);t.addColorStop(0,"#bfa066"),t.addColorStop(
+.5,"#e6d3a4"),t.addColorStop(1,"#b5945c"),e.fillStyle=t,e.fillRect(i,-8,r,116),e.strokeStyle="rgba(90,66,36,0.35)",e.lineWidth=.4;for(let h=1;h<5;h++)e.beginPath(),e.moveTo(i+r*h/5,
+-8),e.lineTo(i+r*h/5,108),e.stroke();e.strokeStyle="rgba(70,48,24,0.5)",e.lineWidth=1.4,e.beginPath(),e.moveTo(i-2,16),e.lineTo(i+r+2,16),e.stroke(),e.beginPath(),e.moveTo(i-2,84),
+e.lineTo(i+r+2,84),e.stroke()}else if(o==="stone"){let i=e.createLinearGradient(-8,-8,108,108);i.addColorStop(0,"#2a333c"),i.addColorStop(.5,"#1e252c"),i.addColorStop(1,"#14191f"),
+e.fillStyle=i,e.fillRect(-8,-8,116,116),e.strokeStyle="rgba(210,224,238,0.16)",e.lineWidth=.45;for(let r=0;r<=100;r+=10)e.beginPath(),e.moveTo(-6,r),e.lineTo(106,r),e.stroke();e.strokeStyle=
+"rgba(220,232,244,0.55)",e.lineWidth=1.1,e.strokeRect(-8,-8,116,116),e.strokeStyle="rgba(220,232,244,0.22)",e.lineWidth=.5,e.setLineDash([2,2]),e.beginPath(),e.moveTo(50,-8),e.lineTo(
+50,108),e.moveTo(-8,50),e.lineTo(108,50),e.stroke(),e.setLineDash([])}else e.fillStyle="rgba(28,20,12,0.2)",e.fillRect(-5,-4,114,114),e.fillStyle="#faf4e6",e.fillRect(-8,-8,116,116),
+e.strokeStyle="#8a4a1c",e.lineWidth=1.2,e.strokeRect(-8,-8,116,116),e.strokeStyle="rgba(138,74,28,0.26)",e.lineWidth=.5,e.setLineDash([2,2]),e.beginPath(),e.moveTo(50,-8),e.lineTo(
+50,108),e.moveTo(-8,50),e.lineTo(108,50),e.moveTo(-8,-8),e.lineTo(108,108),e.moveTo(108,-8),e.lineTo(-8,108),e.stroke(),e.setLineDash([]);e.restore()}}function De(e,o,s,i,{ghostAlpha:r=0,
+inkColor:l="#1b1a20",ghostColor:t="rgba(138,74,28,0.18)"}={}){if(e.save(),e.scale(100/1024,100/1024),e.translate(0,900),e.scale(1,-1),r>.005){e.save(),e.globalAlpha=r,e.fillStyle=t;
+for(let h of o)e.fill(h);e.restore()}e.fillStyle=l;for(let h=0;h<o.length;h++){let p=i[h]||0;if(p<=0)continue;let a=o[h];if(p>=1){e.fill(a);continue}e.save(),e.clip(a),e.lineWidth=
+175,e.lineCap="round",e.lineJoin="round",e.strokeStyle=l;let m=s[h],c=(m.length-1)*p,u=Math.floor(c);e.beginPath(),e.moveTo(m[0][0],m[0][1]);for(let d=1;d<=u&&d<m.length;d++)e.lineTo(
+m[d][0],m[d][1]);if(u<m.length-1){let d=m[u],k=m[u+1],S=c-u;e.lineTo($(d[0],k[0],S),$(d[1],k[1],S))}e.stroke(),e.restore()}e.restore()}function Re(e,o,{pen:s=null,clock:i=0,alpha:r=1,
+reduceMotion:l=!1,accent:t="rgba(194,64,44,0.88)"}={}){if(!o||o.length<2||r<=.01)return;e.save(),e.globalAlpha=r,e.strokeStyle=t,e.lineWidth=.72,e.setLineDash([1.6,1.7]),e.beginPath(),
+e.moveTo(o[0][0],o[0][1]);for(let d of o)e.lineTo(d[0],d[1]);e.stroke(),e.setLineDash([]);let h=o[Math.max(0,o.length-3)],p=o[o.length-1],a=Math.atan2(p[1]-h[1],p[0]-h[0]);e.fillStyle=
+t,e.beginPath(),e.moveTo(p[0]+Math.cos(a)*2.5,p[1]+Math.sin(a)*2.5),e.lineTo(p[0]+Math.cos(a+2.5)*2.3,p[1]+Math.sin(a+2.5)*2.3),e.lineTo(p[0]+Math.cos(a-2.5)*2.3,p[1]+Math.sin(a-2.5)*
+2.3),e.closePath(),e.fill();let[m,c]=o[0],u=l?.5:.5+.5*Math.sin(i*.006);e.strokeStyle=`rgba(194,64,44,${(.32+u*.4).toFixed(3)})`,e.lineWidth=.7,e.beginPath(),e.arc(m,c,3.2+u*2.1,0,
+re),e.stroke(),e.fillStyle="#c2402c",e.beginPath(),e.arc(m,c,2.2,0,re),e.fill(),s&&(e.fillStyle="#ffab52",e.beginPath(),e.arc(s[0],s[1],2.7,0,re),e.fill()),e.restore()}function qe(e,o,s,{
+x:i=92,y:r=92,size:l=14}={}){if(s<=.01)return;e.save(),e.globalAlpha=Q(s);let t=$(1.55,1,Q(s));e.translate(i,r),e.scale(t,t),e.fillStyle="#c2402c",e.fillRect(-l/2,-l/2,l,l),e.strokeStyle=
+"rgba(255,244,228,0.82)",e.lineWidth=.8,e.strokeRect(-l/2+1.1,-l/2+1.1,l-2.2,l-2.2),e.fillStyle="#fff5e4",e.font=`bold ${(l*.62).toFixed(1)}px "Kaiti SC","STKaiti","KaiTi",serif`,e.
+textAlign="center",e.textBaseline="middle",e.fillText(o||"印",0,.5),e.restore()}function ot(e){let o=[0];for(let s=1;s<e.length;s++)o.push(o[s-1]+Math.hypot(e[s][0]-e[s-1][0],e[s][1]-
+e[s-1][1]));return{samples:e,lengths:o,total:o[o.length-1]}}function Ye({samples:e,lengths:o},s,i,r){let l=null;for(let t=i;t+1<e.length&&o[t]<r;t++){let h=o[t+1]-o[t];if(!h)continue;
+let[p,a]=e[t],m=e[t+1][0]-p,c=e[t+1][1]-a,u=Q(((s.x-p)*m+(s.y-a)*c)/(h*h),0,Math.min(1,(r-o[t])/h)),d=Math.hypot(s.x-p-u*m,s.y-a-u*c);(!l||d<l.distance)&&(l={index:t,u,arc:o[t]+u*h,
+distance:d,dx:m/h,dy:c/h})}return l}function Fe({localMedians:e,strokeNames:o=[],difficulty:s="normal",baseTol:i=()=>20,now:r=()=>Date.now(),onStrokeProgress:l,onStrokeComplete:t,onAllComplete:h,
+onHint:p,onProgressEvent:a}={}){let m=Le(s),c=0,u=null,d=null,k=null,S="manual",M=0,q=!1,P=r(),L=-1e9,E=e.length,G=e.map(ot),H=new Array(E).fill(0),V=[];function U(T){m=Le(T)}function j(){
+c=0,u=null,d=null,k=null,S="manual",M=0,q=!1,P=r(),L=-1e9,H.fill(0),V.length=0}function Y({usedDemo:T=!1}={}){if(c>=E)return!1;let A=c;H[A]=1;let C=Math.max(0,Math.round(r()-P)),R=T?
+"demo":q?"assisted":"manual";(R==="demo"||S==="manual")&&(S=R);let v={stroke:A,strokeCount:E,strokeName:o[A]||"",attempts:Math.max(1,M),usedDemo:R!=="manual",mode:R,elapsedMs:C,difficulty:m.
+name};return V.push(v),a?.(v),typeof globalThis.window?.haqiHanziProgress=="function"&&globalThis.window.haqiHanziProgress(v),c++,u=null,d=null,M=0,q=!1,P=r(),t?.(A,c,v),c>=E&&h?.(
+V.slice()),!0}function X(T){if(k||u||c>=E)return!1;let A=G[c],{samples:C,total:R}=A,v=Math.max(10,i())*m.tolScale,g=C[0],f=Ye(A,T,0,R);if(M++,!f||f.arc>R*m.startRatio||Math.hypot(T.
+x-g[0],T.y-g[1])>v*m.startScale){let b=r();return b-L>500&&(L=b,p?.("从这一笔的红点开始哦")),!1}return u={startArc:f.arc,arc:f.arc,index:f.index,lastQ:{...T},sample:{...T},
+remainder:0},H[c]=(f.index+f.u)/(C.length-1),d=C[Math.round(f.index+f.u)],l?.(c,H[c],d),!0}function I(T){let A=G[c],C=T.x-u.sample.x,R=T.y-u.sample.y;u.sample=T;let v=Math.hypot(C,
+R);if(v<1e-7)return;let g=Ye(A,T,u.index,u.arc+v*1.75);if(!g||g.arc<=u.arc)return;let f=Math.max(10,i())*m.tolScale,b=Math.min(f*m.moveScale,Math.max(7,A.total*(1-m.needRatio)*.45));
+g.distance>b||C*g.dx+R*g.dy<m.backwardDot*v||(u.index=g.index,u.arc=g.arc,H[c]=(g.index+g.u)/(A.samples.length-1),d=A.samples[Math.round(g.index+g.u)])}function J(T){if(!u||c>=E)return!1;
+let A=u.lastQ,C=T.x-A.x,R=T.y-A.y,v=Math.hypot(C,R);if(!v)return!0;let g=Math.floor(v+u.remainder);if(g>200)u.sample={...T},u.remainder=0;else{for(let f=1;f<=g;f++){let b=(f-u.remainder)/
+v;I({x:A.x+C*b,y:A.y+R*b})}u.remainder+=v-g}return u.lastQ={...T},l?.(c,H[c],d),!0}function B({cancel:T=!1,point:A}={}){if(!u)return{accepted:!1,rollbackFrom:0};A&&!T&&J(A),T||I(u.
+lastQ);let C=u;u=null,d=null;let{total:R,samples:v}=G[c],g=v[v.length-1],f=Math.max(10,i())*m.tolScale,b=Math.min(f*m.endGuardScale,Math.max(5,R*m.endRatio)),w=Math.hypot(C.lastQ.x-
+g[0],C.lastQ.y-g[1])<=b,z=C.arc-C.startArc>=R*m.needRatio;if(!T&&z&&w)return Y(),{accepted:!0,rollbackFrom:0};let W=H[c];H[c]=0;let _=r();return!T&&_-L>400&&(L=_,p?.("顺着虚线方向写到箭头附近即\
+可")),{accepted:!1,rollbackFrom:W}}async function N({tween:T,wait:A,tk:C,strokeMs:R=720,gapMs:v=150,easeFn:g},f){if(k||c>=E||C?.dead)return!1;let b={};k=b;let w=()=>k===b&&!C?.dead;
+u=null,d=null;try{for(;w()&&c<E;){let z=c,W=e[z];if(H[z]=0,await T(R,_=>{w()&&(H[z]=_,d=W[Math.round(_*(W.length-1))],l?.(z,_,d))},C,g),!w())return!1;if(d=null,f)return await A?.(v,
+C),w()?(q=!0,S==="manual"&&(S="assisted"),!0):!1;Y({usedDemo:!0}),w()&&c<E&&await A(v,C)}return w()}finally{k===b&&(k=null,d=null,c<E&&(H[c]=0))}}return{pointerDown:X,pointerMove:J,
+pointerUp:B,finishStroke:Y,runDemo:T=>N(T,!1),runStrokeDemo:T=>N(T,!0),setDifficulty:U,reset:j,get stroke(){return c},get count(){return E},get done(){return c>=E},get demoing(){return!!k},
+get mode(){return S},get pen(){return d},get progress(){return H},get difficulty(){return m.name},get stats(){return V.slice()}}}var ne={C3:130.81,G3:196,C4:261.63,D4:293.66,E4:329.63,G4:392,A4:440,C5:523.25,D5:587.33,E5:659.26,G5:783.99,A5:880,C6:1046.5,D6:1174.66,E6:1318.51},ye=[ne.C4,ne.D4,ne.E4,ne.G4,ne.
+A4,ne.C5,ne.D5,ne.E5,ne.G5,ne.A5,ne.C6],at={的de:"我的书",得dé:"得到",地dì:"大地",发fā:"出发",个gè:"个人",和hé:"和平",会huì:"学会",可kě:"可以",了le:"\
+好了",脉mài:"山脉",那nà:"那里",说shuō:"说话",为wèi:"为了",行xíng:"行走",要yào:"重要",有yǒu:"有趣",这zhè:"这里",着zhe:"看着",种zhǒng:"种子",
+子zǐ:"子女"};function ze({seed:e=5309,masterVolume:o=.58,pronunciationBaseUrl:s="",win:i=globalThis}={}){let r=null,l=null,t=null,h=null,p={ambience:!0,effects:!0};function a(f,b){
+if(f!=="ambience"&&f!=="effects")return;p[f]=!!b;let w=f==="ambience"?h:t;w&&w.gain.setTargetAtTime(b?1:0,r.currentTime,.03)}let m=null,c=!1,u=!1,d=!1,k=0,S=null,M=null,q=0,P=new Set,
+L=de(e);function E(){if(r)return!d&&r.state==="suspended"&&r.resume?.().catch?.(()=>{}),!0;let f=i.AudioContext||i.webkitAudioContext;if(!f)return!1;try{r=new f}catch{return!1}l=r.
+createGain(),l.gain.value=c?0:o,l.connect(r.destination),t=r.createGain(),h=r.createGain(),t.gain.value=+p.effects,h.gain.value=+p.ambience,t.connect(l),h.connect(l);let b=Math.floor(
+r.sampleRate*2),w=r.createBuffer(1,b,r.sampleRate),z=w.getChannelData(0);for(let W=0;W<b;W++)z[W]=L()*2-1;return m=w,!0}function G(f){c=!!f,l&&r&&l.gain.setTargetAtTime(c?0:o,r.currentTime,
+.05),c&&U()}function H(f){u=!!f,u&&U()}function V(f){if(d===!!f)return;d=!!f,d&&U(),(d?r?.suspend?.():r?.resume?.())?.catch?.(()=>{})}function U(){if(q++,S){try{S.pause()}catch{}S=
+null}if(M){M=null;try{i.speechSynthesis.cancel()}catch{}}}function j(f){return P.add(f),f.onended=()=>P.delete(f),f}function Y(){U();for(let f of P){try{f.stop()}catch{}f.disconnect?.()}
+P.clear(),k=0,L=de(e)}function X(){if(Y(),r){let f=r;r=null,l=t=h=null,m=null,f.close?.().catch?.(()=>{})}}function I(f=ne.C5,b=.12,w=1.7){if(!r||c)return;let z=r.currentTime;for(let[
+W,_,K]of[[1,1,"triangle"],[2,.34,"sine"],[3.01,.14,"sine"],[4.98,.06,"sine"]]){let x=j(r.createOscillator()),Z=r.createGain();x.type=K,x.frequency.value=f*W,Z.gain.setValueAtTime(1e-4,
+z),Z.gain.linearRampToValueAtTime(b*_,z+.01),Z.gain.exponentialRampToValueAtTime(1e-4,z+w/W),x.connect(Z),Z.connect(t),x.start(z),x.stop(z+w+.05)}}function J(f=ne.C5,b=.09){if(!r||
+c)return;let w=r.currentTime;for(let[z,W,_]of[[1,1,2.6],[2.01,.38,1.9],[2.98,.2,1.3],[4.2,.09,.8]]){let K=j(r.createOscillator()),x=r.createGain();K.type="sine",K.frequency.value=f*
+z,x.gain.setValueAtTime(1e-4,w),x.gain.linearRampToValueAtTime(b*W,w+.008),x.gain.exponentialRampToValueAtTime(1e-4,w+_),K.connect(x),x.connect(t),K.start(w),K.stop(w+_+.05)}}function B({
+dur:f=.8,vol:b=.05,freq:w=1200,endFreq:z=null,q:W=.8,output:_=h}={}){if(!r||!m||c)return;let K=r.currentTime,x=j(r.createBufferSource());x.buffer=m;let Z=r.createBiquadFilter();Z.type=
+"bandpass",Z.frequency.setValueAtTime(w,K),z!==null&&Z.frequency.exponentialRampToValueAtTime(Math.max(40,z),K+f),Z.Q.value=W;let ee=r.createGain();ee.gain.setValueAtTime(1e-4,K),ee.
+gain.linearRampToValueAtTime(b,K+Math.min(.14,f*.3)),ee.gain.exponentialRampToValueAtTime(1e-4,K+f),x.connect(Z),Z.connect(ee),ee.connect(_),k=(k+.29)%1.2,x.start(K,k),x.stop(K+f+.06)}
+function N(f=1.6,b=.032,w=580){B({dur:f,vol:b,freq:w,endFreq:w*.8,q:.55})}function T(f=.45,b=.05){if(B({dur:f,vol:b,freq:920,endFreq:2200,q:1.8}),r&&!c){let w=r.currentTime,z=j(r.createOscillator()),
+W=r.createGain();z.type="sine",z.frequency.setValueAtTime(520,w),z.frequency.exponentialRampToValueAtTime(880,w+.14),W.gain.setValueAtTime(1e-4,w),W.gain.linearRampToValueAtTime(b*
+.9,w+.012),W.gain.exponentialRampToValueAtTime(1e-4,w+.22),z.connect(W),W.connect(h),z.start(w),z.stop(w+.25)}}function A(f=.32,b=.045){B({dur:f,vol:b,freq:2400+L()*1400,endFreq:900,
+q:2.6})}function C(){if(!r||c)return;let f=r.currentTime,b=j(r.createOscillator()),w=r.createGain();b.type="sine",b.frequency.setValueAtTime(180,f),b.frequency.exponentialRampToValueAtTime(
+62,f+.16),w.gain.setValueAtTime(1e-4,f),w.gain.linearRampToValueAtTime(.16,f+.008),w.gain.exponentialRampToValueAtTime(1e-4,f+.42),b.connect(w),w.connect(t),b.start(f),b.stop(f+.46),
+B({dur:.22,vol:.05,freq:900,q:1.1,output:t})}async function R(f,b,w){let z=/^https?:|^data:|^blob:|^\//.test(f)?f:s?`${s.replace(/\/$/,"")}/${f}`:f;if(typeof i.Audio!="function")return{
+played:!1,reason:"no-audio-element"};try{let W=new i.Audio;return W.preload="none",W.volume=Q(b,0,1),W.muted=c,W.src=z,S=W,W.onended=()=>{S===W&&(S=null)},await W.play(),w!==q?{played:!1,
+reason:"cancelled"}:{played:!0,url:z}}catch{return w===q&&(S=null),{played:!1,reason:"load-or-play-failed"}}}async function v(f,{src:b,pinyin:w="",kind:z="word",volume:W=.85}={}){if(c||
+u||d)return{played:!1,reason:d?"suspended":"muted"};let _=String(f??"").trim();if(!b&&!_)return{played:!1,reason:"missing"};U();let K=q;if(b){let x=await R(b,W,K);if(K!==q)return{played:!1,
+reason:"cancelled"};if(x.played||!_)return x}try{let x=i.speechSynthesis;if(!x||!i.SpeechSynthesisUtterance)return{played:!1,reason:"no-speech"};let Z=z==="glyph"&&at[_+w]||_,ee=new i.
+SpeechSynthesisUtterance(Z);ee.lang="zh-CN",ee.rate=z==="stroke"?1:.9,ee.volume=Q(W);let he=x.getVoices?.().find(se=>/^(zh|cmn)([-_]Hans)?[-_]CN$/i.test(se.lang));return he&&(ee.voice=
+he),M=ee,ee.onend=ee.onerror=()=>{M===ee&&(M=null)},x.speak(ee),{played:!0,text:Z}}catch{return M=null,{played:!1,reason:"speech-failed"}}}function g(f,b){return v("",{...b,src:f})}
+return{NOTE:ne,PENTA:ye,init:E,setMuted:G,setNarrationMuted:H,setChannel:a,cancelNarration:U,narrate:v,setSuspended:V,reset:Y,close:X,pluck:I,bell:J,wind:N,water:T,fire:A,stamp:C,filteredNoise:B,
+speak:g,get muted(){return c},get narrationMuted(){return u},get ctx(){return r}}}var fe={maxHtmlBytes:153600,minFps:45,maxFirstInteractiveMs:1500,droppedFrameThresholdMs:25};function We({windowSize:e=120,now:o=()=>globalThis.performance?.now?.()??Date.now()}={}){
+let s=o(),i=[],r=null,l=0,t=0,h=null;function p(u=o()){if(r!==null){let d=u-r;d>0&&Number.isFinite(d)&&(l++,d>fe.droppedFrameThresholdMs&&t++,i.length>=e&&i.shift(),i.push(d))}r=u}
+function a(){r=null}function m(u=o()){h===null&&(h=Math.max(0,Math.round(u-s)))}function c(){if(!i.length)return{fps:0,avgFrameMs:0,p95FrameMs:0,frames:l,droppedFrames:t,firstInteractiveMs:h};
+let u=i.slice().sort((S,M)=>S-M),d=i.reduce((S,M)=>S+M,0)/i.length,k=u[Math.min(u.length-1,Math.floor(u.length*.95))];return{fps:+(1e3/d).toFixed(1),avgFrameMs:+d.toFixed(2),p95FrameMs:+k.
+toFixed(2),frames:l,droppedFrames:t,firstInteractiveMs:h}}return{recordFrame:p,resetClock:a,markInteractive:m,snapshot:c}}function it({htmlBytes:e=0,fps:o=null,firstInteractiveMs:s=null}={}){
+let i=[];return e>fe.maxHtmlBytes&&i.push(`HTML size ${(e/1024).toFixed(1)}KB exceeds 150KB budget`),typeof o=="number"&&o>0&&o<fe.minFps&&i.push(`FPS ${o} below ${fe.minFps}fps bu\
+dget`),typeof s=="number"&&s>fe.maxFirstInteractiveMs&&i.push(`First interactive ${s}ms exceeds ${fe.maxFirstInteractiveMs}ms budget`),{ok:i.length===0,warnings:i}}var be=new WeakMap;async function st(e,o,s,{key:i,label:r,caption:l,guide:t,step:h=1,travel:p=1,duration:a=550,change:m,cue:c}){let u=e.state,d=null,k=u[i],S=!1,M=E=>{let G=u[i];u[i]=
+Q(E,G,1),m?.(u[i],G)},q=()=>{d=null,k=Q(Math.max(k,u[i])+h)},P=(E,G)=>{if(S||k>u[i])return;let{x:H,y:V}=G.world;if(G.type==="down"){let[J,B,N,T]=t(E,H);d={x:H,y:V,start:u[i],dx:N-J,
+dy:T-B,moved:!1};return}if(!d)return;if(G.type==="cancel"){d=null;return}let{dx:U,dy:j,start:Y}=d,X=H-d.x,I=V-d.y;if(Math.hypot(X,I)*E.camera.cv.k>6&&(d.moved=!0),d.moved){let J=(U*
+X+j*I)/Math.max(1,U*U+j*j),B=Q(Y+J*p);B>u[i]&&(d.played||(c?.(Y),d.played=!0),M(B>.93?1:B))}G.type==="up"&&(d.moved||q(),d=null)},L={guide:t,key:i,travel:p};be.set(e,L),s.onPointer=
+P,e.mode("interact"),e.hint(r),e.action(r,q);try{for(await e.caption(...l,o,120);u[i]<1;){if(e.flags.AUTO&&q(),k<=u[i]){await e.frame(o);continue}let E=u[i],G=k;S=!0,c?.(E),await e.
+tween(a*e.flags.motionScale,H=>M($(E,G,H)),o),S=!1}}finally{s.onPointer===P&&(s.onPointer=null),be.get(e)===L&&(be.delete(e),o?.dead||(e.action(null),e.hint(null),e.mode(null)))}}function He(e){
+let o=0,s=null,i=!1;function r(h,p){i=!!h,o=p,s=null}function l(h,p){i&&(s=p.type==="cancel"?null:{...p.world,at:h.clock})}function t(h){if(!i||h.flags.AUTO||h.writeStage?.active)return;
+let{camera:p,ctx:a,state:m,flags:c,clock:u}=h,d=be.get(h),k=e.theme?.accentHi||"#ffe8af",S=c.reduceMotion?0:(u-o)/1e3;if(a.save(),p.resetTransform(a),a.lineCap=a.lineJoin="round",a.
+strokeStyle=a.fillStyle=k,a.lineWidth=2,d){let[M,q,P,L]=d.guide(h),E=p.toScreen(M,q),G=p.toScreen(P,L),H=Math.hypot(G.x-E.x,G.y-E.y),V=m[d.key]/d.travel,U=m[d.key]>=1?1:V%1;a.translate(
+E.x,E.y),a.rotate(Math.atan2(G.y-E.y,G.x-E.x)),a.setLineDash([3,7]),a.lineDashOffset=-S*12,a.globalAlpha=.82,a.beginPath(),a.moveTo(H*U,0),a.lineTo(H,0),a.stroke(),a.setLineDash([]),
+a.beginPath(),a.moveTo(H-7,-5),a.lineTo(H,0),a.lineTo(H-7,5),a.stroke(),a.translate(H*U,0),a.lineWidth=3,a.strokeStyle="#212427",a.beginPath(),a.arc(0,0,5,0,re),a.stroke(),a.fill()}else{
+let M=h.layout.stage||h.layout.gl,q=s&&u-s.at<480,P=q?p.toScreen(s.x,s.y):p.toScreen(M?.cx||p.cv.x,h.layout.gl?.cy||p.cv.y),L=q?(u-s.at)/480:S%1.7/1.7;a.translate(P.x,P.y),a.globalAlpha=
+(1-L)*(q?.95:.56),a.beginPath(),a.arc(0,0,14+L*15,0,re),a.stroke();let E=e.interactionProgress?.(h);E>0&&E<1&&(a.globalAlpha=.94,a.lineWidth=3,a.beginPath(),a.arc(0,0,17,-re/4,re*(E-
+.25)),a.stroke())}a.restore()}return{draw:t,pointer:l,reset:r}}async function lt(e,o){let{state:s,flags:i}=e,r="sealAlpha"in s?"sealAlpha":"oracleAlpha",l=s.kaiProg.length,t=i.reduceMotion?450:1200+l*200;await e.tween(t,h=>{s[r]=1-h,s.kaiAlpha=
+h;let p=Q((h-.18)/.82)*(l+.4);for(let a=0;a<l;a++)s.kaiProg[a]=i.reduceMotion?h:oe((p-a)/1.4)},o),await e.holdGlyph(o),await e.captionDone(o)}function ct(e){if(!e)return[];let o=[],
+s=[],i=[],r;function l(p){i.push(r=p)}function t(p,a){for(let m of i)m.length>1&&o.push({sketch:pe(m,32),color:p,width:a})}return e({lineWidth:3.4,save(){s.push([this.strokeStyle,this.
+fillStyle,this.lineWidth])},restore(){[this.strokeStyle,this.fillStyle,this.lineWidth]=s.pop()},beginPath(){i=[],r=null},moveTo(p,a){l([[p,a]])},lineTo(p,a){r.push([p,a])},quadraticCurveTo(p,a,m,c){
+let[u,d]=r.at(-1);for(let k=1;k<=10;k++){let S=k/10,M=1-S;r.push([u*M*M+2*p*S*M+m*S*S,d*M*M+2*a*S*M+c*S*S])}},closePath(){if(r.length===4){let[p,a,m,c]=i.pop();l([p,c]),l([p,a,m]),
+l([c,m])}else r.push(r[0])},rect(p,a,m,c){this.roundRect(p,a,m,c,0)},roundRect(p,a,m,c,u){l([[p,a+u],[p,a+c-u]]),this.moveTo(p,a+u),u&&this.quadraticCurveTo(p,a,p+u,a),this.lineTo(
+p+m-u,a),u&&this.quadraticCurveTo(p+m,a,p+m,a+u),this.lineTo(p+m,a+c-u),this.moveTo(p,a+c-u),u&&this.quadraticCurveTo(p,a+c,p+u,a+c),this.lineTo(p+m-u,a+c),u&&this.quadraticCurveTo(
+p+m,a+c,p+m,a+c-u)},arc(p,a,m,c,u){this.ellipse(p,a,m,m,0,c,u)},ellipse(p,a,m,c,u,d,k){let S=Math.cos(u),M=Math.sin(u);l([]);for(let q=0;q<=32;q++){let P=$(d,k,q/32),L=m*Math.cos(P),
+E=c*Math.sin(P);r.push([p+L*S-E*M,a+L*M+E*S])}},stroke(){t(this.strokeStyle,this.lineWidth)},fill(){t(this.fillStyle,3.8)}},{sealAlpha:1,oracleAlpha:1,ancientStage:1}),o}function ut(e,o){
+if(!e.length)return[];let s=[],i=[],r=new Set;o.forEach((l,t)=>{if(!(l.length<2))for(let h of e){let p=0,a=0;for(let m=0;m<l.length;m+=4){let[c,u]=l[m],[d,k]=h.sketch[m],[S,M]=h.sketch[l.
+length-m-1];p+=(d-c)**2+(k-u)**2,a+=(S-c)**2+(M-u)**2}s.push({i:t,line:h,reverse:a<p,cost:Math.min(p,a)})}}),s.sort((l,t)=>l.cost-t.cost);for(let l of[!1,!0])for(let{i:t,line:h,reverse:p}of s)
+i[t]||!l&&r.has(h)||(r.add(h),i[t]=p?{...h,sketch:h.sketch.slice().reverse()}:h);return i}function Ge(e,o){let s=o.map(h=>pe(h,32)),i=new WeakMap,r;function l(h){let{layout:p}=h;if(i.
+has(p))return i.get(p);let a=p.gl,m=e.morphSource?.(h);m||(r??(r=ut(ct(e.drawSketch),s)));let c=s.map((u,d)=>{if(u.length<2)return null;let k=m?.rows[d],S=(M,q)=>{let P=[];for(let L=0;L<
+M.length;L+=2)P.push(q?[50+(M[L]+m.origin[0]-a.cx)/a.s,50+(M[L+1]+m.origin[1]-a.cy)/a.s]:[M[L],M[L+1]]);return pe(P,32)};return k?{target:u,sketch:S(k[1],!1),object:S(k[0],!0),colors:k.
+slice(2)}:r?.[d]?{target:u,...r[d]}:null});return i.set(p,c),c}function t(h){let{ctx:p,camera:a,state:m,layout:c,flags:u}=h,d=c.gl,k=m.sealAlpha??m.oracleAlpha??m.ancientAlpha??0;if(!d||
+!k||!s.length)return;let S=m.kaiAlpha||0,M=!!e.morphSource;if(!M&&(!S||u.reduceMotion))return;let P=(m.plateAlpha||0)>.45&&e.writing?.board!=="stone"&&e.writing?.board!=="silk"?"#5\
+13a25":e.theme?.accentHi||"#ffefc0",L=l(h);p.save(),a.setCam(p,1),p.translate(d.cx,d.cy),p.scale(d.s,d.s),p.translate(-50,-50),p.lineCap=p.lineJoin="round";for(let E=0;E<L.length;E++){
+let G=L[E];if(!G)continue;let{object:H,sketch:V,target:U,colors:j}=G,Y=.16*E/Math.max(1,L.length-1),X=!H||u.reduceMotion||S?1:oe((k-.09-Y)/.75),I=u.reduceMotion?0:M?oe(S*2.4-Y):oe(
+(S-.08-Y)/.55),J=m.kaiProg?.[E]||0,B=M?oe(k*5)*(1-S*J):oe(S*7)*(1-S*J)*oe(k*5);if(!(B<.01)){p.globalAlpha=B,p.lineWidth=$(G.width||3.4,2.2,I),p.strokeStyle=j?Me(j[0],j[1],X):G.color||
+P,p.beginPath();for(let N=0;N<U.length;N++){let T=H?.[N]||V[N],A=V[N],C=U[N],R=$($(T[0],A[0],X),C[0],I),v=$($(T[1],A[1],X),C[1],I);N?p.lineTo(R,v):p.moveTo(R,v)}p.stroke()}}p.restore()}
+return{draw:t}}var Ue=["story","review","glyph","write","auto"];function Oe(e,o,s,i=0){let r=e.slice(i);return s==="write"?r.filter(l=>l.id===o):s==="glyph"?r.filter(l=>l.id==="sGlyph"):s==="revi\
+ew"?r.filter(l=>["sGlyph","sWords","sFinale"].includes(l.id)):r}async function xe(e,o,s,i,r){let l=()=>{},t={NOTE:i.sound.NOTE,PENTA:i.sound.PENTA,bell:l,fire:l,pluck:l,stamp:l,wind:l,
+water:l},h=0,p={state:i.state,layout:i.layout,portrait:i.portrait,camera:i.camera,flags:{...i.flags,AUTO:!0},sound:t,writeStage:{},rand:i.rand,hint:l,action:l,mode:l,caption:l,captionDone:l,
+speak:l,progress:l,showCaption:l,bg:a=>a,wait:l,holdGlyph:l,get clock(){return h*50},frame(){if(r.dead)throw new Error("Cancelled chapter");if(++h>500)throw new Error("Unresolved c\
+hapter before "+o.id)},tween(a,m){m(1)},camTo(a){Object.assign(i.camera.cam,i.camera.view(a))}};for(let a of e){if(a===o||r.dead)return;if(a.id===s)continue;let m={...a};await m.enter?.(
+p,r),r.dead||await m.done?.(p,r)}}function ft(e,{win:o=globalThis,doc:s=globalThis.document}={}){let i=n=>s.querySelector(n),r=i("#stage"),l=r.getContext("2d"),t={intro:i("#intro"),start:i("#start"),pause:i("#pause"),
+mute:i("#mute"),replay:i("#replay"),progress:[...s.querySelectorAll("#progress li")],hint:i("#hint"),cap:i("#caption"),capTitle:i("#capTitle"),capText:i("#capText"),action:i("#acti\
+on"),demo:i("#demo"),strokeDemo:i("#strokeDemo"),retry:i("#retry"),controls:i("#controls"),soundMenu:i("#soundMenu"),playMode:i("#playMode"),boardArea:i("#boardArea"),nav:i("#progr\
+ess")},h=e.scenes||[],p=new URLSearchParams(o.location?.search||"").get("mode"),a=Ue.includes(p)?p:"story",m=o.parent&&o.parent!==o;s.body.classList.toggle("embed",!!m);let c=ze({win:o,
+seed:e.seed||5309,pronunciationBaseUrl:e.audio?.pronunciationBaseUrl||""}),u=We(),d=Ae({wide:e.layout?.wide||{},tall:e.layout?.tall||{},viewsWide:e.layout?.viewsWide||{intro:{x:1200,
+y:500,z:1}},viewsTall:e.layout?.viewsTall||null,anchor:e.layout?.anchor||{x:1200,y:500}}),k=e.writing||{},S=(k.strokes||[]).map(n=>typeof Path2D=="function"?new Path2D(n):{d:n}),M=Ee(
+k.medians||[]),q=k.strokeNames||[],P=k.board||"xuan",L=Ge(e,M.local),E=He(e),G=[t.strokeDemo,t.demo,t.retry].filter(Boolean),H=e.createState?e.createState():{},V="intro",U=null,j=!1,
+Y=null,X=null,I=null,J,B=60,N=400,T=null,A=0,C=!1,R=0,v={active:!1,boardAlpha:0,ghostAlpha:0,stampProgress:0,glyphAlpha:0,gl:{cx:1200,cy:480,s:3.4}},g=null,f=Fe({localMedians:M.local,
+strokeNames:q,difficulty:o.haqiHanziConfig?.().difficulty||"normal",baseTol:()=>Q(42/v.gl.s,12,22),now:()=>g?g.clock:0,onHint:n=>b(n),onStrokeComplete:n=>{c.pluck(ye[n%ye.length],.12,
+1.4),f.demoing&&!f.done?w("写字",`第 ${f.stroke+1} 笔，共 ${f.count} 笔。`):f.done||Z()}});o.haqiHanziOnInit?.(n=>{n?.difficulty&&f.setDifficulty(n.difficulty)});function b(n){
+if(t.hint)if(n){let y=s.createElement("span");y.textContent=o.haqiHanziUi?o.haqiHanziUi(n,y):n,t.hint.replaceChildren(y),t.hint.classList.add("on")}else t.hint.classList.remove("on")}
+function w(n,y){t.capTitle&&(t.capTitle.textContent=n?o.haqiHanziUi?o.haqiHanziUi(n,t.capTitle):n:""),t.capText&&(t.capText.textContent=y||""),t.cap&&(o.haqiHanziCaption?.(t.cap,y||
+""),t.cap.classList.toggle("on",!!(n||y)))}async function z(n,y,D,F=260){w(n,y),V==="sWords"&&c.narrate(a==="review"?y.split("：")[0]:y);let O=[...y||""].length,ae=Math.max(1350,O*
+(V==="sWords"&&a!=="review"?235:100)+750)+F;R=g.clock+ae*g.flags.FAST,await g.wait(120,D)}async function W(n){for(;g.clock<R;)await g.frame(n)}function _(n){t.progress.forEach((y,D)=>{
+y.classList.toggle("on",D===n),y.classList.toggle("done",D<n),y.setAttribute("aria-current",D===n?"step":"false")})}function K(n,y){E.reset(n,g?.clock||0),Y=y||null,t.action&&(n?(t.
+action.textContent=o.haqiHanziUi?o.haqiHanziUi(n,t.action):n,t.action.hidden=!1):t.action.hidden=!0)}function x(n){s.body.classList.remove("interact","trace","play"),n&&s.body.classList.
+add(n)}function Z(){if(!v.active||f.done)return;let n=f.stroke,y=f.count;w("写字",`第 ${n+1} 笔，共 ${y} 笔。`),q[n]&&c.narrate(q[n],{kind:"stroke"});let D=q[n]?`${q[n]}：`:
+"";b(`${D}从红点起笔，顺着虚线写`)}function ee(n,y){return{x:(n-v.gl.cx)/v.gl.s+50,y:(y-v.gl.cy)/v.gl.s+50}}function he(n,y){let{cx:D,cy:F,s:O}=v.gl;return{x:D+(n-50)*O,
+y:F+(y-50)*O}}function se(){let{sw:n,sh:y}=d,D=t.nav;if(D?.clientWidth){for(let Be of t.progress)Be.title=Be.textContent;D.classList.remove("compact"),D.classList.toggle("compact",
+D.scrollWidth>D.clientWidth+1)}let F=i("#topbar")?.getBoundingClientRect?.();if(F?.height&&s.body.style?.setProperty?.("--bar-content",Math.ceil(F.height)+"px"),B=(F?.bottom||46)+10,
+N=y-(t.cap?.offsetHeight||108)-22,v.entered&&!v.active&&f.done&&a!=="write")return;let O=t.boardArea?.getBoundingClientRect?.();if(!O?.width||!O?.height||!Number.isFinite(O.bottom)){
+v.gl={cx:n/2,cy:y/2,s:Math.min(n,y)/220};return}let ae=O.width<n*.7,ge=ae?Math.max(O.top,B):Math.max(O.top,(t.hint?.getBoundingClientRect?.().bottom||0)+12),ce=ae?O.bottom:Math.min(
+O.bottom,N),ke=Math.max(60,Math.min(O.width,ce-ge,590)-12);v.gl={cx:O.left+O.width/2,cy:(ge+ce)/2,s:ke/(P==="bamboo"?144:116)}}function Ke(){let{boardAlpha:n,gl:y}=v;if(n<=.01)return;
+let D=Math.ceil(y.s*148*d.dpr);if(!T||T.width!==D){T=s.createElement("canvas"),T.width=T.height=D;let F=T.getContext("2d");F.scale(D/148,D/148),F.translate(24,24),Pe(F,P)}l.save(),
+l.globalAlpha=n,l.drawImage(T,-24,-24,148,148),l.restore()}function Je(){!v.entered&&V==="sWords"||!v.active&&v.glyphAlpha<=.01&&v.boardAlpha<=.01||(l.save(),d.resetTransform(l),l.
+translate(v.gl.cx,v.gl.cy),l.scale(v.gl.s,v.gl.s),l.translate(-50,-50),Ke(),v.glyphAlpha>.01&&(l.save(),l.globalAlpha=v.glyphAlpha,De(l,S,M.denseMmah,f.progress,{ghostAlpha:v.ghostAlpha,
+inkColor:P==="stone"?"#eef4fa":P==="silk"?"#f7ebd0":"#1b1a20",ghostColor:P==="stone"?"rgba(210,224,238,0.24)":P==="silk"?"rgba(240,214,158,0.26)":"rgba(138,74,28,0.2)"}),v.active&&
+!f.done&&Re(l,M.local[f.stroke],{pen:f.pen,clock:g.clock,alpha:1,reduceMotion:g.flags.reduceMotion}),qe(l,e.glyph,v.stampProgress),l.restore()),l.restore())}let te={get state(){return H},
+get canvas(){return r},get ctx(){return l},get camera(){return d},get sound(){return c},get tracer(){return f},get writeStage(){return v},get flags(){return J||g.flags},get clock(){
+return g.clock},get dt(){return g.dt},get portrait(){return d.portrait},get layout(){return d.layout},caption:z,captionDone:W,showCaption:w,hint:b,action:K,mode:x,progress:_,rand:()=>g.
+rand(),frame:n=>g.frame(n),wait:(n,y)=>g.wait(n,y),tween:(n,y,D,F)=>g.tween(n,y,D,F),bg:n=>g.bg(n),camTo:(n,y,D,F)=>d.camTo(n,y,D,g.tween,F),speak:()=>c.narrate(e.glyph,{src:e.audio?.
+pronunciationUrl,kind:"glyph",pinyin:e.pinyin}),async holdGlyph(n){te.speak(),await g.wait(a==="glyph"?2800:900,n)},placeWordCard(n,y,D,F){let{sw:O,cv:ae}=d,ge=F+(F===178?84:0),ce=Math.
+min((O-28)/D,Math.max(.3,(N-B)/ge),Math.max(ae.k,.73)),ke=Q(d.toScreen(y.x,y.y).y,B+F*ce/2,N-(ge-F/2)*ce);d.resetTransform(n),n.translate(O/2,ke),n.scale(ce,ce)},async runWritingScene(n,{
+introCaption:y,doneCaption:D}={}){s.body.classList.add("writing"),v={entered:!0,active:!1,boardAlpha:0,ghostAlpha:0,stampProgress:0,glyphAlpha:0,gl:v.gl},f.reset(),se(),y&&a!=="wri\
+te"&&(await z("写字",y,n),await W(n));for(let F of G)F.hidden=!1,F.disabled=!0;await g.tween(440,F=>{v.boardAlpha=F,v.ghostAlpha=F,v.glyphAlpha=F},n),v.active=!0,x("trace");for(let F of G)
+F.disabled=!1;for(f.reset(),Z(),se(),X=(F=!1)=>{if(!v.active||f.demoing||f.done||I!==null)return;t.demo.disabled=t.strokeDemo.disabled=!0,c.cancelNarration(),b("看笔尖光点走过每一笔");
+let O=F?f.runStrokeDemo:f.runDemo;g.bg(O({tween:g.tween,wait:g.wait,tk:n,strokeMs:(F?1150:700)*g.flags.motionScale,gapMs:F?420:160,easeFn:ue.sine}).then(ae=>{!ae||n.dead||f.done||(t.
+demo.disabled=t.strokeDemo.disabled=!1,A=g.clock,Z())}))},A=g.clock,J.AUTO&&X();!f.done;)await g.frame(n),f.pen&&(A=g.clock),!f.demoing&&g.clock-A>14e3&&(b("可以先看这一笔，再自己写"),
+A=1/0);X=null,x(null),b(null),t.demo.hidden=t.strokeDemo.hidden=!0,v.active=!1,o.haqiHanziWritten?.(f.mode),te.speak(),await g.tween(300,F=>{v.ghostAlpha=1-F},n),await g.tween(420,
+F=>{v.stampProgress=F},n,ue.out),c.stamp(),c.pluck(ne.C5,.1),D&&(await z("写字",D,n),await W(n)),a==="write"?b("写好了，再试一次吧"):(t.retry.hidden=!0,s.body.classList.
+remove("writing"))}};g=we({seed:e.seed||20261201,onTick(n,y){u.recordFrame(),d.updateView(H.shake||0,y),U?.update?.(te,n),e.update?.(te,n)},onRender(n,y){d.resetTransform(l),l.clearRect(
+0,0,d.sw,d.sh),e.draw?.(te,n,y),U?.draw?.(te,n,y),V==="sGlyph"&&L.draw(te),Y&&!v.active&&E.draw(te),Je()},onPauseChange(n){if(u.resetClock(),n&&me(),c.setSuspended(n||!g.visible),t.
+pause){t.pause.setAttribute("aria-pressed",String(n));let y=n?"继续":"暂停";t.pause.textContent=o.haqiHanziUi?o.haqiHanziUi(y,t.pause):y}},onVisibilityChange(n){n||me(),u.resetClock(),
+c.setSuspended(!n||g.paused)},onDispose(){Ie?.disconnect(),c.close()},win:o,doc:s});function me(){if(I===null)return;let n=I;I=null,v.active?f.pointerUp({cancel:!0}):U?.onPointer?.(
+te,{type:"cancel",world:d.toWorld(0,0)});try{r.releasePointerCapture(n)}catch{}}let Ie=o.ResizeObserver&&new o.ResizeObserver(()=>{se(),g.paused&&g.step(0)});for(let n of[t.cap,t.hint,
+t.controls,t.boardArea])n&&Ie?.observe(n);function Ne(){me(),d.resize(r,o.innerWidth,o.innerHeight,o.devicePixelRatio||1,s),e.onResize?.(te),se(),g.step(o.performance?.now?.()??Date.
+now())}function ve(n,y){let D={x:y.clientX,y:y.clientY},F={type:n,world:d.toWorld(D.x,D.y),screen:D,raw:y};E.pointer(te,F),U?.onPointer?.(te,F)}r.addEventListener("pointerdown",n=>{
+if(!(!C||g.paused||!n.isPrimary||I!==null||n.button!==0)&&!(V===k.scene&&(!v.active||f.demoing))){I=n.pointerId;try{r.setPointerCapture(n.pointerId)}catch{}n.preventDefault(),v.active?
+(A=g.clock,f.pointerDown(ee(n.clientX,n.clientY))):ve("down",n)}}),r.addEventListener("pointermove",n=>{if(g.paused||n.pointerId!==I)return;let y=n.getCoalescedEvents?.()||[];for(let D of y.
+length?y:[n])v.active?f.pointerMove(ee(D.clientX,D.clientY)):ve("move",D)});function Te(n,y){n.pointerId===I&&(I=null,v.active?f.pointerUp({cancel:y,point:ee(n.clientX,n.clientY)}):
+ve(y?"cancel":"up",n))}r.addEventListener("pointerup",n=>Te(n,!1)),r.addEventListener("pointercancel",n=>Te(n,!0)),r.addEventListener("lostpointercapture",n=>Te(n,!0)),r.addEventListener(
+"keydown",n=>{g.paused||n.repeat||n.code!=="Space"&&n.code!=="Enter"||(n.preventDefault(),v.active&&X?X(!0):Y&&Y())}),t.action?.addEventListener("click",()=>{!g.paused&&Y&&Y()}),t.
+demo?.addEventListener("click",()=>{!g.paused&&X&&X()}),t.strokeDemo?.addEventListener("click",()=>{g.paused||X?.(!0)}),t.retry?.addEventListener("click",()=>{a==="auto"&&(a="write"),
+le(h.findIndex(n=>n.id===k.scene))});for(let n of["soundLabel","ambientLabel","effectLabel"]){let y=i("#"+n);y?.textContent&&o.haqiHanziUi?.(y.textContent,y)}let $e=["ambience","ef\
+fects","narration"];for(let n of $e){let y=i("#"+n);y.addEventListener("change",()=>{c.init(),n==="narration"?(c.setNarrationMuted(!y.checked),y.checked&&te.speak()):c.setChannel(n,
+y.checked)})}s.addEventListener("pointerdown",n=>{t.soundMenu.open&&!t.soundMenu.contains(n.target)&&(t.soundMenu.open=!1)}),t.soundMenu.addEventListener("keydown",n=>{n.code!=="Es\
+cape"||!t.soundMenu.open||(n.preventDefault(),n.stopPropagation(),t.soundMenu.open=!1,i("#soundLabel").focus())}),m&&s.addEventListener("keydown",n=>{if(!(n.key!=="Escape"||n.repeat||
+n.defaultPrevented||n.target===t.playMode)){if(t.soundMenu.open){t.soundMenu.open=!1;return}o.haqiHanziDismiss?.()}}),t.pause?.addEventListener("click",()=>{c.init(),g.setPaused(!g.
+paused)}),t.mute?.addEventListener("click",n=>{c.init(),c.setMuted(!c.muted);for(let F of $e)i("#"+F).disabled=c.muted;let y=n.currentTarget;y.setAttribute("aria-pressed",String(c.
+muted));let D=c.muted?"开启声音":"静音";y.textContent=o.haqiHanziUi?o.haqiHanziUi(D,y):D});async function je(n=0){me();let y=g.nextToken();c.reset(),g.resetClock({resetRng:!0}),
+u.resetClock(),R=0,j=!1,U=null,X=null,v={active:!1,boardAlpha:0,ghostAlpha:0,stampProgress:0,glyphAlpha:0,gl:v.gl},f.reset(),Object.assign(d.cam,d.view("intro"),{orbitX:0}),J={...g.
+flags,AUTO:a==="auto",GLYPH_ONLY:a==="glyph"},e.reset?.(te),K(null),b(null),x(null),s.body.classList.remove("writing");for(let O of G)O.hidden=!0,O.disabled=!1;t.cap?.classList.remove(
+"on"),o.haqiHanziResetEvents?.();let D=Oe(h,k.scene,a,n),F=!1;try{D[0]!==h[0]&&await xe(h,D[0],k.scene,te,y);for(let O of D){if(y.dead||(me(),V=O.id,U={...O},_(h.indexOf(O)),O.id===
+k.scene&&!O.enter?(await te.runWritingScene(y,k),F=f.done):await U.enter?.(te,y),y.dead))return;await U.done?.(te,y)}if(y.dead)return;j=!0,F&&V==="sFinale"&&o.haqiHanziComplete?.()}catch(O){
+!y.dead&&!(O instanceof g.Cancelled)&&console.error(O)}}let le=(n=0)=>{c.init(),C||(C=!0,t.controls.prepend(t.playMode),t.intro.inert=!0,t.intro.classList.add("off"),s.body.classList.
+add("started")),t.playMode.value=a,t.soundMenu.open=!1,r.focus?.({preventScroll:!0}),se(),je(n)};return g.flags.AUTO&&(a="auto"),t.playMode.value=a,t.playMode.addEventListener("cha\
+nge",()=>{a=t.playMode.value,C&&le()}),t.start?.addEventListener("click",()=>le()),t.replay?.addEventListener("click",()=>le()),t.progress.forEach((n,y)=>{let D=()=>{C&&(a="story",
+le(y))};n.addEventListener("click",D),n.addEventListener("keydown",F=>{F.repeat||!["Space","Enter"].includes(F.code)||(F.preventDefault(),D())})}),o.__hanziRegister?.({id:e.id,glyph:e.
+glyph,get scene(){return V},get finished(){return j},get paused(){return g.paused},get muted(){return c.muted},get strokes(){return k.strokes||[]},get medians(){return k.medians||[]},
+get strokeNames(){return q},get state(){return H},toScreen:(n,y,D=1)=>d.toScreen(n,y,D),localToScreen:he,strokeScreenPoints:n=>(M.local[n]||[]).map(([y,D])=>he(y,D)),completeCurrentStroke:()=>v.
+active&&!f.demoing&&f.finishStroke({usedDemo:!1}),setDifficulty:n=>f.setDifficulty(n),replay:()=>le(),get perf(){return u.snapshot()}}),Array.isArray(e.texts)?o.haqiHanziPrefetch?.(
+e.texts):e.texts&&typeof e.texts=="object"&&o.haqiHanziPrefetch?.(Object.values(e.texts).flat()),Ne(),o.addEventListener("resize",Ne),u.markInteractive(),g.startLoop(),g.flags.AUTO&&
+le(),{lifecycle:g,camera:d,sound:c,tracer:f,perf:u,begin:je,runtimeCtx:te}}window.HanziRuntime={...Ve,version:"2.0.0"};})();
 </script>
 <script>
 (() => {
@@ -2449,6 +1147,7 @@ const STORY_DEF = function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 545, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return state.scarf; },
     createState() {
       return {
         scarf: 0, // 0..1 wrapping crimson wool scarf on snowman
@@ -2494,6 +1193,32 @@ const STORY_DEF = function createStory(RT, CHAR_DATA) {
         if (fl.life <= 0) W.flakes.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.lineWidth = 3.6;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Upper wool-drape & long slanting scarf stroke in warm coral-gold
+      g.strokeStyle = '#ff9d82';
+      g.beginPath();
+      g.moveTo(36, 14); g.lineTo(44, 24);
+      g.moveTo(64, 14); g.lineTo(56, 24);
+      g.moveTo(26, 28); g.lineTo(74, 28);
+      g.moveTo(30, 39); g.lineTo(70, 39);
+      g.moveTo(16, 50); g.lineTo(84, 50);
+      g.moveTo(46, 30); g.quadraticCurveTo(36, 62, 14, 84);
+      g.stroke();
+
+      // Lower watchful window/eye 目 in warm ivory-gold
+      g.strokeStyle = '#ffedc0';
+      g.beginPath();
+      g.rect(42, 58, 28, 30);
+      g.moveTo(42, 68); g.lineTo(70, 68);
+      g.moveTo(42, 78); g.lineTo(70, 78);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -2537,8 +1262,8 @@ const STORY_DEF = function createStory(RT, CHAR_DATA) {
         g.beginPath();
         g.moveTo(220, st.cy + 38);
         g.quadraticCurveTo(960, st.cy - 14, 2180, st.cy + 42);
-        g.lineTo(2180, 1080);
-        g.lineTo(220, 1080);
+        g.lineTo(2180, camera.bottomEdge(1080));
+        g.lineTo(220, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
@@ -2790,30 +1515,8 @@ const STORY_DEF = function createStory(RT, CHAR_DATA) {
         }
 
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineWidth = 3.6;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Upper wool-drape & long slanting scarf stroke in warm coral-gold
-          g.strokeStyle = '#ff9d82';
-          g.beginPath();
-          g.moveTo(36, 14); g.lineTo(44, 24);
-          g.moveTo(64, 14); g.lineTo(56, 24);
-          g.moveTo(26, 28); g.lineTo(74, 28);
-          g.moveTo(30, 39); g.lineTo(70, 39);
-          g.moveTo(16, 50); g.lineTo(84, 50);
-          g.moveTo(46, 30); g.quadraticCurveTo(36, 62, 14, 84);
-          g.stroke();
-
-          // Lower watchful window/eye 目 in warm ivory-gold
-          g.strokeStyle = '#ffedc0';
-          g.beginPath();
-          g.rect(42, 58, 28, 30);
-          g.moveTo(42, 68); g.lineTo(70, 68);
-          g.moveTo(42, 78); g.lineTo(70, 78);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -2841,9 +1544,9 @@ const STORY_DEF = function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(18,28,45,0.94)';
           g.strokeStyle = 'rgba(255,191,97,0.82)';
           g.lineWidth = 2.6;
@@ -2900,7 +1603,6 @@ const STORY_DEF = function createStory(RT, CHAR_DATA) {
           ctx.hint('给小雪人戴好红围巾');
 
           let busy = false;
-          let idleSince = ctx.clock;
 
           const wrapStep = async delta => {
             if (busy || ctx.state.scarf >= 0.99) return;
@@ -2911,13 +1613,11 @@ const STORY_DEF = function createStory(RT, CHAR_DATA) {
             await ctx.tween(450 * ctx.flags.motionScale, t => {
               ctx.state.scarf = lerp(from, to, ease.out(t));
             }, tk);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('给小雪人戴好红围巾', () => ctx.bg(wrapStep(0.5)));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') {
               c.bg(wrapStep(0.5));
             } else if (ev.type === 'move') {
@@ -2929,7 +1629,7 @@ const STORY_DEF = function createStory(RT, CHAR_DATA) {
           await ctx.caption('披巾', '轻轻一点，给小雪人系上暖绒红围巾，点亮窗里一直守候的暖灯。', tk, 120);
           while (ctx.state.scarf < 0.98) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) {
+            if (!busy && ctx.flags.AUTO) {
               await wrapStep(0.52);
             }
           }
@@ -2967,10 +1667,9 @@ const STORY_DEF = function createStory(RT, CHAR_DATA) {
           };
 
           await ctx.caption('亮着', '红围巾暖暖戴着，小屋的橘色灯光静静亮着，整个雪夜都温温柔柔！', tk, 120);
-          const t0 = ctx.clock;
           while (!lit) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await brightenLamp();
+            if (ctx.flags.AUTO) await brightenLamp();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -2993,13 +1692,8 @@ const STORY_DEF = function createStory(RT, CHAR_DATA) {
           await ctx.tween(540 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(950 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

@@ -137,6 +137,28 @@ export default function createStory(RT, CHAR_DATA) {
         if (b.life <= 0) W.birds.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffe59b';
+      g.lineWidth = 3.4;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      // Left: 京 (pointed roof, tower window, central pillar & steps)
+      g.moveTo(30, 14); g.lineTo(14, 28); g.lineTo(46, 28); g.closePath();
+      g.rect(19, 34, 22, 18);
+      g.moveTo(30, 52); g.lineTo(30, 84);
+      g.moveTo(20, 62); g.lineTo(14, 74);
+      g.moveTo(40, 62); g.lineTo(46, 74);
+      // Right: 尤 (figure stepping up toward summit)
+      g.moveTo(54, 34); g.lineTo(86, 34);
+      g.moveTo(70, 18); g.quadraticCurveTo(68, 56, 52, 82);
+      g.moveTo(71, 46); g.lineTo(71, 78); g.quadraticCurveTo(72, 84, 86, 84);
+      g.moveTo(81, 20); g.lineTo(86, 26);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const tw = layout.tower;
@@ -280,26 +302,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffe59b';
-          g.lineWidth = 3.4;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          // Left: 京 (pointed roof, tower window, central pillar & steps)
-          g.moveTo(30, 14); g.lineTo(14, 28); g.lineTo(46, 28); g.closePath();
-          g.rect(19, 34, 22, 18);
-          g.moveTo(30, 52); g.lineTo(30, 84);
-          g.moveTo(20, 62); g.lineTo(14, 74);
-          g.moveTo(40, 62); g.lineTo(46, 74);
-          // Right: 尤 (figure stepping up toward summit)
-          g.moveTo(54, 34); g.lineTo(86, 34);
-          g.moveTo(70, 18); g.quadraticCurveTo(68, 56, 52, 82);
-          g.moveTo(71, 46); g.lineTo(71, 78); g.quadraticCurveTo(72, 84, 86, 84);
-          g.moveTo(81, 20); g.lineTo(86, 26);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -326,9 +330,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(19,32,48,0.92)';
           g.strokeStyle = 'rgba(240,189,82,0.72)';
           g.lineWidth = 2.5;
@@ -389,10 +393,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('登楼', '轻轻一点，拾级登上高台，逐层点亮飞檐金灯。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -425,13 +428,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '左边是高台楼阁“京”，右边是趋步向前的“尤”，合起来就是登高成就的“就”。', tk);
-          await ctx.tween(1020 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

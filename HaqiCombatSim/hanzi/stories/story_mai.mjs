@@ -127,6 +127,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 540, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return (state.flow - 0.1) / 0.9; },
     createState() {
       return {
         flow: 0.1,
@@ -167,6 +168,38 @@ export default function createStory(RT, CHAR_DATA) {
         W.ripples[i].t += dt * 0.00095;
         if (W.ripples[i].t >= 1) W.ripples.splice(i, 1);
       }
+    },
+    drawSketch(g, W, opacity = 1) {
+      const stg = clamp(W.ancientStage);
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Left 肉月旁 (warm cinnabar-brown)
+      g.strokeStyle = '#9c4334';
+      g.lineWidth = 3.8;
+      g.beginPath();
+      g.moveTo(20, 20);
+      g.quadraticCurveTo(18, 56, 12, 84);
+      g.moveTo(20, 20);
+      g.lineTo(36, 20);
+      g.lineTo(36, 82);
+      g.lineTo(30, 77);
+      g.moveTo(20, 42); g.lineTo(34, 42);
+      g.moveTo(18, 58); g.lineTo(34, 58);
+      g.stroke();
+
+      // Right 永 (branching waterway in indigo-jade)
+      g.strokeStyle = '#245d72';
+      g.lineWidth = 3.8;
+      g.beginPath();
+      g.moveTo(60, 14); g.lineTo(66, 21);
+      g.moveTo(52, 34); g.lineTo(66, 34); g.lineTo(66, 84); g.lineTo(56, 78);
+      g.moveTo(44, 52); g.lineTo(56, 52); g.quadraticCurveTo(50, 68, 42, 80);
+      g.moveTo(82, lerp(36, 40, stg)); g.lineTo(70, 52);
+      g.moveTo(68, 50); g.quadraticCurveTo(78, 68, 90, 80);
+      g.stroke();
+      g.restore();
     },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
@@ -218,8 +251,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.moveTo(180, st.cy - 10);
         g.quadraticCurveTo(640, st.cy - 280, 1140, st.cy - 185);
         g.quadraticCurveTo(1640, st.cy - 295, 2220, st.cy - 80);
-        g.lineTo(2220, 1080);
-        g.lineTo(180, 1080);
+        g.lineTo(2220, camera.bottomEdge(1080));
+        g.lineTo(180, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
@@ -228,7 +261,7 @@ export default function createStory(RT, CHAR_DATA) {
         plain.addColorStop(0, '#132433');
         plain.addColorStop(1, '#0c1824');
         g.fillStyle = plain;
-        g.fillRect(180, st.cy - 120, 2040, 620);
+        camera.fillGround(g, st.cy - 120);
 
         // Dry riverbed guide channels + flowing luminous jade-silver waterways
         const trunk = [
@@ -328,36 +361,8 @@ export default function createStory(RT, CHAR_DATA) {
         if (W.plateAlpha > 0.01) drawWritingBoard(g, 'xuan', W.plateAlpha);
 
         if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage);
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Left 肉月旁 (warm cinnabar-brown)
-          g.strokeStyle = '#9c4334';
-          g.lineWidth = 3.8;
-          g.beginPath();
-          g.moveTo(20, 20);
-          g.quadraticCurveTo(18, 56, 12, 84);
-          g.moveTo(20, 20);
-          g.lineTo(36, 20);
-          g.lineTo(36, 82);
-          g.lineTo(30, 77);
-          g.moveTo(20, 42); g.lineTo(34, 42);
-          g.moveTo(18, 58); g.lineTo(34, 58);
-          g.stroke();
-
-          // Right 永 (branching waterway in indigo-jade)
-          g.strokeStyle = '#245d72';
-          g.lineWidth = 3.8;
-          g.beginPath();
-          g.moveTo(60, 14); g.lineTo(66, 21);
-          g.moveTo(52, 34); g.lineTo(66, 34); g.lineTo(66, 84); g.lineTo(56, 78);
-          g.moveTo(44, 52); g.lineTo(56, 52); g.quadraticCurveTo(50, 68, 42, 80);
-          g.moveTo(82, lerp(36, 40, stg)); g.lineTo(70, 52);
-          g.moveTo(68, 50); g.quadraticCurveTo(78, 68, 90, 80);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -385,9 +390,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(250,244,230,0.96)';
           g.strokeStyle = '#62a9b5';
           g.lineWidth = 3;
@@ -442,7 +447,6 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.mode('interact');
           ctx.hint('疏通清泉流过支流');
           let busy = false;
-          let idleSince = ctx.clock;
 
           const guide = async () => {
             if (busy || ctx.state.flow >= 0.99) return;
@@ -455,20 +459,18 @@ export default function createStory(RT, CHAR_DATA) {
             await ctx.tween(520 * ctx.flags.motionScale, t => {
               ctx.state.flow = lerp(from, to, ease.out(t));
             }, tk);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('疏通清泉流过支流', () => ctx.bg(guide()));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') c.bg(guide());
           };
 
           await ctx.caption('通脉', '轻轻一点，引开河道清泉，看银蓝水脉顺着支流源源不断奔向前方。', tk, 120);
           while (ctx.state.flow < 0.98) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) await guide();
+            if (!busy && ctx.flags.AUTO) await guide();
           }
           ctx.state.flow = 1;
           ctx.action(null);
@@ -503,10 +505,9 @@ export default function createStory(RT, CHAR_DATA) {
           this.onPointer = (c, ev) => { if (ev.type === 'down') c.bg(listen()); };
 
           await ctx.caption('听脉', '水面泛起一圈圈温暖均匀的涟漪，像指尖轻触时沉稳有力的心跳节拍！', tk, 120);
-          const t0 = ctx.clock;
           while (!felt) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await listen();
+            if (ctx.flags.AUTO) await listen();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -529,13 +530,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(540 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(940 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

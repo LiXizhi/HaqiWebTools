@@ -148,6 +148,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 545, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return state.scarf; },
     createState() {
       return {
         scarf: 0, // 0..1 wrapping crimson wool scarf on snowman
@@ -193,6 +194,32 @@ export default function createStory(RT, CHAR_DATA) {
         if (fl.life <= 0) W.flakes.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.lineWidth = 3.6;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Upper wool-drape & long slanting scarf stroke in warm coral-gold
+      g.strokeStyle = '#ff9d82';
+      g.beginPath();
+      g.moveTo(36, 14); g.lineTo(44, 24);
+      g.moveTo(64, 14); g.lineTo(56, 24);
+      g.moveTo(26, 28); g.lineTo(74, 28);
+      g.moveTo(30, 39); g.lineTo(70, 39);
+      g.moveTo(16, 50); g.lineTo(84, 50);
+      g.moveTo(46, 30); g.quadraticCurveTo(36, 62, 14, 84);
+      g.stroke();
+
+      // Lower watchful window/eye 目 in warm ivory-gold
+      g.strokeStyle = '#ffedc0';
+      g.beginPath();
+      g.rect(42, 58, 28, 30);
+      g.moveTo(42, 68); g.lineTo(70, 68);
+      g.moveTo(42, 78); g.lineTo(70, 78);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -236,8 +263,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.beginPath();
         g.moveTo(220, st.cy + 38);
         g.quadraticCurveTo(960, st.cy - 14, 2180, st.cy + 42);
-        g.lineTo(2180, 1080);
-        g.lineTo(220, 1080);
+        g.lineTo(2180, camera.bottomEdge(1080));
+        g.lineTo(220, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
@@ -489,30 +516,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
 
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineWidth = 3.6;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Upper wool-drape & long slanting scarf stroke in warm coral-gold
-          g.strokeStyle = '#ff9d82';
-          g.beginPath();
-          g.moveTo(36, 14); g.lineTo(44, 24);
-          g.moveTo(64, 14); g.lineTo(56, 24);
-          g.moveTo(26, 28); g.lineTo(74, 28);
-          g.moveTo(30, 39); g.lineTo(70, 39);
-          g.moveTo(16, 50); g.lineTo(84, 50);
-          g.moveTo(46, 30); g.quadraticCurveTo(36, 62, 14, 84);
-          g.stroke();
-
-          // Lower watchful window/eye 目 in warm ivory-gold
-          g.strokeStyle = '#ffedc0';
-          g.beginPath();
-          g.rect(42, 58, 28, 30);
-          g.moveTo(42, 68); g.lineTo(70, 68);
-          g.moveTo(42, 78); g.lineTo(70, 78);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -540,9 +545,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(18,28,45,0.94)';
           g.strokeStyle = 'rgba(255,191,97,0.82)';
           g.lineWidth = 2.6;
@@ -599,7 +604,6 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.hint('给小雪人戴好红围巾');
 
           let busy = false;
-          let idleSince = ctx.clock;
 
           const wrapStep = async delta => {
             if (busy || ctx.state.scarf >= 0.99) return;
@@ -610,13 +614,11 @@ export default function createStory(RT, CHAR_DATA) {
             await ctx.tween(450 * ctx.flags.motionScale, t => {
               ctx.state.scarf = lerp(from, to, ease.out(t));
             }, tk);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('给小雪人戴好红围巾', () => ctx.bg(wrapStep(0.5)));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') {
               c.bg(wrapStep(0.5));
             } else if (ev.type === 'move') {
@@ -628,7 +630,7 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.caption('披巾', '轻轻一点，给小雪人系上暖绒红围巾，点亮窗里一直守候的暖灯。', tk, 120);
           while (ctx.state.scarf < 0.98) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) {
+            if (!busy && ctx.flags.AUTO) {
               await wrapStep(0.52);
             }
           }
@@ -666,10 +668,9 @@ export default function createStory(RT, CHAR_DATA) {
           };
 
           await ctx.caption('亮着', '红围巾暖暖戴着，小屋的橘色灯光静静亮着，整个雪夜都温温柔柔！', tk, 120);
-          const t0 = ctx.clock;
           while (!lit) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await brightenLamp();
+            if (ctx.flags.AUTO) await brightenLamp();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -692,13 +693,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(540 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(950 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

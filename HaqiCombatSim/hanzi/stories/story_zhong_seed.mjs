@@ -120,6 +120,24 @@ export default function createStory(RT, CHAR_DATA) {
         if (sd.life <= 0) W.seeds.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffefb5';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(40, 18); g.lineTo(18, 28);
+      g.moveTo(14, 44); g.lineTo(44, 44);
+      g.moveTo(30, 24); g.lineTo(30, 86);
+      g.moveTo(30, 46); g.lineTo(14, 72);
+      g.moveTo(32, 52); g.lineTo(42, 62);
+      g.rect(52, 36, 34, 24);
+      g.moveTo(69, 14); g.lineTo(69, 88);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -142,7 +160,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Terracotta plowed spring furrows converging cleanly toward center ("垄中")
         g.fillStyle = '#5c3322';
-        g.fillRect(240, st.cy - 20, 1920, 480);
+        camera.fillGround(g, st.cy - 20);
         g.strokeStyle = 'rgba(242,193,78,0.28)';
         g.lineWidth = 4;
         for (let k = -3; k <= 3; k++) {
@@ -197,22 +215,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffefb5';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          g.moveTo(40, 18); g.lineTo(18, 28);
-          g.moveTo(14, 44); g.lineTo(44, 44);
-          g.moveTo(30, 24); g.lineTo(30, 86);
-          g.moveTo(30, 46); g.lineTo(14, 72);
-          g.moveTo(32, 52); g.lineTo(42, 62);
-          g.rect(52, 36, 34, 24);
-          g.moveTo(69, 14); g.lineTo(69, 88);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -238,9 +242,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 640;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(23,58,66,0.92)';
           g.strokeStyle = 'rgba(242,193,78,0.74)';
           g.lineWidth = 2.5;
@@ -298,10 +302,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('播种', '轻轻一点，把饱满的金谷种稳稳播进田垄正中，唤醒沉睡的绿芽。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -332,13 +335,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '左边禾木旁代表庄稼谷物，右边“中”字提示读音，合起来就是播种与种子的“种”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

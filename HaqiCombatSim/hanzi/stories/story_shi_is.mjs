@@ -130,6 +130,27 @@ export default function createStory(RT, CHAR_DATA) {
         if (W.chimes[i].t >= 1) W.chimes.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffe59c';
+      g.lineWidth = 3.2;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Top "日"
+      g.beginPath();
+      if (g.roundRect) g.roundRect(34, 12, 32, 26, 7);
+      else g.rect(34, 12, 32, 26);
+      g.moveTo(42, 25); g.lineTo(58, 25);
+      // Bottom "正" (top bar + upright stem + foot)
+      g.moveTo(22, 49); g.lineTo(78, 49);
+      g.moveTo(50, 49); g.lineTo(50, 82);
+      g.moveTo(50, 65); g.lineTo(68, 65);
+      g.moveTo(33, 60); g.lineTo(33, 82);
+      g.moveTo(18, 84); g.lineTo(84, 84);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const sun = layout.sun;
@@ -154,7 +175,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Observatory stone pillars & terrace steps
         g.fillStyle = '#142934';
-        g.fillRect(260, dial.cy + 68, 1880, 440);
+        camera.fillGround(g, dial.cy + 68);
         g.fillStyle = '#1c3745';
         g.fillRect(480, dial.cy + 36, 1440, 44);
         g.strokeStyle = 'rgba(156,224,210,0.22)';
@@ -287,25 +308,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffe59c';
-          g.lineWidth = 3.2;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Top "日"
-          g.beginPath();
-          if (g.roundRect) g.roundRect(34, 12, 32, 26, 7);
-          else g.rect(34, 12, 32, 26);
-          g.moveTo(42, 25); g.lineTo(58, 25);
-          // Bottom "正" (top bar + upright stem + foot)
-          g.moveTo(22, 49); g.lineTo(78, 49);
-          g.moveTo(50, 49); g.lineTo(50, 82);
-          g.moveTo(50, 65); g.lineTo(68, 65);
-          g.moveTo(33, 60); g.lineTo(33, 82);
-          g.moveTo(18, 84); g.lineTo(84, 84);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -332,9 +336,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(14,30,39,0.9)';
           g.strokeStyle = 'rgba(247,201,87,0.65)';
           g.lineWidth = 2.5;
@@ -399,10 +403,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('校准', '轻轻把指针拨回正中，让阳光笔直照下来。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -439,13 +442,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '上面是明亮的日，下面走得端正，合起来就是“是”。', tk);
-          await ctx.tween(920 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

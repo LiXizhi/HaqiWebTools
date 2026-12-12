@@ -133,6 +133,22 @@ export default function createStory(RT, CHAR_DATA) {
         if (g0.life <= 0) W.gulls.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffefb8';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(28, 28); g.lineTo(22, 46); g.lineTo(76, 46);
+      g.moveTo(48, 16); g.quadraticCurveTo(40, 56, 14, 86);
+      g.moveTo(40, 58); g.lineTo(66, 58); g.lineTo(30, 86);
+      g.moveTo(38, 64); g.lineTo(86, 86);
+      g.moveTo(68, 22); g.lineTo(78, 30);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -163,7 +179,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Deep sapphire sea & shimmering sun glints
         g.fillStyle = '#10466e';
-        g.fillRect(240, st.cy - 20, 1920, 520);
+        camera.fillGround(g, st.cy - 20);
         for (const glt of W.glints) {
           const tw = ctx.flags.reduceMotion ? 0.65 : 0.35 + 0.65 * Math.sin(clock * 0.003 + glt.ph);
           g.fillStyle = `rgba(247,201,92,${(0.5 * tw).toFixed(3)})`;
@@ -221,20 +237,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffefb8';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          g.moveTo(28, 28); g.lineTo(22, 46); g.lineTo(76, 46);
-          g.moveTo(48, 16); g.quadraticCurveTo(40, 56, 14, 86);
-          g.moveTo(40, 58); g.lineTo(66, 58); g.lineTo(30, 86);
-          g.moveTo(38, 64); g.lineTo(86, 86);
-          g.moveTo(68, 22); g.lineTo(78, 30);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -260,9 +264,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(12,31,54,0.92)';
           g.strokeStyle = 'rgba(247,201,92,0.74)';
           g.lineWidth = 2.5;
@@ -320,10 +324,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('扬帆', '轻轻一点，拉起雪白风帆乘上晨风，让小船向着朝阳正式出发！', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -354,13 +357,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '繁体“發”本义像拉满弓弦射出羽箭，引申为充满干劲地启程“出发”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

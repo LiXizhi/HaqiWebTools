@@ -136,6 +136,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 545, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return state.kiteProg; },
     createState() {
       return {
         kiteProg: 0, // 0..1 kite flying from foreground terrace to distant peak
@@ -179,6 +180,49 @@ export default function createStory(RT, CHAR_DATA) {
         kt.life -= dt / 2300;
         if (kt.life <= 0) W.kites.splice(i, 1);
       }
+    },
+    drawSketch(g, W, opacity = 1) {
+      const stg = clamp(W.ancientStage);
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Left phonetic strokes in deep ink-brown
+      g.strokeStyle = '#3b2b20';
+      g.beginPath();
+      g.moveTo(15, 24);
+      g.lineTo(44, 24);
+      g.quadraticCurveTo(46, 70, 32, 80);
+      g.moveTo(16, 42);
+      g.lineTo(42, 42);
+      g.moveTo(14, 58);
+      g.lineTo(42, 58);
+      g.moveTo(28, 24);
+      g.quadraticCurveTo(28, 62, 14, 84);
+      g.stroke();
+
+      // Right 邑 (walled enclosure 口 + kneeling person -> 阝) highlighted in cinnabar!
+      g.strokeStyle = '#b53f2e';
+      g.beginPath();
+      if (stg < 0.5) {
+        // Ancient 邑: top walled city square + lower curved figure
+        g.rect(58, 18, 22, 18);
+        g.moveTo(60, 44);
+        g.lineTo(80, 44);
+        g.quadraticCurveTo(84, 62, 66, 66);
+        g.moveTo(60, 44);
+        g.lineTo(60, 86);
+      } else {
+        g.moveTo(60, 22);
+        g.lineTo(80, 22);
+        g.lineTo(72, 46);
+        g.quadraticCurveTo(86, 62, 68, 68);
+        g.moveTo(60, 22);
+        g.lineTo(60, 88);
+      }
+      g.stroke();
+      g.restore();
     },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
@@ -225,8 +269,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.quadraticCurveTo(720, 465, 1140, 565);
         g.quadraticCurveTo(tx - 60, ty + 10, tx, ty + 24);
         g.quadraticCurveTo(tx + 120, ty + 45, 2180, 620);
-        g.lineTo(2180, 1080);
-        g.lineTo(220, 1080);
+        g.lineTo(2180, camera.bottomEdge(1080));
+        g.lineTo(220, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
@@ -432,47 +476,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
 
         if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage);
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Left phonetic strokes in deep ink-brown
-          g.strokeStyle = '#3b2b20';
-          g.beginPath();
-          g.moveTo(15, 24);
-          g.lineTo(44, 24);
-          g.quadraticCurveTo(46, 70, 32, 80);
-          g.moveTo(16, 42);
-          g.lineTo(42, 42);
-          g.moveTo(14, 58);
-          g.lineTo(42, 58);
-          g.moveTo(28, 24);
-          g.quadraticCurveTo(28, 62, 14, 84);
-          g.stroke();
-
-          // Right 邑 (walled enclosure 口 + kneeling person -> 阝) highlighted in cinnabar!
-          g.strokeStyle = '#b53f2e';
-          g.beginPath();
-          if (stg < 0.5) {
-            // Ancient 邑: top walled city square + lower curved figure
-            g.rect(58, 18, 22, 18);
-            g.moveTo(60, 44);
-            g.lineTo(80, 44);
-            g.quadraticCurveTo(84, 62, 66, 66);
-            g.moveTo(60, 44);
-            g.lineTo(60, 86);
-          } else {
-            g.moveTo(60, 22);
-            g.lineTo(80, 22);
-            g.lineTo(72, 46);
-            g.quadraticCurveTo(86, 62, 68, 68);
-            g.moveTo(60, 22);
-            g.lineTo(60, 88);
-          }
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -500,9 +505,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(247,244,235,0.95)';
           g.strokeStyle = '#d49a45';
           g.lineWidth = 3;
@@ -559,7 +564,6 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.hint('放眼点亮远方高塔');
 
           let busy = false;
-          let idleSince = ctx.clock;
 
           const flyStep = async delta => {
             if (busy || ctx.state.kiteProg >= 0.99) return;
@@ -571,13 +575,11 @@ export default function createStory(RT, CHAR_DATA) {
             await ctx.tween(480 * ctx.flags.motionScale, t => {
               ctx.state.kiteProg = lerp(from, to, ease.out(t));
             }, tk);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('放眼点亮远方高塔', () => ctx.bg(flyStep(0.5)));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') {
               c.bg(flyStep(0.5));
             } else if (ev.type === 'move') {
@@ -590,7 +592,7 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.caption('远眺', '轻轻一点，顺着目光送出一缕金风，去点亮远方山头上的那座灯塔。', tk, 120);
           while (ctx.state.kiteProg < 0.98) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) {
+            if (!busy && ctx.flags.AUTO) {
               await flyStep(0.52);
             }
           }
@@ -628,10 +630,9 @@ export default function createStory(RT, CHAR_DATA) {
           };
 
           await ctx.caption('彼处', '金风掠过云海，远山那边的城塔亮起灿烂灯火，看得清清楚楚！', tk, 120);
-          const t0 = ctx.clock;
           while (!lit) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await lightBeacon();
+            if (ctx.flags.AUTO) await lightBeacon();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -654,13 +655,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(560 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

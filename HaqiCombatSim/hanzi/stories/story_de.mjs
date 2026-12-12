@@ -189,6 +189,29 @@ export default function createStory(RT, CHAR_DATA) {
         if (a.t > 1.35) W.starArrows.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffe4ad';
+      g.lineWidth = 3.2;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Seal schematic: left "白" (radiant sun-pearl oval with dot/bar), right "勺" (curved ladle/arc with dot)
+      g.beginPath();
+      g.moveTo(29, 14); g.lineTo(24, 29);
+      g.roundRect?.(16, 30, 24, 46, 8);
+      if (!g.roundRect) g.rect(16, 30, 24, 46);
+      g.moveTo(19, 53); g.lineTo(37, 53);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(64, 15); g.quadraticCurveTo(56, 34, 48, 45);
+      g.moveTo(57, 36); g.quadraticCurveTo(84, 34, 80, 66);
+      g.quadraticCurveTo(78, 84, 65, 84);
+      g.stroke();
+      g.fillStyle = '#fff5d8';
+      g.beginPath(); g.arc(62, 57, 4, 0, TAU); g.fill();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const bow = layout.bow;
@@ -234,11 +257,11 @@ export default function createStory(RT, CHAR_DATA) {
       // Distant courtyard ridge & eaves silhouettes
       g.fillStyle = mixCol('#2c1716', '#121826', W.night);
       g.beginPath();
-      g.moveTo(200, 1080);
+      g.moveTo(200, camera.bottomEdge(1080, 0.72));
       g.lineTo(200, 680);
       g.quadraticCurveTo(700, 560, 1200, 635);
       g.quadraticCurveTo(1680, 540, 2200, 660);
-      g.lineTo(2200, 1080);
+      g.lineTo(2200, camera.bottomEdge(1080, 0.72));
       g.closePath();
       g.fill();
 
@@ -260,7 +283,7 @@ export default function createStory(RT, CHAR_DATA) {
       ground.addColorStop(0, mixCol('#3d2219', '#151c29', W.night));
       ground.addColorStop(1, '#120c0c');
       g.fillStyle = ground;
-      g.fillRect(200, gndY, 2000, 540);
+      camera.fillGround(g, gndY);
 
       // Wooden courtyard fence rail
       g.strokeStyle = mixCol('rgba(168,108,64,0.34)', 'rgba(130,150,185,0.22)', W.night);
@@ -470,27 +493,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.beginPath(); g.arc(50, 50, 68, 0, TAU); g.fill();
 
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffe4ad';
-          g.lineWidth = 3.2;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Seal schematic: left "白" (radiant sun-pearl oval with dot/bar), right "勺" (curved ladle/arc with dot)
-          g.beginPath();
-          g.moveTo(29, 14); g.lineTo(24, 29);
-          g.roundRect?.(16, 30, 24, 46, 8);
-          if (!g.roundRect) g.rect(16, 30, 24, 46);
-          g.moveTo(19, 53); g.lineTo(37, 53);
-          g.stroke();
-          g.beginPath();
-          g.moveTo(64, 15); g.quadraticCurveTo(56, 34, 48, 45);
-          g.moveTo(57, 36); g.quadraticCurveTo(84, 34, 80, 66);
-          g.quadraticCurveTo(78, 84, 65, 84);
-          g.stroke();
-          g.fillStyle = '#fff5d8';
-          g.beginPath(); g.arc(62, 57, 4, 0, TAU); g.fill();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -517,10 +521,10 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           // Silk banner card
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(34,22,19,0.88)';
           g.strokeStyle = 'rgba(244,166,74,0.65)';
           g.lineWidth = 2.5;
@@ -582,11 +586,10 @@ export default function createStory(RT, CHAR_DATA) {
               fire();
             }
           };
-          const t0 = ctx.clock;
           while (!shot) {
             ctx.state.drawPull = lerp(ctx.state.drawPull, 0.5 + 0.28 * Math.sin(ctx.clock * 0.004), 0.08);
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6500) shot = true;
+            if (ctx.flags.AUTO) shot = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -637,15 +640,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '左边一点明白，右边一笔勾勒，合成一个“的”字。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) {
-              ctx.state.kaiProg[i] = clamp(t * n - i * 0.75);
-            }
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => {
             ctx.state.kaiAlpha = 1 - t;
           }, tk);

@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { buildSync } from 'esbuild';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { RUNTIME_VERSION, formatRuntimeTag, sha256Short } from '../hanzi/runtime/version.mjs';
 import { PERF_BUDGET } from '../hanzi/runtime/perf.js';
@@ -17,15 +18,6 @@ const hanziDir = path.join(root, 'hanzi');
 const runtimeDir = path.join(hanziDir, 'runtime');
 const storiesDir = path.join(hanziDir, 'stories');
 
-const CORE_MODULE_ORDER = [
-  'lifecycle.js',
-  'layout.js',
-  'writing.js',
-  'audio.js',
-  'perf.js',
-  'runner.js',
-];
-
 export const RUNTIME_SHARED_UI_TEXTS = [
   '开始',
   '暂停',
@@ -34,6 +26,10 @@ export const RUNTIME_SHARED_UI_TEXTS = [
   '开启声音',
   '重播',
   '看示范',
+  '完整故事', '快速复习', '字形演变', '直接描红', '自动播放',
+  '看这一笔', '完整示范', '重新练习', '声音', '环境声', '交互音效', '朗读',
+  '可以先看这一笔，再自己写', '写好了，再试一次吧', '播放方式', '故事进度',
+  '看笔尖光点走过每一笔', '从这一笔的红点开始哦', '顺着虚线方向写到箭头附近即可',
   '写字',
 ];
 
@@ -43,16 +39,17 @@ export function getCanonicalProtocolTag(baseDir = root) {
 }
 
 export function bundleCoreRuntime(baseDir = root) {
-  const parts = [];
-  for (const file of CORE_MODULE_ORDER) {
-    let src = fs.readFileSync(path.join(baseDir, 'hanzi/runtime', file), 'utf8').replace(/\r\n/g, '\n');
-    // Strip relative ESM imports/exports cleanly into single IIFE scope.
-    src = src.replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '');
-    src = src.replace(/^export\s+(?=(?:const|let|var|function|async\s+function|class)\b)/gm, '');
-    parts.push(`/* --- runtime/${file} --- */\n${src.trim()}`);
-  }
-  const body = `// hanzi-runtime core@${RUNTIME_VERSION} (bundled inline, zero external deps)\nwindow.HanziRuntime = (() => {\n'use strict';\n${parts.join('\n\n')}\nreturn {\n  version: '${RUNTIME_VERSION}',\n  TAU, clamp, lerp, smooth, bump, ease, mulberry32, parseCol, mixCol, Cancelled,\n  readRuntimeFlags, createLifecycle, readSafeArea, createCamera,\n  DIFFICULTY_PRESETS, resolveDifficulty, densify, resamplePoly, mmahToLocal, prepareMedians,\n  BOARD_STYLES, drawWritingBoard, drawMmahGlyph, drawTraceGuide, drawCinnabarSeal, createStrokeTracer,\n  NOTE, PENTA, createSound, PERF_BUDGET, createPerfSampler, evaluateBudget, mountHanziStory,\n};\n})();`;
-  return formatRuntimeTag('core', body);
+  // Bundle only project modules. Standalone pages need no loader or vendor script.
+  const result = buildSync({
+    absWorkingDir: baseDir,
+    stdin: {
+      contents: "import * as runtime from './index.js'; window.HanziRuntime = { ...runtime, version: '" + RUNTIME_VERSION + "' };",
+      resolveDir: path.join(baseDir, 'hanzi/runtime'),
+    },
+    write: false, bundle: true, platform: 'browser', format: 'iife',
+    target: 'es2020', charset: 'utf8', minify: true, lineLimit: 180,
+  });
+  return formatRuntimeTag('core', result.outputFiles[0].text);
 }
 
 const PROTOCOL_SCRIPT_RE = /<script(?:\s+data-haqi-runtime="[^"]*"(?:\s+data-haqi-sha256="[^"]*")?)?\s*>\s*\/\/ Haqi H5 protocol v1[\s\S]*?<\/script>/;
@@ -106,13 +103,13 @@ function buildLicenseComment(baseDir, glyph) {
   return `<!-- ${text.replaceAll('-->', '-- >')} -->`;
 }
 
-export function renderV2StoryHtml(storyModuleSource, storyMeta, { baseDir = root } = {}) {
+export function renderV2StoryHtml(storyModuleSource, storyMeta, { baseDir = root, coreTag = bundleCoreRuntime(baseDir) } = {}) {
   const chars = JSON.parse(fs.readFileSync(path.join(baseDir, 'hanzi/data/characters.json'), 'utf8'));
   const charEntry = chars.characters[storyMeta.glyph];
   if (!charEntry) throw new Error(`Character '${storyMeta.glyph}' not found in hanzi/data/characters.json`);
 
   const protocolTag = getCanonicalProtocolTag(baseDir);
-  const coreTag = bundleCoreRuntime(baseDir);
+  const playerCss = fs.readFileSync(path.join(baseDir, 'hanzi/runtime/player.css'), 'utf8').replace(/\r\n/g, '\n');
   const licenseComment = buildLicenseComment(baseDir, storyMeta.glyph);
 
   const theme = {
@@ -125,7 +122,7 @@ export function renderV2StoryHtml(storyModuleSource, storyMeta, { baseDir = root
     ...(storyMeta.theme || {}),
   };
 
-  const progressItems = (storyMeta.scenes || []).map(s => `<li>${escapeHtml(s.label || s.title || s.id)}</li>`).join('');
+  const progressItems = (storyMeta.scenes || []).map(s => `<li role="button" tabindex="0">${escapeHtml(s.label || s.title || s.id)}</li>`).join('');
   const safeStrokeData = JSON.stringify({
     strokes: charEntry.strokes,
     medians: charEntry.medians,
@@ -164,18 +161,6 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--accent-hi);out
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 body.interact #stage,body.play #stage{cursor:pointer}
 body.trace #stage{cursor:crosshair}
-#brand{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;gap:9px;z-index:8;pointer-events:none;font-family:var(--kai);font-size:15px;letter-spacing:.22em;color:var(--paper);text-shadow:0 1px 10px rgba(0,0,0,.7)}
-#brand .seal{background:var(--cinnabar);color:#fff6e8;border-radius:3px;padding:4px 6px 3px;font-size:15px;line-height:1;letter-spacing:0}
-#progress{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;list-style:none;margin:0;padding:0;gap:clamp(8px,1.8vw,20px);z-index:10;opacity:0;transition:opacity .6s;pointer-events:none}
-#progress::before{content:"";position:absolute;top:3px;left:12px;right:12px;height:1px;background:rgba(233,198,132,.28)}
-body.started #progress{opacity:1}
-#progress li{position:relative;font-family:var(--kai);font-size:13px;letter-spacing:.08em;padding-top:12px;color:rgba(244,236,217,.58);white-space:nowrap}
-#progress li::before{content:"";position:absolute;top:0;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:rgba(233,198,132,.34)}
-#progress li.done{color:var(--paper)}#progress li.done::before{background:var(--accent)}
-#progress li.on{color:var(--accent-hi);font-weight:600}#progress li.on::before{background:var(--accent-hi);transform:scale(1.45)}
-#controls{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;z-index:12;opacity:0;pointer-events:none;transition:opacity .5s}
-body.started #controls{opacity:1;pointer-events:auto}
-#controls button{font-family:var(--kai);font-size:14px;letter-spacing:.14em;color:var(--paper);background:rgba(14,24,38,.78);border:1px solid rgba(233,198,132,.46);border-radius:4px;padding:6px 11px}
 #hint{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;max-width:calc(100vw - 32px);top:max(58px,calc(env(safe-area-inset-top) + 46px));text-align:center;color:#fff4dd;opacity:0;transition:opacity .35s;pointer-events:none;z-index:9;padding:7px 18px 8px;border:1px solid rgba(233,198,132,.55);border-radius:22px;background:rgba(12,22,38,.88)}
 #hint span{font-family:var(--kai);font-size:clamp(14px,2vh,18px);letter-spacing:.08em}
 #hint.on{opacity:1}
@@ -187,7 +172,7 @@ body.started #controls{opacity:1;pointer-events:auto}
 .actions{display:flex;justify-content:center;gap:12px;margin-top:10px}
 .actions button{pointer-events:auto;font-family:var(--kai);letter-spacing:.18em;border-radius:4px}
 #action{font-size:16px;padding:8px 20px;color:#fff6e6;border:1px solid var(--accent);background:linear-gradient(180deg,#a4632a,#5e3312)}
-#demo{font-size:15px;padding:7px 16px;color:var(--ink);background:rgba(250,245,233,.94);border:1px solid rgba(138,74,28,.45)}
+.actions button:not(#action){font-size:15px;padding:7px 16px;color:var(--ink);background:rgba(250,245,233,.94);border:1px solid rgba(138,74,28,.45)}
 #note{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));font-size:11px;color:rgba(214,206,186,.68);z-index:4;pointer-events:none;max-width:48vw}
 #intro{position:fixed;inset:0;z-index:20;pointer-events:none;transition:opacity .8s,transform .8s}
 #intro.off{opacity:0;transform:scale(1.03)}#intro.off *{pointer-events:none!important}
@@ -200,32 +185,43 @@ body.started #controls{opacity:1;pointer-events:auto}
 .sub{font-family:var(--kai);font-size:clamp(14px,1.9vh,17px);color:#d5dae2;margin:2px 0 0;line-height:1.6}
 .btn-main{pointer-events:auto;margin-top:8px;font-family:var(--kai);font-size:clamp(18px,2.4vh,21px);letter-spacing:.35em;padding:10px 26px 10px 32px;color:#fff7ea;background:linear-gradient(180deg,#b06c2c,#5b3111);border:1px solid var(--accent);border-radius:4px}
 .meta{font-size:12px;color:#a9b4c2;margin:2px 0 0}
-body.portrait #brand,body.portrait #note{display:none}
-body.portrait #controls{top:max(56px,calc(env(safe-area-inset-top) + 46px))}
-body.portrait #hint{top:max(102px,calc(env(safe-area-inset-top) + 92px))}
-body.portrait #progress li{font-size:11px}
+body.portrait #note{display:none}
 @media (max-height:560px){.sub,.meta,#note{display:none}#caption{padding:8px 14px 6px}}
 @media (prefers-reduced-motion:reduce){#intro,#caption,#hint{transition-duration:.25s}}
+${playerCss}
 ${storyMeta.css || ''}
 </style>
 ${protocolTag}
 </head>
 <body>
 <canvas id="stage" tabindex="0" role="img" aria-label="${escapeHtml(storyMeta.ariaLabel || `${storyMeta.glyph}：${storyMeta.title}`)}"></canvas>
+<div id="boardArea" aria-hidden="true"></div>
+<header id="topbar">
 <div id="brand"><span class="seal">${escapeHtml(storyMeta.glyph)}</span>一字一画卷</div>
 <ol id="progress" aria-label="故事进度">${progressItems}</ol>
 <div id="controls">
   <button id="pause" type="button" aria-pressed="false">暂停</button>
   <button id="mute" type="button" aria-pressed="false">静音</button>
+  <details id="soundMenu">
+    <summary id="soundLabel">声音</summary>
+    <div>
+      <label><input id="ambience" type="checkbox" checked><span id="ambientLabel">环境声</span></label>
+      <label><input id="effects" type="checkbox" checked><span id="effectLabel">交互音效</span></label>
+      <label><input id="narration" type="checkbox" checked><span id="voice">朗读</span></label>
+    </div>
+  </details>
   <button id="replay" type="button">重播</button>
 </div>
+</header>
 <div id="hint" role="status"></div>
 <section id="caption" aria-live="polite" aria-atomic="true">
   <h2 id="capTitle"></h2>
   <p id="capText"></p>
   <div class="actions">
     <button id="action" type="button" hidden></button>
-    <button id="demo" type="button" hidden>看示范</button>
+    <button id="strokeDemo" type="button" hidden>看这一笔</button>
+    <button id="demo" type="button" hidden>完整示范</button>
+    <button id="retry" type="button" hidden>重新练习</button>
   </div>
 </section>
 <div id="note">${escapeHtml(storyMeta.note || '古字形为艺术示意，描红笔顺依规范楷书。')}</div>
@@ -235,7 +231,16 @@ ${protocolTag}
     <div class="pinyin">${escapeHtml(storyMeta.pinyin || charEntry.pinyin)}</div>
     <div class="mean">${escapeHtml(storyMeta.glyph)} · ${escapeHtml(storyMeta.title)}</div>
     <p class="sub">${escapeHtml(storyMeta.subtitle || '')}</p>
-    <button id="start" class="btn-main" type="button">开始</button>
+    <div class="startRow">
+      <select id="playMode" aria-label="播放方式">
+        <option value="story">完整故事</option>
+        <option value="review">快速复习</option>
+        <option value="glyph">字形演变</option>
+        <option value="write">直接描红</option>
+        <option value="auto">自动播放</option>
+      </select>
+      <button id="start" class="btn-main" type="button">开始</button>
+    </div>
     <p class="meta">${escapeHtml(storyMeta.meta || '规范笔顺描红 · 建议开启声音')}</p>
   </div>
 </div>
@@ -276,13 +281,14 @@ export async function listV2StoryModules(baseDir = root) {
 
 export async function buildV2Stories({ baseDir = root, checkOnly = false } = {}) {
   const modules = await listV2StoryModules(baseDir);
+  const coreTag = bundleCoreRuntime(baseDir);
   const results = [];
   const errors = [];
   for (const modPath of modules) {
     const source = fs.readFileSync(modPath, 'utf8');
     const mod = await import(pathToFileURL(modPath).href);
     const meta = typeof mod.default === 'function' ? mod.meta || mod.default({}, { strokes: [], medians: [], strokeNames: [], pinyin: '' }) : mod.default;
-    const html = renderV2StoryHtml(source, meta, { baseDir });
+    const html = renderV2StoryHtml(source, meta, { baseDir, coreTag });
     const relOut = meta.output || `hanzi/stories/built/hanzi_${meta.id}.html`;
     const outPath = path.resolve(baseDir, relOut);
     if (checkOnly) {
@@ -384,7 +390,9 @@ export async function extractAndCheckLocales({ baseDir = root, scanAll = false }
     for (const sc of meta.scenes || []) {
       addText(sc.label || sc.title, rel);
     }
-    const n = (meta.writing?.strokeNames || []).length;
+    const names = meta.writing?.strokeNames || [];
+    for (const name of names) addText(`${name}：从红点起笔，顺着虚线写`, rel);
+    const n = names.length;
     for (let i = 1; i <= n; i++) addText(`第 ${i} 笔，共 ${n} 笔。`, rel);
   }
 

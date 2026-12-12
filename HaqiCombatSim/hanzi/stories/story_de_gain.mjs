@@ -135,6 +135,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 545, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return state.walk; },
     createState() {
       return {
         walk: 0, // 0..1 stepping along footprints & cradling the scallop shell
@@ -179,6 +180,41 @@ export default function createStory(RT, CHAR_DATA) {
         p.life -= dt / 2100;
         if (p.life <= 0) W.pearls.splice(i, 1);
       }
+    },
+    drawSketch(g, W, opacity = 1) {
+      const stg = clamp(W.ancientStage);
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.lineWidth = 3.6;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+
+      // Left 彳 (walking footsteps) in cinnabar-brown
+      g.strokeStyle = '#9c3628';
+      g.beginPath();
+      g.moveTo(31, 18); g.lineTo(14, 34);
+      g.moveTo(32, 38); g.lineTo(12, 56);
+      g.moveTo(24, 48); g.lineTo(24, 86);
+      g.stroke();
+
+      // Upper-right 贝 (shell) -> 旦 (sunrise), lower-right 寸 (hand) in deep ink-brown
+      g.strokeStyle = '#332012';
+      g.beginPath();
+      g.rect(48, 17, 28, 27);
+      g.moveTo(48, 30); g.lineTo(76, 30);
+      if (stg < 0.5) {
+        // Shell tentacles at base of 贝
+        g.moveTo(54, 44); g.lineTo(48, 52);
+        g.moveTo(70, 44); g.lineTo(76, 52);
+      } else {
+        // Horizon line of 旦
+        g.moveTo(42, 52); g.lineTo(86, 52);
+      }
+      g.moveTo(40, 65); g.lineTo(88, 65);
+      g.moveTo(70, 55); g.lineTo(70, 88); g.lineTo(60, 82);
+      g.moveTo(50, 74); g.lineTo(57, 81);
+      g.stroke();
+      g.restore();
     },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
@@ -261,8 +297,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.beginPath();
         g.moveTo(220, 588 + tide);
         g.quadraticCurveTo(1200, 538 - tide, 2180, 602 + tide);
-        g.lineTo(2180, 1080);
-        g.lineTo(220, 1080);
+        g.lineTo(2180, camera.bottomEdge(1080));
+        g.lineTo(220, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
@@ -391,39 +427,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
 
         if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage);
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineWidth = 3.6;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-
-          // Left 彳 (walking footsteps) in cinnabar-brown
-          g.strokeStyle = '#9c3628';
-          g.beginPath();
-          g.moveTo(31, 18); g.lineTo(14, 34);
-          g.moveTo(32, 38); g.lineTo(12, 56);
-          g.moveTo(24, 48); g.lineTo(24, 86);
-          g.stroke();
-
-          // Upper-right 贝 (shell) -> 旦 (sunrise), lower-right 寸 (hand) in deep ink-brown
-          g.strokeStyle = '#332012';
-          g.beginPath();
-          g.rect(48, 17, 28, 27);
-          g.moveTo(48, 30); g.lineTo(76, 30);
-          if (stg < 0.5) {
-            // Shell tentacles at base of 贝
-            g.moveTo(54, 44); g.lineTo(48, 52);
-            g.moveTo(70, 44); g.lineTo(76, 52);
-          } else {
-            // Horizon line of 旦
-            g.moveTo(42, 52); g.lineTo(86, 52);
-          }
-          g.moveTo(40, 65); g.lineTo(88, 65);
-          g.moveTo(70, 55); g.lineTo(70, 88); g.lineTo(60, 82);
-          g.moveTo(50, 74); g.lineTo(57, 81);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -451,9 +456,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(16,40,56,0.93)';
           g.strokeStyle = 'rgba(255,208,115,0.82)';
           g.lineWidth = 2.6;
@@ -511,7 +516,6 @@ export default function createStory(RT, CHAR_DATA) {
 
           let step = 0;
           let busy = false;
-          let idleSince = ctx.clock;
 
           const stepForward = async () => {
             if (busy || step >= 3) return;
@@ -524,13 +528,11 @@ export default function createStory(RT, CHAR_DATA) {
             await ctx.tween(420 * ctx.flags.motionScale, t => {
               ctx.state.walk = lerp(from, to, ease.out(t));
             }, tk);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('拾起沙滩珍珠贝', () => ctx.bg(stepForward()));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') {
               c.bg(stepForward());
             } else if (ev.type === 'move') {
@@ -542,7 +544,7 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.caption('拾贝', '轻轻一点，顺着海边脚印走上前，把发光的珍珠彩贝捧进手心。', tk, 120);
           while (step < 3 && ctx.state.walk < 0.98) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) {
+            if (!busy && ctx.flags.AUTO) {
               await stepForward();
             }
           }
@@ -580,10 +582,9 @@ export default function createStory(RT, CHAR_DATA) {
           };
 
           await ctx.caption('收获', '彩贝轻轻开启，温润珠光照亮笑脸，勤快迈步就会有满满的收获！', tk, 120);
-          const t0 = ctx.clock;
           while (!opened) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await revealPearl();
+            if (ctx.flags.AUTO) await revealPearl();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -606,13 +607,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(560 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(950 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

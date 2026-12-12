@@ -163,7 +163,15 @@ export function createDictionaryView(root,cb){
             const iframe=el('iframe');iframe.title=e.text+'的动画故事';iframe.sandbox='allow-scripts allow-same-origin';iframe.referrerPolicy='no-referrer';iframe.src=e.animation;
             const uiLocale=displayLocale()||document.documentElement.lang||'zh-CN',pair=learningPair(),subLocale=pair?.enabled&&pair.target&&pair.target!=='zh-CN'?pair.target:uiLocale;
             const translate=(text,loc)=>loc&&loc!=='zh-CN'?(textFor(text,loc)!==text?textFor(text,loc):loc===uiLocale?tr(text):text):text;
-            disconnectAnimation=connectHanziAnimation(iframe,{entryId:e.id,sessionId:`dictionary:${++animationSerial}`,locale:uiLocale,subtitleLocale:subLocale,translate,onWritten:()=>{note.textContent='笔顺完成了。';cb.animationWrite?.();},onComplete:()=>{}});
+            disconnectAnimation=connectHanziAnimation(iframe,{
+                entryId:e.id,sessionId:`dictionary:${++animationSerial}`,locale:uiLocale,subtitleLocale:subLocale,translate,
+                onDismiss:dismissFrame,
+                onWritten:({mode})=>{
+                    if(mode==='demo')return;
+                    note.textContent='笔顺完成了。';
+                    cb.animationWrite?.();
+                },
+            });
             iframe.onload=()=>{note.textContent='动画是艺术联想。关闭后可继续练习。';};iframe.onerror=()=>{note.textContent='动画暂不可用，关闭后仍可继续练习。';};holder.append(note);shell.append(holder);frame=holder;for(const child of shell.children)if(child!==holder){child.inert=true;child.setAttribute('aria-hidden','true');}dismissPlayer=showHanziAnimation(iframe,{close:dismissFrame});
         }));
         practice.append(el('h3','',phase==='learn'?'先认识，再试一试':mode==='write'?'按笔顺写一写':mode==='spell'?'回忆拼写':'选出它的意思'));

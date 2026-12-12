@@ -2,7 +2,7 @@
 
 汉字互动故事（`hanzi/hanzi_*.html`）设计为可独立运行的单文件 H5 页面：
 - **独立打开或嵌入外网其他产品**：当 `window.parent === window` 或父页面未实现本协议时，页面保持完整中文体验，不报错、不阻塞、不依赖外部运行时。
-- **嵌入魔法哈奇（字源岛任务 & 汉字字典）**：通过 `window.parent.postMessage` 与宿主通信（宿主桥接模块为 [`js/hanzi_animation_bridge.js`](../js/hanzi_animation_bridge.js)），实现多语言字幕/UI 翻译与书写/完播任务结算。
+- **嵌入魔法哈奇（字源岛任务与汉字字典）**。页面通过 `window.parent.postMessage` 与[宿主桥接模块](../js/hanzi/hanzi_animation_bridge.js)通信，实现多语言字幕、界面翻译、书写与完播任务结算。
 
 ## 1. 握手与安全校验
 
@@ -74,12 +74,13 @@
      "channel": "haqi-hanzi",
      "version": 1,
      "type": "written",
+     "mode": "manual",
      "entryId": "hanzi-men",
      "sessionId": "hanzi-anim-1"
    }
    ```
-   - 当用户在动画内完成描字/书写阶段（或如 `hanzi_guo.html` 完成楷体/简体书写阶段 `sceneJian`）时，调用 `window.haqiHanziWritten()` 发送 `type: 'written'`。
-   - **字源岛（文字记忆）**与**汉字字典**收到 `type: 'written'` 后，立即将该字的书写练习判定为完成（触发写字完成结算与奖励）。
+   - V2 全字写完后调用 `window.haqiHanziWritten(mode)`。独立书写为 `manual`，看过单笔示范并自己写完为 `assisted`，用完整示范代写了任意一笔为 `demo`。仅看单笔示范不会推进笔顺。旧故事可以省略 `mode`，原有完成语义保留。
+   - 宿主收到 `onWritten({ mode })`。字典和词卡练习忽略 `demo`。同一会话先看完整示范，再点「重新练习」写完，仍可收到一次手写回调。重复的示范和手写消息分别去重。只需要观看故事的宿主可单独决定如何使用这两个事件。
 
 2. **故事尾声完成（Child -> Parent）**
    ```json
@@ -91,8 +92,13 @@
      "sessionId": "hanzi-anim-1"
    }
    ```
-   - 当动画真正到达结尾尾声（`sceneFinale` / `sFinale` / `finale`）时调用 `window.haqiHanziComplete()` 发送 `type: 'completed'`（若此前未发送 `written` 会自动先补发 `written`）。
+   - V2 只有在本轮经过写字且到达尾声后，才调用 `window.haqiHanziComplete()`。直接描红只发 `written`。快速复习、仅看字形或跳到写字之后不发完成消息。自动播放会发 `written`（`mode: 'demo'`）和 `completed`。完播本身不能作为独立手写的依据。
+   - 重播、切换模式、重新练习和跳幕会重置子页本轮事件。重新握手只重发本轮已有事件。旧页直接调用 `haqiHanziComplete()` 时，协议保留先补发无模式 `written` 的兼容行为。
    - 严禁在片头循环（`introPlay`）、加载、翻译或跳过时调用 `haqiHanziWritten()` 或 `haqiHanziComplete()`。
+
+3. **退出动画（Child -> Parent）**
+
+   V2 内嵌页获得焦点后按 Esc，会通过同一会话发送 `type: 'dismiss'`。展开声音菜单时优先收起菜单。字典与词卡的 `onDismiss` 关闭播放器并返回练习页，退出本身不产生任何完成事件。
 
 ## 4. 本地映射与兼容性
 

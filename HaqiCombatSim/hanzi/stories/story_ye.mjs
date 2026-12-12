@@ -211,6 +211,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 545, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return (state.rightWater - 0.12) / 0.88; },
     createState() {
       return {
         pour: 0,
@@ -282,6 +283,36 @@ export default function createStory(RT, CHAR_DATA) {
         if (rp.life <= 0) W.ripples.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      const stg = clamp(W.ancientStage); // 0 = bronze pictograph, 1 = small seal
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = mixCol('#8a4622', '#5b2e18', stg);
+      g.lineWidth = 4.2;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      // Upper curved spout & cross-arm -> 横折钩
+      g.moveTo(16, lerp(44, 48, stg));
+      g.quadraticCurveTo(50, lerp(28, 34, stg), 74, 40);
+      g.quadraticCurveTo(80, 56, 62, 62);
+      // Central vertical stem -> 竖
+      g.moveTo(47, 18);
+      g.lineTo(47, 68);
+      // Sweeping vessel base & upturned spout tail -> 竖弯钩
+      g.moveTo(28, 28);
+      g.lineTo(28, 72);
+      g.quadraticCurveTo(32, 86, 86, 81);
+      g.lineTo(84, 65);
+      g.stroke();
+
+      // Cinnabar spout highlight dot showing direction of pouring flow
+      g.fillStyle = `rgba(200,75,54,${(0.75 * (1 - stg * 0.3)).toFixed(3)})`;
+      g.beginPath();
+      g.arc(85, 65, 2.8, 0, TAU);
+      g.fill();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -319,8 +350,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.moveTo(220, st.cy + 30);
         g.quadraticCurveTo(720, st.cy - 220, 1200, st.cy - 150);
         g.quadraticCurveTo(1680, st.cy - 230, 2180, st.cy + 30);
-        g.lineTo(2180, 1080);
-        g.lineTo(220, 1080);
+        g.lineTo(2180, camera.bottomEdge(1080));
+        g.lineTo(220, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
@@ -364,7 +395,7 @@ export default function createStory(RT, CHAR_DATA) {
         stoneGrad.addColorStop(0.45, '#13282f');
         stoneGrad.addColorStop(1, '#0b191e');
         g.fillStyle = stoneGrad;
-        g.fillRect(220, st.cy + 25, 1960, 440);
+        camera.fillGround(g, st.cy + 25);
         g.strokeStyle = 'rgba(132,204,196,0.18)';
         g.lineWidth = 2;
         g.beginPath();
@@ -630,34 +661,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
 
         if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage); // 0 = bronze pictograph, 1 = small seal
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = mixCol('#8a4622', '#5b2e18', stg);
-          g.lineWidth = 4.2;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          // Upper curved spout & cross-arm -> 横折钩
-          g.moveTo(16, lerp(44, 48, stg));
-          g.quadraticCurveTo(50, lerp(28, 34, stg), 74, 40);
-          g.quadraticCurveTo(80, 56, 62, 62);
-          // Central vertical stem -> 竖
-          g.moveTo(47, 18);
-          g.lineTo(47, 68);
-          // Sweeping vessel base & upturned spout tail -> 竖弯钩
-          g.moveTo(28, 28);
-          g.lineTo(28, 72);
-          g.quadraticCurveTo(32, 86, 86, 81);
-          g.lineTo(84, 65);
-          g.stroke();
-
-          // Cinnabar spout highlight dot showing direction of pouring flow
-          g.fillStyle = `rgba(200,75,54,${(0.75 * (1 - stg * 0.3)).toFixed(3)})`;
-          g.beginPath();
-          g.arc(85, 65, 2.8, 0, TAU);
-          g.fill();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -685,9 +690,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(246,244,236,0.95)';
           g.strokeStyle = '#c89b54';
           g.lineWidth = 3;
@@ -747,7 +752,6 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.hint('倾注清泉点双灯');
 
           let busy = false;
-          let idleSince = ctx.clock;
           const pourStep = async delta => {
             if (busy || ctx.state.rightWater >= 0.99) return;
             busy = true;
@@ -760,13 +764,11 @@ export default function createStory(RT, CHAR_DATA) {
               ctx.state.pour = lerp(fromP, 1, ease.out(t));
               ctx.state.rightWater = lerp(fromW, toW, ease.out(t));
             }, tk);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('倾注清泉点双灯', () => ctx.bg(pourStep(0.45)));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') {
               c.bg(pourStep(0.45));
             } else if (ev.type === 'move' && c.state.rightWater < 1) {
@@ -780,7 +782,7 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.caption('分泉', '轻轻一点，倾下竹杓里的清泉，让右边的莲花水灯也一起亮起来。', tk, 120);
           while (ctx.state.rightWater < 0.98) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3600)) {
+            if (!busy && ctx.flags.AUTO) {
               await pourStep(0.48);
             }
           }
@@ -823,10 +825,9 @@ export default function createStory(RT, CHAR_DATA) {
           };
 
           await ctx.caption('同亮', '清泉潺潺注满石盆，右边的莲灯也绽放金光，一左一右同样明亮！', tk, 120);
-          const t0 = ctx.clock;
           while (!litDone) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await ignite();
+            if (ctx.flags.AUTO) await ignite();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -854,13 +855,8 @@ export default function createStory(RT, CHAR_DATA) {
           }, tk);
 
           // Evolve Small Seal -> Standard Kaishu strokes on Xuan board
-          await ctx.tween(920 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.65);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           // Fade only preview ink while keeping plateAlpha = 1 so sWrite transitions without a dark flash!
           await ctx.tween(260 * ctx.flags.motionScale, t => {
             ctx.state.kaiAlpha = 1 - t;

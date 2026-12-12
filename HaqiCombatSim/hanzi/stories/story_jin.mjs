@@ -153,6 +153,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 535, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return (state.heat - 0.12) / 0.88; },
     createState() {
       return {
         heat: 0.12,
@@ -222,6 +223,38 @@ export default function createStory(RT, CHAR_DATA) {
         if (W.rings[i].t >= 1) W.rings.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      const stg = clamp(W.ancientStage);
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Top furnace roof (亼/人)
+      g.strokeStyle = '#7c4d18';
+      g.lineWidth = 4.2;
+      g.beginPath();
+      g.moveTo(50, 14);
+      g.lineTo(18, lerp(42, 46, stg));
+      g.moveTo(50, 14);
+      g.lineTo(82, lerp(42, 46, stg));
+      // Inner crossbars & central vertical (土)
+      g.moveTo(33, 46);
+      g.lineTo(67, 46);
+      g.moveTo(30, 62);
+      g.lineTo(70, 62);
+      g.moveTo(50, 46);
+      g.lineTo(50, 84);
+      g.moveTo(18, 84);
+      g.lineTo(82, 84);
+      g.stroke();
+      // Two cinnabar-gold ore nuggets flanking the central shaft
+      g.fillStyle = '#c8472e';
+      g.beginPath();
+      g.ellipse(34, 73, 4.2, 5.2, -0.35, 0, TAU);
+      g.ellipse(66, 73, 4.2, 5.2, 0.35, 0, TAU);
+      g.fill();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -272,7 +305,7 @@ export default function createStory(RT, CHAR_DATA) {
         earth.addColorStop(0.4, '#271d17');
         earth.addColorStop(1, '#16100d');
         g.fillStyle = earth;
-        g.fillRect(180, st.cy - 12, 2040, 440);
+        camera.fillGround(g, st.cy - 12);
 
         // Shimmering gold ore specks buried in strata
         for (const sp of W.specks) {
@@ -428,36 +461,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
 
         if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage);
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Top furnace roof (亼/人)
-          g.strokeStyle = '#7c4d18';
-          g.lineWidth = 4.2;
-          g.beginPath();
-          g.moveTo(50, 14);
-          g.lineTo(18, lerp(42, 46, stg));
-          g.moveTo(50, 14);
-          g.lineTo(82, lerp(42, 46, stg));
-          // Inner crossbars & central vertical (土)
-          g.moveTo(33, 46);
-          g.lineTo(67, 46);
-          g.moveTo(30, 62);
-          g.lineTo(70, 62);
-          g.moveTo(50, 46);
-          g.lineTo(50, 84);
-          g.moveTo(18, 84);
-          g.lineTo(82, 84);
-          g.stroke();
-          // Two cinnabar-gold ore nuggets flanking the central shaft
-          g.fillStyle = '#c8472e';
-          g.beginPath();
-          g.ellipse(34, 73, 4.2, 5.2, -0.35, 0, TAU);
-          g.ellipse(66, 73, 4.2, 5.2, 0.35, 0, TAU);
-          g.fill();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -485,9 +490,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(251,243,224,0.96)';
           g.strokeStyle = '#d4a348';
           g.lineWidth = 3;
@@ -543,7 +548,6 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.mode('interact');
           ctx.hint('拉动风箱熔炼金矿');
           let busy = false;
-          let idleSince = ctx.clock;
 
           const burstSparks = () => {
             const st = ctx.layout.stage;
@@ -570,20 +574,18 @@ export default function createStory(RT, CHAR_DATA) {
             await ctx.tween(480 * ctx.flags.motionScale, t => {
               ctx.state.heat = lerp(from, to, ease.out(t));
             }, tk);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('拉动风箱熔炼金矿', () => ctx.bg(stoke()));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') c.bg(stoke());
           };
 
           await ctx.caption('熔炼', '轻轻一点，鼓风升温熔化矿石，看金液汇流进青铜钟模里。', tk, 120);
           while (ctx.state.heat < 0.98) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) await stoke();
+            if (!busy && ctx.flags.AUTO) await stoke();
           }
           ctx.state.heat = 1;
           ctx.action(null);
@@ -622,10 +624,9 @@ export default function createStory(RT, CHAR_DATA) {
           this.onPointer = (c, ev) => { if (ev.type === 'down') c.bg(strike()); };
 
           await ctx.caption('鸣钟', '铜钟脱模悬上木架，轻轻一敲，浑厚清亮的金音回荡山谷！', tk, 120);
-          const t0 = ctx.clock;
           while (!struck) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await strike();
+            if (ctx.flags.AUTO) await strike();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -648,13 +649,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(540 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(940 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

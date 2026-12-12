@@ -133,6 +133,23 @@ export default function createStory(RT, CHAR_DATA) {
         if (em.life <= 0) W.embers.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffe5a8';
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(32, 16); g.lineTo(16, 44); g.moveTo(30, 28); g.lineTo(44, 28); g.lineTo(22, 58);
+      g.moveTo(52, 34); g.lineTo(82, 34); g.moveTo(64, 16); g.lineTo(48, 56); g.moveTo(66, 36); g.lineTo(86, 56);
+      g.moveTo(22, 72); g.lineTo(16, 86);
+      g.moveTo(40, 72); g.lineTo(42, 86);
+      g.moveTo(60, 72); g.lineTo(62, 86);
+      g.moveTo(78, 72); g.lineTo(84, 86);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -164,7 +181,7 @@ export default function createStory(RT, CHAR_DATA) {
         g.beginPath();
         g.moveTo(240, st.cy + 10);
         g.quadraticCurveTo(1200, st.cy - 45, 2160, st.cy + 10);
-        g.lineTo(2160, 1080); g.lineTo(240, 1080); g.closePath(); g.fill();
+        g.lineTo(2160, camera.bottomEdge(1080)); g.lineTo(240, camera.bottomEdge(1080)); g.closePath(); g.fill();
 
         const halo = g.createRadialGradient(st.cx, st.cy - 55, 16, st.cx, st.cy - 55, 340);
         halo.addColorStop(0, `rgba(255,155,66,${(0.18 + fr * 0.55).toFixed(3)})`);
@@ -215,21 +232,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffe5a8';
-          g.lineWidth = 3.5;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          g.moveTo(32, 16); g.lineTo(16, 44); g.moveTo(30, 28); g.lineTo(44, 28); g.lineTo(22, 58);
-          g.moveTo(52, 34); g.lineTo(82, 34); g.moveTo(64, 16); g.lineTo(48, 56); g.moveTo(66, 36); g.lineTo(86, 56);
-          g.moveTo(22, 72); g.lineTo(16, 86);
-          g.moveTo(40, 72); g.lineTo(42, 86);
-          g.moveTo(60, 72); g.lineTo(62, 86);
-          g.moveTo(78, 72); g.lineTo(84, 86);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -255,9 +259,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(18,19,40,0.92)';
           g.strokeStyle = 'rgba(255,155,66,0.74)';
           g.lineWidth = 2.5;
@@ -315,10 +319,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('跃焰', '轻轻一点，升起温暖明亮的四簇小火苗，照亮四周山野的草木。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -349,13 +352,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '古字底下四点正是跳动的火焰，本为“燃”字，后来用来表示如此与“自然”的“然”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

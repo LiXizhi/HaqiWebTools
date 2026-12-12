@@ -15222,9 +15222,9 @@ Word · 回忆拼写||Word · Recall Spelling
 暮色矿山脚下，褐土深处闪着两粒金星，炉膛炭火正静静等待。||At the foot of the dusk mineral hills, two flecks of gold glint deep in the earth beside a waiting hearth.
 轻轻一点，鼓风升温熔化矿石，看金液汇流进青铜钟模里。||Tap gently to fan the flames, melting the ore so molten gold flows into the bronze bell mold.
 铜钟脱模悬上木架，轻轻一敲，浑厚清亮的金音回荡山谷！||The cast bell hangs on its timber rack; one gentle strike sends rich, resonant gold tones across the valley!
-金文上面像炉盖，下面土中藏着两点金矿，凝炼成端正的“金”。||In bronze script, a roof arches over earth holding two gleaming ore nuggets—refined into the balanced character 金.
-金一共八笔：先写顶上人字盖，再写两横一竖、左右点撇，最后长横稳稳托底。||金 has eight strokes: begin with the roof top, then two horizontals, center vertical, left dot, right flick, and the steady base stroke.
-写好了！金，金光的金，百炼成金的金。||Well written! 金—the gold of golden light, refined a hundred times.
+金文上面像炉盖，下面土中藏着两点金矿，凝炼成端正的“金”。||In the old bronze script, the top looks like a furnace lid. Two flecks of ore lie in the earth below. Watch them form jīn, meaning gold.
+金一共八笔：先写顶上人字盖，再写两横一竖、左右点撇，最后长横稳稳托底。||Jīn takes eight strokes. Draw the roof, two horizontal strokes and a vertical one. Add a dot on the left and a slant on the right. Finish with a long line across the base.
+写好了！金，金光的金，百炼成金的金。||Well done! You wrote jīn, the gold in a golden glow and the gold we refine again and again.
 金光：像熔金与晨阳一样明亮耀眼。||Golden Light: radiant as molten gold and morning sun.
 金秋：秋风送爽、稻果金黄的丰收季节。||Golden Autumn: crisp autumn breezes and golden harvest fields.
 真金：经得起考验的珍贵品质。||True Gold: precious character that stands every test.
@@ -15234,7 +15234,7 @@ Word · 回忆拼写||Word · Recall Spelling
 清流分支穿行山谷，如同血脉在身中生生不息、节律平稳。||Clear streams branch through the valley like vessels coursing steadily through the body.
 汉字互动故事 · 医道文化||Interactive Hanzi Story · Healing Culture
 九笔规范描红 · 宣纸米字格 · 建议开启声音||9-Stroke Guided Tracing · Xuan Paper Grid · Sound On Recommended
-左从月（肉月旁）表身体，右从永象水流长远分支之形；江河与律动波纹为教学意境，书写依规范楷书。||Left 月 (flesh radical) signifies the body, right 永 depicts long branching waterways; rivers and pulse ripples illustrate the meaning while tracing follows standard Kaishu.
+左从月（肉月旁）表身体，右从永象水流长远分支之形；江河与律动波纹为教学意境，书写依规范楷书。||The left part stands for the body. On the right, yǒng looks like a branching stream. Rivers and ripples help us picture a pulse. Trace the character in standard regular script.
 通脉||Channel
 听脉||Pulse
 疏通清泉流过支流||Guide the clear spring through its branching streams
@@ -15243,9 +15243,9 @@ Word · 回忆拼写||Word · Recall Spelling
 明月照耀青黛山谷，一道源泉从石巅汇下，静静流向四通八达的河道。||Under a bright moon above dark blue ridges, a mountain spring gathers and flows into branching channels.
 轻轻一点，引开河道清泉，看银蓝水脉顺着支流源源不断奔向前方。||Tap gently to open the channels and watch silver-jade streams flow smoothly down every branch.
 水面泛起一圈圈温暖均匀的涟漪，像指尖轻触时沉稳有力的心跳节拍！||Warm, even ripples radiate across the water—like a calm, steady heartbeat beneath gentle fingertips!
-左边肉月旁代表身体，右边永字像长流分支的水脉，合起来就是“脉”。||The left flesh radical stands for the body, and right 永 echoes branching streams—together forming 脉.
-脉一共九笔：先写左边的月字旁，再写右边的永字，一笔一画流转连贯。||脉 has nine strokes: write the left 月 radical first, then the flowing 永 on the right.
-写好了！脉，山脉的脉，脉搏的脉。||Well written! 脉—the range of mountains and the beat of a pulse.
+左边肉月旁代表身体，右边永字像长流分支的水脉，合起来就是“脉”。||The left side stands for the body. On the right, yǒng looks like a river branching out. Together they form mài, meaning pulse.
+脉一共九笔：先写左边的月字旁，再写右边的永字，一笔一画流转连贯。||Mài takes nine strokes. Start with the moon-shaped part on the left, then write yǒng on the right. Let each stroke flow smoothly.
+写好了！脉，山脉的脉，脉搏的脉。||Well done! You wrote mài, as in shānmài (mountain range) and màibó (pulse).
 山脉：连绵不断、彼此相连的群山脊线。||Mountain Range: linked mountain ridges stretching far across the land.
 水脉：滋养大地的源泉与支流河网。||Waterways: springs and branching rivers that nourish the earth.
 脉搏：身体里从容跳动的生命节律。||Pulse: the calm, rhythmic beat of life within the body.
@@ -15263,9 +15263,9 @@ Word · 回忆拼写||Word · Recall Spelling
 破晓青绿山谷里，一泓温润山泉静静冒着轻烟，松枝沾满晨露。||In the celadon valley at daybreak, a warm mountain spring breathes light vapor beneath dew-laden pines.
 轻轻一点，像深呼吸一样迎着朝阳，看三层青白云气袅袅升起。||Tap gently as if taking a deep morning breath, watching three jade-white mist bands rise gracefully.
 三道云气随清风舒展回环，整座山谷都透出清爽通畅的生机！||Three mist ribbons swirl smoothly on the breeze, filling the whole valley with fresh vitality!
-古字里的三道云纹就是流动的空气与云气，舒展收笔成了“气”。||The three cloud ribbons in ancient script depict flowing air and mist, curving into the character 气.
-气一共四笔：先写短撇和上面两横，最后一笔横斜钩要写得舒展轻盈。||气 has four strokes: start with a short slant and two horizontals, then finish with a graceful sweeping curved hook.
-写好了！气，节气的气，元气满满的气。||Well written! 气—the气 of solar terms and bright everyday vitality.
+古字里的三道云纹就是流动的空气与云气，舒展收笔成了“气”。||Three wisps of cloud in the ancient character stand for moving air and mist. Watch them stretch into qì, meaning air.
+气一共四笔：先写短撇和上面两横，最后一笔横斜钩要写得舒展轻盈。||Qì takes four strokes. Begin with a short leftward slant, then draw two horizontal lines. Finish with a light sweep down into a hook.
+写好了！气，节气的气，元气满满的气。||Well done! You wrote qì, as in jiéqì (a solar term) and yuánqì mǎnmǎn (full of energy).
 节气：一年二十四节里天地气候的节拍。||Solar Terms: the 24 seasonal rhythms of heaven and earth across the year.
 元气：身心饱满、神采奕奕的好状态。||Vitality: a full, refreshed, spirited state of mind and body.
 和气：轻声细语、让人舒心的温柔脾气。||Harmony: gentle words and a warm, welcoming temperament.
@@ -15274,7 +15274,7 @@ Word · 回忆拼写||Word · Recall Spelling
 露采百草，幽香入药||Dewy Mountain Herbs, Steeped in Gentle Fragrance
 清晨露水沾湿山间百草，采入竹篮温火慢煎，清香飘满小院。||Morning dew glistens on hillside herbs gathered into a bamboo basket and gently steeped into herbal fragrance.
 汉字互动故事 · 本草文化||Interactive Hanzi Story · Herbal Heritage
-形声字，上从艹表草木本草、下从约表音（繁体作藥，从樂表舒缓调和）；采草煎香为教学意境，书写依规范楷书。||Phono-semantic character: top 艹 means herbs/plants and bottom 约 indicates pronunciation (traditional 藥 uses 樂 for soothing harmony); herb gathering illustrates the meaning while tracing follows standard Kaishu.
+形声字，上从艹表草木本草、下从约表音（繁体作藥，从樂表舒缓调和）；采草煎香为教学意境，书写依规范楷书。||The top of yào stands for plants. The lower part hints at the sound. The traditional form suggests soothing harmony. Gathering and brewing herbs helps us picture the meaning. Trace it in standard regular script.
 采草||Gather
 煎香||Steep
 采摘沾露青草放入竹篮||Gather dewy mountain herbs into the bamboo basket
@@ -15283,9 +15283,9 @@ Word · 回忆拼写||Word · Recall Spelling
 清晨山坡青草舒展，野菊与薄荷挂着晶莹露珠，小竹篮静静放在石阶旁。||On the morning slope, wild chrysanthemum and mint glisten with dew beside a woven bamboo basket.
 轻轻一点，采下新鲜青草装进竹篮，露珠折射出柔和晨光。||Tap gently to gather fresh herbs into the basket as dewdrops sparkle in the soft morning light.
 红泥小壶在微火上咕嘟轻响，清润草木香气化作丝带缓缓升腾！||The terracotta pot simmers softly over warm embers, sending ribbons of fresh herbal fragrance curling upward!
-上面的草字头代表自然本草，下面的约字提示读音，合起来就是“药”。||Top 艹 stands for natural herbs and bottom 约 hints at the sound—together forming 药.
-药一共九笔：先写上面的草字头，再写左下绞丝旁和右边勺字。||药 has nine strokes: start with the top grass radical 艹, then the silk radical on the left and 勺 on the right.
-写好了！药，草药的药，本草良药的药。||Well written! 药—the herb of botanical classics and thoughtful remedies.
+上面的草字头代表自然本草，下面的约字提示读音，合起来就是“药”。||The grass radical on top stands for herbs. The bottom gives a clue to the sound. Together they form yào, meaning medicine.
+药一共九笔：先写上面的草字头，再写左下绞丝旁和右边勺字。||Yào takes nine strokes. Write the grass radical on top, then the silk radical below on the left and sháo (spoon) on the right.
+写好了！药，草药的药，本草良药的药。||Well done! You wrote yào, as in cǎoyào (herbal medicine) and liángyào (a good remedy).
 草药：来自山林草木的天然本草药材。||Medicinal Herbs: natural plants gathered from mountains and forests.
 本草：古人记录百草性味的经典典籍。||Materia Medica: classic records of the nature and flavors of herbs.
 良药：对症相宜、助人康复的好药方。||Good Remedy: well-matched care that helps restore health.
@@ -15294,18 +15294,33 @@ Word · 回忆拼写||Word · Recall Spelling
 杏林暖灯，仁心济世||Warm Lanterns in the Apricot Grove, A Caring Heart
 暮色杏林亮起一盏暖灯，百子柜整洁有序，守护万家安康。||Warm lanterns glow in the dusk apricot grove beside a tidy herb cabinet watching over every household.
 汉字互动故事 · 常用第 482 字||Interactive Hanzi Story · Top 482 Character
-古文字“医”由盛具“匚”与细矢“矢”组成，寓意妥善收纳器具、精细施治；杏林暖灯为教学意境，书写依规范楷书。||Ancient script pairs the neat container 匚 with fine needle/arrow 矢, signifying tidy instruments and careful treatment; the apricot-grove lantern illustrates the theme while tracing follows standard Kaishu.
+古文字“医”由盛具“匚”与细矢“矢”组成，寓意妥善收纳器具、精细施治；杏林暖灯为教学意境，书写依规范楷书。||The ancient form of yī shows a case holding a slender arrow. In this story, it reminds us of carefully stored tools and gentle care. The apricot grove lights the scene. Trace it in standard regular script.
 点亮杏林檐下暖灯||Light the warm lanterns beneath the apricot-grove eaves
 打开整洁百子柜送出仁心暖光||Open the tidy herb cabinet to share warm caring light
 绽放杏林春暖||Warm the Apricot Grove
 晚霞渐褪的杏花小院里，青瓦医馆檐下挂着纸灯笼，满树杏花轻轻摇曳。||In the twilight apricot courtyard, paper lanterns hang under dark tiled eaves while blossoms sway gently.
 轻轻一点，点亮檐下暖黄纸灯笼，温暖的灯光漫过青石台阶。||Tap gently to light the amber paper lanterns as warm light spills across the stone steps.
 百子柜井然有序，杏花随春风飘落，暖光照亮每一位来问安的人！||The herb drawers gleam in neat rows as apricot petals drift down, welcoming everyone seeking comfort!
-外框像齐整的药匣，里面端正放着精细器具“矢”，合起来就是“医”。||The outer frame resembles a tidy case holding the fine instrument 矢 upright inside—forming 医.
-医一共七笔：先写顶上一横，再写里面的矢字，最后竖折一笔稳稳托住外框。||医 has seven strokes: start with the top horizontal, write 矢 inside, and close the bottom-left frame with one steady vertical-turn stroke.
-写好了！医，中医的医，仁心妙手的医。||Well written! 医—the medicine of skill, care, and compassion.
+外框像齐整的药匣，里面端正放着精细器具“矢”，合起来就是“医”。||The frame looks like a medicine case. Inside sits shǐ (arrow), like a tool laid neatly in place. Together they form yī, meaning medical care.
+医一共七笔：先写顶上一横，再写里面的矢字，最后竖折一笔稳稳托住外框。||Yī takes seven strokes. Draw the top line, then write shǐ (arrow) inside. In one last stroke, go down and turn right to finish the frame.
+写好了！医，中医的医，仁心妙手的医。||Well done! You wrote yī, as in zhōngyī (Chinese medicine) and a doctor who treats others with skill and kindness.
 中医：传承千年、讲究望闻问切的中华医学。||Traditional Chinese Medicine: millennia of heritage rooted in careful observation and inquiry.
 名医：医术精湛、心怀仁爱的良医前辈。||Master Physician: a skilled healer guided by deep compassion.
 医馆：守护邻里安康的温暖处所。||Clinic: a welcoming place safeguarding the neighborhood’s well-being.
 但愿世间人无病，杏林暖灯常相守。||May all live in peace and health, watched over by the warm lantern of the apricot grove.
 轻点暮色杏林，放飞一朵朵春暖杏花与暖灯||Tap the twilight apricot grove to float warm lanterns and spring blossoms
+完整故事||Full story
+快速复习||Quick review
+字形演变||How the character evolved
+直接描红||Go to tracing
+看这一笔||Watch this stroke
+完整示范||Full demo
+重新练习||Try again
+可以先看这一笔，再自己写||Watch this stroke, then try it yourself.
+写好了，再试一次吧||Well done! Try it once more.
+播放方式||Play mode
+起笔方向反了，请从红点开始||Try the other way. Start at the red dot.
+从红点起笔，顺着虚线写||Start at the red dot and follow the dashed line.
+横斜钩：从红点起笔，顺着虚线写||Follow the dashed line from the red dot. Go right, slant down, then hook up.
+环境声||Ambience
+交互音效||Sound effects

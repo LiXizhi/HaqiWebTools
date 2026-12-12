@@ -173,6 +173,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 545, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return state.cords.reduce((a, b) => a + b, 0) / state.cords.length; },
     createState() {
       return {
         cords: [0, 0, 0, 0], // 4 vertical hanging vine cords
@@ -219,6 +220,37 @@ export default function createStory(RT, CHAR_DATA) {
         lf.life -= dt / 2300;
         if (lf.life <= 0) W.leaves.splice(i, 1);
       }
+    },
+    drawSketch(g, W, opacity = 1) {
+      const stg = clamp(W.ancientStage);
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#fbedbe';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      // Top bar & short connector
+      g.moveTo(20, 22);
+      g.lineTo(80, 22);
+      g.moveTo(50, 22);
+      g.lineTo(lerp(48, 43, stg), 41);
+      // Frame bar & 4 hanging vertical strands
+      g.moveTo(20, 42);
+      g.lineTo(80, 42);
+      g.moveTo(22, 42);
+      g.lineTo(20, 82);
+      g.moveTo(40, 42);
+      g.lineTo(40, 78);
+      g.moveTo(60, 42);
+      g.lineTo(60, 78);
+      g.moveTo(78, 42);
+      g.lineTo(80, 82);
+      if (stg > 0.4) {
+        g.lineTo(72, 76);
+      }
+      g.stroke();
+      g.restore();
     },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
@@ -271,11 +303,11 @@ export default function createStory(RT, CHAR_DATA) {
         lCliff.addColorStop(1, '#16242c');
         g.fillStyle = lCliff;
         g.beginPath();
-        g.moveTo(220, 1080);
+        g.moveTo(220, camera.bottomEdge(1080));
         g.lineTo(220, cliffTopY - 12);
         g.lineTo(leftEdge, cliffTopY);
         g.lineTo(leftEdge + 28, st.cy + 140);
-        g.lineTo(leftEdge + 46, 1080);
+        g.lineTo(leftEdge + 46, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
         drawCliffPine(g, leftEdge - 92, cliffTopY - 2);
@@ -286,11 +318,11 @@ export default function createStory(RT, CHAR_DATA) {
         rCliff.addColorStop(1, '#18222c');
         g.fillStyle = rCliff;
         g.beginPath();
-        g.moveTo(2180, 1080);
+        g.moveTo(2180, camera.bottomEdge(1080));
         g.lineTo(2180, cliffTopY - 12);
         g.lineTo(rightEdge, cliffTopY);
         g.lineTo(rightEdge - 28, st.cy + 140);
-        g.lineTo(rightEdge - 46, 1080);
+        g.lineTo(rightEdge - 46, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
         drawCliffMaple(g, rightEdge + 92, cliffTopY - 2, glk);
@@ -467,35 +499,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
 
         if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage);
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#fbedbe';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          // Top bar & short connector
-          g.moveTo(20, 22);
-          g.lineTo(80, 22);
-          g.moveTo(50, 22);
-          g.lineTo(lerp(48, 43, stg), 41);
-          // Frame bar & 4 hanging vertical strands
-          g.moveTo(20, 42);
-          g.lineTo(80, 42);
-          g.moveTo(22, 42);
-          g.lineTo(20, 82);
-          g.moveTo(40, 42);
-          g.lineTo(40, 78);
-          g.moveTo(60, 42);
-          g.lineTo(60, 78);
-          g.moveTo(78, 42);
-          g.lineTo(80, 82);
-          if (stg > 0.4) {
-            g.lineTo(72, 76);
-          }
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -523,9 +528,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(20,30,45,0.93)';
           g.strokeStyle = 'rgba(234,194,107,0.82)';
           g.lineWidth = 2.6;
@@ -583,7 +588,6 @@ export default function createStory(RT, CHAR_DATA) {
 
           let nextCord = 0;
           let busy = false;
-          let idleSince = ctx.clock;
 
           const dropPair = async count => {
             if (busy || nextCord >= 4) return;
@@ -597,13 +601,11 @@ export default function createStory(RT, CHAR_DATA) {
             }
             nextCord = endIdx;
             if (nextCord >= 4) ctx.sound.bell(ctx.sound.NOTE.G5, 0.09);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('垂下青藤连起索桥', () => ctx.bg(dropPair(2)));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') {
               c.bg(dropPair(2));
             } else if (ev.type === 'move') {
@@ -622,7 +624,7 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.caption('垂索', '轻轻一点，让根根柔韧的青藤顺顺垂落，把左右两座云崖连成通途。', tk, 120);
           while (ctx.state.cords.some(v => v < 0.98)) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) {
+            if (!busy && ctx.flags.AUTO) {
               await dropPair(2);
             }
           }
@@ -673,10 +675,9 @@ export default function createStory(RT, CHAR_DATA) {
           };
 
           await ctx.caption('相连', '四道垂索稳稳托起木栈桥，既能赏这边奇松，而且能看那边红枫！', tk, 120);
-          const t0 = ctx.clock;
           while (!linked) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await crossBridge();
+            if (ctx.flags.AUTO) await crossBridge();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -699,13 +700,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(540 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

@@ -149,6 +149,22 @@ export default function createStory(RT, CHAR_DATA) {
         if (nt.life <= 0) W.notes.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#fff0bd';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      // Arching breath/melody frame 丂
+      g.moveTo(16, 22); g.lineTo(84, 22);
+      g.moveTo(72, 22); g.lineTo(72, 82); g.quadraticCurveTo(72, 88, 58, 82);
+      // Singing mouth 口 tucked inside
+      g.moveTo(26, 42); g.lineTo(52, 42); g.lineTo(50, 62); g.quadraticCurveTo(39, 68, 28, 62); g.closePath();
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -189,16 +205,16 @@ export default function createStory(RT, CHAR_DATA) {
         // Layered pine-green valley silhouettes
         g.fillStyle = '#143132';
         g.beginPath();
-        g.moveTo(260, 1080);
+        g.moveTo(260, camera.bottomEdge(1080));
         g.quadraticCurveTo(680, 480, 1200, 620);
         g.quadraticCurveTo(1720, 480, 2140, 620);
-        g.lineTo(2140, 1080); g.closePath(); g.fill();
+        g.lineTo(2140, camera.bottomEdge(1080)); g.closePath(); g.fill();
 
         g.fillStyle = '#1b3e3b';
         g.beginPath();
         g.moveTo(260, 740);
         g.quadraticCurveTo(1200, 625, 2140, 740);
-        g.lineTo(2140, 1080); g.lineTo(260, 1080); g.closePath(); g.fill();
+        g.lineTo(2140, camera.bottomEdge(1080)); g.lineTo(260, camera.bottomEdge(1080)); g.closePath(); g.fill();
 
         // Acoustic golden sound wave ripples radiating from the singing stage
         if (W.songWave > 0.02) {
@@ -318,20 +334,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#fff0bd';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          // Arching breath/melody frame 丂
-          g.moveTo(16, 22); g.lineTo(84, 22);
-          g.moveTo(72, 22); g.lineTo(72, 82); g.quadraticCurveTo(72, 88, 58, 82);
-          // Singing mouth 口 tucked inside
-          g.moveTo(26, 42); g.lineTo(52, 42); g.lineTo(50, 62); g.quadraticCurveTo(39, 68, 28, 62); g.closePath();
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -358,9 +362,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(15,33,36,0.92)';
           g.strokeStyle = 'rgba(255,217,117,0.74)';
           g.lineWidth = 2.5;
@@ -421,10 +425,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('放歌', '轻轻一点，在歌台放声唱出清脆五音，唤醒整座山谷的灯火。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -457,13 +460,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '古字画着张口舒气歌唱的样子，后来引申为赞许与同意的“可”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

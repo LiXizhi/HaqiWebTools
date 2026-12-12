@@ -93,6 +93,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 530, z: 0.96 },
       },
     },
+    interactionProgress({ state }) { return Math.min(1, state.dewCount / 2); },
     createState() {
       return {
         swayImpulse: 0,
@@ -143,6 +144,19 @@ export default function createStory(RT, CHAR_DATA) {
         if (W.ripples[i].t >= 1) W.ripples.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.oracleAlpha * opacity;
+      g.strokeStyle = '#c8f5d6';
+      g.lineWidth = 4;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(50, 16); g.quadraticCurveTo(32, 38, 16, 54);
+      g.moveTo(50, 16); g.quadraticCurveTo(68, 38, 84, 54);
+      g.moveTo(50, 16); g.lineTo(50, 88);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const bm = layout.bamboo;
@@ -181,7 +195,7 @@ export default function createStory(RT, CHAR_DATA) {
         pool.addColorStop(0, 'rgba(30,68,55,0.68)');
         pool.addColorStop(1, '#081410');
         g.fillStyle = pool;
-        g.fillRect(180, bm.baseY - 40, 2040, 440);
+        camera.fillGround(g, bm.baseY - 40);
 
         // Main solo emerald bamboo stalk ("个" vertical stem + symmetrical crown leaves!)
         const bend = (ctx.flags.reduceMotion ? 0 : Math.sin(clock * 0.002) * 8)
@@ -261,17 +275,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.oracleAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.oracleAlpha;
-          g.strokeStyle = '#c8f5d6';
-          g.lineWidth = 4;
-          g.lineCap = 'round';
-          g.beginPath();
-          g.moveTo(50, 16); g.quadraticCurveTo(32, 38, 16, 54);
-          g.moveTo(50, 16); g.quadraticCurveTo(68, 38, 84, 54);
-          g.moveTo(50, 16); g.lineTo(50, 88);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -298,9 +303,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(12,30,24,0.9)';
           g.strokeStyle = 'rgba(111,209,142,0.68)';
           g.lineWidth = 2.5;
@@ -363,10 +368,9 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.action('轻摇翠竹数露珠', shake);
           this.onPointer = (c, ev) => { if (ev.type === 'down') shake(); };
           await ctx.caption('数露', '轻轻碰一碰翠竹，听露珠一颗一颗清脆滴落。', tk, 120);
-          const t0 = ctx.clock;
           while (ctx.state.dewCount < 2) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) { shake(); shake(); }
+            if (ctx.flags.AUTO) { shake(); shake(); }
           }
           ctx.action(null);
           ctx.hint(null);
@@ -397,13 +401,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.oracleAlpha = t;
           }, tk);
           await ctx.caption('成字', '两片竹叶合为人字冠，一节直竹立中央，就是一个“个”字。', tk);
-          await ctx.tween(850 * ctx.flags.motionScale, t => {
-            ctx.state.oracleAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.6);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

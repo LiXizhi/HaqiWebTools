@@ -145,6 +145,23 @@ export default function createStory(RT, CHAR_DATA) {
         if (m.life <= 0) W.motes.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.oracleAlpha * opacity;
+      g.strokeStyle = '#ffebb0';
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      // Oracle wheat stalk: central vertical stem, two upper hanging ears, two lower spreading roots
+      g.beginPath();
+      g.moveTo(50, 12); g.lineTo(50, 88);
+      g.moveTo(22, 34); g.quadraticCurveTo(50, 44, 78, 34);
+      g.moveTo(24, 34); g.lineTo(18, 48);
+      g.moveTo(76, 34); g.lineTo(82, 48);
+      g.moveTo(50, 56); g.quadraticCurveTo(32, 70, 16, 84);
+      g.moveTo(50, 56); g.quadraticCurveTo(68, 70, 84, 84);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const fy = layout.fieldY;
@@ -186,7 +203,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Warm brown field soil band
         g.fillStyle = '#4f331c';
-        g.fillRect(180, fy - 8, 2040, 480);
+        camera.fillGround(g, fy - 8);
 
         // Rolling golden wheat stalks
         for (const s of W.stalks) {
@@ -254,21 +271,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.oracleAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.oracleAlpha;
-          g.strokeStyle = '#ffebb0';
-          g.lineWidth = 3.5;
-          g.lineCap = 'round';
-          // Oracle wheat stalk: central vertical stem, two upper hanging ears, two lower spreading roots
-          g.beginPath();
-          g.moveTo(50, 12); g.lineTo(50, 88);
-          g.moveTo(22, 34); g.quadraticCurveTo(50, 44, 78, 34);
-          g.moveTo(24, 34); g.lineTo(18, 48);
-          g.moveTo(76, 34); g.lineTo(82, 48);
-          g.moveTo(50, 56); g.quadraticCurveTo(32, 70, 16, 84);
-          g.moveTo(50, 56); g.quadraticCurveTo(68, 70, 84, 84);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -295,9 +299,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(20,44,68,0.9)';
           g.strokeStyle = 'rgba(240,185,75,0.72)';
           g.lineWidth = 2.5;
@@ -359,10 +363,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('麦风', '轻轻拂过麦田，让夏风吹起层层叠叠的金色麦浪。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -394,13 +397,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.oracleAlpha = t;
           }, tk);
           await ctx.caption('成字', '古时的“来”画着饱满的麦穗、麦叶与麦根，后来成了迎面走来的“来”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.oracleAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

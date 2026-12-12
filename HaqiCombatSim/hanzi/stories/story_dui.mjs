@@ -188,6 +188,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 550, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return state.join; },
     createState() {
       return {
         join: 0, // 0..1 sliding halves together
@@ -230,6 +231,34 @@ export default function createStory(RT, CHAR_DATA) {
         rg.life -= dt / 1650;
         if (rg.life <= 0) W.rings.splice(i, 1);
       }
+    },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.lineWidth = 4.0;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Left 又 in warm cinnabar-brown
+      g.strokeStyle = '#9c3628';
+      g.beginPath();
+      g.moveTo(15, 35);
+      g.lineTo(43, 35);
+      g.quadraticCurveTo(34, 60, 15, 78);
+      g.moveTo(19, 46);
+      g.lineTo(44, 73);
+      g.stroke();
+      // Right 寸 in deep ink-brown
+      g.strokeStyle = '#3b2414';
+      g.beginPath();
+      g.moveTo(52, 41);
+      g.lineTo(88, 41);
+      g.moveTo(74, 18);
+      g.lineTo(74, 84);
+      g.lineTo(62, 77);
+      g.moveTo(56, 56);
+      g.lineTo(64, 66);
+      g.stroke();
+      g.restore();
     },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
@@ -455,32 +484,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
 
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineWidth = 4.0;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Left 又 in warm cinnabar-brown
-          g.strokeStyle = '#9c3628';
-          g.beginPath();
-          g.moveTo(15, 35);
-          g.lineTo(43, 35);
-          g.quadraticCurveTo(34, 60, 15, 78);
-          g.moveTo(19, 46);
-          g.lineTo(44, 73);
-          g.stroke();
-          // Right 寸 in deep ink-brown
-          g.strokeStyle = '#3b2414';
-          g.beginPath();
-          g.moveTo(52, 41);
-          g.lineTo(88, 41);
-          g.moveTo(74, 18);
-          g.lineTo(74, 84);
-          g.lineTo(62, 77);
-          g.moveTo(56, 56);
-          g.lineTo(64, 66);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -508,9 +513,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(41,20,22,0.94)';
           g.strokeStyle = 'rgba(255,212,112,0.82)';
           g.lineWidth = 2.6;
@@ -566,7 +571,6 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.hint('拼合双枚青玉佩');
 
           let busy = false;
-          let idleSince = ctx.clock;
           let dragStartDist = null;
 
           const snapStep = async delta => {
@@ -579,13 +583,11 @@ export default function createStory(RT, CHAR_DATA) {
               ctx.state.join = lerp(from, to, ease.out(t));
             }, tk);
             if (to >= 0.98) ctx.sound.bell(ctx.sound.NOTE.A5, 0.1);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('拼合双枚青玉佩', () => ctx.bg(snapStep(0.5)));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             const st = c.layout.stage;
             const dist = Math.abs(ev.world.x - st.cx);
             if (ev.type === 'down') {
@@ -600,7 +602,7 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.caption('相合', '轻轻一点，把左右两半青玉佩推拢拼合，看看纹路能不能对得刚刚好。', tk, 120);
           while (ctx.state.join < 0.98) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3500)) {
+            if (!busy && ctx.flags.AUTO) {
               await snapStep(0.52);
             }
           }
@@ -641,10 +643,9 @@ export default function createStory(RT, CHAR_DATA) {
           };
 
           await ctx.caption('成双', '咔哒一声严丝合缝，玉面鎏金云纹瞬间点亮，分毫不差正好成对！', tk, 120);
-          const t0 = ctx.clock;
           while (!lit) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await igniteVeins();
+            if (ctx.flags.AUTO) await igniteVeins();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -667,13 +668,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(540 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

@@ -106,6 +106,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 535, z: 0.96 },
       },
     },
+    interactionProgress({ state }) { return (state.growth - 0.12) / 0.88; },
     createState() {
       return {
         growth: 0.12,
@@ -152,6 +153,25 @@ export default function createStory(RT, CHAR_DATA) {
       for (const sp of W.extraSprouts) {
         if (sp.g < 1) sp.g = Math.min(1, sp.g + dt * 0.0018);
       }
+    },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#dff5c6';
+      g.lineWidth = 3.6;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Outer "才" (sprout bar + diagonal sweep + left stem)
+      g.beginPath();
+      g.moveTo(22, 26); g.lineTo(78, 26);
+      g.moveTo(50, 12); g.quadraticCurveTo(38, 44, 14, 72);
+      g.moveTo(30, 50); g.lineTo(30, 86);
+      // Inner "土" (mound + ground)
+      g.moveTo(46, 58); g.lineTo(76, 58);
+      g.moveTo(61, 40); g.lineTo(61, 82);
+      g.moveTo(40, 83); g.lineTo(86, 83);
+      g.stroke();
+      g.restore();
     },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
@@ -202,7 +222,7 @@ export default function createStory(RT, CHAR_DATA) {
         soil.addColorStop(0.38, '#462c1c');
         soil.addColorStop(1, '#1d130d');
         g.fillStyle = soil;
-        g.fillRect(180, sy, 2040, 560);
+        camera.fillGround(g, sy);
 
         // Grass turf band along topsoil line
         g.fillStyle = mixCol('#3e683d', '#62a458', W.morning);
@@ -318,23 +338,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#dff5c6';
-          g.lineWidth = 3.6;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Outer "才" (sprout bar + diagonal sweep + left stem)
-          g.beginPath();
-          g.moveTo(22, 26); g.lineTo(78, 26);
-          g.moveTo(50, 12); g.quadraticCurveTo(38, 44, 14, 72);
-          g.moveTo(30, 50); g.lineTo(30, 86);
-          // Inner "土" (mound + ground)
-          g.moveTo(46, 58); g.lineTo(76, 58);
-          g.moveTo(61, 40); g.lineTo(61, 82);
-          g.moveTo(40, 83); g.lineTo(86, 83);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -361,9 +366,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(22,36,31,0.9)';
           g.strokeStyle = 'rgba(162,224,135,0.68)';
           g.lineWidth = 2.5;
@@ -433,11 +438,10 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.action('洒露扎根', pour);
           this.onPointer = (c, ev) => { if (ev.type === 'down') pour(); };
           await ctx.caption('扎根', '给泥土洒一点春露，看小根向下扎稳。', tk, 120);
-          const t0 = ctx.clock;
           while (watered < 2) {
             ctx.state.growth = lerp(ctx.state.growth, clamp(0.12 + watered * 0.44), 0.1);
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) { pour(); pour(); }
+            if (ctx.flags.AUTO) { pour(); pour(); }
           }
           ctx.action(null);
           ctx.hint(null);
@@ -473,13 +477,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '外边像初生的草芽，里面守着一方厚土，就是“在”。', tk);
-          await ctx.tween(880 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.68);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

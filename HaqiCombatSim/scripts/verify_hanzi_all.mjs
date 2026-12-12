@@ -271,6 +271,7 @@ async function runSingleViewport(cdp, base, relUrl, vp, { captureShots = false, 
       const h = window.__hanzi;
       return {
         hasApi: !!h,
+        v2: !!window.HanziRuntime,
         version: h?.version || '',
         id: h?.id || '',
         glyph: h?.glyph || '',
@@ -287,17 +288,14 @@ async function runSingleViewport(cdp, base, relUrl, vp, { captureShots = false, 
     })()`);
 
     if (!introCheck.hasApi) throw new Error('window.__hanzi missing');
-    if (!doRealTrace && !introCheck.written && introCheck.scene === 'intro') {
-      // Page didn't auto-start on ?auto (older pages): click start!
-    }
     if (doRealTrace && (introCheck.written || introCheck.finished)) {
       throw new Error('Intro must not fire written/completed before start');
     }
     if (captureShots) shots.intro = await page.screenshot();
     scenesSeen.push(introCheck.scene);
 
-    // 2. Start story if still on intro
-    await page.evalJs(`(() => {
+    // Don't restart an already running ?auto page by clicking its hidden intro.
+    if (doRealTrace || introCheck.scene === 'intro' || !introCheck.v2) await page.evalJs(`(() => {
       const btn = document.getElementById('start') || document.getElementById('btn-start') || document.querySelector('.start-btn') || (!document.getElementById('start') ? document.getElementById('action') : null);
       if (btn && !btn.hidden) btn.click();
     })()`);
@@ -332,11 +330,23 @@ async function runSingleViewport(cdp, base, relUrl, vp, { captureShots = false, 
         lastScene = snap.scene;
         stuckCount = 0;
         if (captureShots && !shots.story && snap.scene !== 'intro' && !MORPH_SCENE_RE.test(snap.scene) && !WRITE_SCENE_RE.test(snap.scene)) {
-          await sleep(140);
+          // The V2 intro fades in CSS time even under ?fast. Wait for the
+          // first interaction so the title and the new subtitles don't overlap.
+          await sleep(introCheck.v2 && doRealTrace ? 850 : 140);
           shots.story = await page.screenshot();
         }
         if (captureShots && !shots.morph && MORPH_SCENE_RE.test(snap.scene)) {
-          await sleep(160);
+          if (introCheck.v2) {
+            await page.evalJs(`new Promise(resolve => {
+              const end = performance.now() + 1600;
+              function sample() {
+                const h = window.__hanzi;
+                if (h.scene !== 'sGlyph' || h.state?.kaiAlpha >= 0.3 || performance.now() >= end) resolve();
+                else requestAnimationFrame(sample);
+              }
+              sample();
+            })`);
+          } else await sleep(160);
           shots.morph = await page.screenshot();
         }
       } else {
@@ -351,7 +361,7 @@ async function runSingleViewport(cdp, base, relUrl, vp, { captureShots = false, 
         break;
       }
 
-      if (WRITE_SCENE_RE.test(snap.scene) && !snap.written && !didTrace) {
+      if (WRITE_SCENE_RE.test(snap.scene) && !snap.written && !didTrace && (!introCheck.v2 || snap.demoVisible)) {
         didTrace = true;
         await sleep(220);
         if (captureShots && !shots.writing) shots.writing = await page.screenshot();
@@ -372,7 +382,8 @@ async function runSingleViewport(cdp, base, relUrl, vp, { captureShots = false, 
           if (!isHold) b.click();
           setTimeout(() => b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, isPrimary: true })), isHold ? 360 : 80);
         })()`);
-        await sleep(380);
+        // A short V2 glyph transition can finish inside the old click delay.
+        if (!introCheck.v2) await sleep(380);
         stuckCount = 0;
       } else if (stuckCount > 5) {
         // Gentle hold / drag / tap / Spacebar nudge for interactive scenes (e.g. mu sprout/grow, huo/shui hold/drag, chuan hold)
@@ -396,7 +407,7 @@ async function runSingleViewport(cdp, base, relUrl, vp, { captureShots = false, 
         await sleep(300);
         stuckCount = 0;
       }
-      await sleep(180);
+      await sleep(introCheck.v2 && captureShots && doRealTrace && !shots.morph ? 60 : 180);
     }
 
     const finalSnap = await page.evalJs(`(() => {
@@ -430,10 +441,14 @@ async function runSingleViewport(cdp, base, relUrl, vp, { captureShots = false, 
       finalSnap.events.indexOf('written') < finalSnap.events.indexOf('completed')
     );
 
+    const tracedByHand = !doRealTrace || !introCheck.v2 || (
+      traceResult.mode === 'pointer' && traceResult.traced === introCheck.strokeCount &&
+      finalSnap.events.filter(e => e.type === 'progress' && e.mode === 'manual').length === introCheck.strokeCount
+    );
     return {
       viewport: vp.tag,
       size: `${vp.width}x${vp.height}`,
-      passed: page.errors.length === 0 && page.externalRequests.length === 0 && !finalSnap.overflow && introCheck.hasApi && eventOrderOk,
+      passed: page.errors.length === 0 && page.externalRequests.length === 0 && !finalSnap.overflow && introCheck.hasApi && eventOrderOk && tracedByHand && (!introCheck.v2 || (finalSnap.finished && (!doRealTrace || replayVerified))),
       introCheck,
       finalScene: finalSnap.scene,
       scenesSeen,
@@ -627,7 +642,7 @@ async function main() {
           doRealTrace: allowRealTrace && isDesktop,
         });
         if (isDesktop) allShots = { ...allShots, ...res.shots };
-        if (vp.tag === 'portrait' && res.shots.intro) allShots.portrait = res.shots.intro;
+        if (vp.tag === 'portrait' && res.shots.intro) allShots.portrait = res.shots.finale || res.shots.intro;
         delete res.shots;
         vpResults.push(res);
       }

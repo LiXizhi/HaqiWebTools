@@ -143,6 +143,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 545, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return state.chimes.reduce((a, b) => a + b, 0) / state.chimes.length; },
     createState() {
       return {
         chimes: [0, 0, 0], // 3 star wind-chimes rung
@@ -188,6 +189,29 @@ export default function createStory(RT, CHAR_DATA) {
         if (b.life <= 0) W.bells.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      const stg = clamp(W.ancientStage);
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.lineWidth = 4.0;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Head & swaddled curved body
+      g.strokeStyle = '#ffecb8';
+      g.beginPath();
+      g.arc(50, 26, lerp(13, 11, stg), 0, TAU);
+      g.moveTo(50, 38);
+      g.quadraticCurveTo(57, 68, 45, 86);
+      g.lineTo(39, 80);
+      g.stroke();
+      // Outstretched arms highlighted in warm coral-gold
+      g.strokeStyle = '#ff9c7d';
+      g.beginPath();
+      g.moveTo(16, 52);
+      g.quadraticCurveTo(50, lerp(46, 52, stg), 84, 52);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -212,7 +236,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Wooden wainscot windowsill shelf
         g.fillStyle = '#3b261e';
-        g.fillRect(260, st.cy + 26, 1880, 420);
+        camera.fillGround(g, st.cy + 26);
         g.fillStyle = '#6c4732';
         g.fillRect(st.cx - st.winR - 46, st.cy + 14, (st.winR + 46) * 2, 22);
 
@@ -467,27 +491,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
 
         if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage);
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineWidth = 4.0;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Head & swaddled curved body
-          g.strokeStyle = '#ffecb8';
-          g.beginPath();
-          g.arc(50, 26, lerp(13, 11, stg), 0, TAU);
-          g.moveTo(50, 38);
-          g.quadraticCurveTo(57, 68, 45, 86);
-          g.lineTo(39, 80);
-          g.stroke();
-          // Outstretched arms highlighted in warm coral-gold
-          g.strokeStyle = '#ff9c7d';
-          g.beginPath();
-          g.moveTo(16, 52);
-          g.quadraticCurveTo(50, lerp(46, 52, stg), 84, 52);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -515,9 +520,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(31,21,35,0.94)';
           g.strokeStyle = 'rgba(244,186,94,0.82)';
           g.lineWidth = 2.6;
@@ -575,7 +580,6 @@ export default function createStory(RT, CHAR_DATA) {
           const notes = [ctx.sound.NOTE.E5, ctx.sound.NOTE.G5, ctx.sound.NOTE.C6];
           let nextIdx = 0;
           let busy = false;
-          let idleSince = ctx.clock;
 
           const ringOne = async idx => {
             if (busy || idx >= 3) return;
@@ -589,7 +593,6 @@ export default function createStory(RT, CHAR_DATA) {
               ctx.state.chimes[idx] = ease.out(t);
             }, tk);
             nextIdx = Math.max(nextIdx, idx + 1);
-            idleSince = ctx.clock;
             busy = false;
           };
 
@@ -598,7 +601,6 @@ export default function createStory(RT, CHAR_DATA) {
             if (target >= 0) ctx.bg(ringOne(target));
           });
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') {
               const target = c.state.chimes.findIndex(v => v < 0.9);
               if (target >= 0) c.bg(ringOne(target));
@@ -617,7 +619,7 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.caption('摇铃', '轻轻一点，拨响窗前的星星风铃，逗摇篮里的小宝宝开心一笑。', tk, 120);
           while (ctx.state.chimes.some(v => v < 0.98)) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3200)) {
+            if (!busy && ctx.flags.AUTO) {
               const target = ctx.state.chimes.findIndex(v => v < 0.98);
               if (target >= 0) await ringOne(target);
             }
@@ -656,10 +658,9 @@ export default function createStory(RT, CHAR_DATA) {
           };
 
           await ctx.caption('欢笑', '风铃叮咚作响，襁褓里的小娃娃咯咯笑着，欢快地向两边张开双臂！', tk, 120);
-          const t0 = ctx.clock;
           while (!joyDone) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await wakeBaby();
+            if (ctx.flags.AUTO) await wakeBaby();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -682,13 +683,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(540 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

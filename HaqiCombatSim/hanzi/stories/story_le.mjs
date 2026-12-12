@@ -145,6 +145,22 @@ export default function createStory(RT, CHAR_DATA) {
         ff.ang += ff.spd * dt * spd;
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffe6a8';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Small-seal schematic of 了 (swaddled infant head & wrapped body)
+      g.beginPath();
+      g.arc(50, 26, 13, 0, TAU);
+      g.moveTo(50, 39);
+      g.quadraticCurveTo(54, 62, 50, 84);
+      g.quadraticCurveTo(44, 88, 36, 80);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const lan = layout.lantern;
@@ -205,7 +221,7 @@ export default function createStory(RT, CHAR_DATA) {
         desk.addColorStop(0, mixCol('#2c211a', '#4a3524', W.lamp));
         desk.addColorStop(1, '#120d0a');
         g.fillStyle = desk;
-        g.fillRect(220, deskY, 1960, 480);
+        camera.fillGround(g, deskY);
 
         // Bamboo scroll on desk (rolls up cleanly as W.rolled goes 0 -> 1)
         const curW = lerp(scr.w, 64, ease.inOut(W.rolled));
@@ -312,20 +328,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffe6a8';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Small-seal schematic of 了 (swaddled infant head & wrapped body)
-          g.beginPath();
-          g.arc(50, 26, 13, 0, TAU);
-          g.moveTo(50, 39);
-          g.quadraticCurveTo(54, 62, 50, 84);
-          g.quadraticCurveTo(44, 88, 36, 80);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -352,9 +356,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(14,30,27,0.9)';
           g.strokeStyle = 'rgba(244,183,86,0.68)';
           g.lineWidth = 2.5;
@@ -415,10 +419,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('收卷', '轻轻把读完的书卷收好，点亮桌前的小灯。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -451,13 +454,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '先一笔横撇轻轻转弯，再一笔竖钩稳稳收尾，就是“了”。', tk);
-          await ctx.tween(850 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.55);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

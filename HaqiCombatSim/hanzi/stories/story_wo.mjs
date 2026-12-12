@@ -128,6 +128,24 @@ export default function createStory(RT, CHAR_DATA) {
         if (W.rings[i].t >= 1) W.rings.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.oracleAlpha * opacity;
+      g.strokeStyle = '#ffe29c';
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      // Oracle 我: left vertical with 3 serrated teeth + right halberd shaft
+      g.beginPath();
+      g.moveTo(35, 18); g.lineTo(35, 84);
+      g.moveTo(16, 26); g.lineTo(35, 32);
+      g.moveTo(14, 48); g.lineTo(35, 50);
+      g.moveTo(16, 70); g.lineTo(35, 66);
+      g.moveTo(35, 48); g.lineTo(74, 48);
+      g.moveTo(56, 14); g.quadraticCurveTo(64, 58, 84, 84);
+      g.moveTo(74, 56); g.lineTo(52, 82);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const m = layout.mirror;
@@ -245,22 +263,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.oracleAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.oracleAlpha;
-          g.strokeStyle = '#ffe29c';
-          g.lineWidth = 3.5;
-          g.lineCap = 'round';
-          // Oracle 我: left vertical with 3 serrated teeth + right halberd shaft
-          g.beginPath();
-          g.moveTo(35, 18); g.lineTo(35, 84);
-          g.moveTo(16, 26); g.lineTo(35, 32);
-          g.moveTo(14, 48); g.lineTo(35, 50);
-          g.moveTo(16, 70); g.lineTo(35, 66);
-          g.moveTo(35, 48); g.lineTo(74, 48);
-          g.moveTo(56, 14); g.quadraticCurveTo(64, 58, 84, 84);
-          g.moveTo(74, 56); g.lineTo(52, 82);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -287,9 +291,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(16,26,32,0.9)';
           g.strokeStyle = 'rgba(240,190,88,0.68)';
           g.lineWidth = 2.5;
@@ -356,10 +360,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('擦镜', '轻轻拂去镜上的尘雾，看看镜子里挺拔的身影。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -393,13 +396,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.oracleAlpha = t;
           }, tk);
           await ctx.caption('成字', '左边的三齿与右边的长戈交错，凝成端正有力的“我”字。', tk);
-          await ctx.tween(920 * ctx.flags.motionScale, t => {
-            ctx.state.oracleAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

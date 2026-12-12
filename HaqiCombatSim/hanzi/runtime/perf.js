@@ -18,7 +18,9 @@ export function createPerfSampler({ windowSize = 120, now = () => (globalThis.pe
   function recordFrame(ts = now()) {
     if (last !== null) {
       const dt = ts - last;
-      if (dt > 0 && dt < 500) {
+      // Pause and visibility transitions reset the clock. Count real foreground
+      // stalls as dropped frames even when they last half a second or longer.
+      if (dt > 0 && Number.isFinite(dt)) {
         frames++;
         if (dt > PERF_BUDGET.droppedFrameThresholdMs) droppedFrames++;
         if (samples.length >= windowSize) samples.shift();

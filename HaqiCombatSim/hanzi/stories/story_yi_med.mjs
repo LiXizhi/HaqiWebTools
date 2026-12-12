@@ -153,6 +153,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 540, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return (state.lit - 0.08) / 0.92; },
     createState() {
       return {
         lit: 0.08,
@@ -204,6 +205,34 @@ export default function createStory(RT, CHAR_DATA) {
         if (w.life <= 0) W.wishes.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      const stg = clamp(W.ancientStage);
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Outer tidy container "匚" in warm vermilion-brown
+      g.strokeStyle = '#9c3e2c';
+      g.lineWidth = 4.4;
+      g.beginPath();
+      g.moveTo(84, 18);
+      g.lineTo(18, 18);
+      g.lineTo(18, 84);
+      g.lineTo(86, 84);
+      g.stroke();
+
+      // Inner fine arrow/instrument "矢" in crisp dark ink
+      g.strokeStyle = '#2c2420';
+      g.lineWidth = 4.0;
+      g.beginPath();
+      g.moveTo(44, 26); g.lineTo(34, 44);
+      g.moveTo(42, 37); g.lineTo(72, 37);
+      g.moveTo(30, 56); g.lineTo(78, 56);
+      g.moveTo(54, 37); g.quadraticCurveTo(52, 62, 36, lerp(76, 74, stg));
+      g.moveTo(56, 58); g.lineTo(74, 74);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -229,7 +258,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Warm courtyard stone floor
         g.fillStyle = '#2d211d';
-        g.fillRect(180, st.cy + 14, 2040, 440);
+        camera.fillGround(g, st.cy + 14);
         g.strokeStyle = 'rgba(242,184,121,0.22)';
         g.lineWidth = 2;
         g.beginPath();
@@ -374,32 +403,8 @@ export default function createStory(RT, CHAR_DATA) {
         if (W.plateAlpha > 0.01) drawWritingBoard(g, 'xuan', W.plateAlpha);
 
         if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage);
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Outer tidy container "匚" in warm vermilion-brown
-          g.strokeStyle = '#9c3e2c';
-          g.lineWidth = 4.4;
-          g.beginPath();
-          g.moveTo(84, 18);
-          g.lineTo(18, 18);
-          g.lineTo(18, 84);
-          g.lineTo(86, 84);
-          g.stroke();
-
-          // Inner fine arrow/instrument "矢" in crisp dark ink
-          g.strokeStyle = '#2c2420';
-          g.lineWidth = 4.0;
-          g.beginPath();
-          g.moveTo(44, 26); g.lineTo(34, 44);
-          g.moveTo(42, 37); g.lineTo(72, 37);
-          g.moveTo(30, 56); g.lineTo(78, 56);
-          g.moveTo(54, 37); g.quadraticCurveTo(52, 62, 36, lerp(76, 74, stg));
-          g.moveTo(56, 58); g.lineTo(74, 74);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -427,9 +432,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(252,245,230,0.96)';
           g.strokeStyle = '#d99858';
           g.lineWidth = 3;
@@ -485,7 +490,6 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.mode('interact');
           ctx.hint('点亮杏林檐下暖灯');
           let busy = false;
-          let idleSince = ctx.clock;
 
           const ignite = async () => {
             if (busy || ctx.state.lit >= 0.99) return;
@@ -496,20 +500,18 @@ export default function createStory(RT, CHAR_DATA) {
             await ctx.tween(520 * ctx.flags.motionScale, t => {
               ctx.state.lit = lerp(from, to, ease.out(t));
             }, tk);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('点亮杏林檐下暖灯', () => ctx.bg(ignite()));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') c.bg(ignite());
           };
 
           await ctx.caption('点灯', '轻轻一点，点亮檐下暖黄纸灯笼，温暖的灯光漫过青石台阶。', tk, 120);
           while (ctx.state.lit < 0.98) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) await ignite();
+            if (!busy && ctx.flags.AUTO) await ignite();
           }
           ctx.state.lit = 1;
           ctx.action(null);
@@ -543,10 +545,9 @@ export default function createStory(RT, CHAR_DATA) {
           this.onPointer = (c, ev) => { if (ev.type === 'down') c.bg(bloom()); };
 
           await ctx.caption('仁心', '百子柜井然有序，杏花随春风飘落，暖光照亮每一位来问安的人！', tk, 120);
-          const t0 = ctx.clock;
           while (!cared) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await bloom();
+            if (ctx.flags.AUTO) await bloom();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -569,13 +570,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(540 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(940 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

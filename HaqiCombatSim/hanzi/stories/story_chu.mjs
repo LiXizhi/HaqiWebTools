@@ -135,6 +135,23 @@ export default function createStory(RT, CHAR_DATA) {
         if (bf.life <= 0) W.butterflies.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#fff3c9';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      // Cave mouth pit 凵
+      g.moveTo(22, 56); g.quadraticCurveTo(22, 84, 50, 84); g.quadraticCurveTo(78, 84, 78, 56);
+      // Foot 止 stepping upward out of pit (3 toes + sole)
+      g.moveTo(50, 74); g.lineTo(50, 20);
+      g.moveTo(50, 48); g.lineTo(28, 36); g.lineTo(28, 22);
+      g.moveTo(50, 48); g.lineTo(72, 36); g.lineTo(72, 24);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const cv = layout.cave;
@@ -174,13 +191,13 @@ export default function createStory(RT, CHAR_DATA) {
         g.moveTo(240, 960);
         g.quadraticCurveTo(760, 560, 1260, 650);
         g.quadraticCurveTo(1720, 570, 2160, 670);
-        g.lineTo(2160, 1080); g.lineTo(240, 1080); g.closePath(); g.fill();
+        g.lineTo(2160, camera.bottomEdge(1080)); g.lineTo(240, camera.bottomEdge(1080)); g.closePath(); g.fill();
 
         g.fillStyle = '#538e4c';
         g.beginPath();
         g.moveTo(240, 710);
         g.quadraticCurveTo(1180, 630, 2160, 730);
-        g.lineTo(2160, 1120); g.lineTo(240, 1120); g.closePath(); g.fill();
+        g.lineTo(2160, camera.bottomEdge(1120)); g.lineTo(240, camera.bottomEdge(1120)); g.closePath(); g.fill();
 
         // Sunlit wildflowers on the meadow
         for (const fl of W.flowers) {
@@ -259,21 +276,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#fff3c9';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          // Cave mouth pit 凵
-          g.moveTo(22, 56); g.quadraticCurveTo(22, 84, 50, 84); g.quadraticCurveTo(78, 84, 78, 56);
-          // Foot 止 stepping upward out of pit (3 toes + sole)
-          g.moveTo(50, 74); g.lineTo(50, 20);
-          g.moveTo(50, 48); g.lineTo(28, 36); g.lineTo(28, 22);
-          g.moveTo(50, 48); g.lineTo(72, 36); g.lineTo(72, 24);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -300,9 +304,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(28,24,22,0.92)';
           g.strokeStyle = 'rgba(255,228,152,0.74)';
           g.lineWidth = 2.5;
@@ -363,10 +367,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('迈出', '轻轻一点，迈开脚步跨出洞口，去拥抱洞外的阳光花野。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -397,13 +400,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '甲骨文下面是洞口，上面是朝外迈出的脚丫，后来演变成今天挺拔的“出”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

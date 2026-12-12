@@ -155,6 +155,25 @@ export default function createStory(RT, CHAR_DATA) {
         if (p.life <= 0) W.bursts.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.oracleAlpha * opacity;
+      g.strokeStyle = '#ffe5a8';
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Top "又" (3-finger hand reaching over)
+      g.beginPath();
+      g.moveTo(20, 26); g.lineTo(78, 26);
+      g.moveTo(50, 12); g.quadraticCurveTo(36, 36, 18, 56);
+      // Bottom "肉 / 月" held under hand
+      g.moveTo(40, 44); g.lineTo(40, 86);
+      g.moveTo(40, 44); g.quadraticCurveTo(68, 42, 68, 52); g.lineTo(68, 86);
+      g.moveTo(42, 58); g.lineTo(66, 58);
+      g.moveTo(42, 72); g.lineTo(66, 72);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const moon = layout.moon;
@@ -173,11 +192,11 @@ export default function createStory(RT, CHAR_DATA) {
       // Courtyard pavilion roof eaves & osmanthus boughs
       g.fillStyle = '#1b1228';
       g.beginPath();
-      g.moveTo(200, 1140);
+      g.moveTo(200, camera.bottomEdge(1140, 0.85));
       g.lineTo(200, 740);
       g.quadraticCurveTo(640, 700, 1200, 735);
       g.quadraticCurveTo(1760, 700, 2200, 740);
-      g.lineTo(2200, 1140);
+      g.lineTo(2200, camera.bottomEdge(1140, 0.85));
       g.closePath();
       g.fill();
 
@@ -278,23 +297,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.oracleAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.oracleAlpha;
-          g.strokeStyle = '#ffe5a8';
-          g.lineWidth = 3.5;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Top "又" (3-finger hand reaching over)
-          g.beginPath();
-          g.moveTo(20, 26); g.lineTo(78, 26);
-          g.moveTo(50, 12); g.quadraticCurveTo(36, 36, 18, 56);
-          // Bottom "肉 / 月" held under hand
-          g.moveTo(40, 44); g.lineTo(40, 86);
-          g.moveTo(40, 44); g.quadraticCurveTo(68, 42, 68, 52); g.lineTo(68, 86);
-          g.moveTo(42, 58); g.lineTo(66, 58);
-          g.moveTo(42, 72); g.lineTo(66, 72);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -321,9 +325,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(28,18,42,0.9)';
           g.strokeStyle = 'rgba(245,199,103,0.68)';
           g.lineWidth = 2.5;
@@ -384,10 +388,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('捧月', '轻轻伸出手，把这片温柔的月光和秋果稳稳捧住。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -420,13 +423,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.oracleAlpha = t;
           }, tk);
           await ctx.caption('成字', '上面是一只张开的手，下面稳稳托住圆月，合起来就是“有”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.oracleAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.68);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

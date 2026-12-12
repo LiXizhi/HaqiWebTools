@@ -119,6 +119,21 @@ export default function createStory(RT, CHAR_DATA) {
         if (W.rays[i].life <= 0) W.rays.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffefb8';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(50, 14); g.lineTo(50, 30);
+      g.moveTo(18, 32); g.lineTo(82, 32);
+      g.moveTo(50, 46); g.lineTo(68, 48); g.quadraticCurveTo(66, 78, 46, 84);
+      g.moveTo(48, 34); g.quadraticCurveTo(38, 64, 18, 84);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -161,7 +176,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Misty teal river surface
         g.fillStyle = '#144454';
-        g.fillRect(240, st.cy - 10, 1920, 460);
+        camera.fillGround(g, st.cy - 10);
 
         // Twin wooden skiffs drawing together & lashed by horizontal crossbeam ("并船为方")!
         const sep = lerp(125, 48, bd);
@@ -201,19 +216,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffefb8';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          g.moveTo(50, 14); g.lineTo(50, 30);
-          g.moveTo(18, 32); g.lineTo(82, 32);
-          g.moveTo(50, 46); g.lineTo(68, 48); g.quadraticCurveTo(66, 78, 46, 84);
-          g.moveTo(48, 34); g.quadraticCurveTo(38, 64, 18, 84);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -239,9 +243,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(13,36,46,0.92)';
           g.strokeStyle = 'rgba(236,192,96,0.74)';
           g.lineWidth = 2.5;
@@ -299,10 +303,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('并舟', '轻轻一点，用横木把两叶小舟稳稳并连在一起，点亮东南西北四方星芒。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -333,13 +336,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '古书说“并船为方”，书写时记住先写横折钩、最后一笔再写舒展长撇。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

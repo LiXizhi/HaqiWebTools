@@ -148,6 +148,22 @@ export default function createStory(RT, CHAR_DATA) {
         if (l.x > 2100) l.x = 320;
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffe0a8';
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      // Left "亻" standing figure + right "也" sweeping curve
+      g.beginPath();
+      g.moveTo(31, 18); g.quadraticCurveTo(22, 38, 13, 52);
+      g.moveTo(24, 38); g.lineTo(24, 84);
+      g.moveTo(36, 48); g.lineTo(78, 36); g.lineTo(74, 62);
+      g.moveTo(58, 18); g.lineTo(58, 66);
+      g.moveTo(44, 36); g.lineTo(44, 72); g.quadraticCurveTo(44, 84, 64, 84); g.lineTo(84, 84); g.lineTo(84, 72);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const by = layout.bridgeY;
@@ -174,7 +190,7 @@ export default function createStory(RT, CHAR_DATA) {
         water.addColorStop(0, '#162738');
         water.addColorStop(1, '#0b141f');
         g.fillStyle = water;
-        g.fillRect(180, by + 56, 2040, 560);
+        camera.fillGround(g, by + 56);
 
         // Distant canal houses silhouette
         g.fillStyle = '#14202e';
@@ -285,20 +301,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffe0a8';
-          g.lineWidth = 3.5;
-          g.lineCap = 'round';
-          // Left "亻" standing figure + right "也" sweeping curve
-          g.beginPath();
-          g.moveTo(31, 18); g.quadraticCurveTo(22, 38, 13, 52);
-          g.moveTo(24, 38); g.lineTo(24, 84);
-          g.moveTo(36, 48); g.lineTo(78, 36); g.lineTo(74, 62);
-          g.moveTo(58, 18); g.lineTo(58, 66);
-          g.moveTo(44, 36); g.lineTo(44, 72); g.quadraticCurveTo(44, 84, 64, 84); g.lineTo(84, 84); g.lineTo(84, 72);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -325,9 +329,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(18,28,41,0.9)';
           g.strokeStyle = 'rgba(245,156,77,0.68)';
           g.lineWidth = 2.5;
@@ -388,10 +392,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('挥灯', '举起手里的暖灯挥一挥，向对岸的同伴打声招呼吧。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -425,13 +428,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '左边单人旁表人，右边也字表音，合成亲切的“他”字。', tk);
-          await ctx.tween(880 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.68);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

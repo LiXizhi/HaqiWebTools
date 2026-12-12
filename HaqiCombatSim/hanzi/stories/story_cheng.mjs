@@ -85,6 +85,17 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 540, z: 0.96 },
       },
     },
+    morphSource({ layout: { stage } }) {
+      // The bridge deck, arch, keystone and pennant are visual mnemonics.
+      return { origin: [stage.cx, stage.cy], rows: [
+        [[-270,-105, 270,-105], [22,36, 76,36], '#f3be52', '#ffecb3'],
+        [[-28,-45, -86,-15, -118,26, -132,85], [26,36, 22,62, 14,84], '#f4f2ea', '#fff1c7'],
+        [[-38,-105, 38,-105, 28,-43, -28,-43], [28,56, 46,56, 42,74, 37,71], '#ffd36c', '#ffcf73'],
+        [[28,-45, 86,-15, 118,26, 132,85, 158,62], [52,14, 62,50, 74,74, 86,84, 84,70], '#f4f2ea', '#fff1c7'],
+        [[38,-105, 28,-43], [76,48, 54,82], '#ffd36c', '#ffcf73'],
+        [[310,-200, 362,-181], [68,18, 76,26], '#ff9272', '#ffc09e'],
+      ] };
+    },
     createState() {
       return {
         set: 0,
@@ -124,7 +135,7 @@ export default function createStory(RT, CHAR_DATA) {
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
-      const stP = ease.out(W.set);
+      const stP = W.set;
 
       const sky = g.createLinearGradient(0, 0, 0, camera.sh);
       sky.addColorStop(0, '#101a26');
@@ -143,7 +154,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Canyon river & sheer rock piers
         g.fillStyle = '#1b5063';
-        g.fillRect(240, st.cy + 40, 1920, 420);
+        camera.fillGround(g, st.cy + 40);
 
         if (stP > 0.75) {
           const k = (stP - 0.75) / 0.25;
@@ -211,39 +222,18 @@ export default function createStory(RT, CHAR_DATA) {
       }
 
       // sGlyph: Bronze halberd 戊 + nail 丁 -> Kaishu "成"
-      if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {
+      if (W.kaiAlpha > 0.01) {
         const gl = layout.gl;
         g.save();
         g.translate(gl.cx, gl.cy);
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
-        if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffecb3';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          g.moveTo(22, 36); g.lineTo(76, 36);
-          g.moveTo(26, 36); g.quadraticCurveTo(22, 66, 14, 84);
-          g.moveTo(28, 56); g.lineTo(46, 56); g.lineTo(42, 74);
-          g.moveTo(52, 14); g.quadraticCurveTo(64, 66, 86, 84); g.lineTo(84, 70);
-          g.moveTo(76, 48); g.lineTo(54, 82);
-          g.moveTo(68, 18); g.lineTo(76, 26);
-          g.stroke();
-          g.restore();
-        }
-        if (W.kaiAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.kaiAlpha;
-          drawMmahGlyph(g, strokePaths, prepared.denseMmah, W.kaiProg, {
-            ghostAlpha: 0.16,
-            inkColor: '#f4f2ea',
-            ghostColor: 'rgba(243,190,82,0.26)',
-          });
-          g.restore();
-        }
+        g.globalAlpha = W.kaiAlpha;
+        drawMmahGlyph(g, strokePaths, prepared.denseMmah, W.kaiProg, {
+          ghostAlpha: 0.16,
+          inkColor: '#f4f2ea',
+          ghostColor: 'rgba(243,190,82,0.26)',
+        });
         g.restore();
       }
 
@@ -258,9 +248,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(22,34,48,0.92)';
           g.strokeStyle = 'rgba(243,190,82,0.74)';
           g.lineWidth = 2.5;
@@ -306,29 +296,13 @@ export default function createStory(RT, CHAR_DATA) {
         label: '合龙',
         async enter(ctx, tk) {
           ctx.bg(ctx.camTo('keystone', 800, tk));
-          ctx.mode('interact');
-          ctx.hint('镶上正中合龙青石');
-          let done = false;
-          const finish = () => { done = true; };
-          ctx.action('镶上正中合龙青石', finish);
-          this.onPointer = (c, ev) => {
-            if (ev.type === 'down') {
-              c.sound.pluck(c.sound.NOTE.E5, 0.1, 1.2);
-              finish();
-            }
-          };
-          await ctx.caption('合龙', '轻轻一点，把刻着金纹的合龙青石稳稳落进拱顶，让大桥正式建成！', tk, 120);
-          const t0 = ctx.clock;
-          while (!done) {
-            await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
-          }
-          ctx.action(null);
-          ctx.hint(null);
-          ctx.mode(null);
-          await ctx.tween(920 * ctx.flags.motionScale, t => {
-            ctx.state.set = ease.out(t);
-          }, tk);
+          await RT.createStoryDrag(ctx, tk, this, {
+            label: '镶上正中合龙青石',
+            caption: ['合龙', '轻轻一点，把刻着金纹的合龙青石稳稳落进拱顶，让大桥正式建成！'],
+            key: 'set', duration: 920,
+            guide({ layout: { stage: { cx, cy } } }) { return [cx, cy - 207, cx, cy - 77]; },
+            cue() { ctx.sound.pluck(ctx.sound.NOTE.E5, 0.1, 1.2); },
+          });
           ctx.sound.bell(ctx.sound.NOTE.A5, 0.1);
         },
       },
@@ -346,19 +320,14 @@ export default function createStory(RT, CHAR_DATA) {
         label: '成字',
         async enter(ctx, tk) {
           ctx.bg(ctx.camTo('glyph', 800, tk));
-          await ctx.tween(720 * ctx.flags.motionScale, t => {
+          await ctx.tween(1250 * ctx.flags.motionScale, t => {
             ctx.state.morphFade = t;
             ctx.state.veil = t * 0.68;
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '古字画着筑城定功的威严器物，一笔斜钩刚劲有力，寓意圆满完成的“成”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

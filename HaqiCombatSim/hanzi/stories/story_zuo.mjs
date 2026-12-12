@@ -132,6 +132,24 @@ export default function createStory(RT, CHAR_DATA) {
         if (s.life <= 0) W.sparks.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffebb3';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(32, 18); g.lineTo(14, 48);
+      g.moveTo(25, 36); g.lineTo(25, 86);
+      g.moveTo(56, 16); g.lineTo(42, 44);
+      g.moveTo(48, 32); g.lineTo(86, 32);
+      g.moveTo(60, 32); g.lineTo(60, 88);
+      g.moveTo(60, 50); g.lineTo(82, 50);
+      g.moveTo(60, 68); g.lineTo(84, 68);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -161,7 +179,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Cedar workbench surface & wood shavings
         g.fillStyle = '#4e3523';
-        g.fillRect(280, st.cy + 85, 1840, 380);
+        camera.fillGround(g, st.cy + 85);
         for (const c0 of W.curls) {
           g.strokeStyle = 'rgba(240,178,84,0.45)';
           g.lineWidth = 3;
@@ -217,22 +235,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffebb3';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          g.moveTo(32, 18); g.lineTo(14, 48);
-          g.moveTo(25, 36); g.lineTo(25, 86);
-          g.moveTo(56, 16); g.lineTo(42, 44);
-          g.moveTo(48, 32); g.lineTo(86, 32);
-          g.moveTo(60, 32); g.lineTo(60, 88);
-          g.moveTo(60, 50); g.lineTo(82, 50);
-          g.moveTo(60, 68); g.lineTo(84, 68);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -258,9 +262,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(33,24,18,0.92)';
           g.strokeStyle = 'rgba(240,178,84,0.74)';
           g.lineWidth = 2.5;
@@ -318,10 +322,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('巧作', '轻轻一点，把左右两片木翼稳稳扣进机身榫槽，亲手完成这件小作品。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -352,13 +355,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '左边单人旁代表起身动手的人，右边“乍”表音又带兴起之意，合为劳作创作的“作”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

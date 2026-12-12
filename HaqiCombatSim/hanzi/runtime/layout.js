@@ -103,6 +103,18 @@ export function createCamera({
     return { x: (wx - c.x) * cv.k + sw / 2, y: (wy - c.y) * cv.k + sh / 2 };
   }
 
+  // Ground shapes close below the viewport even when the tall view zooms out.
+  function bottomEdge(minY, px = 1) {
+    return Math.max(minY, camCenter(px).y + (sh / 2 + 1) / cv.k);
+  }
+
+  function fillGround(ctx, horizon) {
+    const c = camCenter();
+    const halfWidth = (sw / 2 + 1) / cv.k;
+    const height = c.y + (sh / 2 + 1) / cv.k - horizon;
+    if (height > 0) ctx.fillRect(c.x - halfWidth, horizon, 2 * halfWidth, height);
+  }
+
   async function camTo(target, ms, tk, tweenFn, ez = ease.inOut) {
     const dst = typeof target === 'string' ? view(target) : target;
     const from = { x: cam.x, y: cam.y, z: cam.z };
@@ -123,6 +135,8 @@ export function createCamera({
     resetTransform,
     toWorld,
     toScreen,
+    bottomEdge,
+    fillGround,
     camTo,
     view,
     get layout() { return currentLayout(); },

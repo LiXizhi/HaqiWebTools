@@ -160,8 +160,9 @@ export function createWordCardPractice({getState,onSaved,onPause=()=>{},storage=
                     s.stopBridge=connectHanziAnimation(frame,{
                         entryId:s.entry.id,sessionId:crypto.randomUUID(),locale:uiLocale,subtitleLocale,
                         translate,
-                        onWritten:()=>{
-                            if(!valid(s)||s.busy)return;
+                        onDismiss:closeStory,
+                        onWritten:({mode})=>{
+                            if(mode==='demo'||!valid(s)||s.busy)return;
                             stopAnimation(s);s.input='text';s.effective=true;void attempt(true);
                         },
                     });

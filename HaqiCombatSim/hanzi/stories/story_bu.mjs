@@ -106,6 +106,15 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 530, z: 0.96 },
       },
     },
+    morphSource({ layout: { bud } }) {
+      // Keep the rhythm of the horizontal twig, left sepal, stem and right sepal.
+      return { origin: [bud.x, bud.y - 76], rows: [
+        [[-135,-8, 0,-11, 138,-6], [18,24, 82,24], '#96e0c6', '#ffdce8'],
+        [[4,-6, -50,57, -112,118], [50,24, 34,51, 18,74], '#a7f0d2', '#ffdce8'],
+        [[0,-4, 0,154], [50,24, 50,86], '#a7f0d2', '#fff3f6'],
+        [[14,34, 65,73, 108,112], [50,24, 66,51, 82,74], '#a7f0d2', '#ffdce8'],
+      ] };
+    },
     createState() {
       return {
         windStrength: 0.72,
@@ -177,14 +186,14 @@ export default function createStory(RT, CHAR_DATA) {
       // Courtyard garden wall & eaves silhouette
       g.fillStyle = '#151a2b';
       g.beginPath();
-      g.moveTo(200, 1120);
+      g.moveTo(200, camera.bottomEdge(1120, 0.85));
       g.lineTo(200, 740);
       g.lineTo(680, 740);
       g.lineTo(750, 680);
       g.lineTo(1650, 680);
       g.lineTo(1720, 740);
       g.lineTo(2200, 740);
-      g.lineTo(2200, 1120);
+      g.lineTo(2200, camera.bottomEdge(1120, 0.85));
       g.closePath();
       g.fill();
 
@@ -246,6 +255,11 @@ export default function createStory(RT, CHAR_DATA) {
           ag.addColorStop(1, 'rgba(123,209,181,0)');
           g.fillStyle = ag;
           g.beginPath(); g.arc(0, 70, 170, 0, TAU); g.fill();
+          g.strokeStyle = 'rgba(167,240,210,0.84)';
+          g.lineWidth = 4;
+          g.beginPath();
+          g.arc(0, 70, 146, 0.77 * Math.PI, (0.77 + W.shield * 0.55) * Math.PI);
+          g.stroke();
         }
 
         // Top horizontal branch bar (stroke 1: 横)
@@ -310,37 +324,18 @@ export default function createStory(RT, CHAR_DATA) {
       }
 
       // sGlyph: Oracle calyx glyph -> Kaishu "不"
-      if (W.oracleAlpha > 0.01 || W.kaiAlpha > 0.01) {
+      if (W.kaiAlpha > 0.01) {
         const gl = layout.gl;
         g.save();
         g.translate(gl.cx, gl.cy);
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
-        if (W.oracleAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.oracleAlpha;
-          g.strokeStyle = '#ffdce8';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          // Oracle calyx schematic: top horizontal bar + 3 drooping calyx arcs
-          g.beginPath();
-          g.moveTo(18, 24); g.lineTo(82, 24);
-          g.moveTo(50, 24); g.quadraticCurveTo(34, 52, 18, 74);
-          g.moveTo(50, 24); g.lineTo(50, 86);
-          g.moveTo(50, 24); g.quadraticCurveTo(66, 52, 82, 74);
-          g.stroke();
-          g.restore();
-        }
-        if (W.kaiAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.kaiAlpha;
-          drawMmahGlyph(g, strokePaths, prepared.denseMmah, W.kaiProg, {
-            ghostAlpha: 0.16,
-            inkColor: '#fff4f8',
-            ghostColor: 'rgba(240,184,201,0.24)',
-          });
-          g.restore();
-        }
+        g.globalAlpha = W.kaiAlpha;
+        drawMmahGlyph(g, strokePaths, prepared.denseMmah, W.kaiProg, {
+          ghostAlpha: 0.16,
+          inkColor: '#fff4f8',
+          ghostColor: 'rgba(240,184,201,0.24)',
+        });
         g.restore();
       }
 
@@ -356,9 +351,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(20,24,42,0.9)';
           g.strokeStyle = 'rgba(240,184,201,0.68)';
           g.lineWidth = 2.5;
@@ -407,27 +402,17 @@ export default function createStory(RT, CHAR_DATA) {
         label: '守护',
         async enter(ctx, tk) {
           ctx.bg(ctx.camTo('hold', 800, tk));
-          ctx.mode('interact');
-          ctx.hint('稳稳挡风');
-          let taps = 0;
-          const shieldTap = () => {
-            taps++;
-            ctx.state.nodPhase = 1;
-            ctx.state.shield = clamp(taps / 2);
-            ctx.state.windStrength = lerp(0.72, 0.08, clamp(taps / 2));
-            ctx.sound.pluck(RT.PENTA[(taps + 2) % RT.PENTA.length], 0.1, 1.1);
-          };
-          ctx.action('稳稳挡风', shieldTap);
-          this.onPointer = (c, ev) => { if (ev.type === 'down') shieldTap(); };
-          await ctx.caption('守护', '碧绿的花萼稳稳托住花苞，迎着风轻轻摇头说：不急。', tk, 120);
-          const t0 = ctx.clock;
-          while (taps < 2) {
-            await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) { shieldTap(); shieldTap(); }
-          }
-          ctx.action(null);
-          ctx.hint(null);
-          ctx.mode(null);
+          await RT.createStoryDrag(ctx, tk, this, {
+            label: '稳稳挡风',
+            caption: ['守护', '碧绿的花萼稳稳托住花苞，迎着风轻轻摇头说：不急。'],
+            key: 'shield', step: 0.5, duration: 420,
+            guide({ layout: { bud } }) { return [bud.x - 145, bud.y + 95, bud.x - 145, bud.y - 110]; },
+            change(p) { ctx.state.windStrength = lerp(0.72, 0.08, p); },
+            cue(p) {
+              ctx.state.nodPhase = 1;
+              ctx.sound.pluck(RT.PENTA[p < 0.5 ? 3 : 4], 0.1, 1.1);
+            },
+          });
         },
       },
       {
@@ -449,19 +434,14 @@ export default function createStory(RT, CHAR_DATA) {
         label: '成字',
         async enter(ctx, tk) {
           ctx.bg(ctx.camTo('glyph', 800, tk));
-          await ctx.tween(700 * ctx.flags.motionScale, t => {
+          await ctx.tween(1250 * ctx.flags.motionScale, t => {
             ctx.state.morphFade = t;
             ctx.state.veil = t * 0.65;
             ctx.state.oracleAlpha = t;
           }, tk);
           await ctx.caption('成字', '横枝托住花蒂，三笔向外舒展，收成一个“不”字。', tk);
-          await ctx.tween(850 * ctx.flags.motionScale, t => {
-            ctx.state.oracleAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.65);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

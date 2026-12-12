@@ -149,6 +149,22 @@ export default function createStory(RT, CHAR_DATA) {
         if (W.sparkles[i].life <= 0) W.sparkles.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffe5ac';
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      // Left "亻" + Right "门"
+      g.beginPath();
+      g.moveTo(31, 18); g.quadraticCurveTo(22, 38, 12, 52);
+      g.moveTo(23, 38); g.lineTo(23, 84);
+      g.moveTo(46, 20); g.lineTo(52, 27);
+      g.moveTo(41, 32); g.lineTo(41, 84);
+      g.moveTo(58, 28); g.lineTo(82, 28); g.lineTo(82, 84); g.lineTo(72, 78);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const gt = layout.gate;
@@ -175,7 +191,7 @@ export default function createStory(RT, CHAR_DATA) {
         gnd.addColorStop(0, mixCol('#3b3742', '#70594d', W.doorOpen));
         gnd.addColorStop(1, '#1a151a');
         g.fillStyle = gnd;
-        g.fillRect(180, baseY - 12, 2040, 460);
+        camera.fillGround(g, baseY - 12);
 
         // Warm golden light spilling onto snow when doors open
         if (W.doorOpen > 0.05) {
@@ -286,20 +302,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffe5ac';
-          g.lineWidth = 3.5;
-          g.lineCap = 'round';
-          // Left "亻" + Right "门"
-          g.beginPath();
-          g.moveTo(31, 18); g.quadraticCurveTo(22, 38, 12, 52);
-          g.moveTo(23, 38); g.lineTo(23, 84);
-          g.moveTo(46, 20); g.lineTo(52, 27);
-          g.moveTo(41, 32); g.lineTo(41, 84);
-          g.moveTo(58, 28); g.lineTo(82, 28); g.lineTo(82, 84); g.lineTo(72, 78);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -326,9 +330,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(28,19,20,0.9)';
           g.strokeStyle = 'rgba(255,190,92,0.68)';
           g.lineWidth = 2.5;
@@ -389,10 +393,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('迎客', '轻轻叩响并推开木门，把门外的小朋友们请进暖屋。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -427,13 +430,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '单人旁表人，门字表音，加在后面就成了许许多多的“们”。', tk);
-          await ctx.tween(880 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.68);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

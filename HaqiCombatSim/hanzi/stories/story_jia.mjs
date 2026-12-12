@@ -121,6 +121,24 @@ export default function createStory(RT, CHAR_DATA) {
         if (pf.life <= 0) W.puffs.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffebc2';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(50, 12); g.lineTo(50, 22);
+      g.moveTo(18, 38); g.lineTo(22, 24); g.lineTo(78, 24); g.lineTo(82, 38);
+      g.moveTo(32, 42); g.lineTo(68, 42);
+      g.moveTo(50, 42); g.quadraticCurveTo(64, 62, 48, 86);
+      g.moveTo(48, 52); g.lineTo(26, 66);
+      g.moveTo(52, 64); g.lineTo(24, 82);
+      g.moveTo(56, 56); g.lineTo(80, 78);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -148,7 +166,7 @@ export default function createStory(RT, CHAR_DATA) {
         yardGrad.addColorStop(0.56, '#362735');
         yardGrad.addColorStop(1, '#201622');
         g.fillStyle = yardGrad;
-        g.fillRect(240, st.cy + 40, 1920, 420);
+        camera.fillGround(g, st.cy + 40);
         g.strokeStyle = 'rgba(242,235,238,0.85)';
         g.lineWidth = 4;
         g.beginPath();
@@ -223,22 +241,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffebc2';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          g.moveTo(50, 12); g.lineTo(50, 22);
-          g.moveTo(18, 38); g.lineTo(22, 24); g.lineTo(78, 24); g.lineTo(82, 38);
-          g.moveTo(32, 42); g.lineTo(68, 42);
-          g.moveTo(50, 42); g.quadraticCurveTo(64, 62, 48, 86);
-          g.moveTo(48, 52); g.lineTo(26, 66);
-          g.moveTo(52, 64); g.lineTo(24, 82);
-          g.moveTo(56, 56); g.lineTo(80, 78);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -264,9 +268,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(36,25,40,0.92)';
           g.strokeStyle = 'rgba(246,182,103,0.74)';
           g.lineWidth = 2.5;
@@ -324,10 +328,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('点灯', '轻轻一点，点亮飞檐下的两盏红灯笼，让整座小院暖洋洋亮起来。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -358,13 +361,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '甲骨文上面是遮风挡雨的屋顶，下面是屋下蓄养的“豕”，代表定居安乐的“家”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

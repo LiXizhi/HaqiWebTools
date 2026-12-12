@@ -149,6 +149,28 @@ export default function createStory(RT, CHAR_DATA) {
         if (rb.life <= 0) W.ribbons.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffeaad';
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      // Right-inner 首: hair tufts + brow + observant eye
+      g.moveTo(50, 14); g.lineTo(55, 24);
+      g.moveTo(71, 13); g.lineTo(65, 24);
+      g.moveTo(42, 27); g.lineTo(79, 27);
+      g.moveTo(47, 38); g.lineTo(74, 38); g.lineTo(74, 67); g.lineTo(47, 67); g.closePath();
+      g.moveTo(47, 48); g.lineTo(74, 48);
+      g.moveTo(47, 58); g.lineTo(74, 58);
+      // Left & bottom 辵: road footsteps sweeping forward
+      g.moveTo(22, 20); g.lineTo(31, 28);
+      g.moveTo(18, 43); g.lineTo(30, 43); g.lineTo(25, 56); g.lineTo(31, 68);
+      g.moveTo(15, 74); g.quadraticCurveTo(44, 78, 86, 84);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -192,7 +214,7 @@ export default function createStory(RT, CHAR_DATA) {
         g.lineTo(1710, 435);
         g.lineTo(2020, 330);
         g.lineTo(2160, 440);
-        g.lineTo(2160, 1080); g.lineTo(240, 1080); g.closePath(); g.fill();
+        g.lineTo(2160, camera.bottomEdge(1080)); g.lineTo(240, camera.bottomEdge(1080)); g.closePath(); g.fill();
 
         // Drifting dawn mist ribbons between mountain layers
         for (const m of W.mist) {
@@ -212,7 +234,7 @@ export default function createStory(RT, CHAR_DATA) {
         g.moveTo(240, 720);
         g.quadraticCurveTo(920, 510, 1585, 438);
         g.quadraticCurveTo(1890, 520, 2160, 660);
-        g.lineTo(2160, 1080); g.lineTo(240, 1080); g.closePath(); g.fill();
+        g.lineTo(2160, camera.bottomEdge(1080)); g.lineTo(240, camera.bottomEdge(1080)); g.closePath(); g.fill();
 
         // Broad sweeping bluestone highway curving toward the sunrise pass (echoing 辶!)
         g.fillStyle = mixCol('#4a586b', '#8d8b7d', W.roadLit * 0.65);
@@ -321,26 +343,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffeaad';
-          g.lineWidth = 3.5;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          // Right-inner 首: hair tufts + brow + observant eye
-          g.moveTo(50, 14); g.lineTo(55, 24);
-          g.moveTo(71, 13); g.lineTo(65, 24);
-          g.moveTo(42, 27); g.lineTo(79, 27);
-          g.moveTo(47, 38); g.lineTo(74, 38); g.lineTo(74, 67); g.lineTo(47, 67); g.closePath();
-          g.moveTo(47, 48); g.lineTo(74, 48);
-          g.moveTo(47, 58); g.lineTo(74, 58);
-          // Left & bottom 辵: road footsteps sweeping forward
-          g.moveTo(22, 20); g.lineTo(31, 28);
-          g.moveTo(18, 43); g.lineTo(30, 43); g.lineTo(25, 56); g.lineTo(31, 68);
-          g.moveTo(15, 74); g.quadraticCurveTo(44, 78, 86, 84);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -367,9 +371,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(20,30,46,0.93)';
           g.strokeStyle = 'rgba(245,185,71,0.76)';
           g.lineWidth = 2.5;
@@ -430,10 +434,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('引路', '轻轻一点，由近及远点亮路旁的引路石灯，看清通往朝阳的大道。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -466,13 +469,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '里面是昂首看方向的“首”，外面是迈步远行的走之底，合起来就是“道”。', tk);
-          await ctx.tween(950 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

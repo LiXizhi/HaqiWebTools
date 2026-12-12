@@ -104,6 +104,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 535, z: 0.96 },
       },
     },
+    interactionProgress({ state }) { return Math.min(1, state.notesPlayed / 2); },
     createState() {
       return {
         harmony: 0.15,
@@ -141,6 +142,26 @@ export default function createStory(RT, CHAR_DATA) {
         if (W.waves[i].t >= 1) W.waves.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffebad';
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Left "禾" (nodding grain stalk)
+      g.beginPath();
+      g.moveTo(42, 16); g.quadraticCurveTo(28, 22, 18, 28);
+      g.moveTo(14, 44); g.lineTo(48, 44);
+      g.moveTo(32, 22); g.lineTo(32, 86);
+      g.moveTo(32, 44); g.quadraticCurveTo(22, 64, 12, 76);
+      g.moveTo(32, 48); g.lineTo(46, 66);
+      // Right "口" (singing mouth)
+      if (g.roundRect) g.roundRect(56, 38, 28, 32, 6);
+      else g.rect(56, 38, 28, 32);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const fl = layout.flute;
@@ -177,7 +198,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Golden autumn rice terrace bank
         g.fillStyle = '#4c3e20';
-        g.fillRect(180, ry - 8, 2040, 440);
+        camera.fillGround(g, ry - 8);
 
         // Nodding golden rice stalks responding in wave rhythm
         for (const r of W.rice) {
@@ -249,24 +270,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffebad';
-          g.lineWidth = 3.5;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Left "禾" (nodding grain stalk)
-          g.beginPath();
-          g.moveTo(42, 16); g.quadraticCurveTo(28, 22, 18, 28);
-          g.moveTo(14, 44); g.lineTo(48, 44);
-          g.moveTo(32, 22); g.lineTo(32, 86);
-          g.moveTo(32, 44); g.quadraticCurveTo(22, 64, 12, 76);
-          g.moveTo(32, 48); g.lineTo(46, 66);
-          // Right "口" (singing mouth)
-          if (g.roundRect) g.roundRect(56, 38, 28, 32, 6);
-          else g.rect(56, 38, 28, 32);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -293,9 +298,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(18,35,43,0.9)';
           g.strokeStyle = 'rgba(224,177,77,0.72)';
           g.lineWidth = 2.5;
@@ -356,11 +361,10 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.action('吹响翠玉竹笛', blow);
           this.onPointer = (c, ev) => { if (ev.type === 'down') blow(); };
           await ctx.caption('吹笛', '轻轻吹响翠玉竹笛，看看稻浪会怎样跟着节奏回应。', tk, 120);
-          const t0 = ctx.clock;
           while (ctx.state.notesPlayed < 2) {
             ctx.state.harmony = lerp(ctx.state.harmony, clamp(0.15 + ctx.state.notesPlayed * 0.42), 0.12);
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) { blow(); blow(); }
+            if (ctx.flags.AUTO) { blow(); blow(); }
           }
           ctx.action(null);
           ctx.hint(null);
@@ -392,13 +396,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '左边是饱满的禾，右边是歌唱的口，声音相应就成了“和”。', tk);
-          await ctx.tween(920 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

@@ -137,6 +137,22 @@ export default function createStory(RT, CHAR_DATA) {
         if (p.life <= 0) W.grains.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffebb3';
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      g.beginPath();
+      if (g.roundRect) g.roundRect(14, 24, 24, 48, 6);
+      else g.rect(14, 24, 24, 48);
+      g.moveTo(16, 48); g.lineTo(36, 48);
+      g.moveTo(46, 42); g.lineTo(88, 42);
+      g.moveTo(72, 16); g.lineTo(72, 84); g.lineTo(60, 78);
+      g.moveTo(50, 56); g.lineTo(58, 66);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const gls = layout.glass;
@@ -251,20 +267,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffebb3';
-          g.lineWidth = 3.5;
-          g.lineCap = 'round';
-          g.beginPath();
-          if (g.roundRect) g.roundRect(14, 24, 24, 48, 6);
-          else g.rect(14, 24, 24, 48);
-          g.moveTo(16, 48); g.lineTo(36, 48);
-          g.moveTo(46, 42); g.lineTo(88, 42);
-          g.moveTo(72, 16); g.lineTo(72, 84); g.lineTo(60, 78);
-          g.moveTo(50, 56); g.lineTo(58, 66);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -291,9 +295,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(13,22,42,0.9)';
           g.strokeStyle = 'rgba(244,193,88,0.72)';
           g.lineWidth = 2.5;
@@ -354,10 +358,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('翻转', '轻轻翻转沙漏，看金色细沙一粒粒落下，启动时光的齿轮。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -393,13 +396,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '左边明亮的日，右边一寸的寸，合起来就是珍贵的“时”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

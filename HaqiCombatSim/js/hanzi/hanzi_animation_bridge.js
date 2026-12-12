@@ -1,7 +1,7 @@
 // Translation, writing completion, and finale completion are separate capabilities.
-export function connectHanziAnimation(frame,{entryId,sessionId,locale='zh-CN',subtitleLocale=locale,translate=x=>x,onWritten=()=>{},onComplete=()=>{},eventTarget=globalThis.window||globalThis}){
+export function connectHanziAnimation(frame,{entryId,sessionId,locale='zh-CN',subtitleLocale=locale,translate=x=>x,onWritten=()=>{},onComplete=()=>{},onDismiss=()=>{},eventTarget=globalThis.window||globalThis}){
     const origin=new URL(frame.src,globalThis.location?.href).origin;
-    let disposed=false,ready=false,written=false,completed=false;
+    let disposed=false,ready=false,demonstrated=false,written=false,completed=false;
     const send=value=>frame.contentWindow?.postMessage({channel:'haqi-hanzi',version:1,entryId,sessionId,...value},origin);
     const initialize=()=>send({type:'init',locale,...(subtitleLocale&&subtitleLocale!==locale?{subtitleLocale}:{})});
     function receive(event){
@@ -18,8 +18,18 @@ export function connectHanziAnimation(frame,{entryId,sessionId,locale='zh-CN',su
                 payload.subtitleLocale=subTarget;payload.uiTranslations=uiTranslations;
             }
             send(payload);
-        }else if(m.type==='written'&&ready&&!written){written=true;onWritten();}
+        }else if(m.type==='written'&&ready&&!written){
+            // A full demonstration may be followed by hands-on practice in the same frame.
+            if(m.mode==='demo'){
+                if(demonstrated)return;
+                demonstrated=true;
+            }else if(m.mode===undefined||m.mode==='manual'||m.mode==='assisted'){
+                written=true;
+            }else return;
+            onWritten({mode:m.mode});
+        }
         else if(m.type==='completed'&&ready&&!completed){completed=true;onComplete();}
+        else if(m.type==='dismiss'&&ready)onDismiss();
     }
     eventTarget.addEventListener('message',receive);frame.addEventListener('load',initialize);
     return ()=>{disposed=true;eventTarget.removeEventListener('message',receive);frame.removeEventListener('load',initialize);};

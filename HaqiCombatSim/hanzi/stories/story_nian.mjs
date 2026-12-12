@@ -132,6 +132,22 @@ export default function createStory(RT, CHAR_DATA) {
         if (sp.life <= 0) W.sparks.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffedb5';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(64, 14); g.quadraticCurveTo(44, 22, 26, 30);
+      g.moveTo(26, 38); g.lineTo(74, 38);
+      g.moveTo(50, 22); g.lineTo(50, 56);
+      g.moveTo(50, 54); g.lineTo(30, 82);
+      g.moveTo(50, 58); g.lineTo(68, 86);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -154,7 +170,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Golden threshing floor mat
         g.fillStyle = '#462a1b';
-        g.fillRect(260, st.cy + 40, 1880, 420);
+        camera.fillGround(g, st.cy + 40);
         g.fillStyle = mixCol('#b88934', '#f5be49', jy);
         g.beginPath(); g.ellipse(st.cx, st.cy + 75, 430, 82, 0, 0, TAU); g.fill();
 
@@ -217,20 +233,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffedb5';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          g.moveTo(64, 14); g.quadraticCurveTo(44, 22, 26, 30);
-          g.moveTo(26, 38); g.lineTo(74, 38);
-          g.moveTo(50, 22); g.lineTo(50, 56);
-          g.moveTo(50, 54); g.lineTo(30, 82);
-          g.moveTo(50, 58); g.lineTo(68, 86);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -256,9 +260,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(38,21,16,0.92)';
           g.strokeStyle = 'rgba(245,190,73,0.74)';
           g.lineWidth = 2.5;
@@ -316,10 +320,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('庆收', '轻轻一点，收拢饱满金黄的稻穗，点亮喜庆红灯迎接丰收年。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -350,13 +353,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '甲骨文上面是低垂的饱满禾穗，下面是背禾归来的人，合起来就是丰收的“年”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

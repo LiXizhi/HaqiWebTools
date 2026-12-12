@@ -157,6 +157,15 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 545, z: 0.97 },
       },
     },
+    morphSource({ layout: { stage } }) {
+      return { origin: [stage.cx, stage.cy], rows: [
+        [[0,-281, -34,-315], [45,17, 38,26, 28,32], '#d8fca8', '#355c32'],
+        [[-75,-234, 0,-212, 75,-234], [31,25, 50,34, 69,25], '#cbf7a6', '#355c32'],
+        [[-94,-137, 0,-118, 94,-137], [26,42, 50,51, 74,42], '#a8f089', '#355c32'],
+        [[0,-285, 0,40], [50,15, 50,82], '#6fd662', '#355c32'],
+        [[-180,-4, 0,-10, 180,-4], [15,83, 85,83], '#efbe76', '#9c432c'],
+      ] };
+    },
     createState() {
       return {
         grow: 0, // 0..1 stem breaking out of soil
@@ -164,7 +173,6 @@ export default function createStory(RT, CHAR_DATA) {
         morphFade: 0,
         veil: 0,
         plateAlpha: 0,
-        ancientStage: 0,
         sealAlpha: 0,
         kaiAlpha: 0,
         kaiProg: new Array(Math.max(1, strokePaths.length)).fill(0),
@@ -183,7 +191,6 @@ export default function createStory(RT, CHAR_DATA) {
         morphFade: 0,
         veil: 0,
         plateAlpha: 0,
-        ancientStage: 0,
         sealAlpha: 0,
         kaiAlpha: 0,
         kaiProg: new Array(Math.max(1, strokePaths.length)).fill(0),
@@ -271,8 +278,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.beginPath();
         g.moveTo(220, st.cy + 18);
         g.quadraticCurveTo(1200, st.cy - 48, 2180, st.cy + 18);
-        g.lineTo(2180, 1080);
-        g.lineTo(220, 1080);
+        g.lineTo(2180, camera.bottomEdge(1080));
+        g.lineTo(220, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
@@ -485,33 +492,6 @@ export default function createStory(RT, CHAR_DATA) {
           drawWritingBoard(g, 'xuan', W.plateAlpha);
         }
 
-        if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage);
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Sprout stem & leaves in deep moss-brown
-          g.strokeStyle = '#355c32';
-          g.lineWidth = 4.0;
-          g.beginPath();
-          g.moveTo(50, 15);
-          g.lineTo(50, 82);
-          g.moveTo(26, lerp(40, 48, stg));
-          g.quadraticCurveTo(50, 56, 74, lerp(40, 48, stg));
-          g.moveTo(31, lerp(23, 31, stg));
-          g.quadraticCurveTo(50, 36, 69, lerp(23, 31, stg));
-          g.stroke();
-          // Ground earth line in warm ochre-cinnabar
-          g.strokeStyle = '#9c432c';
-          g.lineWidth = 4.4;
-          g.beginPath();
-          g.moveTo(15, 83);
-          g.lineTo(85, 83);
-          g.stroke();
-          g.restore();
-        }
-
         if (W.kaiAlpha > 0.01) {
           g.save();
           g.globalAlpha = W.kaiAlpha;
@@ -537,9 +517,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(250,245,228,0.95)';
           g.strokeStyle = '#75b858';
           g.lineWidth = 3;
@@ -592,65 +572,26 @@ export default function createStory(RT, CHAR_DATA) {
         label: '破土',
         async enter(ctx, tk) {
           ctx.bg(ctx.camTo('sprout', 800, tk));
-          ctx.mode('interact');
-          ctx.hint('唤醒新芽破土长高');
-
-          let busy = false;
-          let idleSince = ctx.clock;
-          let startY = null;
-
-          const burstCrumbs = () => {
-            const st = ctx.layout.stage;
-            for (let k = 0; k < 8; k++) {
-              ctx.state.crumbs.push({
-                x: st.cx + (ctx.rand() - 0.5) * 42,
-                y: st.cy - 8,
-                vx: (ctx.rand() - 0.5) * 0.14,
-                vy: -0.08 - ctx.rand() * 0.1,
-                r: 3 + ctx.rand() * 3.5,
-                life: 1,
-              });
-            }
-          };
-
-          const growStep = async delta => {
-            if (busy || ctx.state.grow >= 0.99) return;
-            busy = true;
-            const from = ctx.state.grow;
-            const to = clamp(from + delta, 0, 1);
-            burstCrumbs();
-            ctx.sound.pluck(RT.PENTA[Math.min(9, 3 + Math.round(to * 5))], 0.11, 1.3);
-            await ctx.tween(460 * ctx.flags.motionScale, t => {
-              ctx.state.grow = lerp(from, to, ease.out(t));
-            }, tk);
-            idleSince = ctx.clock;
-            busy = false;
-          };
-
-          ctx.action('唤醒新芽破土长高', () => ctx.bg(growStep(0.5)));
-          this.onPointer = (c, ev) => {
-            idleSince = c.clock;
-            if (ev.type === 'down') {
-              startY = ev.world.y;
-              c.bg(growStep(0.5));
-            } else if (ev.type === 'move' && startY !== null) {
-              const lift = clamp((startY - ev.world.y) / 220, 0, 1);
-              if (lift > 0.05) c.state.grow = Math.max(c.state.grow, lift);
-            }
-          };
-
-          await ctx.caption('破土', '轻轻一点，洒下暖暖春光唤醒小芽，看它顶开泥土向上生长。', tk, 120);
-          while (ctx.state.grow < 0.98) {
-            await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3500)) {
-              await growStep(0.52);
-            }
-          }
-          ctx.state.grow = 1;
-          ctx.action(null);
-          ctx.hint(null);
-          ctx.mode(null);
-          this.onPointer = null;
+          await RT.createStoryDrag(ctx, tk, this, {
+            label: '唤醒新芽破土长高',
+            caption: ['破土', '轻轻一点，洒下暖暖春光唤醒小芽，看它顶开泥土向上生长。'],
+            key: 'grow', step: 0.5, duration: 460,
+            guide({ layout: { stage: { cx, cy } } }) { return [cx, cy + 30, cx, cy - 285]; },
+            cue(p) {
+              const { cx, cy } = ctx.layout.stage;
+              for (let k = 0; k < 8; k++) {
+                ctx.state.crumbs.push({
+                  x: cx + (ctx.rand() - 0.5) * 42,
+                  y: cy - 8,
+                  vx: (ctx.rand() - 0.5) * 0.14,
+                  vy: -0.08 - ctx.rand() * 0.1,
+                  r: 3 + ctx.rand() * 3.5,
+                  life: 1,
+                });
+              }
+              ctx.sound.pluck(RT.PENTA[p < 0.5 ? 5 : 8], 0.11, 1.3);
+            },
+          });
         },
       },
       {
@@ -680,10 +621,9 @@ export default function createStory(RT, CHAR_DATA) {
           };
 
           await ctx.caption('生机', '翠绿新茎节节拔高，两层嫩叶迎着晨曦舒展开来，满坡都是勃勃生机！', tk, 120);
-          const t0 = ctx.clock;
           while (!opened) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await unfurl();
+            if (ctx.flags.AUTO) await unfurl();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -694,25 +634,17 @@ export default function createStory(RT, CHAR_DATA) {
         label: '成字',
         async enter(ctx, tk) {
           ctx.bg(ctx.camTo('glyph', 800, tk));
-          await ctx.tween(680 * ctx.flags.motionScale, t => {
+          await ctx.tween(1250 * ctx.flags.motionScale, t => {
             ctx.state.morphFade = t * 0.82;
             ctx.state.veil = t * 0.45;
-            ctx.state.plateAlpha = ease.out(t);
-            ctx.state.sealAlpha = ease.out(t);
-            ctx.state.ancientStage = 0;
+            ctx.state.plateAlpha = t;
+            ctx.state.sealAlpha = t;
           }, tk);
           ctx.sound.pluck(ctx.sound.NOTE.E5, 0.09, 1.3);
           await ctx.caption('成字', '甲骨文下面是大地厚土，上面是破土舒叶的新苗，正是一天天长高的“生”。', tk);
-          await ctx.tween(560 * ctx.flags.motionScale, t => {
-            ctx.state.ancientStage = ease.inOut(t);
-          }, tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await ctx.wait(340 * ctx.flags.motionScale, tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

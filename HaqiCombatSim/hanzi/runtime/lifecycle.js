@@ -95,8 +95,10 @@ export function createLifecycle({
   let dt = 16;
   let paused = false;
   let visible = !(doc && doc.hidden);
+  let cached = false;
+  let loopRequested = false;
   let lastNow = null;
-  let rafId = 0;
+  let rafId = null;
   let disposed = false;
   let waiters = [];
   let token = { dead: true };
@@ -157,16 +159,17 @@ export function createLifecycle({
 
   function setPaused(v) {
     const next = !!v;
-    if (paused === next) return;
+    if (disposed || paused === next) return;
     paused = next;
-    lastNow = null;
+    if (paused) cancelFrame();
+    else scheduleFrame();
     onPauseChange?.(paused);
   }
 
   function step(now) {
-    if (disposed) return;
-    if (!visible || paused) {
-      lastNow = null;
+    if (disposed || !visible) return;
+    if (paused) {
+      // A resize clears the canvas. Allow one explicit repaint without restarting rAF.
       onRender?.(clock, 0);
       return;
     }
@@ -187,45 +190,62 @@ export function createLifecycle({
   }
 
   function loop(now) {
-    rafId = 0;
-    if (disposed || !visible) return;
+    rafId = null;
+    if (!loopRequested || disposed || paused || !visible) return;
     step(now);
-    if (!disposed && visible && typeof win?.requestAnimationFrame === 'function') {
-      rafId = win.requestAnimationFrame(loop);
-    }
+    scheduleFrame();
   }
 
-  function startLoop() {
-    if (disposed || rafId || !visible || typeof win?.requestAnimationFrame !== 'function') return;
-    lastNow = null;
+  function scheduleFrame() {
+    if (!loopRequested || disposed || paused || !visible || rafId !== null || typeof win?.requestAnimationFrame !== 'function') return;
     rafId = win.requestAnimationFrame(loop);
   }
 
-  function stopLoop() {
-    if (rafId && typeof win?.cancelAnimationFrame === 'function') {
-      win.cancelAnimationFrame(rafId);
-    }
-    rafId = 0;
+  function cancelFrame() {
+    if (rafId !== null) win?.cancelAnimationFrame?.(rafId);
+    rafId = null;
     lastNow = null;
   }
 
-  const handleVisibility = () => {
-    visible = !(doc && doc.hidden);
+  function startLoop() {
+    if (disposed || loopRequested) return;
+    loopRequested = true;
     lastNow = null;
-    if (!visible) stopLoop();
-    else startLoop();
+    scheduleFrame();
+  }
+
+  function stopLoop() {
+    loopRequested = false;
+    cancelFrame();
+  }
+
+  const handleVisibility = () => {
+    const next = !cached && !doc?.hidden;
+    if (disposed || next === visible) return;
+    visible = next;
+    if (visible) scheduleFrame();
+    else cancelFrame();
     onVisibilityChange?.(visible);
   };
 
-  const handlePageHide = () => {
-    dispose();
+  const handlePageHide = event => {
+    if (!event?.persisted) return dispose();
+    cached = true;
+    handleVisibility();
+  };
+
+  const handlePageShow = () => {
+    if (!cached) return;
+    cached = false;
+    handleVisibility();
   };
 
   if (doc && typeof doc.addEventListener === 'function') {
     doc.addEventListener('visibilitychange', handleVisibility);
   }
   if (win && typeof win.addEventListener === 'function') {
-    win.addEventListener('pagehide', handlePageHide, { once: true });
+    win.addEventListener('pagehide', handlePageHide);
+    win.addEventListener('pageshow', handlePageShow);
   }
 
   function dispose() {
@@ -236,6 +256,8 @@ export function createLifecycle({
     if (doc && typeof doc.removeEventListener === 'function') {
       doc.removeEventListener('visibilitychange', handleVisibility);
     }
+    win?.removeEventListener?.('pagehide', handlePageHide);
+    win?.removeEventListener?.('pageshow', handlePageShow);
     onDispose?.();
   }
 
@@ -260,7 +282,7 @@ export function createLifecycle({
     get paused() { return paused; },
     get visible() { return visible; },
     get disposed() { return disposed; },
-    get rafActive() { return rafId !== 0; },
+    get rafActive() { return rafId !== null; },
     get token() { return token; },
   };
 }

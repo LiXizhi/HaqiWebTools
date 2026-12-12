@@ -168,7 +168,7 @@ export default function createStory(RT, CHAR_DATA) {
       const t = reduceMotion ? 0.6 : clock * 0.0024;
       for (let s = -1; s <= 1; s++) {
         g.save();
-        g.globalAlpha = steamAmt * 0.78;
+        g.globalAlpha *= steamAmt * 0.78;
         g.strokeStyle = s === 0 ? '#e6ffd6' : '#ffeaa8';
         g.lineWidth = 7 - Math.abs(s) * 1.5;
         g.lineCap = 'round';
@@ -218,6 +218,20 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 540, z: 0.97 },
       },
     },
+    morphSource({ layout: { stage } }) {
+      // Leaf veins and stems lead into 艹. Steam and clay contours frame 约.
+      return { origin: [stage.cx, stage.cy], rows: [
+        [[-145,-57, -109,-85, -70,-57, 70,-57, 110,-85, 146,-57], [18,26, 82,26], '#b8f29c', '#347a3a'],
+        [[-115,-121, -116,-18], [36,14, 38,34], '#84d478', '#347a3a'],
+        [[116,-121, 115,-18], [64,14, 62,34], '#84d478', '#347a3a'],
+        [[-30,-327, -47,-255, -18,-188, -28,-80], [34,42, 22,58, 36,58], '#ffeaa8', '#6f4222'],
+        [[0,-327, -18,-255, 18,-188, 0,-80], [42,52, 26,70, 42,68], '#e6ffd6', '#6f4222'],
+        [[-92,-48, -66,-26], [18,84, 44,76], '#ffa573', '#6f4222'],
+        [[28,-327, 50,-255, 12,-188, 28,-80], [60,40, 50,58], '#ffeaa8', '#6f4222'],
+        [[0,-66, 50,-53, 72,-20, 50,13, 0,26, -28,22], [58,52, 80,52, 79,70, 74,82, 68,86, 60,80], '#ffa573', '#6f4222'],
+        [[-4,-78, 4,-70], [58,65, 64,70], '#ffda9a', '#6f4222'],
+      ] };
+    },
     createState() {
       return {
         gathered: 0,
@@ -225,7 +239,6 @@ export default function createStory(RT, CHAR_DATA) {
         morphFade: 0,
         veil: 0,
         plateAlpha: 0,
-        ancientStage: 0,
         sealAlpha: 0,
         kaiAlpha: 0,
         kaiProg: new Array(Math.max(1, strokePaths.length)).fill(0),
@@ -243,7 +256,6 @@ export default function createStory(RT, CHAR_DATA) {
         morphFade: 0,
         veil: 0,
         plateAlpha: 0,
-        ancientStage: 0,
         sealAlpha: 0,
         kaiAlpha: 0,
         kaiProg: new Array(Math.max(1, strokePaths.length)).fill(0),
@@ -308,8 +320,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.moveTo(180, st.cy + 25);
         g.quadraticCurveTo(680, st.cy - 210, 1180, st.cy - 105);
         g.quadraticCurveTo(1680, st.cy - 220, 2220, st.cy + 25);
-        g.lineTo(2220, 1080);
-        g.lineTo(180, 1080);
+        g.lineTo(2220, camera.bottomEdge(1080));
+        g.lineTo(180, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
@@ -318,8 +330,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.beginPath();
         g.moveTo(180, st.cy + 14);
         g.quadraticCurveTo(1200, st.cy - 34, 2220, st.cy + 14);
-        g.lineTo(2220, 1080);
-        g.lineTo(180, 1080);
+        g.lineTo(2220, camera.bottomEdge(1080));
+        g.lineTo(180, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
@@ -327,7 +339,7 @@ export default function createStory(RT, CHAR_DATA) {
         for (let i = 0; i < W.herbs.length; i++) {
           const hb = W.herbs[i];
           const sway = ctx.flags.reduceMotion ? 5 : Math.sin(clock * 0.0024 + hb.ph) * 9;
-          const picked = clamp(gath * 1.4 - i * 0.16);
+          const picked = clamp(gath * 2 - (i < 2 ? 0 : 1));
           const hx = lerp(st.cx + hb.dx, st.cx + (i - 1.5) * 26, picked * 0.65);
           drawHerbPlant(g, hx, st.cy + 6, hb.h * (1 - picked * 0.25), hb.bloom, sway, picked * 0.35);
         }
@@ -412,37 +424,6 @@ export default function createStory(RT, CHAR_DATA) {
 
         if (W.plateAlpha > 0.01) drawWritingBoard(g, 'xuan', W.plateAlpha);
 
-        if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage);
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Top 艹 grass radical in botanical emerald
-          g.strokeStyle = '#347a3a';
-          g.lineWidth = 4.2;
-          g.beginPath();
-          g.moveTo(18, 26); g.lineTo(82, 26);
-          g.moveTo(36, 14); g.lineTo(38, 34);
-          g.moveTo(64, 14); g.lineTo(62, 34);
-          g.stroke();
-
-          // Bottom 约 (纟 + 勺) in warm ink-ochre
-          g.strokeStyle = '#6f4222';
-          g.lineWidth = 3.8;
-          g.beginPath();
-          // 纟
-          g.moveTo(34, 42); g.lineTo(22, 58); g.lineTo(36, 58);
-          g.moveTo(42, 52); g.lineTo(26, 70); g.lineTo(42, 68);
-          g.moveTo(18, 84); g.lineTo(44, 76);
-          // 勺
-          g.moveTo(60, 40); g.lineTo(50, 58);
-          g.moveTo(58, 52); g.lineTo(80, 52); g.quadraticCurveTo(80, 82, 68, 86); g.lineTo(60, 80);
-          g.moveTo(58, lerp(65, 67, stg)); g.lineTo(64, lerp(70, 72, stg));
-          g.stroke();
-          g.restore();
-        }
-
         if (W.kaiAlpha > 0.01) {
           g.save();
           g.globalAlpha = W.kaiAlpha;
@@ -468,9 +449,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(251,246,230,0.96)';
           g.strokeStyle = '#73be68';
           g.lineWidth = 3;
@@ -523,51 +504,30 @@ export default function createStory(RT, CHAR_DATA) {
         label: '采草',
         async enter(ctx, tk) {
           ctx.bg(ctx.camTo('gather', 800, tk));
-          ctx.mode('interact');
-          ctx.hint('采摘沾露青草放入竹篮');
-          let busy = false;
-          let idleSince = ctx.clock;
-
-          const pick = async () => {
-            if (busy || ctx.state.gathered >= 0.99) return;
-            busy = true;
-            const from = ctx.state.gathered;
-            const to = clamp(from + 0.5, 0, 1);
-            const st = ctx.layout.stage;
-            for (let k = 0; k < 10; k++) {
-              ctx.state.dewdrops.push({
-                x: st.cx + (ctx.rand() - 0.5) * 380,
-                y: st.cy - 60 - ctx.rand() * 80,
-                vx: (ctx.rand() - 0.5) * 0.06,
-                vy: -0.05 - ctx.rand() * 0.07,
-                r: 2.5 + ctx.rand() * 3,
-                life: 1,
-              });
-            }
-            ctx.sound.pluck(RT.PENTA[Math.min(9, 3 + Math.round(to * 5))], 0.1, 1.3);
-            await ctx.tween(500 * ctx.flags.motionScale, t => {
-              ctx.state.gathered = lerp(from, to, ease.out(t));
-            }, tk);
-            idleSince = ctx.clock;
-            busy = false;
-          };
-
-          ctx.action('采摘沾露青草放入竹篮', () => ctx.bg(pick()));
-          this.onPointer = (c, ev) => {
-            idleSince = c.clock;
-            if (ev.type === 'down') c.bg(pick());
-          };
-
-          await ctx.caption('采草', '轻轻一点，采下新鲜青草装进竹篮，露珠折射出柔和晨光。', tk, 120);
-          while (ctx.state.gathered < 0.98) {
-            await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) await pick();
-          }
-          ctx.state.gathered = 1;
-          ctx.action(null);
-          ctx.hint(null);
-          ctx.mode(null);
-          this.onPointer = null;
+          await RT.createStoryDrag(ctx, tk, this, {
+            label: '采摘沾露青草放入竹篮',
+            caption: ['采草', '轻轻一点，采下新鲜青草装进竹篮，露珠折射出柔和晨光。'],
+            key: 'gathered', step: 0.5, travel: 0.5, duration: 500,
+            guide(c, x) {
+              const { cx, cy } = c.layout.stage;
+              const side = x == null ? (c.state.gathered < 0.5 ? -1 : 1) : Math.sign(x - cx) || 1;
+              return [cx + 255 * side, cy - 118, cx + 38 * side, cy - 22];
+            },
+            cue(p) {
+              const { cx, cy } = ctx.layout.stage;
+              for (let k = 0; k < 10; k++) {
+                ctx.state.dewdrops.push({
+                  x: cx + (ctx.rand() - 0.5) * 380,
+                  y: cy - 60 - ctx.rand() * 80,
+                  vx: (ctx.rand() - 0.5) * 0.06,
+                  vy: -0.05 - ctx.rand() * 0.07,
+                  r: 2.5 + ctx.rand() * 3,
+                  life: 1,
+                });
+              }
+              ctx.sound.pluck(RT.PENTA[p < 0.5 ? 6 : 8], 0.1, 1.3);
+            },
+          });
         },
       },
       {
@@ -595,10 +555,9 @@ export default function createStory(RT, CHAR_DATA) {
           this.onPointer = (c, ev) => { if (ev.type === 'down') c.bg(simmer()); };
 
           await ctx.caption('煎香', '红泥小壶在微火上咕嘟轻响，清润草木香气化作丝带缓缓升腾！', tk, 120);
-          const t0 = ctx.clock;
           while (!steeped) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await simmer();
+            if (ctx.flags.AUTO) await simmer();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -609,25 +568,17 @@ export default function createStory(RT, CHAR_DATA) {
         label: '成字',
         async enter(ctx, tk) {
           ctx.bg(ctx.camTo('glyph', 800, tk));
-          await ctx.tween(680 * ctx.flags.motionScale, t => {
+          await ctx.tween(1250 * ctx.flags.motionScale, t => {
             ctx.state.morphFade = t * 0.84;
             ctx.state.veil = t * 0.46;
-            ctx.state.plateAlpha = ease.out(t);
-            ctx.state.sealAlpha = ease.out(t);
-            ctx.state.ancientStage = 0;
+            ctx.state.plateAlpha = t;
+            ctx.state.sealAlpha = t;
           }, tk);
           ctx.sound.pluck(ctx.sound.NOTE.D5, 0.09, 1.4);
           await ctx.caption('成字', '上面的草字头代表自然本草，下面的约字提示读音，合起来就是“药”。', tk);
-          await ctx.tween(540 * ctx.flags.motionScale, t => {
-            ctx.state.ancientStage = ease.inOut(t);
-          }, tk);
-          await ctx.tween(940 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await ctx.wait(340 * ctx.flags.motionScale, tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

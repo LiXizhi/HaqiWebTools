@@ -136,6 +136,25 @@ export default function createStory(RT, CHAR_DATA) {
         if (d.life <= 0) W.drops.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#c4f5f2';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      // Outer wooden bucket staves
+      g.moveTo(27, 22); g.quadraticCurveTo(26, 62, 18, 82);
+      g.moveTo(27, 22); g.lineTo(73, 22); g.lineTo(73, 80); g.quadraticCurveTo(73, 86, 63, 80);
+      // Two horizontal barrel hoops
+      g.moveTo(27, 41); g.lineTo(73, 41);
+      g.moveTo(25, 59); g.lineTo(73, 59);
+      // Central vertical lifting beam piercing top-to-bottom
+      g.moveTo(50, 12); g.lineTo(50, 82);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -189,7 +208,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Courtyard flagstone & garden earth floor
         g.fillStyle = '#283d30';
-        g.fillRect(240, 610, 1920, 470);
+        camera.fillGround(g, 610);
 
         // Right-side vegetable garden beds ("翠绿菜畦")
         const bedX = st.cx + 95;
@@ -363,23 +382,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#c4f5f2';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          // Outer wooden bucket staves
-          g.moveTo(27, 22); g.quadraticCurveTo(26, 62, 18, 82);
-          g.moveTo(27, 22); g.lineTo(73, 22); g.lineTo(73, 80); g.quadraticCurveTo(73, 86, 63, 80);
-          // Two horizontal barrel hoops
-          g.moveTo(27, 41); g.lineTo(73, 41);
-          g.moveTo(25, 59); g.lineTo(73, 59);
-          // Central vertical lifting beam piercing top-to-bottom
-          g.moveTo(50, 12); g.lineTo(50, 82);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -406,9 +410,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(18,35,29,0.93)';
           g.strokeStyle = 'rgba(111,212,214,0.76)';
           g.lineWidth = 2.5;
@@ -469,10 +473,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('汲水', '轻轻一点，摇动古井辘轳提起满桶清泉，去滋润井边的翠绿菜畦。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -505,13 +508,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '甲骨文像箍着两道横箍、中间竖着提梁的木桶，造好器物就是拿来“用”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

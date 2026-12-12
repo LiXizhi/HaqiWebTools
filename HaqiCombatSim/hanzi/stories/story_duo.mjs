@@ -133,6 +133,21 @@ export default function createStory(RT, CHAR_DATA) {
         if (pt.life <= 0) W.petals.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffefa8';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(52, 12); g.lineTo(30, 30); g.moveTo(48, 20); g.lineTo(68, 20); g.quadraticCurveTo(56, 42, 28, 48);
+      g.moveTo(44, 28); g.lineTo(52, 34);
+      g.moveTo(58, 48); g.lineTo(32, 68); g.moveTo(54, 58); g.lineTo(76, 58); g.quadraticCurveTo(60, 84, 24, 90);
+      g.moveTo(48, 68); g.lineTo(56, 76);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -155,7 +170,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Mirror lake horizon
         g.fillStyle = '#122240';
-        g.fillRect(240, st.cy - 20, 1920, 520);
+        camera.fillGround(g, st.cy - 20);
         g.strokeStyle = 'rgba(250,246,234,0.22)';
         g.lineWidth = 2;
         g.beginPath(); g.moveTo(260, st.cy - 20); g.lineTo(2140, st.cy - 20); g.stroke();
@@ -214,19 +229,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffefa8';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          g.moveTo(52, 12); g.lineTo(30, 30); g.moveTo(48, 20); g.lineTo(68, 20); g.quadraticCurveTo(56, 42, 28, 48);
-          g.moveTo(44, 28); g.lineTo(52, 34);
-          g.moveTo(58, 48); g.lineTo(32, 68); g.moveTo(54, 58); g.lineTo(76, 58); g.quadraticCurveTo(60, 84, 24, 90);
-          g.moveTo(48, 68); g.lineTo(56, 76);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -252,9 +256,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(18,24,43,0.92)';
           g.strokeStyle = 'rgba(246,196,69,0.74)';
           g.lineWidth = 2.5;
@@ -312,10 +316,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('摇桂', '轻轻一点，摇动岸边的金桂花枝，让一簇簇小金花纷纷扬扬飘落。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -346,13 +349,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '古字上下叠起两个新月形状的“夕”，朝夕相累就聚成了丰盛的“多”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

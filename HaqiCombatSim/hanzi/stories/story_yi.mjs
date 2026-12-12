@@ -95,7 +95,7 @@ export default function createStory(RT, CHAR_DATA) {
       },
       tall: {
         horizonY: 540,
-        span: [820, 1580],
+        span: [940, 1460],
         gl: { cx: 1200, cy: 525, s: 4.1 },
         wordPos: { x: 1200, y: 495 },
       },
@@ -115,6 +115,11 @@ export default function createStory(RT, CHAR_DATA) {
         words: { x: 1200, y: 520, z: 1.0 },
         finale: { x: 1200, y: 530, z: 0.96 },
       },
+    },
+    morphSource({ layout: { span, horizonY } }) {
+      return { origin: [0, horizonY], rows: [
+        [[span[0], 0, span[1], 0], [12, 50, 88, 50], '#fff3d0', '#ffe5a6'],
+      ] };
     },
     createState() {
       return {
@@ -231,7 +236,7 @@ export default function createStory(RT, CHAR_DATA) {
         sea.addColorStop(1, '#08101c');
         g.fillStyle = sea;
         g.globalAlpha = clamp(W.split * 1.1);
-        g.fillRect(100, hy, 2200, 720);
+        camera.fillGround(g, hy);
         g.globalAlpha = 1;
 
         for (let i = 0; i < 14; i++) {
@@ -252,6 +257,7 @@ export default function createStory(RT, CHAR_DATA) {
       const pulse = ctx.flags.reduceMotion ? 0.5 : 0.5 + 0.5 * Math.sin(clock * 0.004);
       if (W.split > 0.005) {
         g.save();
+        g.globalAlpha = 1 - clamp(W.veil / 0.68);
         g.shadowColor = '#f2ba59';
         g.shadowBlur = 18 + pulse * 14;
         g.strokeStyle = '#fff3d0';
@@ -307,34 +313,18 @@ export default function createStory(RT, CHAR_DATA) {
       }
 
       // sGlyph: Oracle counting bar -> Kaishu "一"
-      if (W.oracleAlpha > 0.01 || W.kaiAlpha > 0.01) {
+      if (W.kaiAlpha > 0.01) {
         const gl = layout.gl;
         g.save();
         g.translate(gl.cx, gl.cy);
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
-        if (W.oracleAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.oracleAlpha;
-          g.strokeStyle = '#ffe5a6';
-          g.lineWidth = 6.5;
-          g.lineCap = 'round';
-          g.beginPath();
-          g.moveTo(12, 50);
-          g.lineTo(88, 50);
-          g.stroke();
-          g.restore();
-        }
-        if (W.kaiAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.kaiAlpha;
-          drawMmahGlyph(g, strokePaths, prepared.denseMmah, W.kaiProg, {
-            ghostAlpha: 0.16,
-            inkColor: '#fff3d4',
-            ghostColor: 'rgba(242,186,89,0.22)',
-          });
-          g.restore();
-        }
+        g.globalAlpha = W.kaiAlpha;
+        drawMmahGlyph(g, strokePaths, prepared.denseMmah, W.kaiProg, {
+          ghostAlpha: 0.16,
+          inkColor: '#fff3d4',
+          ghostColor: 'rgba(242,186,89,0.22)',
+        });
         g.restore();
       }
 
@@ -350,9 +340,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(12,24,42,0.88)';
           g.strokeStyle = 'rgba(242,186,89,0.68)';
           g.lineWidth = 2.5;
@@ -401,42 +391,16 @@ export default function createStory(RT, CHAR_DATA) {
         label: '划开',
         async enter(ctx, tk) {
           ctx.bg(ctx.camTo('draw', 750, tk));
-          ctx.mode('interact');
-          ctx.hint('划开海天');
-          let done = false;
-          let dragging = false;
-          const finish = () => { done = true; };
-          ctx.action('划开海天', finish);
-          this.onPointer = (c, ev) => {
-            const [x0, x1] = c.layout.span;
-            if (ev.type === 'down') {
-              dragging = true;
-              const u = clamp((ev.world.x - x0) / Math.max(1, x1 - x0));
-              c.state.split = Math.max(c.state.split, Math.max(0.25, u));
-              c.sound.pluck(c.sound.NOTE.C4, 0.09, 1.0);
-            } else if (ev.type === 'move' && dragging) {
-              const u = clamp((ev.world.x - x0) / Math.max(1, x1 - x0));
-              c.state.split = Math.max(c.state.split, u);
-              if (c.state.split >= 0.85) finish();
-            } else if (ev.type === 'up') {
-              dragging = false;
-              if (c.state.split >= 0.22) finish();
-            }
-          };
-          await ctx.caption('划开', '轻轻一笔从左向右，划开清朗的天与海。', tk, 120);
-          const t0 = ctx.clock;
-          while (!done) {
-            await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
-          }
-          ctx.action(null);
-          ctx.hint(null);
-          ctx.mode(null);
-          const startSplit = ctx.state.split;
-          ctx.sound.pluck(ctx.sound.NOTE.G4, 0.12, 1.4);
-          await ctx.tween(750 * ctx.flags.motionScale, t => {
-            ctx.state.split = lerp(startSplit, 1, ease.out(t));
-          }, tk);
+          await RT.createStoryDrag(ctx, tk, this, {
+            label: '划开海天',
+            caption: ['划开', '轻轻一笔从左向右，划开清朗的天与海。'],
+            key: 'split', duration: 750,
+            guide({ layout: { span, horizonY } }) { return [span[0], horizonY, span[1], horizonY]; },
+            cue() { ctx.sound.pluck(ctx.sound.NOTE.C4, 0.09, 1.0); },
+            change(p, old) {
+              if (Math.floor(p * 4) > Math.floor(old * 4)) ctx.sound.pluck(RT.PENTA[3 + Math.floor(p * 4)], 0.08, 1);
+            },
+          });
         },
       },
       {
@@ -459,17 +423,13 @@ export default function createStory(RT, CHAR_DATA) {
         label: '成字',
         async enter(ctx, tk) {
           ctx.bg(ctx.camTo('glyph', 800, tk));
-          await ctx.tween(700 * ctx.flags.motionScale, t => {
+          await ctx.tween(1250 * ctx.flags.motionScale, t => {
             ctx.state.veil = t * 0.68;
             ctx.state.oracleAlpha = t;
           }, tk);
           await ctx.caption('成字', '从左到右稳稳一横，就是最先学会的“一”字。', tk);
-          await ctx.tween(800 * ctx.flags.motionScale, t => {
-            ctx.state.oracleAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            ctx.state.kaiProg[0] = ease.inOut(t);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => {
             ctx.state.kaiAlpha = 1 - t;
           }, tk);

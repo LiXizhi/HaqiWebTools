@@ -287,6 +287,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 545, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return state.greet; },
     createState() {
       return {
         greet: 0, // 0..1 walking closer across bridge
@@ -345,6 +346,41 @@ export default function createStory(RT, CHAR_DATA) {
         if (sp.life <= 0) W.sparks.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      const stg = clamp(W.ancientStage);
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+
+      // Left semantic radical 亻 (bowing person facing partner) highlighted in warm cinnabar-coral
+      g.strokeStyle = mixCol('#ff9d7a', '#ffecb8', stg * 0.5);
+      g.beginPath();
+      g.moveTo(33, 17);
+      g.quadraticCurveTo(22, 34, 14, 48);
+      g.moveTo(25, 35);
+      g.lineTo(25, 86);
+      g.stroke();
+
+      // Right phonetic component 尔 in silk gold
+      g.strokeStyle = '#ffecb8';
+      g.beginPath();
+      g.moveTo(57, 16);
+      g.lineTo(42, 41);
+      g.moveTo(46, 33);
+      g.lineTo(83, 33);
+      g.lineTo(74, 45);
+      g.moveTo(63, 36);
+      g.lineTo(63, 84);
+      g.lineTo(54, 77);
+      g.moveTo(49, 55);
+      g.lineTo(38, 74);
+      g.moveTo(75, 55);
+      g.lineTo(87, 74);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -381,8 +417,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.moveTo(220, 650);
         g.quadraticCurveTo(760, 450, 1220, 555);
         g.quadraticCurveTo(1720, 445, 2180, 610);
-        g.lineTo(2180, 1080);
-        g.lineTo(220, 1080);
+        g.lineTo(2180, camera.bottomEdge(1080));
+        g.lineTo(220, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
@@ -392,7 +428,7 @@ export default function createStory(RT, CHAR_DATA) {
         waterGrad.addColorStop(0.5, '#11303d');
         waterGrad.addColorStop(1, '#0a1d26');
         g.fillStyle = waterGrad;
-        g.fillRect(220, st.cy + 10, 1960, 460);
+        camera.fillGround(g, st.cy + 10);
 
         // Hanging willow fronds swaying at both creek banks
         g.strokeStyle = 'rgba(66,128,112,0.55)';
@@ -571,39 +607,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
 
         if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage);
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-
-          // Left semantic radical 亻 (bowing person facing partner) highlighted in warm cinnabar-coral
-          g.strokeStyle = mixCol('#ff9d7a', '#ffecb8', stg * 0.5);
-          g.beginPath();
-          g.moveTo(33, 17);
-          g.quadraticCurveTo(22, 34, 14, 48);
-          g.moveTo(25, 35);
-          g.lineTo(25, 86);
-          g.stroke();
-
-          // Right phonetic component 尔 in silk gold
-          g.strokeStyle = '#ffecb8';
-          g.beginPath();
-          g.moveTo(57, 16);
-          g.lineTo(42, 41);
-          g.moveTo(46, 33);
-          g.lineTo(83, 33);
-          g.lineTo(74, 45);
-          g.moveTo(63, 36);
-          g.lineTo(63, 84);
-          g.lineTo(54, 77);
-          g.moveTo(49, 55);
-          g.lineTo(38, 74);
-          g.moveTo(75, 55);
-          g.lineTo(87, 74);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -631,9 +636,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(19,35,52,0.93)';
           g.strokeStyle = 'rgba(255,190,102,0.82)';
           g.lineWidth = 2.6;
@@ -691,7 +696,6 @@ export default function createStory(RT, CHAR_DATA) {
 
           let step = 0;
           let busy = false;
-          let idleSince = ctx.clock;
           let lastSwipeX = null;
 
           const waveOnce = async () => {
@@ -707,13 +711,11 @@ export default function createStory(RT, CHAR_DATA) {
             await ctx.tween(480 * ctx.flags.motionScale, t => {
               ctx.state.greet = lerp(from, to, ease.out(t));
             }, tk);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('挥起竹灯问声好', () => ctx.bg(waveOnce()));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') {
               lastSwipeX = ev.world.x;
               c.bg(waveOnce());
@@ -726,7 +728,7 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.caption('问好', '轻轻一点，举起竹灯挥挥手，向眼前的伙伴大声问一句“你好”！', tk, 120);
           while (step < 3) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) {
+            if (!busy && ctx.flags.AUTO) {
               await waveOnce();
             }
           }
@@ -775,10 +777,9 @@ export default function createStory(RT, CHAR_DATA) {
           };
 
           await ctx.caption('相迎', '伙伴开心地走近挥手回应，两盏竹灯的光晕交融在一起，格外亲切。', tk, 120);
-          const t0 = ctx.clock;
           while (!clinked) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await doClink();
+            if (ctx.flags.AUTO) await doClink();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -801,13 +802,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(560 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(920 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

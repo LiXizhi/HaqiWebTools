@@ -11,6 +11,9 @@ import {
   drawCinnabarSeal,
 } from './writing.js';
 import { createSound, NOTE, PENTA } from './audio.js';
+import { createStoryInteraction } from './interaction.js';
+import { createStoryMorph } from './morph.js';
+import { PLAY_MODES, planScenes, prepareChapter } from './timeline.js';
 import { createPerfSampler } from './perf.js';
 
 export function mountHanziStory(story, { win = globalThis, doc = globalThis.document } = {}) {
@@ -30,9 +33,22 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     capText: $('#capText'),
     action: $('#action'),
     demo: $('#demo'),
+    strokeDemo: $('#strokeDemo'),
+    retry: $('#retry'),
+    controls: $('#controls'),
+    soundMenu: $('#soundMenu'),
+    playMode: $('#playMode'),
+    boardArea: $('#boardArea'),
+    nav: $('#progress'),
   };
 
+  const scenes = story.scenes || [];
+  const initial = new URLSearchParams(win.location?.search || '').get('mode');
+  let playMode = PLAY_MODES.includes(initial) ? initial : 'story';
+  const embedded = win.parent && win.parent !== win;
+  doc.body.classList.toggle('embed', !!embedded);
   const sound = createSound({
+    win,
     seed: story.seed || 5309,
     pronunciationBaseUrl: story.audio?.pronunciationBaseUrl || '',
   });
@@ -51,6 +67,9 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
   const strokeNames = writingCfg.strokeNames || [];
   const boardStyle = writingCfg.board || 'xuan';
 
+  const morph = createStoryMorph(story, prepared.local);
+  const interaction = createStoryInteraction(story);
+  const writingButtons = [ui.strokeDemo, ui.demo, ui.retry].filter(Boolean);
   const W = story.createState ? story.createState() : {};
   let currentScene = 'intro';
   let currentSceneObj = null;
@@ -58,6 +77,11 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
   let actionFn = null;
   let demoFn = null;
   let activePointer = null;
+  let chapterFlags;
+  let cardTop = 60, cardBottom = 400;
+  let paper = null;
+  let lastInput = 0;
+  let hasStarted = false;
   let capMinEnd = 0;
   let writeStage = {
     active: false,
@@ -73,12 +97,13 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     localMedians: prepared.local,
     strokeNames,
     difficulty: win.haqiHanziConfig?.().difficulty || 'normal',
-    baseTol: () => Math.max(20, 48 / Math.max(0.01, camera.cv.k * writeStage.gl.s)),
+    baseTol: () => clamp(42 / writeStage.gl.s, 12, 22),
     now: () => (lifecycle ? lifecycle.clock : 0),
     onHint: msg => setHint(msg),
     onStrokeComplete: i => {
       sound.pluck(PENTA[i % PENTA.length], 0.12, 1.4);
-      if (tracer.stroke < tracer.count) showCurrentStrokePrompt();
+      if (tracer.demoing && !tracer.done) showCaption('写字', `第 ${tracer.stroke + 1} 笔，共 ${tracer.count} 笔。`);
+      else if (!tracer.done) showCurrentStrokePrompt();
     },
   });
 
@@ -113,8 +138,12 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
 
   async function caption(title, text, tk, hold = 260) {
     showCaption(title, text);
+    if (currentScene === 'sWords') {
+      void sound.narrate(playMode === 'review' ? text.split('：')[0] : text);
+    }
     const n = [...(text || '')].length;
-    const ms = Math.max(lifecycle.flags.reduceMotion ? 700 : n * 65 + 750, 900) + hold;
+    // Keep subtitles readable even when visual motion is reduced.
+    const ms = Math.max(1350, n * (currentScene === 'sWords' && playMode !== 'review' ? 235 : 100) + 750) + hold;
     capMinEnd = lifecycle.clock + ms * lifecycle.flags.FAST;
     await lifecycle.wait(120, tk);
   }
@@ -127,10 +156,12 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     ui.progress.forEach((li, i) => {
       li.classList.toggle('on', i === idx);
       li.classList.toggle('done', i < idx);
+      li.setAttribute('aria-current', i === idx ? 'step' : 'false');
     });
   }
 
   function setAction(label, fn) {
+    interaction.reset(label, lifecycle?.clock || 0);
     actionFn = fn || null;
     if (!ui.action) return;
     if (label) {
@@ -147,14 +178,16 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
   }
 
   function showCurrentStrokePrompt() {
+    if (!writeStage.active || tracer.done) return;
     const i = tracer.stroke;
     const total = tracer.count;
     showCaption('写字', `第 ${i + 1} 笔，共 ${total} 笔。`);
+    if (strokeNames[i]) void sound.narrate(strokeNames[i], { kind: 'stroke' });
     const name = strokeNames[i] ? `${strokeNames[i]}：` : '';
     setHint(`${name}从红点起笔，顺着虚线写`);
   }
 
-  function localFromWorld(wx, wy) {
+  function localFromScreen(wx, wy) {
     return {
       x: (wx - writeStage.gl.cx) / writeStage.gl.s + 50,
       y: (wy - writeStage.gl.cy) / writeStage.gl.s + 50,
@@ -162,21 +195,63 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
   }
 
   function localToScreen(lx, ly) {
-    return camera.toScreen(
-      writeStage.gl.cx + (lx - 50) * writeStage.gl.s,
-      writeStage.gl.cy + (ly - 50) * writeStage.gl.s,
-      1
-    );
+    const { cx, cy, s } = writeStage.gl;
+    return { x: cx + (lx - 50) * s, y: cy + (ly - 50) * s };
+  }
+
+  function fitLayers() {
+    const { sw, sh } = camera;
+    const nav = ui.nav;
+    if (nav?.clientWidth) {
+      for (const item of ui.progress) item.title = item.textContent;
+      nav.classList.remove('compact');
+      nav.classList.toggle('compact', nav.scrollWidth > nav.clientWidth + 1);
+    }
+    const bar = $('#topbar')?.getBoundingClientRect?.();
+    if (bar?.height) doc.body.style?.setProperty?.('--bar-content', Math.ceil(bar.height) + 'px');
+    cardTop = (bar?.bottom || 46) + 10;
+    cardBottom = sh - (ui.cap?.offsetHeight || 108) - 22;
+    // The paper is fading out. Removing the writing controls must not move it.
+    if (writeStage.entered && !writeStage.active && tracer.done && playMode !== 'write') return;
+    const r = ui.boardArea?.getBoundingClientRect?.();
+    if (!r?.width || !r?.height || !Number.isFinite(r.bottom)) {
+      writeStage.gl = { cx: sw / 2, cy: sh / 2, s: Math.min(sw, sh) / 220 };
+      return;
+    }
+    const side = r.width < sw * 0.7;
+    const top = side ? Math.max(r.top, cardTop) : Math.max(r.top, (ui.hint?.getBoundingClientRect?.().bottom || 0) + 12);
+    const bottom = side ? r.bottom : Math.min(r.bottom, cardBottom);
+    const size = Math.max(60, Math.min(r.width, bottom - top, 590) - 12);
+    writeStage.gl = { cx: r.left + r.width / 2, cy: (top + bottom) / 2, s: size / (boardStyle === 'bamboo' ? 144 : 116) };
+  }
+
+  function drawPaper() {
+    const { boardAlpha, gl } = writeStage;
+    if (boardAlpha <= 0.01) return;
+    const size = Math.ceil(gl.s * 148 * camera.dpr);
+    if (!paper || paper.width !== size) {
+      paper = doc.createElement('canvas');
+      paper.width = paper.height = size;
+      const layer = paper.getContext('2d');
+      layer.scale(size / 148, size / 148);
+      layer.translate(24, 24);
+      drawWritingBoard(layer, boardStyle);
+    }
+    ctx.save();
+    ctx.globalAlpha = boardAlpha;
+    ctx.drawImage(paper, -24, -24, 148, 148);
+    ctx.restore();
   }
 
   function drawSharedWritingLayer() {
+    if (!writeStage.entered && currentScene === 'sWords') return;
     if (!writeStage.active && writeStage.glyphAlpha <= 0.01 && writeStage.boardAlpha <= 0.01) return;
     ctx.save();
-    camera.setCam(ctx, 1);
+    camera.resetTransform(ctx);
     ctx.translate(writeStage.gl.cx, writeStage.gl.cy);
     ctx.scale(writeStage.gl.s, writeStage.gl.s);
     ctx.translate(-50, -50);
-    drawWritingBoard(ctx, boardStyle, writeStage.boardAlpha);
+    drawPaper();
     if (writeStage.glyphAlpha > 0.01) {
       ctx.save();
       ctx.globalAlpha = writeStage.glyphAlpha;
@@ -207,7 +282,7 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     get sound() { return sound; },
     get tracer() { return tracer; },
     get writeStage() { return writeStage; },
-    get flags() { return lifecycle.flags; },
+    get flags() { return chapterFlags || lifecycle.flags; },
     get clock() { return lifecycle.clock; },
     get dt() { return lifecycle.dt; },
     get portrait() { return camera.portrait; },
@@ -225,67 +300,89 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     tween: (ms, fn, tk, ez) => lifecycle.tween(ms, fn, tk, ez),
     bg: p => lifecycle.bg(p),
     camTo: (v, ms, tk, ez) => camera.camTo(v, ms, tk, lifecycle.tween, ez),
-    speak: () => sound.speak(story.audio?.pronunciationUrl || ''),
-    async runWritingScene(tk, { introCaption, doneCaption, glWide, glTall } = {}) {
-      const gl = (camera.portrait ? glTall : glWide) || camera.layout?.gl || { cx: 1200, cy: 480, s: 3.4 };
-      writeStage = { active: true, boardAlpha: 0, ghostAlpha: 0, stampProgress: 0, glyphAlpha: 1, gl: { ...gl } };
+    speak: () => sound.narrate(story.glyph, { src: story.audio?.pronunciationUrl, kind: 'glyph', pinyin: story.pinyin }),
+    async holdGlyph(tk) {
+      void runtimeCtx.speak();
+      await lifecycle.wait(playMode === 'glyph' ? 2800 : 900, tk);
+    },
+    placeWordCard(g, wp, cw, ch) {
+      const { sw, cv } = camera;
+      const height = ch + (ch === 178 ? 84 : 0);
+      const scale = Math.min((sw - 28) / cw, Math.max(0.3, (cardBottom - cardTop) / height), Math.max(cv.k, 0.73));
+      const y = clamp(camera.toScreen(wp.x, wp.y).y, cardTop + ch * scale / 2, cardBottom - (height - ch / 2) * scale);
+      camera.resetTransform(g);
+      g.translate(sw / 2, y);
+      g.scale(scale, scale);
+    },
+    async runWritingScene(tk, { introCaption, doneCaption } = {}) {
+      doc.body.classList.add('writing');
+      writeStage = { entered: true, active: false, boardAlpha: 0, ghostAlpha: 0, stampProgress: 0, glyphAlpha: 0, gl: writeStage.gl };
       tracer.reset();
-      if (introCaption) {
+      fitLayers();
+      if (introCaption && playMode !== 'write') {
         await caption('写字', introCaption, tk);
         await captionDone(tk);
       }
-      await lifecycle.tween(520, t => {
+      for (const btn of writingButtons) { btn.hidden = false; btn.disabled = true; }
+      await lifecycle.tween(440, t => {
         writeStage.boardAlpha = t;
         writeStage.ghostAlpha = t;
+        writeStage.glyphAlpha = t;
       }, tk);
-      showCurrentStrokePrompt();
+      // Pointer ownership begins only after the paper is visible.
+      writeStage.active = true;
       setMode('trace');
-      if (ui.demo) { ui.demo.hidden = false; ui.demo.disabled = false; }
+      for (const btn of writingButtons) btn.disabled = false;
+      tracer.reset();
+      showCurrentStrokePrompt();
+      fitLayers();
 
-      const startDemo = () => {
-        if (tracer.demoing || tracer.done) return;
-        if (ui.demo) ui.demo.disabled = true;
+      demoFn = (single = false) => {
+        if (!writeStage.active || tracer.demoing || tracer.done || activePointer !== null) return;
+        ui.demo.disabled = ui.strokeDemo.disabled = true;
+        sound.cancelNarration();
         setHint('看笔尖光点走过每一笔');
-        lifecycle.bg(tracer.runDemo({
-          tween: lifecycle.tween,
-          wait: lifecycle.wait,
-          tk,
-          strokeMs: 700 * lifecycle.flags.motionScale,
-          gapMs: 140,
-          easeFn: ease.sine,
+        const run = single ? tracer.runStrokeDemo : tracer.runDemo;
+        lifecycle.bg(run({
+          tween: lifecycle.tween, wait: lifecycle.wait, tk,
+          strokeMs: (single ? 1150 : 700) * lifecycle.flags.motionScale,
+          gapMs: single ? 420 : 160, easeFn: ease.sine,
+        }).then(ok => {
+          if (!ok || tk.dead || tracer.done) return;
+          ui.demo.disabled = ui.strokeDemo.disabled = false;
+          lastInput = lifecycle.clock;
+          showCurrentStrokePrompt();
         }));
       };
-      demoFn = startDemo;
-      let lastInput = lifecycle.clock;
-      let nudged = false;
-      if (lifecycle.flags.AUTO) startDemo();
-
+      lastInput = lifecycle.clock;
+      if (chapterFlags.AUTO) demoFn();
       while (!tracer.done) {
         await lifecycle.frame(tk);
         if (tracer.pen) lastInput = lifecycle.clock;
-        if (!tracer.demoing && !nudged && lifecycle.clock - lastInput > 14000) {
-          setHint('写不出来也没关系，点“看示范”');
-          nudged = true;
-        }
-        if (!tracer.demoing && tracer.stroke === 0 && lifecycle.clock - lastInput > 26000) {
-          startDemo();
+        if (!tracer.demoing && lifecycle.clock - lastInput > 14000) {
+          setHint('可以先看这一笔，再自己写');
+          lastInput = Infinity;
         }
       }
-
       demoFn = null;
       setMode(null);
       setHint(null);
-      if (ui.demo) { ui.demo.hidden = true; ui.demo.disabled = false; }
+      ui.demo.hidden = ui.strokeDemo.hidden = true;
       writeStage.active = false;
-      win.haqiHanziWritten?.();
-      sound.speak(story.audio?.pronunciationUrl || '');
-      await lifecycle.tween(420, t => { writeStage.ghostAlpha = 1 - t; }, tk);
+      win.haqiHanziWritten?.(tracer.mode);
+      void runtimeCtx.speak();
+      await lifecycle.tween(300, t => { writeStage.ghostAlpha = 1 - t; }, tk);
       await lifecycle.tween(420, t => { writeStage.stampProgress = t; }, tk, ease.out);
       sound.stamp();
       sound.pluck(NOTE.C5, 0.1);
       if (doneCaption) {
         await caption('写字', doneCaption, tk);
         await captionDone(tk);
+      }
+      if (playMode === 'write') setHint('写好了，再试一次吧');
+      else {
+        ui.retry.hidden = true;
+        doc.body.classList.remove('writing');
       }
     },
   };
@@ -303,9 +400,13 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
       ctx.clearRect(0, 0, camera.sw, camera.sh);
       story.draw?.(runtimeCtx, clock, dt);
       currentSceneObj?.draw?.(runtimeCtx, clock, dt);
+      if (currentScene === 'sGlyph') morph.draw(runtimeCtx);
+      if (actionFn && !writeStage.active) interaction.draw(runtimeCtx);
       drawSharedWritingLayer();
     },
     onPauseChange(p) {
+      perf.resetClock();
+      if (p) releasePointer();
       sound.setSuspended(p || !lifecycle.visible);
       if (ui.pause) {
         ui.pause.setAttribute('aria-pressed', String(p));
@@ -314,59 +415,72 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
       }
     },
     onVisibilityChange(v) {
+      if (!v) releasePointer();
       perf.resetClock();
       sound.setSuspended(!v || lifecycle.paused);
     },
     onDispose() {
+      observer?.disconnect();
       sound.close();
     },
     win,
     doc,
   });
 
+  function releasePointer() {
+    if (activePointer === null) return;
+    const id = activePointer;
+    activePointer = null;
+    if (writeStage.active) tracer.pointerUp({ cancel: true });
+    else currentSceneObj?.onPointer?.(runtimeCtx, { type: 'cancel', world: camera.toWorld(0, 0) });
+    try { cvs.releasePointerCapture(id); } catch {}
+  }
+
+  const observer = win.ResizeObserver && new win.ResizeObserver(() => {
+    fitLayers();
+    if (lifecycle.paused) lifecycle.step(0);
+  });
+  for (const el of [ui.cap, ui.hint, ui.controls, ui.boardArea]) if (el) observer?.observe(el);
+
   function handleResize() {
+    releasePointer();
     camera.resize(cvs, win.innerWidth, win.innerHeight, win.devicePixelRatio || 1, doc);
     story.onResize?.(runtimeCtx);
-    if (writeStage.active || writeStage.boardAlpha > 0) {
-      const gl = camera.layout?.gl;
-      if (gl) writeStage.gl = { ...gl };
-    }
+    fitLayers();
     lifecycle.step(win.performance?.now?.() ?? Date.now());
   }
 
+  function storyPointer(type, raw) {
+    const screen = { x: raw.clientX, y: raw.clientY };
+    const event = { type, world: camera.toWorld(screen.x, screen.y), screen, raw };
+    interaction.pointer(runtimeCtx, event);
+    currentSceneObj?.onPointer?.(runtimeCtx, event);
+  }
   cvs.addEventListener('pointerdown', e => {
-    if (lifecycle.paused || !e.isPrimary || activePointer !== null) return;
+    if (!hasStarted || lifecycle.paused || !e.isPrimary || activePointer !== null || e.button !== 0) return;
+    if (currentScene === writingCfg.scene && (!writeStage.active || tracer.demoing)) return;
     activePointer = e.pointerId;
     try { cvs.setPointerCapture(e.pointerId); } catch {}
     e.preventDefault();
-    const wpt = camera.toWorld(e.clientX, e.clientY, 1);
     if (writeStage.active) {
-      tracer.pointerDown(localFromWorld(wpt.x, wpt.y));
-      return;
-    }
-    currentSceneObj?.onPointer?.(runtimeCtx, { type: 'down', world: wpt, screen: { x: e.clientX, y: e.clientY }, raw: e });
+      lastInput = lifecycle.clock;
+      tracer.pointerDown(localFromScreen(e.clientX, e.clientY));
+    } else storyPointer('down', e);
   });
   cvs.addEventListener('pointermove', e => {
     if (lifecycle.paused || e.pointerId !== activePointer) return;
-    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    const list = e.getCoalescedEvents?.() || [];
     for (const ev of (list.length ? list : [e])) {
-      const wpt = camera.toWorld(ev.clientX, ev.clientY, 1);
-      if (writeStage.active) {
-        tracer.pointerMove(localFromWorld(wpt.x, wpt.y));
-      } else {
-        currentSceneObj?.onPointer?.(runtimeCtx, { type: 'move', world: wpt, screen: { x: ev.clientX, y: ev.clientY }, raw: ev });
-      }
+      if (writeStage.active) tracer.pointerMove(localFromScreen(ev.clientX, ev.clientY));
+      else storyPointer('move', ev);
     }
   });
   function endPointer(e, cancel) {
     if (e.pointerId !== activePointer) return;
     activePointer = null;
-    const wpt = camera.toWorld(e.clientX, e.clientY, 1);
     if (writeStage.active) {
-      tracer.pointerUp({ cancel });
-      return;
-    }
-    currentSceneObj?.onPointer?.(runtimeCtx, { type: cancel ? 'cancel' : 'up', world: wpt, screen: { x: e.clientX, y: e.clientY }, raw: e });
+      tracer.pointerUp({ cancel, point: localFromScreen(e.clientX, e.clientY) });
+    } else storyPointer(cancel ? 'cancel' : 'up', e);
   }
   cvs.addEventListener('pointerup', e => endPointer(e, false));
   cvs.addEventListener('pointercancel', e => endPointer(e, true));
@@ -375,70 +489,142 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     if (lifecycle.paused || e.repeat) return;
     if (e.code !== 'Space' && e.code !== 'Enter') return;
     e.preventDefault();
-    if (writeStage.active && demoFn) demoFn();
+    if (writeStage.active && demoFn) demoFn(true);
     else if (actionFn) actionFn();
   });
 
   ui.action?.addEventListener('click', () => { if (!lifecycle.paused && actionFn) actionFn(); });
   ui.demo?.addEventListener('click', () => { if (!lifecycle.paused && demoFn) demoFn(); });
+  ui.strokeDemo?.addEventListener('click', () => { if (!lifecycle.paused) demoFn?.(true); });
+  ui.retry?.addEventListener('click', () => {
+    if (playMode === 'auto') playMode = 'write';
+    startHandler(scenes.findIndex(sc => sc.id === writingCfg.scene));
+  });
+  for (const key of ['soundLabel', 'ambientLabel', 'effectLabel']) {
+    const node = $('#' + key);
+    if (node?.textContent) win.haqiHanziUi?.(node.textContent, node);
+  }
+  const channels = ['ambience', 'effects', 'narration'];
+  for (const key of channels) {
+    const box = $('#' + key);
+    box.addEventListener('change', () => {
+      sound.init();
+      if (key === 'narration') {
+        sound.setNarrationMuted(!box.checked);
+        if (box.checked) void runtimeCtx.speak();
+      } else sound.setChannel(key, box.checked);
+    });
+  }
+  doc.addEventListener('pointerdown', e => {
+    if (ui.soundMenu.open && !ui.soundMenu.contains(e.target)) ui.soundMenu.open = false;
+  });
+  ui.soundMenu.addEventListener('keydown', e => {
+    if (e.code !== 'Escape' || !ui.soundMenu.open) return;
+    e.preventDefault();
+    e.stopPropagation();
+    ui.soundMenu.open = false;
+    $('#soundLabel').focus();
+  });
+  // Keyboard events do not bubble from the story iframe to the host dialog.
+  if (embedded) doc.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.repeat || e.defaultPrevented || e.target === ui.playMode) return;
+    if (ui.soundMenu.open) { ui.soundMenu.open = false; return; }
+    win.haqiHanziDismiss?.();
+  });
   ui.pause?.addEventListener('click', () => { sound.init(); lifecycle.setPaused(!lifecycle.paused); });
   ui.mute?.addEventListener('click', e => {
     sound.init();
     sound.setMuted(!sound.muted);
+    for (const key of channels) $('#' + key).disabled = sound.muted;
     const btn = e.currentTarget;
     btn.setAttribute('aria-pressed', String(sound.muted));
     const zh = sound.muted ? '开启声音' : '静音';
     btn.textContent = win.haqiHanziUi ? win.haqiHanziUi(zh, btn) : zh;
   });
 
-  async function begin() {
+  async function begin(index = 0) {
+    releasePointer();
     const tk = lifecycle.nextToken();
+    sound.reset();
     lifecycle.resetClock({ resetRng: true });
+    perf.resetClock();
     capMinEnd = 0;
     finished = false;
-    actionFn = null;
+    currentSceneObj = null;
     demoFn = null;
-    writeStage = { active: false, boardAlpha: 0, ghostAlpha: 0, stampProgress: 0, glyphAlpha: 0, gl: { ...(camera.layout?.gl || { cx: 1200, cy: 480, s: 3.4 }) } };
+    writeStage = { active: false, boardAlpha: 0, ghostAlpha: 0, stampProgress: 0, glyphAlpha: 0, gl: writeStage.gl };
     tracer.reset();
+    Object.assign(camera.cam, camera.view('intro'), { orbitX: 0 });
+    chapterFlags = { ...lifecycle.flags, AUTO: playMode === 'auto', GLYPH_ONLY: playMode === 'glyph' };
     story.reset?.(runtimeCtx);
     setAction(null);
     setHint(null);
     setMode(null);
-    if (ui.demo) { ui.demo.hidden = true; ui.demo.disabled = false; }
+    doc.body.classList.remove('writing');
+    for (const btn of writingButtons) { btn.hidden = true; btn.disabled = false; }
     ui.cap?.classList.remove('on');
     win.haqiHanziResetEvents?.();
-
-    const scenes = story.scenes || [];
+    const chapters = planScenes(scenes, writingCfg.scene, playMode, index);
+    let wrote = false;
     try {
-      for (let i = 0; i < scenes.length; i++) {
-        const sc = scenes[i];
+      if (chapters[0] !== scenes[0]) await prepareChapter(scenes, chapters[0], writingCfg.scene, runtimeCtx, tk);
+      for (const sc of chapters) {
+        if (tk.dead) return;
+        releasePointer();
         currentScene = sc.id;
-        currentSceneObj = sc;
-        setProgress(i);
-        if (sc.id === writingCfg.scene) {
-          if (sc.enter) await sc.enter(runtimeCtx, tk);
-          else await runtimeCtx.runWritingScene(tk, writingCfg);
-        } else if (sc.enter) {
-          await sc.enter(runtimeCtx, tk);
-        }
-        if (sc.done) await sc.done(runtimeCtx, tk);
+        currentSceneObj = { ...sc };
+        setProgress(scenes.indexOf(sc));
+        if (sc.id === writingCfg.scene && !sc.enter) {
+          await runtimeCtx.runWritingScene(tk, writingCfg);
+          wrote = tracer.done;
+        } else await currentSceneObj.enter?.(runtimeCtx, tk);
+        if (tk.dead) return;
+        await currentSceneObj.done?.(runtimeCtx, tk);
       }
+      if (tk.dead) return;
       finished = true;
-      win.haqiHanziComplete?.();
-      for (;;) await lifecycle.frame(tk);
+      if (wrote && currentScene === 'sFinale') win.haqiHanziComplete?.();
     } catch (e) {
-      if (!(e instanceof lifecycle.Cancelled)) console.error(e);
+      if (!tk.dead && !(e instanceof lifecycle.Cancelled)) console.error(e);
     }
   }
 
-  const startHandler = () => {
+  const startHandler = (index = 0) => {
     sound.init();
-    ui.intro?.classList.add('off');
-    doc.body.classList.add('started');
-    void begin();
+    if (!hasStarted) {
+      hasStarted = true;
+      ui.controls.prepend(ui.playMode);
+      ui.intro.inert = true;
+      ui.intro.classList.add('off');
+      doc.body.classList.add('started');
+    }
+    ui.playMode.value = playMode;
+    ui.soundMenu.open = false;
+    cvs.focus?.({ preventScroll: true });
+    fitLayers();
+    void begin(index);
   };
-  ui.start?.addEventListener('click', startHandler);
-  ui.replay?.addEventListener('click', startHandler);
+  if (lifecycle.flags.AUTO) playMode = 'auto';
+  ui.playMode.value = playMode;
+  ui.playMode.addEventListener('change', () => {
+    playMode = ui.playMode.value;
+    if (hasStarted) startHandler();
+  });
+  ui.start?.addEventListener('click', () => startHandler());
+  ui.replay?.addEventListener('click', () => startHandler());
+  ui.progress.forEach((li, i) => {
+    const jump = () => {
+      if (!hasStarted) return;
+      playMode = 'story';
+      startHandler(i);
+    };
+    li.addEventListener('click', jump);
+    li.addEventListener('keydown', e => {
+      if (e.repeat || !['Space', 'Enter'].includes(e.code)) return;
+      e.preventDefault();
+      jump();
+    });
+  });
 
   win.__hanziRegister?.({
     id: story.id,
@@ -454,7 +640,7 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     toScreen: (wx, wy, px = 1) => camera.toScreen(wx, wy, px),
     localToScreen,
     strokeScreenPoints: i => (prepared.local[i] || []).map(([x, y]) => localToScreen(x, y)),
-    completeCurrentStroke: () => tracer.finishStroke({ usedDemo: false }),
+    completeCurrentStroke: () => writeStage.active && !tracer.demoing && tracer.finishStroke({ usedDemo: false }),
     setDifficulty: d => tracer.setDifficulty(d),
     replay: () => startHandler(),
     get perf() { return perf.snapshot(); },

@@ -255,7 +255,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const outPath = path.join(root, 'hanzi/data/characters.json');
   const serialized = serializeCharacterDataset(dataset);
   if (args.includes('--check')) {
-    if (!fs.existsSync(outPath) || fs.readFileSync(outPath, 'utf8') !== serialized) {
+    if (!fs.existsSync(outPath) || fs.readFileSync(outPath, 'utf8').replace(/\r\n/g, '\n') !== serialized) {
       console.error('Stale hanzi/data/characters.json. Run: node scripts/prepare_hanzi_data.mjs');
       process.exitCode = 1;
     } else {

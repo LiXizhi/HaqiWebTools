@@ -136,6 +136,24 @@ export default function createStory(RT, CHAR_DATA) {
         if (s.life <= 0) W.seeds.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#e4fad9';
+      g.lineWidth = 3.5;
+      g.lineCap = 'round';
+      g.beginPath();
+      // Left "土"
+      g.moveTo(14, 46); g.lineTo(36, 46);
+      g.moveTo(25, 22); g.lineTo(25, 76);
+      g.moveTo(12, 78); g.lineTo(38, 68);
+      // Right "也"
+      g.moveTo(38, 48); g.lineTo(80, 36); g.lineTo(74, 62);
+      g.moveTo(58, 18); g.lineTo(58, 68);
+      g.moveTo(45, 36); g.lineTo(45, 72); g.quadraticCurveTo(45, 84, 66, 84); g.lineTo(86, 84); g.lineTo(86, 72);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const hy = layout.horizonY;
@@ -177,10 +195,10 @@ export default function createStory(RT, CHAR_DATA) {
         ground.addColorStop(1, '#261a11');
         g.fillStyle = ground;
         g.beginPath();
-        g.moveTo(160, 1160);
+        g.moveTo(160, camera.bottomEdge(1160));
         g.lineTo(160, hy + 24);
         g.quadraticCurveTo(1200, hy - 44, 2240, hy + 24);
-        g.lineTo(2240, 1160);
+        g.lineTo(2240, camera.bottomEdge(1160));
         g.closePath();
         g.fill();
 
@@ -188,8 +206,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.fillStyle = mixCol('#8c623d', '#c49866', W.spring * 0.7);
         g.beginPath();
         g.moveTo(1165, hy - 8);
-        g.quadraticCurveTo(1100, hy + 120, 960, 1120);
-        g.lineTo(1250, 1120);
+        g.quadraticCurveTo(1100, hy + 120, 960, camera.bottomEdge(1120));
+        g.lineTo(1250, camera.bottomEdge(1120));
         g.quadraticCurveTo(1235, hy + 120, 1215, hy - 8);
         g.closePath();
         g.fill();
@@ -249,22 +267,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#e4fad9';
-          g.lineWidth = 3.5;
-          g.lineCap = 'round';
-          g.beginPath();
-          // Left "土"
-          g.moveTo(14, 46); g.lineTo(36, 46);
-          g.moveTo(25, 22); g.lineTo(25, 76);
-          g.moveTo(12, 78); g.lineTo(38, 68);
-          // Right "也"
-          g.moveTo(38, 48); g.lineTo(80, 36); g.lineTo(74, 62);
-          g.moveTo(58, 18); g.lineTo(58, 68);
-          g.moveTo(45, 36); g.lineTo(45, 72); g.quadraticCurveTo(45, 84, 66, 84); g.lineTo(86, 84); g.lineTo(86, 72);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -291,9 +295,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(20,48,66,0.9)';
           g.strokeStyle = 'rgba(140,212,120,0.72)';
           g.lineWidth = 2.5;
@@ -354,10 +358,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('铺绿', '轻轻拂过原野，看嫩绿草毯一路铺向远方天边。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -389,13 +392,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '左边提土旁代表厚实泥土，右边也字表音，合成宽广的“地”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.68);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

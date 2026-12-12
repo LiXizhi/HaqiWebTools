@@ -7,7 +7,8 @@ export const DIFFICULTY_PRESETS = {
     tolScale: 1.35,
     startScale: 2.1,
     moveScale: 1.6,
-    projScale: 3.0,
+    startRatio: 0.36,
+    endRatio: 0.38,
     needRatio: 0.45,
     backwardDot: -0.35,
     endGuardScale: 1.0,
@@ -17,7 +18,8 @@ export const DIFFICULTY_PRESETS = {
     tolScale: 1.0,
     startScale: 1.75,
     moveScale: 1.35,
-    projScale: 2.6,
+    startRatio: 0.30,
+    endRatio: 0.28,
     needRatio: 0.56,
     backwardDot: -0.25,
     endGuardScale: 1.2,
@@ -27,7 +29,8 @@ export const DIFFICULTY_PRESETS = {
     tolScale: 0.72,
     startScale: 1.35,
     moveScale: 1.05,
-    projScale: 1.85,
+    startRatio: 0.22,
+    endRatio: 0.18,
     needRatio: 0.72,
     backwardDot: -0.1,
     endGuardScale: 1.35,
@@ -294,6 +297,32 @@ export function drawCinnabarSeal(ctx, glyph, stampProgress, { x = 92, y = 92, si
   ctx.restore();
 }
 
+// Measure arc length once. The renderer still needs a fractional sample index,
+// since adjacent median segments need not have the same length.
+function measureStroke(samples) {
+  const lengths = [0];
+  for (let i = 1; i < samples.length; i++) {
+    lengths.push(lengths[i - 1] + Math.hypot(samples[i][0] - samples[i - 1][0], samples[i][1] - samples[i - 1][1]));
+  }
+  return { samples, lengths, total: lengths[lengths.length - 1] };
+}
+
+function projectStroke({ samples, lengths }, point, startIndex, limit) {
+  let best = null;
+  for (let i = startIndex; i + 1 < samples.length && lengths[i] < limit; i++) {
+    const len = lengths[i + 1] - lengths[i];
+    if (!len) continue;
+    const [x, y] = samples[i];
+    const dx = samples[i + 1][0] - x, dy = samples[i + 1][1] - y;
+    const u = clamp(((point.x - x) * dx + (point.y - y) * dy) / (len * len), 0, Math.min(1, (limit - lengths[i]) / len));
+    const distance = Math.hypot(point.x - x - u * dx, point.y - y - u * dy);
+    if (!best || distance < best.distance) {
+      best = { index: i, u, arc: lengths[i] + u * len, distance, dx: dx / len, dy: dy / len };
+    }
+  }
+  return best;
+}
+
 export function createStrokeTracer({
   localMedians,
   strokeNames = [],
@@ -310,12 +339,14 @@ export function createStrokeTracer({
   let stroke = 0;
   let drag = null;
   let pen = null;
-  let demoing = false;
+  let activeDemo = null;
+  let mode = 'manual';
   let attempts = 0;
   let usedDemoForStroke = false;
   let strokeStartedAt = now();
   let invalidHintAt = -1e9;
   const count = localMedians.length;
+  const paths = localMedians.map(measureStroke);
   const progress = new Array(count).fill(0);
   const strokeStats = [];
 
@@ -327,7 +358,8 @@ export function createStrokeTracer({
     stroke = 0;
     drag = null;
     pen = null;
-    demoing = false;
+    activeDemo = null;
+    mode = 'manual';
     attempts = 0;
     usedDemoForStroke = false;
     strokeStartedAt = now();
@@ -341,12 +373,15 @@ export function createStrokeTracer({
     const idx = stroke;
     progress[idx] = 1;
     const elapsedMs = Math.max(0, Math.round(now() - strokeStartedAt));
+    const strokeMode = usedDemo ? 'demo' : usedDemoForStroke ? 'assisted' : 'manual';
+    if (strokeMode === 'demo' || mode === 'manual') mode = strokeMode;
     const stat = {
       stroke: idx,
       strokeCount: count,
       strokeName: strokeNames[idx] || '',
       attempts: Math.max(1, attempts),
-      usedDemo: !!(usedDemo || usedDemoForStroke),
+      usedDemo: strokeMode !== 'manual',
+      mode: strokeMode,
       elapsedMs,
       difficulty: preset.name,
     };
@@ -367,19 +402,17 @@ export function createStrokeTracer({
   }
 
   function pointerDown(localPt) {
-    if (demoing || stroke >= count) return false;
-    const samples = localMedians[stroke];
+    if (activeDemo || drag || stroke >= count) return false;
+    const path = paths[stroke];
+    const { samples, total } = path;
     const t = Math.max(10, baseTol()) * preset.tolScale;
-    const lastPt = samples[samples.length - 1];
-    const dEnd = Math.hypot(localPt.x - lastPt[0], localPt.y - lastPt[1]);
-    let startIdx = -1, bestD = Infinity;
-    const startLimit = Math.max(1, Math.floor(samples.length * 0.35));
-    for (let j = 0; j < startLimit; j++) {
-      const d = Math.hypot(localPt.x - samples[j][0], localPt.y - samples[j][1]);
-      if (d < bestD) { bestD = d; startIdx = j; }
-    }
+    const first = samples[0];
+    const start = projectStroke(path, localPt, 0, total);
     attempts++;
-    if (bestD > t * preset.startScale || (bestD > dEnd * 1.15 && dEnd < t * preset.endGuardScale)) {
+    // The hit area may be wide on small screens. Still require a start near
+    // the first part of the line, even for a dot shorter than the hit area.
+    if (!start || start.arc > total * preset.startRatio ||
+        Math.hypot(localPt.x - first[0], localPt.y - first[1]) > t * preset.startScale) {
       const ts = now();
       if (ts - invalidHintAt > 500) {
         invalidHintAt = ts;
@@ -387,83 +420,75 @@ export function createStrokeTracer({
       }
       return false;
     }
-    drag = { idx: startIdx, fIdx: startIdx, lastQ: { x: localPt.x, y: localPt.y } };
-    progress[stroke] = drag.idx / Math.max(1, samples.length - 1);
-    pen = samples[drag.idx];
+    drag = {
+      startArc: start.arc, arc: start.arc, index: start.index,
+      lastQ: { ...localPt }, sample: { ...localPt }, remainder: 0,
+    };
+    progress[stroke] = (start.index + start.u) / (samples.length - 1);
+    pen = samples[Math.round(start.index + start.u)];
     onStrokeProgress?.(stroke, progress[stroke], pen);
     return true;
+  }
+
+  // Project each displacement only once. Allow a child to round a corner,
+  // but never jump to a distant section of a curved stroke.
+  function advanceTrace(point) {
+    const path = paths[stroke];
+    const dx = point.x - drag.sample.x, dy = point.y - drag.sample.y;
+    drag.sample = point;
+    const step = Math.hypot(dx, dy);
+    if (step < 1e-7) return;
+    const match = projectStroke(path, point, drag.index, drag.arc + step * 1.75);
+    if (!match || match.arc <= drag.arc) return;
+    const t = Math.max(10, baseTol()) * preset.tolScale;
+    const radius = Math.min(t * preset.moveScale, Math.max(7, path.total * (1 - preset.needRatio) * 0.45));
+    if (match.distance > radius || dx * match.dx + dy * match.dy < preset.backwardDot * step) return;
+    drag.index = match.index;
+    drag.arc = match.arc;
+    progress[stroke] = (match.index + match.u) / (path.samples.length - 1);
+    pen = path.samples[Math.round(match.index + match.u)];
   }
 
   function pointerMove(localPt) {
     if (!drag || stroke >= count) return false;
-    const samples = localMedians[stroke];
-    const t = Math.max(10, baseTol()) * preset.tolScale;
-    const prev = drag.lastQ || localPt;
-    const distMove = Math.hypot(localPt.x - prev.x, localPt.y - prev.y);
-    const steps = Math.max(1, Math.min(8, Math.ceil(distMove / 4)));
-    const lastIdx = samples.length - 1;
-
-    for (let s = 1; s <= steps; s++) {
-      const u = s / steps;
-      const sx = lerp(prev.x, localPt.x, u);
-      const sy = lerp(prev.y, localPt.y, u);
-      const win = Math.max(18, Math.ceil(lastIdx * 0.55));
-      let best = drag.idx, bd = Infinity;
-      for (let j = Math.max(0, drag.idx - 2); j <= Math.min(lastIdx, drag.idx + win); j++) {
-        const d = Math.hypot(sx - samples[j][0], sy - samples[j][1]);
-        if (d < bd) { bd = d; best = j; }
+    const prev = drag.lastQ;
+    const dx = localPt.x - prev.x, dy = localPt.y - prev.y;
+    const distance = Math.hypot(dx, dy);
+    if (!distance) return true;
+    // Sample at fixed one-unit intervals across event boundaries. A stroke
+    // has the same geometry on a slow touch screen and a high-rate stylus.
+    const steps = Math.floor(distance + drag.remainder);
+    if (steps > 200) {
+      // Discontinuity outside the 100 x 100 board, e.g. lost pointer capture.
+      drag.sample = { ...localPt };
+      drag.remainder = 0;
+    } else {
+      for (let s = 1; s <= steps; s++) {
+        const u = (s - drag.remainder) / distance;
+        advanceTrace({ x: prev.x + dx * u, y: prev.y + dy * u });
       }
-      if (bd <= t * preset.moveScale && best >= drag.idx) {
-        const a = samples[drag.idx], b = samples[best];
-        const mvx = localPt.x - prev.x, mvy = localPt.y - prev.y;
-        const svx = b[0] - a[0], svy = b[1] - a[1];
-        if (
-          best === drag.idx ||
-          distMove < 0.5 ||
-          (mvx * svx + mvy * svy) >= preset.backwardDot * distMove * Math.hypot(svx, svy)
-        ) {
-          drag.idx = best;
-          drag.fIdx = Math.max(drag.fIdx || 0, best);
-        }
-      }
+      drag.remainder += distance - steps;
     }
-
-    if (distMove > 0.4 && drag.idx < lastIdx) {
-      const curIdx = Math.min(lastIdx - 1, drag.idx);
-      const lookIdx = Math.min(lastIdx, curIdx + Math.max(6, Math.ceil(lastIdx * 0.18)));
-      const tx = samples[lookIdx][0] - samples[curIdx][0];
-      const ty = samples[lookIdx][1] - samples[curIdx][1];
-      const tLen = Math.hypot(tx, ty) || 1;
-      const forwardProj = ((localPt.x - prev.x) * tx + (localPt.y - prev.y) * ty) / tLen;
-      const curD = Math.hypot(localPt.x - samples[curIdx][0], localPt.y - samples[curIdx][1]);
-      if (forwardProj > 0.15 && curD <= t * preset.projScale) {
-        let totalLen = 0;
-        for (let j = 1; j <= lastIdx; j++) {
-          totalLen += Math.hypot(samples[j][0] - samples[j - 1][0], samples[j][1] - samples[j - 1][1]);
-        }
-        const avgSeg = Math.max(0.6, totalLen / Math.max(1, lastIdx));
-        drag.fIdx = Math.min(lastIdx, Math.max(drag.fIdx || drag.idx, drag.idx) + (forwardProj / avgSeg) * 1.25);
-        drag.idx = Math.max(drag.idx, Math.floor(drag.fIdx));
-      }
-    }
-
-    drag.lastQ = { x: localPt.x, y: localPt.y };
-    progress[stroke] = drag.idx / Math.max(1, lastIdx);
-    pen = samples[drag.idx];
+    drag.lastQ = { ...localPt };
     onStrokeProgress?.(stroke, progress[stroke], pen);
     return true;
   }
 
-  function pointerUp({ cancel = false } = {}) {
+  function pointerUp({ cancel = false, point } = {}) {
     if (!drag) return { accepted: false, rollbackFrom: 0 };
+    if (point && !cancel) pointerMove(point);
+    if (!cancel) advanceTrace(drag.lastQ);
     const d = drag;
     drag = null;
     pen = null;
-    const samples = localMedians[stroke];
-    const lastIdx = samples.length - 1;
-    const needIdx = Math.min(Math.max(1, lastIdx - 2), Math.max(3, Math.ceil(lastIdx * preset.needRatio)));
-    if (!cancel && d.idx >= needIdx) {
-      finishStroke({ usedDemo: false });
+    const { total, samples } = paths[stroke];
+    const last = samples[samples.length - 1];
+    const t = Math.max(10, baseTol()) * preset.tolScale;
+    const endRadius = Math.min(t * preset.endGuardScale, Math.max(5, total * preset.endRatio));
+    const nearEnd = Math.hypot(d.lastQ.x - last[0], d.lastQ.y - last[1]) <= endRadius;
+    const covered = d.arc - d.startArc >= total * preset.needRatio;
+    if (!cancel && covered && nearEnd) {
+      finishStroke();
       return { accepted: true, rollbackFrom: 0 };
     }
     const rollbackFrom = progress[stroke];
@@ -476,28 +501,44 @@ export function createStrokeTracer({
     return { accepted: false, rollbackFrom };
   }
 
-  async function runDemo({ tween, wait, tk, strokeMs = 720, gapMs = 150, easeFn }) {
-    if (demoing || stroke >= count) return;
-    demoing = true;
-    usedDemoForStroke = true;
+  async function playDemo({ tween, wait, tk, strokeMs = 720, gapMs = 150, easeFn }, single) {
+    if (activeDemo || stroke >= count || tk?.dead) return false;
+    // Reset/replay can happen while a tween or its finalizer is still pending.
+    const demo = {};
+    activeDemo = demo;
+    const current = () => activeDemo === demo && !tk?.dead;
     drag = null;
+    pen = null;
     try {
-      while (stroke < count) {
+      while (current() && stroke < count) {
         const i = stroke;
         const pts = localMedians[i];
         progress[i] = 0;
         await tween(strokeMs, t => {
+          if (!current()) return;
           progress[i] = t;
           pen = pts[Math.round(t * (pts.length - 1))];
           onStrokeProgress?.(i, t, pen);
         }, tk, easeFn);
+        if (!current()) return false;
         pen = null;
+        if (single) {
+          await wait?.(gapMs, tk);
+          if (!current()) return false;
+          usedDemoForStroke = true;
+          if (mode === 'manual') mode = 'assisted';
+          return true;
+        }
         finishStroke({ usedDemo: true });
-        if (stroke < count) await wait(gapMs, tk);
+        if (current() && stroke < count) await wait(gapMs, tk);
       }
+      return current();
     } finally {
-      demoing = false;
-      pen = null;
+      if (activeDemo === demo) {
+        activeDemo = null;
+        pen = null;
+        if (stroke < count) progress[stroke] = 0;
+      }
     }
   }
 
@@ -506,13 +547,15 @@ export function createStrokeTracer({
     pointerMove,
     pointerUp,
     finishStroke,
-    runDemo,
+    runDemo: options => playDemo(options, false),
+    runStrokeDemo: options => playDemo(options, true),
     setDifficulty,
     reset,
     get stroke() { return stroke; },
     get count() { return count; },
     get done() { return stroke >= count; },
-    get demoing() { return demoing; },
+    get demoing() { return !!activeDemo; },
+    get mode() { return mode; },
     get pen() { return pen; },
     get progress() { return progress; },
     get difficulty() { return preset.name; },

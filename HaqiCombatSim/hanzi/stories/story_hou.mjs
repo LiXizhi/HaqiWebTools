@@ -132,6 +132,21 @@ export default function createStory(RT, CHAR_DATA) {
         if (f.life <= 0) W.feathers.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffebba';
+      g.lineWidth = 3.8;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(74, 18); g.lineTo(28, 28);
+      g.moveTo(28, 28); g.quadraticCurveTo(26, 62, 14, 84);
+      g.moveTo(30, 44); g.lineTo(84, 44);
+      g.rect(40, 58, 36, 26);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -154,7 +169,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Golden marsh horizon & swaying autumn reeds
         g.fillStyle = '#261c2b';
-        g.fillRect(240, 740, 1920, 340);
+        camera.fillGround(g, 740);
         for (const rd of W.reeds) {
           const sw = ctx.flags.reduceMotion ? 0 : Math.sin(clock * 0.002 + rd.ph) * 10;
           g.strokeStyle = '#c48f52';
@@ -219,19 +234,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffebba';
-          g.lineWidth = 3.8;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          g.moveTo(74, 18); g.lineTo(28, 28);
-          g.moveTo(28, 28); g.quadraticCurveTo(26, 62, 14, 84);
-          g.moveTo(30, 44); g.lineTo(84, 44);
-          g.rect(40, 58, 36, 26);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -257,9 +261,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(35,25,45,0.92)';
           g.strokeStyle = 'rgba(245,184,100,0.74)';
           g.lineWidth = 2.5;
@@ -317,10 +321,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('跟上', '轻轻一点，送去一缕温柔秋风，帮小雁追上去稳稳跟在队伍后面。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -351,13 +354,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '繁体“後”本义是脚步在后面跟随，简化作六笔舒展端庄的“后”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

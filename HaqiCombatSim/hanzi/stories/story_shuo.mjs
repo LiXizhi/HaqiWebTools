@@ -121,6 +121,25 @@ export default function createStory(RT, CHAR_DATA) {
         if (b.life <= 0) W.bubbles.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffdf9c';
+      g.lineWidth = 3.4;
+      g.lineCap = 'round';
+      // Left "讠" + Right "兑"
+      g.beginPath();
+      g.moveTo(22, 18); g.lineTo(30, 26);
+      g.moveTo(12, 46); g.lineTo(28, 46); g.lineTo(28, 78); g.lineTo(38, 66);
+      g.moveTo(48, 18); g.lineTo(54, 28);
+      g.moveTo(74, 16); g.lineTo(66, 28);
+      if (g.roundRect) g.roundRect(46, 36, 32, 22, 5);
+      else g.rect(46, 36, 32, 22);
+      g.moveTo(54, 60); g.quadraticCurveTo(48, 76, 36, 86);
+      g.moveTo(66, 60); g.lineTo(66, 78); g.quadraticCurveTo(66, 86, 80, 86); g.lineTo(88, 86); g.lineTo(88, 76);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const hr = layout.hearth;
@@ -221,23 +240,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffdf9c';
-          g.lineWidth = 3.4;
-          g.lineCap = 'round';
-          // Left "讠" + Right "兑"
-          g.beginPath();
-          g.moveTo(22, 18); g.lineTo(30, 26);
-          g.moveTo(12, 46); g.lineTo(28, 46); g.lineTo(28, 78); g.lineTo(38, 66);
-          g.moveTo(48, 18); g.lineTo(54, 28);
-          g.moveTo(74, 16); g.lineTo(66, 28);
-          if (g.roundRect) g.roundRect(46, 36, 32, 22, 5);
-          else g.rect(46, 36, 32, 22);
-          g.moveTo(54, 60); g.quadraticCurveTo(48, 76, 36, 86);
-          g.moveTo(66, 60); g.lineTo(66, 78); g.quadraticCurveTo(66, 86, 80, 86); g.lineTo(88, 86); g.lineTo(88, 76);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -264,9 +268,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(34,20,24,0.9)';
           g.strokeStyle = 'rgba(245,169,86,0.68)';
           g.lineWidth = 2.5;
@@ -327,10 +331,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('开讲', '轻轻点一盏暖茶，把心里的奇妙故事说给围坐的朋友听。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -372,13 +375,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '左边言字旁代表话语，右边兑字表音又带笑意，合成“说”。', tk);
-          await ctx.tween(940 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

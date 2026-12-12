@@ -186,6 +186,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 545, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return state.tone; },
     createState() {
       return {
         tone: 0, // 0..1 twin golden melody ribbons unfurling from the sheng
@@ -232,6 +233,30 @@ export default function createStory(RT, CHAR_DATA) {
         if (rb.life <= 0) W.ribbons.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      const stg = clamp(W.ancientStage);
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.lineWidth = 4.0;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Twin spreading breath bars in warm gold
+      g.strokeStyle = '#ffecb8';
+      g.beginPath();
+      g.moveTo(28, 28);
+      g.quadraticCurveTo(50, lerp(23, 28, stg), 72, 28);
+      g.moveTo(14, 52);
+      g.quadraticCurveTo(50, lerp(47, 52, stg), 86, 52);
+      g.stroke();
+      // Central bamboo pipe & lower hook
+      g.strokeStyle = '#b9f0c4';
+      g.beginPath();
+      g.moveTo(50, 28);
+      g.lineTo(50, 83);
+      g.quadraticCurveTo(50, 90, 36, 83);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -259,8 +284,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.moveTo(220, 820);
         g.quadraticCurveTo(680, 320, 1200, 465);
         g.quadraticCurveTo(1720, 320, 2180, 820);
-        g.lineTo(2180, 1080);
-        g.lineTo(220, 1080);
+        g.lineTo(2180, camera.bottomEdge(1080));
+        g.lineTo(220, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
@@ -376,28 +401,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
 
         if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage);
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineWidth = 4.0;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Twin spreading breath bars in warm gold
-          g.strokeStyle = '#ffecb8';
-          g.beginPath();
-          g.moveTo(28, 28);
-          g.quadraticCurveTo(50, lerp(23, 28, stg), 72, 28);
-          g.moveTo(14, 52);
-          g.quadraticCurveTo(50, lerp(47, 52, stg), 86, 52);
-          g.stroke();
-          // Central bamboo pipe & lower hook
-          g.strokeStyle = '#b9f0c4';
-          g.beginPath();
-          g.moveTo(50, 28);
-          g.lineTo(50, 83);
-          g.quadraticCurveTo(50, 90, 36, 83);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -425,9 +430,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(18,32,42,0.94)';
           g.strokeStyle = 'rgba(240,202,114,0.82)';
           g.lineWidth = 2.6;
@@ -484,7 +489,6 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.hint('吹响幽谷竹笙');
 
           let busy = false;
-          let idleSince = ctx.clock;
 
           const blowStep = async delta => {
             if (busy || ctx.state.tone >= 0.99) return;
@@ -497,13 +501,11 @@ export default function createStory(RT, CHAR_DATA) {
             await ctx.tween(460 * ctx.flags.motionScale, t => {
               ctx.state.tone = lerp(from, to, ease.out(t));
             }, tk);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('吹响幽谷竹笙', () => ctx.bg(blowStep(0.5)));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') {
               c.bg(blowStep(0.5));
             } else if (ev.type === 'move') {
@@ -515,7 +517,7 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.caption('吹笙', '轻轻一点，吹响竹笙清音，点亮脚下出发的第一级青石阶。', tk, 120);
           while (ctx.state.tone < 0.98) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) {
+            if (!busy && ctx.flags.AUTO) {
               await blowStep(0.52);
             }
           }
@@ -553,10 +555,9 @@ export default function createStory(RT, CHAR_DATA) {
           };
 
           await ctx.caption('始于', '两缕悠长金音在山谷平稳铺展，千里远行正是始于脚下这一步！', tk, 120);
-          const t0 = ctx.clock;
           while (!lit) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await lightStairs();
+            if (ctx.flags.AUTO) await lightStairs();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -579,13 +580,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(540 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

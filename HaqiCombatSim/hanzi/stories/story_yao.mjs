@@ -136,6 +136,27 @@ export default function createStory(RT, CHAR_DATA) {
         if (rb.life <= 0) W.ribbons.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffe6a3';
+      g.lineWidth = 3.6;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      // Upper head & waist clasp box
+      g.arc(50, 26, 11, 0, TAU);
+      // Two hands curving around the central waist
+      g.moveTo(22, 24); g.quadraticCurveTo(18, 42, 37, 44);
+      g.moveTo(78, 24); g.quadraticCurveTo(82, 42, 63, 44);
+      g.moveTo(32, 44); g.lineTo(68, 44);
+      // Lower graceful seated figure (女 base)
+      g.moveTo(50, 44); g.quadraticCurveTo(36, 62, 64, 80);
+      g.moveTo(64, 52); g.quadraticCurveTo(56, 70, 32, 82);
+      g.moveTo(22, 62); g.lineTo(78, 62);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const st = layout.stage;
@@ -173,7 +194,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Lacquered wooden theatre floor & arched backdrop curtains
         g.fillStyle = '#2d1626';
-        g.fillRect(360, st.floorY, 1680, 320);
+        camera.fillGround(g, st.floorY);
         g.strokeStyle = 'rgba(245,200,92,0.34)';
         g.lineWidth = 3;
         g.beginPath(); g.moveTo(420, st.floorY); g.lineTo(1980, st.floorY); g.stroke();
@@ -318,25 +339,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffe6a3';
-          g.lineWidth = 3.6;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          // Upper head & waist clasp box
-          g.arc(50, 26, 11, 0, TAU);
-          // Two hands curving around the central waist
-          g.moveTo(22, 24); g.quadraticCurveTo(18, 42, 37, 44);
-          g.moveTo(78, 24); g.quadraticCurveTo(82, 42, 63, 44);
-          g.moveTo(32, 44); g.lineTo(68, 44);
-          // Lower graceful seated figure (女 base)
-          g.moveTo(50, 44); g.quadraticCurveTo(36, 62, 64, 80);
-          g.moveTo(64, 52); g.quadraticCurveTo(56, 70, 32, 82);
-          g.moveTo(22, 62); g.lineTo(78, 62);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -363,9 +367,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(30,15,38,0.92)';
           g.strokeStyle = 'rgba(245,200,92,0.72)';
           g.lineWidth = 2.5;
@@ -426,10 +430,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('系带', '轻轻一点，收拢朱红绸带，在正中央扣亮鎏金腰扣。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -461,13 +464,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '古字画着双手叉住腰部中央，后来引申为“重要”与“想要”的“要”。', tk);
-          await ctx.tween(950 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

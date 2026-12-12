@@ -120,6 +120,21 @@ export default function createStory(RT, CHAR_DATA) {
         if (W.ripples[i].t >= 1) W.ripples.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.oracleAlpha * opacity;
+      g.strokeStyle = '#dcf7cc';
+      g.lineWidth = 3.6;
+      g.lineCap = 'round';
+      // Oracle 以: curved implement on left + standing person on right
+      g.beginPath();
+      g.moveTo(26, 26); g.lineTo(26, 66); g.lineTo(46, 52);
+      g.arc(38, 28, 6, 0, TAU);
+      g.moveTo(72, 22); g.quadraticCurveTo(68, 56, 44, 82);
+      g.moveTo(64, 58); g.lineTo(84, 82);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const gt = layout.gate;
@@ -220,19 +235,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.oracleAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.oracleAlpha;
-          g.strokeStyle = '#dcf7cc';
-          g.lineWidth = 3.6;
-          g.lineCap = 'round';
-          // Oracle 以: curved implement on left + standing person on right
-          g.beginPath();
-          g.moveTo(26, 26); g.lineTo(26, 66); g.lineTo(46, 52);
-          g.arc(38, 28, 6, 0, TAU);
-          g.moveTo(72, 22); g.quadraticCurveTo(68, 56, 44, 82);
-          g.moveTo(64, 58); g.lineTo(84, 82);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -259,9 +263,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(20,36,42,0.9)';
           g.strokeStyle = 'rgba(138,212,114,0.68)';
           g.lineWidth = 2.5;
@@ -322,10 +326,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('开闸', '借木杠轻轻抬起水闸，把清亮山泉引入层层梯田。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -358,13 +361,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.oracleAlpha = t;
           }, tk);
           await ctx.caption('成字', '古字画着人手提着农具劳作，四笔舒展收成“以”字。', tk);
-          await ctx.tween(880 * ctx.flags.motionScale, t => {
-            ctx.state.oracleAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.65);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

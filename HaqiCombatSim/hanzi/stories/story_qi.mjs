@@ -133,6 +133,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 540, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return (state.lift - 0.08) / 0.92; },
     createState() {
       return {
         lift: 0.08,
@@ -176,6 +177,30 @@ export default function createStory(RT, CHAR_DATA) {
         w.life -= dt / 2400;
         if (w.life <= 0) W.wisps.splice(i, 1);
       }
+    },
+    drawSketch(g, W, opacity = 1) {
+      const stg = clamp(W.ancientStage);
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#25605f';
+      g.lineWidth = 4.4;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Top rising cloud band
+      g.beginPath();
+      g.moveTo(22, lerp(30, 26, stg));
+      g.quadraticCurveTo(50, lerp(18, 22, stg), 78, lerp(28, 24, stg));
+      // Middle floating band
+      g.moveTo(24, 50);
+      g.quadraticCurveTo(50, lerp(44, 48, stg), 74, 48);
+      // Bottom curving vapor tail (transitioning toward 横斜钩!)
+      g.moveTo(20, 70);
+      g.quadraticCurveTo(54, 64, 72, lerp(72, 82, stg));
+      if (stg > 0.25) {
+        g.quadraticCurveTo(84, 88, 86, 76);
+      }
+      g.stroke();
+      g.restore();
     },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
@@ -294,28 +319,8 @@ export default function createStory(RT, CHAR_DATA) {
         if (W.plateAlpha > 0.01) drawWritingBoard(g, 'xuan', W.plateAlpha);
 
         if (W.sealAlpha > 0.01) {
-          const stg = clamp(W.ancientStage);
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#25605f';
-          g.lineWidth = 4.4;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Top rising cloud band
-          g.beginPath();
-          g.moveTo(22, lerp(30, 26, stg));
-          g.quadraticCurveTo(50, lerp(18, 22, stg), 78, lerp(28, 24, stg));
-          // Middle floating band
-          g.moveTo(24, 50);
-          g.quadraticCurveTo(50, lerp(44, 48, stg), 74, 48);
-          // Bottom curving vapor tail (transitioning toward 横斜钩!)
-          g.moveTo(20, 70);
-          g.quadraticCurveTo(54, 64, 72, lerp(72, 82, stg));
-          if (stg > 0.25) {
-            g.quadraticCurveTo(84, 88, 86, 76);
-          }
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -343,9 +348,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(247,243,230,0.96)';
           g.strokeStyle = '#62b3a3';
           g.lineWidth = 3;
@@ -400,7 +405,6 @@ export default function createStory(RT, CHAR_DATA) {
           ctx.mode('interact');
           ctx.hint('深吸一口晨风唤起云气');
           let busy = false;
-          let idleSince = ctx.clock;
 
           const inhale = async () => {
             if (busy || ctx.state.lift >= 0.99) return;
@@ -412,20 +416,18 @@ export default function createStory(RT, CHAR_DATA) {
             await ctx.tween(540 * ctx.flags.motionScale, t => {
               ctx.state.lift = lerp(from, to, ease.out(t));
             }, tk);
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('深吸一口晨风唤起云气', () => ctx.bg(inhale()));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') c.bg(inhale());
           };
 
           await ctx.caption('吐纳', '轻轻一点，像深呼吸一样迎着朝阳，看三层青白云气袅袅升起。', tk, 120);
           while (ctx.state.lift < 0.98) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) await inhale();
+            if (!busy && ctx.flags.AUTO) await inhale();
           }
           ctx.state.lift = 1;
           ctx.action(null);
@@ -459,10 +461,9 @@ export default function createStory(RT, CHAR_DATA) {
           this.onPointer = (c, ev) => { if (ev.type === 'down') c.bg(release()); };
 
           await ctx.caption('舒卷', '三道云气随清风舒展回环，整座山谷都透出清爽通畅的生机！', tk, 120);
-          const t0 = ctx.clock;
           while (!flowed) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await release();
+            if (ctx.flags.AUTO) await release();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -485,13 +486,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(540 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

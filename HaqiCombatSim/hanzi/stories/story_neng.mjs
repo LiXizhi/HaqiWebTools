@@ -255,6 +255,7 @@ export default function createStory(RT, CHAR_DATA) {
         finale: { x: 1200, y: 545, z: 0.97 },
       },
     },
+    interactionProgress({ state }) { return state.bridge; },
     createState() {
       return {
         bridge: 0, // 0..1 bear lowering & locking cedar log across gorge
@@ -299,6 +300,32 @@ export default function createStory(RT, CHAR_DATA) {
         s.life -= dt / 1950;
         if (s.life <= 0) W.stars.splice(i, 1);
       }
+    },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.lineWidth = 3.6;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      // Left head (厶) & muscular body (月) in warm amber-ivory
+      g.strokeStyle = '#ffecb3';
+      g.beginPath();
+      g.moveTo(32, 16); g.lineTo(18, 34); g.lineTo(44, 34);
+      g.moveTo(38, 24); g.lineTo(46, 38);
+      g.moveTo(22, 44); g.lineTo(22, 86);
+      g.moveTo(22, 44); g.lineTo(42, 44); g.lineTo(42, 84);
+      g.moveTo(24, 58); g.lineTo(40, 58);
+      g.moveTo(24, 70); g.lineTo(40, 70);
+      g.stroke();
+      // Right twin bear paws (two 匕) highlighted in warm gold-coral
+      g.strokeStyle = '#ffb878';
+      g.beginPath();
+      g.moveTo(78, 22); g.lineTo(58, 34);
+      g.moveTo(56, 18); g.lineTo(56, 42); g.lineTo(82, 42);
+      g.moveTo(80, 58); g.lineTo(58, 70);
+      g.moveTo(56, 54); g.lineTo(56, 82); g.lineTo(86, 82);
+      g.stroke();
+      g.restore();
     },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
@@ -372,16 +399,16 @@ export default function createStory(RT, CHAR_DATA) {
         g.beginPath();
         g.moveTo(220, st.cy);
         g.lineTo(st.cx - st.gapHalf, st.cy);
-        g.lineTo(st.cx - st.gapHalf + 24, 1080);
-        g.lineTo(220, 1080);
+        g.lineTo(st.cx - st.gapHalf + 24, camera.bottomEdge(1080));
+        g.lineTo(220, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
         g.beginPath();
         g.moveTo(st.cx + st.gapHalf, st.cy);
         g.lineTo(2180, st.cy);
-        g.lineTo(2180, 1080);
-        g.lineTo(st.cx + st.gapHalf - 24, 1080);
+        g.lineTo(2180, camera.bottomEdge(1080));
+        g.lineTo(st.cx + st.gapHalf - 24, camera.bottomEdge(1080));
         g.closePath();
         g.fill();
 
@@ -492,30 +519,8 @@ export default function createStory(RT, CHAR_DATA) {
         }
 
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.lineWidth = 3.6;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          // Left head (厶) & muscular body (月) in warm amber-ivory
-          g.strokeStyle = '#ffecb3';
-          g.beginPath();
-          g.moveTo(32, 16); g.lineTo(18, 34); g.lineTo(44, 34);
-          g.moveTo(38, 24); g.lineTo(46, 38);
-          g.moveTo(22, 44); g.lineTo(22, 86);
-          g.moveTo(22, 44); g.lineTo(42, 44); g.lineTo(42, 84);
-          g.moveTo(24, 58); g.lineTo(40, 58);
-          g.moveTo(24, 70); g.lineTo(40, 70);
-          g.stroke();
-          // Right twin bear paws (two 匕) highlighted in warm gold-coral
-          g.strokeStyle = '#ffb878';
-          g.beginPath();
-          g.moveTo(78, 22); g.lineTo(58, 34);
-          g.moveTo(56, 18); g.lineTo(56, 42); g.lineTo(82, 42);
-          g.moveTo(80, 58); g.lineTo(58, 70);
-          g.moveTo(56, 54); g.lineTo(56, 82); g.lineTo(86, 82);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
 
         if (W.kaiAlpha > 0.01) {
@@ -543,9 +548,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 540 : 680;
           const ch = 178;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(20,35,41,0.94)';
           g.strokeStyle = 'rgba(246,196,83,0.82)';
           g.lineWidth = 2.6;
@@ -603,7 +608,6 @@ export default function createStory(RT, CHAR_DATA) {
 
           let step = 0;
           let busy = false;
-          let idleSince = ctx.clock;
           let dragStartX = null;
 
           const heaveOnce = async () => {
@@ -620,13 +624,11 @@ export default function createStory(RT, CHAR_DATA) {
               ctx.sound.stamp();
               ctx.sound.bell(ctx.sound.NOTE.G5, 0.09);
             }
-            idleSince = ctx.clock;
             busy = false;
           };
 
           ctx.action('帮小棕熊架稳木桥', () => ctx.bg(heaveOnce()));
           this.onPointer = (c, ev) => {
-            idleSince = c.clock;
             if (ev.type === 'down') {
               dragStartX = ev.world.x;
               c.bg(heaveOnce());
@@ -639,7 +641,7 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.caption('架桥', '轻轻一点，给小棕熊加把劲，把圆圆的杉木稳稳架成过溪木桥。', tk, 120);
           while (step < 3 && ctx.state.bridge < 0.99) {
             await ctx.frame(tk);
-            if (!busy && (ctx.flags.AUTO || ctx.clock - idleSince > 3400)) {
+            if (!busy && ctx.flags.AUTO) {
               await heaveOnce();
             }
           }
@@ -690,10 +692,9 @@ export default function createStory(RT, CHAR_DATA) {
           };
 
           await ctx.caption('本领', '杉木桥稳稳横跨两岸，金星在溪谷间闪耀，有力量有办法就能把事做成！', tk, 120);
-          const t0 = ctx.clock;
           while (!crossed) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 3200) await walkAcross();
+            if (ctx.flags.AUTO) await walkAcross();
           }
           this.onPointer = null;
           await ctx.captionDone(tk);
@@ -716,13 +717,8 @@ export default function createStory(RT, CHAR_DATA) {
           await ctx.tween(540 * ctx.flags.motionScale, t => {
             ctx.state.ancientStage = ease.inOut(t);
           }, tk);
-          await ctx.tween(950 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.72);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(260 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

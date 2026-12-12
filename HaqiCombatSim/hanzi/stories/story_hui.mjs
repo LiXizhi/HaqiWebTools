@@ -136,6 +136,25 @@ export default function createStory(RT, CHAR_DATA) {
         if (pf.life <= 0) W.puffs.splice(i, 1);
       }
     },
+    drawSketch(g, W, opacity = 1) {
+      g.save();
+      g.globalAlpha = W.sealAlpha * opacity;
+      g.strokeStyle = '#ffc299';
+      g.lineWidth = 3.6;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      // Conical lid roof 人
+      g.moveTo(50, 14); g.quadraticCurveTo(36, 36, 16, 48);
+      g.moveTo(50, 14); g.quadraticCurveTo(64, 36, 84, 48);
+      // Rising gathered steam cloud 云
+      g.moveTo(32, 48); g.lineTo(68, 48);
+      g.moveTo(22, 60); g.lineTo(78, 60);
+      g.moveTo(46, 60); g.lineTo(30, 80); g.lineTo(68, 76);
+      g.moveTo(62, 68); g.lineTo(74, 82);
+      g.stroke();
+      g.restore();
+    },
     draw(ctx, clock) {
       const { ctx: g, camera, state: W, layout, portrait } = ctx;
       const pt = layout.pot;
@@ -179,7 +198,7 @@ export default function createStory(RT, CHAR_DATA) {
 
         // Wooden tea counter tabletop
         g.fillStyle = '#4f3526';
-        g.fillRect(360, pt.cy + 85, 1680, 290);
+        camera.fillGround(g, pt.cy + 85);
         g.fillStyle = '#6b4933';
         g.fillRect(360, pt.cy + 75, 1680, 18);
 
@@ -271,23 +290,8 @@ export default function createStory(RT, CHAR_DATA) {
         g.scale(gl.s, gl.s);
         g.translate(-50, -50);
         if (W.sealAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.sealAlpha;
-          g.strokeStyle = '#ffc299';
-          g.lineWidth = 3.6;
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-          g.beginPath();
-          // Conical lid roof 人
-          g.moveTo(50, 14); g.quadraticCurveTo(36, 36, 16, 48);
-          g.moveTo(50, 14); g.quadraticCurveTo(64, 36, 84, 48);
-          // Rising gathered steam cloud 云
-          g.moveTo(32, 48); g.lineTo(68, 48);
-          g.moveTo(22, 60); g.lineTo(78, 60);
-          g.moveTo(46, 60); g.lineTo(30, 80); g.lineTo(68, 76);
-          g.moveTo(62, 68); g.lineTo(74, 82);
-          g.stroke();
-          g.restore();
+          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
+          if (opacity > 0) this.drawSketch(g, W, opacity);
         }
         if (W.kaiAlpha > 0.01) {
           g.save();
@@ -314,9 +318,9 @@ export default function createStory(RT, CHAR_DATA) {
         if (item) {
           g.save();
           g.globalAlpha = W.wordFade;
-          g.translate(wp.x, wp.y);
           const cw = portrait ? 520 : 620;
           const ch = portrait ? 250 : 230;
+          ctx.placeWordCard(g, wp, cw, ch);
           g.fillStyle = 'rgba(30,34,39,0.92)';
           g.strokeStyle = 'rgba(217,173,98,0.74)';
           g.lineWidth = 2.5;
@@ -377,10 +381,9 @@ export default function createStory(RT, CHAR_DATA) {
             }
           };
           await ctx.caption('揭笼', '轻轻一点，揭开编织的竹蒸笼盖，让香甜的白气云朵升起来。', tk, 120);
-          const t0 = ctx.clock;
           while (!done) {
             await ctx.frame(tk);
-            if (ctx.flags.AUTO || ctx.clock - t0 > 6200) done = true;
+            if (ctx.flags.AUTO) done = true;
           }
           ctx.action(null);
           ctx.hint(null);
@@ -412,13 +415,8 @@ export default function createStory(RT, CHAR_DATA) {
             ctx.state.sealAlpha = t;
           }, tk);
           await ctx.caption('成字', '上面像合拢的盖顶“人”，下面像升腾聚合的“云”，合起来就是相会与学会的“会”。', tk);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.sealAlpha = 1 - t;
-            ctx.state.kaiAlpha = t;
-            const n = ctx.state.kaiProg.length;
-            for (let i = 0; i < n; i++) ctx.state.kaiProg[i] = clamp(t * n - i * 0.7);
-          }, tk);
-          await ctx.captionDone(tk);
+          await RT.formGlyph(ctx, tk);
+          if (ctx.flags.GLYPH_ONLY) return;
           await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
         },
       },

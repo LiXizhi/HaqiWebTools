@@ -450,7 +450,7 @@ test('Phase 3/4 proof: built v2 pilot story runs all 5 scenes cleanly with balan
   }
 });
 
-test('Top 600 frequency catalog, GB override (必), and Top 1–150 V2 stories end-to-end', async () => {
+test('Top 600 frequency catalog, GB override (必), and Top 1–160 V2 stories end-to-end', async () => {
   const top600 = JSON.parse(read('hanzi/data/top600_frequency.json'));
   const chars = JSON.parse(read('hanzi/data/characters.json'));
   assert.equal(top600.count, 600);
@@ -470,7 +470,7 @@ test('Top 600 frequency catalog, GB override (必), and Top 1–150 V2 stories e
   assert.equal(chars.characters['必'].gbOrderStatus, 'overridden');
   assert.deepEqual(chars.characters['必'].strokeNames, ['点', '卧钩', '点', '撇', '点']);
 
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < 160; i++) {
     assert.notEqual(top600.entries[i].status, 'pending', `Top ${i + 1} (${top600.entries[i].character}) should be completed`);
   }
 
@@ -538,7 +538,7 @@ test('Top 600 frequency catalog, GB override (必), and Top 1–150 V2 stories e
     ['yao_herb', '药', ['sOpen', 'sGather', 'sSteep', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['yi_med', '医', ['sOpen', 'sLight', 'sCare', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
   ];
-  for (const entry of top600.entries.slice(61, 150)) {
+  for (const entry of top600.entries.slice(61, 160)) {
     const { character: glyph, rank, file } = entry;
     if ('天小心日明知手'.includes(glyph)) continue;
     assert.equal(entry.status, 'completed-v2', glyph);
@@ -566,6 +566,12 @@ test('Top 600 frequency catalog, GB override (必), and Top 1–150 V2 stories e
       get(_, prop) {
         if (prop === 'save') return () => { saves++; };
         if (prop === 'restore') return () => { saves--; assert.ok(saves >= 0, `unbalanced restore in ${fileName}`); };
+        // Canvas silently omits an ellipse if a colour accidentally occupies the rotation slot.
+        if (prop === 'ellipse') return (x, y, rx, ry, rotation, start, end) => {
+          if (![x, y, rx, ry, rotation, start, end].every(Number.isFinite) || rx < 0 || ry < 0) {
+            assert.fail(`invalid ellipse in ${fileName}: ${[x, y, rx, ry, rotation, start, end]}`);
+          }
+        };
         if (prop === 'createLinearGradient' || prop === 'createRadialGradient') return () => ({ addColorStop() {} });
         return () => {};
       },

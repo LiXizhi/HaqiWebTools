@@ -1200,17 +1200,32 @@
     },
     "相": {
       "pinyin": "xiāng",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "xiàng",
+          "note": "相片、相貌"
+        }
+      ],
       "audio": null
     },
     "见": {
       "pinyin": "jiàn",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "xiàn",
+          "note": "古同「现」，如风吹草低见牛羊"
+        }
+      ],
       "audio": null
     },
     "被": {
       "pinyin": "bèi",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "pī",
+          "note": "古书中表示披在身上的用法"
+        }
+      ],
       "audio": null
     },
     "利": {
@@ -1220,7 +1235,12 @@
     },
     "什": {
       "pinyin": "shén",
-      "polyphones": [],
+      "polyphones": [
+        {
+          "pinyin": "shí",
+          "note": "什锦、什物"
+        }
+      ],
       "audio": null
     },
     "二": {

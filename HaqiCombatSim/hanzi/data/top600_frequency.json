@@ -6,10 +6,10 @@
   "count": 600,
   "summary": {
     "total": 600,
-    "completedTotal": 167,
+    "completedTotal": 177,
     "completedLegacy": 27,
-    "completedV2": 140,
-    "pending": 433
+    "completedV2": 150,
+    "pending": 423
   },
   "entries": [
     {
@@ -1974,8 +1974,8 @@
       "strokeCount": 9,
       "radical": "羊",
       "decomposition": "⿱羊大",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_mei.html"
     },
     {
       "rank": 152,
@@ -1987,8 +1987,8 @@
       "strokeCount": 9,
       "radical": "目",
       "decomposition": "⿰木目",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_xiang.html"
     },
     {
       "rank": 153,
@@ -2000,8 +2000,8 @@
       "strokeCount": 4,
       "radical": "见",
       "decomposition": "⿵冂儿",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_jian.html"
     },
     {
       "rank": 154,
@@ -2013,8 +2013,8 @@
       "strokeCount": 10,
       "radical": "衤",
       "decomposition": "⿰衤皮",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_bei.html"
     },
     {
       "rank": 155,
@@ -2026,8 +2026,8 @@
       "strokeCount": 7,
       "radical": "刂",
       "decomposition": "⿰禾刂",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_li_benefit.html"
     },
     {
       "rank": 156,
@@ -2039,8 +2039,8 @@
       "strokeCount": 4,
       "radical": "亻",
       "decomposition": "⿰亻十",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_shen_what.html"
     },
     {
       "rank": 157,
@@ -2052,8 +2052,8 @@
       "strokeCount": 2,
       "radical": "二",
       "decomposition": "⿱一一",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_er_two.html"
     },
     {
       "rank": 158,
@@ -2065,8 +2065,8 @@
       "strokeCount": 12,
       "radical": "⺮",
       "decomposition": "⿱⺮寺",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_deng.html"
     },
     {
       "rank": 159,
@@ -2078,8 +2078,8 @@
       "strokeCount": 6,
       "radical": "亠",
       "decomposition": "⿳亠丷厂",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_chan.html"
     },
     {
       "rank": 160,
@@ -2091,8 +2091,8 @@
       "strokeCount": 8,
       "radical": "戈",
       "decomposition": "⿹戈⿱口一",
-      "status": "pending",
-      "file": null
+      "status": "completed-v2",
+      "file": "hanzi/hanzi_huo_or.html"
     },
     {
       "rank": 161,

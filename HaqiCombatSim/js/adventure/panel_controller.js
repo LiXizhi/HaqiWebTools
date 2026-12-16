@@ -147,7 +147,7 @@ export function createPanelController(options) {
         if (panel === 'star-trail') {
             starTrail ??= openStarTrail({root:nodes.overlay, getContext, close, toast, sound:spellSound,
                 courier:options.starCourier, stroll:options.starStroll, travel, arrival:trailArrival,
-                arrive:openTrail});
+                arrive:openTrail, companion:options.gardenCompanion});
             return;
         }
         if (panel === 'camp-arrival') {

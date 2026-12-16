@@ -1,0 +1,142 @@
+/* The pond has a fixed five-by-five coordinate system. North is always up. */
+.star-garden .garden-guest.available{border:2px solid #ffdc79;box-shadow:0 2px 0 #be753c,0 0 16px #ffa5356b}
+.star-garden .garden-bar .garden-cross{display:none}
+@media(max-width:700px) and (orientation:portrait),(max-width:900px) and (min-height:940px),(max-height:500px){
+ .star-garden .garden-bar:has(.garden-cross)>strong{display:none}
+ .star-garden .garden-bar .garden-cross{display:flex}
+ .star-garden .garden-guest.available{display:none}
+}
+.star-trail .garden-finish .trail-actions button{min-width:0;flex:1 1 24%;padding-inline:6px;white-space:nowrap}
+.star-pond{position:absolute;inset:0;isolation:isolate;overflow:hidden;display:grid;place-items:center;--cap:72px;--side:min(61vw,calc(100dvh - var(--cap) - 26px),740px);--lamp:#ffe486}
+.pond-sky,.pond-sky:before{position:absolute;inset:0;z-index:-1;background:center 52% / cover no-repeat}
+.pond-sky:before{content:"";background:linear-gradient(#12283e45,#06263cab 40%,#082841b8 64%,#0d203d73)}
+.pond-stage{position:absolute;inset:var(--cap) 0 12px;display:flex;align-items:center;justify-content:center;gap:clamp(20px,3vw,56px)}
+.pond-water{width:var(--side);height:var(--side);flex:none;position:relative;isolation:isolate}
+.pond-water:before{content:"";position:absolute;inset:-2% -8%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,#268880e6 0%,#14687ddb 42%,#0f4c6d99 60%,transparent 73%)}
+.pond-board{position:absolute;inset:0;z-index:1}
+.pond-shimmer{position:absolute;width:clamp(8px,2.3vw,48px);height:3px;background:#97fffbbb;border-radius:50%;box-shadow:-11px 6px 0 -1px #fef38b88;animation:pond-wave 3.6s ease-in-out alternate infinite}
+@keyframes pond-wave{from{opacity:.15;scale:.65;transform:translateX(-32%)}to{opacity:.86;scale:1.2;transform:translateX(24%)}}
+.star-pond button.pond-pad{display:grid;place-items:center;position:absolute;width:18.5%;height:17%;translate:-50% -50%;opacity:1;filter:none;border:0;background:none;padding:0;box-shadow:none;min-width:0;min-height:0;touch-action:manipulation;outline-offset:0;border-radius:50%;color:#f0fdbb}
+.pond-pad i{display:block;position:absolute;inset:12% 3%;border-radius:46% 54% 48% 52%;background:radial-gradient(ellipse at 42% 48%,#296a58 5%,transparent 33%),repeating-conic-gradient(at 42% 48%,#e4ff7a37 0deg,#e4ff7a37 1deg,transparent 4deg,transparent 33deg),linear-gradient(160deg,#87d479,#37986e 49%,#276e63 88%);border:2px solid #8acf78;box-shadow:inset 0 4px 4px #efff992e,0 4px 0 #15545b,0 9px 0 1px #08335088,0 15px 6px -5px #73edd733;animation:pond-bob 2.6s var(--sway) ease-in-out alternate infinite;filter:saturate(.85) brightness(.86)}
+.pond-pad i:before{content:"";position:absolute;inset:-18% -5%;border-radius:50%;border:1px solid #38e7eb59;rotate:7deg}
+.pond-pad i:after{content:"";position:absolute;left:18%;top:19%;width:9%;height:10%;border-radius:50%;background:#e7ffffa6;box-shadow:6px -3px 0 -1px #b2fff791}
+@keyframes pond-bob{from{translate:0 -3%;rotate:-5deg}to{translate:0 3%;rotate:4deg}}
+.star-pond .pond-pad:not(.near){cursor:default;pointer-events:none}
+.pond-pad.near i{filter:none;background:radial-gradient(ellipse at 50% 70%,#30924c 0%,transparent 45%),linear-gradient(160deg,#adea63,#45a968);border:3px solid #d9fc86;box-shadow:0 4px 0 #1a7345,0 8px 0 #023a4b88,0 0 20px #bbf77777}
+.pond-pad>span{position:relative;pointer-events:none;font:bold clamp(22px,calc(var(--side)*.08),58px)/1 sans-serif;text-shadow:0 2px 1px #00493f,1px 1px 6px #234c2b}
+.pond-pad.goal>span .trail-star{width:calc(var(--side)*.103);height:auto;display:block;filter:drop-shadow(0 1px 6px #ffffb4);animation:trail-float 1.4s ease-in-out infinite alternate}
+.pond-pad:enabled:hover i,.pond-pad.hinted i,.pond-pad.goal i{filter:none;background:linear-gradient(#fff9ac,#ffd15f 38%,#ffac3e);border-color:#fff5ad;box-shadow:0 5px 0 #dd7f2d,0 10px 0 #09245455,0 0 26px #fff86c}
+.pond-decor,.pond-hopper{position:absolute;translate:-50% -72%;width:18%;z-index:2;pointer-events:none}
+.pond-decor .trail-sprite{width:90%;margin:auto}
+.pond-hopper{width:20%;z-index:3;transition:top .47s cubic-bezier(.24,0,.57,1),left .47s cubic-bezier(.24,0,.57,1)}
+.pond-hopper:before{content:"";position:absolute;bottom:2%;left:19%;width:62%;height:17%;background:#092f3977;border-radius:50%;filter:blur(4px)}
+.pond-hopper .pet-sheet{width:100%!important;height:auto!important;aspect-ratio:1;filter:drop-shadow(0 2px 1px #fdf6d8) drop-shadow(0 0 12px #ffffa988)}
+.pond-hopper .leap{animation:pond-jump .57s ease-out}
+@keyframes pond-jump{0%{translate:0 0;scale:1 .9}40%{translate:0 -64%;rotate:6deg;scale:1.1}80%{translate:0 0;scale:1 .85}100%{scale:1}}
+.pond-guide{width:min(31vw,390px);display:grid;justify-items:center;color:#fff7d1;text-align:center;gap:15px;line-height:1.3;padding:24px 16px;border-radius:36px;border:3px solid #e9ba6c;background:radial-gradient(ellipse at top,#255b5bf7,#142f50fa);box-shadow:inset 0 0 0 4px #fff4cee0,0 6px 0 #75481d,0 15px 30px #0f2337b3}
+.pond-mode{font-size:17px;color:#ffed9f;letter-spacing:1px}
+.pond-meter,.pond-tools,.pond-form,.pond-reunion,.pond-recap{display:flex;gap:8px;align-items:center;justify-content:center}
+.pond-meter{width:100%;gap:4px}
+.pond-meter .trail-star{color:#122747;width:min(10%,32px);height:auto}
+.pond-meter .trail-star.lit{color:#ffea6c;filter:drop-shadow(0 0 5px #ffce597d)}
+.pond-sentence{font-size:clamp(22px,2.6vw,36px);text-wrap:balance;color:#fff}
+.pond-meaning{color:#c0f9e0;font-size:17px}
+.pond-controls{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px}
+.pond-compass{width:min(82%,23dvh,190px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);background:repeating-conic-gradient(#ffffea33 1deg,#183348 2deg,#183348 15deg);border:3px solid #c09152;border-radius:50%;align-items:center;justify-items:center}
+.pond-compass span{display:grid;justify-items:center;font-size:16px}
+.pond-compass b{font:bold 23px/1 sans-serif}
+.pond-compass [data-dir="north"]{grid-area:1/2;color:#ffd777}
+.pond-compass [data-dir="east"]{grid-area:2/3}
+.pond-compass [data-dir="south"]{grid-area:3/2}
+.pond-compass [data-dir="west"]{grid-area:2/1}
+.pond-compass>div{grid-area:2/2}
+.pond-words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%}
+.star-pond .pond-words button{font:bold 19px/1.3 system-ui;padding:8px 4px;min-height:46px}
+.pond-words small{font-size:12px;padding:1px 5px;color:#95673d}
+.pond-words button.hinted{outline:3px solid #ffe772;background:#feef98}
+.pond-form{width:100%;min-width:0;gap:6px}
+.pond-form input{min-width:0;flex:1;background:#fffbe9;border:2px solid #e1bf70;color:#174b47;font-size:16px;padding:9px 12px;border-radius:22px}
+.pond-feedback{color:#d5edfb;display:grid;min-height:40px;place-content:center;font-size:15px}
+.pond-feedback.success,.pond-feedback.retry{color:#ffe17e}
+.pond-feedback strong{font-size:19px}
+.pond-win{margin-top:var(--cap);max-height:calc(100% - var(--cap) - 14px);width:min(590px,96vw);gap:12px}
+.pond-win>strong{color:#23674f;font-size:24px}
+.pond-reunion{position:relative;gap:20px;align-items:flex-end;width:100%;border-radius:26px;padding:12px;background:radial-gradient(ellipse at 50% 35%,#fffaa5,#78cfb2 45%,#22978f);box-shadow:inset 0 0 10px #1570966e}
+.pond-reunion .pet-sheet{max-width:min(28vw,17dvh);max-height:min(28vw,17dvh);animation:garden-guest 1s ease-in-out infinite alternate}
+.pond-recap{width:100%}
+.pond-recap>div{display:grid;gap:4px;flex:1;padding:7px 2px;background:#fffdf0;border:1px solid #d89955;border-radius:16px;font-size:18px;font-weight:700}
+.pond-recap span{color:#258469;font-size:24px}
+.pond-recap small{font-size:14px;font-weight:500}
+@media(max-width:950px),(max-height:660px){
+ .star-pond{--cap:58px}
+ .pond-guide{padding:14px 10px;gap:9px;border-radius:24px;width:33vw}
+ .pond-mode,.pond-meaning,.pond-feedback{font-size:14px}
+ .pond-meter .trail-star{max-width:24px}
+ .star-pond .trail-chip{min-height:36px;font-size:14px;padding:5px 12px}
+ .pond-compass{width:min(22dvh,160px)}
+ .pond-compass span{font-size:13px}
+ .pond-compass b{font-size:16px}
+ .star-pond .pond-words button{font-size:16px;min-height:36px}
+ .pond-win{gap:8px}
+ .pond-sentence{font-size:22px}
+}
+@media(orientation:portrait),(max-width:680px) and (min-height:600px){
+ .star-pond{--side:min(97vw,calc(100dvh - 360px),600px)}
+ .pond-stage{flex-direction:column;justify-content:space-evenly;gap:6px}
+ .pond-guide{display:grid;width:min(96vw,560px);padding:12px;gap:6px 8px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .pond-mode{grid-column:1;grid-row:1}
+ .pond-meter{grid-column:1;grid-row:2}
+ .pond-meter .trail-star{max-width:21px}
+ .pond-sentence{grid-column:1;grid-row:3}
+ .pond-meaning{grid-column:1;grid-row:4}
+ .pond-tools{grid-column:2;grid-row:1/5;display:grid;gap:7px}
+ .pond-controls,.pond-feedback{grid-column:1/-1}
+ .pond-compass{width:auto;aspect-ratio:auto;display:flex;gap:13px;background:none;border:0}
+ .pond-compass>div{display:none}
+ .pond-compass span{display:flex;align-items:center;gap:4px}
+ .pond-feedback{min-height:24px}
+ .pond-words{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .star-pond .pond-words button{padding-inline:0;font-size:15px}
+ .pond-words small{display:none}
+ .pond-recap>div{font-size:15px}
+ .star-pond .garden-bar strong{font-size:16px;padding:5px 9px;gap:4px}
+ .star-pond .garden-bar strong .trail-sprite{width:22px}
+ .star-pond .garden-bar button{font-size:13px;padding-inline:8px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .star-pond{--cap:52px;--side:min(49vw,calc(100dvh - 62px))}
+ .star-pond .garden-bar strong{font-size:16px;padding:2px 14px}
+ .pond-stage{gap:12px;bottom:4px}
+ .pond-guide{width:min(46vw,420px);padding:10px;gap:4px 6px;grid-template-columns:1fr 1fr;align-items:center}
+ .pond-guide>*{grid-column:1/-1}
+ .pond-guide .pond-tools{grid-column:2;grid-row:3}
+ .pond-sentence{grid-column:1;font-size:19px}
+ .pond-compass{width:105px}
+ .pond-controls{gap:5px}
+ .pond-meter .trail-star{max-width:18px}
+ .pond-mode,.pond-meaning,.pond-feedback{font-size:13px}
+ .pond-feedback{min-height:20px}
+ .star-pond .pond-words button{min-height:32px;padding:3px}
+ .star-pond .trail-chip{font-size:12px;min-height:30px;padding:2px 8px}
+ .pond-form input{padding:6px 10px}
+ .pond-words{gap:5px}
+}
+@media(max-height:630px) and (orientation:portrait){
+ .star-pond{--side:min(90vw,calc(100dvh - 324px));--cap:52px}
+ .pond-guide{padding:9px;gap:4px}
+ .pond-meaning,.pond-feedback{font-size:13px}
+ .pond-meter .trail-star{max-width:16px}
+}
+@media(prefers-reduced-motion:reduce){.pond-hopper{transition:none}}
+.pond-companion{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.pond-companion [hidden],.pond-companion[hidden]{display:none}
+.pond-companion button{pointer-events:auto}
+.pond-companion .pond-buddy{position:absolute;left:0;top:0;translate:-50% -60%;padding:0;border:0;background:none;box-shadow:none;border-radius:50%}
+.pond-companion .pet-sheet{animation:garden-guest 1s alternate ease-in-out infinite;filter:drop-shadow(0 4px 3px #092942bb) drop-shadow(0 0 4px #fcfa88);width:clamp(44px,7vw,66px)!important;height:clamp(44px,7vw,66px)!important}
+.pond-caption{display:flex;align-items:center;justify-content:center;gap:4px;position:absolute;translate:-50% 0}
+.pond-caption .close-button{position:relative;inset:0;flex:none}
+.pond-caption .pond-call{display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:15px;text-align:left;color:#13433e;background:linear-gradient(#fffdea,#d4fdd5);border:2px solid #2d846b;border-radius:18px;box-shadow:0 3px 7px #092f3488;line-height:1.28;width:max-content;max-width:192px}
+.pond-call>span{display:grid}
+.pond-call>span>span{font-size:13px;font-weight:500}
+.pond-call b{font:bold 23px sans-serif;color:#835723}
+@media(prefers-reduced-motion:reduce){.pond-companion .pet-sheet{animation:none}}

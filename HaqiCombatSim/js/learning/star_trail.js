@@ -13,6 +13,7 @@ import {cancelBrowserSpeech, speakBrowserText} from './browser_speech.js';
 import {createTrailView} from './view_star_trail.js';
 import {openStarFlight} from './star_flight.js';
 import {openStarGarden} from './star_garden.js';
+import {openStarPond} from './star_pond.js';
 
 let source;
 async function trailResources(mode) {
@@ -33,7 +34,7 @@ async function trailResources(mode) {
     return {data, items, backgrounds};
 }
 
-export function openStarTrail({root, getContext, close, toast, sound, courier, stroll, travel, arrive, arrival,
+export function openStarTrail({root, getContext, close, toast, sound, courier, stroll, travel, arrive, arrival, companion,
     load = trailResources, makeView = createTrailView}) {
     const {assets, save, world, roleEpoch} = getContext();
     const context = languageTreeContext();
@@ -78,7 +79,11 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         },
         stroll:()=>walkTogether(lookup?.peer?.id),
         fly:()=>playActivity('flight',openStarFlight),
-        grow:()=>playActivity('garden',openStarGarden),
+        grow:()=>playActivity('garden',params=>openStarGarden({...params,pond:guest=>{
+            if (!params.valid()) return;
+            playActivity('pond',options=>openStarPond(options,guest,
+                world.isDungeon || world.isEarth ? null : companion),true);
+        }})),
         deliver() {
             if (!current() || !courier || busy) return;
             if (world.isDungeon || world.isEarth) {
@@ -165,8 +170,8 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         });
     }
 
-    function playActivity(kind,open) {
-        if (!current() || run || activity || pair) return;
+    function playActivity(kind,open,replace=false) {
+        if (!current() || run || (activity && !replace) || pair) return;
         reset();
         const ticket=views;
         activity=open({page:view.activityRoot(kind), assets, save, resources, trail:resources.data.trails[selected],

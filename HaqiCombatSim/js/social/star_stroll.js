@@ -221,5 +221,5 @@ export function createStarStroll({canvas,getContext,requestPath,join,preview,toa
         if (!game.view.closeSheet()) stop();
         return true;
     }
-    return {start,stop,take,tick,key,hideBubble:id=>hidden.add(id)};
+    return {start,stop,take,tick,key,hideBubble:id=>hidden.add(id),get playing(){return !!game;}};
 }

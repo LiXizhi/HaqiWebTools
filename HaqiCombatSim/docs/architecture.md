@@ -24,6 +24,15 @@ flowchart TB
     Garden --> GardenCore["star_garden_core · 跨路线回访、连字与每日访客"]
     Garden --> GardenView["learning/view_star_garden · 点击或拖动连字、输入与开花"]
     Garden <--> Tree
+    Garden -->|今日来客| Pond["learning/star_pond · 荷叶指路和回岛"]
+    Pond --> PondCore["star_pond_core · 路线、方向、回执和移动判断"]
+    Pond --> PondView["learning/view_star_pond · 跳跃和指路"]
+    Pond --> Tree
+    Pond -->|选择带回岛| Visitor["learning/garden_companion · 同岛临时向导"]
+    Loop --> Visitor
+    Visitor --> PondCore
+    Visitor --> VisitorView["learning/view_garden_companion · 角色旁双语气泡"]
+    Visitor -->|可见正文| Tree
     Trail --> Pair["social/star_trail_pair · 自愿加入、邀请和接受"]
     Trail --> Meet["star_meeting_core · 临时会合码与同岛匹配"]
     Meet -->|玩家看过目的地并确认| Trip["social/trail_meeting · 等待入场、换岛、回到语伴名单"]

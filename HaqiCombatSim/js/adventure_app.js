@@ -13,6 +13,7 @@ import {createOpeningController} from './adventure/opening_controller.js';
 import {createOpenRingController} from './adventure/open_ring_controller.js';
 import {createPanelController} from './adventure/panel_controller.js';
 import {createStarCourier} from './learning/star_courier.js';
+import {createGardenCompanion} from './learning/garden_companion.js';
 import {createStarStroll} from './social/star_stroll.js';
 import {createPrologueController} from './adventure/prologue_controller.js';
 import {createQuestDialogueController} from './adventure/quest_dialogue_controller.js';
@@ -478,6 +479,7 @@ function close({silent=false}={}){
     nodes.world.focus({preventScroll:true});
 }
 
+const gardenCompanion=createGardenCompanion({canvas:nodes.world,getContext,toast});
 const starCourier=createStarCourier({
     canvas:nodes.world,getContext,requestPath:(point,apply)=>requestHeroPath(point,apply),toast,sound:spellSound,
 });
@@ -487,7 +489,7 @@ const starStroll=createStarStroll({
     preview:nearby=>panels.openTrail({nearby}),
 });
 const panels=createPanelController({
-    nodes,getContext,services,bus,starCourier,starStroll,
+    nodes,getContext,services,bus,starCourier,starStroll,gardenCompanion,
     model:()=>model(),
     showTitle:()=>showTitle(),
     loginRoles:()=>loginRoles(),
@@ -563,7 +565,7 @@ bus.on('audio:stop-battle-voice',()=>stopBattleChatVoice());
 bus.on('rewards:show',({before,actionType}={})=>showRewards(before,actionType));
 
 const worldInteraction=createWorldInteractionController({
-    nodes,getContext,services,bus,starCourier,starStroll,
+    nodes,getContext,services,bus,starCourier,starStroll,gardenCompanion,
     onMovementIntent:()=>questDialogue.cancelRewardFollow(),
     model:()=>model(),
     playRound:(decision,readyAnalysis)=>playRound(decision,readyAnalysis),

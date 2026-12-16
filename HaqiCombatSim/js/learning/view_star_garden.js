@@ -86,7 +86,9 @@ export function createGardenView(page,{assets,resources,language,native,line},cb
     page.append(root);
     function bar() {
         return el('header','garden-bar',button('‹ 星愿地图',cb.back,'trail-chip'),
-            el('strong','',art('sunflower'),'萤火花园'),createCloseButton(cb.close,'退出星愿寻宝'));
+            el('strong','',art('sunflower'),'萤火花园'),
+            guest?.today && button('荷叶指路',cb.pond,'trail-chip garden-cross'),
+            createCloseButton(cb.close,'退出星愿寻宝'));
     }
     function start(visitor) {
         guest=visitor;
@@ -97,8 +99,10 @@ export function createGardenView(page,{assets,resources,language,native,line},cb
             const pot=el('div','garden-pot',art(['sunflower','rose-bush','flower-bed'][i]),el('small','','第 '+(i+1)+' 朵'));
             plot.append(pot);
         }
-        const track=el('div','garden-track',plot,el('div','garden-guest',pet(guest.id,74),
-            el('div','',el('strong','',guest.today?'今日来客':'开三朵花'),el('small','',guest.today?name(guest.id):'唤醒小客人'))));
+        const guestLabel=guest.today?'荷叶指路':'开三朵花';
+        const guestFace=[pet(guest.id,74),el('div','',el('strong','',guestLabel),el('small','',guest.today?name(guest.id):'唤醒小客人'))];
+        const track=el('div','garden-track',plot,guest.today?button(guestFace,cb.pond,'garden-guest available'):
+            el('div','garden-guest',guestFace));
         progress=el('div','garden-wheel-wrap');
         clue=el('div','garden-clue');
         input=el('input');
@@ -171,7 +175,8 @@ export function createGardenView(page,{assets,resources,language,native,line},cb
         const won=el('div','trail-paper garden-finish',el('h1','',welcome),featured,
             el('strong','','花园访客　'+visitor.found+' / '+visitors.length),album,
             el('small','trail-help','每天第一局迎接一位来客，休息几天也不会失去进度。'),finds,
-            el('div','trail-actions',button('再种三朵',cb.begin,'primary'),button('返回地图',cb.back,'secondary')));
+            el('div','trail-actions',button('荷叶指路',cb.pond,'primary'),
+                button('再种三朵',cb.begin,'secondary'),button('返回地图',cb.back,'secondary')));
         root.replaceChildren(field,header,won);
         if (!reduced) burst(featured);
         page.focus({preventScroll:true});

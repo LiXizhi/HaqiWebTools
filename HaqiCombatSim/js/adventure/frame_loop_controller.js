@@ -113,6 +113,7 @@ export function createFrameLoopController({
     startFishing,
     starCourier,
     starStroll,
+    gardenCompanion,
 }){
     function trackMovingEncounter(nowCtx=getContext()){
         const dest=nowCtx?.destination;
@@ -458,8 +459,9 @@ export function createFrameLoopController({
             syncWelcomeInviteBar(nodes.hud,null,{});
         }
         starCourier?.tick(fCtx,dt,!scenePaused&&!sceneFishing.active);
-        starStroll?.tick(fCtx,dt,!scenePaused&&!sceneFishing.active,remotePlayers,
-            !lp.active && !starCourier?.playing && !languageAdventure.greeting);
+        const exploring=!lp.active && !starCourier?.playing && !languageAdventure.greeting;
+        starStroll?.tick(fCtx,dt,!scenePaused&&!sceneFishing.active,remotePlayers,exploring);
+        gardenCompanion?.tick(fCtx,dt,exploring&&!scenePaused&&!sceneFishing.active&&!starStroll?.playing);
         if(earthFrameStart)perf.record(phasePrefix+'draw',performance.now()-earthPhaseStart);
         if(fCtx.stage==='world'&&!scenePaused){
             perf.end('startup');

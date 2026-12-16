@@ -12,7 +12,7 @@ function localDay() {
     return Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
 }
 
-export function openStarGarden({page,assets,resources,trail,album,language,native,context,valid,back,close,listen,toast,sound}) {
+export function openStarGarden({page,assets,resources,trail,album,language,native,context,valid,back,close,listen,toast,sound,pond}) {
     const {data}=resources;
     const line=(id,locale=language)=>trailLine(data,id,locale);
     const key=context?.key && wordTreeKey(context.key,language);
@@ -21,6 +21,11 @@ export function openStarGarden({page,assets,resources,trail,album,language,nativ
     const accepting=()=>current() && puzzle && !puzzle.solved;
     const view=createGardenView(page,{assets,resources,language,native,line},{
         close,back,begin,listen,
+        pond() {
+            if (!current() || !pond) return;
+            const guest=gardenVisitor(data,state.starGarden,day);
+            if (guest.today) pond(guest.id);
+        },
         hear() {
             if (!accepting()) return;
             puzzle={...puzzle,heard:true};

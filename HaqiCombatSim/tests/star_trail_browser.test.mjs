@@ -38,6 +38,7 @@ async function localGame(t) {
             journeys:state.starTrails?.picnic?.trips,
             practice:Object.fromEntries(Object.entries(state.words||{}).filter(([,word])=>word.practiceCount>0).map(([id,w])=>[id,w.practiceCount])),
             garden:state.starGarden?.trips,
+            pond:state.starPond?.trips,
         };
     });
     await page.goto('http://127.0.0.1:'+server.address().port+'/Haqi.html?assets=local');
@@ -116,7 +117,39 @@ test('a guest plays a family relay, switches roles, returns to the world and kee
         const garden=await saved();
         assert.equal(garden.garden,1);
         assert.deepEqual(garden.practice,after.practice);
-        await click('返回地图');
+        await el('.garden-finish').getByText('荷叶指路').click();
+        await page.setViewportSize({width:320,height:568});
+        let typed;
+        for (let step=0;step<8;step++) {
+            await el('.star-pond[data-step="'+step+'"]:not([data-phase="hop"])').waitFor();
+            const clipped=await el('.star-pond button:visible:enabled').evaluateAll(nodes=>nodes.filter(button=>{
+                const r=button.getBoundingClientRect();
+                return r.left<0 || r.right>innerWidth || r.top<0 || r.bottom>innerHeight ||
+                    !button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+            }).map(button=>button.className));
+            assert.deepEqual(clipped,[]);
+            if (step<4) {
+                const sentence=await el('.pond-sentence').innerText();
+                const dir=['north','east','south','west'].find(id=>data.pond[id].en[1]===sentence);
+                await el('.pond-pad[data-dir="'+dir+'"]').click();
+            } else {
+                const dir=await el('.pond-pad.goal').getAttribute('data-dir');
+                if (step===5) {
+                    typed=dir;
+                    await el('.pond-form input').fill(dir);
+                    await el('.pond-form input').press('Enter');
+                } else await el('.pond-words button[data-dir="'+dir+'"]').click();
+            }
+        }
+        await el('.pond-win').waitFor();
+        const won=await saved();
+        assert.equal(won.pond,1);
+        assert.deepEqual(won.practice,{...after.practice,[typed]:1});
+        await click('带它回岛');
+        await el('.pond-buddy').click();
+        await el('[aria-label="送花园来客回家"]').click();
+        assert.equal(await el('.pond-buddy').count(),0);
+        await open();
         await click('星光快递');
         await el('.courier-layer[data-step="0"] .courier-site:enabled').first().waitFor();
         await el('[aria-label="结束星光快递"]').click();

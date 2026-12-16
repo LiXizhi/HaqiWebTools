@@ -48,6 +48,7 @@ export function createSceneNavigationController({
     islandSocial,
     petScene,
     localPlay,
+    openRing,
     membership,
     battleIntro,
     perf,
@@ -172,6 +173,11 @@ export function createSceneNavigationController({
                 return ticket===encounterEntryTicket&&c.roleStorage===startStorage&&c.roleEpoch===startEpoch
                     &&c.roleStore.catalog.activeId===startRole&&c.roleStore.owner===startOwner;
             };
+            if(target.ambientRing){
+                ctx.clearMovementInput?.();
+                ctx.resetMovementInput?.();
+                ctx.setDestination?.(null);
+            }
             safely(async()=>{
                 if(!identityLive())return;
                 ctx.setEncounterStarting(true);
@@ -212,7 +218,7 @@ export function createSceneNavigationController({
                             &&W.distance(startPosition,c.save.position)<1
                         );
                     };
-                    if(nowCtx.save.languageLearning?.enabled&&!localPlay().active&&!nowCtx.save.coopRun){
+                    if(!target.ambientRing&&nowCtx.save.languageLearning?.enabled&&!localPlay().active&&!nowCtx.save.coopRun){
                         try{
                             learned=await wordLearning.prepareBattleWordCards(startLanguage,entryLive);
                             if(!entryLive())return;
@@ -224,15 +230,19 @@ export function createSceneNavigationController({
                     if(!entryLive())return;
                     const readyCtx=getContext();
                     const m=membership().state;
+                    const ringController=typeof openRing==='function'?openRing():openRing;
+                    const ringOptions=ringController?.prepareEncounterOptions?.(target,{ambientRing:target.ambientRing||null})||{};
                     let nextBattle;
                     const committed=saveCommitter.commitSave(next=>{
                         beginEncounter(next,readyCtx.assets.content,target.id,{
-                            keepworkVip:m.isVip,expiresAt:m.expiresAt,now:Date.now(),
+                            keepworkVip:m.isVip,expiresAt:m.expiresAt,now:Date.now(),...ringOptions,
                         });
                         const languageTicket=languageTasks.battleTicket(target.id);
                         if(languageTicket)next.pendingEncounter.languageTask=languageTicket;
-                        wordLearning.attachBattleWordCards(next.pendingEncounter,learned,
-                            readyCtx.assets.content.balanceParams,next.languageLearning.target);
+                        if(!ringOptions.openRingAnchor){
+                            wordLearning.attachBattleWordCards(next.pendingEncounter,learned,
+                                readyCtx.assets.content.balanceParams,next.languageLearning.target);
+                        }
                         if(!startLocal)nextBattle=restorePveBattle(readyCtx.assets.dataset,readyCtx.assets.content,next.pendingEncounter);
                     },{expected:{save:readyCtx.save,epoch:startEpoch,owner:startOwner,roleId:startRole},mutateInPlace:true,paint:'none'});
                     if(!committed||committed.skipped||committed.rejected)return;
@@ -251,8 +261,14 @@ export function createSceneNavigationController({
                     nodes.battle.disposeHandGesture?.();
                     nodes.battle.replaceChildren();
                     readyCtx.renderer.prepareScene(readyCtx.world,readyCtx.save);
-                    if(localPlay().active)paintBattle();
-                    else battleIntro.open(nextBattle,readyCtx.assets);
+                    if(nextBattle?.openWorldRing){
+                        ringController?.onBattleEntered?.(nextBattle,{joinedFromAmbient:!!target.ambientRing});
+                        paintBattle();
+                    }else if(localPlay().active){
+                        paintBattle();
+                    }else{
+                        battleIntro.open(nextBattle,readyCtx.assets);
+                    }
                 }finally{
                     if(identityLive())getContext().setEncounterStarting(false);
                 }
@@ -322,6 +338,12 @@ export function createSceneNavigationController({
 
     function liveEncounterTarget(world,target){
         if(!world||target?.kind!=='encounter'||!target.explicitChallenge)return target;
+        // Plaza rings can be far from the original roaming encounter.
+        if(target.ambientRing){
+            const ringController=typeof openRing==='function'?openRing():openRing;
+            const ring=ringController?.pickRingAt?.(target)?.ring;
+            return ring===target.ambientRing&&ring.joinable?target:null;
+        }
         const live=world.encounters?.find(row=>row.id===target.id);
         if(!live||live.hidden||live.blocked?.length)return null;
         const poses=monsterScenePositions(world,live);
@@ -333,6 +355,7 @@ export function createSceneNavigationController({
     function trackedDestinationInteraction(target,radius){
         const {world,save}=getContext();
         if(target?.kind==='encounter'&&target.explicitChallenge){
+            if(target.ambientRing)return W.distance(save.position,target)<radius?liveEncounterTarget(world,target):null;
             const live=world.encounters.find(row=>row.id===target.id);
             if(live&&!live.hidden&&!live.blocked?.length){
                 const nearAnchor=W.distance(save.position,live)<radius;
@@ -500,6 +523,21 @@ export function createSceneNavigationController({
         const babyId=ctx.stage==='world'&&petScene().pick(p);
         if(babyId){
             safely(()=>petScene().adopt(babyId));
+            return false;
+        }
+        const ringController=typeof openRing==='function'?openRing():openRing;
+        const ringHit=!lp.active&&ctx.stage==='world'?ringController?.pickRingAt?.(p):null;
+        if(ringHit){
+            if(ringHit.ring.joinable){
+                const dist=W.distance(ctx.save.position,ringHit.ring);
+                if(dist<=290){
+                    interact({...ringHit.ring.encounter,kind:'encounter',ambientRing:ringHit.ring});
+                }else{
+                    walkTo({...ringHit.ring.encounter,x:ringHit.ring.x,y:ringHit.ring.y,kind:'encounter',ambientRing:ringHit.ring},true);
+                }
+            }else{
+                toast('这座开放法阵 4 席已满，你可以在旁边围观！');
+            }
             return false;
         }
         const social=islandSocial();

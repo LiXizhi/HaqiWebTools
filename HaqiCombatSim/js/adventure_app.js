@@ -10,6 +10,7 @@ import {createDungeonController} from './adventure/dungeon_controller.js';
 import {createEarthController} from './adventure/earth_controller.js';
 import {secondLocaleFor as resolveSecondLocale} from './adventure/locale_prefs.js';
 import {createOpeningController} from './adventure/opening_controller.js';
+import {createOpenRingController} from './adventure/open_ring_controller.js';
 import {createPanelController} from './adventure/panel_controller.js';
 import {createPrologueController} from './adventure/prologue_controller.js';
 import {createQuestDialogueController} from './adventure/quest_dialogue_controller.js';
@@ -46,6 +47,7 @@ import {createIslandHeroNavigation} from './island_hero_navigation.js';
 import {createIslandSceneLoading} from './island_scene_loading.js';
 import {createLearningVoice} from './audio/language_adventure_voice.js';
 import {createLanguageQuestJournal} from './learning/language_quest.js';
+import {recordWordPractice} from './learning/language_course.js';
 import {learningModeForced} from './learning/learning_mode_policy.js';
 import {installLocaleTooltip,displayLocale} from './locale.js';
 import {fill,setText,tr} from './locale_runtime.js';
@@ -189,11 +191,12 @@ const battleController=createBattleController({
     languageTasks:()=>languageTasks,
     islandSocial:()=>islandSocial,
     localPlay:()=>localPlay,
+    openRing:()=>openRing,
 });
 const {battleIntro,arenaPickClock,enterArenaCombat,stopBattleChatVoice,paintBattle,playRound,tickAnimation}=battleController;
 
 const prologue=createPrologueController({
-    getContext,secondLocaleFor,toast:message=>toast(message),
+    getContext,secondLocaleFor,toast:message=>toast(message),autoPlay:false,
 });
 const {runPrologue}=prologue;
 
@@ -326,10 +329,49 @@ const localPlay=createLocalPlay({
     walkTo:point=>{state.destination=null;requestHeroPath(point);},
 });
 
+const openRing=createOpenRingController({
+    getContext,
+    islandSocial:()=>islandSocial,
+    localPlay:()=>localPlay,
+    spellSound,
+    toast:(message,vars)=>toast(message,vars),
+    onEnterAmbientRing:ring=>interact({...ring.encounter,kind:'encounter',ambientRing:ring}),
+    walkTo:(target,autoInteract)=>walkTo(target,autoInteract),
+    goFishing:spot=>{
+        if(!spot||!state.save)return;
+        close();
+        state.path=[];state.destination=null;
+        if(W.distance(state.save.position,spot.shore)<=16){
+            void worldInteraction.startFishing(spot.water);
+            return;
+        }
+        requestHeroPath(spot.shore,route=>{
+            state.path=route;
+            if(!route.length){
+                toast('这处岸边暂时走不到，换个位置吧。');
+                return;
+            }
+            state.fishingApproach=spot;
+        });
+    },
+    openDeepChat:profile=>{
+        if(profile)void characterChat.open(profile,{returnPanel:null});
+    },
+    onStateChange:()=>{
+        if(state.stage==='battle'&&state.battle)paintBattle();
+        else if(state.stage==='world'&&state.save)paintHud();
+    },
+    onPracticeWords:(words,lang,input='read',receipt='')=>{
+        if(!words?.length)return;
+        const language=lang==='zh'?'zh-CN':'en';
+        void recordWordPractice({language,words,id:receipt||`open-ring:${Date.now()}`,input,source:'open-ring'}).catch(()=>{});
+    },
+});
 const languageTasks=createLanguageQuestJournal({getSave:()=>state.save,onChange:()=>{if(state.stage==='world'){paintHud();if(state.panel==='quests'&&!state.courseView)paintPanel();}}});
 const model=()=>({
     forgeSite:state.world?.landmarks.find(row=>row.forgeSite),
     assets:state.assets,save:state.save,languageTasks:languageTasks.snapshot(),gameServer:state.gameServerSession?.state,learningForced:state.learningForced,
+    cleanHud:openRing.cleanHud,
     timeCity:timeScrollCity(state.world,state.save),localSecond:localPlay.second,
     locationName:state.world?.isEarth||state.world?.isCityDungeon?state.world.layout.name:null,
     earthChapter:earth.getChapter(),gameSettings:gameSettings.value,effectiveGraphics:adaptiveGraphics.effects(gameSettings.value),
@@ -464,6 +506,7 @@ const panels=createPanelController({
     earth,dungeon,wordLearning,opening,roleCloud,
     islandSocial:()=>islandSocial,
     localPlay:()=>localPlay,
+    openRing:()=>openRing,
     languageTasks,languageAdventure,
 });
 const {paintHud,paintFirstPetWelcome,paintPanel,openPanel}=panels;
@@ -493,6 +536,7 @@ const worldSession=createWorldSessionController({
     heroNavigation,sceneLoading,earth,opening,panels,wordLearning,arenaPickClock,rewardFeedback,
     islandSocial:()=>islandSocial,
     localPlay:()=>localPlay,
+    openRing:()=>openRing,
     roles,perf,
 });
 const {openHomePanel,toggleSound,resumeSceneIntro,enterWorld,updateMusic,toggleMusic,showTeleportEffect,teleportToLandmark,teleportToPosition,openTimeScroll}=worldSession;
@@ -521,6 +565,7 @@ const worldInteraction=createWorldInteractionController({
     islandSocial:()=>islandSocial,
     petScene:()=>petScene,
     localPlay:()=>localPlay,
+    openRing:()=>openRing,
     membership:()=>membership,
     battleIntro,rewardFeedback,rewardRoot,perf,
 });

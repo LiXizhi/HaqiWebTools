@@ -4,7 +4,7 @@ import {createSceneNavigationController} from '../js/adventure/scene_navigation_
 import {createSaveCommitter} from '../js/adventure_reward_persistence.js';
 import {createAdventureSessionState} from '../js/adventure/session_state.js';
 
-function harness({failSave=false,failRestore=false,local=false,commitResult}={}){
+function harness({failSave=false,failRestore=false,local=false,commitResult,openRing}={}){
  const state={save:{zone:'camp',position:{x:10,y:10},encounterSerial:0,languageLearning:{target:'en'},dailyLanguageBuff:{charges:1}},world:{zone:'camp'},stage:'world',panel:null,dialog:null,roleStorage:{},roleEpoch:1,roleStore:{owner:'guest',catalog:{activeId:'a'}},keys:new Set(),joystick:{x:0,y:0},heldPointer:null,path:[],destination:null,encounterStarting:false,characterChat:{active:false},secondCharacterChat:null};
  const calls=[],writes=[],tasks=[];let resolveBattle;
  state.assets={content:{},dataset:{}};state.renderer={prepareScene:()=>calls.push('scene')};
@@ -14,13 +14,47 @@ function harness({failSave=false,failRestore=false,local=false,commitResult}={})
  const lp={active:local,paused:false,interceptNpc:()=>false,beginBattle:()=>new Promise(resolve=>{resolveBattle=resolve;})};
  const controller=createSceneNavigationController({nodes:{hud:{},battle:{replaceChildren:()=>calls.push('clear')}},getContext:()=>state,heroNavigation:{cancel(){}},localPlay:()=>lp,tryLanguageScene:()=>false,languageAdventure:{active:false},membership:()=>({state:{}}),languageTasks:{battleTicket:()=>({id:'language'})},
   wordLearning:{prepareBattleWordCards:async()=>null,attachBattleWordCards:pending=>{pending.words=['friend'];}},
-  beginEncounter:save=>{save.encounterSerial++;save.dailyLanguageBuff.charges--;save.pendingEncounter={id:'battle-1'};},
-  restorePveBattle:()=>{if(failRestore)throw Error('invalid battle');return {id:'battle-1'};},
+  openRing,
+  beginEncounter:(save,content,id,{openRingAnchor})=>{
+   save.encounterSerial++;save.dailyLanguageBuff.charges--;save.pendingEncounter={id:'battle-1'};
+   if(openRingAnchor)save.pendingEncounter.openRingAnchor=openRingAnchor;
+  },
+  restorePveBattle:(_dataset,_content,pending)=>{if(failRestore)throw Error('invalid battle');return {id:'battle-1',openWorldRing:pending.openRingAnchor};},
   commitSave:commitResult?()=>commitResult.value:persistence.commitSave,persist:()=>{calls.push('legacy-persist');if(failSave&&calls.filter(c=>c==='legacy-persist').length>1)throw Error('quota');},
   close:()=>calls.push('close'),paintBattle:()=>calls.push('paint'),battleIntro:{open:()=>calls.push('intro')},perf:{start(){}},toast:()=>calls.push('toast'),
   safely:fn=>{const task=Promise.resolve().then(fn);tasks.push(task);return task;}});
- return {state,calls,writes,lp,controller,enter:()=>{controller.interact({kind:'encounter',id:'scout'});return Promise.all(tasks);},resolveBattle:()=>resolveBattle?.({id:'battle-1'})};
+ return {state,calls,writes,lp,controller,enter:(target={kind:'encounter',id:'scout'})=>{controller.interact(target);return Promise.all(tasks);},resolveBattle:()=>resolveBattle?.({id:'battle-1'})};
 }
+test('walking to a plaza ring retains its location and commits the ring before joining',async()=>{
+ const anchor={x:500,y:400,ringId:'ambient:camp:scout'};
+ const ring={...anchor,id:anchor.ringId,joinable:true};
+ const target={kind:'encounter',id:'scout',explicitChallenge:true,x:ring.x,y:ring.y,ambientRing:ring};
+ const h=harness({openRing:()=>({
+  pickRingAt:()=>({ring}),
+  prepareEncounterOptions:(_encounter,{ambientRing})=>{
+   assert.equal(ambientRing,ring);
+   return {openRingAnchor:anchor};
+  },
+  onBattleEntered:(battle,options)=>{
+   assert.equal(options.joinedFromAmbient,true);
+   assert.deepEqual(h.writes[0].pendingEncounter.openRingAnchor,battle.openWorldRing);
+   h.calls.push('joined');
+  },
+ })});
+ h.state.world.encounters=[{id:'scout',x:10,y:10}];
+ assert.equal(h.controller.liveEncounterTarget(h.state.world,target),target);
+ assert.equal(h.controller.trackedDestinationInteraction(target,82),null);
+ h.state.save.position={x:ring.x,y:ring.y};
+ ring.joinable=false;
+ assert.equal(h.controller.liveEncounterTarget(h.state.world,target),null);
+ ring.joinable=true;
+ h.state.joystick.x=1;
+ h.state.resetMovementInput=()=>{h.state.joystick.x=0;};
+ await h.enter(h.controller.trackedDestinationInteraction(target,82));
+ assert.equal(h.writes.length,1);
+ assert.deepEqual(h.writes[0].pendingEncounter,{id:'battle-1',openRingAnchor:anchor,languageTask:{id:'language'}});
+ assert.deepEqual(h.calls,['cloud','close','clear','scene','joined','paint']);
+});
 test('failed encounter persistence keeps serial, buff and pending battle untouched',async()=>{
  const h=harness({failSave:true}),before=structuredClone(h.state.save);await assert.rejects(h.enter(),/quota/);assert.deepEqual(h.state.save,before);assert.equal(h.state.stage,'world');assert.equal(h.state.encounterStarting,false);assert.equal(h.writes.length,0);assert.ok(!h.calls.includes('intro'));
 });

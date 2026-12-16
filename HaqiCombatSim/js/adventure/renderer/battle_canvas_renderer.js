@@ -17,27 +17,32 @@ import {drawPetMood} from '../../views/adventure/view_adventure_pet_mood.js';
 import {battleCameraViewport,drawCameraGround} from '../../views/adventure/view_battle_camera.js';
 import {drawBattlePips} from '../../views/adventure/view_battle_pips.js';
 import {drawPetTraitHalo} from '../../views/adventure/view_pet_traits.js';
-import {BATTLE_HERO_SCALE,PLATE,ellipse,text,plate,circleRune} from './primitives.js';
+import {drawBilingualWorldBubble,openRingDiskId} from './open_ring_pass.js';
+import {BATTLE_HERO_SCALE,COLORS,PLATE,ellipse,text,plate,circleRune} from './primitives.js';
 
 export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolution,avatar,monster,creature}){
     const battleScenery=createBattleScenery();
     const battleHero=createHeroActor(9271);
 
-    function renderBattle(target,battle,save,time,presentation) {
+    function renderBattle(target,battle,save,time,presentation,openRing=null) {
         const c=target.getContext('2d'),pixelWidth=target.clientWidth,pixelHeight=target.clientHeight,dpr=resolution(false).display;
         if(!pixelWidth||!pixelHeight)return {};
         const {scale,w,h}=battleViewport(pixelWidth,pixelHeight);
         if(target.width!==Math.round(pixelWidth*dpr)||target.height!==Math.round(pixelHeight*dpr)){target.width=Math.round(pixelWidth*dpr);target.height=Math.round(pixelHeight*dpr);}
         c.setTransform(dpr*scale,0,0,dpr*scale,0,0);c.clearRect(0,0,w,h);
         const t=time/1000,cx=w/2,cy=h*.52,r=Math.min(w*.46,h*.76);
+        const isOpenWorld=!!battle?.openWorldRing;
         if(!target.haze||target.hazeW!==w||target.hazeH!==h){
             const haze=c.createRadialGradient(cx,cy,20,cx,cy,r*1.5);haze.addColorStop(0,'#527e7166');haze.addColorStop(1,'transparent');
             target.haze=haze;target.hazeW=w;target.hazeH=h;
         }
         const scenery=battleScenery.get(battle,save,assets.content);
-        if(target.dataset)target.dataset.battleScene=scenery?.id||'loading';
-        if(scenery)drawBattleBackground(c,scenery.background,w,h);
-        else {c.fillStyle=target.haze;c.fillRect(0,0,w,h);}
+        const openDisk=isOpenWorld?(battleScenery.getDisk(openRingDiskId(save?.zone||'camp'))||scenery?.disk):scenery?.disk;
+        if(target.dataset)target.dataset.battleScene=isOpenWorld?'open-world':(scenery?.id||'loading');
+        if(!isOpenWorld){
+            if(scenery)drawBattleBackground(c,scenery.background,w,h);
+            else {c.fillStyle=target.haze;c.fillRect(0,0,w,h);}
+        }
         const slotPoint=(side,slot)=>{const a=([-155,-110,155,110][slot%4])*Math.PI/180;return{x:cx+Math.cos(a)*r*.67*(side==='near'?1:-1),y:cy+Math.sin(a)*r*.34};};
         const ev=presentation?.event,p=presentation?.progress||0,worldPositions={};
         for(const side of ['near','far'])for(const [i,unit] of battle.sides[side].entries())worldPositions[unit.id]=slotPoint(side,unit.slot??i);
@@ -55,8 +60,11 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
         const positions=Object.fromEntries(Object.entries(worldPositions).map(([id,at])=>[id,projectBattlePoint(camera,at)]));
         const sceneCenter=projectBattlePoint(camera,{x:cx,y:cy-2});
         const pointer=presentation?.pointer||(ev?.type==='movearrow'?{from:ev.from,to:ev.caster,progress:p}:{to:ev?.caster||nextBattlePointer(battle)});
-        if(scenery){
-            drawBattleDisk(c,scenery.disk,camera,{cx,cy,r});
+        if(openDisk){
+            if(isOpenWorld&&!camera.active){
+                ellipse(c,cx,cy+16,r*1.02,r*.55,'rgba(14,34,26,0.34)');
+            }
+            drawBattleDisk(c,openDisk,camera,{cx,cy,r});
             if(!camera.active&&(!battle.finished||presentation))drawBattlePointer(c,{center:{x:cx,y:cy},radius:r,from:positions[pointer.from],to:positions[pointer.to],progress:pointer.progress,reduced:reducedMotion.matches});
         }
         else if(camera.active)drawCameraGround(c,camera,{center:{x:cx,y:cy},radius:r,time:t,pointer,positions:worldPositions});
@@ -81,6 +89,12 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             const facing=cameraActorFacing(camera,id,worldPositions[id],id==='hero'||unit.side!=='far'?2:1);
             c.save();c.translate(at.x,at.y);c.scale(actorScale,actorScale);c.translate(-at.x,-at.y);
             if(camera.active&&camera.focusId&&id!==camera.focusId)c.globalAlpha*=1-camera.blend*.94;
+            if(ev?.type==='ally_join'&&ev.unit===id){
+                const beamAlpha=Math.sin(p*Math.PI);
+                const grad=c.createLinearGradient(at.x,at.y-190,at.x,at.y+12);
+                grad.addColorStop(0,'rgba(140,234,255,0)');grad.addColorStop(0.65,`rgba(140,234,255,${(0.55*beamAlpha).toFixed(2)})`);grad.addColorStop(1,`rgba(255,236,152,${(0.85*beamAlpha).toFixed(2)})`);
+                c.fillStyle=grad;c.fillRect(at.x-32,at.y-190,64,202);
+            }
             if(hp>0)drawPetTraitHalo(c,unit.passiveTraits,positions[id].x,positions[id].y,38);
             drawAnimatedActor(c,positions[id],pose.action,pose.progress,id==='hero'?1:-1,reducedMotion.matches,()=>{
                 if(id==='hero'){avatar(c,{...save,facing},0,0,t,false,BATTLE_HERO_SCALE,false,camera.active?{facing,head:[0,4,12,8][facing]}:updateHeroActor(battleHero,{time:t,facing,reducedMotion:reducedMotion.matches}),bounds);const supportId=save.formation?.[save.heroSlot],support=save.pets?.[supportId];if((!battle.redMushroom||presentation?.showSupportPet)&&support&&assets.content.pets[support.speciesId]?.art)(()=>{c.save();c.translate(36,0);drawPetMood(c,petBattleMood(hp,unit.maxHp,assets.content),time,reducedMotion.matches,48,column=>assets.drawPet(c,support.speciesId,petAppearanceStage(support,assets.content),-24,-48,48,48,column));c.restore();})();}
@@ -110,7 +124,7 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             c.fillStyle=u.isMob?'#d39a7a':'#8ccc8a';c.beginPath();c.roundRect(at.x-bw/2+2,at.y+40,Math.max(0,(bw-4)*hp/u.maxHp),6,3);c.fill();
         }
         if(ev?.type==='cast'||ev?.type==='fizzle') {
-            effects.draw(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],center:sceneCenter,width:w,height:h,visualScale:camera.active?Math.min(3,positions[ev.target]?.scale||positions[ev.caster]?.scale||1):1,targets:affectedIds.map(id=>positions[id]),seed:`${ev.round}:${ev.caster}:${ev.card}`,reducedMotion:reducedMotion.matches,failed:ev.type==='fizzle',reflection:ev.label==='reflection',environmentManaged:true});
+            effects.draw(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],center:sceneCenter,width:w,height:h,visualScale:camera.active?Math.min(3,positions[ev.target]?.scale||positions[ev.caster]?.scale||1):1,targets:affectedIds.map(id=>positions[id]),seed:`${ev.round}:${ev.caster}:${ev.card}`,reducedMotion:reducedMotion.matches,failed:ev.type==='fizzle',reflection:ev.label==='reflection',environmentManaged:true,enchanted:!!ev.enchanted});
         }
         if(ev?.type==='cast'&&ev.caster==='hero')assets.hanziPresentation?.spell(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],reducedMotion:reducedMotion.matches});
         if(['damage','dot','heal','hot'].includes(ev?.type)) {
@@ -124,13 +138,62 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             c.save();c.globalAlpha=(1-q)*.8;c.strokeStyle='#ffe5a0';c.lineWidth=3;
             c.beginPath();c.ellipse(at.x,at.y-46*(at.scale||1),size,size*.65,0,0,Math.PI*2);c.stroke();c.restore();
         }
+        if(isOpenWorld&&!camera.active&&openRing?.incomingAlly){
+            const inc=openRing.incomingAlly;
+            const seat=slotPoint('near',inc.slot??1);
+            const prog=Math.min(1,Math.max(0,(time-inc.startedAt)/Math.max(1,inc.durationMs||820)));
+            const ease=1-(1-prog)**3;
+            const ix=Math.max(24,seat.x-190)+((seat.x-Math.max(24,seat.x-190))*ease);
+            const iy=seat.y+36*(1-ease);
+            c.save();
+            circleRune(c,ix,iy+2,24,reducedMotion.matches?0:t*2.5,'#8ceeff');
+            avatar(c,{...inc.profile,facing:2,mountId:null},ix,iy,t,prog<1,BATTLE_HERO_SCALE,false);
+            plate(c,`${inc.profile.name} · 赶来助阵`,ix,iy+20,PLATE.social,inc.profile.school||'balance');
+            c.restore();
+        }
+        if(ev?.type==='ally_join'&&positions[ev.unit]){
+            const at=positions[ev.unit];
+            const alpha=Math.min(1,p/.15,(1-p)/.2);
+            c.save();c.globalAlpha*=alpha;text(c,`${ev.name||'伙伴'} 踏入法阵助阵！`,at.x,at.y-120-p*18,18,'#fff6cf');c.restore();
+        }
+        if(isOpenWorld&&!camera.active&&openRing?.bubbles?.length){
+            const latestBySpeaker=new Map();
+            for(const b of openRing.bubbles)if(time<b.until)latestBySpeaker.set(b.unitId||'hero',b);
+            const activeBubbles=[...latestBySpeaker.values()].slice(-2);
+            const placed=[];
+            const padX=104;
+            for(const b of activeBubbles){
+                const at=positions[b.unitId];if(!at)continue;
+                let bx=Math.max(padX,Math.min(w-padX,at.x));
+                let by=Math.max(106,at.y-118);
+                // If a lower near-side teammate speaks directly below the hero, shift sideways clear of the hero's head
+                const heroAt=positions.hero;
+                if(b.unitId!=='hero'&&heroAt&&Math.abs(bx-heroAt.x)<115&&at.y>heroAt.y+25){
+                    bx=Math.max(padX,Math.min(w-padX,at.x+124));
+                    by=Math.max(106,at.y-96);
+                }
+                for(const prev of placed){
+                    const overlapX=Math.abs(bx-(prev.x+prev.w/2))<(prev.w*0.5+96);
+                    const overlapY=Math.abs(by-(prev.y+prev.h))<54;
+                    if(overlapX&&overlapY){
+                        by=Math.max(110,prev.y-12);
+                    }
+                }
+                const box=drawBilingualWorldBubble(c,{x:bx,y:by,text:b.text,hint:b.hint,accent:COLORS[b.school]||'#b6893e',alpha:Math.min(1,(b.until-time)/380)});
+                if(box)placed.push(box);
+            }
+        }
         c.restore();
         const actionTitle=ev?.type==='pass'?'跳过':ev?.type==='fizzle'?'miss':ev?.type==='cast'&&cinematicCast(ev,card)?(ev.wordCardText||spec?.name||card?.name):null;
         if(camera.active){
             const caster=battle.unitsById[ev.caster],rect=camera.rect;
-            c.save();c.fillStyle='#102d38cc';c.beginPath();c.roundRect(rect.x,rect.y-32,rect.width,29,8);c.fill();
-            c.font='600 14px "PingFang SC", sans-serif';c.textAlign='center';c.fillStyle='#fff0c9';
-            c.fillText(`${tr(caster?.name||'')} · ${tr(actionTitle||spec?.name||card?.name||'')}`,rect.x+rect.width/2,rect.y-12,Math.max(1,rect.width-16));c.restore();
+            const titleLine=ev?.enchanted
+                ? `${tr(caster?.name||'')} · 闪金附魔 · ${tr(actionTitle||spec?.name||card?.name||'')} (+12%)`
+                : `${tr(caster?.name||'')} · ${tr(actionTitle||spec?.name||card?.name||'')}`;
+            c.save();c.fillStyle=ev?.enchanted?'#2e2208d8':'#102d38cc';c.beginPath();c.roundRect(rect.x,rect.y-32,rect.width,29,8);c.fill();
+            if(ev?.enchanted){c.strokeStyle='#f7cf64';c.lineWidth=1.5;c.stroke();}
+            c.font='700 14px "PingFang SC", sans-serif';c.textAlign='center';c.fillStyle=ev?.enchanted?'#fff1a6':'#fff0c9';
+            c.fillText(titleLine,rect.x+rect.width/2,rect.y-12,Math.max(1,rect.width-16));c.restore();
         }
         if(actionTitle&&positions[ev.caster]&&(!camera.active||camera.close)){
             const at=positions[ev.caster],head=speechAnchors[ev.caster];
@@ -141,8 +204,14 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             const size=Math.max(26,Math.min(40,w*.065)),pop=reducedMotion.matches?1:1+.09*Math.sin(Math.min(1,p/.08)*Math.PI);
             c.save();c.globalAlpha=Math.min(1,p/.025,(1-p)/.07);c.translate(x,y);c.scale(pop,pop);
             c.font=`900 ${size}px "Microsoft YaHei", sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=6;
-            c.strokeStyle='#12323f';c.fillStyle=ev.type==='fizzle'?'#ffc4a0':'#fff2a8';c.shadowColor='#071d2a';c.shadowBlur=8;
-            c.strokeText(tr(actionTitle),0,0,rect.width-24);c.fillText(tr(actionTitle),0,0,rect.width-24);c.restore();
+            c.strokeStyle=ev?.enchanted?'#3e2806':'#12323f';c.fillStyle=ev.type==='fizzle'?'#ffc4a0':ev?.enchanted?'#ffe878':'#fff2a8';c.shadowColor=ev?.enchanted?'#c98916':'#071d2a';c.shadowBlur=ev?.enchanted?14:8;
+            c.strokeText(tr(actionTitle),0,0,rect.width-24);c.fillText(tr(actionTitle),0,0,rect.width-24);
+            if(ev?.enchanted){
+                c.shadowBlur=0;c.font='800 13px "PingFang SC", sans-serif';c.lineWidth=3;
+                c.strokeStyle='#3a2405';c.fillStyle='#fff4bd';
+                c.strokeText('闪金附魔 · +12%',0,22);c.fillText('闪金附魔 · +12%',0,22);
+            }
+            c.restore();
         }
         target.battleTargetRects=battleTargetRects(positions,actorBounds,scale).map(rect=>({...rect,x:rect.x+feedback.shakeX,y:rect.y+feedback.shakeY}));
         target.battleSpeechAnchors=speechAnchors;

@@ -142,11 +142,32 @@ export function beginEncounter(save,content,encounterId,access={}) {
     assert(encounterId !== 'death-scout' || (save.quests[63012]?.claimed), '请先完成考核前的准备');
     validDeck(save,content,save.deck);
     const magicStarLevel=magicStarCombatLevel(content,access),player=save.coopRun?.hero||playerSpec(save,content,magicStarLevel);
-    const initialParty=journeyParty(save,dungeon,coopParty(save,player)||(content.pets?Pets.partySpecs(save,content,player):null));
+    const baseParty=journeyParty(save,dungeon,coopParty(save,player)||(content.pets?Pets.partySpecs(save,content,player):null));
+    let initialParty=baseParty;
+    if(!dungeon&&!save.coopRun&&Array.isArray(access.openRingAllies)&&access.openRingAllies.length){
+        const seedParty=baseParty?baseParty.map(u=>clone(u)):[{...clone(player),slot:0}];
+        const usedSlots=new Set(seedParty.map(u=>u.slot));
+        const usedIds=new Set(seedParty.map(u=>u.id));
+        for(const raw of access.openRingAllies){
+            if(seedParty.length>=4)break;
+            if(!raw||typeof raw!=='object'||!Array.isArray(raw.deck)||!raw.deck.length)continue;
+            let slot=Number.isInteger(raw.slot)&&raw.slot>=0&&raw.slot<=3&&!usedSlots.has(raw.slot)?raw.slot:-1;
+            if(slot<0){for(let s=0;s<4;s++)if(!usedSlots.has(s)){slot=s;break;}}
+            if(slot<0)break;
+            let id=typeof raw.id==='string'&&raw.id&&!usedIds.has(raw.id)?raw.id:`ring_ally_${slot}`;
+            while(usedIds.has(id))id+=`_${seedParty.length}`;
+            usedSlots.add(slot);usedIds.add(id);
+            seedParty.push({...clone(raw),id,slot});
+        }
+        initialParty=seedParty;
+    }
     if(initialParty)assert(initialParty.some(u=>u.hp>0),'伙伴们需要休息恢复生命');
     const serial = ++save.encounterSerial;
     save.pendingEncounter = { id: `${save.seed}:${serial}`, encounterId,
         seed: hashSeed(`${save.seed}:encounter:${serial}`), player, decisions: [], equipmentStatsVersion: 2, magicStarLevel, magicStarExperiencePercent:magicStarLevel?content.magicStar.levels[magicStarLevel].exp:100, progressionRulesVersion:3, threatRulesVersion:5, reflectionRulesVersion:1, standingWardRulesVersion:1, webHpBuffRulesVersion:1, magicStarHpRulesVersion:1, stealthRulesVersion:1, dispelRulesVersion:1, specialCardRulesVersion:1, captureRulesVersion:1, monsterLootVersion:2, wordCardScalingVersion:1 };
+    if(!dungeon&&!save.coopRun&&access.openRingAnchor&&Number.isFinite(access.openRingAnchor.x)&&Number.isFinite(access.openRingAnchor.y)){
+        save.pendingEncounter.openRingAnchor=clone(access.openRingAnchor);
+    }
     const fieldTactics=fieldTacticsProfile(encounter,content);
     if(dungeon?.kind==='tower')save.pendingEncounter.towerHpGrowthVersion=1;
     if(fieldTactics)Object.assign(save.pendingEncounter,{fieldTacticsVersion:1,tacticalEncounter:fieldTactics});
@@ -194,6 +215,8 @@ export function beginEncounter(save,content,encounterId,access={}) {
         const party=initialParty;
         assert(party.some(u=>u.hp>0),'伙伴们需要休息恢复生命');
         Object.assign(save.pendingEncounter,{party,monster,petIds:journeyRewardPets(save,dungeon,party),captureStock:save.inventory[Pets.CAPTURE_ID]||0,heroLevel:save.level,ownedPets:ownedPetSpecies(save),adventureParams:clone(Pets.petParams(content))});
+    } else if(initialParty&&initialParty.length>1){
+        Object.assign(save.pendingEncounter,{party:initialParty,monster});
     }
     save.revision++; return { encounter, monster, checkpoint: save.pendingEncounter };
 }

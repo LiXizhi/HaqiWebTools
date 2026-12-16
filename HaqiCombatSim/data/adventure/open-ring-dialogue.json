@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "personas": {
+    "fire": { "style": "energetic", "label": "烈火伙伴" },
+    "ice": { "style": "steady", "label": "寒冰护盾" },
+    "storm": { "style": "fast", "label": "风暴速攻" },
+    "life": { "style": "warm", "label": "生命治疗" },
+    "death": { "style": "tactical", "label": "暗影策略" }
+  },
+  "en": {
+    "ambient_cast": [
+      { "id": "en_ac_1", "school": "fire", "text": "watch this fire hit!", "hint": "看我这发火球！", "words": ["watch", "fire"] },
+      { "id": "en_ac_2", "school": "ice", "text": "putting a shield on us!", "hint": "先套个冰盾！", "words": ["shield"] },
+      { "id": "en_ac_3", "school": "life", "text": "here, quick heal!", "hint": "来，给你奶一口！", "words": ["quick", "heal"] },
+      { "id": "en_ac_4", "school": "storm", "text": "pls dont fizzle pls dont fizzle...", "hint": "千万别空千万别空…", "words": ["dont", "fizzle"] },
+      { "id": "en_ac_5", "school": "death", "text": "nice, got my hp back too", "hint": "舒服，血也吸回来了", "words": ["nice", "back"] },
+      { "id": "en_ac_6", "school": "any", "text": "uh this guy hits kinda hard, help!", "hint": "这怪打人有点疼，来个人帮忙！", "words": ["hits", "hard", "help"] },
+      { "id": "en_ac_7", "school": "any", "text": "yo empty spot right here, jump in!", "hint": "这里还有空位，快进来！", "words": ["empty", "spot", "jump"] },
+      { "id": "en_ac_8", "school": "fire", "text": "ooh fire combo time", "hint": "烈火连招来了", "words": ["fire", "combo"] },
+      { "id": "en_ac_9", "school": "ice", "text": "blocking the next hit!", "hint": "我来挡下一击！", "words": ["block", "next", "hit"] },
+      { "id": "en_ac_10", "school": "life", "text": "dont worry i got heals", "hint": "放心我有加血", "words": ["worry", "heals"] }
+    ],
+    "spectator_cheer": [
+      { "id": "en_sc_1", "school": "any", "text": "whoa cool spell!", "hint": "哇这招好帅！", "words": ["cool", "spell"] },
+      { "id": "en_sc_2", "school": "any", "text": "nice hit!!", "hint": "打得漂亮！", "words": ["nice", "hit"] },
+      { "id": "en_sc_3", "school": "any", "text": "yooo that combo was crazy", "hint": "哇刚才那套连招太猛了", "words": ["combo", "crazy"] },
+      { "id": "en_sc_4", "school": "any", "text": "wait can i jump in?", "hint": "等下我能进来一起打吗？", "words": ["wait", "jump"] }
+    ],
+    "spectator_reply": [
+      { "id": "en_sr_1", "school": "any", "text": "haha thanks! hop in!", "hint": "哈哈谢啦，快进来！", "words": ["thanks", "hop"] },
+      { "id": "en_sr_2", "school": "fire", "text": "yess come help us finish it", "hint": "快进来一起收掉它！", "words": ["come", "help", "finish"] },
+      { "id": "en_sr_3", "school": "ice", "text": "yeah jump in, still got room!", "hint": "来呀，还有位子呢！", "words": ["jump", "room"] },
+      { "id": "en_sr_4", "school": "life", "text": "come in! ill heal u", "hint": "进来吧，我奶你！", "words": ["come", "heal"] }
+    ],
+    "midbattle_join": [
+      { "id": "en_mj_1", "school": "ice", "text": "wait for me! got ice shields", "hint": "等等我！我有冰盾", "words": ["wait", "ice", "shield"] },
+      { "id": "en_mj_2", "school": "life", "text": "jumping in! need a heal?", "hint": "我进来啦，需要加血吗？", "words": ["jump", "need", "heal"] },
+      { "id": "en_mj_3", "school": "fire", "text": "room for one more? lets burn it", "hint": "加我一个，一起烧它！", "words": ["room", "more", "burn"] },
+      { "id": "en_mj_4", "school": "storm", "text": "yo im in! lets rush it", "hint": "我进来啦，速战速决！", "words": ["rush"] },
+      { "id": "en_mj_5", "school": "death", "text": "saw u fighting, hopping in!", "hint": "看你在打怪，进来帮个忙！", "words": ["saw", "fight", "hop"] },
+      { "id": "en_mj_6", "school": "any", "text": "hey mind if i join?", "hint": "嘿，介意加我一个吗？", "words": ["mind", "join"] }
+    ],
+    "turn_signal": [
+      { "id": "en_ts_1", "school": "life", "tag": "low_hp", "text": "uh oh ur kinda low, want a heal?", "hint": "哎呀你血有点少，要奶一口吗？", "words": ["low", "want", "heal"] },
+      { "id": "en_ts_2", "school": "ice", "tag": "low_hp", "text": "watch out, should i shield u?", "hint": "小心点，我给你套个盾？", "words": ["watch", "shield"] },
+      { "id": "en_ts_3", "school": "any", "tag": "ready", "text": "who are we hitting first?", "hint": "我们先集火哪只？", "words": ["hit", "first"] },
+      { "id": "en_ts_4", "school": "fire", "tag": "ready", "text": "got a big fire card ready!", "hint": "我手上有张大火牌！", "words": ["big", "fire", "card"] },
+      { "id": "en_ts_5", "school": "storm", "tag": "ready", "text": "ooh full pips, ready to nuke it", "hint": "魔力满啦，准备轰一波大的", "words": ["full", "ready"] },
+      { "id": "en_ts_6", "school": "death", "tag": "ready", "text": "tell me if u need shield or heal", "hint": "要盾要奶喊我一声就行", "words": ["tell", "need", "shield", "heal"] },
+      { "id": "en_ts_7", "school": "any", "tag": "ready", "text": "hmm what card should i pick...", "hint": "嗯我想想出哪张牌…", "words": ["card", "pick"] }
+    ],
+    "command_ack": [
+      { "id": "en_ca_1", "tag": "heal", "school": "life", "text": "got u! healing now", "hint": "收到，马上奶你！", "words": ["heal", "now"] },
+      { "id": "en_ca_2", "tag": "heal", "school": "any", "text": "ok ok healing u!", "hint": "好好好，马上给你加血！", "words": ["heal"] },
+      { "id": "en_ca_3", "tag": "shield", "school": "ice", "text": "got u, putting shield up", "hint": "收到，冰盾套上！", "words": ["shield", "up"] },
+      { "id": "en_ca_4", "tag": "shield", "school": "any", "text": "ok ill shield u this turn", "hint": "行，这回合我帮你挡！", "words": ["shield", "turn"] },
+      { "id": "en_ca_5", "tag": "focus", "school": "fire", "text": "bet, hitting that one too!", "hint": "行，我也打这只！", "words": ["hit", "too"] },
+      { "id": "en_ca_6", "tag": "focus", "school": "any", "text": "on it! double hit incoming", "hint": "好嘞，咱俩一起集火它！", "words": ["double", "hit"] },
+      { "id": "en_ca_7", "tag": "combo", "school": "storm", "text": "ooh yes lets combo!", "hint": "好呀，打一波连招！", "words": ["combo"] },
+      { "id": "en_ca_8", "tag": "combo", "school": "any", "text": "bet, ill buff your next hit", "hint": "行，我帮你垫下伤害！", "words": ["buff", "next", "hit"] },
+      { "id": "en_ca_9", "tag": "cheer", "school": "any", "text": "haha nice!", "hint": "哈哈漂亮！", "words": ["nice"] }
+    ],
+    "cast_reaction": [
+      { "id": "en_cr_1", "tag": "crit", "school": "fire", "text": "WHOA!! did u see that crit?!", "hint": "哇！！看见那个暴击没？！", "words": ["see", "crit"] },
+      { "id": "en_cr_2", "tag": "crit", "school": "any", "text": "yooo huge damage!!", "hint": "哇这伤害太炸了！", "words": ["huge", "damage"] },
+      { "id": "en_cr_3", "tag": "damage", "school": "any", "text": "nice hit!", "hint": "打得好！", "words": ["nice", "hit"] },
+      { "id": "en_cr_4", "tag": "damage", "school": "storm", "text": "oof that stung haha", "hint": "哈哈这下够它喝一壶的", "words": ["stung"] },
+      { "id": "en_cr_5", "tag": "heal", "school": "life", "text": "phew much better", "hint": "呼，这下稳多了", "words": ["much", "better"] },
+      { "id": "en_cr_6", "tag": "heal", "school": "any", "text": "ty!! needed that heal", "hint": "谢啦！正缺这口血", "words": ["needed", "heal"] },
+      { "id": "en_cr_7", "tag": "shield", "school": "ice", "text": "nice shield, feels way safer", "hint": "稳了，有盾安心多了", "words": ["shield", "safer"] },
+      { "id": "en_cr_8", "tag": "fizzle", "school": "any", "text": "oof fizzled haha, next turn!", "hint": "哎呀放空了哈哈，下回合再来！", "words": ["next", "turn"] },
+      { "id": "en_cr_9", "tag": "mob_hit", "school": "any", "text": "ow!! ok that monster hurts", "hint": "哎哟！这怪打人真有点疼", "words": ["monster", "hurts"] }
+    ],
+    "victory_follow": [
+      { "id": "en_vf_1", "school": "any", "text": "yess we won! wanna keep going?", "hint": "耶赢啦！继续一起走吗？", "words": ["won", "keep", "going"] },
+      { "id": "en_vf_2", "school": "ice", "text": "nice! ill tag along with u", "hint": "漂亮！我跟你一块逛吧", "words": ["nice", "along"] },
+      { "id": "en_vf_3", "school": "life", "text": "gg!! what next?", "hint": "打得漂亮！接下来干嘛？", "words": ["next"] },
+      { "id": "en_vf_4", "school": "fire", "text": "that was fun haha, where to?", "hint": "好玩哈哈，下个去哪？", "words": ["fun", "where"] },
+      { "id": "en_vf_5", "school": "storm", "text": "so fast lol, another one?", "hint": "打得好快哈哈，再来一场？", "words": ["fast", "another"] }
+    ],
+    "defeat_follow": [
+      { "id": "en_df_1", "school": "life", "text": "oof that was close, ill heal more next time", "hint": "差一点点，下次我多给你奶两口", "words": ["close", "heal", "next"] },
+      { "id": "en_df_2", "school": "ice", "text": "ok that guy hits hard lol, rematch later?", "hint": "好吧这怪有点猛哈哈，一会儿再报仇？", "words": ["hard", "later"] },
+      { "id": "en_df_3", "school": "any", "text": "good call backing out, lets heal up first", "hint": "撤得及时，先回口血再说", "words": ["good", "heal", "first"] }
+    ],
+    "smart_play": [
+      { "id": "en_sp_1", "tag": "emergency_heal", "school": "life", "text": "saw u drop low, healing u!", "hint": "看你残血了，快奶一口！", "words": ["low", "heal"] },
+      { "id": "en_sp_2", "tag": "emergency_heal", "school": "any", "text": "hang on, heal coming!", "hint": "顶住，马上给你回血！", "words": ["hang", "heal"] },
+      { "id": "en_sp_3", "tag": "proactive_shield", "school": "ice", "text": "its charging up, shield on u!", "hint": "它要放大招了，先给你套冰盾！", "words": ["shield"] },
+      { "id": "en_sp_4", "tag": "proactive_shield", "school": "any", "text": "looks scary, putting a shield on u", "hint": "看着有点猛，先帮你套个盾", "words": ["scary", "shield"] },
+      { "id": "en_sp_5", "tag": "finisher", "school": "any", "text": "its super low, ill finish it!", "hint": "它丝血啦，我来收掉！", "words": ["low", "finish"] },
+      { "id": "en_sp_6", "tag": "blade_setup", "school": "any", "text": "buffing u, hit it with a big one!", "hint": "帮你加攻啦，放大招轰它！", "words": ["hit", "big"] },
+      { "id": "en_sp_7", "tag": "preserve_trap", "school": "any", "text": "leaving your trap for your big spell!", "hint": "不碰你的陷阱，留给你放大招！", "words": ["trap", "spell"] }
+    ]
+  },
+  "zh": {
+    "ambient_cast": [
+      { "id": "zh_ac_1", "school": "fire", "text": "看我的烈火魔法！", "hint": "kàn wǒ de lièhuǒ mófǎ · Watch my fire magic!", "words": ["火", "魔法"] },
+      { "id": "zh_ac_2", "school": "ice", "text": "冰盾保护大家！", "hint": "bīngdùn bǎohù dàjiā · Ice shield protects everyone!", "words": ["冰", "盾", "保护"] },
+      { "id": "zh_ac_3", "school": "life", "text": "生命之光，快恢复！", "hint": "shēngmìng zhī guāng · Healing light, recover!", "words": ["生", "光"] },
+      { "id": "zh_ac_4", "school": "any", "text": "法阵还有空位，快来帮忙！", "hint": "fǎzhèn hái yǒu kòngwèi · Open spot in the ring, come help!", "words": ["空", "来", "帮"] }
+    ],
+    "spectator_cheer": [
+      { "id": "zh_sc_1", "school": "any", "text": "哇，好帅的魔法！", "hint": "wa, hǎo shuài de mófǎ · Whoa, cool magic!", "words": ["好", "魔法"] },
+      { "id": "zh_sc_2", "school": "any", "text": "太强了！加油！", "hint": "tài qiáng le, jiāyóu · So strong! Go team!", "words": ["强", "加油"] }
+    ],
+    "spectator_reply": [
+      { "id": "zh_sr_1", "school": "any", "text": "谢谢！快踩进法阵一起打！", "hint": "xièxie! kuài cǎi jìn fǎzhèn · Thanks! Step into the ring!", "words": ["谢谢", "一起"] },
+      { "id": "zh_sr_2", "school": "any", "text": "来吧，我们一起配合！", "hint": "lái ba, wǒmen yìqǐ pèihé · Come on, let's team up!", "words": ["来", "一起"] }
+    ],
+    "midbattle_join": [
+      { "id": "zh_mj_1", "school": "ice", "text": "撑住！我来帮你开冰盾！", "hint": "chēngzhù! wǒ lái bāng nǐ · Hold on! Ice shield coming!", "words": ["帮", "冰", "盾"] },
+      { "id": "zh_mj_2", "school": "life", "text": "别怕，我进法阵给你加血！", "hint": "bié pà, gěi nǐ jiāxuè · Don't worry, healing you!", "words": ["怕", "加血"] },
+      { "id": "zh_mj_3", "school": "fire", "text": "我来了！一起打败它！", "hint": "wǒ lái le! yìqǐ dǎbài tā · I'm here! Defeat it together!", "words": ["来", "一起"] }
+    ],
+    "turn_signal": [
+      { "id": "zh_ts_1", "school": "life", "tag": "low_hp", "text": "你血不多啦，快喊“给我加血”！", "hint": "gěi wǒ jiāxuè · Low HP, call 'Heal me!'", "words": ["血", "加血"] },
+      { "id": "zh_ts_2", "school": "any", "tag": "ready", "text": "选好目标了吗？一起进攻！", "hint": "yìqǐ jìngōng · Target picked? Attack together!", "words": ["一起", "进攻"] }
+    ],
+    "command_ack": [
+      { "id": "zh_ca_1", "tag": "heal", "school": "any", "text": "收到！马上给你加血！", "hint": "shōudào! mǎshàng jiāxuè · Gotcha! Healing right now!", "words": ["收到", "加血"] },
+      { "id": "zh_ca_2", "tag": "shield", "school": "any", "text": "明白！马上开护盾！", "hint": "míngbai! kāi hùdùn · Copy that! Shield up!", "words": ["明白", "护盾"] },
+      { "id": "zh_ca_3", "tag": "focus", "school": "any", "text": "好的！一起集火它！", "hint": "hǎode! yìqǐ jíhuǒ · Sure! Focusing it together!", "words": ["好", "一起"] },
+      { "id": "zh_ca_4", "tag": "combo", "school": "any", "text": "太棒了！准备大配合！", "hint": "tài bàng le! zhǔnbèi pèihé · Awesome! Combo ready!", "words": ["棒", "配合"] },
+      { "id": "zh_ca_5", "tag": "cheer", "school": "any", "text": "哈哈，我们真默契！", "hint": "wǒmen zhēn mòqì · Haha, great teamwork!", "words": ["我们", "默契"] }
+    ],
+    "cast_reaction": [
+      { "id": "zh_cr_1", "tag": "crit", "school": "any", "text": "哇！漂亮的大暴击！", "hint": "piàoliang de dà bàojī · Whoa! Awesome crit!", "words": ["漂亮", "暴击"] },
+      { "id": "zh_cr_2", "tag": "damage", "school": "any", "text": "打得好！继续加油！", "hint": "dǎ de hǎo! jiāyóu · Nice hit! Keep going!", "words": ["好", "加油"] },
+      { "id": "zh_cr_3", "tag": "heal", "school": "any", "text": "呼，恢复得好及时！", "hint": "huīfù de hǎo jíshí · Phew, timely heal!", "words": ["恢复", "及时"] },
+      { "id": "zh_cr_4", "tag": "shield", "school": "any", "text": "稳稳挡住了！", "hint": "wěnwěn dǎngzhù le · Solid shield block!", "words": ["稳", "挡"] },
+      { "id": "zh_cr_5", "tag": "fizzle", "school": "any", "text": "没事，下回合再来！", "hint": "méishì, xià huíhé zài lái · No worries, next turn!", "words": ["没事", "下回合"] }
+    ],
+    "victory_follow": [
+      { "id": "zh_vf_1", "school": "any", "text": "我们赢啦！继续一起探险吧！", "hint": "wǒmen yíng la! yìqǐ tànxiǎn · We won! Keep exploring!", "words": ["赢", "一起", "探险"] },
+      { "id": "zh_vf_2", "school": "any", "text": "合作真开心，队长带路！", "hint": "hézuò zhēn kāixīn · Fun teamwork, lead the way!", "words": ["合作", "开心"] }
+    ],
+    "defeat_follow": [
+      { "id": "zh_df_1", "school": "any", "text": "没事！我跟着你，准备好了再去打赢它！", "hint": "méishì! wǒ gēnzhe nǐ · No worries, I am with you!", "words": ["没事", "一起"] }
+    ],
+    "smart_play": [
+      { "id": "zh_sp_1", "tag": "emergency_heal", "school": "any", "text": "看你掉血啦，先给你救急加血！", "hint": "xiān gěi nǐ jiāxuè · Saw your HP drop, healing you!", "words": ["加血"] },
+      { "id": "zh_sp_2", "tag": "proactive_shield", "school": "any", "text": "对面要放大招了，先帮你套护盾！", "hint": "xiān bāng nǐ tào hùdùn · Shielding you before the big hit!", "words": ["护盾"] },
+      { "id": "zh_sp_3", "tag": "finisher", "school": "any", "text": "它残血啦，看我补刀收掉！", "hint": "kàn wǒ bǔdāo shōudiào · Low HP, finishing it off!", "words": ["收掉"] },
+      { "id": "zh_sp_4", "tag": "blade_setup", "school": "any", "text": "先帮你加攻，下一发大招轰它！", "hint": "bāng nǐ jiāgōng · Boosting your next big spell!", "words": ["强化"] },
+      { "id": "zh_sp_5", "tag": "preserve_trap", "school": "any", "text": "陷阱留给你的大招触发！", "hint": "xiànjǐng liú gěi nǐ · Saving your trap for your big hit!", "words": ["陷阱"] }
+    ]
+  }
+}

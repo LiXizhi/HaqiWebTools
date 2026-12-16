@@ -357,13 +357,15 @@ export function createRoleTitleController({
                 login: () => void loginRoles(),
                 cloud: () => void loginRoles(),
                 importOriginal: beginOriginalImport,
-                playPrologue: () =>
-                    void prologue.runPrologue().then(() => {
-                        if (getContext().stage === 'title' && getTitleView() === 'create') {
-                            paintCreation();
-                            restoreVisibleFocus(nodes.entry.querySelector('.entry-prologue-replay'));
-                        }
-                    }),
+                playPrologue: prologue.isAutoHidden?.()
+                    ? null
+                    : () =>
+                          void prologue.runPrologue().then(() => {
+                              if (getContext().stage === 'title' && getTitleView() === 'create') {
+                                  paintCreation();
+                                  restoreVisibleFocus(nodes.entry.querySelector('.entry-prologue-replay'));
+                              }
+                          }),
                 previewChoices: school => tutorialCards(ctx.assets, school),
                 preview: (...args) => getContext().creationPreview.play(...args),
                 stopPreview: () => getContext().creationPreview.stop(),

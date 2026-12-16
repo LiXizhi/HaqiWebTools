@@ -14,14 +14,14 @@ import { drawTeleportEffect } from '../../views/adventure/view_adventure_telepor
 import { drawGatheringProgress } from '../../views/adventure/view_gathering_progress.js';
 import { TAU, PLATE, plate, drawSpeechBubble } from './primitives.js';
 
-export function createOverlayPass({ assets, ctx, cam, reducedMotion, interactionFeedback, earthEnvironment, frameMeter }) {
+export function createOverlayPass({ assets, ctx, cam, reducedMotion, interactionFeedback, earthEnvironment, frameMeter, openRingPass = null }) {
     const dungeonFog = createDungeonFog();
     let vignetteCanvas = null;
     let vignetteW = 0;
     let vignetteH = 0;
     let weatherFade = null;
 
-    function drawWorldOverlays({ world, save, time, frame, options, actorResult, starAnchor }) {
+    function drawWorldOverlays({ world, save, time, frame, options, actorResult, starAnchor, openRingScene = null }) {
         const { w, h, t, gestureAt, markerFor } = frame;
         const {
             localSecond = null,
@@ -37,7 +37,8 @@ export function createOverlayPass({ assets, ctx, cam, reducedMotion, interaction
             companionBubble = null,
             learningGreeting = null,
         } = options;
-        const { objects, visualSave, companion } = actorResult;
+        const { objects, visualSave, companion, relocatedNpcPositions } = actorResult;
+        const inActiveOpenRing = !!openRingScene?.activePlayerRing;
 
         let bubbleTarget = null;
         let greetingTarget = null;
@@ -105,11 +106,13 @@ export function createOverlayPass({ assets, ctx, cam, reducedMotion, interaction
             const head = starAnchor(visualSave, t, false);
             drawSpeechBubble(ctx, { x: head.x, y: head.y + 50 }, t, true);
         }
-        const partnerBubbles = localSecond
-            ? localSocialBubbles(socialActors, [save.position, localSecond.position], { gesture: socialGesture, at: gestureAt })
-            : [socialBubble(socialActors, save.position, { gesture: socialGesture, at: gestureAt, inParty: inParty || !!save.coopRun })].filter(Boolean);
+        const partnerBubbles = inActiveOpenRing
+            ? []
+            : localSecond
+                ? localSocialBubbles(socialActors, [save.position, localSecond.position], { gesture: socialGesture, at: gestureAt })
+                : [socialBubble(socialActors, save.position, { gesture: socialGesture, at: gestureAt, inParty: inParty || !!save.coopRun })].filter(Boolean);
         const nearbyPartnerBubble = partnerBubbles[0];
-        if (!title && !motionHidden) {
+        if (!title && !motionHidden && !inActiveOpenRing) {
             for (const b of partnerBubbles) {
                 ctx.save();
                 ctx.fillStyle = '#fffbe9';
@@ -143,16 +146,25 @@ export function createOverlayPass({ assets, ctx, cam, reducedMotion, interaction
             invitedNpc
             && !title
             && !motionHidden
+            && !inActiveOpenRing
             && !nearbyPartnerBubble
             && !socialGesturePose(socialGesture, 'hero', gestureAt)
             && !markerFor(invitedNpc.id)
             && !npcHasActiveQuest(save, assets.content, invitedNpc.id)
         ) {
             const height = [36211, 30112].includes(invitedNpc.id) ? 104 : 86;
-            bubbleTarget = drawSpeechBubble(ctx, { x: invitedNpc.x, y: invitedNpc.y - height + 56 }, t, reducedMotion.matches);
+            const npcPos = relocatedNpcPositions?.get(invitedNpc.instanceId || String(invitedNpc.id)) || invitedNpc;
+            bubbleTarget = drawSpeechBubble(ctx, { x: npcPos.x, y: npcPos.y - height + 56 }, t, reducedMotion.matches);
         }
         if (!world.portal.hidden) plate(ctx, world.portal.name, world.portal.x, world.portal.y + 48);
         if (world.entrancePortal) plate(ctx, world.entrancePortal.name, world.entrancePortal.x, world.entrancePortal.y + 48);
+        if (!title && openRingPass && (openRingScene?.visibleRings?.length || options.openRingBubbles?.length)) {
+            openRingPass.drawEffectsAndBubbles(openRingScene?.visibleRings || [], {
+                time,
+                worldBubbles: options.openRingBubbles || [],
+                activePlayerRing: openRingScene?.activePlayerRing || null,
+            });
+        }
         if (!title && rewardEffect?.level) drawRewardEffect(ctx, save.position.x, save.position.y, rewardEffect, reducedMotion.matches);
         if (!title) drawTeleportEffect(ctx, teleportEffect, time, reducedMotion.matches);
         dungeonFog(ctx, world, save.position, { x: cam.x, y: cam.y, w: w / cam.scale, h: h / cam.scale }, cam.scale, save.dungeonExploration?.[world.zone]);
@@ -243,7 +255,7 @@ export function createOverlayPass({ assets, ctx, cam, reducedMotion, interaction
             drawGatheringProgress(ctx, { x: (n.x - cam.x) * cam.scale, y: (n.y - cam.y) * cam.scale }, n.progress, '文字记忆');
         }
         const meter = frameMeter.sample(time, !title && !motionHidden);
-        if (!title && !motionHidden && !firstJourneyPresentation(save).quiet) {
+        if (!title && !motionHidden && !options.hideFps && !firstJourneyPresentation(save).quiet) {
             ctx.save();
             ctx.font = '600 12px monospace';
             ctx.textAlign = 'left';

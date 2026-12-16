@@ -346,7 +346,24 @@ export function parseSave(raw, content) {
         validatePetWorld(s, content);
         Pets.validatePets(s, petContent);
         if (s.pendingEncounter?.party) {
-            assert(JSON.stringify(s.pendingEncounter.party) === JSON.stringify(journeyParty(s, dungeonFor(content, s.zone), coopParty(s, playerSpec(s, content)) || Pets.partySpecs(s, petContent, playerSpec(s, content), { traits: s.pendingEncounter.petTraitRulesVersion === 1 }))), '存档阵容无效');
+            const expectedParty = journeyParty(s, dungeonFor(content, s.zone), coopParty(s, playerSpec(s, content)) || Pets.partySpecs(s, petContent, playerSpec(s, content), { traits: s.pendingEncounter.petTraitRulesVersion === 1 }));
+            if (s.pendingEncounter.openRingAnchor && !dungeonFor(content, s.zone) && !s.coopRun) {
+                assert(Number.isFinite(s.pendingEncounter.openRingAnchor.x) && Number.isFinite(s.pendingEncounter.openRingAnchor.y), '存档法阵坐标无效');
+                const baseParty = s.pendingEncounter.party.filter(u => !u.arenaProfile);
+                const extraAllies = s.pendingEncounter.party.filter(u => u.arenaProfile);
+                assert(JSON.stringify(baseParty) === JSON.stringify(expectedParty) && s.pendingEncounter.party.length <= 4, '存档阵容无效');
+                const usedIds = new Set(baseParty.map(u => u.id));
+                const usedSlots = new Set(baseParty.map(u => u.slot));
+                for (const ally of extraAllies) {
+                    assert(ally && typeof ally === 'object' && typeof ally.id === 'string' && ally.id && !usedIds.has(ally.id), '存档阵容无效');
+                    assert(Number.isInteger(ally.slot) && ally.slot >= 0 && ally.slot <= 3 && !usedSlots.has(ally.slot), '存档阵容无效');
+                    assert(SCHOOLS.includes(ally.school) && Array.isArray(ally.deck) && ally.deck.length > 0 && Number.isFinite(ally.maxHp) && ally.maxHp > 0 && Number.isFinite(ally.hp) && ally.hp >= 0 && ally.hp <= ally.maxHp, '存档阵容无效');
+                    usedIds.add(ally.id);
+                    usedSlots.add(ally.slot);
+                }
+            } else {
+                assert(JSON.stringify(s.pendingEncounter.party) === JSON.stringify(expectedParty), '存档阵容无效');
+            }
             const encounter = content.encounters.find(e => e.id === s.pendingEncounter.encounterId) || specialEncounter(s, content, s.pendingEncounter.encounterId);
             assert(JSON.stringify(s.pendingEncounter.monster) === JSON.stringify(encounter.monster || content.monsters[encounter.monsterId]), '存档敌人无效');
             assert(s.pendingEncounter.captureStock === (s.inventory[Pets.CAPTURE_ID] || 0) && s.pendingEncounter.heroLevel === s.level, '存档捕获记录无效');

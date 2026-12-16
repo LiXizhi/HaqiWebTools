@@ -12,6 +12,7 @@ import { socialHudButton, teamHudButton, bindDungeonMenu } from './view_adventur
 import { captureCompanionGuide, renderCompanionGuide } from './view_companion_guide.js';
 import { captureQuestTracker, addQuestTrackerDisclosure } from './view_quest_tracker_disclosure.js';
 import { objectiveProgress } from './view_objective_progress.js';
+import { createCleanHudToggle } from './view_open_ring.js';
 import {
     buildCatalogTrackLines,
     buildChapterTrackLines,
@@ -377,6 +378,7 @@ function renderHudContents(root, model, cb, trackerState) {
     if(presentation.departureId)utilities.classList.add('journey-departure');
     utilities.setAttribute('aria-label', '其他功能');
     const checkin = button([icon('gourd'), el('span', 'utility-label', '在线奖励'), el('small', '', '')], () => cb.panel('checkin'), 'utility-button checkin-button');
+    checkin.dataset.utilityId = 'checkin';
     checkin.title = '米酒葫芦 · 在线领奖';
     if(presentation.advanced)utilities.append(checkin);
     for (const [label, key, action] of [
@@ -385,7 +387,9 @@ function renderHudContents(root, model, cb, trackerState) {
         ['设置', 'settings', () => cb.panel('settings')],
     ]) {
         if(!presentation.advanced&&key!=='settings'&&!(presentation.departureId&&key==='map'))continue;
-        utilities.append(button([icon(key), el('span', 'utility-label', label)], action, 'utility-button'));
+        const utilBtn = button([icon(key), el('span', 'utility-label', label)], action, 'utility-button');
+        utilBtn.dataset.utilityId = key;
+        utilities.append(utilBtn);
     }
     root.append(utilities);
     const dungeonButton = [...utilities.querySelectorAll('button')].find(b => b.querySelector('[data-ui-icon="dungeon"]') || b.textContent === '副本');
@@ -591,10 +595,13 @@ function renderHudContents(root, model, cb, trackerState) {
         ['shop', '商店', 'shop'],
     ]) {
         if(id==='deck'?!presentation.deck:id==='pet'?!presentation.pet:!presentation.advanced)continue;
-        nav.append(button([icon(key), el('span', '', label)], () => cb.panel(id), 'nav-button'));
+        const navBtn = button([icon(key), el('span', '', label)], () => cb.panel(id), 'nav-button');
+        navBtn.dataset.navId = id;
+        nav.append(navBtn);
     }
     if(presentation.departureId)nav.append(button([icon('bag'),el('span','','更多')],()=>{
         root.expandedJourney=playerKey;
+        if(model.cleanHud&&cb.toggleCleanHud)return cb.toggleCleanHud();
         renderHud(root,model,cb);
     },'nav-button'));
     root.append(nav);
@@ -694,6 +701,10 @@ function renderHudContents(root, model, cb, trackerState) {
     interaction.id = 'interact';
     interaction.hidden = true;
     root.append(interaction);
+    root.classList.toggle('open-ring-clean-hud', model.cleanHud === true && !model.localSecond);
+    if (cb.toggleCleanHud && !model.localSecond) {
+        root.append(createCleanHudToggle(model.cleanHud === true, cb.toggleCleanHud));
+    }
 }
 
 export function updateLocationLabel(hud, world, save, regionName = '', destination = null) {

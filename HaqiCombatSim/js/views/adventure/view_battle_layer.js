@@ -27,6 +27,7 @@ import { HANZI_SEAL_BY_ID } from '../../hanzi_seal_core.js';
 import { campfireBuffDetail } from '../../campfire_cooking_core.js';
 import { PET_SYNERGY_DEFS } from '../../pet_synergy_core.js';
 import { wordCardLevelBonus } from '../../word_cards_core.js';
+import { createOpenRingCommandPopover } from './view_open_ring.js';
 import { el, button, icon, badge, spellFace } from './primitives.js';
 
 export { updateBattleRoster, updateBattlePetHint, updateBattleSpeech, battleSpeechController };
@@ -72,7 +73,7 @@ function renderBattleContent(root, model, cb) {
     const hero = battle.unitsById[model.controlledUnitId] || battle.sides.near[0];
     if (battle.tacticalEncounter && root.handBattle !== battle) root.tacticalMemory = { open: false, answer: '', feedback: '' };
     root.replaceChildren();
-    root.className = `battle-layer visible${animating ? ' battle-playing' : ''}`;
+    root.className = `battle-layer visible${animating ? ' battle-playing' : ''}${battle.openWorldRing ? ' open-ring-mode' : ''}`;
     const soundIcon = icon('sound');
     // The storybook atlas has no sound frame; keep the small speaker SVG.
     delete soundIcon.dataset.uiIcon;
@@ -254,6 +255,7 @@ function renderBattleContent(root, model, cb) {
     if (runeCardsOpen) {
         hand.style.gridTemplateColumns = visibleHand.map((_, index) => (index === visibleHand.length - 1 ? 'var(--hand-width)' : 'minmax(0,1fr)')).join(' ');
     }
+    const enchantedSet = new Set(model.openRingUi?.enchantedSeqs || []);
     for (const h of hand.hidden ? [] : visibleHand) {
         const card = battle.resolved.cards[h.key];
         const artCard = hero.wordCards?.[h.seq]
@@ -262,7 +264,8 @@ function renderBattleContent(root, model, cb) {
         const unavailable = handVm.cardBlockedFeedback(card);
         const available = !unavailable;
         const isSelected = selected?.seq === h.seq;
-        const node = el('div', `hand-card ${isSelected ? 'selected' : ''} ${available ? '' : 'unavailable'}`);
+        const isGolden = !petCardsOpen && !runeCardsOpen && enchantedSet.has(h.seq);
+        const node = el('div', `hand-card ${isSelected ? 'selected' : ''} ${available ? '' : 'unavailable'} ${isGolden ? 'is-enchanted-gold' : ''}`);
         node.dataset.seq = h.seq;
         node.style.zIndex = isSelected ? 30 : hand.children.length + 1;
         node.hidden = !!selected && !isSelected;
@@ -270,7 +273,7 @@ function renderBattleContent(root, model, cb) {
             node.classList.add('card-arriving');
             node.style.setProperty('--deal-delay', `${hand.children.length * 65}ms`);
         }
-        const select = button(spellFace(assets, card, artCard), () => cb.select(h), 'card-select');
+        const select = button(spellFace(assets, card, artCard, { golden: isGolden }), () => cb.select(h), 'card-select');
         const suggested = huntGuidance?.seq === h.seq ? huntGuidance : null;
         if (battle.tacticalEncounter || quietJourney) {
             const cost = Number(card.pipcost) < 0 || Number(card.pipcost) === 114 ? 'X' : String(card.pipcost ?? 0);
@@ -346,9 +349,25 @@ function renderBattleContent(root, model, cb) {
             detail.open = false;
             detail.addEventListener('toggle', syncToggle);
             syncToggle();
+            const chant = battle.openWorldRing && !petCardsOpen && !runeCardsOpen && available && model.openRingUi?.chantFor?.(card, h.seq);
+            let chantBox = null;
+            if (chant) {
+                const boostPct = model.openRingUi?.enchantBoostPct ?? 12;
+                chantBox = el(
+                    'div',
+                    `open-ring-chant-box${isGolden ? ' is-enchanted' : ''}`,
+                    el('span', 'open-ring-chant-phrase', chant.text),
+                    isGolden
+                        ? el('span', 'open-ring-chant-done', `闪金 +${boostPct}%`)
+                        : button(`念咒 +${boostPct}%`, () => cb.openRingEnchant?.(h.seq, h.key), 'primary small open-ring-chant-btn'),
+                );
+                if (chant.hint) chantBox.title = chant.hint;
+            }
             const reselect = button('重新选择', cb.reselect, 'secondary small');
             reselect.dataset.battleControl = 'reselect';
-            node.append(brief, detail, select, el('div', 'hand-focus-actions', petCardsOpen || runeCardsOpen ? null : drop, reselect));
+            node.append(brief);
+            if (chantBox) node.append(chantBox);
+            node.append(detail, select, el('div', 'hand-focus-actions', petCardsOpen || runeCardsOpen ? null : drop, reselect));
         } else {
             node.append(select);
         }
@@ -400,9 +419,20 @@ function renderBattleContent(root, model, cb) {
     else if (drawPileEmpty) setText(deckLeft, '待抽已空 · 普通手牌 {count} 张，弃牌后不补回', { count: playerHand.length });
     else if (battle.tacticalEncounter) setText(deckLeft, '待抽 {count} 张', { count: handVm.drawPileCount });
     else setText(deckLeft, '卡包剩余 {count} 张', { count: handVm.deckRemainingCount });
-    const chat = cb.battleChat && (!quietJourney || battle.sides.near.length > 1)
-        ? createBattleChat({ el, button, onSend: cb.battleChat, battle, cards: assets.dataset.cards, requestId: model.chatRequest, disabled: animating || battle.finished || hero.hp <= 0, tactical: !battle.redMushroom, compact: quietJourney })
-        : null;
+    const chatDisabled = animating || battle.finished || hero.hp <= 0;
+    let chat = null;
+    if (!battle.finished && model.openRingUi?.active) {
+        chat = createOpenRingCommandPopover(model.openRingUi, {
+            sendCommand: id => cb.openRingCommand?.(id),
+            toggleVoice: () => cb.openRingToggleVoice?.(),
+            callAlly: () => cb.openRingCallAlly?.(),
+        }, { disabled: chatDisabled });
+    } else if (cb.battleChat && (!quietJourney || battle.sides.near.length > 1)) {
+        chat = createBattleChat({
+            el, button, onSend: cb.battleChat, battle, cards: assets.dataset.cards,
+            requestId: model.chatRequest, disabled: chatDisabled, tactical: !battle.redMushroom, compact: quietJourney,
+        });
+    }
     bottom.append(el('div', drawPileEmpty ? 'pip-legend battle-draw-empty' : 'pip-legend', deckLeft), el('div', 'battle-actions', targetEnemy, targetSelf, el('div', 'battle-hand-actions', chat, togglePets, toggleRunes, watch, pass)));
     const focusActions = hand.querySelector('.hand-focus-actions');
     if (focusActions && !model.localDuo) bottom.querySelector('.battle-actions').prepend(focusActions);
@@ -841,6 +871,7 @@ export function eventLabel(e, battle, assets) {
             amount: e.amount,
         }).text;
     }
+    if (e.type === 'ally_join') return fill('{name} 踩进开放法阵助阵！', { name: e.name || '伙伴' }).text;
     if (e.type === 'cast') return fill('{caster} → {target} · {card}', { caster, target, card }).text;
     if (e.type === 'damage' || e.type === 'dot') return fill('{target} 受到 {amount} 点伤害', { target, amount: e.amount }).text;
     if (e.type === 'heal' || e.type === 'hot') return fill('{target} 恢复 {amount} 点生命', { target, amount: e.effective ?? e.amount }).text;
@@ -861,7 +892,7 @@ export function setCastAnnouncement(battleRoot, text) {
     if (banner) banner.textContent = text;
 }
 
-export function syncBattleFrame({ battleRoot, renderer, battle, save, content, now, presentation, speechEvent, localActive }) {
+export function syncBattleFrame({ battleRoot, renderer, battle, save, content, now, presentation, speechEvent, localActive, openRingOverlay = null }) {
     const canvas = battleRoot?.querySelector?.('#battle-canvas') || (typeof document !== 'undefined' ? document.getElementById('battle-canvas') : null);
     if (localActive) {
         for (const half of battleRoot?.querySelectorAll?.('.local-battle-shared,.local-battle-half') || []) {
@@ -871,7 +902,7 @@ export function syncBattleFrame({ battleRoot, renderer, battle, save, content, n
         updateBattleRoster(battleRoot.battleStatusEntries, presentation);
     }
     if (canvas && renderer) {
-        canvas.battlePositions = renderer.renderBattle(canvas, battle, save, now, presentation);
+        canvas.battlePositions = renderer.renderBattle(canvas, battle, save, now, presentation, openRingOverlay);
         updateBattlePetHint(battleRoot, battle, save, content, canvas);
         updateBattleSpeech(battleRoot, battle, canvas, now, speechEvent);
     }

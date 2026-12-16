@@ -29,21 +29,26 @@ export function createFrameContextBuilder({
         return { w, h, dpr };
     }
 
-    function computeCameraOrigin(world, save, { w, h, dpr, t = 0, localSecond = null, localSecondFollowing = false, title = false } = {}) {
+    function computeCameraOrigin(world, save, { w, h, dpr, t = 0, localSecond = null, localSecondFollowing = false, title = false, openRingFocus = null } = {}) {
         const baseScale = w < 650 ? 0.82 : 1;
         const sceneZoom = title ? 1 : cameraZoom.value;
-        const scale = baseScale * sceneZoom;
+        let scale = baseScale * sceneZoom;
         const center = title
             ? { x: (world.layout ? world.center.x : 875) + Math.sin(t * 0.04) * 60, y: world.layout ? world.center.y : 770 }
-            : { ...save.position };
-        const localCamera = !title && localSecond && !localSecondFollowing
+            : openRingFocus
+              ? { x: openRingFocus.x, y: openRingFocus.y + (openRingFocus.verticalBias || 0) }
+              : { ...save.position };
+        if (openRingFocus && openRingFocus.fitWidth && w > 0) {
+            scale = Math.min(scale, (w * 0.86) / openRingFocus.fitWidth);
+        }
+        const localCamera = !title && !openRingFocus && localSecond && !localSecondFollowing
             ? fitLocalCamera([save.position, localSecond.position], w, h, scale)
             : null;
         const actualScale = localCamera ? localCamera.scale : scale;
         if (localCamera) Object.assign(center, localCamera.center);
         const aligned = alignCameraOrigin(
             center.x - w / (2 * actualScale),
-            center.y - h / (2 * actualScale) + (w < 650 ? 50 : 25) / sceneZoom,
+            center.y - h / (2 * actualScale) + (openRingFocus ? 0 : (w < 650 ? 50 : 25) / sceneZoom),
             actualScale,
             dpr,
         );
@@ -53,7 +58,7 @@ export function createFrameContextBuilder({
         return { scale: actualScale, x: origin.x, y: origin.y };
     }
 
-    function build(world, save, time, { localSecond = null, localSecondFollowing = false, graphics = { particles: true, trails: true }, title = false } = {}) {
+    function build(world, save, time, { localSecond = null, localSecondFollowing = false, graphics = { particles: true, trails: true }, title = false, openRingFocus = null } = {}) {
         let phaseTime = perf.enabled ? performance.now() : 0;
         const mark = name => {
             if (phaseTime) {
@@ -70,7 +75,7 @@ export function createFrameContextBuilder({
         const t = time / 1000;
         const gestureAt = Date.now();
         cameraZoom.tick(time, reducedMotion.matches);
-        const camera = computeCameraOrigin(world, save, { w, h, dpr, t, localSecond, localSecondFollowing, title });
+        const camera = computeCameraOrigin(world, save, { w, h, dpr, t, localSecond, localSecondFollowing, title, openRingFocus });
         cam.scale = camera.scale;
         cam.x = camera.x;
         cam.y = camera.y;

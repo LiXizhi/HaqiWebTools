@@ -24,6 +24,12 @@ import { createHeroActor, updateHeroActor } from '../../hero_pose_core.js';
 import { islandCompanionNavigation } from '../../island_companion_navigation.js';
 import { tr } from '../../locale_runtime.js';
 import { openingJourneyScene, openingGuideAnchor, OPENING_PET } from '../../opening_journey_core.js';
+import {
+    isPointOnRingDisk,
+    spectatorFacingToward,
+    spectatorPetSpotOutsideRing,
+    spectatorSpotOutsideRing,
+} from '../../open_ring_core.js';
 import { hashSeed } from '../../rng_core.js';
 import { mergeSceneObjects } from '../../scene_order_core.js';
 import { petIdleLift } from '../../views/adventure/view_adventure_pet_mood.js';
@@ -52,6 +58,7 @@ export function createActorPass({
     campToys,
     interactionFeedback,
     terrain,
+    openRingPass = null,
 }) {
     const worldView = createWorldViewQuery();
     const drawSignpost = createSignpostPainter();
@@ -90,6 +97,14 @@ export function createActorPass({
             motionHidden = false,
         } = options;
 
+        if (o.kind === 'ring-unit') {
+            openRingPass?.drawRingUnit(o, { save, time });
+            return;
+        }
+        if (o.kind === 'ring-incoming') {
+            openRingPass?.drawIncomingAlly(o, { time });
+            return;
+        }
         if (o.kind === 'hanzi-memory') {
             drawMemoryNode(ctx, o, time, world.memoryArt);
             return;
@@ -223,7 +238,8 @@ export function createActorPass({
                 ctx.shadowBlur = graphics.low ? 4 : 10;
             }
             const character = npcCharacter(o, assets.hero?.manifest, world.isCityDungeon === true);
-            if (character) avatar(ctx, { ...character, facing: response.facing }, o.x, o.y, t, false, 1, false);
+            const npcFacing = o.spectateFacing !== undefined ? o.spectateFacing : response.facing;
+            if (character) avatar(ctx, { ...character, facing: npcFacing }, o.x, o.y, t, false, 1, false);
             else if (!assets.draw(ctx, o.portrait, o.x - sw / 2, o.y - sh + Math.sin(t * 1.6 + o.id) * 1.5, sw, sh, true, false)) {
                 ellipse(ctx, o.x, o.y - 27, 19, 28, '#668b76');
                 ellipse(ctx, o.x, o.y - 65, 14, 16, '#efd6ad');
@@ -283,9 +299,12 @@ export function createActorPass({
         }
         if (o.kind === 'remote-player') {
             const peer = o.peer;
+            const spectating = o.spectateFacing !== undefined;
+            const peerFacing = spectating ? o.spectateFacing : peer.facing;
+            const peerMoving = spectating ? false : peer.moving;
             ctx.save();
             ctx.filter = 'saturate(1.12) hue-rotate(8deg)';
-            const nameY = avatar(ctx, { ...peer.profile, facing: peer.facing, mountId: null }, o.x, o.y, t, peer.moving, 1, false);
+            const nameY = avatar(ctx, { ...peer.profile, facing: peerFacing, mountId: null }, o.x, o.y, t, peerMoving, 1, false);
             ctx.restore();
             plate(ctx, peer.profile.name || '哈奇玩家', o.x, nameY + 16, { ...PLATE.social, text: '#a5e8ff' });
             plate(ctx, presenceLanguageLabel(peer.profile.native), o.x, nameY + 40, { ...PLATE.social, text: '#c5eaf4' });
@@ -296,17 +315,21 @@ export function createActorPass({
             const p = a.profile;
             const fx = o.fx;
             const pose = fx?.poseOut;
+            const spectating = o.spectateFacing !== undefined;
+            const socialFacing = spectating ? o.spectateFacing : (pose?.facing ?? a.facing);
+            const socialMoving = spectating ? false : a.moving;
+            const socialPose = spectating ? null : (pose || null);
             const gesturePose = socialGesturePose(socialGesture, p.id, gestureAt, reducedMotion.matches);
             ctx.save();
             ctx.globalAlpha *= a.sceneOpacity ?? 1;
             ctx.translate(0, -(gesturePose?.hop || 0));
-            if (graphics.trails && fx?.motion && !title && !motionHidden) drawMotionAccessory(ctx, fx.motion, o, time, reducedMotion.matches);
-            const onBoat = drawEarthBoatRider(ctx, assets, world, o, a.facing, (x, y) =>
-                avatar(ctx, { ...p, mountId: null, facing: a.facing }, x, y, 0, false, 1, false, earthBoatRiderPose(pose, a.facing)));
+            if (graphics.trails && fx?.motion && !title && !motionHidden && !spectating) drawMotionAccessory(ctx, fx.motion, o, time, reducedMotion.matches);
+            const onBoat = drawEarthBoatRider(ctx, assets, world, o, socialFacing, (x, y) =>
+                avatar(ctx, { ...p, mountId: null, facing: socialFacing }, x, y, 0, false, 1, false, earthBoatRiderPose(socialPose, socialFacing)));
             const nameY = onBoat
                 ? o.y + 32
-                : avatar(ctx, { ...p, mountId: null, facing: pose?.facing ?? a.facing }, o.x, o.y, t, a.moving, 1, false, pose || null);
-            if (graphics.trails && fx?.motion && !title && !motionHidden) drawMotionAccessory(ctx, fx.motion, o, time, reducedMotion.matches, true);
+                : avatar(ctx, { ...p, mountId: null, facing: socialFacing }, o.x, o.y, t, socialMoving, 1, false, socialPose);
+            if (graphics.trails && fx?.motion && !title && !motionHidden && !spectating) drawMotionAccessory(ctx, fx.motion, o, time, reducedMotion.matches, true);
             plate(ctx, p.sceneLabel || p.name, o.x, nameY + 16, PLATE.social);
             plate(ctx, presenceLanguageLabel(p.native), o.x, nameY + 40, PLATE.social);
             if (gesturePose) {
@@ -320,12 +343,14 @@ export function createActorPass({
             const fx = o.fx;
             const id = fx.petId;
             const pet = fx.companion;
-            const hop = reducedMotion.matches ? 0 : pet.moving ? Math.abs(Math.sin(pet.phase)) * 5 : petIdleLift(time, reducedMotion.matches);
+            const spectating = o.spectatePetFacing !== undefined;
+            const petFacing = spectating ? o.spectatePetFacing : pet.facing;
+            const hop = reducedMotion.matches ? 0 : (!spectating && pet.moving) ? Math.abs(Math.sin(pet.phase)) * 5 : petIdleLift(time, reducedMotion.matches);
             ctx.save();
             ctx.globalAlpha *= o.actor.sceneOpacity ?? 1;
             shadow(ctx, o.x, o.y, 18);
             ctx.translate(o.x, o.y);
-            ctx.scale(pet.facing, 1);
+            ctx.scale(petFacing, 1);
             const drawn = assets.content.pets?.[id]?.art && assets.drawPet(ctx, id, 0, -32, -60 - hop, 64, 64);
             if (!drawn) creature(ctx, 'pet', 0, -hop, t, 0.36, false);
             ctx.restore();
@@ -406,7 +431,7 @@ export function createActorPass({
         }
     }
 
-    function draw({ world, save, time, frame, options, coldTiles }) {
+    function draw({ world, save, time, frame, options, coldTiles, openRingScene = null }) {
         const { w, h, dpr, t, viewport, viewRect, mark } = frame;
         const {
             localSecond = null,
@@ -522,6 +547,7 @@ export function createActorPass({
                 scenery.push(o);
                 continue;
             }
+            if (openRingScene?.hiddenEncounterIds?.has(o.id)) continue;
             stepMonsterWander(world, o, monsterDt, viewport, {
                 enabled: !title && !motionHidden && !monstersPaused,
                 ambient: !reducedMotion.matches,
@@ -537,7 +563,8 @@ export function createActorPass({
             }
         }
         if (!title && !localSecond) objects.push(...campToys.rows);
-        if (!save.observer) objects.push({ ...save.position, kind: 'hero' });
+        if (!save.observer && !openRingScene?.hideHeroInWorld) objects.push({ ...save.position, kind: 'hero' });
+        if (openRingScene?.ringObjects?.length) objects.push(...openRingScene.ringObjects);
         const openingActor = !title && !localSecond && openingJourneyScene(save, world.npcs.find(n => n.id === 36201));
         if (openingActor) {
             if (!walkable(world, openingActor.x, openingActor.y)) {
@@ -589,6 +616,7 @@ export function createActorPass({
             ...socialActors.map(a => ({ id: a.profile.id, x: a.position.x, y: a.position.y, moving: !!a.moving })),
         ];
         for (const actor of socialActors) {
+            if (openRingScene?.hiddenSocialIds?.has(actor.profile.id)) continue;
             liveSocial.add(actor.profile.id);
             const onScreen = actor.position.x >= viewRect.x && actor.position.x <= viewRect.x + viewRect.w
                 && actor.position.y >= viewRect.y && actor.position.y <= viewRect.y + viewRect.h;
@@ -654,7 +682,9 @@ export function createActorPass({
                 reducedMotion: reducedMotion.matches,
                 hidden: hidden || !graphics.trails,
             });
-            if (!hidden) {
+            const suppressTrail = !!openRingScene?.activePlayerRing
+                || (openRingScene?.visibleRings || []).some(r => isPointOnRingDisk(r, actor.position, { padX: 1.26, padY: 1.36, bottomPadY: 1.66 }));
+            if (!hidden && !suppressTrail) {
                 ctx.save();
                 ctx.globalAlpha *= actor.sceneOpacity ?? 1;
                 drawMotionTrail(ctx, socialMotion, time, (c, p) =>
@@ -683,6 +713,220 @@ export function createActorPass({
             for (const n of frame.hanziScene?.signs || []) objects.push({ ...n, kind: 'hanzi-sign' });
         }
         if (hideLocalActors) objects = objects.filter(o => !['hero', 'pet', 'pet-social', 'local-player', 'opening-companion'].includes(o.kind));
+        const activeRing = openRingScene?.activePlayerRing || null;
+        const visibleRings = !activeRing ? (openRingScene?.visibleRings || []) : [];
+        const relocatedNpcPositions = new Map();
+        const REMOVABLE_SCENERY_KINDS = new Set(['tree', 'prop', 'camp-toy', 'rock', 'stone', 'bush', 'decoration']);
+
+        if (activeRing) {
+            // Exact world-space footprint of the sculpted #battle-canvas disk so the battle ring stays spotless
+            // while nearby unrelated characters (NPCs, strolling AI players, remote peers) step outside as spectators.
+            const screenR = Math.min(w * 0.46, h * 0.76);
+            const activeDiskRing = {
+                x: cam.x + (w * 0.5) / cam.scale,
+                y: cam.y + (h * 0.52) / cam.scale,
+                rx: screenR / cam.scale,
+                ry: (screenR * 0.54) / cam.scale,
+            };
+            const safeBounds = {
+                minX: cam.x + 44 / cam.scale,
+                maxX: cam.x + w / cam.scale - 44 / cam.scale,
+                minY: cam.y + 148 / cam.scale,
+                maxY: cam.y + (h * 0.56) / cam.scale,
+            };
+            const takenSpectators = [];
+            const relocatedSocial = new Map();
+            const droppedSocialIds = new Set();
+            let spectatorSlot = 0;
+            const MAX_ACTIVE_SPECTATORS = 6;
+
+            const onActiveDisk = (o, padX = 1.12, padY = 1.24, bottomPadY = 1.44) =>
+                isPointOnRingDisk(activeDiskRing, o, { padX, padY, bottomPadY })
+                || isPointOnRingDisk(activeRing, o, { padX: 1.28, padY: 1.38, bottomPadY: 1.56 });
+
+            const inActiveClutterZone = (o) =>
+                isPointOnRingDisk(activeDiskRing, o, { padX: 1.20, padY: 1.30, bottomPadY: 1.46, frontCanopy: o.kind === 'tree' ? 1.65 : 0 })
+                || isPointOnRingDisk(activeRing, o, { padX: 1.85, padY: 1.95, bottomPadY: 2.05, frontCanopy: o.kind === 'tree' ? 2.25 : 0 });
+
+            // First pass on scenery: remove clutter & NPCs directly inside the active battle disk (don't park NPCs awkwardly on random grass).
+            for (let i = scenery.length - 1; i >= 0; i--) {
+                const o = scenery[i];
+                if (REMOVABLE_SCENERY_KINDS.has(o.kind) && inActiveClutterZone(o)) {
+                    scenery.splice(i, 1);
+                } else if (o.kind === 'npc' && onActiveDisk(o)) {
+                    scenery.splice(i, 1);
+                }
+            }
+
+            // Keep active battle ring clear without teleporting/freezing unrelated passersby as mannequins on raw grass.
+            // Players further away in their real plaza/porch/road spots stay natural and alive!
+            const nextObjects = [];
+            const deferredSocialPets = [];
+            for (const o of objects) {
+                if (o.kind === 'ring-unit' || o.kind === 'ring-incoming') {
+                    nextObjects.push(o);
+                    continue;
+                }
+                if (o.kind === 'social-pet') {
+                    deferredSocialPets.push(o);
+                    continue;
+                }
+                if (['mob', 'pet', 'pet-social', 'camp-toy', 'prop'].includes(o.kind)) {
+                    if (!onActiveDisk(o, 1.18, 1.28, 1.44) && !isPointOnRingDisk(activeRing, o, { padX: 1.75, padY: 1.85 })) {
+                        nextObjects.push(o);
+                    }
+                    continue;
+                }
+                if (o.kind === 'social' || o.kind === 'remote-player' || o.kind === 'opening-companion') {
+                    const tooClose = onActiveDisk(o, 1.28, 1.38, 1.56)
+                        || isPointOnRingDisk(activeRing, o, { padX: 1.48, padY: 1.58, bottomPadY: 1.78 });
+                    if (tooClose) {
+                        if (o.kind === 'social' && o.actor?.profile?.id) droppedSocialIds.add(o.actor.profile.id);
+                        continue;
+                    }
+                    // Render distant players at their real spot with their real natural movement & facing (never frozen!)
+                    nextObjects.push(o);
+                    continue;
+                }
+                nextObjects.push(o);
+            }
+            for (const petObj of deferredSocialPets) {
+                const ownerId = petObj.actor?.profile?.id;
+                if (ownerId && droppedSocialIds.has(ownerId)) continue;
+                if (onActiveDisk(petObj, 1.22, 1.30, 1.46)) continue;
+                nextObjects.push(petObj);
+            }
+            objects = nextObjects;
+        } else if (visibleRings.length) {
+            // Outside world view: keep every ambient battle ring disk completely spotless while moving
+            // overlapping unrelated characters (NPCs, strolling AI players, pets) right outside as spectators.
+            const takenByRing = new Map(visibleRings.map(r => [r, []]));
+            const slotByRing = new Map(visibleRings.map(r => [r, 0]));
+            const relocatedSocial = new Map();
+            const otherRingsClear = (selfRing, x, y) =>
+                visibleRings.every(other => other === selfRing || !isPointOnRingDisk(other, { x, y }, { padX: 1.24, padY: 1.34, bottomPadY: 1.66 }));
+
+            const overlappingRingFor = (point, opts) => visibleRings.find(r => isPointOnRingDisk(r, point, opts)) || null;
+            const nearestRingWatching = (point) => visibleRings.find(r => {
+                const dist = Math.hypot(point.x - r.x, point.y - r.y);
+                return dist <= (r.rx || 204) * 1.72 && !isPointOnRingDisk(r, point, { padX: 1.22, padY: 1.32, bottomPadY: 1.62 });
+            }) || null;
+
+            // Remove trees/bushes/rocks/props sitting on ambient ring disks & pre-seed already-outside spectators.
+            for (let i = scenery.length - 1; i >= 0; i--) {
+                const o = scenery[i];
+                if (REMOVABLE_SCENERY_KINDS.has(o.kind)) {
+                    const hit = overlappingRingFor(o, { padX: 1.16, padY: 1.24, bottomPadY: 1.38, frontCanopy: o.kind === 'tree' ? 2.18 : 0 });
+                    if (hit) {
+                        scenery.splice(i, 1);
+                        continue;
+                    }
+                }
+                if (o.kind === 'npc') {
+                    const hit = overlappingRingFor(o, { padX: 1.24, padY: 1.34, bottomPadY: 1.64 });
+                    if (!hit) {
+                        const near = nearestRingWatching(o);
+                        if (near) {
+                            takenByRing.get(near).push({ x: o.x, y: o.y });
+                            scenery[i] = { ...o, spectateFacing: spectatorFacingToward(o, near) };
+                        }
+                    }
+                }
+            }
+            for (const o of objects) {
+                if (o.kind === 'social' || o.kind === 'remote-player') {
+                    const near = nearestRingWatching(o);
+                    if (near) takenByRing.get(near).push({ x: o.x, y: o.y });
+                }
+            }
+
+            // Relocate NPCs overlapping any ambient ring disk to a clean outer spectator spot (cloning to preserve world.npcs).
+            for (let i = 0; i < scenery.length; i++) {
+                const o = scenery[i];
+                if (o.kind !== 'npc') continue;
+                const hit = overlappingRingFor(o, { padX: 1.24, padY: 1.34, bottomPadY: 1.64 });
+                if (!hit) continue;
+                const taken = takenByRing.get(hit);
+                const slotIndex = slotByRing.get(hit) || 0;
+                slotByRing.set(hit, slotIndex + 1);
+                const spot = spectatorSpotOutsideRing(hit, o, {
+                    slotIndex,
+                    padX: 1.34,
+                    padY: 1.44,
+                    bottomPadY: 1.76,
+                    taken,
+                    minSpacing: 56,
+                    canStand: (x, y) => otherRingsClear(hit, x, y),
+                });
+                taken.push({ x: spot.x, y: spot.y });
+                scenery[i] = { ...o, x: spot.x, y: spot.y, spectateFacing: spot.facing };
+                relocatedNpcPositions.set(o.instanceId || String(o.id), { x: spot.x, y: spot.y });
+            }
+
+            // Relocate unrelated social/remote/opening actors off ambient rings; keep hero & fighters untouched.
+            const nextObjects = [];
+            const deferredSocialPets = [];
+            for (const o of objects) {
+                if (o.kind === 'ring-unit' || o.kind === 'ring-incoming' || o.kind === 'hero' || o.kind === 'local-player') {
+                    nextObjects.push(o);
+                    continue;
+                }
+                if (o.kind === 'social-pet') {
+                    deferredSocialPets.push(o);
+                    continue;
+                }
+                if (o.kind === 'mob' || o.kind === 'camp-toy' || o.kind === 'prop') {
+                    if (!overlappingRingFor(o, { padX: 1.24, padY: 1.32, bottomPadY: 1.46 })) {
+                        nextObjects.push(o);
+                    }
+                    continue;
+                }
+                if (o.kind === 'pet' || o.kind === 'pet-social') {
+                    const hit = overlappingRingFor(o, { padX: 1.18, padY: 1.28, bottomPadY: 1.48 });
+                    if (hit && !isPointOnRingDisk(hit, save.position, { padX: 1.06, padY: 1.10 })) {
+                        const spot = spectatorSpotOutsideRing(hit, save.position, {
+                            slotIndex: slotByRing.get(hit) || 0,
+                            padX: 1.30,
+                            padY: 1.40,
+                            bottomPadY: 1.68,
+                            taken: takenByRing.get(hit),
+                            minSpacing: 42,
+                            canStand: (x, y) => otherRingsClear(hit, x, y),
+                        });
+                        if (o.kind === 'pet-social' && o.row) {
+                            nextObjects.push({ ...o, x: spot.x, y: spot.y, row: { ...o.row, position: { x: spot.x, y: spot.y } } });
+                        } else {
+                            nextObjects.push({ ...o, x: spot.x, y: spot.y });
+                        }
+                    } else {
+                        nextObjects.push(o);
+                    }
+                    continue;
+                }
+                if (o.kind === 'social' || o.kind === 'remote-player' || o.kind === 'opening-companion') {
+                    const hit = overlappingRingFor(o, { padX: 1.22, padY: 1.32, bottomPadY: 1.60 });
+                    if (hit) {
+                        // Hide momentary overlap while open_ring_controller routes the player smoothly away;
+                        // never park passersby as frozen rim mannequins!
+                        if (o.kind === 'social' && o.actor?.profile?.id) relocatedSocial.set(o.actor.profile.id, { hidden: true });
+                        continue;
+                    }
+                    // Keep passersby natural (walking on roads, visiting NPCs, or AFK at sensible landmarks — never forced into stiff spectating!)
+                    nextObjects.push(o);
+                    continue;
+                }
+                nextObjects.push(o);
+            }
+            for (const petObj of deferredSocialPets) {
+                const ownerId = petObj.actor?.profile?.id;
+                const movedOwner = ownerId ? relocatedSocial.get(ownerId) : null;
+                if (movedOwner?.hidden) continue;
+                const hit = overlappingRingFor(petObj, { padX: 1.18, padY: 1.28, bottomPadY: 1.48 });
+                if (hit) continue;
+                nextObjects.push(petObj);
+            }
+            objects = nextObjects;
+        }
         objects = mergeSceneObjects(scenery, objects);
 
         const streetFocus = world.dungeon?.scene.streetscape
@@ -715,7 +959,7 @@ export function createActorPass({
             drawObject(o, drawState);
         }
         mark('earth-render-objects');
-        return { objects, visualSave, companion, petId };
+        return { objects, visualSave, companion, petId, relocatedNpcPositions };
     }
 
     return {

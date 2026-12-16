@@ -73,7 +73,7 @@ export function modal(root,title,subtitle,cb,wide=false) {
 export function spellHint(card,d) {
     return describeCard(card,{dataset:d,translate:tr}).summary;
 }
-export function spellFace(assets,card,artCard=card) {
+export function spellFace(assets,card,artCard=card,{golden=false}={}) {
     // kids pe_item.DrawCardMask: 151×230, pips (120,5), cooldown (7,115), description (18,142).
     // Shared background + generated subject; title/numbers/description stay dynamic.
     const cost=card.pipcost===114||card.pipcost==='X'||Number(card.pipcost)<0?'X':String(card.pipcost);
@@ -81,6 +81,6 @@ export function spellFace(assets,card,artCard=card) {
     const description=artCard.wordDescription||spellHint(card,assets.dataset);
     const base=assets.effects.cards[card.key]?.base;
     return createCardFace({el,name:artCard.name,cost,cooldown:rounds,description,
-        draw:context=>{const drawn=assets.skillArt.drawCard(context,card,{name:artCard.name,cooldown:rounds,description,wordCard:!!artCard.wordDescription});if(drawn)assets.hanziPresentation?.badge(context,card);return drawn;},
+        draw:context=>{const drawn=assets.skillArt.drawCard(context,card,{name:artCard.name,cooldown:rounds,description,golden:!!golden,wordCard:!!artCard.wordDescription});if(drawn)assets.hanziPresentation?.badge(context,card);return drawn;},
         retry:base?()=>assets.skillArt.ensure(base):undefined});
 }

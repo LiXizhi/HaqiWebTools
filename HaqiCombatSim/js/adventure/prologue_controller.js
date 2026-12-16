@@ -5,7 +5,7 @@ import { createPrologueLoading } from '../prologue/view_prologue_loading.js';
 
 // Prologue 《失落的光》 (docs/prologue.md): lazily loaded, shares loaded assets and locale, needs no login
 // and never writes a role save. First-time players see it before character creation.
-export function createPrologueController({ getContext, secondLocaleFor, toast }) {
+export function createPrologueController({ getContext, secondLocaleFor, toast, autoPlay = true }) {
     let prologueRun = null;
     let prologueOffered = false;
     let localeTicket = null;
@@ -37,6 +37,10 @@ export function createPrologueController({ getContext, secondLocaleFor, toast })
     }
 
     function runPrologue({ fromUrl = false, scene = null, lang = null, second = null } = {}) {
+        if (!autoPlay && !fromUrl) {
+            prologueOffered = true;
+            return Promise.resolve(null);
+        }
         if (prologueRun) return prologueRun;
         prologueOffered = true;
         const native = isLocaleId(lang) ? lang : displayLocale();
@@ -90,5 +94,6 @@ export function createPrologueController({ getContext, secondLocaleFor, toast })
         runPrologue,
         isRunning,
         wasOffered,
+        isAutoHidden: () => !autoPlay,
     };
 }

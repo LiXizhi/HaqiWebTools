@@ -16,6 +16,7 @@ import { createActorPass } from './actor_pass.js';
 import { createBattleCanvasRenderer } from './battle_canvas_renderer.js';
 import { createFrameContextBuilder } from './frame_context.js';
 import { createMinimapRenderer } from './minimap.js';
+import { createOpenRingPass } from './open_ring_pass.js';
 import { createOverlayPass } from './overlay_pass.js';
 import { questMarker } from './primitives.js';
 import { createTerrainPass } from './terrain_pass.js';
@@ -109,8 +110,9 @@ export function createRenderer(canvas, assets) {
 
     const frameBuilder = createFrameContextBuilder({ canvas, ctx, cam, cameraZoom, resolution, reducedMotion, perf, markerCache, assets });
     const terrainPass = createTerrainPass({ canvas, ctx, cam, cameraZoom, resolution, reducedMotion, perf, assets });
-    const actorPass = createActorPass({ assets, ctx, cam, reducedMotion, shadow, avatar, monster, creature, starAnchor, campToys, interactionFeedback, terrain: terrainPass });
-    const overlayPass = createOverlayPass({ assets, ctx, cam, reducedMotion, interactionFeedback, earthEnvironment, frameMeter });
+    const openRingPass = createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, avatar, monster, creature });
+    const actorPass = createActorPass({ assets, ctx, cam, reducedMotion, shadow, avatar, monster, creature, starAnchor, campToys, interactionFeedback, terrain: terrainPass, openRingPass });
+    const overlayPass = createOverlayPass({ assets, ctx, cam, reducedMotion, interactionFeedback, earthEnvironment, frameMeter, openRingPass });
     const minimap = createMinimapRenderer({ assets, markerCache, ground: terrainPass.ground });
     const renderBattle = createBattleCanvasRenderer({ assets, effects, reducedMotion, resolution, avatar, monster, creature });
 
@@ -145,8 +147,11 @@ export function createRenderer(canvas, assets) {
             ctx.translate(-cam.x, -cam.y);
             frame.mark('earth-render-setup');
             const coldTiles = terrainPass.draw({ world, save, time, frame, path, title, interactionFeedback, idleGuide, earthEnvironment, graphics });
-            const actorResult = actorPass.draw({ world, save, time, frame, options, coldTiles });
-            const targets = overlayPass.drawWorldOverlays({ world, save, time, frame, options, actorResult, starAnchor });
+            const openRingScene = !title ? openRingPass.collectSceneState(options.openRings, frame.viewRect) : null;
+            if (openRingScene?.activePlayerRing) openRingPass.drawClearing(openRingScene.activePlayerRing, { save });
+            if (openRingScene?.visibleRings.length) openRingPass.drawGround(openRingScene.visibleRings, { time, save, activePlayerRing: openRingScene.activePlayerRing });
+            const actorResult = actorPass.draw({ world, save, time, frame, options, coldTiles, openRingScene });
+            const targets = overlayPass.drawWorldOverlays({ world, save, time, frame, options, actorResult, starAnchor, openRingScene });
             bubbleTarget = targets.bubbleTarget;
             greetingTarget = targets.greetingTarget;
         } finally {
@@ -190,6 +195,8 @@ export function createRenderer(canvas, assets) {
             return cameraZoom.zoomBy(factor);
         },
         setFishingCamera: active => cameraZoom.setFishing(active),
+        setBattleRingCamera: (active, zoom) => cameraZoom.setBattleRing(active, zoom),
+        openRingProjection: () => openRingPass.playerBattleProjection(),
         viewRect: () => (lastViewRect ? { ...lastViewRect } : null),
         bubbleTarget: () => bubbleTarget,
         greetingTarget: () => greetingTarget,

@@ -1,4 +1,5 @@
 // adventure/panel_controller.js — 面板路由与弹窗状态协调（HUD 与调试编辑委派至独立子控制器）。
+import {openStarTrail} from '../learning/star_trail.js';
 import { shopNavigationState, equipmentNavigationState } from '../adventure_shop_navigation_core.js';
 import { recommendedLanguageQuest } from '../language_quest_core.js';
 import { wordLanguage } from '../word_lexicon_core.js';
@@ -80,6 +81,7 @@ export function createPanelController(options) {
     } = options;
 
     let atlasView = null;
+    let starTrail = null;
     let selectedQuestId = null;
     let pinJournalQuest = false;
     let returnPanel = null;
@@ -141,6 +143,10 @@ export function createPanelController(options) {
         const ctx = getContext();
         const panel = ctx.panel;
         if (['equipment','inventory'].includes(panel) && ctx.equipmentView?.tab === 'hunt') void opening?.drainForestPractice?.();
+        if (panel === 'star-trail') {
+            starTrail ??= openStarTrail({root:nodes.overlay, getContext, close, toast, sound:spellSound});
+            return;
+        }
         if (panel === 'camp-arrival') {
             hud.paintCampArrival();
             return;
@@ -655,6 +661,10 @@ export function createPanelController(options) {
         ...debugEdit,
         paintPanel,
         openPanel,
+        closeTrail: () => {
+            starTrail?.dispose();
+            starTrail = null;
+        },
         closeAtlas: () => {
             atlasView?.dispose();
             atlasView = null;

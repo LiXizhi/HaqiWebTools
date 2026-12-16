@@ -1,3 +1,4 @@
+import {trailStar} from '../../learning/view_star_trail.js';
 import { SCHOOL_NAMES } from '../../adventure_core.js';
 import {firstJourneyPresentation,journeyHudPresentation} from '../../first_journey_core.js';
 import { HUNT_MARK, huntParams } from '../../adventure_hunt_core.js';
@@ -663,6 +664,9 @@ function renderHudContents(root, model, cb, trackerState) {
     socialBar.lastChild.title = tr('字典');
     socialBar.lastChild.setAttribute('aria-label', tr('字典'));
     }
+    const trailLaunch = button([trailStar(), '星愿寻宝'], () => cb.panel('star-trail'), 'trail-launch');
+    if (model.cleanHud && !model.localSecond) root.append(trailLaunch);
+    else socialBar.append(trailLaunch);
     root.append(socialBar);
     if (model.timeCity) {
         const time = button('时光长卷', () => cb.panel('time-scroll'), 'secondary time-scroll-launch');

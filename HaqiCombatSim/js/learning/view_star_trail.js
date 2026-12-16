@@ -1,0 +1,291 @@
+import {el, button, svgEl} from '../ui/dom.js';
+import {createCloseButton} from '../ui/controls.js';
+import {guidePet} from '../companion_guide_core.js';
+import {petPortrait} from '../views/adventure/view_adventure_pets.js';
+import {facingToward} from '../hero_pose_core.js';
+import {WISHES} from '../star_trail_core.js';
+
+export function trailStar() {
+    const star = svgEl('svg', {viewBox:'0 0 40 40', 'aria-hidden':true, class:'trail-star'});
+    star.append(svgEl('path', {d:'M20 2 26 13 38 16 29 25 31 37 20 31 9 37 11 25 2 16 14 13Z', fill:'currentColor', stroke:'#ae691f', 'stroke-width':2, 'stroke-linejoin':'round'}),
+        svgEl('path', {d:'M20 6 21 18 7 17 16 15Z', fill:'#fff9cd'}));
+    return star;
+}
+
+function sprite(art) {
+    const node = el('span','trail-sprite');
+    const [x,y,w,h] = art.crop, side = Math.max(w,h);
+    const image = el('span');
+    Object.assign(image.style, {
+        backgroundImage:'url("' + art.url + '")',
+        backgroundSize:100*art.atlasWidth/w + '% ' + 100*art.atlasHeight/h + '%',
+        backgroundPosition:100*x/(art.atlasWidth-w) + '% ' + 100*y/(art.atlasHeight-h) + '%',
+        width:100*w/side+'%', height:100*h/side+'%',
+    });
+    node.append(image);
+    node.setAttribute('aria-hidden','true');
+    return node;
+}
+
+function burst(parent) {
+    for (let i=0; i<14; i++) {
+        const star = trailStar(), angle = i * Math.PI / 7;
+        const r = i % 2 ? 70 : 116;
+        star.style.setProperty('--tx', r*Math.cos(angle)+'px');
+        star.style.setProperty('--ty', r*Math.sin(angle)+'px');
+        star.classList.add('trail-spark');
+        parent.append(star);
+    }
+}
+
+const layouts = {
+    3:[[19,45],[50,27],[81,45]],
+    4:[[15,51],[37,25],[63,25],[85,51]],
+    5:[[13,31],[50,21],[87,31],[27,72],[73,72]],
+    6:[[15,23],[50,18],[85,23],[18,74],[50,78],[82,74]],
+};
+
+function createWalker(assets, save) {
+    const node = el('canvas','trail-walker');
+    node.width=260; node.height=300;
+    const ctx = node.getContext('2d');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    let frame, x=50, y=67, stop;
+    function draw(time, facing=0, moving=false) {
+        node.style.left=x+'%';
+        node.style.top=y+'%';
+        ctx.clearRect(0,0,260,300);
+        ctx.fillStyle='#3929164a';
+        ctx.beginPath();ctx.ellipse(130,274,68,14,0,0,Math.PI*2);ctx.fill();
+        assets.hero.drawSave(ctx, save, 130, 275, time/1000, moving, 3, {mounted:false, facing, reducedMotion:reduced.matches});
+    }
+    function cancel() { cancelAnimationFrame(frame); stop?.(); stop=null; }
+    function walk(tx,ty) {
+        cancel();
+        const dx=tx-x,dy=ty-y,ox=x,oy=y,start=performance.now();
+        const duration=reduced.matches ? 0 : Math.min(710,200+Math.hypot(dx,dy)*8);
+        return new Promise(resolve => {
+            stop=resolve;
+            const tick=now=>{
+                const t=duration ? Math.min(1,(now-start)/duration) : 1;
+                x=ox+dx*t;y=oy+dy*t;
+                if (t>=1) { draw(now); stop=null; resolve(); return; }
+                draw(now,facingToward(dx,dy),true);
+                frame=requestAnimationFrame(tick);
+            };
+            frame=requestAnimationFrame(tick);
+        });
+    }
+    return {node, walk, cancel, center(count){ cancel();x=50;y=count===6?58:74;draw(0); }};
+}
+
+export function createTrailView(root, {assets,save}, cb) {
+    root.className='overlay visible trail-overlay';
+    const page=el('section','star-trail');
+    page.setAttribute('role','dialog');
+    page.setAttribute('aria-modal','true');
+    page.setAttribute('aria-label','星愿寻宝');
+    page.tabIndex=-1;
+    root.replaceChildren(page);
+    const walker=createWalker(assets,save);
+    const pet=() => petPortrait(assets,guidePet(save,assets.content),0,92);
+    const exit=()=>createCloseButton(cb.close,'退出星愿寻宝');
+    let clue, note, field, current, picking=false;
+    function notice(text, ...controls) {
+        page.replaceChildren(el('div','trail-paper trail-notice',exit(),el('p','',text),controls));
+    }
+
+    function lobby(m) {
+        const {data, selected, album, items, backgrounds}=m;
+        const trail=data.trails[selected];
+        const language = button(m.language==='en'?'中文 → English':'English → 中文',cb.swap,'trail-chip');
+        language.title='切换本次寻宝语言';
+        const head=el('header','trail-header',el('div','trail-brand',trailStar(),'星愿寻宝'),language,exit());
+        const routes=el('div','trail-routes');
+        for (const [i,t] of data.trails.entries()) {
+            const count=album[t.id]?.stickers.length || 0;
+            const b=button([el('span','trail-scenery'),sprite(items[t.art]),el('b','',t.title),
+                el('small','', count ? '贴纸 '+count+' / '+t.items.length : '收集'+t.badge)],()=>cb.select(i),'trail-route');
+            b.firstChild.style.backgroundImage='url("'+backgrounds[t.scene]+'")';
+            b.setAttribute('aria-pressed',String(selected===i));
+            routes.append(b);
+        }
+        const shelf=el('div','trail-shelf');
+        for (const id of trail.items) {
+            const found=album[trail.id]?.stickers.includes(id);
+            const item=button([sprite(items[id]),el('span','',found ? m.line(id).word : '?')],()=>cb.listen(m.line(id).request),'trail-sticker');
+            item.disabled=!found;
+            item.title=found ? m.line(id,m.native).word : '找到它，收集贴纸';
+            shelf.append(item);
+        }
+        const intro=el('div','trail-intro',pet(),el('div','',el('h1','',trail.title),el('p','',trail.story)));
+        const actions=el('div','trail-actions',
+            button('和抱抱龙出发',()=>cb.start('solo'),'primary'),
+            button('同屏双人 · 轮流说',()=>cb.start('family'),'secondary'));
+        page.replaceChildren(el('div','trail-paper trail-lobby',head,routes,intro,shelf,actions,
+            el('small','trail-help',m.status || '点图寻宝，拼词施法。双人时，一人说线索，一人找宝物。')));
+    }
+
+    function progress(run) {
+        const stars=el('div','trail-stars');
+        for (let i=0;i<WISHES*2;i++) {
+            const star=trailStar();
+            if(i<run.step) star.classList.add('lit');
+            stars.append(star);
+        }
+        stars.setAttribute('aria-label','已点亮 '+run.step+' 颗星');
+        return stars;
+    }
+
+    function choose(m) {
+        const {round,items,pending,line,native}=m;
+        const name=round.speaker?'小朋友':'家长';
+        const box=el('div','trail-paper trail-choose',
+            el('small','',name+'出题 · '+(m.run.step+1)+' / '+WISHES),
+            el('h2','',pending?'说给搭档听':'让搭档先闭上眼，选一样宝物'));
+        if(pending) {
+            const text=line(pending).request;
+            box.append(sprite(items[pending]),el('strong','',text),el('p','',line(pending,native).request),
+                el('div','trail-actions',button('听示范',()=>cb.listen(text),'secondary'),
+                    button('藏好答案，换人找',()=>cb.wish(),'primary')));
+        } else {
+            const row=el('div','trail-picks');
+            for(const id of round.choices) row.append(button([sprite(items[id]),line(id).word],()=>cb.wish(id),'trail-pick'));
+            box.append(row);
+        }
+        page.append(box);
+    }
+
+    function find(m) {
+        const {run,round,line,native,items}=m;
+        const {target,relay,choices}=round;
+        const req=relay?'word':'request';
+        const phrase=line(target)[req];
+        const secret=run.mode==='family'&&!relay;
+        const spoken=secret?'听搭档的线索，找一找':phrase;
+        clue=el('strong','',spoken);
+        clue.lang=secret?'zh':m.language;
+        const translation=el('span','trail-gloss',line(target,native)[req]);
+        translation.hidden=secret||relay||run.step>0;
+        const hint=button('提示',()=>{
+            cb.hint();
+            clue.textContent=phrase;
+            clue.lang=m.language;
+            translation.hidden=false;
+            hint.hidden=true;
+        },'trail-chip');
+        hint.hidden=!translation.hidden;
+        const voice=button('听一听',()=>cb.listen(phrase),'trail-chip');
+        const speaker=relay?'星光接力 · '+(run.step-WISHES+1)+' / 3':secret?(round.speaker?'家长找':'小朋友找'):'抱抱龙的心愿';
+        const bubble=el('div','trail-bubble',pet(),el('div','trail-sentence',el('small','',speaker),clue,translation),
+            el('div','trail-tools',voice,hint));
+        field=el('div','trail-field');
+        const points=layouts[choices.length];
+        for (const [i,id] of choices.entries()) {
+            const b=button([el('span','trail-ring'),sprite(items[id]),el('span','trail-key',i+1)],()=>cb.collect(id),'trail-object');
+            b.dataset.item=id;
+            b.setAttribute('aria-label',(i+1)+' · '+line(id).word);
+            b.style.left=points[i][0]+'%';
+            b.style.top=points[i][1]+'%';
+            b.style.setProperty('--delay',(-i*.47)+'s');
+            field.append(b);
+        }
+        field.append(walker.node);
+        field.dataset.count=choices.length;
+        walker.center(choices.length);
+        field.onclick=e=>{
+            if (e.target!==field || picking) return;
+            const rect=field.getBoundingClientRect();
+            void walker.walk((e.clientX-rect.left)*100/rect.width,(e.clientY-rect.top)*100/rect.height);
+        };
+        note=el('div','trail-note', relay?'再找一次，点亮星光！':'点宝物去拾取，或输入单词施法');
+        note.setAttribute('role','status');
+        const input=el('input');
+        input.maxLength=90;
+        input.autocomplete='off';
+        input.spellcheck=false;
+        input.placeholder='输入'+(m.language==='en'?'英文':'中文')+'单词或整句（可选）';
+        input.setAttribute('aria-label',input.placeholder);
+        const cast=el('button','primary','施法');
+        cast.type='submit';
+        const form=el('form','trail-spell',input,cast);
+        form.onsubmit=e=>{e.preventDefault();cb.submit(input.value);};
+        page.append(bubble,field,el('div','trail-footer',note,form));
+    }
+
+    function victory(m) {
+        const {run,line,items,native,language}=m;
+        const trail=run.trail;
+        const prize=el('div','trail-prize',sprite(items[trail.art]));
+        burst(prize);
+        const finds=el('div','trail-finds');
+        for(const id of run.wishes) finds.append(button([sprite(items[id]),el('strong','',line(id).word),
+            el('small','',line(id,native).word)],()=>cb.listen(line(id).reply),'trail-pick'));
+        page.append(el('div','trail-paper trail-victory',prize,el('h1','',trail.badge+' · 六星达成'),
+            el('p','',trail.ending),el('strong','',trail.thanks[language]),finds,
+            el('p','trail-stats','最佳连击 × '+run.best+'　施法 '+run.spells+' 次　贴纸 '+m.album[trail.id].stickers.length+' / 6'),
+            el('div','trail-actions',button('再玩一次',()=>cb.start(run.mode),'secondary'),button('下一站',cb.next,'primary'))));
+    }
+
+    page.onkeydown=e=>{
+        if(e.key==='Escape') { e.stopPropagation();cb.close();return; }
+        if(e.target.tagName==='INPUT') { e.stopPropagation();return; }
+        if(current?.round?.phase==='find'&&!e.repeat&&/^[1-6]$/.test(e.key)) {
+            const id=current.round.choices[Number(e.key)-1];
+            if(id) cb.collect(id);
+        }
+    };
+
+    return {
+        loading:()=>notice('正在打开星愿地图…'),
+        failed:()=>notice('地图暂时打不开。',button('再试一次',cb.retry,'primary')),
+        paint(m) {
+            current=m;
+            picking=false;
+            const {run,round}=m;
+            page.dataset.phase=round?.phase||'lobby';
+            page.style.backgroundImage='url("'+m.backgrounds[m.data.trails[m.selected].scene]+'")';
+            page.replaceChildren();
+            if(!run) lobby(m);
+            else {
+                page.append(el('header','trail-top',button('‹ '+run.trail.title,cb.lobby,'trail-chip'),progress(run),exit()));
+                if(round.phase==='choose') choose(m);
+                if(round.phase==='find') find(m);
+                if(round.phase==='won') victory(m);
+            }
+            page.focus({preventScroll:true});
+        },
+        center:walker.center,
+        prompt:()=>clue,
+        walk(id, spell) {
+            picking=true;
+            const obj=field.querySelector('[data-item="'+id+'"]');
+            obj.classList.add('target');
+            if(spell) {
+                const effect=el('span','trail-cast');
+                effect.style.left=walker.node.style.left;
+                effect.style.top=walker.node.style.top;
+                field.append(effect);
+                burst(effect);
+            }
+            const x=parseFloat(obj.style.left);
+            return walker.walk(x+(x<50?10:-10),parseFloat(obj.style.top)+10);
+        },
+        feedback(text, ok, id, run) {
+            picking=ok;
+            note.textContent=text;
+            note.classList.toggle('success',ok);
+            if(!id) return;
+            const obj=field.querySelector('[data-item="'+id+'"]');
+            obj.classList.remove('target');
+            if(ok) {
+                obj.classList.add('found');
+                burst(obj);
+                page.querySelector('.trail-stars').replaceWith(progress(run));
+                if(run.combo>1) obj.append(el('span','trail-combo',run.combo+' 连击'));
+                page.querySelector('input').blur();
+            } else obj.classList.add('tried');
+        },
+        dispose() { walker.cancel();page.remove(); },
+    };
+}

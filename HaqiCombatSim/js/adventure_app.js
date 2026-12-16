@@ -452,6 +452,7 @@ function close({silent=false}={}){
     earth.closeAll();
     wordLearning.closeAll();
     state.hanziTicket++;state.hanziIsland?.close();
+    panels.closeTrail();
     nodes.overlay.disposeMap?.();
     panels.closeAtlas();
     battleIntro.close();

@@ -2,8 +2,9 @@ import {createTrailPair} from '../social/star_trail_pair.js';
 import {nextTrailMove, trailTurn} from '../star_trail_pair_core.js';
 import {fetchJson} from '../runtime_data.js';
 import {assetUrl} from '../adventure_media_core.js';
-import {wordLanguage, wordTreeKey} from '../word_lexicon_core.js';
-import {chooseWish, collectWish, finishTrail, matchesSpell, startTrail, trailLine, trailRound, WISHES} from '../star_trail_core.js';
+import {wordTreeKey} from '../word_lexicon_core.js';
+import {chooseWish, collectWish, finishTrail, matchesSpell, pickReplyPart, replyStep, startReply,
+    startTrail, trailLanguages, trailLine, trailRound, TRAIL_LANGUAGES, WISHES} from '../star_trail_core.js';
 import {languageTreeContext, languageTreeStore, watchTreeText} from './language_tree_capture.js';
 import {recordWordPractice} from './language_course.js';
 import {cancelBrowserSpeech, speakBrowserText} from './browser_speech.js';
@@ -40,9 +41,9 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
     let pair, team, poll, lastMessage = 0, finalMoveReceived = false;
     const zone = 'haqi:' + String(save.zone || 'camp').slice(0,48);
     const myTurn = () => !team || trailTurn(run) === team.seat;
-    let language = wordLanguage(save.languageLearning?.target) === 'zh' ? 'zh' : 'en';
+    let {language, native:sourceLanguage} = trailLanguages(save.languageLearning?.native,save.languageLearning?.target);
+    let draft = null;
     let timer, unwatch, busy = false, attempts = 0, assisted = false, pending = null, status = '';
-    const native = () => language === 'en' ? 'zh' : 'en';
     const treeKey = () => wordTreeKey(context.key, language);
     const line = (id, locale = language) => trailLine(resources.data, id, locale);
     const view = makeView(root, {assets, save}, {
@@ -55,7 +56,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
                 return;
             }
             const trail = resources.data.trails[selected];
-            const config = {...resources, trail, album:album[trail.id], wishes:run?.wishes, language, native:native()};
+            const config = {...resources, trail, album:album[trail.id], wishes:run?.wishes, language, native:sourceLanguage};
             close();
             courier.start(config);
         },
@@ -72,7 +73,19 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
             else toast('等一下再说吧。');
         },
         select(index) { selected = index; paint(); },
-        async swap() { language = native(); await loadAlbum(); },
+        async setLanguages(from, to) {
+            if (!current() || run || pair) return;
+            ({language, native:sourceLanguage}=trailLanguages(from,to));
+            cancelBrowserSpeech();
+            await loadAlbum();
+        },
+        compose, piece, sendLetter,
+        cancelLetter() { draft=null; view.closeComposer(); },
+        hintLetter() {
+            if (!draft) return;
+            draft = {...draft, assisted:true};
+            view.edit(draft,true);
+        },
         hint() { assisted = true; },
         lobby:()=>lobby(),
         next() { selected = (selected + 1) % resources.data.trails.length; start(run.mode); },
@@ -87,6 +100,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
         busy = false;
         attempts = 0;
         pending = null;
+        draft = null;
         finalMoveReceived = false;
         assisted = false;
         status = '';
@@ -114,7 +128,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
         run = null;
         pair = createTrailPair({
             server:getContext().gameServerSession, roomId:zone, language, route:selected,
-            onLobby:state=>view.meet({...state, ...resources, selected, language, native:native()}),
+            onLobby:state=>view.meet({...state, ...resources, selected, language, native:sourceLanguage}),
             onPair:({seat, seed, route, peer})=>{
                 selected=route;
                 team={seat, partner:peer.profile};
@@ -134,7 +148,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
                     paint();
                 } else {
                     finalMoveReceived = run.step === WISHES * 2 - 1;
-                    void collect(move.id,false,true);
+                    void collect(move.id,false,true,!!(remote.letters & (1<<run.step)));
                 }
             },
             onLeave(message) {
@@ -178,7 +192,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
         if (!current()) return;
         unwatch?.();
         const round = run && trailRound(run);
-        view.paint({...resources, selected, language, native: native(), album, status, run, round, pending, line, team, myTurn:myTurn(),
+        view.paint({...resources, selected, language, native: sourceLanguage, album, status, run, round, pending, line, team, myTurn:myTurn(),
             courier:!!courier, deliveries, equipped:courier?.equipped()});
         if (round?.target && !pending) {
             const request = round.relay ? 'word' : 'request';
@@ -200,7 +214,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
     }
 
     function listen(text) {
-        if (!speakBrowserText(text, language === 'zh' ? 'zh-CN' : language)) toast('设备暂时无法朗读，可以看文字线索。');
+        if (!speakBrowserText(text,TRAIL_LANGUAGES[language].voice)) toast('设备暂时无法朗读，可以看文字线索。');
     }
 
     function wish(id) {
@@ -218,14 +232,44 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
     }
 
     function submit(text) {
-        if (!current() || busy || !myTurn() || !text.trim()) return;
+        if (!current() || busy || draft || !myTurn() || !text.trim()) return;
         const {target} = trailRound(run);
         if (!target) return;
         if (matchesSpell(text, line(target), language)) collect(target, true);
         else {
             assisted = true;
+            attempts++;
             view.feedback('再试试这个词 · ' + line(target).word, false);
         }
+    }
+
+    function compose() {
+        if (!current() || busy || draft || !run || !myTurn()) return;
+        const {target}=trailRound(run);
+        if (!target) return;
+        draft=startReply(line(target),run.seed+run.step*47);
+        // The reply card shows the picture and a translation. Even if closed,
+        // a subsequent answer is no longer an unaided first choice.
+        assisted=true;
+        view.compose({draft, language, translation:line(target,sourceLanguage).reply, image:resources.items[target]});
+    }
+    function piece(index) {
+        if (!draft || !current() || busy) return;
+        const prior = draft;
+        draft=pickReplyPart(draft,index);
+        if (draft===prior) return;
+        const wrong = draft.mistakes > prior.mistakes;
+        if (wrong) { attempts++; assisted=true; }
+        view.edit(draft,wrong && draft.mistakes>1,wrong);
+    }
+    function sendLetter() {
+        if (!draft || !current() || busy || !myTurn() || !replyStep(draft).ready) return;
+        const {target}=trailRound(run);
+        if (!target || draft.line.reply!==line(target).reply) return;
+        assisted ||= draft.assisted;
+        draft=null;
+        view.closeComposer();
+        void collect(target,false,false,true);
     }
 
     function record(target, spell, id) {
@@ -239,29 +283,30 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
         });
     }
 
-    async function collect(id, spell = false, remote = false) {
-        if (!current() || busy || myTurn() === remote) return;
+    async function collect(id, spell = false, remote = false, letter = false) {
+        if (!current() || busy || draft || myTurn() === remote) return;
         const round = trailRound(run);
         if (round.phase !== 'find' || !round.choices.includes(id)) return;
         const ticket = views;
         busy = true;
         attempts++;
         cancelBrowserSpeech();
-        await view.walk(id, spell);
+        await view.walk(id, spell || letter);
         if (!current() || ticket !== views) return;
         const before = run;
-        run = collectWish(run, id, spell);
+        run = collectWish(run, id, spell, letter && !remote);
         if (run.step === before.step) {
             busy = false;
             assisted = true;
-            view.feedback(line(id).word + ' · ' + line(id, native()).word + '，再找找看！', false, id);
+            view.feedback(line(id).word + ' · ' + line(id, sourceLanguage).word + '，再找找看！', false, id);
             return;
         }
         sound.play('petJoin');
-        pair?.append('+');
+        pair?.append('+',letter && !remote ? before.step : undefined);
         if (!remote) record(id, spell, 'trail:' + receipt + ':' + before.step);
         const response = line(id).reply;
-        view.feedback(response + '  ' + line(id, native()).reply, true, id, run);
+        const sender=letter ? (remote?'语伴回信 · ':'我的回信 · ') : '';
+        view.feedback(sender + response + '  ' + line(id, sourceLanguage).reply, true, id, run);
         const won = run.step === WISHES * 2;
         if (won) {
             const completed = run, trip = receipt;
@@ -284,7 +329,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
             attempts = 0;
             assisted = false;
             paint();
-        }, won && team ? 1800 : round.relay ? 900 : 1450);
+        }, letter ? 2250 : won && team ? 1800 : round.relay ? 900 : 1450);
     }
 
     void init();

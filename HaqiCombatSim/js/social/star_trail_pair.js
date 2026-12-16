@@ -90,9 +90,12 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
         if (!active) lobby();
         return wear();
     }
-    function append(token) {
+    function append(token, letterStep) {
         if (!active || disposed || badge.moves.length>=9 || !/^[0-5+]$/.test(token)) return;
         badge={...badge,moves:badge.moves+token};
+        if (token==='+' && Number.isInteger(letterStep) && letterStep>=0 && letterStep<6) {
+            badge.letters=(badge.letters||0) | (1<<letterStep);
+        }
         wear();
     }
     function dispose() {

@@ -1,15 +1,15 @@
 // Public avatar emblems. No typed text, recordings, account ids or learner records.
-import {trailRound} from './star_trail_core.js';
+import {trailRound, TRAIL_LANGUAGES} from './star_trail_core.js';
 
 export const TRAIL_GREETINGS = [
-    {en:'Hi! Want to play?', zh:'你好！一起玩吗？'},
-    {en:"I'm ready!", zh:'我准备好了！'},
-    {en:'One more time, please.', zh:'请再说一遍。'},
-    {en:'Can you help me?', zh:'能帮帮我吗？'},
-    {en:'Take your time.', zh:'慢慢来。'},
-    {en:'Great job!', zh:'真棒！'},
-    {en:'Thank you!', zh:'谢谢你！'},
-    {en:'See you soon!', zh:'下次见！'},
+    {en:'Hi! Want to play?', zh:'你好！一起玩吗？', ja:'こんにちは！一緒に遊ぶ？', ko:'안녕하세요! 같이 놀까요?'},
+    {en:"I'm ready!", zh:'我准备好了！', ja:'準備できたよ！', ko:'준비됐어요!'},
+    {en:'One more time, please.', zh:'请再说一遍。', ja:'もう一度お願いします。', ko:'한 번 더 말해 주세요.'},
+    {en:'Can you help me?', zh:'能帮帮我吗？', ja:'手伝ってくれる？', ko:'도와줄래요?'},
+    {en:'Take your time.', zh:'慢慢来。', ja:'ゆっくりでいいよ。', ko:'천천히 해도 돼요.'},
+    {en:'Great job!', zh:'真棒！', ja:'よくできたね！', ko:'잘했어요!'},
+    {en:'Thank you!', zh:'谢谢你！', ja:'ありがとう！', ko:'고마워요!'},
+    {en:'See you soon!', zh:'下次见！', ja:'またね！', ko:'또 만나요!'},
 ];
 
 const sessionKey = value => typeof value === 'string' && /^[a-f0-9]{12}$/.test(value);
@@ -18,7 +18,7 @@ const playerId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,96}$/.t
 export function trailBadge(value) {
     if (!value || value.v !== 1 || !sessionKey(value.key)) return null;
     const {key, phase, to, other, route, moves, seq, say, language} = value;
-    if (!['open','ask','duo'].includes(phase) || !['en','zh'].includes(language)
+    if (!['open','ask','duo'].includes(phase) || typeof language!=='string' || !Object.hasOwn(TRAIL_LANGUAGES,language)
         || !Number.isInteger(route) || route < 0 || route > 3
         || !Number.isSafeInteger(seq) || seq < 0 || !Number.isInteger(say)
         || say < 0 || say >= TRAIL_GREETINGS.length) return null;
@@ -26,7 +26,11 @@ export function trailBadge(value) {
     if (phase === 'open') return badge;
     if (!playerId(to) || !sessionKey(other)) return null;
     if (typeof moves !== 'string' || !/^[0-5+]{0,9}$/.test(moves) || (phase === 'ask' && moves)) return null;
-    return {...badge, to, other, moves};
+    // Optional bitset keeps the journal backwards compatible. Never send the
+    // submitted text or the order of the learner's attempts.
+    const letters = value.letters;
+    if (letters!==undefined && (!Number.isInteger(letters) || letters < 0 || letters > 63 || phase!=='duo')) return null;
+    return {...badge, to, other, moves, ...(letters ? {letters} : {})};
 }
 
 export function addressedTo(badge, selfId, key) {

@@ -1,11 +1,50 @@
 // A trail is a short exchange, followed by a relay with the players' three choices.
 import {createRng} from './rng_core.js';
 import {normalizeLearningAnswer} from './learning_language_core.js';
+import {wordLanguage} from './word_lexicon_core.js';
 
 export const WISHES = 3;
+export const TRAIL_LANGUAGES = {
+    zh:{name:'中文', label:'中文', voice:'zh-CN', ask:'你想要什么？'},
+    en:{name:'English', label:'英文', voice:'en-US', ask:'What would you like?'},
+    ja:{name:'日本語', label:'日文', voice:'ja-JP', ask:'何がほしい？'},
+    ko:{name:'한국어', label:'韩文', voice:'ko-KR', ask:'무엇을 원해요?'},
+};
+
+export function trailLanguages(native, target) {
+    const known = value=>Object.hasOwn(TRAIL_LANGUAGES,wordLanguage(value)) && wordLanguage(value);
+    const language = known(target) || 'en';
+    const first = known(native);
+    return {language, native:first && first!==language ? first : language==='zh' ? 'en' : 'zh'};
+}
+
 export function trailLine(data, id, language) {
-    const [word, request, reply] = data.items[id][language];
-    return {word, request, reply};
+    const [word, request, authored] = data.items[id][language];
+    // An authored array groups words or phrases in scripts without spaces.
+    const parts = Array.isArray(authored) ? [...authored] : authored.split(' ');
+    const joiner = Array.isArray(authored) ? '' : ' ';
+    return {word, request, reply:parts.join(joiner), parts, joiner};
+}
+
+export function startReply(line, seed) {
+    const order = createRng(seed).shuffle(line.parts.map((_,i)=>i));
+    if (order.every((n,i)=>line.parts[n]===line.parts[i])) order.push(order.shift());
+    return {line, order, picked:[], mistakes:0, assisted:false};
+}
+
+export function replyStep(state) {
+    const {parts,joiner} = state.line;
+    const phrase = state.picked.map(index=>parts[index]).join(joiner);
+    const ready = state.picked.length === parts.length && phrase===state.line.reply;
+    return {phrase, ready, next:parts[state.picked.length]};
+}
+
+export function pickReplyPart(state, index) {
+    if (!state.order.includes(index) || state.picked.includes(index)) return state;
+    if (state.line.parts[index] !== replyStep(state).next) {
+        return {...state, mistakes:state.mistakes+1, assisted:true};
+    }
+    return {...state, picked:[...state.picked,index]};
 }
 
 export function startTrail(trail, seed, mode, review = [], stickers = []) {
@@ -16,7 +55,7 @@ export function startTrail(trail, seed, mode, review = [], stickers = []) {
         const due = review.find(id => order.includes(id));
         if (due) order.unshift(...order.splice(order.indexOf(due), 1));
     }
-    return {trail, seed, mode, order, wishes: [], step: 0, misses: [], combo: 0, best: 0, spells: 0};
+    return {trail, seed, mode, order, wishes: [], step: 0, misses: [], combo: 0, best: 0, spells: 0, letters:0};
 }
 
 export function trailRound(run) {
@@ -40,13 +79,14 @@ export function chooseWish(run, id) {
     return {...run, wishes: [...run.wishes, id]};
 }
 
-export function collectWish(run, id, spell = false) {
+export function collectWish(run, id, spell = false, letter = false) {
     const round = trailRound(run);
     if (round.phase !== 'find' || !round.choices.includes(id)) return run;
     if (id !== round.target) return {...run, misses: [...new Set([...run.misses, round.target])], combo: 0};
     const wishes = round.relay || run.wishes.length > run.step ? run.wishes : [...run.wishes, id];
     const combo = run.combo + 1;
-    return {...run, wishes, step: run.step + 1, combo, best: Math.max(combo, run.best), spells: run.spells + Number(spell)};
+    return {...run, wishes, step: run.step + 1, combo, best: Math.max(combo, run.best),
+        spells: run.spells + Number(spell), letters:run.letters+Number(letter)};
 }
 
 export function matchesSpell(text, line, language) {

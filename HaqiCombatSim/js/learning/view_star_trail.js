@@ -5,7 +5,8 @@ import {createCloseButton} from '../ui/controls.js';
 import {guidePet} from '../companion_guide_core.js';
 import {petPortrait} from '../views/adventure/view_adventure_pets.js';
 import {facingToward} from '../hero_pose_core.js';
-import {WISHES} from '../star_trail_core.js';
+import {WISHES, TRAIL_LANGUAGES} from '../star_trail_core.js';
+import {openTrailComposer,showTrailLanguages} from './view_trail_letters.js';
 
 export function trailStar() {
     const star = svgEl('svg', {viewBox:'0 0 40 40', 'aria-hidden':true, class:'trail-star'});
@@ -96,7 +97,7 @@ export function createTrailView(root, {assets,save}, cb) {
     const social=createTrailSocialView(page,assets,save,cb);
     const pet=() => petPortrait(assets,guidePet(save,assets.content),0,92);
     const exit=()=>createCloseButton(cb.close,'退出星愿寻宝');
-    let clue, note, field, current, picking=false;
+    let clue, note, field, current, composer, picking=false;
     function notice(text, ...controls) {
         page.replaceChildren(el('div','trail-paper trail-notice',exit(),el('p','',text),controls));
     }
@@ -104,7 +105,8 @@ export function createTrailView(root, {assets,save}, cb) {
     function lobby(m) {
         const {data, selected, album, items, backgrounds}=m;
         const trail=data.trails[selected];
-        const language = button(m.language==='en'?'中文 → English':'English → 中文',cb.swap,'trail-chip');
+        const language = button(TRAIL_LANGUAGES[m.native].name+' → '+TRAIL_LANGUAGES[m.language].name,
+            ()=>showTrailLanguages(page,m,cb),'trail-chip');
         language.title='切换本次寻宝语言';
         const head=el('header','trail-header',el('div','trail-brand',trailStar(),'星愿寻宝'),language,exit());
         const routes=el('div','trail-routes');
@@ -220,11 +222,11 @@ export function createTrailView(root, {assets,save}, cb) {
         input.maxLength=90;
         input.autocomplete='off';
         input.spellcheck=false;
-        input.placeholder='输入'+(m.language==='en'?'英文':'中文')+'单词或整句（可选）';
+        input.placeholder='输入'+TRAIL_LANGUAGES[m.language].label+'单词或整句（可选）';
         input.setAttribute('aria-label',input.placeholder);
         const cast=el('button','primary','施法');
         cast.type='submit';
-        const form=el('form','trail-spell',input,cast);
+        const form=el('form','trail-spell',input,cast,button('拼句回信',cb.compose,'trail-chip'));
         form.onsubmit=e=>{e.preventDefault();cb.submit(input.value);};
         if (watching) note.textContent='等语伴捡到宝物，也可以说句话鼓励对方。';
         page.append(bubble,field,el('div','trail-footer',note,watching?null:form));
@@ -240,7 +242,7 @@ export function createTrailView(root, {assets,save}, cb) {
             el('small','',line(id,native).word)],()=>cb.listen(line(id).reply),'trail-pick'));
         page.append(el('div','trail-paper trail-victory',prize,el('h1','',trail.badge+' · 六星达成'),
             el('p','',trail.ending),el('strong','',trail.thanks[language]),finds,
-            el('p','trail-stats','最佳连击 × '+run.best+'　施法 '+run.spells+' 次　贴纸 '+m.album[trail.id].stickers.length+' / 6'),
+            el('p','trail-stats','最佳连击 × '+run.best+'　施法 '+run.spells+' 次　回信 '+run.letters+' 封　贴纸 '+m.album[trail.id].stickers.length+' / 6'),
             el('div','trail-actions',run.mode==='online' ? button('返回星愿地图',cb.lobby,'primary') :
                 [button('再玩一次',()=>cb.start(run.mode),'secondary'),button('下一站',cb.next,'primary')],
                 m.courier && button('星光快递',cb.deliver,'secondary'))));
@@ -257,6 +259,15 @@ export function createTrailView(root, {assets,save}, cb) {
 
     return {
         message:social.message,
+        compose(options) {
+            composer=openTrailComposer(page,options,sprite(options.image),cb);
+        },
+        closeComposer() {
+            const open=composer;
+            composer=null;
+            open?.close();
+        },
+        edit:(...args)=>composer?.edit(...args),
         meet(m) {
             current=null;
             social.clear();

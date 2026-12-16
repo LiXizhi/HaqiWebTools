@@ -5,6 +5,7 @@ import {clearSegment, distance} from '../js/adventure_world_core.js';
 import {buildWordIndex, canonicalWord, parseWordLexicon} from '../js/word_lexicon_core.js';
 import {courierLine, courierRound, courierSites, finishCourier, projectCourierSites, startCourier, visitCourierSite} from '../js/star_courier_core.js';
 import {createCourierEffect} from '../js/adventure/renderer/star_courier_pass.js';
+import {TRAIL_LANGUAGES} from '../js/star_trail_core.js';
 
 const file = name=>readFileSync(new URL('../data/adventure/'+name,import.meta.url),'utf8');
 const data = JSON.parse(file('star-trail.json'));
@@ -25,7 +26,7 @@ test('each delivery reuses a family discovery, then asks for an illustrated anim
         assert.equal(new Set(r.choices).size,3);
         assert.ok(r.choices.includes(r.target));
         assert.equal(visitCourierSite(run,'unknown'),run);
-        for(const language of ['en','zh']) {
+        for(const language of Object.keys(TRAIL_LANGUAGES)) {
             const line = courierLine(data,r,language);
             assert.ok(line.request.toLowerCase().includes(line.word));
             assert.ok(line.request.toLowerCase().includes(data.items[r.item][language][0]));
@@ -51,7 +52,7 @@ test('each delivery reuses a family discovery, then asks for an illustrated anim
 });
 
 test('all delivery friends have game art and a canonical entry for comprehension',()=>{
-    for(const language of ['en','zh']) {
+    for(const language of Object.keys(TRAIL_LANGUAGES)) {
         const index=buildWordIndex(parseWordLexicon(file('locale/word_'+language+'.txt'),language));
         for(const f of Object.values(data.courier.friends)) {
             assert.ok(pets[f.art]?.art?.cdn);
@@ -60,6 +61,12 @@ test('all delivery friends have game art and a canonical entry for comprehension
             assert.ok(f[language][1].length);
         }
     }
+});
+
+test('Korean delivery requests select the object particle for each noun',()=>{
+    const line=item=>courierLine(data,{item,phase:'give',friend:'cat'},'ko').request;
+    assert.equal(line('apple'),'사과를 고양이에게 가져다주세요.');
+    assert.equal(line('pencil'),'연필을 고양이에게 가져다주세요.');
 });
 
 test('delivery beacons stay separated, on screen, and reachable by walking in different viewports',()=>{

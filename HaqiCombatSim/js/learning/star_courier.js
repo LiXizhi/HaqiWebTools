@@ -1,5 +1,6 @@
 import {distance} from '../adventure_world_core.js';
 import {wordTreeKey} from '../word_lexicon_core.js';
+import {TRAIL_LANGUAGES} from '../star_trail_core.js';
 import {courierLine, courierRound, courierSites, finishCourier, startCourier, visitCourierSite} from '../star_courier_core.js';
 import {cancelBrowserSpeech, speakBrowserText} from './browser_speech.js';
 import {languageTreeContext, languageTreeStore, watchTreeText} from './language_tree_capture.js';
@@ -55,7 +56,7 @@ export function createStarCourier({canvas, getContext, requestPath, toast, sound
             },
             listen() {
                 if (!active() || !game.line) return;
-                if (!speakBrowserText(game.line.request,config.language === 'zh'?'zh-CN':config.language)) toast('当前设备暂时不能朗读。');
+                if (!speakBrowserText(game.line.request,TRAIL_LANGUAGES[config.language].voice)) toast('当前设备暂时不能朗读。');
             },
             again:()=>start({...config, wishes:null}),
             equip:()=>equip(config.trail.id),

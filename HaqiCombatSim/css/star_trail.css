@@ -182,3 +182,53 @@
  .trail-neighbor,.trail-self{font-size:14px;padding:6px}
  .trail-neighbor button{padding-inline:10px}
 }
+
+/* Language exchange and authored replies. Native dialog focus stays inside
+   the letter until it is sent or dismissed. */
+.star-trail .trail-popup{overflow:visible;width:min(580px,95vw);max-width:95vw;max-height:94dvh;padding:0;border:none;border-radius:28px;background:none;outline:none}
+.trail-popup::backdrop{background:#071d32ab;backdrop-filter:blur(3px)}
+.trail-popup .trail-paper{max-height:94dvh;width:100%;padding:16px 22px 24px;gap:16px;align-items:stretch}
+.trail-popup .trail-header{padding-bottom:10px;border-bottom:1px solid #bb8d577a}
+.trail-popup .trail-header h2{font-size:24px}
+.trail-popup .trail-language-row{display:grid;gap:8px;text-align:left}
+.trail-languages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.trail-languages .trail-language-option{min-height:50px;padding:6px;font-size:16px;border:1px solid #bb9664;background:#fffaf0;box-shadow:0 3px 0 #b78243;border-radius:15px;color:#623f20;font-weight:700}
+.trail-languages .trail-language-option[aria-pressed=true]{background:#16655d;color:#fff4c2;box-shadow:0 0 0 2px #ffc459,0 4px 0 #a66926;border-color:#95541e}
+.trail-lobby .trail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}
+.trail-prompt{display:flex;align-items:center;gap:15px;text-align:left}
+.trail-prompt .trail-sprite{flex:none;width:72px}
+.trail-prompt strong{font-size:clamp(18px,3dvh,25px);color:#1a544d}
+.trail-prompt p{margin-top:5px;font-size:16px}
+.trail-letter{position:relative;display:grid;place-items:center;min-height:86px;padding:15px 22px;font-size:clamp(22px,3.7dvh,34px);font-weight:800;line-height:1.3;overflow-wrap:anywhere;color:#23574e;border-radius:12px;box-shadow:inset 0 0 0 6px #fffbec,0 3px 5px #76562a33;background:linear-gradient(#fffcf0,#fff7db) padding-box,repeating-linear-gradient(-50deg,#2e8584 0 10px,#fff5de 10px 20px,#db6944 20px 30px,#fff5de 30px 40px) border-box;border:5px solid transparent}
+.trail-letter:empty:before{content:"…";font-size:32px;color:#a6855b}
+.trail-letter.sealed:after{content:'好';position:absolute;right:6px;top:-10px;rotate:12deg;display:grid;place-items:center;color:#aa431e;border-radius:50%;width:36px;height:36px;font-size:18px;background:#fff2ca;border:3px double #cb6137}
+.trail-word-tray,.trail-letter-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:9px}
+.star-trail .trail-piece{border:2px solid #af783f;box-shadow:0 4px 0 #a96b36;background:linear-gradient(#fffdf3,#ffedc0);padding:8px 14px;border-radius:14px;font-size:clamp(17px,2.7dvh,23px);font-weight:800;color:#593a20;min-height:48px}
+.star-trail .trail-piece:disabled{opacity:.38;box-shadow:none;translate:0 3px}
+.star-trail .trail-piece:is(.suggested,:hover):enabled{background:#276e64;color:#fff6d3;border-color:#25564d;box-shadow:0 4px 0 #14423b,0 0 0 3px #fbc34e}
+.trail-instruction{color:#825021;font-size:15px}
+.trail-letter-actions button{flex:1;min-width:70px;min-height:46px}
+.trail-letter-actions button.primary{flex:2}
+.star-trail .trail-spell button{min-width:76px}
+.star-trail .trail-spell .trail-chip{background:linear-gradient(#2a6165,#184650);border-radius:25px;min-width:106px}
+@media(max-width:650px){
+    .trail-popup .trail-paper{gap:14px;padding:14px}
+    .trail-popup .trail-languages{grid-template-columns:repeat(2,1fr)}
+    .trail-prompt .trail-sprite{width:56px}
+    .trail-prompt p{font-size:14px}
+    .trail-letter-actions button{font-size:14px;padding-inline:9px}
+    .star-trail .trail-spell button{min-width:53px;padding:4px 8px;font-size:14px}
+    .star-trail .trail-spell .trail-chip{min-width:82px}
+    .trail-spell input::placeholder{font-size:12px}
+}
+@media(max-height:540px){
+    .trail-popup .trail-paper{gap:8px;padding:8px 14px 14px}
+    .trail-popup .trail-header{padding:0;border:0}
+    .trail-popup .trail-header h2{font-size:18px}
+    .trail-popup .trail-languages{grid-template-columns:repeat(4,1fr)}
+    .trail-popup .trail-languages button{min-height:36px;font-size:14px}
+    .trail-prompt .trail-sprite{width:42px}
+    .trail-prompt p,.trail-instruction{margin:0;font-size:14px}
+    .trail-letter{min-height:55px;padding:5px 12px;font-size:19px}
+    .star-trail .trail-piece,.trail-letter-actions button{min-height:36px;padding-block:4px}
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createTrailPair} from '../js/social/star_trail_pair.js';
 import {startTrail, trailRound, chooseWish, collectWish} from '../js/star_trail_core.js';
-import {trailBadge, nextTrailMove, trailTurn} from '../js/star_trail_pair_core.js';
+import {trailBadge, nextTrailMove, trailTurn, TRAIL_GREETINGS} from '../js/star_trail_pair_core.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/adventure/star-trail.json',import.meta.url)));
 function island() {
@@ -44,6 +44,11 @@ test('emblems are a bounded allowlist with no chat text, speech transcript or le
     assert.deepEqual(trailBadge({...badge,text:'draft',name:'name',words:['hi'],to:'123',moves:'1'}),badge);
     const pair={...badge,phase:'duo',other:'123456789abc',to:'haqi_partner',moves:'5+2+3++++'};
     assert.deepEqual(trailBadge(pair),pair);
+    for(const language of ['ko','ja','zh','en']) {
+        assert.ok(TRAIL_GREETINGS.every(g=>g[language]?.length));
+        assert.deepEqual(trailBadge({...pair,language,letters:33}),{...pair,language,letters:33});
+    }
+    for(const letters of [64,-1,'1',1.5]) assert.equal(trailBadge({...pair,letters}),null);
     for (const bad of [{v:0},{phase:'other'},{seq:-1},{route:'3'},{route:4},{key:null},{to:' '},{moves:'1'.repeat(10)},
         {moves:'abc'},{phase:'ask',moves:'3'},{other:[]},{say:8},{language:'unsupported'}]) {
         assert.equal(trailBadge({...pair,...bad}),null);
@@ -63,6 +68,9 @@ test('invitations need two different choices, share one seed across languages, a
     assert.equal(b.pair.say(5),true);
     assert.equal(b.pair.say(4),false);
     assert.equal(b.pair.say(1.5),false);
+    b.pair.append('2');
+    b.pair.append('+',0);
+    assert.equal(badges.get('b').letters,1);
     a.pair.tick();assert.equal(a.updates.at(-1).badge.say,5);
     b.pair.dispose();a.pair.tick();assert.ok(a.left);assert.equal(badges.has('a'),false);
 });

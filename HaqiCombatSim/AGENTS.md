@@ -1,8 +1,14 @@
 # AGENTS.md — `web/HaqiCombatSim/`
 
+**《魔法哈奇·初心之旅》的游戏主入口是 [Haqi.html](Haqi.html)。** `HaqiCombatSim` 是沿用的历史项目名。用户要求启动、预览或截图时，默认进入完整的 2D 角色扮演游戏。
+
+- 在本目录运行 `npm run dev`，或构建后运行 `npm run preview`，打开 `/Haqi.html`。
+- 用户要看游戏实景时，进入游戏世界后再截图。没有存档时可用本地访客进入魔法营地。
+- `HaqiCombatSim.html` 仅用于战斗模拟和数值验证。
+
 服务器操作前先读 [SSH配置入口](docs/ssh-setup.md)，再读独立 HaqiGameServerLite 仓库的 `docs/ssh-setup.md`。每台新电脑先建立并验证统一 `haqi-us1` 别名及独立密钥；优先复用已有配置，不重复索要可用登录方式，不在仓库保存密码或私钥（用户约定，2026-10-24）。
 
-魔法哈奇 2D 网页战斗模拟器与 `Haqi.html` 单人冒险。父级规则见 [/AGENTS.md](../../AGENTS.md)；本目录是独立的纯前端 H5 子项目，**不适用** NPL 的 `NPL.load` / `commonlib.gettable` 规则。
+父级规则见 [web/AGENTS.md](../AGENTS.md)。本目录是独立的纯前端 H5 子项目，**不适用** NPL 的 `NPL.load` / `commonlib.gettable` 规则。
 
 ## 先读什么
 
@@ -102,7 +108,7 @@ Three.js 两种版本二选一，插件必须匹配所选版本；当前 Canvas 
 - 卡牌美术约定（2026-09-18）：新技能主体和专属动作图集以100KB为预算，当前打包器严格限制为100,000字节；卡牌背景仍严格小于24,000字节。其他资源保持原200,000字节上限。使用 `scripts/prepare_skill_art.py` 准备共享格图，并核验 `data/adventure/skill-art.json` 的来源、哈希、格号和CDN。
 
 - `npm test`（`node --test tests/`）：公式回归、确定性、冒烟。
-- 浏览器打开 `HaqiCombatSim.html`：对战页能完整打完一场 1v1；批量页 1v1 × 五系 × 200 场能出矩阵。
+- 验证战斗模拟器时，打开 `HaqiCombatSim.html`，确认对战页能完整打完一场 1v1，批量页 1v1 × 五系 × 200 场能出矩阵。
 - 改动引擎后，在 `docs/qa-report.md` 追加一条验证记录。
 
 ## 用户存储分层（2026-09-25 用户更新）

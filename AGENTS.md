@@ -1,5 +1,9 @@
 # AGENTS.md — web/
 
+## 魔法哈奇游戏主入口
+
+**启动、预览或截图时，默认打开 [HaqiCombatSim/Haqi.html](HaqiCombatSim/Haqi.html)。** 即使用户用历史项目名「HaqiCombatSim」或「Haqi Combat Sim」称呼游戏，也按完整的 2D 角色扮演游戏处理。仅在验证战斗模拟器或数值时使用 `HaqiCombatSim.html`。
+
 ## 分支与提交约定（用户更新，2026-09-19）
 
 - 本目录是独立的 Git 仓库 `LiXizhi/HaqiWebTools`。

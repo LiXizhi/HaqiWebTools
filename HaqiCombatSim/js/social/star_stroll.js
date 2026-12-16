@@ -53,7 +53,7 @@ export function createStarStroll({canvas,getContext,requestPath,join,toast,sound
         const learner=languageTreeContext();
         const {resources,language,native,pair,selected}=session;
         const g=game={
-            session,pair,world,roleEpoch,language,native,key:learner?.key,epoch:learner?.epoch,
+            session,pair,world,roleEpoch,language,native,key:learner?.key,epoch:learner?.epoch,selected:session.partner,
             data:resources.data,muted:new Set(),answered:new Map(),stars:0,lastPoll:0,receipt:crypto.randomUUID(),attempt:0,
         };
         const line=(card,locale=language)=>strollLine(g.data,card,locale);

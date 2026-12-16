@@ -71,14 +71,14 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
             else if (remote.phase === 'ask' && selfId > partner.id) begin(partner,1);
         } else if (remote.phase !== 'open') reopen('对方已与其他人组队。');
     }
-    function invite(id,key) {
+    function invite(id,key,usePeerRoute=false) {
         if (disposed || badge.phase !== 'open') return;
         const peer = peers.find(p=>p.id===id && p.profile.trail.key===key);
         if (!peer) return;
         const remote = peer.profile.trail;
         if (remote.phase === 'ask' && addressedTo(remote,selfId,badge.key)) begin(peer,1);
         else if (remote.phase === 'open') {
-            badge={...badge,phase:'ask',to:id,other:key,moves:''};
+            badge={...badge,phase:'ask',route:usePeerRoute?remote.route:badge.route,to:id,other:key,moves:''};
             wear();
             lobby();
         }

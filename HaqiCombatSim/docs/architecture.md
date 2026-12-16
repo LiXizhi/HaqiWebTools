@@ -25,6 +25,10 @@ flowchart TB
     Garden --> GardenView["learning/view_star_garden · 点击或拖动连字、输入与开花"]
     Garden <--> Tree
     Trail --> Pair["social/star_trail_pair · 自愿加入、邀请和接受"]
+    Trail --> Meet["star_meeting_core · 临时会合码与同岛匹配"]
+    Meet -->|玩家看过目的地并确认| Trip["social/trail_meeting · 等待入场、换岛、回到语伴名单"]
+    Trip -->|换服| Presence
+    Trip -->|原有旅行与低等级确认| Ctrl
     Pair --> PairLogic["star_trail_pair_core · 限定短句、轮次和动作"]
     Pair <-->|同岛公开徽记| Presence["adventure_game_server / adventure_presence_core · 当前连接"]
     Presence --> Beacon["actor_pass · 等待语伴标记"]

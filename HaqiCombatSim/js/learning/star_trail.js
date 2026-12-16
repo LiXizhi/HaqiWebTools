@@ -1,4 +1,6 @@
 import {createTrailPair} from '../social/star_trail_pair.js';
+import {goToMeeting} from '../social/trail_meeting.js';
+import {findMeeting,meetingLink,parseMeeting} from '../star_meeting_core.js';
 import {nextTrailMove, trailTurn} from '../star_trail_pair_core.js';
 import {fetchJson} from '../runtime_data.js';
 import {assetUrl} from '../adventure_media_core.js';
@@ -31,7 +33,8 @@ async function trailResources(mode) {
     return {data, items, backgrounds};
 }
 
-export function openStarTrail({root, getContext, close, toast, sound, courier, stroll, load = trailResources, makeView = createTrailView}) {
+export function openStarTrail({root, getContext, close, toast, sound, courier, stroll, travel, arrive, arrival,
+    load = trailResources, makeView = createTrailView}) {
     const {assets, save, world, roleEpoch} = getContext();
     const context = languageTreeContext();
     const current = () => {
@@ -39,12 +42,13 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         return !dead && ctx.stage === 'world' && ctx.panel === 'star-trail' && ctx.world === world
             && ctx.roleEpoch === roleEpoch && context?.key === learner?.key && context?.epoch === learner?.epoch;
     };
-    let dead = false, resources, run, receipt, selected = 0, album = {}, views = 0;
+    let dead = false, resources, run, receipt, selected = arrival?.selected || 0, album = {}, views = 0;
     let deliveries = {}, scores = {}, activity;
     let pair, team, poll, lastMessage = 0, finalMoveReceived = false;
     const zone = 'haqi:' + String(save.zone || 'camp').slice(0,48);
     const myTurn = () => !team || trailTurn(run) === team.seat;
-    let {language, native:sourceLanguage} = trailLanguages(save.languageLearning?.native,save.languageLearning?.target);
+    let {language, native:sourceLanguage} = trailLanguages(arrival?.native??save.languageLearning?.native,arrival?.language??save.languageLearning?.target);
+    let meeting=arrival?.meeting || parseMeeting(globalThis.location?.hash), waiting, lookup;
     let draft = null;
     let timer, unwatch, busy = false, attempts = 0, assisted = false, pending = null, status = '';
     const treeKey = () => wordTreeKey(context.key, language);
@@ -52,9 +56,29 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
     const view = makeView(root, {assets, save}, {
         close, start, wish, collect:(id,spell)=>collect(id,spell), submit, listen,
         meet,
+        find(code) {
+            if (!current() || !waiting || !pair) return;
+            const parsed=parseMeeting(code);
+            if (!parsed) {view.badCode();return;}
+            meeting=parsed;
+            showLobby(waiting);
+        },
+        all() {
+            meeting=null;
+            if (globalThis.location?.hash?.startsWith('#haqi-meet=')) {
+                history.replaceState(history.state,'',location.pathname+location.search);
+            }
+            if (waiting) showLobby(waiting);
+        },
+        go:goToFriend,
+        async copy(value) {
+            if (!current() || !lookup || !value) return false;
+            try {await navigator.clipboard.writeText(value);return true;}
+            catch {return false;}
+        },
         stroll() {
             if (!current() || !pair || team || !stroll) return;
-            const session={pair,resources,album,scores,deliveries,language,native:sourceLanguage,selected,zone};
+            const session={pair,resources,album,scores,deliveries,language,native:sourceLanguage,selected,zone,partner:lookup?.peer?.id};
             pair=null;
             close();
             stroll.start(session);
@@ -78,7 +102,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             courier.equip(courier.equipped()===key?null:key);
             close();
         },
-        invite:(id,key)=>pair?.invite(id,key),
+        invite:(id,key)=>pair?.invite(id,key,lookup?.peer?.id===id),
         cancel:()=>pair?.cancel(),
         say(index) {
             if (pair?.say(index)) view.message(index,true);
@@ -132,6 +156,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         clearInterval(poll);
         pair?.dispose();
         pair = team = null;
+        waiting = lookup = null;
         lastMessage = 0;
     }
 
@@ -143,10 +168,34 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         paint();
     }
 
+    function showLobby(state) {
+        waiting=state;
+        lookup=findMeeting(state,save.zone,meeting);
+        const link=meetingLink(globalThis.location?.href,lookup.mine);
+        const local=['localhost','127.0.0.1','[::1]'].includes(globalThis.location?.hostname);
+        view.meet({...state, ...resources, ...lookup, link, local, selected, language, native:sourceLanguage,
+            stroll:!!stroll && !world.isDungeon && !world.isEarth});
+    }
+
+    async function goToFriend() {
+        if (!current() || !pair || !lookup?.travel || !meeting || busy) return;
+        disconnect();
+        reset();
+        busy=true;
+        const ticket=views;
+        const valid=()=>current() && ticket===views;
+        view.travelling(meeting);
+        try {
+            if (await goToMeeting({meeting,getContext,current:valid,travel,arrive,preferences:{language,native:sourceLanguage,selected}})
+                && valid()) meet();
+        } catch (error) {
+            if (valid()) {meet();toast(error.message);}
+        }
+    }
+
     function pairEvents() {
         return {
-            onLobby:state=>view.meet({...state, ...resources, selected, language, native:sourceLanguage,
-                stroll:!!stroll && !world.isDungeon && !world.isEarth}),
+            onLobby:showLobby,
             onPair:({seat, seed, route, peer})=>{
                 selected=route;
                 team={seat, partner:peer.profile};
@@ -221,6 +270,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         try {
             resources = await load(assets.mode);
             if (current()) await loadAlbum();
+            if (arrival && current()) meet();
         } catch { if (current()) view.failed(); }
     }
 
@@ -229,7 +279,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         unwatch?.();
         const round = run && trailRound(run);
         view.paint({...resources, selected, language, native: sourceLanguage, album, status, run, round, pending, line, team, myTurn:myTurn(),
-            courier:!!courier, deliveries, equipped:courier?.equipped()});
+            courier:!!courier, deliveries, equipped:courier?.equipped(),meeting});
         if (round?.target && !pending) {
             const request = round.relay ? 'word' : 'request';
             if (run.mode === 'family' && !round.relay) return;

@@ -131,12 +131,13 @@ export function createTrailView(root, {assets,save}, cb) {
         const actions=el('div','trail-actions',
             button('和抱抱龙出发',()=>cb.start('solo'),'primary'),
             button('同屏双人 · 轮流说',()=>cb.start('family'),'secondary'),
-            button('在线语伴',cb.meet,'secondary'),
+            button(m.meeting?'在线语伴 · 去会合':'在线语伴',cb.meet,m.meeting?'primary':'secondary'),
             m.courier && button('星光快递',cb.deliver,'secondary'));
         actions.append(button([trailStar(),el('b','','星光飞毯'),el('span','','双人同时玩')],cb.fly,'flight-entry'),
             button([sprite(items.sunflower),el('b','','萤火花园'),el('span','','每日拼词')],cb.grow,'garden-entry'));
         page.replaceChildren(el('div','trail-paper trail-lobby',head,routes,intro,shelf,actions,
-            el('small','trail-help',m.status || '点图寻宝，拼词施法。双人时，一人说线索，一人找宝物。')));
+            el('small','trail-help',m.status || (m.meeting?'会合地点 · 游戏服 '+m.meeting.instanceId+'　'+m.meeting.name+'　点「在线语伴」确认。':
+                '点图寻宝，拼词施法。双人时，一人说线索，一人找宝物。'))));
     }
 
     function progress(run) {
@@ -261,6 +262,8 @@ export function createTrailView(root, {assets,save}, cb) {
 
     return {
         message:social.message,
+        badCode:social.badCode,
+        travelling:meeting=>notice('正在前往游戏服 '+meeting.instanceId+' · '+meeting.name+'…'),
         activityRoot(kind) {
             current=null;
             page.dataset.phase=kind;

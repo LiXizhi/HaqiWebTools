@@ -152,6 +152,35 @@
 .trail-neighbors{width:100%;display:grid;gap:8px;max-height:36dvh;overflow:auto}
 .trail-wait{color:#735326;padding:18px;background:#f4dfb5;border-radius:18px}
 .trail-neighbor button{flex:none;min-height:44px}
+.trail-ticket,.trail-finder,.trail-meeting-found{display:grid;width:100%;gap:10px;align-items:center;grid-template-columns:minmax(0,1fr) auto}
+.trail-ticket,.trail-meeting-found{border:2px solid #44877a;color:#134e50;text-align:left;padding:12px 14px;border-radius:20px;background:linear-gradient(#ebfff2,#c6eee0)}
+.trail-ticket{grid-template-columns:minmax(0,1fr) minmax(185px,1.3fr) auto;background:linear-gradient(#224d63,#18324c);border-color:#df9c44;color:#fff1ce}
+.trail-ticket>div:first-child,.trail-meeting-found>div:first-child{display:grid;gap:2px;line-height:1.4}
+.trail-ticket>div:first-child small{color:#bfe9ed;font-size:12px}
+.trail-ticket-buttons{display:flex;gap:6px}
+.trail-ticket-buttons button,.trail-finder button{padding-inline:12px;font-size:14px;min-height:40px;white-space:nowrap}
+.trail-finder input,.trail-ticket input{min-width:0;width:100%;padding:10px 12px;border:2px solid #d4a46d;border-radius:17px;background:#fffbed;color:#22444d;font-size:16px}
+.trail-ticket input{color:#ffdc77;background:#0b2540;font:700 19px/1.3 ui-monospace,monospace;border:1px dashed #ffe099;text-align:center;letter-spacing:.5px;padding-inline:4px}
+.trail-ticket input.compact{font-size:16px;letter-spacing:0}
+.trail-meeting-found>small,.trail-code-warning{grid-column:1/-1}
+.trail-code-warning{font-weight:bold;color:#994117}
+.trail-code-warning:empty{display:none}
+@media(max-width:635px){
+ .trail-ticket{grid-template-columns:1fr auto;gap:8px}
+ .trail-ticket input{grid-row:2;grid-column:1/-1}
+ .trail-meeting-found,.trail-ticket{padding:9px 10px}
+ .trail-meeting-found>div:first-child{font-size:14px}
+ .trail-ticket-buttons button,.trail-finder button{padding:4px 9px;font-size:14px}
+ .trail-finder input{font-size:16px;padding-inline:8px}
+ .trail-meet{gap:9px;line-height:1.4}
+ .trail-meet .trail-neighbors{max-height:28dvh}
+}
+@media(max-width:375px){
+ .trail-meeting-found{grid-template-columns:1fr;gap:6px}
+ .trail-ticket>div:first-child small{font-size:11px}
+ .trail-meeting-found>div:first-child{display:flex;justify-content:space-between}
+ .trail-ticket-buttons button,.trail-finder button{padding-inline:7px;font-size:13px}
+}
 .trail-social{position:absolute;right:18px;bottom:max(16px,env(safe-area-inset-bottom));z-index:6;justify-content:end}
 .trail-partner,.trail-speech{background:#113841f2;border:2px solid #e4b565;color:#fff1c7;font-weight:700;border-radius:26px;padding:0 14px 0 4px;box-shadow:0 4px 12px #14313c4d}
 .trail-partner span{max-width:130px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}

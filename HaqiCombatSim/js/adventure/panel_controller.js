@@ -82,6 +82,7 @@ export function createPanelController(options) {
 
     let atlasView = null;
     let starTrail = null;
+    let trailArrival = null;
     let selectedQuestId = null;
     let pinJournalQuest = false;
     let returnPanel = null;
@@ -145,7 +146,12 @@ export function createPanelController(options) {
         if (['equipment','inventory'].includes(panel) && ctx.equipmentView?.tab === 'hunt') void opening?.drainForestPractice?.();
         if (panel === 'star-trail') {
             starTrail ??= openStarTrail({root:nodes.overlay, getContext, close, toast, sound:spellSound,
-                courier:options.starCourier, stroll:options.starStroll});
+                courier:options.starCourier, stroll:options.starStroll, travel, arrival:trailArrival,
+                arrive(next) {
+                    trailArrival=next;
+                    try {openPanel('star-trail');}
+                    finally {trailArrival=null;}
+                }});
             return;
         }
         if (panel === 'camp-arrival') {

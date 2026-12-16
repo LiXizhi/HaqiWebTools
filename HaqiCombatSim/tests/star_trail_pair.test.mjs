@@ -75,6 +75,20 @@ test('invitations need two different choices, share one seed across languages, a
     b.pair.dispose();a.pair.tick();assert.ok(a.left);assert.equal(badges.has('a'),false);
 });
 
+test('a visitor can invite the host to their advertised route and still needs acceptance',()=>{
+    const {a,b,badges}=island();
+    b.pair.tick();
+    b.pair.invite(a.id,badges.get(a.id).key,true);
+    a.pair.tick();
+    assert.equal(a.team,undefined);
+    assert.equal(b.team,undefined);
+    assert.equal(badges.get('b').route,3);
+    a.invite(b);b.pair.tick();
+    assert.equal(a.team.route,3);
+    assert.equal(b.team.route,3);
+    assert.equal(a.team.seed,b.team.seed);
+});
+
 test('cancel rotates the lobby key, preventing stale acceptance and instance transfer',()=>{
     const {a,b,badges}=island();
     a.invite(b);b.pair.tick();

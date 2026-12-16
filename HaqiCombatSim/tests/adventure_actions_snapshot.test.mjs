@@ -58,6 +58,14 @@ function runScenarios() {
     const record = (name, fn) => {
         const save = createAdventure(content, { school: 'fire', seed: 530 });
         const result = fn(save);
+        // These actions create the opening companion with its level-one
+        // support deck. The four slots are specific to this species.
+        if (['npc-purchase', 'hatch', 'feed'].includes(name)) {
+            assert.deepEqual(save.pets.legacy_gululu.deck, [
+                { key: 'Life_SingleHeal_Level0', count: 3 },
+                { key: 'Life_SingleAttack_Level1', count: 1 },
+            ]);
+        }
         out[name] = hash({ result, save });
     };
 
@@ -319,7 +327,7 @@ const GOLDEN = {
     'camp-detour': '22a5ec3842c0179b',
     'forest-commission': '2fc154831722883d',
     'language-complete': '1e875c7cfb96bdd7',
-    'npc-purchase': '3a501fbfd77d7137',
+    'npc-purchase': '7fcda8c01c85b2c2',
     // A dated catch also initializes the daily bounty ledger; catch rewards are unchanged.
     fish: 'f6d5e8ad7c910426',
     'stamina-potion': 'f5c2d49baaf9a6bd',
@@ -344,8 +352,8 @@ const GOLDEN = {
     'mount-gem': '438cd9d0a6b53011',
     'remove-gems': '2838f54f6c613965',
     upgrade: '01d33d96283575f8',
-    hatch: 'b77fe4cf5a2a7291',
-    feed: '7a931b48cb5b9d19',
+    hatch: 'ef0de38a9f451112',
+    feed: 'c14645d2feb76088',
     deck: 'f798713f169d10aa',
     'deck-layouts': 'f798713f169d10aa',
     travel: 'b9fb9ed26ea65e8b',

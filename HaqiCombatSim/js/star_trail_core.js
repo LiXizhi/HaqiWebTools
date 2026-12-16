@@ -47,7 +47,7 @@ export function pickReplyPart(state, index) {
     return {...state, picked:[...state.picked,index]};
 }
 
-export function startTrail(trail, seed, mode, review = [], stickers = []) {
+export function startTrail(trail, seed, mode, review = [], stickers = [], swap = false) {
     const order = createRng(seed).shuffle([...trail.items]);
     if (mode === 'solo') {
         // Bring back a missed word first. The other two discoveries still vary.
@@ -55,22 +55,23 @@ export function startTrail(trail, seed, mode, review = [], stickers = []) {
         const due = review.find(id => order.includes(id));
         if (due) order.unshift(...order.splice(order.indexOf(due), 1));
     }
-    return {trail, seed, mode, order, wishes: [], step: 0, misses: [], combo: 0, best: 0, spells: 0, letters:0};
+    return {trail, seed, mode, order, swap:mode==='family' && swap, wishes: [], step: 0, misses: [], combo: 0, best: 0, spells: 0, letters:0};
 }
 
 export function trailRound(run) {
     const {step, wishes, order, mode, seed} = run;
     if (step >= WISHES * 2) return {phase: 'won'};
     const relay = step >= WISHES;
+    const speaker=(step+(run.swap?1:0))%2;
     const target = relay ? wishes[step - WISHES] : mode === 'solo' ? order[step] : wishes[step];
     const rng = createRng(seed + (step + 1) * 1777);
     if (!target) {
         const available = order.filter(id => !wishes.includes(id));
-        return {phase: 'choose', choices: available, speaker: step % 2};
+        return {phase: 'choose', choices: available, speaker};
     }
     const distractors = rng.shuffle(order.filter(id => id !== target));
     const choices = rng.shuffle([target, ...distractors.slice(0, relay ? 5 : 2 + step)]);
-    return {phase: 'find', choices, target, relay, speaker: step % 2};
+    return {phase: 'find', choices, target, relay, speaker};
 }
 
 export function chooseWish(run, id) {

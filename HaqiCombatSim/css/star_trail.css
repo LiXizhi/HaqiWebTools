@@ -76,6 +76,23 @@
 .trail-pick small{font-weight:500}
 .trail-pick .trail-sprite{width:min(100%,76px)}
 .trail-prize{position:relative}
+.trail-victory{padding:14px 18px 20px;gap:11px}
+.trail-memento{width:100%;display:flex;align-items:flex-end;justify-content:center;gap:min(4vw,22px);height:clamp(100px,18dvh,160px);flex-shrink:0;padding-bottom:6px;background-position:center 76%;background-size:cover;border-radius:20px;border:2px solid #d49f54;box-shadow:inset 0 -18px 38px #182b2d44;overflow:hidden}
+.trail-memento>canvas,.trail-memento>.pet-sheet{max-width:31%;max-height:95%;object-fit:contain;filter:drop-shadow(0 5px 4px #1d253466)}
+.trail-memento .trail-sprite{width:clamp(70px,min(24vw,13dvh),100px);animation:trail-float 2.2s ease-in-out infinite alternate}
+.trail-again:not([hidden]){width:100%;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;border:1px solid #77b29b;border-radius:20px;background:#e5f6df;color:#215045}
+.trail-again small{font-size:15px;line-height:1.35}
+.trail-again button{min-height:44px;padding-inline:20px}
+.trail-again button:disabled{opacity:1;background:#2d6555;color:white}
+.trail-victory:has(.trail-again){max-height:calc(100% - 116px);margin-top:0}
+.trail-victory:has(.trail-again) .trail-pick{padding-block:4px}
+.trail-victory:has(.trail-again) .trail-pick .trail-sprite{width:56px}
+@media(max-height:780px){
+ .trail-victory:has(.trail-again){gap:8px;padding-block:10px}
+ .trail-victory .trail-memento{height:106px}
+ .trail-victory .trail-memento .trail-sprite{max-width:80px}
+ .trail-victory .trail-again{padding:6px;gap:6px 16px}
+}
 .trail-spark,.trail-combo{position:absolute;left:50%;top:50%;pointer-events:none;z-index:4}
 .trail-spark{animation:trail-burst 1s ease-out forwards}
 .trail-combo{white-space:nowrap;translate:-50% -120%;color:#fff490;font-weight:900;font-size:24px;text-shadow:0 2px 3px #66231a,1px 0 3px #663315}

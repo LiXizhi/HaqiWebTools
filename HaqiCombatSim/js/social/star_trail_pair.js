@@ -1,4 +1,4 @@
-import {addressedTo, trailBadge, TRAIL_GREETINGS, REQUEST_CARD, RESPONSE_CARD} from '../star_trail_pair_core.js';
+import {addressedTo, compareTrailRounds, nextTrailRoute, trailBadge, TRAIL_GREETINGS, REQUEST_CARD, RESPONSE_CARD} from '../star_trail_pair_core.js';
 import {hashSeed} from '../rng_core.js';
 
 // Both clients wear a short-lived public emblem on the current island. Pairing
@@ -26,13 +26,16 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
         last = JSON.stringify(rows.map(p=>[p.id,p.profile.trail]));
         onLobby({rows, invited:other(), instanceId, message, badge});
     }
-    function begin(peer, localSeat) {
+    function begin(peer, localSeat, round=0) {
         active = true;
         seat = localSeat;
+        nextSay=0;
+        const nextRoute=round ? nextTrailRoute(badge.route) : seat ? peer.profile.trail.route : badge.route;
         badge = {v:1,key:badge.key,language,seq:0,say:0, phase:'duo', to:peer.id, other:peer.profile.trail.key,
-            route:seat ? peer.profile.trail.route : badge.route, moves:''};
+            route:nextRoute, moves:'', round};
         wear();
-        const seed = hashSeed(seat ? badge.other + badge.key : badge.key + badge.other);
+        const keys=seat ? badge.other + badge.key : badge.key + badge.other;
+        const seed = hashSeed(round ? keys+':'+round : keys);
         onPair({seat, seed, peer, route:badge.route});
     }
     function leave(message) {
@@ -60,10 +63,14 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
         }
         if (active) {
             if (remote.phase === 'ask' && seat === 1 && addressedTo(remote,selfId,badge.key)) return;
-            if (remote.phase !== 'duo' || remote.route !== badge.route || !addressedTo(remote,selfId,badge.key)) {
+            if (remote.phase !== 'duo' || !addressedTo(remote,selfId,badge.key)) {
                 leave('对方结束了寻宝。');
                 return;
             }
+            const stage=compareTrailRounds(badge,remote);
+            if (stage==='wait') return;
+            if (stage==='next') {begin(partner,1-seat,badge.round+1);return;}
+            if (stage==='end') {leave('本局寻宝已结束。');return;}
             onUpdate(remote, badge.moves);
         } else if (addressedTo(remote,selfId,badge.key)) {
             if (remote.phase === 'duo' && remote.route === badge.route) begin(partner,0);
@@ -102,6 +109,19 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
         }
         wear();
     }
+    function rematch() {
+        if (!active || disposed || badge.moves.length!==9) return null;
+        const peer=other()?.profile.trail;
+        if (peer?.round!==badge.round || peer.moves!==badge.moves) return null;
+        return {route:nextTrailRoute(badge.route),ready:!!badge.ready,partnerReady:!!peer.ready};
+    }
+    function ready() {
+        if (!rematch() || badge.ready) return false;
+        const next=trailBadge({...badge,ready:true});
+        if (!next || !server.wearTrail(roomId,selfId,next)) return false;
+        badge=next;
+        return true;
+    }
     function dispose() {
         if (disposed) return;
         disposed=true;
@@ -120,5 +140,5 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
     }
     peers=snapshot(first.peers);
     reopen();
-    return {tick, invite, say, append, dispose, bind, cancel:()=>{if (!active && !disposed) reopen();}};
+    return {tick, invite, say, append, dispose, bind, rematch, ready, cancel:()=>{if (!active && !disposed) reopen();}};
 }

@@ -29,7 +29,7 @@ flowchart TB
     Meet -->|玩家看过目的地并确认| Trip["social/trail_meeting · 等待入场、换岛、回到语伴名单"]
     Trip -->|换服| Presence
     Trip -->|原有旅行与低等级确认| Ctrl
-    Pair --> PairLogic["star_trail_pair_core · 限定短句、轮次和动作"]
+    Pair --> PairLogic["star_trail_pair_core · 限定短句、轮次、动作和双方续局确认"]
     Pair <-->|同岛公开徽记| Presence["adventure_game_server / adventure_presence_core · 当前连接"]
     Presence --> Beacon["actor_pass · 等待语伴标记"]
     Pair <-->|转交同一个邀请会话| Stroll["social/star_stroll · 语伴散步、回应与邀请"]

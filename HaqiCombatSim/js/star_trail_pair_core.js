@@ -18,12 +18,13 @@ const playerId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,96}$/.t
 // Eight shared greetings, eight walking phrases, then one request and
 // one reply for each of the 24 illustrated objects. Only indices travel.
 export const REQUEST_CARD=16, RESPONSE_CARD=40, CARD_LIMIT=64;
+const ROUTES=4;
 
 export function trailBadge(value) {
     if (!value || value.v !== 1 || !sessionKey(value.key)) return null;
     const {key, phase, to, other, route, moves, seq, say, language} = value;
     if (!['open','ask','duo'].includes(phase) || typeof language!=='string' || !Object.hasOwn(TRAIL_LANGUAGES,language)
-        || !Number.isInteger(route) || route < 0 || route > 3
+        || !Number.isInteger(route) || route < 0 || route >= ROUTES
         || !Number.isSafeInteger(seq) || seq < 0 || !Number.isInteger(say)
         || say < 0 || say >= TRAIL_GREETINGS.length) return null;
     const badge = {v:1, key, phase, route, seq, say, language};
@@ -43,7 +44,34 @@ export function trailBadge(value) {
     // submitted text or the order of the learner's attempts.
     const letters = value.letters;
     if (letters!==undefined && (!Number.isInteger(letters) || letters < 0 || letters > 63 || phase!=='duo')) return null;
+    // Missing round means a client with no rematch support. Preserve its
+    // original one-game invitation, without displaying a dead ready button.
+    if (value.round!==undefined) {
+        if (phase!=='duo' || !Number.isSafeInteger(value.round) || value.round<0) return null;
+        badge.round=value.round;
+    }
+    if (value.ready!==undefined) {
+        if (value.ready!==true || badge.round===undefined || !/^([0-5]\+){3}\+{3}$/.test(moves)) return null;
+        badge.ready=true;
+    }
     return {...badge, to, other, moves, ...(letters ? {letters} : {})};
+}
+
+export function nextTrailRoute(route) {
+    return (route+1)%ROUTES;
+}
+
+// The other player can see both votes first. A newer round is itself
+// confirmation of their vote, but can never replace our own consent.
+export function compareTrailRounds(mine,peer) {
+    const a=mine.round??0,b=peer.round??0;
+    if (a===b && mine.route===peer.route) {
+        if (mine.ready && peer.ready && mine.moves===peer.moves) return 'next';
+        return 'current';
+    }
+    if (mine.ready && b===a+1 && peer.route===nextTrailRoute(mine.route)) return 'next';
+    if (peer.ready && b===a-1 && mine.route===nextTrailRoute(peer.route)) return 'wait';
+    return 'end';
 }
 
 export function addressedTo(badge, selfId, key) {

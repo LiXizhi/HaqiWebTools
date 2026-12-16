@@ -89,6 +89,83 @@ test('a visitor can invite the host to their advertised route and still needs ac
     assert.equal(a.team.seed,b.team.seed);
 });
 
+function winningPair() {
+    const pair=island(),{a,b}=pair;
+    a.invite(b);b.invite(a);a.pair.tick();b.pair.tick();
+    assert.equal(a.pair.ready(),false);
+    for (const token of '1+4+3++++') {
+        a.pair.append(token,1);
+        b.pair.append(token,1);
+    }
+    a.pair.tick();b.pair.tick();
+    return pair;
+}
+
+test('both players must agree before swapping seats, including when the ready snapshot is missed',()=>{
+    const {a,b,badges}=winningPair();
+    const seed=a.team.seed;
+    assert.deepEqual(b.pair.rematch(),{route:0,ready:false,partnerReady:false});
+    assert.ok(a.pair.ready());
+    assert.equal(a.pair.ready(),false);
+    b.pair.tick();a.pair.tick();
+    assert.deepEqual(b.pair.rematch(),{route:0,ready:false,partnerReady:true});
+    assert.equal(a.team.seed,seed);
+    assert.equal(b.team.seed,seed);
+    assert.ok(b.pair.ready());
+    b.pair.tick();b.pair.tick();
+    assert.equal(b.team.seat,0);
+    assert.equal(badges.get('b').letters,undefined);
+    assert.equal(badges.get('b').round,1);
+    assert.equal(badges.get('b').moves,'');
+    b.pair.append('3');
+    a.pair.tick();a.pair.tick();
+    assert.equal(a.team.route,0);
+    assert.equal(a.team.seat,1);
+    assert.equal(a.team.seed,b.team.seed);
+    assert.notEqual(a.team.seed,seed);
+    assert.equal(a.left,undefined);
+    assert.equal(b.left,undefined);
+    assert.deepEqual([a.updates.at(-1).history,a.updates.at(-1).badge.moves],['','3']);
+    assert.equal(a.pair.rematch(),null);
+    assert.equal(a.pair.ready(),false);
+});
+
+test('a rematch does not start after a decline, unsupported client or unagreed round change',()=>{
+    for (const kind of ['exit','old','skip','mismatch']) {
+        const {a,b,badges}=winningPair();
+        const seed=a.team.seed;
+        const peer=badges.get('b');
+        if (kind==='exit') {a.pair.ready();b.pair.dispose();}
+        if (kind==='old') delete peer.round;
+        if (kind==='skip') {peer.round=1;peer.route=0;}
+        if (kind==='mismatch') peer.moves='1+5+2++++';
+        a.pair.tick();
+        assert.equal(a.team.seed,seed);
+        assert.equal(a.pair.ready(),false);
+        assert.equal(a.pair.rematch(),null);
+        if (kind==='exit' || kind==='skip') assert.ok(a.left);
+    }
+});
+
+test('the ready signal belongs to a complete six-star game',()=>{
+    const {badges}=winningPair();
+    const peer={...badges.get('b'),ready:true};
+    assert.deepEqual(trailBadge(peer),peer);
+    for (const bad of [{round:-1},{round:'1'},{round:undefined},{ready:1},{moves:'1+4+3+++'},{moves:'+++++++++'}]) {
+        assert.equal(trailBadge({...peer,...bad}),null);
+    }
+});
+
+test('the next family round can start with the child without affecting online turns',()=>{
+    for (const [mode,first] of [['family',1],['online',0]]) {
+        let run=startTrail(data.trails[0],55,mode,[],[],true);
+        assert.equal(trailRound(run).speaker,first);
+        run=chooseWish(run,'apple');
+        assert.equal(trailRound(run).speaker,first);
+        assert.equal(trailRound(collectWish(run,'apple')).speaker,1-first);
+    }
+});
+
 test('cancel rotates the lobby key, preventing stale acceptance and instance transfer',()=>{
     const {a,b,badges}=island();
     a.invite(b);b.pair.tick();

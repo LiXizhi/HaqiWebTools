@@ -1,5 +1,5 @@
 import {createTrailSocialView} from './view_trail_pair.js';
-import {heroHeadPortrait} from '../hero_renderer.js';
+import {heroHeadPortrait,heroPortrait} from '../hero_renderer.js';
 import {el, button, svgEl} from '../ui/dom.js';
 import {createCloseButton} from '../ui/controls.js';
 import {guidePet} from '../companion_guide_core.js';
@@ -235,20 +235,42 @@ export function createTrailView(root, {assets,save}, cb) {
         page.append(bubble,field,el('div','trail-footer',note,watching?null:form));
     }
 
+    let replay;
+    function rematch(state) {
+        if (!state || !replay?.box.isConnected) return;
+        const {box,info,go}=replay;
+        if (!box.hidden && go.disabled===state.ready && replay.partnerReady===state.partnerReady) return;
+        box.hidden=false;
+        replay.partnerReady=state.partnerReady;
+        go.disabled=state.ready;
+        go.textContent=state.ready?'我已准备好':'一起去'+current.data.trails[state.route].title;
+        const who=current.team.seat===1?'你':'语伴';
+        info.textContent=state.ready?'等语伴一起出发…':state.partnerReady?'语伴已准备好！下局'+who+'先出题':'两人都准备好就出发，下局'+who+'先出题';
+    }
     function victory(m) {
         const {run,line,items,native,language}=m;
         const trail=run.trail;
         const prize=el('div','trail-prize',sprite(items[trail.art]));
+        const photo=el('div','trail-memento',heroPortrait(assets,save,102,120,{facing:2}),prize,
+            m.team?heroPortrait(assets,m.team.partner,102,120,{facing:1}):pet());
+        photo.style.backgroundImage='url("'+m.backgrounds[trail.scene]+'")';
         burst(prize);
         const finds=el('div','trail-finds');
         for(const id of run.wishes) finds.append(button([sprite(items[id]),el('strong','',line(id).word),
             el('small','',line(id,native).word)],()=>cb.listen(line(id).reply),'trail-pick'));
-        page.append(el('div','trail-paper trail-victory',prize,el('h1','',trail.badge+' · 六星达成'),
+        const info=el('small'),go=button('',cb.ready,'primary');
+        const box=el('div','trail-again',info,go);
+        box.hidden=true;
+        info.setAttribute('role','status');
+        replay={box,info,go};
+        page.append(el('div','trail-paper trail-victory',photo,el('h1','',trail.badge+' · 六星达成'),
             el('p','',trail.ending),el('strong','',trail.thanks[language]),finds,
             el('p','trail-stats','最佳连击 × '+run.best+'　施法 '+run.spells+' 次　回信 '+run.letters+' 封　贴纸 '+m.album[trail.id].stickers.length+' / 6'),
-            el('div','trail-actions',run.mode==='online' ? button('返回星愿地图',cb.lobby,'primary') :
-                [button('再玩一次',()=>cb.start(run.mode),'secondary'),button('下一站',cb.next,'primary')],
-                m.courier && button('星光快递',cb.deliver,'secondary'))));
+            m.team && box,
+            el('div','trail-actions',run.mode==='online' ? button(m.team?'离队回地图':'返回星愿地图',cb.lobby,m.team?'secondary':'primary') :
+                [button('再玩一次',()=>cb.start(run.mode),'secondary'),button(run.mode==='family'?'下一站 · 换人先说':'下一站',cb.next,'primary')],
+                m.courier && button(m.team?'离队送快递':'星光快递',cb.deliver,'secondary'))));
+        rematch(m.rematch);
     }
 
     page.onkeydown=e=>{
@@ -309,6 +331,7 @@ export function createTrailView(root, {assets,save}, cb) {
             page.focus({preventScroll:true});
         },
         center:walker.center,
+        rematch,
         prompt:()=>clue,
         walk(id, spell) {
             picking=true;

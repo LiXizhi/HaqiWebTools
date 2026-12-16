@@ -104,6 +104,10 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         },
         invite:(id,key)=>pair?.invite(id,key,lookup?.peer?.id===id),
         cancel:()=>pair?.cancel(),
+        ready() {
+            if (!current() || !team || busy || !run || trailRound(run).phase!=='won') return;
+            if (pair?.ready()) view.rematch(pair.rematch());
+        },
         say(index) {
             if (pair?.say(index)) view.message(index,true);
             else toast('等一下再说吧。');
@@ -198,6 +202,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             onLobby:showLobby,
             onPair:({seat, seed, route, peer})=>{
                 selected=route;
+                lastMessage=0;
                 team={seat, partner:peer.profile};
                 start('online',seed);
             },
@@ -206,7 +211,12 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
                     lastMessage = remote.seq;
                     view.message(remote.say, false);
                 }
-                if (busy || !team || myTurn()) return;
+                if (busy || !team) return;
+                if (run.step===WISHES*2) {
+                    view.rematch(pair.rematch());
+                    return;
+                }
+                if (myTurn()) return;
                 const move = nextTrailMove(run,history,remote.moves,1-team.seat);
                 if (!move) return;
                 if (move.kind==='wish') {
@@ -279,7 +289,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         unwatch?.();
         const round = run && trailRound(run);
         view.paint({...resources, selected, language, native: sourceLanguage, album, status, run, round, pending, line, team, myTurn:myTurn(),
-            courier:!!courier, deliveries, equipped:courier?.equipped(),meeting});
+            courier:!!courier, deliveries, equipped:courier?.equipped(),meeting,rematch:team && pair.rematch()});
         if (round?.target && !pending) {
             const request = round.relay ? 'word' : 'request';
             if (run.mode === 'family' && !round.relay) return;
@@ -294,7 +304,8 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         reset();
         const trail = resources.data.trails[selected];
         receipt = crypto.randomUUID();
-        run = startTrail(trail, seed ?? parseInt(receipt.slice(0, 8), 16), mode, album[trail.id]?.review, album[trail.id]?.stickers);
+        const swap=mode==='family' && run?.mode==='family' && run.step===WISHES*2 && !run.swap;
+        run = startTrail(trail, seed ?? parseInt(receipt.slice(0, 8), 16), mode, album[trail.id]?.review, album[trail.id]?.stickers,swap);
         view.center();
         paint();
     }

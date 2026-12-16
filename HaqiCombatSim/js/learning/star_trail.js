@@ -76,13 +76,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             try {await navigator.clipboard.writeText(value);return true;}
             catch {return false;}
         },
-        stroll() {
-            if (!current() || !pair || team || !stroll) return;
-            const session={pair,resources,album,scores,deliveries,language,native:sourceLanguage,selected,zone,partner:lookup?.peer?.id};
-            pair=null;
-            close();
-            stroll.start(session);
-        },
+        stroll:()=>walkTogether(lookup?.peer?.id),
         fly:()=>playActivity('flight',openStarFlight),
         grow:()=>playActivity('garden',openStarGarden),
         deliver() {
@@ -102,7 +96,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             courier.equip(courier.equipped()===key?null:key);
             close();
         },
-        invite:(id,key)=>pair?.invite(id,key,lookup?.peer?.id===id),
+        invite:(id,key)=>pair?.invite(id,key,{usePeerRoute:lookup?.peer?.id===id}),
         cancel:()=>pair?.cancel(),
         ready() {
             if (!current() || !team || busy || !run || trailRound(run).phase!=='won') return;
@@ -131,6 +125,45 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         next() { selected = (selected + 1) % resources.data.trails.length; start(run.mode); },
         retry: init,
     });
+
+    function walkTogether(partner,greeted=false) {
+        if (!current() || !pair || team || !stroll) return;
+        const session={pair,resources,album,scores,deliveries,language,native:sourceLanguage,selected,zone,partner,greeted};
+        pair=null;
+        close();
+        stroll.start(session);
+    }
+
+    // Looking at the card is private. Recheck the original visitor before
+    // opting into the island's public phrase exchange, never retarget a tap.
+    function previewNearby({id,key}) {
+        const find=()=>getContext().gameServerSession?.trailRoom(zone)?.peers.find(p=>
+            p.id===id && p.profile.trail.key===key && p.profile.trail.phase==='open');
+        const peer=find();
+        const gone=()=>lobby('语伴已经离开，可以再找一位。');
+        if (!peer) {gone();return;}
+        const ticket=views;
+        const valid=()=>current() && ticket===views;
+        unwatch=view.nearby({data:resources.data,peer,language,native:sourceLanguage},{
+            close,listen,
+            watch:(node,text,zh)=>watchTreeText(node,{text,zh,locale:language,source:'star-stroll',label:'岛上问候'}),
+            hide() {
+                if (!valid()) return;
+                stroll.hideBubble(id);
+                close();
+            },
+            send(card) {
+                if (!valid() || ![8,9,14].includes(card)) return;
+                const target=find();
+                if (!target) {gone();return;}
+                selected=target.profile.trail.route;
+                meeting=null;
+                meet();
+                if (!pair?.say(card)) {gone();return;}
+                walkTogether(id,true);
+            },
+        });
+    }
 
     function playActivity(kind,open) {
         if (!current() || run || activity || pair) return;
@@ -280,7 +313,10 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         try {
             resources = await load(assets.mode);
             if (current()) await loadAlbum();
-            if (arrival && current()) meet();
+            if (arrival && current()) {
+                if (arrival.nearby) previewNearby(arrival.nearby);
+                else meet();
+            }
         } catch { if (current()) view.failed(); }
     }
 

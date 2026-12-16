@@ -2,8 +2,8 @@ import {button,el} from '../ui/dom.js';
 import {createCloseButton} from '../ui/controls.js';
 import {heroHeadPortrait} from '../hero_renderer.js';
 import {TRAIL_LANGUAGES} from '../star_trail_core.js';
-import {REQUEST_CARD} from '../star_trail_pair_core.js';
-import {strollBubbles} from '../star_stroll_core.js';
+import {REQUEST_CARD,suggestedTrail} from '../star_trail_pair_core.js';
+import {strollBubbles,suggestStrollReplies} from '../star_stroll_core.js';
 import {burst,sprite,trailStar} from './view_star_trail.js';
 
 const nameOf=profile=>String(profile.name||'哈奇伙伴').slice(0,16);
@@ -25,7 +25,7 @@ export function createStrollView(canvas,assets,{data,items,language,native,save,
     sheet.hidden=cheer.hidden=true;
     layer.append(...rings,...balloons.map(b=>b.node),head,dock,sheet,cheer);
     canvas.after(layer);
-    let model,menu='',tab=0,route=selected,receipt,feedback,clearTimer;
+    let model,menu='',tab=0,route=selected,receipt,feedback,clearTimer,topic;
 
     function closeSheet() {
         if (sheet.hidden) return false;
@@ -68,17 +68,33 @@ export function createStrollView(canvas,assets,{data,items,language,native,save,
     }
 
     function phrases() {
+        const peer=model.focus?.profile;
+        const remote=peer?.trail;
+        const replies=suggestStrollReplies(data,remote);
+        topic=remote?.key+':'+remote?.seq;
         const choices=el('div','stroll-phrases');
-        for (let i=tab*8;i<tab*8+8;i++) {
+        const cards=tab===2 ? replies : Array.from({length:8},(_,i)=>tab*8+i);
+        for (const i of cards) {
             const item=button([el('b','',line(i).text),el('span','',line(i,native).text)],()=>cb.say(i),'stroll-phrase');
             item.dataset.card=i;
             choices.append(item);
         }
         const tabs=el('div','stroll-tabs');
-        for (const [i,name] of ['打招呼','一起逛'].entries()) {
+        const labels=['打招呼','一起逛'];
+        if (replies.length) labels.push('接一句');
+        for (const [i,name] of labels.entries()) {
             tabs.append(button(name,()=>{tab=i;phrases();},tab===i?'primary':'secondary'));
         }
-        show('说句话 · 同岛可见','phrases',el('div','stroll-menu',tabs,choices));
+        const body=el('div','stroll-menu',tabs);
+        if (tab===2) {
+            const card=remote.card??remote.say;
+            choices.classList.add('follow-up');
+            body.append(el('div','stroll-question',heroHeadPortrait(assets,peer,46),
+                el('div','',el('b','',line(card).text),el('span','',line(card,native).text)),
+                button('听一听',()=>cb.listen(card),'secondary')));
+        }
+        body.append(choices);
+        show('说句话 · 同岛可见','phrases',body);
     }
     function ask() {
         const tabs=el('div','stroll-tabs');
@@ -162,12 +178,17 @@ export function createStrollView(canvas,assets,{data,items,language,native,save,
         const roster=button('同岛 '+count,peers,'secondary');
         roster.disabled=!!invited;
         head.replaceChildren(heroHeadPortrait(assets,save,48),title,meter,roster,createCloseButton(cb.exit,'结束语伴散步'));
-        const actions=el('div','stroll-actions',button('说句话',phrases,'primary'));
+        const reply=suggestStrollReplies(data,remote).length>0;
+        const actions=el('div','stroll-actions',button(reply?'接一句':'说句话',()=>{
+            tab=reply?2:0;
+            phrases();
+        },'primary'));
         const about=el('div','stroll-about');
         if (focus) {
             about.append(heroHeadPortrait(assets,focus.profile,46),
                 el('strong','',nameOf(focus.profile)),el('span','',labelOf(remote.language)),button('走近',cb.walk,'stroll-find'));
-            const invite=()=>cb.invite(focus.id,remote.key);
+            const next=suggestedTrail(remote);
+            const invite=()=>cb.invite(focus.id,remote.key,next?.route);
             if (invited) {
                 actions.append(el('span','','等待接受…'),button('取消邀请',cb.cancel,'secondary'));
             } else if (asked) {
@@ -175,7 +196,7 @@ export function createStrollView(canvas,assets,{data,items,language,native,save,
             } else {
                 actions.append(button('请帮忙',ask,'secondary'));
                 if (request) actions.append(button('我来帮忙',answer,'stroll-go'));
-                actions.append(button('邀寻宝',invite,'secondary'));
+                actions.append(button(next?.label||'邀寻宝',invite,next?'stroll-go':'secondary'));
             }
         } else {
             about.append(el('strong','','等朋友打开「在线语伴」'));
@@ -188,6 +209,7 @@ export function createStrollView(canvas,assets,{data,items,language,native,save,
         sayBubble(1,focus?.profile,remote);
         if (menu==='peers') peers();
         if (menu==='answer' && request?.receipt!==receipt) closeSheet();
+        if (menu==='phrases' && topic!==remote?.key+':'+remote?.seq) closeSheet();
     }
     function position(self,peer,width,height) {
         const slots=strollBubbles(self,peer,width,height);

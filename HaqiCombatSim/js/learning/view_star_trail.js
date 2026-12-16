@@ -1,4 +1,5 @@
 import {createTrailSocialView} from './view_trail_pair.js';
+import {showNearbyCard} from './view_star_nearby.js';
 import {heroHeadPortrait,heroPortrait} from '../hero_renderer.js';
 import {el, button, svgEl} from '../ui/dom.js';
 import {createCloseButton} from '../ui/controls.js';
@@ -285,6 +286,7 @@ export function createTrailView(root, {assets,save}, cb) {
     return {
         message:social.message,
         badCode:social.badCode,
+        nearby:(m,handlers)=>showNearbyCard(page,assets,save,m,handlers),
         travelling:meeting=>notice('正在前往游戏服 '+meeting.instanceId+' · '+meeting.name+'…'),
         activityRoot(kind) {
             current=null;

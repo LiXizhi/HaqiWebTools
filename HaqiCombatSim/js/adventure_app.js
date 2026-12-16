@@ -484,6 +484,7 @@ const starCourier=createStarCourier({
 const starStroll=createStarStroll({
     canvas:nodes.world,getContext,requestPath:(point,apply)=>requestHeroPath(point,apply),toast,sound:spellSound,
     join:()=>panels.openPanel('star-trail'),
+    preview:nearby=>panels.openTrail({nearby}),
 });
 const panels=createPanelController({
     nodes,getContext,services,bus,starCourier,starStroll,

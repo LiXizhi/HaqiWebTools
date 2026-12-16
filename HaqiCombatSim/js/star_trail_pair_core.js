@@ -15,10 +15,22 @@ export const TRAIL_GREETINGS = [
 const sessionKey = value => typeof value === 'string' && /^[a-f0-9]{12}$/.test(value);
 const playerId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,96}$/.test(value);
 
-// Eight shared greetings, eight walking phrases, then one request and
-// one reply for each of the 24 illustrated objects. Only indices travel.
-export const REQUEST_CARD=16, RESPONSE_CARD=40, CARD_LIMIT=64;
+// Eight shared greetings, eight walking phrases, one request and one reply
+// for each of 24 objects, then 16 follow-ups. Only indices travel.
+export const REQUEST_CARD=16, RESPONSE_CARD=40, CHAT_CARD=64, CARD_LIMIT=80;
 const ROUTES=4;
+
+// The invitation is an explicit action. Saying a place name alone never
+// changes a destination or accepts an invite on behalf of a player.
+export function suggestedTrail(remote) {
+    if (remote?.phase!=='open' || !remote.seq) return null;
+    switch (remote.card) {
+    case 73:return {route:0,label:'邀去森林'};
+    case 74:return {route:2,label:'邀去海边'};
+    case 79:return {route:1,label:'邀去学校'};
+    default:return null;
+    }
+}
 
 export function trailBadge(value) {
     if (!value || value.v !== 1 || !sessionKey(value.key)) return null;
@@ -28,11 +40,13 @@ export function trailBadge(value) {
         || !Number.isSafeInteger(seq) || seq < 0 || !Number.isInteger(say)
         || say < 0 || say >= TRAIL_GREETINGS.length) return null;
     const badge = {v:1, key, phase, route, seq, say, language};
+    if (value.chat===1 && phase!=='duo') badge.chat=1;
     if (value.card!==undefined) {
         const {card,reply}=value;
         if (phase==='duo' || !seq || !Number.isInteger(card) || card<TRAIL_GREETINGS.length || card>=CARD_LIMIT) return null;
         badge.card=card;
-        if (card>=RESPONSE_CARD) {
+        if (card>=CHAT_CARD && !badge.chat) return null;
+        if (card>=RESPONSE_CARD && card<CHAT_CARD) {
             if (!sessionKey(reply?.key) || !Number.isSafeInteger(reply.seq) || reply.seq<1) return null;
             badge.reply={key:reply.key,seq:reply.seq};
         }

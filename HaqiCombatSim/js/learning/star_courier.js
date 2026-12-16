@@ -196,5 +196,5 @@ export function createStarCourier({canvas, getContext, requestPath, toast, sound
         if (/^[123]$/.test(value) && game.sites.length) { approach(game.sites[Number(value)-1].id); return true; }
         return false;
     }
-    return {start, stop, tick, key, equipped, equip};
+    return {start, stop, tick, key, equipped, equip, get playing(){return !!game;}};
 }

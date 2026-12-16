@@ -78,7 +78,7 @@ test('invitations need two different choices, share one seed across languages, a
 test('a visitor can invite the host to their advertised route and still needs acceptance',()=>{
     const {a,b,badges}=island();
     b.pair.tick();
-    b.pair.invite(a.id,badges.get(a.id).key,true);
+    b.pair.invite(a.id,badges.get(a.id).key,{usePeerRoute:true});
     a.pair.tick();
     assert.equal(a.team,undefined);
     assert.equal(b.team,undefined);
@@ -87,6 +87,24 @@ test('a visitor can invite the host to their advertised route and still needs ac
     assert.equal(a.team.route,3);
     assert.equal(b.team.route,3);
     assert.equal(a.team.seed,b.team.seed);
+});
+
+test('a spoken destination offers an invitation and rechecks that the suggestion is still current',()=>{
+    for (const [card,route] of [[73,0],[74,2],[79,1]]) {
+        const {a,b,badges}=island();
+        assert.ok(b.pair.say(card));
+        a.pair.tick();
+        assert.equal(a.team,undefined);
+        a.pair.invite('b',badges.get('b').key,{destination:3});
+        assert.equal(badges.get('a').phase,'open');
+        a.pair.invite('b',badges.get('b').key,{destination:route});
+        assert.equal(badges.get('a').phase,'ask');
+        assert.equal(badges.get('a').route,route);
+        assert.equal(b.team,undefined);
+        b.invite(a);a.pair.tick();
+        assert.equal(a.team.route,route);
+        assert.equal(b.team.route,route);
+    }
 });
 
 function winningPair() {

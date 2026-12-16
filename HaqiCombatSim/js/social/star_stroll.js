@@ -1,16 +1,19 @@
 import {distance} from '../adventure_world_core.js';
 import {trailLine,TRAIL_LANGUAGES} from '../star_trail_core.js';
-import {REQUEST_CARD,RESPONSE_CARD} from '../star_trail_pair_core.js';
-import {answeredStrollRequest,matchesStrollReply,strollLine,strollMeetingPoint,strollRequest} from '../star_stroll_core.js';
+import {REQUEST_CARD,RESPONSE_CARD,CHAT_CARD,CARD_LIMIT} from '../star_trail_pair_core.js';
+import {answeredStrollRequest,matchesStrollReply,nearbyPartner,strollLine,strollMeetingPoint,strollRequest} from '../star_stroll_core.js';
 import {recordWordPractice} from '../learning/language_course.js';
 import {languageTreeContext,watchTreeText} from '../learning/language_tree_capture.js';
 import {cancelBrowserSpeech,speakBrowserText} from '../learning/browser_speech.js';
 import {createStrollView} from '../learning/view_star_stroll.js';
+import {createNearbyBubble} from '../learning/view_star_nearby.js';
 
 // An opt-in, walkable presentation of the same island session. Only one
 // controller at a time owns its polling, subscriptions and appearance.
-export function createStarStroll({canvas,getContext,requestPath,join,toast,sound,makeView=createStrollView}) {
-    let game,transfer;
+export function createStarStroll({canvas,getContext,requestPath,join,preview,toast,sound,makeView=createStrollView}) {
+    let game,transfer,island;
+    const bubble=preview && createNearbyBubble(canvas,preview);
+    const hidden=new Set();
 
     function valid(g,ctx=getContext()) {
         const learner=languageTreeContext();
@@ -72,16 +75,17 @@ export function createStarStroll({canvas,getContext,requestPath,join,toast,sound
                 if (g.lobby.invited?.id===id || g.lobby.rows.some(p=>p.id===id && p.profile.trail.phase==='ask')) pair.cancel();
                 else update(g,g.lobby);
             },
-            invite:(id,key)=>{
+            invite:(id,key,destination)=>{
                 if (!active(g) || g.muted.has(id)) return;
                 pair.tick();
-                if (active(g)) pair.invite(id,key);
+                if (active(g)) pair.invite(id,key,{destination});
             },
             cancel:()=>{if (active(g)) pair.cancel();},
             decline:()=>{if (active(g)) pair.cancel();},
             walk:()=>walk(g),
             say:card=>{
-                if (!active(g) || !Number.isInteger(card) || card<0 || card>=RESPONSE_CARD) return;
+                if (!active(g) || !Number.isInteger(card) || card<0 || card>=CARD_LIMIT ||
+                    (card>=RESPONSE_CARD && card<CHAT_CARD)) return;
                 if (!pair.say(card)) toast('等一下再说吧。');
                 else g.view.closeSheet();
             },
@@ -97,7 +101,13 @@ export function createStarStroll({canvas,getContext,requestPath,join,toast,sound
             onLobby:lobby=>update(g,lobby),
             onPair:match=>transferToHunt(g,match),
             onLeave:message=>{if (game===g) {stop();toast(message);}},
-        })) stop();
+        })) {stop();return;}
+        // Two arrivals often stand on exactly the same spawn tile. Only
+        // the player who just opted to walk takes a short step to the side.
+        if (session.greeted && g.selected===session.partner) {
+            const other=partner(g,getContext());
+            if (other && distance(save.position,other.position)<70) walk(g);
+        }
     }
     function celebrate(g) {
         g.stars++;
@@ -180,8 +190,17 @@ export function createStarStroll({canvas,getContext,requestPath,join,toast,sound
             } else toast('路被挡住了，试试从旁边绕过去。');
         });
     }
-    function tick(ctx,dt,visible,actors) {
+    function tick(ctx,dt,visible,actors,allowPreview) {
         const g=game;
+        if (island!==ctx.world) {
+            island=ctx.world;
+            hidden.clear();
+        }
+        if (bubble && !g && allowPreview && visible && ctx.stage==='world' && !ctx.panel && !ctx.dialog &&
+            !ctx.world.isDungeon && !ctx.world.isEarth && actors?.length) {
+            bubble.show(nearbyPartner(actors,ctx.save.position,ctx.renderer.worldToScreen,
+                canvas.clientWidth,canvas.clientHeight,hidden,bubble.selected));
+        } else if (bubble?.selected) bubble.show(null);
         if (!g) return;
         if (!valid(g,ctx) || ctx.panel || ctx.dialog) {stop();return;}
         g.paused=!visible;
@@ -202,5 +221,5 @@ export function createStarStroll({canvas,getContext,requestPath,join,toast,sound
         if (!game.view.closeSheet()) stop();
         return true;
     }
-    return {start,stop,take,tick,key};
+    return {start,stop,take,tick,key,hideBubble:id=>hidden.add(id)};
 }

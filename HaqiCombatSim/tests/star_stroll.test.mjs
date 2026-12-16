@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRAIL_LANGUAGES} from '../js/star_trail_core.js';
-import {trailBadge,REQUEST_CARD,RESPONSE_CARD,CARD_LIMIT} from '../js/star_trail_pair_core.js';
-import {answeredStrollRequest,matchesStrollReply,strollBubbles,strollLine,strollMeetingPoint,strollRequest} from '../js/star_stroll_core.js';
+import {trailBadge,REQUEST_CARD,RESPONSE_CARD,CHAT_CARD,CARD_LIMIT} from '../js/star_trail_pair_core.js';
+import {answeredStrollRequest,matchesStrollReply,nearbyPartner,strollBubbles,strollLine,strollMeetingPoint,
+    strollRequest,suggestStrollReplies} from '../js/star_stroll_core.js';
 import {distance,walkable} from '../js/adventure_world_core.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/adventure/star-trail.json',import.meta.url)));
 const badge={v:1,key:'cafebabe8822',language:'zh',phase:'open',route:0,say:3,seq:1};
 
-test('the same 64 cards read naturally on both ends of every language pair',()=>{
+test('the same 80 cards have complete lines on both ends of every language pair',()=>{
     assert.equal(data.trails.flatMap(t=>t.items).length,RESPONSE_CARD-REQUEST_CARD);
     for(const language of Object.keys(TRAIL_LANGUAGES)) {
         for(let card=0;card<CARD_LIMIT;card++) {
@@ -30,7 +31,49 @@ test('the same 64 cards read naturally on both ends of every language pair',()=>
             assert.deepEqual(strollRequest(data,{...badge,card},'en').choices,choices);
         }
     }
-    for (const value of [null,-1,64,'1',3.5]) assert.equal(strollLine(data,value,'en'),null);
+    for (const value of [null,-1,CARD_LIMIT,'1',3.5]) assert.equal(strollLine(data,value,'en'),null);
+});
+
+test('suggested conversations stay within the shared phrases and never impersonate an item response',()=>{
+    const remote={...badge,chat:1,card:9};
+    assert.deepEqual(suggestStrollReplies(data,remote),[10,64,65]);
+    assert.deepEqual(suggestStrollReplies(data,{...remote,chat:undefined}),[10]);
+    assert.deepEqual(suggestStrollReplies(data,{...remote,seq:0}),[]);
+    assert.deepEqual(suggestStrollReplies(data,{...remote,card:16}),[]);
+    assert.deepEqual(suggestStrollReplies(data,{...remote,card:40}),[6,5,15]);
+    assert.deepEqual(suggestStrollReplies(data,null),[]);
+    assert.equal(data.conversation.length,CARD_LIMIT-CHAT_CARD);
+    const reachable=new Set();
+    for (const [from,choices] of Object.entries(data.suggest)) {
+        assert.ok(strollLine(data,Number(from),'en'));
+        assert.ok(choices.length>=2 && choices.length<=3 && new Set(choices).size===choices.length);
+        for (const card of choices) {
+            assert.ok(card<REQUEST_CARD || card>=CHAT_CARD);
+            assert.ok(strollLine(data,card,'zh'));
+            assert.ok(data.suggest[card]);
+            reachable.add(card);
+        }
+    }
+    for (let card=CHAT_CARD;card<CARD_LIMIT;card++) {
+        assert.ok(reachable.has(card));
+        assert.deepEqual(trailBadge({...remote,card,reply:'unused',typed:'local'}),{...remote,card});
+        assert.equal(trailBadge({...badge,card}),null);
+    }
+    assert.equal(trailBadge({...remote,card:CARD_LIMIT}),null);
+});
+
+test('only one visible volunteer within walking range gets a greeting, and it stays pinned',()=>{
+    const peer=(id,x,y,phase='open')=>({id,position:{x,y},profile:{name:id,trail:{...badge,phase}}});
+    const a=peer('a',200,360),b=peer('b',260,360);
+    const pick=(rows,hidden=[],previous)=>nearbyPartner(rows,{x:195,y:360},p=>p,390,844,new Set(hidden),previous);
+    assert.equal(pick([b,a]).id,'a');
+    assert.equal(pick([a,b],[],'b').id,'b');
+    assert.equal(pick([a,b],['a']).id,'b');
+    assert.equal(pick([a,b],['a','b']),null);
+    assert.equal(pick([peer('busy',180,355,'duo'),peer('asking',181,362,'ask'),peer('far',195,721),
+        peer('offscreen',402,351),peer('underHUD',191,156),{profile:{}}]),null);
+    const edge=pick([peer('edge',18,400)]);
+    assert.ok(edge.x>=88 && edge.y<400 && edge.arrow<0);
 });
 
 test('an answer must match the request number, temporary key and item',()=>{

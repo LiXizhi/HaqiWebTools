@@ -4,6 +4,7 @@ import {heroHeadPortrait,heroPortrait} from '../hero_renderer.js';
 import {TRAIL_GREETINGS} from '../star_trail_pair_core.js';
 import {TRAIL_LANGUAGES} from '../star_trail_core.js';
 import {islandName} from '../adventure_world_map_core.js';
+import {strollLine} from '../star_stroll_core.js';
 
 const lang = language => TRAIL_LANGUAGES[language].name;
 const pairName = profile => String(profile.name || '哈奇伙伴').slice(0,16);
@@ -95,10 +96,10 @@ export function createTrailSocialView(page, assets, save, cb) {
             if (!rows.length && !m.meeting) list.append(el('span','trail-wait','等朋友打开「在线语伴」，也可以先去岛上逛逛。'));
             for (const peer of rows) {
                 const profile=peer.profile, other=profile.trail, asked=other.phase==='ask';
-                const greeting=TRAIL_GREETINGS[other.say];
+                const greeting=locale=>strollLine(data,other.card??other.say,locale).text;
                 list.append(el('div','trail-neighbor',heroHeadPortrait(assets,profile,54),
                     el('div','',el('b','',pairName(profile)+' · '+lang(other.language)),
-                        el('small','',asked ? '邀请你去'+data.trails[other.route].title : greeting[language]+'  '+greeting[native])),
+                        el('small','',asked ? '邀请你去'+data.trails[other.route].title : greeting(language)+'  '+greeting(native))),
                     button(asked?'接受邀请':'邀请',()=>cb.invite(peer.id,other.key),asked?'primary':'secondary')));
             }
             if (list.childElementCount) box.append(list);

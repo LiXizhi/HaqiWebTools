@@ -1,4 +1,5 @@
-import {addressedTo, compareTrailRounds, nextTrailRoute, trailBadge, TRAIL_GREETINGS, REQUEST_CARD, RESPONSE_CARD} from '../star_trail_pair_core.js';
+import {addressedTo, compareTrailRounds, nextTrailRoute, suggestedTrail, trailBadge,
+    TRAIL_GREETINGS, REQUEST_CARD, RESPONSE_CARD, CHAT_CARD} from '../star_trail_pair_core.js';
 import {hashSeed} from '../rng_core.js';
 
 // Both clients wear a short-lived public emblem on the current island. Pairing
@@ -13,7 +14,7 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
     const other = () => peers.find(p => p.id === badge.to && p.profile.trail.key === badge.other);
     function reopen(message='') {
         active = false;
-        badge = {v:1,phase:'open',key:makeKey(),language,route,say:0,seq:0};
+        badge = {v:1,phase:'open',key:makeKey(),language,route,say:0,seq:0,chat:1};
         wear();
         lobby(message);
     }
@@ -78,14 +79,16 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
             else if (remote.phase === 'ask' && selfId > partner.id) begin(partner,1);
         } else if (remote.phase !== 'open') reopen('对方已与其他人组队。');
     }
-    function invite(id,key,usePeerRoute=false) {
+    function invite(id,key,{usePeerRoute=false,destination}={}) {
         if (disposed || badge.phase !== 'open') return;
         const peer = peers.find(p=>p.id===id && p.profile.trail.key===key);
         if (!peer) return;
         const remote = peer.profile.trail;
+        if (destination!==undefined && suggestedTrail(remote)?.route!==destination) return;
         if (remote.phase === 'ask' && addressedTo(remote,selfId,badge.key)) begin(peer,1);
         else if (remote.phase === 'open') {
-            badge={...badge,phase:'ask',route:usePeerRoute?remote.route:badge.route,to:id,other:key,moves:''};
+            const route=destination??(usePeerRoute?remote.route:badge.route);
+            badge={...badge,phase:'ask',route,to:id,other:key,moves:''};
             wear();
             lobby();
         }
@@ -93,7 +96,7 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
     function say(index,reply) {
         if (disposed || !Number.isInteger(index) || now()<nextSay) return false;
         const extended=index>=TRAIL_GREETINGS.length;
-        const say=extended ? (index>=RESPONSE_CARD ? 6 : index>=REQUEST_CARD ? 3 : 0) : index;
+        const say=extended ? (index>=CHAT_CARD ? 0 : index>=RESPONSE_CARD ? 6 : index>=REQUEST_CARD ? 3 : 0) : index;
         const next=trailBadge({...badge,say,seq:badge.seq+1,card:extended?index:undefined,reply});
         if (!next || !server.wearTrail(roomId,selfId,next)) return false;
         nextSay=now()+1200;

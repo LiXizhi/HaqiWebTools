@@ -147,11 +147,7 @@ export function createPanelController(options) {
         if (panel === 'star-trail') {
             starTrail ??= openStarTrail({root:nodes.overlay, getContext, close, toast, sound:spellSound,
                 courier:options.starCourier, stroll:options.starStroll, travel, arrival:trailArrival,
-                arrive(next) {
-                    trailArrival=next;
-                    try {openPanel('star-trail');}
-                    finally {trailArrival=null;}
-                }});
+                arrive:openTrail});
             return;
         }
         if (panel === 'camp-arrival') {
@@ -551,6 +547,12 @@ export function createPanelController(options) {
         restorePanelFocusState(nodes.overlay, focusState);
     }
 
+    function openTrail(next) {
+        trailArrival=next;
+        try {openPanel('star-trail');}
+        finally {trailArrival=null;}
+    }
+
     function openPanel(kind, openOptions = {}) {
         const ctx = getContext();
         if (ctx.stage !== 'world') return;
@@ -668,6 +670,7 @@ export function createPanelController(options) {
         ...debugEdit,
         paintPanel,
         openPanel,
+        openTrail,
         closeTrail: () => {
             starTrail?.dispose();
             starTrail = null;

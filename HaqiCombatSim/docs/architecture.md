@@ -32,8 +32,11 @@ flowchart TB
     Pair --> PairLogic["star_trail_pair_core · 限定短句、轮次、动作和双方续局确认"]
     Pair <-->|同岛公开徽记| Presence["adventure_game_server / adventure_presence_core · 当前连接"]
     Presence --> Beacon["actor_pass · 等待语伴标记"]
+    Presence --> Near["view_star_nearby · 就近显示一名自愿玩家，预览问候"]
+    Near -->|本人点选短句后进入| Stroll
     Pair <-->|转交同一个邀请会话| Stroll["social/star_stroll · 语伴散步、回应与邀请"]
-    Stroll --> Phrases["star_stroll_core · 多语短句、求助与回话校验"]
+    Stroll --> Phrases["star_stroll_core · 多语短句、接话建议、求助与回话校验"]
+    Phrases -->|由地点短句建议路线，双方确认| Pair
     Stroll --> StrollView["learning/view_star_stroll · 移动气泡、语伴和输入"]
     Stroll --> Tree
     Stroll --> Paths

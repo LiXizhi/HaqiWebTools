@@ -2,11 +2,12 @@ import {createRng,hashSeed} from './rng_core.js';
 import {normalizeLearningAnswer} from './learning_language_core.js';
 import {distance,walkable} from './adventure_world_core.js';
 import {trailLine} from './star_trail_core.js';
-import {TRAIL_GREETINGS,REQUEST_CARD,RESPONSE_CARD,CARD_LIMIT} from './star_trail_pair_core.js';
+import {TRAIL_GREETINGS,REQUEST_CARD,RESPONSE_CARD,CHAT_CARD,CARD_LIMIT} from './star_trail_pair_core.js';
 
 // Indices are stable across languages. Text is resolved on the receiving device.
 export function strollLine(data,card,locale) {
     if (!Number.isInteger(card) || card<0 || card>=CARD_LIMIT) return null;
+    if (card>=CHAT_CARD) return {card,text:data.conversation[card-CHAT_CARD][locale]};
     if (card<REQUEST_CARD) {
         const entry=TRAIL_GREETINGS[card] ?? data.stroll[card-TRAIL_GREETINGS.length];
         return {card,text:entry[locale]};
@@ -16,6 +17,14 @@ export function strollLine(data,card,locale) {
     const route=Math.floor(index/6);
     const id=data.trails[route].items[index%6], line=trailLine(data,id,locale);
     return {card,id,route,answer,word:line.word,text:answer?line.reply:line.request};
+}
+
+export function suggestStrollReplies(data,remote) {
+    if (!remote?.seq || remote.phase!=='open') return [];
+    const index=remote.card??remote.say;
+    if (index>=REQUEST_CARD && index<RESPONSE_CARD) return [];
+    if (index>=RESPONSE_CARD && index<CHAT_CARD) return [6,5,15];
+    return (data.suggest[index]||[]).filter(i=>remote.chat===1 || i<CHAT_CARD);
 }
 
 export function strollRequest(data,badge,language) {
@@ -41,6 +50,28 @@ export function matchesStrollReply(request,input,language) {
 export function answeredStrollRequest(request,badge) {
     return !!request && badge?.card===request.answer.card && badge.reply?.key===request.reply.key
         && badge.reply.seq===request.reply.seq;
+}
+
+// Only one volunteer gets an on-map greeting. Keep the same person in
+// focus while they are in range, even when other players walk past them.
+export function nearbyPartner(actors,origin,project,width,height,hidden,previous) {
+    let best=null,nearest=301;
+    for (const peer of actors) {
+        const badge=peer.profile.trail;
+        if (badge?.phase!=='open' || hidden.has(peer.id)) continue;
+        const gap=distance(origin,peer.position);
+        if (!(gap<=300) || (gap>=nearest && previous!==peer.id)) continue;
+        const point=project(peer.position);
+        if (point.x<12 || point.x>width-12 || point.y<125 || point.y>height-12) continue;
+        const x=Math.round(Math.max(88,Math.min(width-88,point.x)));
+        const y=Math.round(point.y-Math.min(108,height*.24));
+        if (y<64 || (y<142 && (x<205 || x>width-286))) continue;
+        best={id:peer.id,key:badge.key,language:badge.language,name:peer.profile.name,x,y,
+            arrow:Math.round(Math.max(-63,Math.min(63,point.x-x)))};
+        if (previous===peer.id) break;
+        nearest=gap;
+    }
+    return best;
 }
 
 // Leave some space between talking characters. Reaching an old location

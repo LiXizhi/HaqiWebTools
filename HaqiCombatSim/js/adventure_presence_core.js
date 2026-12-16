@@ -1,3 +1,4 @@
+import {trailBadge} from './star_trail_pair_core.js';
 import {facingToward} from './hero_pose_core.js';
 
 export const REAL_PLAYER_CROWD_THRESHOLD = 8;
@@ -31,7 +32,12 @@ export function createRemotePresence() {
         let peer = peers.get(row.id);
         if (!peer) { if (peers.size >= 500) return; peer = {id: row.id, profile: {}, position: null}; peers.set(row.id, peer); }
         if (typeof row.name === 'string') peer.profile.name = row.name.slice(0, 80);
-        if (row.appearance && typeof row.appearance === 'object') Object.assign(peer.profile, presenceAppearance(row.appearance));
+        if (row.appearance && typeof row.appearance === 'object') {
+            Object.assign(peer.profile, presenceAppearance(row.appearance));
+            const badge = trailBadge(row.appearance.trail);
+            if (badge) peer.profile.trail = badge;
+            else delete peer.profile.trail;
+        }
         // Stationary heartbeats (including facing-only changes) must not restart
         // the interpolation clock and keep a nearly settled avatar walking forever.
         if (Number.isFinite(row.x) && Number.isFinite(row.y)

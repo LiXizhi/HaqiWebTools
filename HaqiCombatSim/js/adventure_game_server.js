@@ -1,3 +1,4 @@
+import {trailBadge} from './star_trail_pair_core.js';
 // Browser IO only. Credentials/tickets live in closures and never in saves or URLs.
 import {createRemotePresence, presenceAppearance} from './adventure_presence_core.js';
 export const GAME_SERVER_URL = 'https://us1.gameserver.keepwork.com';
@@ -23,11 +24,11 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
     let lastStatus = '', instanceId = null, requestedInstanceId = null;
     const listeners = new Set();
     const remote = createRemotePresence();
-    let sentAppearance = '';
+    let sentAppearance = '', selfId = '', trail = null;
     const emit = () => { for (const listener of listeners) listener(); };
     const status = value => { if (value !== lastStatus) { lastStatus = value; onStatus(value); emit(); } };
     function disconnect() {
-        remote.reset(); sentAppearance = '';
+        remote.reset(); sentAppearance = ''; selfId = ''; trail = null;
         generation++; clearTimeout(handshakeTimer); abort?.abort(); abort = null; connecting = false; online = false; instanceId = null;
         const previous = socket; socket = null; previous?.close();
     }
@@ -99,9 +100,15 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
                 if (message.type === 'welcome') {
                     if (message.self?.id !== assignment.playerId || message.roomId !== state.roomId || message.instanceId !== assignment.instanceId) { fail(epoch, true); return; }
                     clearTimeout(deadline); connecting = false; online = true; failures = 0; room = state.roomId;
+                    selfId = assignment.playerId;
                     instanceId = assignment.instanceId;
                     status('已连接游戏服务器'); emit();
+                } else if (message.type === 'appearDropped') {
+                    // The server limits appearance changes to one per second.
+                    // The next regular tick retries the latest state, never an obsolete move.
+                    sentAppearance = '';
                 } else if (message.type === 'migrate' && online && Number.isSafeInteger(message.instanceId) && message.instanceId > 0) {
+                    trail = null;
                     remote.reset(room, assignment.playerId);
                     instanceId = message.instanceId; requestedInstanceId = instanceId; emit();
                 } else if (message.type === 'reject') {
@@ -145,15 +152,27 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
         if (online && socket?.readyState === 1) {
             try {
                 if (room !== state.roomId) {
+                    trail = null;
                     remote.reset(state.roomId);
                     socket.send(JSON.stringify({type: 'enterRoom', roomId: state.roomId, x: state.x, y: state.y})); room = state.roomId;
                 } else socket.send(JSON.stringify({type: 'move', x: state.x, y: state.y, facing: state.facing || 0}));
-                const appearance = presenceAppearance(state.appearance), serialized = JSON.stringify(appearance);
+                const appearance = presenceAppearance(state.appearance);
+                if (trail) appearance.trail = trail;
+                const serialized = JSON.stringify(appearance);
                 if (serialized !== sentAppearance) { socket.send(JSON.stringify({type: 'appear', appearance})); sentAppearance = serialized; }
             } catch { fail(generation, false, '游戏服发送失败'); }
         }
     }
     return {
+        trailRoom(roomId) {
+            if (!online || roomId !== room) return null;
+            return {selfId, instanceId, peers:remote.actors(room, now()).filter(peer => peer.profile.trail)};
+        },
+        wearTrail(roomId, playerId, badge) {
+            if (!online || roomId !== room || playerId !== selfId || project !== 'haqi') return false;
+            trail = trailBadge(badge);
+            return !badge || !!trail;
+        },
         remoteCount(roomId) { return online ? remote.count(roomId) : 0; },
         remoteActors(roomId) { return online ? remote.actors(roomId, now()) : []; },
         get connected() { return online; },

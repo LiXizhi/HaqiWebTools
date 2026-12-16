@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {bindDialogue} from '../js/views/adventure/view_adventure_dialogue.js';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {firstJourneyPresentation} from '../js/first_journey_core.js';
 import {forestCommissionAvailable,forestCommissionPhase,FOREST_NPCS} from '../js/forest_commission_core.js';
 import {createQuestDialogueController} from '../js/adventure/quest_dialogue_controller.js';
 
@@ -58,7 +59,7 @@ test('tracked NPC dialogue executes only one available quest choice and consumes
         const callbacks=Object.fromEntries(['startQuest','finishQuest','startCatalog','finishCatalog'].map(name=>[name,value=>calls.push([name,value.id])]));
         let bound=0;
         const context=vm.createContext({
-            forgeCommissionAvailable,forgeCommissionPhase,forestCommissionAvailable,forestCommissionPhase,FOREST_NPCS,
+            firstJourneyPresentation,forgeCommissionAvailable,forgeCommissionPhase,forestCommissionAvailable,forestCommissionPhase,FOREST_NPCS,
             el:element,art:()=>element('canvas'),npcCharacter:()=>null,npcHasActiveQuest:()=>false,fill:()=>({text:'NPC'}),islandName:()=>'',createCloseButton:()=>element('button'),
             currentQuest:()=>scenario.chapter,questState:()=>({accepted:!!scenario.accepted}),questReady:()=>!!scenario.ready,
             catalogStatSnapshot:()=>({}),catalogQuestsForNpc:()=>({accept:scenario.accept||[],claim:scenario.claim||[]}),
@@ -66,7 +67,7 @@ test('tracked NPC dialogue executes only one available quest choice and consumes
             button:(label,action)=>({...element('button'),click:action}),dialogueLearningLines:()=>[],bindDialogue:()=>bound++,
         });
         vm.runInContext(renderSource,context);
-        const model={assets:{content:{npcs:{10:npc}}},save:{languageLearning:{}}};
+        const model={assets:{content:{npcs:{10:npc}}},save:{level:10,languageLearning:{}}};
         context.renderDialogue(root,model,dialog,callbacks);
         assert.deepEqual(calls,scenario.expected?[[scenario.expected,1]]:[],scenario.name);
         assert.equal(bound,scenario.expected?0:1,scenario.name);

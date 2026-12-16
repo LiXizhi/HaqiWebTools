@@ -319,7 +319,9 @@ const GOLDEN = {
     'camp-detour': '22a5ec3842c0179b',
     'forest-commission': '2fc154831722883d',
     'language-complete': '1e875c7cfb96bdd7',
-    'npc-purchase': '3a501fbfd77d7137',
+    // This offer auto-hatches egg 17307. Like hatch and feed, it saves Gululu's
+    // level-1 deck from 27f1384 (three heals and one attack).
+    'npc-purchase': '7fcda8c01c85b2c2',
     // A dated catch also initializes the daily bounty ledger; catch rewards are unchanged.
     fish: 'f6d5e8ad7c910426',
     'stamina-potion': 'f5c2d49baaf9a6bd',
@@ -344,8 +346,8 @@ const GOLDEN = {
     'mount-gem': '438cd9d0a6b53011',
     'remove-gems': '2838f54f6c613965',
     upgrade: '01d33d96283575f8',
-    hatch: 'b77fe4cf5a2a7291',
-    feed: '7a931b48cb5b9d19',
+    hatch: 'ef0de38a9f451112',
+    feed: 'c14645d2feb76088',
     deck: 'f798713f169d10aa',
     'deck-layouts': 'f798713f169d10aa',
     travel: 'b9fb9ed26ea65e8b',

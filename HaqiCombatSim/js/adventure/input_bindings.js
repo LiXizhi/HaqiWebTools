@@ -36,6 +36,7 @@ export function createInputBindings({
     pickWorldTarget,
     clickWorld,
     starCourier,
+    starStroll,
     heroNavigation,
     onMovementIntent=()=>{},
 }){
@@ -130,7 +131,7 @@ export function createInputBindings({
             if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
             const ctx=getContext();
             const key=e.key.toLowerCase();
-            if(!e.repeat&&starCourier?.key(key)){
+            if(!e.repeat&&(starStroll?.key(key)||starCourier?.key(key))){
                 e.preventDefault();
                 return;
             }

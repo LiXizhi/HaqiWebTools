@@ -15,6 +15,10 @@ export const TRAIL_GREETINGS = [
 const sessionKey = value => typeof value === 'string' && /^[a-f0-9]{12}$/.test(value);
 const playerId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,96}$/.test(value);
 
+// Eight shared greetings, eight walking phrases, then one request and
+// one reply for each of the 24 illustrated objects. Only indices travel.
+export const REQUEST_CARD=16, RESPONSE_CARD=40, CARD_LIMIT=64;
+
 export function trailBadge(value) {
     if (!value || value.v !== 1 || !sessionKey(value.key)) return null;
     const {key, phase, to, other, route, moves, seq, say, language} = value;
@@ -23,6 +27,15 @@ export function trailBadge(value) {
         || !Number.isSafeInteger(seq) || seq < 0 || !Number.isInteger(say)
         || say < 0 || say >= TRAIL_GREETINGS.length) return null;
     const badge = {v:1, key, phase, route, seq, say, language};
+    if (value.card!==undefined) {
+        const {card,reply}=value;
+        if (phase==='duo' || !seq || !Number.isInteger(card) || card<TRAIL_GREETINGS.length || card>=CARD_LIMIT) return null;
+        badge.card=card;
+        if (card>=RESPONSE_CARD) {
+            if (!sessionKey(reply?.key) || !Number.isSafeInteger(reply.seq) || reply.seq<1) return null;
+            badge.reply={key:reply.key,seq:reply.seq};
+        }
+    }
     if (phase === 'open') return badge;
     if (!playerId(to) || !sessionKey(other)) return null;
     if (typeof moves !== 'string' || !/^[0-5+]{0,9}$/.test(moves) || (phase === 'ask' && moves)) return null;

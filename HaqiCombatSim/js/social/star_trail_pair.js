@@ -1,4 +1,4 @@
-import {addressedTo, TRAIL_GREETINGS} from '../star_trail_pair_core.js';
+import {addressedTo, trailBadge, TRAIL_GREETINGS, REQUEST_CARD, RESPONSE_CARD} from '../star_trail_pair_core.js';
 import {hashSeed} from '../rng_core.js';
 
 // Both clients wear a short-lived public emblem on the current island. Pairing
@@ -29,7 +29,7 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
     function begin(peer, localSeat) {
         active = true;
         seat = localSeat;
-        badge = {...badge, phase:'duo', to:peer.id, other:peer.profile.trail.key,
+        badge = {v:1,key:badge.key,language,seq:0,say:0, phase:'duo', to:peer.id, other:peer.profile.trail.key,
             route:seat ? peer.profile.trail.route : badge.route, moves:''};
         wear();
         const seed = hashSeed(seat ? badge.other + badge.key : badge.key + badge.other);
@@ -46,7 +46,7 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
             leave('连接已改变。可以重新寻找语伴。');
             return;
         }
-        peers = room.peers;
+        peers = snapshot(room.peers);
         if (badge.phase === 'open') {
             const rows = available();
             if (last !== JSON.stringify(rows.map(p=>[p.id,p.profile.trail]))) lobby();
@@ -83,12 +83,16 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
             lobby();
         }
     }
-    function say(index) {
-        if (disposed || !Number.isInteger(index) || !TRAIL_GREETINGS[index] || now()<nextSay) return false;
+    function say(index,reply) {
+        if (disposed || !Number.isInteger(index) || now()<nextSay) return false;
+        const extended=index>=TRAIL_GREETINGS.length;
+        const say=extended ? (index>=RESPONSE_CARD ? 6 : index>=REQUEST_CARD ? 3 : 0) : index;
+        const next=trailBadge({...badge,say,seq:badge.seq+1,card:extended?index:undefined,reply});
+        if (!next || !server.wearTrail(roomId,selfId,next)) return false;
         nextSay=now()+1200;
-        badge={...badge,say:index,seq:badge.seq+1};
+        badge=next;
         if (!active) lobby();
-        return wear();
+        return true;
     }
     function append(token, letterStep) {
         if (!active || disposed || badge.moves.length>=9 || !/^[0-5+]$/.test(token)) return;
@@ -103,7 +107,18 @@ export function createTrailPair({server, roomId, language, route, onLobby, onPai
         disposed=true;
         server.wearTrail(roomId,selfId,null);
     }
-    peers=first.peers;
+    // A live avatar's appearance is replaced in place by the room. Keep
+    // invitations pinned to the key visible when the player tapped.
+    function snapshot(rows) {
+        return rows.map(peer=>({...peer,profile:{...peer.profile}}));
+    }
+    function bind(handlers) {
+        if (disposed) return false;
+        ({onLobby,onPair,onUpdate,onLeave}=handlers);
+        if (!active) lobby();
+        return true;
+    }
+    peers=snapshot(first.peers);
     reopen();
-    return {tick, invite, say, append, dispose, cancel:()=>{if (!active && !disposed) reopen();}};
+    return {tick, invite, say, append, dispose, bind, cancel:()=>{if (!active && !disposed) reopen();}};
 }

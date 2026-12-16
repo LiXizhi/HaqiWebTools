@@ -112,3 +112,37 @@ test('only the active partner can extend the agreed sequence, one action at a ti
     assert.equal(trailRound(run).phase,'won');
     assert.equal(run.step,6);
 });
+
+test('a walk retains invitations and hands just one live session back to the game',()=>{
+    const {a,b,badges}=island();
+    const key=badges.get('a').key;
+    const events=[];
+    const bind=()=>a.pair.bind({
+        onLobby:m=>events.push(['lobby',m]),onPair:m=>events.push(['pair',m]),
+        onUpdate:m=>events.push(['update',m]),onLeave:m=>events.push(['leave',m]),
+    });
+    assert.ok(bind());
+    assert.equal(badges.get('a').key,key);
+    assert.ok(a.pair.say(29));
+    b.pair.tick();
+    assert.equal(b.lobby.rows[0].profile.trail.card,29);
+    assert.ok(b.pair.say(53,{key,seq:1,typed:'unsent'}));
+    assert.deepEqual(badges.get('b').reply,{key,seq:1});
+    a.invite(b);
+    b.invite(a);
+    a.pair.tick();
+    assert.equal(events.at(-1)[0],'pair');
+    assert.equal(events.at(-1)[1].seed,b.team.seed);
+    assert.equal(badges.get('b').card,undefined);
+    assert.equal(badges.get('a').seq,0);
+    assert.ok(bind());
+    b.pair.append('3');
+    a.pair.tick();
+    assert.equal(events.at(-1)[1].moves,'3');
+    a.time=2000;
+    assert.equal(a.pair.say(12),false);
+    assert.equal(a.pair.say(5),true);
+    a.pair.dispose();
+    assert.equal(bind(),false);
+    assert.equal(events.filter(([kind])=>kind==='pair').length,1);
+});

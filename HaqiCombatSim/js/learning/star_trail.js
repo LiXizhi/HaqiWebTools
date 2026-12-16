@@ -29,7 +29,7 @@ async function trailResources(mode) {
     return {data, items, backgrounds};
 }
 
-export function openStarTrail({root, getContext, close, toast, sound, courier, load = trailResources, makeView = createTrailView}) {
+export function openStarTrail({root, getContext, close, toast, sound, courier, stroll, load = trailResources, makeView = createTrailView}) {
     const {assets, save, world, roleEpoch} = getContext();
     const context = languageTreeContext();
     const current = () => {
@@ -50,6 +50,13 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
     const view = makeView(root, {assets, save}, {
         close, start, wish, collect:(id,spell)=>collect(id,spell), submit, listen,
         meet,
+        stroll() {
+            if (!current() || !pair || team || !stroll) return;
+            const session={pair,resources,album,scores,deliveries,language,native:sourceLanguage,selected,zone};
+            pair=null;
+            close();
+            stroll.start(session);
+        },
         fly() {
             if (!current() || run || flight) return;
             reset();
@@ -132,14 +139,10 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
         paint();
     }
 
-    function meet() {
-        if (!current()) return;
-        disconnect();
-        reset();
-        run = null;
-        pair = createTrailPair({
-            server:getContext().gameServerSession, roomId:zone, language, route:selected,
-            onLobby:state=>view.meet({...state, ...resources, selected, language, native:sourceLanguage}),
+    function pairEvents() {
+        return {
+            onLobby:state=>view.meet({...state, ...resources, selected, language, native:sourceLanguage,
+                stroll:!!stroll && !world.isDungeon && !world.isEarth}),
             onPair:({seat, seed, route, peer})=>{
                 selected=route;
                 team={seat, partner:peer.profile};
@@ -169,7 +172,24 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
                     toast(message);
                 } else lobby(message);
             },
-        });
+        };
+    }
+
+    function meet(session) {
+        if (!current()) return;
+        disconnect();
+        reset();
+        run = null;
+        const events=pairEvents();
+        if (session?.match) {
+            ({resources,album,scores,deliveries,language,native:sourceLanguage,pair}=session);
+            pair.bind(events);
+            events.onPair(session.match);
+        } else {
+            pair = createTrailPair({
+                server:getContext().gameServerSession, roomId:zone, language, route:selected, ...events,
+            });
+        }
         if (!pair) {
             view.meet({offline:true, signedIn:!!getContext().roleStore?.owner});
             return;
@@ -344,6 +364,8 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
         }, letter ? 2250 : won && team ? 1800 : round.relay ? 900 : 1450);
     }
 
-    void init();
+    const session=stroll?.take();
+    if (session) meet(session);
+    else void init();
     return {dispose() { dead = true; disconnect(); reset(); view.dispose(); }};
 }

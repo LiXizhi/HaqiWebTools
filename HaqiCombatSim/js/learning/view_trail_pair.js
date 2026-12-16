@@ -41,6 +41,7 @@ export function createTrailSocialView(page, assets, save, cb) {
                     button(asked?'接受邀请':'邀请',()=>cb.invite(peer.id,other.key),asked?'primary':'secondary')));
             }
             box.append(list);
+            if (m.stroll) box.append(button('边走边聊',cb.stroll,'primary trail-stroll-entry'));
         }
         box.append(el('small','trail-help','在这里，同岛玩家可见你的寻宝状态和固定短句。退出即停止展示。'));
     }

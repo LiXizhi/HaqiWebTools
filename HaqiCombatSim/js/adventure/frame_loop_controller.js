@@ -112,6 +112,7 @@ export function createFrameLoopController({
     trackedDestinationInteraction,
     startFishing,
     starCourier,
+    starStroll,
 }){
     function trackMovingEncounter(nowCtx=getContext()){
         const dest=nowCtx?.destination;
@@ -400,9 +401,11 @@ export function createFrameLoopController({
         const isOpenRingBattle=fCtx.stage==='battle'&&!battleIntro.active&&!!ringCtrl?.isOpenRingBattle?.(fCtx.battle);
         const openRingSpeechEvent=isOpenRingBattle?fCtx.animation?.events[fCtx.animation.index]:null;
         const openRingPresentation=isOpenRingBattle?tickAnimation(now):null;
+        let remotePlayers;
         if(!scenePaused||(nodes.world.sceneViewportDirty&&!document.hidden)){
+            remotePlayers=fCtx.gameServerSession?.remoteActors(`haqi:${String(fCtx.save?.zone||'camp').slice(0,48)}`)||[];
             fCtx.renderer.render(fCtx.world,fCtx.save,now,{
-                remotePlayers:fCtx.gameServerSession?.remoteActors(`haqi:${String(fCtx.save?.zone||'camp').slice(0,48)}`)||[],
+                remotePlayers,
                 localSecond:lp.second,
                 localSecondMoving:lp.moving[1],
                 localFollowing:lp.following,
@@ -455,6 +458,7 @@ export function createFrameLoopController({
             syncWelcomeInviteBar(nodes.hud,null,{});
         }
         starCourier?.tick(fCtx,dt,!scenePaused&&!sceneFishing.active);
+        starStroll?.tick(fCtx,dt,!scenePaused&&!sceneFishing.active,remotePlayers);
         if(earthFrameStart)perf.record(phasePrefix+'draw',performance.now()-earthPhaseStart);
         if(fCtx.stage==='world'&&!scenePaused){
             perf.end('startup');

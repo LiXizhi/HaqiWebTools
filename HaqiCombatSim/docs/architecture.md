@@ -24,8 +24,14 @@ flowchart TB
     Pair --> PairLogic["star_trail_pair_core · 限定短句、轮次和动作"]
     Pair <-->|同岛公开徽记| Presence["adventure_game_server / adventure_presence_core · 当前连接"]
     Presence --> Beacon["actor_pass · 等待语伴标记"]
+    Pair <-->|转交同一个邀请会话| Stroll["social/star_stroll · 语伴散步、回应与邀请"]
+    Stroll --> Phrases["star_stroll_core · 多语短句、求助与回话校验"]
+    Stroll --> StrollView["learning/view_star_stroll · 移动气泡、语伴和输入"]
+    Stroll --> Tree
+    Stroll --> Paths
     Trail --> Courier["learning/star_courier · 岛上星光快递"]
     Loop["frame_loop_controller · World 移动"] --> Courier
+    Loop --> Stroll
     Courier --> Sites["star_courier_core · 订单、落点和屏幕投影"]
     Courier --> Paths["scene_navigation_controller · 现有角色寻路"]
     Courier --> CourierView["learning/view_star_courier · 取件和交付"]

@@ -1,0 +1,106 @@
+/* The island stays navigable under the two chat bubbles. */
+.star-trail .trail-stroll-entry{min-height:46px;padding-inline:44px}
+.stroll-layer{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden;isolation:isolate;--ink:#674421;--tea:#18494b;--edge:#ba7533;--cream:#fff1cb;background:linear-gradient(#14384461,transparent 23%,transparent 72%,#11313675)}
+.stroll-layer:not([hidden])~#hud>:not(.touch-pad){visibility:hidden;pointer-events:none}
+.stroll-layer [hidden]{display:none}
+.stroll-layer :is(button,input,.stroll-sheet,.stroll-head,.stroll-bar){pointer-events:auto;touch-action:manipulation}
+.stroll-layer :is(.primary,.secondary,.stroll-go){font-size:16px;white-space:nowrap;min-height:42px;border-radius:18px;padding:4px 16px;font-weight:700}
+.stroll-layer .close-button{position:relative;inset:auto;flex:none}
+.stroll-go{background:linear-gradient(#ffd861,#f09c2f);border:2px solid white;color:#693315;box-shadow:0 0 0 2px #c89337,0 4px 0 #92571c}
+.stroll-head,.stroll-dock,.stroll-cheer{position:absolute;left:50%;translate:-50% 0;z-index:3;display:flex;align-items:center;justify-content:center;gap:12px}
+.stroll-head,.stroll-bar,.stroll-cheer{color:var(--ink);background:linear-gradient(#fff9e8,#ffe1a1);border:2px solid var(--edge);box-shadow:inset 0 0 0 3px #fff8e8,0 4px 0 #754424,0 10px 22px #18374162;padding:6px 14px;border-radius:32px;white-space:nowrap}
+.stroll-head{top:max(10px,env(safe-area-inset-top));max-width:98%}
+.stroll-title{display:grid;font-size:20px;font-weight:800;line-height:1.2}
+.stroll-title small{font-size:13px;font-weight:600}
+.stroll-meter{display:flex;align-items:center;gap:3px;background:#16395a;padding:5px 10px;border-radius:28px;border:2px solid #c78642}
+.stroll-meter .trail-star:not(.lit){color:#283d56}
+.stroll-meter .lit{filter:drop-shadow(0 0 6px #ffc94d)}
+.stroll-dock{bottom:max(20px,env(safe-area-inset-bottom));width:max-content;max-width:98%;flex-direction:column;gap:6px}
+.stroll-hint{border-radius:18px;background:#133749e6;color:#fff5ce;font-weight:700;font-size:15px;padding:5px 20px;text-align:center}
+.stroll-bar,.stroll-actions,.stroll-about{display:flex;justify-content:center;align-items:center;gap:9px}
+.stroll-bar{gap:16px}
+.stroll-about{font-size:17px;color:#14565b}
+.stroll-about strong{max-width:min(25vw,195px);text-overflow:ellipsis;overflow:hidden}
+.stroll-about span{font-size:14px}
+.stroll-about .stroll-find{font-size:14px;background:#ece4c0;border:1px solid #bea679;border-radius:20px;color:var(--tea);padding:4px 13px;font-weight:700;min-height:35px}
+.stroll-circle{position:absolute;left:0;top:0;width:88px;height:32px;translate:-50% -50%;border:2px solid #fff9c9;border-radius:50%;background:radial-gradient(closest-side,transparent 70%,#ffd556b3);box-shadow:0 0 12px #ffbb38,inset 0 0 9px #ffb422}
+.stroll-circle.peer{background:radial-gradient(closest-side,transparent 70%,#7cfff6aa);border-color:#acffef;box-shadow:0 0 14px #00e2cc,inset 0 0 12px #0ceec7}
+.stroll-layer .stroll-bubble{position:absolute;translate:-50% -100%;padding:12px 12px 10px;min-height:64px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:21px;box-shadow:inset 0 0 0 3px #ffffffaf,0 4px 0 var(--ink),0 8px 15px #18324b56;border:2px solid var(--ink);background:var(--cream);color:var(--ink);text-align:left}
+.stroll-layer .stroll-bubble.peer{--ink:#125453;--cream:#d7fff4}
+.stroll-bubble:after{content:"";width:15px;height:15px;position:absolute;bottom:-9px;left:var(--arrow);transform:translateX(-50%) rotate(45deg);background:var(--cream);border-right:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.stroll-bubble>b{position:absolute;top:-14px;left:10px;background:var(--ink);border-radius:12px;color:white;max-width:90%;font-size:13px;padding:2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stroll-bubble .trail-sprite{width:44px;flex:none}
+.stroll-speech{display:grid;line-height:1.22;font-size:15px;gap:3px;overflow-wrap:anywhere}
+.stroll-speech strong{font-size:19px}
+.stroll-speech>span{font-weight:500}
+.stroll-sheet{position:absolute;z-index:5;inset:0;display:grid;justify-items:center;align-items:end;padding:12px 8px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#10364535,#1036457a)}
+.stroll-sheet .stroll-card{width:min(630px,99%);gap:12px;padding:12px 18px 18px;align-items:stretch}
+.stroll-sheet-head,.stroll-question,.stroll-write,.stroll-row,.stroll-tabs{display:flex;align-items:center;gap:9px}
+.stroll-sheet-head{font-size:20px;justify-content:space-between}
+.stroll-menu,.stroll-rows{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.stroll-menu>*,.stroll-write input{min-width:0}
+.stroll-feedback{overflow-wrap:anywhere}
+.stroll-row,.stroll-question{border-radius:20px;background:#fff7da;padding:6px 12px;border:1px solid #dcaf6c}
+.stroll-row>div,.stroll-question>div{display:grid;text-align:left;flex:1;overflow-wrap:anywhere;min-width:0}
+.stroll-row .secondary,.stroll-row .primary,.stroll-tabs button{font-size:15px;padding-inline:14px;min-height:38px}
+.stroll-tabs button{flex:1}
+.stroll-phrases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stroll-layer .stroll-phrase,.stroll-layer .trail-pick{background:linear-gradient(#fffdf0,#fff6d7);border:2px solid #d29954;box-shadow:0 2px 0 #aa774b;border-radius:16px;color:var(--ink);padding:9px;display:grid;gap:3px;align-content:center;line-height:1.28;min-height:58px;font-size:15px}
+.stroll-phrase b,.stroll-question b{font-size:17px;color:var(--tea)}
+.stroll-phrase span,.stroll-question span{font-weight:500}
+.stroll-layer .stroll-phrase.illustrated{display:flex;align-items:center;text-align:left;gap:9px}
+.stroll-phrase>div{display:grid;gap:4px}
+.stroll-phrase .trail-sprite{width:50px;flex:none}
+.stroll-layer .trail-pick{flex:1;justify-items:center;min-width:0;overflow-wrap:anywhere;font-size:18px}
+.stroll-layer :is(.trail-pick,.stroll-phrase):hover{border-color:var(--tea);box-shadow:0 2px 0 var(--tea)}
+.stroll-write input{font-size:18px;flex:1;min-width:0;padding:10px 16px;color:var(--tea);background:#fffdf7;border-radius:22px;border:2px solid #bc8349}
+.stroll-feedback{font-size:15px;font-weight:600}
+.stroll-cheer{bottom:25%;color:var(--tea);font-size:18px}
+@media(max-width:720px),(max-height:540px){
+ .stroll-layer :is(.primary,.secondary,.stroll-go){font-size:14px;padding:4px 12px;min-height:38px}
+ .stroll-title{font-size:16px}
+ .stroll-title small{font-size:12px}
+ .stroll-head{gap:6px;padding:4px 8px}
+ .stroll-meter{gap:1px;padding:4px}
+ .stroll-meter .trail-star{width:21px;height:21px}
+ .stroll-dock{bottom:max(12px,env(safe-area-inset-bottom));gap:5px}
+ .stroll-hint{font-size:13px;max-width:96%;padding:4px 10px}
+ .stroll-bar{gap:6px;padding:6px 8px;border-radius:22px}
+ .stroll-about{font-size:15px}
+ .stroll-actions{gap:6px}
+ .stroll-phrase b,.stroll-question b,.stroll-speech strong,.stroll-layer .trail-pick{font-size:15px}
+ .stroll-speech,.stroll-feedback,.stroll-layer .stroll-phrase,.stroll-question{font-size:13px}
+ .stroll-layer .stroll-bubble{padding:11px 8px 8px}
+ .stroll-phrase .trail-sprite{width:38px}
+ .stroll-sheet .stroll-card{padding:8px 10px 14px;gap:6px}
+ .stroll-sheet-head{font-size:16px}
+ .stroll-menu,.stroll-tabs{gap:6px}
+ .stroll-row{gap:5px;padding:4px 6px}
+}
+@media(max-width:610px){
+ .stroll-bar{flex-direction:column;width:100%}
+ .stroll-about{height:34px}
+ .stroll-about>:first-child{scale:.85}
+ .stroll-layer .stroll-phrase.illustrated{display:grid;justify-items:center;text-align:center;gap:2px}
+ .stroll-layer .stroll-tabs button{font-size:12px;padding-inline:3px}
+ .stroll-bubble .trail-sprite{display:none}
+ .stroll-question{padding-inline:6px}
+ .stroll-write input{width:0}
+ .stroll-layer .trail-pick{padding-inline:3px}
+ .stroll-cheer{bottom:28%}
+}
+@media(max-width:380px){
+ .stroll-head>:first-child{display:none}
+ .stroll-question>:first-child{display:none}
+ .stroll-layer :is(.primary,.secondary,.stroll-go){font-size:13px;padding-inline:8px}
+ .stroll-layer .stroll-phrase{font-size:12px}
+}
+@media(max-height:490px){
+ .stroll-head{top:4px}
+ .stroll-dock{bottom:6px}
+ .stroll-hint,.stroll-head>:first-child{display:none}
+ .stroll-about{height:32px}
+ .stroll-layer .stroll-phrase{padding:4px;min-height:48px}
+ .stroll-sheet{padding-block:4px 10px}
+ .stroll-phrases{gap:6px}
+}

@@ -1,5 +1,15 @@
 {
   "version": 2,
+  "stroll": [
+    {"en":"Nice to meet you!","zh":"很高兴认识你！","ja":"はじめまして！","ko":"만나서 반가워요!"},
+    {"en":"How are you?","zh":"你好吗？","ja":"元気？","ko":"잘 지내요?"},
+    {"en":"I'm doing great!","zh":"我很好！","ja":"元気だよ！","ko":"잘 지내요!"},
+    {"en":"Me too!","zh":"我也是！","ja":"私も！","ko":"저도요!"},
+    {"en":"Follow me!","zh":"跟我来！","ja":"ついてきて！","ko":"따라오세요!"},
+    {"en":"Wait for me!","zh":"等等我！","ja":"待って！","ko":"기다려 주세요!"},
+    {"en":"Let's explore!","zh":"一起去探险吧！","ja":"一緒に探検しよう！","ko":"같이 탐험해요!"},
+    {"en":"Let's play again!","zh":"再玩一次吧！","ja":"もう一度遊ぼう！","ko":"한 번 더 놀아요!"}
+  ],
   "courier": {
     "deliver": {"en":"Take the {item} to the {friend}.","zh":"把{item}送给{friend}吧！","ja":"{item}を{friend}に届けてね。","ko":"{item}{object} {friend}에게 가져다주세요."},
     "friends": {

@@ -13,6 +13,7 @@ import {createOpeningController} from './adventure/opening_controller.js';
 import {createOpenRingController} from './adventure/open_ring_controller.js';
 import {createPanelController} from './adventure/panel_controller.js';
 import {createStarCourier} from './learning/star_courier.js';
+import {createStarStroll} from './social/star_stroll.js';
 import {createPrologueController} from './adventure/prologue_controller.js';
 import {createQuestDialogueController} from './adventure/quest_dialogue_controller.js';
 import {createRoleCloudController,LAST_ACCOUNT_KEY,KICKED_SESSION_KEY} from './adventure/role_cloud_controller.js';
@@ -480,8 +481,12 @@ function close({silent=false}={}){
 const starCourier=createStarCourier({
     canvas:nodes.world,getContext,requestPath:(point,apply)=>requestHeroPath(point,apply),toast,sound:spellSound,
 });
+const starStroll=createStarStroll({
+    canvas:nodes.world,getContext,requestPath:(point,apply)=>requestHeroPath(point,apply),toast,sound:spellSound,
+    join:()=>panels.openPanel('star-trail'),
+});
 const panels=createPanelController({
-    nodes,getContext,services,bus,starCourier,
+    nodes,getContext,services,bus,starCourier,starStroll,
     model:()=>model(),
     showTitle:()=>showTitle(),
     loginRoles:()=>loginRoles(),
@@ -557,7 +562,7 @@ bus.on('audio:stop-battle-voice',()=>stopBattleChatVoice());
 bus.on('rewards:show',({before,actionType}={})=>showRewards(before,actionType));
 
 const worldInteraction=createWorldInteractionController({
-    nodes,getContext,services,bus,starCourier,
+    nodes,getContext,services,bus,starCourier,starStroll,
     onMovementIntent:()=>questDialogue.cancelRewardFollow(),
     model:()=>model(),
     playRound:(decision,readyAnalysis)=>playRound(decision,readyAnalysis),

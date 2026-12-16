@@ -12,6 +12,7 @@ import {secondLocaleFor as resolveSecondLocale} from './adventure/locale_prefs.j
 import {createOpeningController} from './adventure/opening_controller.js';
 import {createOpenRingController} from './adventure/open_ring_controller.js';
 import {createPanelController} from './adventure/panel_controller.js';
+import {createStarCourier} from './learning/star_courier.js';
 import {createPrologueController} from './adventure/prologue_controller.js';
 import {createQuestDialogueController} from './adventure/quest_dialogue_controller.js';
 import {createRoleCloudController,LAST_ACCOUNT_KEY,KICKED_SESSION_KEY} from './adventure/role_cloud_controller.js';
@@ -476,8 +477,11 @@ function close({silent=false}={}){
     nodes.world.focus({preventScroll:true});
 }
 
+const starCourier=createStarCourier({
+    canvas:nodes.world,getContext,requestPath:(point,apply)=>requestHeroPath(point,apply),toast,sound:spellSound,
+});
 const panels=createPanelController({
-    nodes,getContext,services,bus,
+    nodes,getContext,services,bus,starCourier,
     model:()=>model(),
     showTitle:()=>showTitle(),
     loginRoles:()=>loginRoles(),
@@ -553,7 +557,7 @@ bus.on('audio:stop-battle-voice',()=>stopBattleChatVoice());
 bus.on('rewards:show',({before,actionType}={})=>showRewards(before,actionType));
 
 const worldInteraction=createWorldInteractionController({
-    nodes,getContext,services,bus,
+    nodes,getContext,services,bus,starCourier,
     onMovementIntent:()=>questDialogue.cancelRewardFollow(),
     model:()=>model(),
     playRound:(decision,readyAnalysis)=>playRound(decision,readyAnalysis),

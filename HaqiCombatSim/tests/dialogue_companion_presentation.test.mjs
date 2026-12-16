@@ -16,6 +16,7 @@ function setup({quest=null,index=0,sequence=false,purpose=null,tacticsAvailable=
   currentQuest:()=>quest,questState:()=>({accepted:false}),questReady:()=>false,catalogStatSnapshot:()=>({}),catalogQuestsForNpc:()=>({accept:[],claim:[]}),catalogTalksForNpc:()=>[],rewardsFor:()=>[],pendingQuestTalk:()=>null,npcPurpose:()=>purpose,guidanceCard:spec=>el('section','adventure-guidance',spec.title,spec.footnote),npcServices:()=>['shop'],setText(node,text){node.textContent=text;},tr:t=>t,
   button:(label,run,cls)=>({...el('button',cls,label),click:run}),dialogueLearningLines:()=>[],bindDialogue(){},
  });
+ context.firstJourneyPresentation=firstJourneyPresentation;
  vm.runInContext(render,context);
  const root=el('div'),model={assets:{content:{npcs:{10:npc},quests:[],items:{}}},save:{level,quests:{},languageLearning:{}}};
  const dialog=sequence?{lines:[{npcId:10,text:'我先去看看。'},{npcId:10,text:'轮到你了。'}],index,finishLabel:'一起出发'}:{npcId:10};

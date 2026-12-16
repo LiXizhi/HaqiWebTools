@@ -58,6 +58,14 @@ function runScenarios() {
     const record = (name, fn) => {
         const save = createAdventure(content, { school: 'fire', seed: 530 });
         const result = fn(save);
+        // These actions create the opening companion with its level-one
+        // support deck. The four slots are specific to this species.
+        if (['npc-purchase', 'hatch', 'feed'].includes(name)) {
+            assert.deepEqual(save.pets.legacy_gululu.deck, [
+                { key: 'Life_SingleHeal_Level0', count: 3 },
+                { key: 'Life_SingleAttack_Level1', count: 1 },
+            ]);
+        }
         out[name] = hash({ result, save });
     };
 

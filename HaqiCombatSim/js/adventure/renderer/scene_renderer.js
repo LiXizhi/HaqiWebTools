@@ -20,9 +20,11 @@ import { createOpenRingPass } from './open_ring_pass.js';
 import { createOverlayPass } from './overlay_pass.js';
 import { questMarker } from './primitives.js';
 import { createTerrainPass } from './terrain_pass.js';
+import { createCourierEffect } from './star_courier_pass.js';
 
 export function createRenderer(canvas, assets) {
     const interactionFeedback = createInteractionFeedback();
+    const courierEffect = createCourierEffect();
     const idleGuide = createIdleWorldGuide();
     const campToys = createCampToys(assets.campToyArt);
     const markerCache = createQuestMarkerCache(questMarker, catalogStatSnapshot);
@@ -147,6 +149,7 @@ export function createRenderer(canvas, assets) {
             ctx.translate(-cam.x, -cam.y);
             frame.mark('earth-render-setup');
             const coldTiles = terrainPass.draw({ world, save, time, frame, path, title, interactionFeedback, idleGuide, earthEnvironment, graphics });
+            courierEffect.draw(ctx, world, save.position, time, options.courierCharm, reducedMotion.matches || !graphics.particles);
             const openRingScene = !title ? openRingPass.collectSceneState(options.openRings, frame.viewRect) : null;
             if (openRingScene?.activePlayerRing) openRingPass.drawClearing(openRingScene.activePlayerRing, { save });
             if (openRingScene?.visibleRings.length) openRingPass.drawGround(openRingScene.visibleRings, { time, save, activePlayerRing: openRingScene.activePlayerRing });
@@ -161,6 +164,7 @@ export function createRenderer(canvas, assets) {
     }
 
     function releaseScene() {
+        courierEffect.clear();
         campToys.clear();
         idleGuide.clear();
         interactionFeedback.clear();

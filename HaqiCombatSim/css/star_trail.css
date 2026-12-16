@@ -144,3 +144,41 @@
  #hud>.trail-launch{top:72px;padding:3px 8px 3px 4px;gap:2px;font-size:13px;min-height:36px}
  #hud>.trail-launch .trail-star{width:22px;height:22px}
 }
+/* Same-island language partners. */
+.trail-meet{max-width:640px;line-height:1.6}
+.trail-self,.trail-neighbor,.trail-social,.trail-partner,.trail-duet{display:flex;align-items:center;gap:10px}
+.trail-self,.trail-neighbor{color:var(--ink);text-align:left;width:100%;padding:8px 12px;border-radius:18px;background:#fff9e6;border:1px solid #d7b378}
+.trail-self>div,.trail-neighbor>div{display:grid;flex:1;overflow-wrap:anywhere}
+.trail-neighbors{width:100%;display:grid;gap:8px;max-height:36dvh;overflow:auto}
+.trail-wait{color:#735326;padding:18px;background:#f4dfb5;border-radius:18px}
+.trail-neighbor button{flex:none;min-height:44px}
+.trail-social{position:absolute;right:18px;bottom:max(16px,env(safe-area-inset-bottom));z-index:6;justify-content:end}
+.trail-partner,.trail-speech{background:#113841f2;border:2px solid #e4b565;color:#fff1c7;font-weight:700;border-radius:26px;padding:0 14px 0 4px;box-shadow:0 4px 12px #14313c4d}
+.trail-partner span{max-width:130px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.trail-drawer summary{cursor:pointer;list-style:none}
+.trail-speech{position:absolute;right:0;bottom:58px;width:max-content;max-width:min(330px,90vw);display:grid;padding:10px 16px;pointer-events:none;border-radius:16px;line-height:1.5}
+.trail-speech span{font-size:14px;font-weight:500}
+.trail-drawer[open]+.trail-speech{visibility:hidden}
+.trail-phrases{position:absolute;right:0;bottom:56px;width:min(400px,92vw);padding:12px;background:#fff0cd;border:2px solid #b98539;border-radius:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;box-shadow:0 4px 12px #30281b60;max-height:65dvh;overflow:auto}
+.trail-phrase{display:grid;text-align:left;align-content:center;background:#fffcf3;border:1px solid #deb56a;font-size:15px;color:var(--leaf);padding:8px;border-radius:12px;line-height:1.32}
+.trail-phrase:hover{background:#e6f4d1}
+.trail-phrase small{color:#774825}
+.star-trail .trail-object:disabled{opacity:1;cursor:default}
+.trail-choose h2{overflow-wrap:anywhere}
+@media(max-width:1040px){
+ .trail-social{right:12px;bottom:12px}
+ .trail-partner span{display:none}
+ .trail-partner{padding:0}
+ .star-trail:has(.trail-social) .trail-footer{width:min(66%,450px);left:6px}
+ .star-trail:has(.trail-social) .trail-note{font-size:14px}
+}
+@media(max-width:650px){
+ .trail-lobby .trail-actions button{flex-basis:42%}
+ .star-trail:has(.trail-social) .trail-footer{width:calc(100% - 94px)}
+ .star-trail:has(.trail-social) .trail-spell button{min-width:62px;padding-inline:4px}
+ .star-trail:has(.trail-social) .trail-note{padding:4px 10px}
+ .trail-partner{display:none}
+ .trail-social{right:8px;bottom:18px}
+ .trail-neighbor,.trail-self{font-size:14px;padding:6px}
+ .trail-neighbor button{padding-inline:10px}
+}

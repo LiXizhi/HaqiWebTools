@@ -1,3 +1,5 @@
+import {createTrailSocialView} from './view_trail_pair.js';
+import {heroHeadPortrait} from '../hero_renderer.js';
 import {el, button, svgEl} from '../ui/dom.js';
 import {createCloseButton} from '../ui/controls.js';
 import {guidePet} from '../companion_guide_core.js';
@@ -12,7 +14,7 @@ export function trailStar() {
     return star;
 }
 
-function sprite(art) {
+export function sprite(art) {
     const node = el('span','trail-sprite');
     const [x,y,w,h] = art.crop, side = Math.max(w,h);
     const image = el('span');
@@ -27,7 +29,7 @@ function sprite(art) {
     return node;
 }
 
-function burst(parent) {
+export function burst(parent) {
     for (let i=0; i<14; i++) {
         const star = trailStar(), angle = i * Math.PI / 7;
         const r = i % 2 ? 70 : 116;
@@ -51,6 +53,8 @@ function createWalker(assets, save) {
     const ctx = node.getContext('2d');
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     let frame, x=50, y=67, stop;
+    const prepared=assets.hero.ensure(assets.hero.appearance(save,{mounted:false}));
+    void prepared.then(()=>{ if (node.isConnected && !stop) draw(performance.now()); });
     function draw(time, facing=0, moving=false) {
         node.style.left=x+'%';
         node.style.top=y+'%';
@@ -88,6 +92,8 @@ export function createTrailView(root, {assets,save}, cb) {
     page.tabIndex=-1;
     root.replaceChildren(page);
     const walker=createWalker(assets,save);
+    let partnerWalker, runner=walker;
+    const social=createTrailSocialView(page,assets,save,cb);
     const pet=() => petPortrait(assets,guidePet(save,assets.content),0,92);
     const exit=()=>createCloseButton(cb.close,'退出星愿寻宝');
     let clue, note, field, current, picking=false;
@@ -119,9 +125,12 @@ export function createTrailView(root, {assets,save}, cb) {
             shelf.append(item);
         }
         const intro=el('div','trail-intro',pet(),el('div','',el('h1','',trail.title),el('p','',trail.story)));
+        if (m.deliveries[trail.id]) intro.append(button(m.equipped===trail.id?'收起尾迹':'佩戴星光',cb.toggleCharm,'trail-chip'));
         const actions=el('div','trail-actions',
             button('和抱抱龙出发',()=>cb.start('solo'),'primary'),
-            button('同屏双人 · 轮流说',()=>cb.start('family'),'secondary'));
+            button('同屏双人 · 轮流说',()=>cb.start('family'),'secondary'),
+            button('在线语伴',cb.meet,'secondary'),
+            m.courier && button('星光快递',cb.deliver,'secondary'));
         page.replaceChildren(el('div','trail-paper trail-lobby',head,routes,intro,shelf,actions,
             el('small','trail-help',m.status || '点图寻宝，拼词施法。双人时，一人说线索，一人找宝物。')));
     }
@@ -139,15 +148,17 @@ export function createTrailView(root, {assets,save}, cb) {
 
     function choose(m) {
         const {round,items,pending,line,native}=m;
-        const name=round.speaker?'小朋友':'家长';
+        if(m.team&&!m.myTurn) return social.waiting(m);
+        const name=m.team?'轮到你':round.speaker?'小朋友':'家长';
         const box=el('div','trail-paper trail-choose',
             el('small','',name+'出题 · '+(m.run.step+1)+' / '+WISHES),
-            el('h2','',pending?'说给搭档听':'让搭档先闭上眼，选一样宝物'));
+            el('h2','',m.team ? (pending?'把线索告诉语伴':'选一样，让语伴来找') :
+                (pending?'说给搭档听':'让搭档先闭上眼，选一样宝物')));
         if(pending) {
             const text=line(pending).request;
             box.append(sprite(items[pending]),el('strong','',text),el('p','',line(pending,native).request),
                 el('div','trail-actions',button('听示范',()=>cb.listen(text),'secondary'),
-                    button('藏好答案，换人找',()=>cb.wish(),'primary')));
+                    button(m.team?'发送线索':'藏好答案，换人找',()=>cb.wish(),'primary')));
         } else {
             const row=el('div','trail-picks');
             for(const id of round.choices) row.append(button([sprite(items[id]),line(id).word],()=>cb.wish(id),'trail-pick'));
@@ -176,25 +187,30 @@ export function createTrailView(root, {assets,save}, cb) {
         },'trail-chip');
         hint.hidden=!translation.hidden;
         const voice=button('听一听',()=>cb.listen(phrase),'trail-chip');
-        const speaker=relay?'星光接力 · '+(run.step-WISHES+1)+' / 3':secret?(round.speaker?'家长找':'小朋友找'):'抱抱龙的心愿';
-        const bubble=el('div','trail-bubble',pet(),el('div','trail-sentence',el('small','',speaker),clue,translation),
+        const watching=m.team&&!m.myTurn;
+        const speaker=m.team?(watching?'语伴正在找':'轮到你找')+(relay?' · 接力':''):relay?'星光接力 · '+(run.step-WISHES+1)+' / 3':secret?(round.speaker?'家长找':'小朋友找'):'抱抱龙的心愿';
+        const face=m.team?heroHeadPortrait(assets,watching?save:m.team.partner,64):pet();
+        const bubble=el('div','trail-bubble',face,el('div','trail-sentence',el('small','',speaker),clue,translation),
             el('div','trail-tools',voice,hint));
         field=el('div','trail-field');
         const points=layouts[choices.length];
         for (const [i,id] of choices.entries()) {
             const b=button([el('span','trail-ring'),sprite(items[id]),el('span','trail-key',i+1)],()=>cb.collect(id),'trail-object');
             b.dataset.item=id;
+            b.disabled=!!watching;
             b.setAttribute('aria-label',(i+1)+' · '+line(id).word);
             b.style.left=points[i][0]+'%';
             b.style.top=points[i][1]+'%';
             b.style.setProperty('--delay',(-i*.47)+'s');
             field.append(b);
         }
-        field.append(walker.node);
+        if(m.team && !partnerWalker) partnerWalker=createWalker(assets,m.team.partner);
+        runner=watching?partnerWalker:walker;
+        field.append(runner.node);
         field.dataset.count=choices.length;
-        walker.center(choices.length);
+        runner.center(choices.length);
         field.onclick=e=>{
-            if (e.target!==field || picking) return;
+            if (e.target!==field || picking || watching) return;
             const rect=field.getBoundingClientRect();
             void walker.walk((e.clientX-rect.left)*100/rect.width,(e.clientY-rect.top)*100/rect.height);
         };
@@ -210,7 +226,8 @@ export function createTrailView(root, {assets,save}, cb) {
         cast.type='submit';
         const form=el('form','trail-spell',input,cast);
         form.onsubmit=e=>{e.preventDefault();cb.submit(input.value);};
-        page.append(bubble,field,el('div','trail-footer',note,form));
+        if (watching) note.textContent='等语伴捡到宝物，也可以说句话鼓励对方。';
+        page.append(bubble,field,el('div','trail-footer',note,watching?null:form));
     }
 
     function victory(m) {
@@ -224,7 +241,9 @@ export function createTrailView(root, {assets,save}, cb) {
         page.append(el('div','trail-paper trail-victory',prize,el('h1','',trail.badge+' · 六星达成'),
             el('p','',trail.ending),el('strong','',trail.thanks[language]),finds,
             el('p','trail-stats','最佳连击 × '+run.best+'　施法 '+run.spells+' 次　贴纸 '+m.album[trail.id].stickers.length+' / 6'),
-            el('div','trail-actions',button('再玩一次',()=>cb.start(run.mode),'secondary'),button('下一站',cb.next,'primary'))));
+            el('div','trail-actions',run.mode==='online' ? button('返回星愿地图',cb.lobby,'primary') :
+                [button('再玩一次',()=>cb.start(run.mode),'secondary'),button('下一站',cb.next,'primary')],
+                m.courier && button('星光快递',cb.deliver,'secondary'))));
     }
 
     page.onkeydown=e=>{
@@ -237,6 +256,12 @@ export function createTrailView(root, {assets,save}, cb) {
     };
 
     return {
+        message:social.message,
+        meet(m) {
+            current=null;
+            social.clear();
+            social.meet(m);
+        },
         loading:()=>notice('正在打开星愿地图…'),
         failed:()=>notice('地图暂时打不开。',button('再试一次',cb.retry,'primary')),
         paint(m) {
@@ -246,12 +271,18 @@ export function createTrailView(root, {assets,save}, cb) {
             page.dataset.phase=round?.phase||'lobby';
             page.style.backgroundImage='url("'+m.backgrounds[m.data.trails[m.selected].scene]+'")';
             page.replaceChildren();
-            if(!run) lobby(m);
+            if(!run) {
+                partnerWalker?.cancel();
+                partnerWalker=null;
+                social.clear();
+                lobby(m);
+            }
             else {
                 page.append(el('header','trail-top',button('‹ '+run.trail.title,cb.lobby,'trail-chip'),progress(run),exit()));
                 if(round.phase==='choose') choose(m);
                 if(round.phase==='find') find(m);
                 if(round.phase==='won') victory(m);
+                if(m.team) social.chat(m);
             }
             page.focus({preventScroll:true});
         },
@@ -269,7 +300,7 @@ export function createTrailView(root, {assets,save}, cb) {
                 burst(effect);
             }
             const x=parseFloat(obj.style.left);
-            return walker.walk(x+(x<50?10:-10),parseFloat(obj.style.top)+10);
+            return runner.walk(x+(x<50?10:-10),parseFloat(obj.style.top)+10);
         },
         feedback(text, ok, id, run) {
             picking=ok;
@@ -283,9 +314,9 @@ export function createTrailView(root, {assets,save}, cb) {
                 burst(obj);
                 page.querySelector('.trail-stars').replaceWith(progress(run));
                 if(run.combo>1) obj.append(el('span','trail-combo',run.combo+' 连击'));
-                page.querySelector('input').blur();
+                page.querySelector('input')?.blur();
             } else obj.classList.add('tried');
         },
-        dispose() { walker.cancel();page.remove(); },
+        dispose() { walker.cancel();partnerWalker?.cancel();social.clear();page.remove(); },
     };
 }

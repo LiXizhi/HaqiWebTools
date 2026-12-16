@@ -305,3 +305,30 @@ test('rooms outside the selected project are never joined and invalid projects a
         assert.throws(() => createGameServerSession({getState: () => null, getCredentials: () => null, project}));
     }
 });
+
+test('public trail emblems retry after a rate drop, expire on room change, and never enter a new session', async()=>{
+    const f=fixture(), badge={v:1,key:'abcdef123456',phase:'open',language:'en',route:1,seq:0,say:0};
+    const room='haqi:camp',id=f.assignment.playerId;
+    try {
+        f.client.start();await settle();
+        assert.equal(f.client.wearTrail(room,id,badge),false);
+        const socket=welcome(f);
+        assert.equal(f.client.wearTrail(room,'other',badge),false);
+        assert.equal(f.client.wearTrail(room,id,{...badge,text:'unsent'}),true);
+        f.client.tick();
+        const first=socket.sent.at(-1);
+        assert.deepEqual(first.appearance.trail,badge);
+        socket.message({type:'appearDropped'});
+        f.client.tick();assert.deepEqual(socket.sent.at(-1),first);
+        socket.message({type:'joined',roomId:room,id:'friend',x:4,y:3,appearance:{trail:badge}});
+        assert.equal(f.client.trailRoom(room).peers.length,1);
+        socket.message({type:'appear',id:'friend',appearance:{}});
+        assert.equal(f.client.trailRoom(room).peers.length,0);
+        f.setState({roomId:'haqi:town'});f.client.tick();
+        assert.equal(f.client.trailRoom(room),null);
+        assert.equal(socket.sent.at(-1).appearance.trail,undefined);
+        assert.equal(f.client.wearTrail(room,id,badge),false);
+        socket.close();
+        assert.equal(f.client.trailRoom('haqi:town'),null);
+    } finally {f.client.stop();}
+});

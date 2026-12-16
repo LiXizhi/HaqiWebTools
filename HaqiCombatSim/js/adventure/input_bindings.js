@@ -35,6 +35,7 @@ export function createInputBindings({
     interactNearest,
     pickWorldTarget,
     clickWorld,
+    starCourier,
     heroNavigation,
     onMovementIntent=()=>{},
 }){
@@ -129,6 +130,10 @@ export function createInputBindings({
             if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
             const ctx=getContext();
             const key=e.key.toLowerCase();
+            if(!e.repeat&&starCourier?.key(key)){
+                e.preventDefault();
+                return;
+            }
             if(DIRECTION_KEYS[key]&&ctx.stage==='world'&&!ctx.panel&&!ctx.dialog){
                 movementIntent();
                 e.preventDefault();

@@ -307,7 +307,8 @@ export function createActorPass({
             const nameY = avatar(ctx, { ...peer.profile, facing: peerFacing, mountId: null }, o.x, o.y, t, peerMoving, 1, false);
             ctx.restore();
             plate(ctx, peer.profile.name || '哈奇玩家', o.x, nameY + 16, { ...PLATE.social, text: '#a5e8ff' });
-            plate(ctx, presenceLanguageLabel(peer.profile.native), o.x, nameY + 40, { ...PLATE.social, text: '#c5eaf4' });
+            const invite = peer.profile.trail?.phase === 'open';
+            plate(ctx, invite ? '星愿寻宝 · 等语伴' : presenceLanguageLabel(peer.profile.native), o.x, nameY + 40, { ...PLATE.social, text: '#c5eaf4' });
             return;
         }
         if (o.kind === 'social') {

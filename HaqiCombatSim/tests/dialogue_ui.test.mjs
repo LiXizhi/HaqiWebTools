@@ -51,6 +51,7 @@ test('tracked NPC dialogue executes only one available quest choice and consumes
         {name:'tracked claim',tracked:true,chapter:quest,accepted:true,ready:true,expected:'finishQuest'},
         {name:'catalog accept',tracked:true,accept:[quest],expected:'startCatalog'},
         {name:'catalog claim',tracked:true,claim:[quest],expected:'finishCatalog'},
+        {name:'compact introduction leaves catalog actions hidden',level:1,tracked:true,accept:[quest]},
         {name:'ordinary NPC click',chapter:quest,accepted:false},
         {name:'multiple choices',tracked:true,chapter:quest,accepted:false,accept:[{...quest,id:2}]},
         {name:'no available choices',tracked:true},
@@ -67,7 +68,7 @@ test('tracked NPC dialogue executes only one available quest choice and consumes
             button:(label,action)=>({...element('button'),click:action}),dialogueLearningLines:()=>[],bindDialogue:()=>bound++,
         });
         vm.runInContext(renderSource,context);
-        const model={assets:{content:{npcs:{10:npc}}},save:{level:10,languageLearning:{}}};
+        const model={assets:{content:{npcs:{10:npc}}},save:{level:scenario.level??10,languageLearning:{}}};
         context.renderDialogue(root,model,dialog,callbacks);
         assert.deepEqual(calls,scenario.expected?[[scenario.expected,1]]:[],scenario.name);
         assert.equal(bound,scenario.expected?0:1,scenario.name);

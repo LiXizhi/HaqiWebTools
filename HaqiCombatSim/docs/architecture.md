@@ -47,13 +47,20 @@ flowchart TB
     Stroll --> Phrases["star_stroll_core · 多语短句、接话建议、求助与回话校验"]
     Phrases -->|由地点短句建议路线，双方确认| Pair
     Stroll --> StrollView["learning/view_star_stroll · 移动气泡、语伴和输入"]
+    Stroll -->|本人选择去岛上找| Hand["social/stroll_delivery · 核对求助、取件与送达距离"]
+    Hand -->|走近且本人点送出| Stroll
     Stroll --> Tree
     Stroll --> Paths
     Trail --> Courier["learning/star_courier · 岛上星光快递"]
     Loop["frame_loop_controller · World 移动"] --> Courier
     Loop --> Stroll
-    Courier --> Sites["star_courier_core · 订单、落点和屏幕投影"]
-    Courier --> Paths["scene_navigation_controller · 现有角色寻路"]
+    Courier --> Field["learning/courier_field · 取件位置、寻路和抵达"]
+    Hand --> Field
+    Hand --> CourierView
+    Field --> Sites["star_courier_core · 落点和屏幕投影"]
+    Field --> Paths["scene_navigation_controller · 现有角色寻路"]
+    Loop -->|散步或送件时暂缓自动入场| Plaza["open_ring_controller · 广场战圈"]
+    Plaza -->|避开活动中的战圈| Field
     Courier --> CourierView["learning/view_star_courier · 取件和交付"]
     Courier --> Tree
     Loop --> Glow["renderer/star_courier_pass · 本地星光尾迹"]

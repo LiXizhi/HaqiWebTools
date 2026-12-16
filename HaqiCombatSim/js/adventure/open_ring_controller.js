@@ -78,6 +78,7 @@ export function createOpenRingController({
     let recentLineIds = [];
     let spectatedRingId = null;
     let walkInCooldownUntil = 0;
+    const crossedDuringActivity = new WeakSet();
     let pendingSquadIntent = null;
     let pendingJoinSpecs = [];
     let incomingAlly = null;
@@ -686,7 +687,7 @@ export function createOpenRingController({
         };
     }
 
-    function tick(now, dt) {
+    function tick(now, dt, {deferWalkIn = false} = {}) {
         syncAmbientRings(now);
         const ctx = getContext();
         const p = params();
@@ -1004,6 +1005,11 @@ export function createOpenRingController({
             for (const ring of ambientRings) {
                 if (ring.battle.finished) continue;
                 const prox = openRingProximity(ring, ctx.save.position, p);
+                // An errand can cross a plaza ring. If it ends inside, wait
+                // for the hero to leave and walk back in before auto-joining.
+                if (prox !== 'inside') crossedDuringActivity.delete(ring);
+                else if (deferWalkIn) crossedDuringActivity.add(ring);
+                if (deferWalkIn || crossedDuringActivity.has(ring)) continue;
                 const dist = Math.hypot(ctx.save.position.x - ring.x, ctx.save.position.y - ring.y);
                 if (prox === 'inside' && ring.joinable && now >= walkInCooldownUntil) {
                     walkInCooldownUntil = now + 2200;

@@ -25,7 +25,7 @@ export function createStrollView(canvas,assets,{data,items,language,native,save,
     sheet.hidden=cheer.hidden=true;
     layer.append(...rings,...balloons.map(b=>b.node),head,dock,sheet,cheer);
     canvas.after(layer);
-    let model,menu='',tab=0,route=selected,receipt,feedback,clearTimer,topic;
+    let model,menu='',tab=0,route=selected,receipt,feedback,clearTimer,topic,flight;
 
     function closeSheet() {
         if (sheet.hidden) return false;
@@ -138,7 +138,8 @@ export function createStrollView(canvas,assets,{data,items,language,native,save,
         send.type='submit';
         const form=el('form','stroll-write',input,send);
         form.onsubmit=e=>{e.preventDefault();cb.answer(token,null,input.value);};
-        show('帮帮 '+nameOf(model.focus.profile),'answer',el('div','stroll-menu',clue,choices,feedback,form));
+        const fetch=button('去岛上找，亲手送给语伴',()=>cb.deliver(token),'stroll-go');
+        show('帮帮 '+nameOf(model.focus.profile),'answer',el('div','stroll-menu',clue,choices,feedback,form,fetch));
     }
 
     function sayBubble(slot,profile,badge) {
@@ -212,6 +213,7 @@ export function createStrollView(canvas,assets,{data,items,language,native,save,
         if (menu==='phrases' && topic!==remote?.key+':'+remote?.seq) closeSheet();
     }
     function position(self,peer,width,height) {
+        if (flight) fly(self,peer,width,height);
         const slots=strollBubbles(self,peer,width,height);
         for (let i=0;i<2;i++) {
             const p=i?peer:self;
@@ -227,6 +229,29 @@ export function createStrollView(canvas,assets,{data,items,language,native,save,
             bubble.style.setProperty('--arrow',Math.round(Math.min(size-26,Math.max(26,size/2+p.x-x)))+'px');
         }
     }
+    function exchange(id,received) {
+        if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+        flight?.parcel.remove();
+        const parcel=el('div','stroll-gift',sprite(items[id]));
+        flight={parcel,received,start:performance.now(),peerId:model.focus?.id};
+        layer.append(parcel);
+    }
+    function fly(self,peer,width,height) {
+        const {parcel,received,start}=flight;
+        const t=(performance.now()-start)/930;
+        if (!peer || flight.peerId!==model.focus?.id || peer.x<0 || peer.y<0 || peer.x>width || peer.y>height || t>1.8) {
+            parcel.remove();flight=null;return;
+        }
+        const u=Math.min(1,t),v=received?1-u:u;
+        // Pass from hand to hand. When the two heroes overlap, arc around
+        // them so the item stays out of the way of their faces and words.
+        const dx=peer.x-self.x,arc=4*u*(1-u);
+        const offset=Math.abs(dx)<98 ? 44+arc*24 : Math.sign(dx)*34*(1-2*v);
+        const x=self.x+dx*v+offset;
+        const y=self.y+(peer.y-self.y)*v-35-42*arc;
+        parcel.style.transform='translate('+x+'px,'+y+'px) rotate('+(u-1)*30+'deg)';
+        if (u===1 && !flight.arrived) {flight.arrived=true;burst(parcel);}
+    }
     function celebrate(stars) {
         clearTimeout(clearTimer);
         cheer.hidden=false;
@@ -235,7 +260,7 @@ export function createStrollView(canvas,assets,{data,items,language,native,save,
         clearTimer=setTimeout(()=>{cheer.hidden=true;},1900);
     }
     return {
-        visible:yes=>{if (layer.hidden===yes) layer.hidden=!yes;},update,position,closeSheet,celebrate,
+        visible:yes=>{if (layer.hidden===yes) layer.hidden=!yes;},update,position,closeSheet,celebrate,exchange,answer,
         tryAgain:message=>{if (feedback) feedback.textContent=message;},
         dispose() {clearTimeout(clearTimer);for (const b of balloons) b.unwatch?.();layer.remove();},
     };

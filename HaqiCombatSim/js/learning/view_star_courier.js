@@ -1,44 +1,48 @@
 import {el, button} from '../ui/dom.js';
 import {createCloseButton} from '../ui/controls.js';
+import {heroHeadPortrait} from '../hero_renderer.js';
 import {petPortrait} from '../views/adventure/view_adventure_pets.js';
 import {burst, sprite, trailStar} from './view_star_trail.js';
 import {WISHES} from '../star_trail_core.js';
 import {projectCourierSites} from '../star_courier_core.js';
 
-export function createCourierView(canvas, assets, {data, items, language}, cb) {
+export function createCourierView(canvas, assets, {data, items, language, recipient}, cb) {
     const layer = el('section','courier-layer');
-    layer.setAttribute('aria-label','星光快递');
+    const name = recipient && String(recipient.name||'语伴').slice(0,16);
+    layer.setAttribute('aria-label',recipient?'帮语伴送东西':'星光快递');
+    if (recipient) layer.classList.add('stroll-delivery');
     layer.hidden = true;
     canvas.after(layer);
     const friends = data.courier.friends;
     const pet = (id, side) => petPortrait(assets,friends[id].art,friends[id].stage,side);
-    let targets = [], carry, note, clue, header, hint, gloss, progress, previous;
+    let targets = [], carry, note, clue, header, hint, gloss, progress, previous, give, marker;
 
     function close() {
-        return createCloseButton(cb.exit,'结束星光快递');
+        return createCloseButton(cb.exit,recipient?'放下物品，返回散步':'结束星光快递');
     }
 
-    function paint({run, round, line, translation, sites}) {
-        const giving = round.phase === 'give';
-        const order = round.order;
-        layer.dataset.phase = round.phase;
-        layer.dataset.route = run.trail.id;
-        layer.dataset.step = run.step;
+    function paint({run, round, trail=run.trail, line, translation, sites}) {
+        const giving = round?.phase === 'give';
+        const order = round?.order;
+        layer.dataset.phase = round?.phase || 'pick';
+        layer.dataset.route = trail.id;
+        layer.dataset.step = run?.step ?? 0;
         layer.replaceChildren();
-        const badge = giving ? sprite(items[round.item]) : sprite(items[run.trail.art]);
+        const badge = recipient ? heroHeadPortrait(assets,recipient,58) : sprite(items[giving?round.item:trail.art]);
         clue = el('strong','',line.request);
         clue.lang = language;
         gloss = el('span','courier-gloss',translation);
-        gloss.hidden = run.step > 0;
+        gloss.hidden = run?.step > 0;
         hint = button('提示',cb.hint,'secondary');
-        const role = '星光快递　' + (order+1) + ' / ' + WISHES + (giving ? '　送给伙伴' : '　取件');
+        const role = recipient ? name+' 的心愿' : '星光快递　' + (order+1) + ' / ' + WISHES + (giving ? '　送给伙伴' : '　取件');
         header = el('div','courier-clue trail-bubble',badge,el('div','trail-sentence',el('small','',role),clue,gloss),
             el('div','courier-tools',button('听一听',cb.listen,'secondary'),hint),close());
         header.setAttribute('aria-live','polite');
         note = el('span','courier-info',giving ? '带着宝物，去找收件的伙伴。' : '走进光圈，或点宝物带路。');
         note.setAttribute('role','status');
         progress = el('div','courier-parade');
-        for (let i=0; i<WISHES; i++) {
+        if (recipient) progress.append(button('快速回话',cb.quick,'secondary'));
+        else for (let i=0; i<WISHES; i++) {
             const done = i < order;
             progress.append(el('div',done?'delivered':'',done ? pet(run.friends[i],40) : trailStar()));
         }
@@ -93,8 +97,8 @@ export function createCourierView(canvas, assets, {data, items, language}, cb) {
         if (correct) {
             node.classList.add('caught');
             burst(node);
-            if (run.combo > 1) node.append(el('b','courier-combo',run.combo+' 连击'));
-            if (run.step % 2 === 0) {
+            if (run?.combo > 1) node.append(el('b','courier-combo',run.combo+' 连击'));
+            if (run && run.step % 2 === 0) {
                 const index = run.step / 2 - 1;
                 const slot = progress.children[index];
                 slot.replaceChildren(pet(id,40));
@@ -105,6 +109,40 @@ export function createCourierView(canvas, assets, {data, items, language}, cb) {
             node.classList.add('missed');
             gloss.hidden = false;
         }
+    }
+
+    function handoff(item,phrase,translation) {
+        targets = [];
+        layer.dataset.phase = 'carry';
+        clue = el('strong','',phrase);
+        clue.lang = language;
+        const text = el('div','trail-sentence',el('small','','读给 '+name+' 听'),clue,el('span','courier-gloss',translation));
+        const tools = el('div','courier-tools',button('听一听',cb.listen,'secondary'));
+        header = el('div','courier-clue trail-bubble',sprite(items[item]),text,tools,close());
+        carry = el('div','courier-carry',sprite(items[item]));
+        marker = el('div','stroll-recipient',el('i'));
+        give = button('走近语伴',cb.give,'primary stroll-give');
+        note = el('span','courier-info');
+        note.setAttribute('role','status');
+        layer.replaceChildren(header,carry,marker,el('div','courier-bottom',heroHeadPortrait(assets,recipient,44),note,give));
+    }
+
+    function approachFriend(hero,peer,width,height,near) {
+        place(carry,hero.x+38,hero.y-76);
+        marker.hidden = !peer;
+        if (peer) {
+            const x=Math.min(width-49,Math.max(49,peer.x)),y=Math.min(height-90,Math.max(131,peer.y));
+            place(marker,x,y);
+            const edge = Math.hypot(peer.x-x,peer.y-y)>14;
+            marker.classList.toggle('edge',edge);
+            if (edge) marker.style.setProperty('--angle',Math.atan2(peer.y-y,peer.x-x)+'rad');
+        }
+        const state = !peer?'waiting':near?'near':'far';
+        if (layer.dataset.range===state) return;
+        layer.dataset.range=state;
+        give.disabled=!peer;
+        give.textContent=near?'亲手送出':'走近语伴';
+        note.textContent=!peer?'等待语伴出现…':near?'送给 '+name+' 吧！':'带到 '+name+' 身边。';
     }
 
     function victory(run) {
@@ -132,7 +170,7 @@ export function createCourierView(canvas, assets, {data, items, language}, cb) {
     }
 
     return {
-        paint, victory, position, feedback, highlight, relocate,
+        paint, victory, position, feedback, highlight, relocate, handoff, approachFriend,
         prompt:()=>clue,
         help(id) {
             gloss.hidden = false;

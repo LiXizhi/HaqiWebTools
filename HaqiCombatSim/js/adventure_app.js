@@ -480,11 +480,13 @@ function close({silent=false}={}){
 }
 
 const gardenCompanion=createGardenCompanion({canvas:nodes.world,getContext,toast});
-const starCourier=createStarCourier({
+const trailWalking={
     canvas:nodes.world,getContext,requestPath:(point,apply)=>requestHeroPath(point,apply),toast,sound:spellSound,
-});
+    rings:()=>openRing.renderRingsForFrame(),
+};
+const starCourier=createStarCourier(trailWalking);
 const starStroll=createStarStroll({
-    canvas:nodes.world,getContext,requestPath:(point,apply)=>requestHeroPath(point,apply),toast,sound:spellSound,
+    ...trailWalking,
     join:()=>panels.openPanel('star-trail'),
     preview:nearby=>panels.openTrail({nearby}),
 });

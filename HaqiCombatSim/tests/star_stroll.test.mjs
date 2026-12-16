@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRAIL_LANGUAGES} from '../js/star_trail_core.js';
 import {trailBadge,REQUEST_CARD,RESPONSE_CARD,CHAT_CARD,CARD_LIMIT} from '../js/star_trail_pair_core.js';
-import {answeredStrollRequest,matchesStrollReply,nearbyPartner,strollBubbles,strollLine,strollMeetingPoint,
-    strollRequest,suggestStrollReplies} from '../js/star_stroll_core.js';
+import {answeredStrollRequest,currentDelivery,matchesStrollReply,nearbyPartner,strollBubbles,strollLine,strollMeetingPoint,
+    strollFocus,strollRequest,suggestStrollReplies,withinReach} from '../js/star_stroll_core.js';
+import {createStrollDelivery} from '../js/social/stroll_delivery.js';
 import {distance,walkable} from '../js/adventure_world_core.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/adventure/star-trail.json',import.meta.url)));
@@ -119,4 +120,82 @@ test('meeting up leaves room to talk, avoids encounters and respects island obst
     assert.equal(strollMeetingPoint(world,peer,null),null);
     assert.equal(strollMeetingPoint(world,peer,{x:NaN,y:800}),null);
     assert.equal(strollMeetingPoint({...world,movementExclusions:[{...peer,radius:180}]},peer,peer),null);
+});
+
+test('a delivery stays pinned to a specific peer, request and item',()=>{
+    const request=strollRequest(data,{...badge,card:16},'en');
+    const peer={id:'p1',profile:{trail:badge}};
+    const delivery={peerId:'p1',receipt:request.receipt,item:'apple'};
+    assert.ok(currentDelivery(delivery,peer,request));
+    const inviter={id:'p2',profile:{trail:{...badge,phase:'ask'}}};
+    assert.equal(strollFocus([inviter,peer],null,'p1',delivery),peer);
+    assert.equal(strollFocus([inviter,peer],null,'p1',null),inviter);
+    assert.equal(strollFocus([inviter],null,'p1',delivery),inviter);
+    assert.ok(!currentDelivery(delivery,peer,null));
+    assert.ok(!currentDelivery(delivery,null,request));
+    assert.ok(!currentDelivery(delivery,{...peer,id:'p2'},request));
+    assert.ok(!currentDelivery(delivery,peer,strollRequest(data,{...badge,card:16,seq:2},'en')));
+    assert.ok(!currentDelivery(delivery,peer,strollRequest(data,{...badge,card:17},'en')));
+    assert.ok(!currentDelivery(delivery,{...peer,profile:{trail:{...badge,phase:'ask'}}},request));
+    assert.ok(withinReach({x:100,y:100},{x:100,y:265}));
+    assert.ok(!withinReach({x:100,y:100},{x:100,y:266}));
+    assert.ok(!withinReach({x:100,y:100},null));
+});
+
+test('a real walk is required for the item, and arrival never sends the answer by itself',()=>{
+    const request=strollRequest(data,{...badge,card:16},'en');
+    const peer={id:'p1',position:{x:1900,y:1800},profile:{trail:badge}};
+    const ctx={world:{trees:[],buildings:[]},save:{position:{x:1100,y:1000}},
+        renderer:{worldToScreen:p=>({x:640+p.x-ctx.save.position.x,y:400+p.y-ctx.save.position.y})},
+        keys:new Set(),joystick:{x:0,y:0},setDestination(){},setTalkApproach(){},setFishingApproach(){},
+        setPath(route){ctx.path=route;},clearMovementPath(){ctx.path=[];}};
+    let buttons,sites,go,miss=0,answer=0,walk=0,carried,live=true;
+    const view={paint:m=>{sites=m.sites;},feedback(){},highlight(){},position(){},prompt(){},dispose(){},
+        handoff:(id,line)=>{carried=[id,line];},approachFriend(){}};
+    const job=createStrollDelivery({
+        canvas:{clientWidth:1280,clientHeight:800,focus(){}},getContext:()=>ctx,requestPath:(_,cb)=>{go=cb;},
+        session:{resources:{data},language:'en',native:'zh'},peer,request,partner:()=>peer,
+        sound:{play(){}},active:()=>live,watch(){},miss:()=>miss++,walk:()=>walk++,reply:()=>answer++,
+        makeView:(canvas,assets,config,cb)=>{buttons=cb;return view;},
+    });
+    job.start();
+    const [a,b]=sites.filter(s=>s.id!=='apple');
+    const apple=sites.find(s=>s.id==='apple');
+    buttons.give();
+    buttons.approach(a.id);
+    const stale=go;
+    buttons.approach(b.id);
+    stale([a.point]);
+    assert.equal(ctx.path,undefined);
+    go([b.point]);
+    ctx.save.position=a.point;
+    job.tick(ctx,.1,peer);
+    assert.equal(miss,0);
+    ctx.save.position=b.point;
+    job.tick(ctx,.1,peer);
+    job.tick(ctx,.1,peer);
+    assert.equal(miss,1);
+    assert.deepEqual(ctx.path,[]);
+    ctx.save.position=apple.point;
+    job.tick(ctx,.1,peer);
+    job.tick(ctx,.9,peer);
+    assert.deepEqual(carried,['apple',request.answer.text]);
+    assert.equal(answer,0);
+    buttons.give();
+    assert.equal(walk,1);
+    peer.position=apple.point;
+    job.tick(ctx,.1,peer);
+    assert.equal(answer,0);
+    peer.position={x:1850,y:1920};
+    buttons.give();
+    assert.equal(answer,0);
+    assert.equal(walk,2);
+    peer.position=apple.point;
+    job.tick(ctx,.1,peer);
+    buttons.give();
+    assert.equal(answer,1);
+    live=false;
+    job.dispose();
+    buttons.give();
+    assert.equal(answer,1);
 });

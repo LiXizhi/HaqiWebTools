@@ -376,7 +376,8 @@ export function createFrameLoopController({
         lp.tick(now,dt);
         if(!scenePaused)social.step(Math.min(0.1,(now-(social.lastFrame||now))/1000),{view:fCtx.renderer.viewRect?.()});
         social.lastFrame=now;
-        if(!scenePaused)ringCtrl?.tick?.(now,dt);
+        const onErrand=starCourier?.playing||starStroll?.playing;
+        if(!scenePaused)ringCtrl?.tick?.(now,dt,{deferWalkIn:onErrand});
         if(earthFrameStart){
             perf.record(phasePrefix+'social-frame',performance.now()-earthPhaseStart);
             earthPhaseStart=performance.now();
@@ -431,7 +432,7 @@ export function createFrameLoopController({
                 learningGreeting:languageAdventure.greeting,
                 openRings:ringCtrl?.renderRingsForFrame?.(openRingPresentation)||[],
                 openRingFocus:ringCtrl?.cameraFocusForFrame?.()||null,
-                openRingBubbles:ringCtrl?.worldBubbles||[],
+                openRingBubbles:onErrand?[]:ringCtrl?.worldBubbles||[],
                 hideFps:ringCtrl?.cleanHud===true,
                 companionBubble:
                     fCtx.stage==='world'&&!fCtx.panel&&!fCtx.dialog&&!languageAdventure.active&&!fCtx.characterChat.active&&!fCtx.secondCharacterChat?.active&&!sceneFishing.active

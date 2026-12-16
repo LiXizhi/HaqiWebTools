@@ -87,7 +87,7 @@ export function createGardenView(page,{assets,resources,language,native,line},cb
     function bar() {
         return el('header','garden-bar',button('‹ 星愿地图',cb.back,'trail-chip'),
             el('strong','',art('sunflower'),'萤火花园'),
-            guest?.today && button('荷叶指路',cb.pond,'trail-chip garden-cross'),
+            guest?.today && root.dataset.phase!=='won' && button('荷叶指路',cb.pond,'trail-chip garden-cross'),
             createCloseButton(cb.close,'退出星愿寻宝'));
     }
     function start(visitor) {
@@ -177,7 +177,7 @@ export function createGardenView(page,{assets,resources,language,native,line},cb
             el('small','trail-help','每天第一局迎接一位来客，休息几天也不会失去进度。'),finds,
             el('div','trail-actions',button('荷叶指路',cb.pond,'primary'),
                 button('再种三朵',cb.begin,'secondary'),button('返回地图',cb.back,'secondary')));
-        root.replaceChildren(field,header,won);
+        root.replaceChildren(field,bar(),won);
         if (!reduced) burst(featured);
         page.focus({preventScroll:true});
     }

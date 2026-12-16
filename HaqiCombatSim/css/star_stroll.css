@@ -88,6 +88,25 @@
 .stroll-write input{font-size:18px;flex:1;min-width:0;padding:10px 16px;color:var(--tea);background:#fffdf7;border-radius:22px;border:2px solid #bc8349}
 .stroll-feedback{font-size:15px;font-weight:600}
 .stroll-cheer{bottom:25%;color:var(--tea);font-size:18px}
+.stroll-gift,.stroll-recipient{position:absolute;left:0;top:0;translate:-50% -50%;pointer-events:none;display:grid;place-items:center}
+.stroll-layer .stroll-bubble{z-index:2}
+.stroll-gift{width:48px;height:48px;z-index:1;border-radius:50%;border:2px solid #fff5a2;background:radial-gradient(#fffea8,#fffcebca 60%,#ffbb67);box-shadow:0 0 20px 7px #ffd560a6}
+.stroll-gift>.trail-sprite{width:40px}
+.stroll-recipient{width:88px;height:34px;border-radius:50%;border:3px solid #e3ffff;box-shadow:0 0 16px #21ffe4,inset 0 0 9px #64fff3;background:#13ffe62c}
+.stroll-recipient i{position:absolute;width:25px;height:23px;bottom:98px;clip-path:polygon(0 15%,50% 36%,100% 15%,100% 62%,50% 100%,0 62%);background:#72ffe1;filter:brightness(1.2);animation:courier-pulse .6s ease-in-out alternate infinite}
+.stroll-recipient.edge{height:62px;width:62px;background:#065456b3}
+.stroll-recipient.edge i{position:static;transform:rotate(calc(var(--angle) - 90deg))}
+.stroll-delivery .courier-bottom{gap:12px;padding:7px 12px}
+.stroll-delivery .courier-bottom button{white-space:nowrap;min-height:40px;font-size:16px;padding:5px 16px}
+.stroll-delivery .courier-info,.stroll-delivery .trail-sentence small{overflow-wrap:anywhere}
+.stroll-delivery .stroll-give:not(:disabled){background:linear-gradient(#ffdf73,#f3a54a);border-color:#fff5ad;color:#663614}
+@media(max-width:490px),(max-height:520px){
+ .stroll-delivery .courier-bottom{max-width:96%;gap:8px;padding:4px 9px}
+ .stroll-delivery .courier-bottom button{padding:4px 11px;font-size:14px;min-height:36px}
+ .stroll-delivery .courier-bottom canvas,.stroll-delivery .courier-clue canvas{display:none}
+ .stroll-delivery .courier-info{line-height:1.15}
+ .stroll-delivery .courier-clue{padding:6px 9px}
+}
 @media(max-width:720px),(max-height:540px){
  .stroll-layer :is(.primary,.secondary,.stroll-go){font-size:14px;padding:4px 12px;min-height:38px}
  .stroll-title{font-size:16px}
@@ -135,4 +154,8 @@
  .stroll-layer .stroll-phrase{padding:4px;min-height:48px}
  .stroll-sheet{padding-block:4px 10px}
  .stroll-phrases{gap:6px}
+ .stroll-layer .trail-pick{display:flex;align-items:center;gap:6px;padding:4px 8px}
+ .stroll-layer .trail-pick .trail-sprite{width:46px;flex-shrink:0}
+ .stroll-sheet .stroll-write input{padding-block:5px}
+ .stroll-menu:has(.stroll-write) .stroll-question{padding-block:3px}
 }

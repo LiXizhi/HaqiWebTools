@@ -5,6 +5,7 @@ import {clearSegment, distance} from '../js/adventure_world_core.js';
 import {buildWordIndex, canonicalWord, parseWordLexicon} from '../js/word_lexicon_core.js';
 import {courierLine, courierRound, courierSites, finishCourier, projectCourierSites, startCourier, visitCourierSite} from '../js/star_courier_core.js';
 import {createCourierEffect} from '../js/adventure/renderer/star_courier_pass.js';
+import {isClearOfRings} from '../js/open_ring_world_life_core.js';
 import {TRAIL_LANGUAGES} from '../js/star_trail_core.js';
 
 const file = name=>readFileSync(new URL('../data/adventure/'+name,import.meta.url),'utf8');
@@ -87,6 +88,19 @@ test('delivery beacons stay separated, on screen, and reachable by walking in di
     }
     for(const blocked of [{isEarth:true},{isDungeon:true},{trees:[origin]}]) {
         assert.deepEqual(courierSites(blocked,origin,{width:1280,height:720,scale:1,center:{x:640,y:360}},1),[]);
+    }
+});
+
+test('a live plaza ring diverts the pickups, including after resizing on a phone',()=>{
+    const origin={x:900,y:800},world={trees:[],buildings:[]};
+    const ring={x:900,y:1010,rx:204,ry:110,battle:{finished:false}};
+    for (const [width,height,scale] of [[1280,800,1],[390,844,.82],[844,390,1],[320,568,.82]]) {
+        const view={width,height,scale,center:{x:width/2,y:height/2}};
+        for (let seed=0;seed<512;seed++) {
+            const sites=courierSites(world,origin,view,seed,[ring]);
+            assert.equal(sites.length,3);
+            assert.ok(sites.every(site=>isClearOfRings(site,[ring])));
+        }
     }
 });
 

@@ -1,5 +1,6 @@
 import {createRng} from './rng_core.js';
 import {clearSegment, distance, walkable} from './adventure_world_core.js';
+import {isClearOfRings} from './open_ring_world_life_core.js';
 import {startTrail, trailLine, WISHES} from './star_trail_core.js';
 
 export function startCourier(data, trail, seed, wishes, album) {
@@ -58,13 +59,13 @@ export function finishCourier(state, run, id) {
 
 // Sample short, unobstructed spokes in screen pixels. Keep the top clear for
 // the spoken clue and vary the radius to fit a phone, a shoreline or a zoom.
-export function courierSites(world, origin, {width, height, scale, center}, seed) {
+export function courierSites(world, origin, {width, height, scale, center}, seed, rings=[]) {
     if (!world || world.isDungeon || world.isEarth || !(scale > 0)) return [];
     const rng = createRng(seed);
     const points = [];
     const endX = Math.min(292, width * .33);
     const endY = Math.min(186, height * .25);
-    const angles = [-.86, -2.28, 1.57, .28, 2.86, -1.57, .86, 2.28, -.28, -2.86];
+    const angles = [-.86, -2.28, 1.57, .28, 2.86, -1.57, .86, 2.28, -.28, -2.86, 0, Math.PI];
     const crowded = p => world.npcs?.some(n=>distance(n,p) < 64) || world.landmarks?.some(n=>distance(n,p) < 46);
     const tight = height < 520;
     for (const [factor, separate] of [[1, true],[.8, true],[1, false],[.65, false],[.5, false]]) {
@@ -77,7 +78,7 @@ export function courierSites(world, origin, {width, height, scale, center}, seed
             if (distance(p,origin) < 76 || Math.hypot(dx,dy) < 70
                 || points.some(q=>distance(q,p)*scale < (tight ? 78 : 96))
                 || (separate && crowded(p)) || world.encounters?.some(e=>!e.hidden && distance(p,e) < 125)
-                || !walkable(world,p.x,p.y) || !clearSegment(world,origin,p)) continue;
+                || !isClearOfRings(p,rings) || !walkable(world,p.x,p.y) || !clearSegment(world,origin,p)) continue;
             points.push(p);
             if (points.length === 3) return rng.shuffle(points);
         }

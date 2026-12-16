@@ -52,6 +52,26 @@ export function answeredStrollRequest(request,badge) {
         && badge.reply.seq===request.reply.seq;
 }
 
+// A request can disappear mid-walk. Do not repurpose a carried item for a
+// new volunteer, a fresh question about the same item or a pending invite.
+export function currentDelivery(delivery,focus,request) {
+    return !!delivery && !!request && focus?.id===delivery.peerId && focus.profile.trail.phase==='open'
+        && request.receipt===delivery.receipt && request.question.id===delivery.item;
+}
+
+export function withinReach(origin,peer) {
+    return !!origin && !!peer && distance(origin,peer)<=165;
+}
+
+// Keep the current recipient in focus while carrying a parcel. Pending
+// invitations become actionable when the walk ends, if still current.
+export function strollFocus(available,invited,selected,delivery) {
+    const recipient=delivery && available.find(p=>p.id===delivery.peerId && p.profile.trail.phase==='open'
+        && p.profile.trail.key+':'+p.profile.trail.seq===delivery.receipt);
+    return invited || recipient || available.find(p=>p.profile.trail.phase==='ask')
+        || available.find(p=>p.id===selected) || available[0];
+}
+
 // Only one volunteer gets an on-map greeting. Keep the same person in
 // focus while they are in range, even when other players walk past them.
 export function nearbyPartner(actors,origin,project,width,height,hidden,previous) {
@@ -98,7 +118,7 @@ export function strollBubbles(self,peer,width,height) {
     const first={x:clampX(self.x),y:clampY(self.y),size};
     if (!peer) return [first];
     const second={x:clampX(peer.x),y:clampY(peer.y),size};
-    if (Math.abs(first.x-second.x)<size+10 && Math.abs(first.y-second.y)<118) {
+    if (Math.abs(first.x-second.x)<size+10 && Math.abs(first.y-second.y)<214) {
         const [left,right]=self.x<peer.x ? [first,second] : [second,first];
         left.x=Math.min(width-margin-size-10,clampX((left.x+right.x-size-10)/2));
         right.x=left.x+size+10;

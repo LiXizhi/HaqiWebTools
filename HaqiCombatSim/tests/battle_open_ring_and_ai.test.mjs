@@ -875,6 +875,37 @@ test('AI dialogue stays natural and kid-like with distinct vibes and zero bot/tu
     }
 });
 
+test('walking through a plaza ring on an errand never auto-joins until a fresh walk-in', () => {
+    const content = {
+        ...chapter,
+        worldMaps: Object.fromEntries(
+            Object.entries(chapter.worldMapIndex.islands).map(([id, row]) => [id, readJson(`../${row.file}`)]),
+        ),
+    };
+    const save = A.createAdventure(content, { name: '小哈奇', school: 'fire', starter: 'dragon_green', seed: 303 });
+    const world = createWorld('camp', content, save);
+    const profiles = [makeProfile('a', '青芽', 'life', 3), makeProfile('b', '赤羽', 'fire', 3)];
+    const entered = [];
+    const ctrl = createOpenRingController({
+        getContext: () => ({ stage: 'world', world, save, assets: { dataset, content } }),
+        islandSocial: () => ({ actors: [], team: [], extraCompanions: () => profiles }),
+        localPlay: () => ({ active: false }),
+        onEnterAmbientRing: ring => entered.push(ring.id),
+    });
+    ctrl.tick(1000, 0.01, { deferWalkIn: true });
+    const ring = ctrl.renderRingsForFrame().find(r => r.joinable);
+    assert.ok(ring);
+    save.position = { x: ring.x, y: ring.y };
+    ctrl.tick(1020, 0.02, { deferWalkIn: true });
+    ctrl.tick(1040, 0.02);
+    assert.deepEqual(entered, []);
+    save.position = { x: ring.x + 340, y: ring.y };
+    ctrl.tick(1060, 0.02);
+    save.position = { x: ring.x, y: ring.y };
+    ctrl.tick(1080, 0.02);
+    assert.deepEqual(entered, [ring.id]);
+});
+
 test('non-party AI players pick real island errands or reasonable AFK landmarks strictly clear of battle rings', () => {
     const content = {
         ...chapter,

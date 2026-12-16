@@ -49,6 +49,7 @@ export function createWorldSessionController({
     globalReward=services?.feedback?.globalReward,
     islandSocial,
     localPlay,
+    openRing,
     roles,
     perf,
 }){
@@ -219,16 +220,21 @@ export function createWorldSessionController({
                 if(!bus?.emit('word-goals:refresh'))refreshWordGoals?.();
             }
             if(save.pendingEncounter){
-                setBattle(restoredBattle||P.restorePveBattle(assets.dataset,assets.content,save.pendingEncounter));
+                const activeBattle=restoredBattle||P.restorePveBattle(assets.dataset,assets.content,save.pendingEncounter);
+                setBattle(activeBattle);
                 setStage('battle');
                 nodes.hud.hidden=true;
+                if(activeBattle?.openWorldRing)openRing?.()?.onBattleEntered?.(activeBattle);
                 paintBattle();
             }else{
                 sceneLoading.update(nextWorld,save,performance.now());
                 maybeExchangeMagicBeans({announce:announceBeans});
             }
             // Introduce the chosen dragon, then lead a new player straight to Qinglong.
-            const shouldShowArrival=!localPlay().active&&!!campArrivalPet(save);
+            // In clean open-ring mode on Magic Camp, drop straight into the live social plaza without blocking modals.
+            const cleanOpenRingEntry=!!openRing?.()?.cleanHud&&save.zone==='camp'&&!save.pendingEncounter;
+            if(cleanOpenRingEntry&&save.tips&&!save.tips.campArrivalSeen)save.tips.campArrivalSeen=true;
+            const shouldShowArrival=!cleanOpenRingEntry&&!localPlay().active&&!!campArrivalPet(save);
             const shouldLeadOpening=save.zone==='camp'&&!save.pendingEncounter&&!localPlay().active&&!shouldShowArrival&&!save.tips.campArrivalSeen&&openingJourney(save)?.phase==='offer'&&!save.openingJourney.introShown;
             if(shouldLeadOpening)save.openingJourney.introShown=true;
             persist();

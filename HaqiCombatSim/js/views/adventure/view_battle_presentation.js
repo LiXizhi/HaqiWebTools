@@ -34,7 +34,7 @@ export function captureBattlePresentation(battle,resolve) {
         if(ownedStatus)battle.onStatusEffect=previousStatus;else delete battle.onStatusEffect;
     }
     flush();
-    const visible=new Set(['cast','damage','heal','dot','hot','speak','fizzle','pass','capture','aura','freeze','guardian','enrage','tactic_phase','tactic_block','tactic_shield_break','tactic_charge','tactic_counter_window','tactic_prepare_guard']);
+    const visible=new Set(['ally_join','cast','damage','heal','dot','hot','speak','fizzle','pass','capture','aura','freeze','guardian','enrage','tactic_phase','tactic_block','tactic_shield_break','tactic_charge','tactic_counter_window','tactic_prepare_guard']);
     const events=[];let status=initial;
     for(const {event,status:next,pips} of timeline){
         const changed=JSON.stringify(next)!==JSON.stringify(status);

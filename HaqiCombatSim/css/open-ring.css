@@ -1,0 +1,1070 @@
+/* css/open-ring.css — Ultra-clean MagicHaqi storybook open-world battle mode, compact bottom bilingual popover, spectator bar & clean HUD */
+
+/* Transparent open-ring battle layer lets live sunlit #world island ground shine behind #battle-canvas */
+.battle-layer.open-ring-mode {
+    background: linear-gradient(
+        180deg,
+        rgba(17, 44, 34, 0.16) 0%,
+        rgba(17, 44, 34, 0) 14%,
+        rgba(17, 44, 34, 0) 80%,
+        rgba(17, 44, 34, 0.34) 100%
+    );
+    backdrop-filter: none;
+}
+
+.battle-layer.open-ring-mode .battle-canvas {
+    background: transparent;
+}
+
+/* Pure original floating storybook top layout (NO dark bar, single-line controls) */
+.battle-layer.open-ring-mode .battle-heading {
+    top: 14px;
+    left: 18px;
+    right: 18px;
+    align-items: flex-start;
+}
+
+.battle-layer.open-ring-mode .battle-heading-actions {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.battle-layer.open-ring-mode .battle-heading-actions .secondary,
+.battle-layer.open-ring-mode .battle-heading-actions .badge {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Keep top-left enemy card & bottom-right hero card crisp with visible HP bars (matching original UI 1:1) */
+.battle-layer.open-ring-mode .battle-roster.roster-crowded {
+    display: flex;
+}
+
+.battle-layer.open-ring-mode .roster-far .combatant-status,
+.battle-layer.open-ring-mode .roster-near .combatant-status.is-self {
+    flex: 0 0 184px;
+    width: 184px;
+    padding: 7px 9px;
+}
+
+.battle-layer.open-ring-mode .roster-far .combatant-heading,
+.battle-layer.open-ring-mode .roster-near .combatant-status.is-self .combatant-heading {
+    margin-bottom: 4px;
+}
+
+.battle-layer.open-ring-mode .roster-far .combatant-heading small,
+.battle-layer.open-ring-mode .roster-far .combatant-health,
+.battle-layer.open-ring-mode .roster-near .combatant-status.is-self .combatant-heading small,
+.battle-layer.open-ring-mode .roster-near .combatant-status.is-self .combatant-health {
+    display: block !important;
+}
+
+.battle-layer.open-ring-mode .roster-far .combatant-school,
+.battle-layer.open-ring-mode .roster-near .combatant-status.is-self .combatant-school {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+}
+
+/* Hide redundant non-self ally cards in bottom-right corner (allies already display full HP bars on the battle disk) */
+.battle-layer.open-ring-mode .roster-near .combatant-status:not(.is-self) {
+    display: none;
+}
+
+/* Hide redundant text panels, wood-framed detail boxes & noisy buttons in open-ring combat */
+.battle-layer.open-ring-mode .battle-party-controls > .secondary:disabled,
+.battle-layer.open-ring-mode .battle-hand-actions > button.secondary:disabled,
+.battle-layer.open-ring-mode .battle-pet-hint-toggle,
+.battle-layer.open-ring-mode .battle-log,
+.battle-layer.open-ring-mode .pip-legend,
+.battle-layer.open-ring-mode .battle-card-brief,
+.battle-layer.open-ring-mode .battle-card-detail,
+.battle-layer.open-ring-mode .battle-target-instruction {
+    display: none !important;
+}
+
+/* While a card is selected or Victory card is up, keep the battle stage spotless */
+.battle-layer.open-ring-mode.has-selected-card .opening-enemy-intent,
+.battle-layer.open-ring-mode.has-selected-card .battle-hand-actions,
+.battle-layer.open-ring-mode:has(.result-card) .battle-controls {
+    display: none !important;
+}
+
+.battle-layer.open-ring-mode .battle-hand.hand-focused {
+    top: auto !important;
+    bottom: 66px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px);
+    padding: 0;
+}
+
+.battle-layer.open-ring-mode .battle-hand.hand-focused .hand-card.selected {
+    gap: 8px;
+}
+
+.battle-layer.open-ring-mode .battle-hand.hand-focused .hand-card.selected .card-select {
+    width: clamp(98px, 12vw, 124px);
+}
+
+/* Whisper-clean single-line top-center enemy intent pill (icon + concise action only) */
+.battle-layer.open-ring-mode .opening-enemy-intent {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    margin-top: 0;
+    width: max-content;
+    max-width: min(230px, 44vw);
+    display: inline-flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: rgba(255, 253, 248, 0.94);
+    border: 1.5px solid #d5c299;
+    border-image: none;
+    border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(18, 36, 26, 0.18);
+    color: #362818;
+    z-index: 6;
+}
+
+.battle-layer.open-ring-mode .opening-enemy-intent .intent-art {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.battle-layer.open-ring-mode .opening-enemy-intent > span {
+    text-align: left;
+    line-height: 1.2;
+}
+
+.battle-layer.open-ring-mode .opening-enemy-intent > span > small,
+.battle-layer.open-ring-mode .opening-enemy-intent .intent-detail {
+    display: none !important;
+}
+
+.battle-layer.open-ring-mode .opening-enemy-intent strong {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #2f2214;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Keep turn guidance clean and suppress duplicate banner when enemy intent card is already shown */
+.battle-layer.open-ring-mode .cast-announcement {
+    background: rgba(255, 249, 234, 0.92);
+    color: #473623;
+    border: 1px solid #c9a45a;
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(17, 36, 28, 0.2);
+    pointer-events: none;
+}
+
+.battle-layer.open-ring-mode:has(.opening-enemy-intent) .cast-announcement.opening-turn-guidance,
+.battle-layer.open-ring-mode .cast-announcement:empty {
+    display: none;
+}
+
+/* Bottom controls stay clean, airy, and single-row */
+.battle-layer.open-ring-mode .battle-controls {
+    bottom: 14px;
+    left: 20px;
+    right: 20px;
+}
+
+.battle-layer.open-ring-mode .battle-controls .battle-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.battle-layer.open-ring-mode .battle-log {
+    color: #fff6dc;
+    text-shadow: 0 1px 3px rgba(12, 30, 22, 0.85);
+}
+
+/* Compact bilingual badge on the native 48x48 bottom chat button + warm storybook popover */
+.open-ring-chat-trigger {
+    position: relative;
+}
+
+.open-ring-chat-badge {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #244f3b;
+    color: #fff8df;
+    border: 1px solid #f4ca69;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 13px;
+    letter-spacing: 0.2px;
+    pointer-events: none;
+}
+
+.open-ring-popover-menu {
+    width: min(304px, calc(100vw - 32px));
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 10px;
+    border: 1.5px solid #b88a43;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255, 250, 236, 0.97), rgba(244, 230, 194, 0.97));
+    box-shadow: 0 10px 26px rgba(18, 36, 26, 0.34);
+    z-index: 40;
+}
+
+.open-ring-popover-menu > small {
+    grid-column: 1 / -1;
+    color: #674b2b;
+    font-size: 11.5px;
+    line-height: 1.45;
+}
+
+.open-ring-cmd-btn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 5px 8px;
+    min-height: 40px;
+    border-radius: 9px;
+    border: 1.5px solid #c2994b;
+    background: linear-gradient(180deg, #fffdf6 0%, #f3e2ba 100%);
+    color: #42301e;
+    box-shadow: inset 0 1px 0 #fffef9, 0 2px 5px rgba(24, 34, 20, 0.16);
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.open-ring-cmd-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+}
+
+/* Selected tactical intent follows docs/gui-style-guide.md Shared Tabs (#244f3b + #fff8df + #f4ca69) */
+.open-ring-cmd-btn.is-active {
+    background: linear-gradient(180deg, #2d6248 0%, #204936 100%);
+    border-color: #f4ca69;
+    color: #fff8df;
+    box-shadow: inset 0 -2px 0 #f4ca69;
+}
+
+.open-ring-cmd-btn.is-active .open-ring-cmd-hint {
+    color: #e8e0ba;
+}
+
+.open-ring-cmd-main {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.open-ring-cmd-hint {
+    font-size: 10px;
+    font-weight: 500;
+    color: #77603e;
+    line-height: 1.15;
+}
+
+.open-ring-popover-footer {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(184, 138, 67, 0.35);
+}
+
+.open-ring-chip-action {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    padding: 6px 10px;
+    min-height: 36px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.open-ring-mic-btn {
+    background: linear-gradient(180deg, #fff9ec 0%, #ebd49f 100%);
+    color: #46321d;
+    border: 1.5px solid #b88a43;
+}
+
+.open-ring-mic-icon {
+    display: inline-flex;
+    align-items: center;
+}
+
+.open-ring-mic-btn.is-listening {
+    background: linear-gradient(180deg, #cf5b3c 0%, #a53c24 100%);
+    color: #fffdf7;
+    border-color: #ffd79e;
+}
+
+.open-ring-call-btn {
+    background: linear-gradient(180deg, #327456 0%, #22543d 100%);
+    color: #fff9e3;
+    border: 1.5px solid #e6c268;
+}
+
+.open-ring-call-btn:disabled {
+    opacity: 0.72;
+    cursor: default;
+}
+
+/* Outside-ring floating clean spectator bar inside #hud */
+.open-ring-spectator-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    z-index: 25;
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    max-width: min(740px, calc(100vw - 24px));
+    padding: 12px 16px;
+    background: rgba(255, 253, 248, 0.96);
+    border: 1.5px solid #d5c299;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(18, 36, 26, 0.22);
+    color: #2f2518;
+}
+
+.open-ring-spectator-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.open-ring-spectator-info strong {
+    font-size: 14px;
+    color: #231b11;
+}
+
+.open-ring-spectator-info span {
+    font-size: 12px;
+    color: #6b5a42;
+}
+
+.open-ring-spectator-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Ultra-clean world entry HUD (hides non-essential menus, currencies, vip, badges & helper pills; toggleable via bottom-left pill) */
+#hud.open-ring-clean-hud .hero-membership,
+#hud.open-ring-clean-hud .hero-details,
+#hud.open-ring-clean-hud .hero-status .xp-bar,
+#hud.open-ring-clean-hud .hero-social-toolbar,
+#hud.open-ring-clean-hud .location-label small,
+#hud.open-ring-clean-hud .utility-button[data-utility-id="checkin"],
+#hud.open-ring-clean-hud .utility-button[data-utility-id="map"],
+#hud.open-ring-clean-hud .utility-button[data-utility-id="dungeon"],
+#hud.open-ring-clean-hud .nav-button[data-nav-id="home"],
+#hud.open-ring-clean-hud .nav-button[data-nav-id="inventory"],
+#hud.open-ring-clean-hud .nav-button[data-nav-id="shop"],
+#hud.open-ring-clean-hud .companion-guide,
+#hud.open-ring-clean-hud .quest-tracker .chapter-count,
+#hud.open-ring-clean-hud .quest-tracker .teach-pointer,
+#hud.open-ring-clean-hud .quest-tracker .objective-progress,
+#hud.open-ring-clean-hud .quest-tracker .tracker-tactics-goal,
+#hud.open-ring-clean-hud .quest-tracker .tracker-quest:nth-of-type(n + 2),
+#hud.open-ring-clean-hud .movement-hint,
+#hud.open-ring-clean-hud .time-scroll-launch {
+    display: none !important;
+}
+
+#hud.open-ring-clean-hud .hero-status {
+    width: 196px;
+}
+
+#hud.open-ring-clean-hud .utility-nav {
+    grid-template-columns: 46px !important;
+}
+
+#hud.open-ring-clean-hud .quest-tracker {
+    top: 66px;
+    right: 12px;
+    width: 212px;
+    max-width: 212px;
+    min-height: 0;
+    padding: 8px 11px;
+}
+
+#hud.open-ring-clean-hud .quest-tracker::before {
+    background: rgba(255, 253, 248, 0.94);
+    border: 1.5px solid #d5c299;
+    box-shadow: 0 4px 14px rgba(18, 36, 26, 0.16);
+}
+
+#hud.open-ring-clean-hud .quest-tracker h3 {
+    margin: 0 0 2px;
+    font-size: 13px;
+}
+
+#hud.open-ring-clean-hud .quest-tracker .tracker-line {
+    align-items: center;
+    gap: 6px;
+}
+
+#hud.open-ring-clean-hud .quest-tracker .track-button {
+    position: static;
+    min-height: 26px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #236847;
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+#hud > .open-ring-hud-toggle {
+    position: absolute;
+    left: 12px;
+    right: auto;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+    min-height: 28px;
+    z-index: 20;
+    pointer-events: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 253, 248, 0.86);
+    color: #463826;
+    border: 1px solid rgba(190, 170, 130, 0.8);
+    box-shadow: 0 2px 8px rgba(18, 36, 26, 0.14);
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+#hud > .open-ring-hud-toggle:hover {
+    background: #ffffff;
+    color: #1f170d;
+}
+
+/* Programmatic standard button system: replaces heavy wood/vine border-image so button labels stay sharp and prominent */
+:is(.haqi-app, .storybook-ui, .forest-ui) :is(button.primary, button.secondary, summary.primary, summary.secondary):not(.world-switch-button)::before {
+    content: none !important;
+    border-image: none !important;
+}
+
+:is(.haqi-app, .storybook-ui, .forest-ui) :is(button.primary, button.secondary, summary.primary, summary.secondary):not(.world-switch-button):not(.open-ring-chat-trigger) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 38px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    line-height: 1.3;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.15px;
+    text-shadow: none;
+    white-space: nowrap;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
+}
+
+:is(.haqi-app, .storybook-ui, .forest-ui) :is(button.primary, summary.primary):not(.world-switch-button) {
+    background: linear-gradient(180deg, #2b7a54 0%, #1e5e3f 100%);
+    color: #ffffff;
+    border: 1.5px solid #174b32;
+    box-shadow: 0 2px 6px rgba(17, 50, 34, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+:is(.haqi-app, .storybook-ui, .forest-ui) :is(button.primary, summary.primary):not(.world-switch-button):hover:not(:disabled) {
+    background: linear-gradient(180deg, #32895f 0%, #236b48 100%);
+    box-shadow: 0 4px 10px rgba(17, 50, 34, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    transform: translateY(-1px);
+}
+
+:is(.haqi-app, .storybook-ui, .forest-ui) :is(button.secondary, summary.secondary):not(.world-switch-button):not(.open-ring-chat-trigger) {
+    background: #fffdf9;
+    color: #271e13;
+    border: 1.5px solid #cbb78e;
+    box-shadow: 0 1px 4px rgba(24, 34, 24, 0.12), inset 0 1px 0 #ffffff;
+}
+
+:is(.haqi-app, .storybook-ui, .forest-ui) :is(button.secondary, summary.secondary):not(.world-switch-button):not(.open-ring-chat-trigger):hover:not(:disabled) {
+    background: #f8f0dd;
+    border-color: #a6884c;
+    box-shadow: 0 3px 8px rgba(24, 34, 24, 0.16);
+    transform: translateY(-1px);
+}
+
+:is(.haqi-app, .storybook-ui, .forest-ui) :is(button.primary, button.secondary, summary.primary, summary.secondary):not(.world-switch-button):active:not(:disabled) {
+    transform: translateY(0);
+}
+
+:is(.haqi-app, .storybook-ui, .forest-ui) :is(button.primary, button.secondary, summary.primary, summary.secondary):not(.world-switch-button):disabled {
+    opacity: 0.56;
+    cursor: not-allowed;
+    transform: none;
+}
+
+:is(.haqi-app, .storybook-ui, .forest-ui) :is(button.primary, button.secondary).small:not(.world-switch-button) {
+    min-height: 32px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    border-radius: 9px;
+}
+
+/* Keep crisp rounded-square button for the bottom battle bilingual trigger */
+:is(.haqi-app, .storybook-ui, .forest-ui) summary.open-ring-chat-trigger {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 12px;
+    background: #fffdf9;
+    color: #264232;
+    border: 1.5px solid #cbb78e;
+    box-shadow: 0 2px 6px rgba(18, 36, 26, 0.22);
+}
+
+:is(.haqi-app, .storybook-ui, .forest-ui) summary.open-ring-chat-trigger:hover {
+    background: #f8f0dd;
+    border-color: #a6884c;
+}
+
+/* Allow multi-line wrapping inside narrative dialogue choices, onboarding modals, and victory cards */
+:is(.haqi-app, .storybook-ui, .forest-ui) :is(.dialogue-choices button, .opening-journey-modal .cloud-actions > button, .result-card > button, .battle-result-content > button, .reward-popup > button):is(.primary, .secondary) {
+    white-space: normal;
+    min-height: 42px;
+    padding: 10px 18px;
+}
+
+/* Also modernize .card-detail-toggle inside battle focus so zero wood-vine buttons remain */
+:is(.haqi-app, .storybook-ui, .forest-ui) summary.card-detail-toggle::before {
+    content: none !important;
+    border-image: none !important;
+}
+
+:is(.haqi-app, .storybook-ui, .forest-ui) .battle-card-detail:not([open]) > summary.card-detail-toggle,
+:is(.haqi-app, .storybook-ui, .forest-ui) summary.card-detail-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(255, 253, 248, 0.94);
+    color: #3a2d1d;
+    border: 1.5px solid #cbb78e;
+    border-image: none;
+    box-shadow: 0 2px 6px rgba(18, 36, 26, 0.16);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-shadow: none;
+    cursor: pointer;
+}
+
+:is(.haqi-app, .storybook-ui, .forest-ui) summary.card-detail-toggle:hover {
+    background: #ffffff;
+    border-color: #a6884c;
+}
+
+/* Replace heavy wood plaques under bottom/top HUD icons with clean dark-emerald pills */
+:is(.haqi-app, .storybook-ui, .forest-ui) :is(.nav-button > span:last-child, .utility-label)::before {
+    content: none !important;
+    border-image: none !important;
+}
+
+:is(.haqi-app, .storybook-ui, .forest-ui) :is(.nav-button > span:last-child, .utility-label) {
+    background: rgba(24, 52, 38, 0.86);
+    border: 1px solid rgba(255, 245, 218, 0.42);
+    border-radius: 999px;
+    color: #fffcf2;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    font-weight: 600;
+    text-shadow: none;
+    box-shadow: 0 2px 5px rgba(14, 30, 22, 0.28);
+}
+
+@media (max-width: 980px) {
+    .battle-layer.open-ring-mode .opening-enemy-intent {
+        top: 52px;
+        max-width: min(210px, 52vw);
+        padding: 3px 10px;
+    }
+
+    .battle-layer.open-ring-mode.has-selected-card .battle-party-controls {
+        display: none;
+    }
+
+    .battle-layer.open-ring-mode.has-selected-card .battle-roster-controls {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 780px) {
+    .battle-layer.open-ring-mode .roster-near .combatant-status.is-self {
+        flex: 0 0 156px;
+        width: 156px;
+    }
+
+    .open-ring-spectator-bar {
+        bottom: 72px;
+        padding: 8px 12px;
+    }
+}
+
+/* World-stage AI companion follow pill & expandable bilingual chat drawer (bottom-right anchored to keep hero & bottom-left pet pill clear) */
+.open-ring-companion-dock {
+    position: absolute;
+    right: 14px;
+    left: auto;
+    bottom: 84px;
+    transform: none;
+    z-index: 26;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    max-width: min(500px, calc(100vw - 24px));
+}
+
+.open-ring-companion-bar-slot,
+.open-ring-companion-drawer-slot {
+    pointer-events: auto;
+    max-width: 100%;
+}
+
+.open-ring-companion-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px 5px 12px;
+    background: rgba(255, 253, 248, 0.94);
+    border: 1.5px solid #d5c299;
+    border-radius: 999px;
+    box-shadow: 0 5px 16px rgba(18, 36, 26, 0.18);
+    color: #2f2518;
+}
+
+.open-ring-companion-info {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.open-ring-companion-info strong {
+    font-size: 12.5px;
+    color: #2d2012;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.open-ring-companion-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.open-ring-companion-btn {
+    white-space: nowrap;
+    padding: 5px 11px !important;
+    min-height: 30px !important;
+    font-size: 12px !important;
+    font-weight: 700;
+    border-radius: 9px !important;
+}
+
+.open-ring-companion-btn.is-active {
+    background: linear-gradient(180deg, #2b7a54 0%, #1e5e3f 100%) !important;
+    color: #ffffff !important;
+    border: 1.5px solid #174b32 !important;
+}
+
+.open-ring-companion-drawer {
+    width: min(440px, calc(100vw - 24px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    background: rgba(255, 253, 248, 0.98);
+    border: 1.5px solid #d5c299;
+    border-radius: 16px;
+    box-shadow: 0 14px 32px rgba(18, 36, 26, 0.28);
+    color: #2f2518;
+}
+
+.open-ring-companion-drawer-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(184, 138, 67, 0.35);
+}
+
+.open-ring-companion-drawer-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.open-ring-companion-drawer-title strong {
+    font-size: 13.5px;
+    color: #352414;
+}
+
+.open-ring-companion-drawer-title small {
+    font-size: 11px;
+    color: #70583a;
+    line-height: 1.3;
+}
+
+.open-ring-companion-drawer-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.open-ring-deep-chat-btn {
+    white-space: nowrap;
+    padding: 4px 9px;
+    min-height: 28px;
+    font-size: 11px;
+}
+
+.open-ring-companion-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 186px;
+    overflow-y: auto;
+    padding: 2px 2px 4px;
+}
+
+.open-ring-chat-msg {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 88%;
+    padding: 7px 10px;
+    border-radius: 11px;
+    line-height: 1.35;
+}
+
+.open-ring-chat-msg.is-ai {
+    align-self: flex-start;
+    background: #fffdf6;
+    border: 1px solid #d5b470;
+    color: #3c2a19;
+}
+
+.open-ring-chat-msg.is-hero {
+    align-self: flex-end;
+    background: linear-gradient(180deg, #2d6248 0%, #214c38 100%);
+    border: 1px solid #e6c268;
+    color: #fff8df;
+}
+
+.open-ring-chat-author {
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.78;
+}
+
+.open-ring-chat-text {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.open-ring-chat-hint {
+    font-size: 11px;
+    color: #6d573a;
+}
+
+.open-ring-chat-msg.is-hero .open-ring-chat-hint {
+    color: #e6ddbc;
+}
+
+.open-ring-chat-msg.is-typing {
+    opacity: 0.78;
+}
+
+.open-ring-chat-msg.is-typing .open-ring-chat-text {
+    font-weight: 500;
+    color: #6d573a;
+    animation: openRingTypingPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes openRingTypingPulse {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+}
+
+.open-ring-chat-action-tag {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(45, 98, 72, 0.14);
+    color: #214c38;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.open-ring-companion-quick {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+}
+
+.open-ring-quick-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 5px 8px;
+    border-radius: 9px;
+    border: 1px solid #c9a45a;
+    background: linear-gradient(180deg, #fffdf7 0%, #f5e6c3 100%);
+    color: #412f1d;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.open-ring-quick-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.03);
+}
+
+.open-ring-quick-main {
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.open-ring-quick-hint {
+    font-size: 10px;
+    color: #77603e;
+    line-height: 1.15;
+}
+
+.open-ring-companion-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.open-ring-companion-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1.5px solid #c2994b;
+    background: #fffef9;
+    color: #3b2a19;
+    font-size: 12.5px;
+    outline: none;
+}
+
+.open-ring-companion-input:focus {
+    border-color: #2d6248;
+    box-shadow: 0 0 0 2px rgba(45, 98, 72, 0.18);
+}
+
+.open-ring-send-btn {
+    white-space: nowrap;
+    padding: 7px 14px;
+    min-height: 34px;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+@media (max-width: 780px) {
+    .open-ring-companion-dock {
+        right: 10px;
+        bottom: 76px;
+        max-width: min(420px, calc(100vw - 20px));
+    }
+
+    .open-ring-companion-bar {
+        padding: 6px 10px;
+        gap: 5px 7px;
+    }
+
+    .open-ring-companion-drawer {
+        width: min(370px, calc(100vw - 20px));
+    }
+}
+
+/* Tactile card feel + voluntary Golden Chant Enchantment (+12%) in open-ring battle */
+.battle-layer.open-ring-mode .hand-card:not(.selected):not(.unavailable) .card-select {
+    transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.battle-layer.open-ring-mode .hand-card:not(.selected):not(.unavailable):hover .card-select {
+    transform: translateY(-10px) scale(1.04);
+    filter: drop-shadow(0 10px 18px rgba(18, 42, 30, 0.36));
+}
+
+.battle-layer.open-ring-mode .hand-card.is-enchanted-gold .card-select {
+    filter: drop-shadow(0 0 12px rgba(246, 203, 76, 0.85));
+}
+
+.open-ring-chant-box {
+    position: relative;
+    z-index: 35;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: max-content;
+    max-width: min(330px, calc(100vw - 28px));
+    padding: 5px 8px 5px 14px;
+    margin: 0 auto;
+    background: rgba(255, 253, 246, 0.96);
+    border: 1.5px solid #ddb95c;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(20, 38, 28, 0.18);
+    color: #2f2414;
+}
+
+.open-ring-chant-box button {
+    pointer-events: auto;
+}
+
+.open-ring-chant-box.is-enchanted {
+    background: linear-gradient(180deg, #fffbe2 0%, #f8e49c 100%);
+    border-color: #d49b24;
+    box-shadow: 0 0 14px rgba(245, 200, 72, 0.42);
+}
+
+.open-ring-chant-phrase {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #231a0d;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.open-ring-chant-btn {
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #c98a1c 0%, #9f680f 100%) !important;
+    border-color: #7d500a !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+    min-height: 28px !important;
+    padding: 4px 11px !important;
+    font-size: 12px !important;
+}
+
+.open-ring-chant-done {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #8f5c0c;
+    color: #fff9db;
+    font-size: 11.5px;
+    font-weight: 800;
+}
+
+/* Compact single-row plaza welcome pill (bottom-right) */
+.open-ring-welcome-bar {
+    position: absolute;
+    right: 14px;
+    bottom: 84px;
+    z-index: 25;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(460px, calc(100vw - 24px));
+    padding: 6px 8px 6px 14px;
+    background: rgba(255, 253, 248, 0.96);
+    border: 1.5px solid #d5c299;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(18, 36, 26, 0.18);
+    color: #2d2215;
+}
+
+.open-ring-welcome-copy {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+}
+
+.open-ring-welcome-copy strong {
+    font-size: 12.5px;
+    color: #22190e;
+    flex-shrink: 0;
+}
+
+.open-ring-welcome-en {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1f5c3f;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.open-ring-welcome-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 780px) {
+    .open-ring-welcome-bar {
+        right: 10px;
+        bottom: 76px;
+        max-width: min(340px, calc(100vw - 20px));
+    }
+}

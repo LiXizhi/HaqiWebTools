@@ -59,12 +59,14 @@ export function createBattleController({
     languageTasks,
     islandSocial,
     localPlay,
+    openRing,
     renderBattleView = renderBattle,
 }) {
     const resolveRef = ref => (typeof ref === 'function' ? ref() : ref);
     const getWordLearning = () => resolveRef(wordLearning);
     const getHanziMemory = () => resolveRef(hanziMemory);
     const getLanguageTasks = () => resolveRef(languageTasks);
+    const getOpenRing = () => resolveRef(openRing);
     const battleChatRequests = new WeakMap();
     const tacticalSpellsSeen = new WeakMap();
     let fastChallengePlayback = false;
@@ -198,7 +200,9 @@ export function createBattleController({
                 completion.notified = true;
             }
             save.careAt = Date.now();
+            getOpenRing()?.markBattleCleared?.(battle);
             await enterWorld(save, null, { announceBeans: false });
+            getOpenRing()?.onBattleExit?.(battle, { won: battle.winner === 'near', retreated: false });
             const ctx = getContext();
             if (ctx.roleEpoch !== roleEpoch || ctx.save !== save || ctx.stage !== 'world') return;
             if (!bus?.emit('rewards:show', { before })) showRewards?.(before);
@@ -280,9 +284,14 @@ export function createBattleController({
                 petCardsOpen: latest.petCardsOpen,
                 runeCardsOpen: latest.runeCardsOpen,
                 runeHand: P.runeCardsInHand(currentBattle),
+                openRingUi: getOpenRing()?.battleUiModel?.(currentBattle) || null,
             },
             {
                 battleChat: sendBattleChat,
+                openRingCommand: id => getOpenRing()?.sendTacticalCommand?.(id),
+                openRingToggleVoice: () => getOpenRing()?.toggleVoiceCommand?.(),
+                openRingCallAlly: () => getOpenRing()?.requestAllyDropIn?.(currentBattle),
+                openRingEnchant: (seq, key) => getOpenRing()?.enchantCard?.(currentBattle, seq, key),
                 answerTacticalClue: answer => answerTacticalClue(currentBattle, answer),
                 setFastChallengePlayback: enabled => {
                     const ctx = getContext();
@@ -414,7 +423,11 @@ export function createBattleController({
                     if (nowCtx.assets.content.pets) A.settleParty(nowCtx.save, nowCtx.assets.content, nowCtx.battle, { retreat: true });
                     const result = A.applyAction(nowCtx.save, nowCtx.assets.content, { type: 'retreat' });
                     nowCtx.save.careAt = Date.now();
-                    enterWorld(nowCtx.save);
+                    getOpenRing()?.stopVoice?.();
+                    getOpenRing()?.markBattleCleared?.(currentBattle);
+                    void Promise.resolve(enterWorld(nowCtx.save)).then(() => {
+                        getOpenRing()?.onBattleExit?.(currentBattle, { won: false, retreated: true });
+                    });
                     toast(result?.message || '你撤到了怪物附近。已保留物品与任务进度。');
                 },
                 continueTower: nextInfo => finishBattle(currentBattle, null, { towerNext: nextInfo }),
@@ -427,7 +440,7 @@ export function createBattleController({
         const ctx = getContext();
         if (getWordLearning().wordPractice.active || battleIntro.active || ctx.animation || ctx.battle.finished) return;
         const chosen = ctx.battle.sides.near[0].wordCards?.[decision.seq];
-        if (!decision.pass && !decision.capture && chosen && !chosen.activated) {
+        if (!ctx.battle.openWorldRing && !decision.pass && !decision.capture && chosen && !chosen.activated) {
             void getWordLearning().openBattleWord(decision);
             return;
         }
@@ -444,6 +457,9 @@ export function createBattleController({
             }
             const chatRequest = battleChatRequests.get(currentBattle);
             decision = { ...decision, aiVersion: 1, ...(chatRequest && !currentBattle.redMushroom ? { chatRequest } : {}) };
+            if (getOpenRing()?.isOpenRingBattle?.(currentBattle)) {
+                decision = getOpenRing().decorateRoundDecision(currentBattle, decision);
+            }
             const hp = Object.fromEntries(Object.values(currentBattle.unitsById).map(u => [u.id, u.hp]));
             const aura = currentBattle.aura ? { ...currentBattle.aura } : null;
             const hand = cardsInHand(currentBattle.sides.near[0]);
@@ -466,6 +482,9 @@ export function createBattleController({
                 paintBattle();
                 console.error('战斗回合已恢复：', round.error);
                 throw new Error('本回合未完成，已恢复到出牌前。请重新选择目标。', { cause: round.error });
+            }
+            for (const unit of Object.values(currentBattle.unitsById)) {
+                if (hp[unit.id] === undefined) hp[unit.id] = unit.maxHp;
             }
             const playback = round.playback;
             battleChatRequests.delete(currentBattle);
@@ -540,10 +559,12 @@ export function createBattleController({
                 a.status = e.status;
             }
             if (e.pips) a.pips = e.pips;
+            if (e.type === 'ally_join' && Number.isFinite(e.hp)) a.hp[e.unit] = e.hp;
             if (e.type === 'damage') a.hp[e.target] = Math.max(0, a.hp[e.target] - e.amount);
             if (e.type === 'heal') {
                 a.hp[e.target] = Math.min(currentBattle.unitsById[e.target].maxHp, Number.isFinite(e.hp) ? e.hp : a.hp[e.target] + e.amount);
             }
+            getOpenRing()?.onBattleAnimationEvent?.(currentBattle, e, now);
             if (e.type === 'cast' && e.wordCardId) getWordLearning().playWordRecording(e.wordCardId);
             const strategyCue = openingStrategyCue(currentBattle, e);
             if (strategyCue) {

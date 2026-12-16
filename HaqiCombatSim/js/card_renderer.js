@@ -45,10 +45,26 @@ export class CardRenderer {
             c.textAlign='left';c.textBaseline='top';lines.slice(0,5).forEach((value,i)=>c.fillText(value,41,307+i*23));
         }
         const aura=effects.variantAuras[reference.variant.rank];
-        if(golden||aura?.color){
+        if(golden){
+            // Collectible golden foil card upgrade: metallic gold double frame, diagonal sheen & shimmer ribbon.
+            const sheen=c.createLinearGradient(0,0,302,460);
+            sheen.addColorStop(0,'rgba(255,244,186,0.22)');
+            sheen.addColorStop(0.42,'rgba(255,222,110,0.03)');
+            sheen.addColorStop(0.55,'rgba(255,250,214,0.26)');
+            sheen.addColorStop(1,'rgba(255,208,76,0.16)');
+            c.fillStyle=sheen;c.fillRect(6,6,290,448);
+            c.strokeStyle='#f5c247';c.lineWidth=7;c.strokeRect(5,5,292,450);
+            c.strokeStyle='#fff4b8';c.lineWidth=2;c.strokeRect(10,10,282,440);
+            c.fillStyle='#1f2c1b';c.fillRect(5,436,292,22);
+            const bar=c.createLinearGradient(7,438,295,438);
+            bar.addColorStop(0,'#e2a62b');bar.addColorStop(0.5,'#fff1a6');bar.addColorStop(1,'#e2a62b');
+            c.fillStyle=bar;c.fillRect(7,438,288,18);
+            c.fillStyle='#3a2408';c.font='900 13px "PingFang SC","Microsoft YaHei",sans-serif';c.textAlign='center';c.textBaseline='middle';
+            c.fillText('闪金附魔 · +12%',151,447);
+        } else if(aura?.color){
             // Broad quality strip at the foot of the card, independent of selection chrome.
             c.fillStyle='#19303d';c.fillRect(5,439,292,19);
-            c.fillStyle=golden?'#ffe69a':aura.color;c.fillRect(7,441,288,15);
+            c.fillStyle=aura.color;c.fillRect(7,441,288,15);
             c.fillStyle='#ffffff66';c.fillRect(7,441,288,3);
         }
         c.restore();return true;

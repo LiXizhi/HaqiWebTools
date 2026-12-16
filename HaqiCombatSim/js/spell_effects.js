@@ -29,7 +29,10 @@ function sword(c,x,y,size,angle,palette) {
 }
 function mist(c,x,y,r,color,alpha) {
     c.save();c.globalAlpha*=alpha;c.shadowBlur=0;
-    const g=c.createRadialGradient(x,y,0,x,y,Math.max(1,r));g.addColorStop(0,color);g.addColorStop(1,color+'00');disc(c,x,y,r,g);c.restore();
+    const g=c.createRadialGradient?.(x,y,0,x,y,Math.max(1,r));
+    if(g?.addColorStop){g.addColorStop(0,color);g.addColorStop(1,color+'00');disc(c,x,y,r,g);}
+    else disc(c,x,y,r,color);
+    c.restore();
 }
 // One persistent arena-sized ring; drawn behind actors so hits never change its depth.
 export function drawArenaEnvironment(c,{palette,center,radius,aspect=.54,time=0,reducedMotion=false,strength=1}){
@@ -140,7 +143,7 @@ export function createSpellEffects(assets) {
         if(hit>0&&!spec.friendly){c.save();c.globalAlpha*=1-hit;c.strokeStyle=spec.palette[1];c.lineWidth=3*scale;c.beginPath();c.ellipse(b.x,to.y,radius*(.5+hit*1.5),radius*(.2+hit*.4),0,0,TAU);c.stroke();c.restore();}
         return true;
     }
-    function draw(c,{card,spec,progress,from,to,center,width,height,seed=0,reducedMotion=false,failed=false,echo=false,reflection=false,environmentManaged=false,arenaRadius,arenaAspect,visualScale=1}) {
+    function draw(c,{card,spec,progress,from,to,center,width,height,seed=0,reducedMotion=false,failed=false,echo=false,reflection=false,environmentManaged=false,arenaRadius,arenaAspect,visualScale=1,enchanted=false}) {
         if(!spec||!from||!to)return;
         const p=clamp(progress),col=spec.palette,[primary,light,dark]=col;
         if(spec.choreography.placement==='field'&&!failed){
@@ -161,18 +164,26 @@ export function createSpellEffects(assets) {
         if(spec.quickAttack){
             const impact=config.timeline.impact,flight=clamp(p/impact),hit=clamp((p-impact)/(1-impact));
             c.globalAlpha=Math.min(1,p*12,(1-p)*8);c.shadowBlur=0;
+            if(!failed&&!reducedMotion&&p<impact){
+                const hx=caster.x+(b.x-caster.x)*flight,hy=caster.y+(b.y-caster.y)*flight;
+                disc(c,hx,hy,11*scale,(enchanted?'#ffd966':primary)+'55');
+                disc(c,hx,hy,5.5*scale,enchanted?'#fff7c2':light);
+            }
             for(const particle of particles.groups[20]){
                 let point;
                 if(failed)point={x:caster.x+Math.cos(particle.angle)*18*scale*p,y:caster.y+Math.sin(particle.angle)*18*scale*p};
                 else if(reducedMotion)point={x:b.x+Math.cos(particle.angle)*10*scale,y:b.y+Math.sin(particle.angle)*10*scale};
                 else if(p<impact){
-                    const travel=clamp(flight-particle.phase*.12),spread=4*scale*Math.sin(travel*Math.PI);
+                    const travel=clamp(flight-particle.phase*.12),spread=5*scale*Math.sin(travel*Math.PI);
                     point={x:caster.x+(b.x-caster.x)*travel+Math.cos(particle.angle)*spread,y:caster.y+(b.y-caster.y)*travel+Math.sin(particle.angle)*spread};
                 }else {
-                    const spread=24*scale*hit*particle.speed;
+                    const spread=30*scale*hit*particle.speed;
                     point={x:b.x+Math.cos(particle.angle)*spread,y:b.y+Math.sin(particle.angle)*spread};
                 }
-                disc(c,point.x,point.y,particle.size*scale*(1-hit*.7),failed?'#9aa1af':particle.phase>.5?primary:light);
+                disc(c,point.x,point.y,particle.size*scale*(1-hit*.65),failed?'#9aa1af':enchanted&&particle.phase>.45?'#ffe680':particle.phase>.5?primary:light);
+            }
+            if(!failed&&!reducedMotion&&hit>0){
+                disc(c,b.x,b.y,radius*(.18+hit*.42)*(1-hit*.4),(enchanted?'#ffe885':light)+'55');
             }
             c.restore();return;
         }
@@ -215,10 +226,10 @@ export function createSpellEffects(assets) {
         }
         const kind=spec.choreography.attack;
         // Variants add a shared halo; they never clone the base choreography.
-        if(!echo&&!failed&&(spec.variantAura.rings||spec.variant.level>0)){
-            c.save();c.globalAlpha*=.45;const ac=spec.variantAura.color||primary;
-            for(let i=0;i<Math.max(1,spec.variantAura.rings);i++)rune(c,a.x,origin.y+4,radius*(.9+i*.13+Math.min(10,spec.variant.level)*.018),p*(i%2?-1:1),ac);
-            if(spec.variant.rank==='gold')for(let i=0;i<12;i++){const ang=i*TAU/12+p*2;shard(c,a.x+Math.cos(ang)*radius*1.3,origin.y+Math.sin(ang)*radius*.5,3*scale,ang,ac);}
+        if(!echo&&!failed&&(spec.variantAura.rings||spec.variant.level>0||enchanted)){
+            c.save();c.globalAlpha*=enchanted?.72:.45;const ac=enchanted?'#ffd85e':(spec.variantAura.color||primary);
+            for(let i=0;i<Math.max(enchanted?2:1,spec.variantAura.rings);i++)rune(c,a.x,origin.y+4,radius*(.9+i*.15+Math.min(10,spec.variant.level)*.018),p*(i%2?-1:1),ac);
+            if(spec.variant.rank==='gold'||enchanted)for(let i=0;i<12;i++){const ang=i*TAU/12+p*2.6;shard(c,a.x+Math.cos(ang)*radius*1.32,origin.y+Math.sin(ang)*radius*.5-p*24*scale,3.4*scale,ang,ac);}
             c.restore();
         }
         if(!reflection&&spec.secondary&&p>impact&&(!echo||spec.choreography.secondaryTarget!=='caster'))supportEffect(c,spec.secondary==='dot'?'enrage':spec.secondary,{a:caster,b:spec.choreography.secondaryTarget==='caster'?caster:b,to:spec.choreography.secondaryTarget==='caster'?from:to,center,radius:radius*.6,scale,p:hit,palette:col,particles,assets});
@@ -291,7 +302,13 @@ export function createSpellEffects(assets) {
                 discs(c,primary,particles.groups[echo?20:30].map(v=>{const q=clamp(flight-v.phase*.2);return [a.x+(b.x-a.x)*q+Math.cos(v.angle)*12*scale,a.y+(b.y-a.y)*q-Math.sin(q*Math.PI)*55*scale+Math.sin(v.angle)*12*scale,v.size*scale];}));
             }
             if(hit>0) {
-                c.globalAlpha=1-hit;c.strokeStyle=light;c.lineWidth=(1-hit)*5*scale;c.beginPath();c.ellipse(b.x,b.y,radius*hit*1.5,radius*hit,0,0,TAU);c.stroke();
+                c.globalAlpha=1-hit;
+                mist(c,b.x,b.y,radius*(.55+hit*.65),enchanted?'#ffe27a':light,(1-hit)*.55);
+                c.strokeStyle=enchanted?'#fff0a8':light;c.lineWidth=(1-hit)*6*scale;c.beginPath();c.ellipse(b.x,b.y,radius*hit*1.55,radius*hit*1.05,0,0,TAU);c.stroke();
+                c.strokeStyle=primary;c.lineWidth=(1-hit)*3*scale;c.beginPath();c.ellipse(b.x,to.y,radius*(.35+hit*1.35),radius*(.15+hit*.42),0,0,TAU);c.stroke();
+                if(enchanted){
+                    for(let i=0;i<8;i++){const ang=i*TAU/8+hit*1.8;shard(c,b.x+Math.cos(ang)*radius*(.3+hit*1.25),b.y+Math.sin(ang)*radius*(.22+hit*.85),4*scale*(1-hit*.4),ang,'#ffe885');}
+                }
                 if(kind==='meteor') {
                     const spread=Math.sqrt(hit)*radius*1.35;
                     for(let ring=0;ring<3;ring++){c.save();c.globalAlpha*=(1-hit)*(.65-ring*.16);c.strokeStyle=ring%2?primary:light;c.lineWidth=(3-ring*.6)*scale;c.beginPath();c.ellipse(b.x,to.y,spread*(1-ring*.2),spread*(.36-ring*.06),0,0,TAU);c.stroke();c.restore();}

@@ -11,6 +11,8 @@ import {applyHanziSealToHero} from './hanzi_seal_core.js';
 import {applyCampfireBuffToParty} from './campfire_cooking_core.js';
 import {applyPetSynergiesToParty} from './pet_synergy_core.js';
 import { SimpleBot } from './combat_policy_core.js';
+import { pickOpenRingAllyAction } from './open_ring_ai_core.js';
+import { openRingBonusCards, applyGoldenEnchantToCard } from './open_ring_cards_core.js';
 import {dungeonTacticsMonsters,dungeonTacticPick} from './dungeon_tactics_core.js';
 import {openingTrainingMonsters} from './opening_training_core.js';
 import {ReasoningBot} from './battle_ai/policy_core.js';
@@ -34,7 +36,7 @@ export function runeCardsInHand(battle,unitId=null) {
     if(unitId&&battle.localHumans?.[unitId])return runeCardsInHand({...battle,...battle.localHumans[unitId],localHumans:null});
     return (battle.runes||[]).filter(row=>row.count>(battle.runeUsed[row.itemId]||0)&&runeCardReady(battle,row)).map(row=>({key:row.key,runeId:row.itemId,seq:-row.itemId,count:row.count-(battle.runeUsed[row.itemId]||0)}));
 }
-export function createPveBattle({ dataset, player, monsters, monsterSlots = null, seed = 1, firstSide = 'near', party = null, captureStock = 0, heroLevel = 1, adventureParams = null, runes = [], ownedPets = [], threatRulesVersion = 0, reflectionRulesVersion = 0, standingWardRulesVersion = 0, webHpBuffRulesVersion = 0, magicStarHpRulesVersion = 0, stealthRulesVersion = 0, dispelRulesVersion = 0, specialCardRulesVersion = 0, captureRulesVersion = 0, petTraitRulesVersion = 0, monsterTraits = [], petTraitParams = null, monsterStatsVersion = 1, languageBuff = null, languageBuffLimits = null, localHumans = null, wordCards = null, wordCardScalingVersion = 0, tacticalEncounter = null, towerBlessings = null, hanziSeal = null, campfireBuff = null, petSynergies = null }) {
+export function createPveBattle({ dataset, player, monsters, monsterSlots = null, seed = 1, firstSide = 'near', party = null, captureStock = 0, heroLevel = 1, adventureParams = null, runes = [], ownedPets = [], threatRulesVersion = 0, reflectionRulesVersion = 0, standingWardRulesVersion = 0, webHpBuffRulesVersion = 0, magicStarHpRulesVersion = 0, stealthRulesVersion = 0, dispelRulesVersion = 0, specialCardRulesVersion = 0, captureRulesVersion = 0, petTraitRulesVersion = 0, monsterTraits = [], petTraitParams = null, monsterStatsVersion = 1, languageBuff = null, languageBuffLimits = null, localHumans = null, wordCards = null, wordCardScalingVersion = 0, tacticalEncounter = null, towerBlessings = null, hanziSeal = null, campfireBuff = null, petSynergies = null, openRingAnchor = null }) {
     if(![0,1].includes(petTraitRulesVersion))throw Error('宠物标签规则版本无效');
     if(petTraitRulesVersion===1){
         if(monsterTraits.length!==monsters.length)throw Error('怪物标签记录无效');
@@ -133,7 +135,8 @@ export function createPveBattle({ dataset, player, monsters, monsterSlots = null
         for(const mob of arena.sides.far)if(U.isAlive(mob))appendThreat(mob,caster,amount,[],threatWeight(caster));
     };
     arena.monsterTemplates = monsters;arena.captureStock=captureStock;arena.captureUsed=0;arena.captured=[];arena.ownedPets=[...ownedPets];arena.heroLevel=heroLevel;arena.wordCardScalingVersion=wordCardScalingVersion;
-    for(const [i,spec] of (party||[player]).entries()){const unit=arena.sides.near[i];unit.slot=spec.slot??i;unit.speciesId=spec.speciesId;if(localHumans&&!spec.speciesId)unit.arenaProfile={name:spec.name,appearance:spec.appearance,bodyId:spec.bodyId,headId:spec.headId,customHead:spec.customHead,school:spec.school,mountId:spec.mountId};if(spec.passiveTraits)unit.passiveTraits={...spec.passiveTraits};if(spec.supportPetTraits)unit.supportPetTraits={...spec.supportPetTraits};if(Number.isFinite(spec.hp))unit.hp=Math.max(0,Math.min(unit.maxHp,Math.floor(spec.hp)));}
+    arena.openWorldRing=openRingAnchor?structuredClone(openRingAnchor):null;
+    for(const [i,spec] of (party||[player]).entries()){const unit=arena.sides.near[i];unit.slot=spec.slot??i;unit.speciesId=spec.speciesId;if(spec.arenaProfile)unit.arenaProfile=structuredClone(spec.arenaProfile);else if(localHumans&&!spec.speciesId)unit.arenaProfile={name:spec.name,appearance:spec.appearance,bodyId:spec.bodyId,headId:spec.headId,customHead:spec.customHead,school:spec.school,mountId:spec.mountId};if(spec.passiveTraits)unit.passiveTraits={...spec.passiveTraits};if(spec.supportPetTraits)unit.supportPetTraits={...spec.supportPetTraits};if(Number.isFinite(spec.hp))unit.hp=Math.max(0,Math.min(unit.maxHp,Math.floor(spec.hp)));}
     const magicStarBaseMaxHp=new Map();
     if(magicStarHpRulesVersion===1)for(const unit of arena.sides.near){
         if(!unit.stats.magicStarHpPct)continue;
@@ -171,6 +174,13 @@ export function createPveBattle({ dataset, player, monsters, monsterSlots = null
     // Encounter aid uses the native card without changing learned cards or the saved deck.
     for(let n=0;n<(resolved.tacticalEncounter?.loanShields||0);n++){
         arena.sides.near[0].deckSeq.unshift('Ice_GlobalShield');arena.sides.near[0].deckMap.unshift(0);
+    }
+    // First-30-min open-ring bonus combo pack: loans iconic school combo & summon spells cleanly without mutating saved decks.
+    if(arena.openWorldRing&&!tacticalEncounter&&!localHumans&&resolved.openRing?.enabled!==false){
+        const bonus=openRingBonusCards(arena.sides.near[0].school,resolved.cards,{heroLevel,maxBonusLevel:resolved.openRing?.bonusPackMaxLevel??5});
+        for(const row of [...bonus].reverse())for(let n=0;n<(row.count||1);n++){
+            arena.sides.near[0].deckSeq.unshift(row.key);arena.sides.near[0].deckMap.unshift(0);
+        }
     }
     for(const [i,spec] of (party||[player]).entries())if(spec.petCards)U.preparePetCards(arena.sides.near[i],spec.petCards,arena.rng);
     if(wordCards){if(localHumans)throw Error('双人战斗暂不支持文字卡');installWordCards(arena.sides.near[0],wordCards,resolved.cards);}
@@ -322,11 +332,55 @@ export function playPveRound(a,decision) {
     a.onStatusEffect=e=>{recordTacticalStatus(a,e);statusSink?.(e);};
     try{return playPveRoundInternal(a,decision);}finally{a.onStatusEffect=statusSink;}
 }
+/** Deterministically add an AI/player ally into an open near-side slot (0..3) mid-battle. */
+export function joinPveAlly(arena, spec) {
+    if (!arena || arena.finished) throw Error('战斗已经结束');
+    if (!spec || typeof spec !== 'object') throw Error('入阵伙伴数据无效');
+    if (arena.sides.near.length >= 4) throw Error('法阵友方席位已满');
+    const usedSlots = new Set(arena.sides.near.map(u => u.slot));
+    let slot = Number.isInteger(spec.slot) && spec.slot >= 0 && spec.slot <= 3 && !usedSlots.has(spec.slot) ? spec.slot : -1;
+    if (slot < 0) {
+        for (let s = 0; s < 4; s++) if (!usedSlots.has(s)) { slot = s; break; }
+    }
+    if (slot < 0) throw Error('法阵没有空闲卡位');
+    const id = typeof spec.id === 'string' && spec.id && !arena.unitsById[spec.id] ? spec.id : `ally_join_${slot}_${arena.sides.near.length}`;
+    const unit = U.createUnit({ ...spec, id, side: 'near', slot }, arena.resolved);
+    Object.defineProperty(unit, '_arena', { value: arena, enumerable: false, writable: true });
+    unit.slot = slot;
+    if (spec.arenaProfile) unit.arenaProfile = structuredClone(spec.arenaProfile);
+    if (Number.isFinite(spec.hp)) unit.hp = Math.max(1, Math.min(unit.maxHp, Math.floor(spec.hp)));
+    arena.sides.near.push(unit);
+    arena.unitsById[unit.id] = unit;
+    U.shuffleDeck(unit, arena.rng);
+    for (const row of [...(spec.fixedCards || [])].reverse()) {
+        for (let n = 0; n < (row.count || 1); n++) { unit.deckSeq.unshift(row.key); unit.deckMap.unshift(0); }
+    }
+    U.setStartupPips(unit, arena.resolved);
+    const kind = U.generateUnitPip(unit, arena, arena.resolved, arena.rng);
+    U.prepareCard(unit, arena.resolved.global.handSize);
+    emit(arena, {
+        type: 'ally_join',
+        unit: unit.id,
+        slot: unit.slot,
+        name: unit.name,
+        school: unit.school,
+        profile: unit.arenaProfile ? structuredClone(unit.arenaProfile) : null,
+        hp: unit.hp,
+        maxHp: unit.maxHp,
+        pips: { ...unit.pips },
+        pipKind: kind,
+    });
+    return unit;
+}
 function playPveRoundInternal(a,decision) {
     decision=structuredClone(decision);
+    if(decision?.joiningAllies!==undefined){
+        if(!Array.isArray(decision.joiningAllies)||decision.joiningAllies.length+a.sides.near.length>4)throw Error('入阵伙伴列表无效');
+    }
+    const joiningIds=new Set((decision?.joiningAllies||[]).map(s=>s?.id).filter(Boolean));
     if(decision?.aiVersion!==undefined&&decision.aiVersion!==1)throw Error('战斗 AI 版本不兼容');
     if(decision?.aiVersion===1){
-        if(decision.aiPicks!==undefined&&(!decision.aiPicks||typeof decision.aiPicks!=='object'||Array.isArray(decision.aiPicks)||Object.keys(decision.aiPicks).some(id=>!a.sides.near.some(u=>u.id===id&&(a.localHumans?!a.localHumans[id]:u!==a.sides.near[0])))))throw Error('伙伴 AI 记录无效');
+        if(decision.aiPicks!==undefined&&(!decision.aiPicks||typeof decision.aiPicks!=='object'||Array.isArray(decision.aiPicks)||Object.keys(decision.aiPicks).some(id=>!joiningIds.has(id)&&!a.sides.near.some(u=>u.id===id&&(a.localHumans?!a.localHumans[id]:u!==a.sides.near[0])))))throw Error('伙伴 AI 记录无效');
         decision.aiPicks={...(decision.aiPicks||{})};
     }
     if(a.finished)throw new Error('战斗已经结束');
@@ -386,12 +440,17 @@ function playPveRoundInternal(a,decision) {
             if(U.isAlive(target)){
                 const start=a.events.length;
                 const originalStats=u.stats;
+                const enchanted=!!(a.openWorldRing&&!rune&&Number.isInteger(decision.enchantSeq)&&decision.enchantSeq===decision.seq);
+                const castCard=enchanted?applyGoldenEnchantToCard(card,a.resolved.openRing?.enchantBoostPct??12):card;
                 try{
                     if(decision.seq>=U.PET_CARD_SEQ_BASE&&u.supportPetTraits)u.stats=applyPetTraitStats(u.stats,Object.fromEntries(Object.entries(u.supportPetTraits).filter(([key])=>['attack','critical','accuracy','healing'].includes(key))),a.resolved.petTraits);
                     a.wordCardCast=u.wordCards?.[decision.seq]?{...u.wordCards[decision.seq],seq:decision.seq,caster:u.id}:null;
                     if(a.wordCardCast&&a.wordCardScalingVersion===1&&a.heroLevel>1)u.stats=applyWordCardLevelScaling(u.stats,a.heroLevel);
-                    useCard(a,u,card,target,rune?undefined:decision.seq);
+                    useCard(a,u,castCard,target,rune?undefined:decision.seq);
                 }finally{u.stats=originalStats;a.wordCardCast=null;}
+                if(enchanted){
+                    for(let idx=start;idx<a.events.length;idx++)if(a.events[idx].type==='cast'&&a.events[idx].caster===u.id)a.events[idx].enchanted=true;
+                }
                 if(rune&&a.events.slice(start).some(event=>event.type==='cast'&&event.caster===u.id&&event.card===rune.key))resources.runeUsed[rune.itemId]=(resources.runeUsed[rune.itemId]||0)+1;
             }
         }
@@ -403,6 +462,7 @@ function playPveRoundInternal(a,decision) {
         picks.set(id,pick);actions.set(id,prepareHuman(a.unitsById[id],pick,a.localHumans?.[id]||a));
     }
     a.phase='play';
+    for(const spec of decision.joiningAllies||[])joinPveAlly(a,spec);
     for(const [id,pick] of picks)for(const seq of pick.discardSeqs||[])U.discardCard(a.unitsById[id],seq);
     monstersAct(a,'before');
     const partyAct=()=>{
@@ -416,7 +476,7 @@ function playPveRoundInternal(a,decision) {
             if(actions.has(unit.id)){if(!caught.has(unit.id))actions.get(unit.id)();continue;}
             if(!U.isAlive(unit)||!beforeAct(a,unit))continue;
             if(a.replaying&&decision.aiVersion===1&&!decision.aiPicks[unit.id])throw Error('战报缺少伙伴行动');
-            const pick=decision.aiVersion===1?(decision.aiPicks[unit.id]||chatSupportPick(a,unit,decision.chatRequest)||new ReasoningBot().pick(a,unit,{periodicsApplied:true})):new SimpleBot().pick(a,unit);
+            const pick=decision.aiVersion===1?(decision.aiPicks[unit.id]||(decision.squadIntent||(a.openWorldRing&&!decision.chatRequest)?pickOpenRingAllyAction(a,unit,decision.squadIntent||null):chatSupportPick(a,unit,decision.chatRequest)||new ReasoningBot().pick(a,unit,{periodicsApplied:true}))):new SimpleBot().pick(a,unit);
             if(decision.aiVersion===1){
                 if(!pick||typeof pick!=='object'||(pick.discardSeqs!==undefined&&(!Array.isArray(pick.discardSeqs)||pick.discardSeqs.some(seq=>!Number.isInteger(seq)||unit.deckMap[seq]!==1||seq===pick.seq))))throw Error('伙伴弃牌无效');
                 if(!pick.pass&&!U.selectableCards(unit).some(h=>h.seq===pick.seq&&h.key===pick.key&&U.canCast(unit,a.resolved.cards[h.key],a.resolved)&&validTargets(a,unit,a.resolved.cards[h.key]).some(t=>t.id===pick.targetId)))throw Error('伙伴 AI 决定无效');
@@ -446,7 +506,7 @@ export function restorePveBattle(dataset,content,checkpoint) {
     const replayMonsters=checkpoint.towerHpGrowthVersion===1?monsters:monsters.map(monster=>
         monster?.legacyTowerHp===undefined?monster:{...monster,hp:monster.legacyTowerHp});
     const templates=dungeonTacticsMonsters(openingTrainingMonsters(replayMonsters,checkpoint),checkpoint);
-    const a=createPveBattle({dataset,tacticalEncounter:checkpoint.tacticalEncounter,towerBlessings:checkpoint.towerBlessings,hanziSeal:checkpoint.hanziSeal,campfireBuff:checkpoint.campfireBuff,petSynergies:checkpoint.petSynergies,wordCards:checkpoint.wordCards,wordCardScalingVersion:checkpoint.wordCardScalingVersion||0,localHumans:checkpoint.localHumans,player:checkpoint.player,monsters:stampBattleMonsters(templates,content,dataset),monsterSlots:checkpoint.dungeonMonsterSlots,seed:checkpoint.seed,party:checkpoint.party,captureStock:checkpoint.captureStock,heroLevel:checkpoint.heroLevel,adventureParams:checkpoint.adventureParams,runes:checkpoint.runes,ownedPets:checkpoint.ownedPets||[],threatRulesVersion:checkpoint.threatRulesVersion,reflectionRulesVersion:checkpoint.reflectionRulesVersion,standingWardRulesVersion:checkpoint.standingWardRulesVersion,webHpBuffRulesVersion:checkpoint.webHpBuffRulesVersion,magicStarHpRulesVersion:checkpoint.magicStarHpRulesVersion,stealthRulesVersion:checkpoint.stealthRulesVersion,dispelRulesVersion:checkpoint.dispelRulesVersion,specialCardRulesVersion:checkpoint.specialCardRulesVersion,captureRulesVersion:checkpoint.captureRulesVersion,petTraitRulesVersion:checkpoint.petTraitRulesVersion,monsterTraits:checkpoint.monsterTraits,petTraitParams:checkpoint.petTraitParams,monsterStatsVersion:checkpoint.equipmentStatsVersion>=2?1:0,languageBuff:checkpoint.languageBuff,languageBuffLimits:checkpoint.dailyLanguageVersion===1?dailyBuffParams(content):dungeonLanguageParams(content)});
+    const a=createPveBattle({dataset,openRingAnchor:checkpoint.openRingAnchor||null,tacticalEncounter:checkpoint.tacticalEncounter,towerBlessings:checkpoint.towerBlessings,hanziSeal:checkpoint.hanziSeal,campfireBuff:checkpoint.campfireBuff,petSynergies:checkpoint.petSynergies,wordCards:checkpoint.wordCards,wordCardScalingVersion:checkpoint.wordCardScalingVersion||0,localHumans:checkpoint.localHumans,player:checkpoint.player,monsters:stampBattleMonsters(templates,content,dataset),monsterSlots:checkpoint.dungeonMonsterSlots,seed:checkpoint.seed,party:checkpoint.party,captureStock:checkpoint.captureStock,heroLevel:checkpoint.heroLevel,adventureParams:checkpoint.adventureParams,runes:checkpoint.runes,ownedPets:checkpoint.ownedPets||[],threatRulesVersion:checkpoint.threatRulesVersion,reflectionRulesVersion:checkpoint.reflectionRulesVersion,standingWardRulesVersion:checkpoint.standingWardRulesVersion,webHpBuffRulesVersion:checkpoint.webHpBuffRulesVersion,magicStarHpRulesVersion:checkpoint.magicStarHpRulesVersion,stealthRulesVersion:checkpoint.stealthRulesVersion,dispelRulesVersion:checkpoint.dispelRulesVersion,specialCardRulesVersion:checkpoint.specialCardRulesVersion,captureRulesVersion:checkpoint.captureRulesVersion,petTraitRulesVersion:checkpoint.petTraitRulesVersion,monsterTraits:checkpoint.monsterTraits,petTraitParams:checkpoint.petTraitParams,monsterStatsVersion:checkpoint.equipmentStatsVersion>=2?1:0,languageBuff:checkpoint.languageBuff,languageBuffLimits:checkpoint.dailyLanguageVersion===1?dailyBuffParams(content):dungeonLanguageParams(content)});
     a.replaying=true;for(const decision of checkpoint.decisions)playPveRound(a,decision);a.replaying=false;
     for(const [seq,row] of Object.entries(a.sides.near[0].wordCards||{}))if(a.sides.near[0].deckMap[seq]===1&&checkpoint.wordCards.activated.includes(row.id))activateWordCard(a.sides.near[0],Number(seq));
     return a;

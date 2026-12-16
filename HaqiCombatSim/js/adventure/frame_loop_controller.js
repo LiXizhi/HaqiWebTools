@@ -7,6 +7,7 @@ import {
     updateLocationLabel as renderLocationLabel,
 } from '../views/adventure/view_hud.js';
 import { syncBattleFrame } from '../views/adventure/view_battle_layer.js';
+import { syncSpectatorBar, syncCompanionBar, syncWelcomeInviteBar } from '../views/adventure/view_open_ring.js';
 import * as W from '../adventure_world_core.js';
 import {tickCheckin} from '../adventure_checkin_core.js';
 import {regionAt} from '../adventure_island_layout_core.js';
@@ -98,6 +99,7 @@ export function createFrameLoopController({
     islandSocial,
     petScene,
     localPlay,
+    openRing,
     membership,
     battleIntro,
     rewardFeedback,
@@ -138,6 +140,7 @@ export function createFrameLoopController({
     }
     function backgroundScenePaused(){
         const ctx=getContext();
+        const ringCtrl=typeof openRing==='function'?openRing():openRing;
         return pauseBackgroundScene({
             stage:ctx.stage,
             hidden:document.hidden,
@@ -146,6 +149,7 @@ export function createFrameLoopController({
             learning:languageAdventure.active,
             conversation:ctx.characterChat.active||!!ctx.secondCharacterChat?.active,
             fullscreen:!!document.fullscreenElement&&!document.fullscreenElement.contains(nodes.world),
+            openRingBattle:!!ringCtrl?.isOpenRingBattle?.(ctx.battle),
         });
     }
 
@@ -185,15 +189,18 @@ export function createFrameLoopController({
             perf.frame(now,false);
             return;
         }
+        const ringCtrl=typeof openRing==='function'?openRing():openRing;
+        const openRingActive=Boolean(ringCtrl&&((ctx.stage==='battle'&&ringCtrl.isOpenRingBattle?.(ctx.battle))||ringCtrl.renderRingsForFrame?.().length>0));
         const sceneActive=
             ctx.stage==='battle'
-                ?Boolean(battleIntro.active||ctx.animation)
+                ?Boolean(battleIntro.active||ctx.animation||openRingActive)
                 :ctx.stage==='world'
                   &&!ctx.panel
                   &&!ctx.dialog
                   &&!document.hidden
                   &&Boolean(
-                      ctx.moving
+                      openRingActive
+                          ||ctx.moving
                           ||ctx.keys.size
                           ||ctx.joystick.x
                           ||ctx.joystick.y
@@ -366,6 +373,7 @@ export function createFrameLoopController({
         lp.tick(now,dt);
         if(!scenePaused)social.step(Math.min(0.1,(now-(social.lastFrame||now))/1000),{view:fCtx.renderer.viewRect?.()});
         social.lastFrame=now;
+        if(!scenePaused)ringCtrl?.tick?.(now,dt);
         if(earthFrameStart){
             perf.record(phasePrefix+'social-frame',performance.now()-earthPhaseStart);
             earthPhaseStart=performance.now();
@@ -388,6 +396,9 @@ export function createFrameLoopController({
         // One scene gate for battle, cinematic and every blocking UI; retain the last frame.
         adaptiveGraphics.sample(now,{active:fCtx.stage==='world'&&!scenePaused&&(!pacer||pacer.isActive(now)),scene:fCtx.world.layout});
         if(scenePaused)fCtx.renderer.pauseFrameMeter?.();
+        const isOpenRingBattle=fCtx.stage==='battle'&&!battleIntro.active&&!!ringCtrl?.isOpenRingBattle?.(fCtx.battle);
+        const openRingSpeechEvent=isOpenRingBattle?fCtx.animation?.events[fCtx.animation.index]:null;
+        const openRingPresentation=isOpenRingBattle?tickAnimation(now):null;
         if(!scenePaused||(nodes.world.sceneViewportDirty&&!document.hidden)){
             fCtx.renderer.render(fCtx.world,fCtx.save,now,{
                 remotePlayers:fCtx.gameServerSession?.remoteActors(`haqi:${String(fCtx.save?.zone||'camp').slice(0,48)}`)||[],
@@ -412,12 +423,34 @@ export function createFrameLoopController({
                 hideLocalActors:fCtx.panel==='companion-wordplay',
                 monstersPaused:scenePaused||!!(fCtx.panel||fCtx.dialog||languageAdventure.active||fCtx.characterChat.active||fCtx.secondCharacterChat?.active),
                 learningGreeting:languageAdventure.greeting,
+                openRings:ringCtrl?.renderRingsForFrame?.(openRingPresentation)||[],
+                openRingFocus:ringCtrl?.cameraFocusForFrame?.()||null,
+                openRingBubbles:ringCtrl?.worldBubbles||[],
+                hideFps:ringCtrl?.cleanHud===true,
                 companionBubble:
                     fCtx.stage==='world'&&!fCtx.panel&&!fCtx.dialog&&!languageAdventure.active&&!fCtx.characterChat.active&&!fCtx.secondCharacterChat?.active&&!sceneFishing.active
                         ?languageAdventure.bubble&&languageAdventure.invitation
                         :null,
             });
             nodes.world.sceneViewportDirty=false;
+        }
+        if(ringCtrl&&fCtx.stage==='world'&&!fCtx.panel&&!fCtx.dialog){
+            const companion=sceneFishing.active?null:ringCtrl.companionUiModel?.();
+            const welcome=companion||sceneFishing.active?null:ringCtrl.welcomeInviteUiModel?.();
+            syncSpectatorBar(nodes.hud,null,{});
+            syncCompanionBar(nodes.hud,companion,{
+                toggleChat:force=>ringCtrl.toggleCompanionChat?.(force),
+                sendChat:(text,opts)=>ringCtrl.sendCompanionChat?.(text,opts),
+                activity:kind=>ringCtrl.runCompanionActivity?.(kind),
+            });
+            syncWelcomeInviteBar(nodes.hud,welcome,{
+                accept:()=>ringCtrl.acceptWelcomeInvite?.(),
+                dismiss:()=>ringCtrl.dismissWelcomeInvite?.(),
+            });
+        }else if(ringCtrl){
+            syncSpectatorBar(nodes.hud,null,{});
+            syncCompanionBar(nodes.hud,null,{});
+            syncWelcomeInviteBar(nodes.hud,null,{});
         }
         if(earthFrameStart)perf.record(phasePrefix+'draw',performance.now()-earthPhaseStart);
         if(fCtx.stage==='world'&&!scenePaused){
@@ -438,8 +471,8 @@ export function createFrameLoopController({
             }
         }
         if(fCtx.stage==='battle'&&!battleIntro.active){
-            const speechEvent=fCtx.animation?.events[fCtx.animation.index];
-            const presentation=tickAnimation(now);
+            const speechEvent=isOpenRingBattle?openRingSpeechEvent:fCtx.animation?.events[fCtx.animation.index];
+            const presentation=isOpenRingBattle?openRingPresentation:tickAnimation(now);
             syncBattleFrame({
                 battleRoot:nodes.battle,
                 renderer:fCtx.renderer,
@@ -450,6 +483,7 @@ export function createFrameLoopController({
                 presentation,
                 speechEvent,
                 localActive:lp.active,
+                openRingOverlay:ringCtrl?.battleCanvasOverlay?.()||null,
             });
         }
         if(earthFrameStart)perf.record(phasePrefix+'frame-work',performance.now()-earthFrameStart);

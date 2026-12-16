@@ -21,15 +21,15 @@ function clampZoom(value){return Math.max(.75,Math.min(FISHING_CAMERA_ZOOM,value
 function easeInOut(t){return t<.5?4*t*t*t:1-((-2*t+2)**3)/2;}
 
 export function createCameraZoom(){
-    let exploration=1,fishing=false,shown=1,armed=false;
+    let exploration=1,fishing=false,battleRingZoom=null,shown=1,armed=false;
     let from=1,to=1,started=null,duration=0;
-    const goal=()=>fishing?FISHING_CAMERA_ZOOM:exploration;
+    const goal=()=>battleRingZoom!=null?clampZoom(battleRingZoom):fishing?FISHING_CAMERA_ZOOM:exploration;
     return {
         get value(){return shown;},
         get active(){return armed||started!==null;},
-        reset(){exploration=1;if(!fishing){shown=1;started=null;armed=false;}else to=goal();},
+        reset(){exploration=1;if(!fishing&&battleRingZoom==null){shown=1;started=null;armed=false;}else to=goal();},
         zoomBy(factor){
-            if(!fishing&&Number.isFinite(factor)&&factor>0){
+            if(!fishing&&battleRingZoom==null&&Number.isFinite(factor)&&factor>0){
                 exploration=clampZoom(exploration*factor);
                 if(started==null&&!armed)shown=exploration;
                 else to=exploration;
@@ -39,6 +39,11 @@ export function createCameraZoom(){
         setFishing(active){
             const next=!!active;
             if(next!==fishing){fishing=next;armed=true;}
+            return goal();
+        },
+        setBattleRing(active,zoom=1.18){
+            const next=active&&Number.isFinite(zoom)?clampZoom(zoom):null;
+            if(next!==battleRingZoom){battleRingZoom=next;armed=true;}
             return goal();
         },
         tick(now,reducedMotion=false){

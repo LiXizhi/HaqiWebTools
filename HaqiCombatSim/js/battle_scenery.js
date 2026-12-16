@@ -25,6 +25,9 @@ export function createBattleScenery({hostname=globalThis.location?.hostname||'',
   if(!battles.has(battle))battles.set(battle,battleSceneFor(save,content));
   const scene=battles.get(battle),background=imageFor(scene.id),disk=imageFor(scene.disk);
   return background&&disk?{...scene,background,disk}:null;
+ },getDisk(id='disk-a'){
+  if(typeof Image==='undefined')return null;
+  return imageFor(id);
  }};
 }
 export function drawBattleBackground(c,image,w,h){

@@ -77,7 +77,7 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
     }
 
     const visitRng=createRng(hashSeed(`${Date.now()}:${performance.now()}`));
-    let placementSeed=0,gesture=null,actionTicket=0,lastGesture=-Infinity,friendsReady=false;
+    let placementSeed=0,gesture=null,actionTicket=0,lastGesture=-Infinity,friendsReady=false,seedPartyTrail=false;
     const ui={roster:[],allies:[null,null,null],openSlots:[false,false,false],partyDungeonId:null,partyRestart:false,pickingDungeon:false,selected:null,actionAffinity:null,busy:false,error:'',publicVisible:true,mailTab:'inbox',chatTab:'scene',mailDraft:'',subject:'',recipient:'',pvp:null,arenaStep:'mode',arenaMode:1,arenaAllies:[null,null,null],arenaRecruit:null,arenaRecord:emptyArenaRecord(),arenaStorageWarning:!globalThis.indexedDB};
     const joinTimers=[null,null,null];
     const client=createSocialClient({getOwner,onChange:()=>{if(!client.state.owner){ui.mailDetail=null;ui.messages=[];ui.chatPeer=null;ui.chatDraft='';chatDrafts.clear();}onChange();}}),voice=createLearningVoice({getSettings:()=>getState().save?.languageLearning||{}});
@@ -111,13 +111,19 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
     function fillers(){
         const {save,assets,world}=getState();
         if(fillerDataset!==assets.dataset){fillerDataset=assets.dataset;fillerTemplates.clear();fillerKey='';}
-        const key=`${save.seed}:${save.level}:${world?.isEarth?world.earthRules.generationVersion+':'+world.earthSocialId:'island'}`;if(key===fillerKey)return fillerRows;
+        const userNative=language(save.languageLearning?.native||'zh');
+        const userTarget=language(save.languageLearning?.target||'en');
+        const langPair=[userTarget,userTarget,userNative,userTarget];
+        const cultureFor=code=>({en:'纽约',zh:'中国',ja:'日本',ko:'韩国'}[code]||'魔法岛');
+        const key=`${save.seed}:${save.level}:${userNative}:${userTarget}:${world?.isEarth?world.earthRules.generationVersion+':'+world.earthSocialId:'island'}`;if(key===fillerKey)return fillerRows;
         const rows=config.personas.flatMap((p,i)=>[0,1,2,3].map(direction=>{
             const id=world?.isEarth?`companion:earth:${world.earthRules.generationVersion}:${world.earthSocialId}:${i}:${direction}`:`companion:${i}:${direction}`,level=save.level,templateKey=`${i}:${level}`;
             let template=fillerTemplates.get(templateKey);
             if(!template){const unit={id,name:p.name,school:p.school,level,isBot:true,deck:presetDeck(assets.dataset,p.school,{maxLevel:level,maxCards:24}),stats:{}};template=makeSocialSnapshot(unit,assets.dataset);fillerTemplates.set(templateKey,template);}
             const snapshot={...template,unit:{...template.unit,id}},appearance=i%2?'girl':'boy';
-            return {...p,id,kind:'companion',appearance,bodyId:randomHeroBodyId(assets.hero?.manifest,appearance,world?.isEarth?id:`${save.seed}:${id}`),isVip:hashSeed(`${id}:vip`)%3===0,native:['en','zh','ja','ko'][direction],target:direction?'en':'zh',culture:['纽约','中国','日本','韩国'][direction],level,seed:hashSeed(id),snapshot};
+            const nativeLang=langPair[direction]||userTarget;
+            const targetLang=nativeLang===userTarget?userNative:userTarget;
+            return {...p,id,kind:'companion',appearance,bodyId:randomHeroBodyId(assets.hero?.manifest,appearance,world?.isEarth?id:`${save.seed}:${id}`),isVip:hashSeed(`${id}:vip`)%3===0,native:nativeLang,target:targetLang,culture:cultureFor(nativeLang),level,seed:hashSeed(id),snapshot};
         }));
         while(fillerTemplates.size>config.personas.length*2)fillerTemplates.delete(fillerTemplates.keys().next().value);fillerKey=key;fillerRows=rows;return rows;
     }
@@ -135,6 +141,15 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
             if(ticket!==rosterTicket||getState().world!==world||getState().save!==save)return;
             const previous=worldRef===world?new Map(actors.map(a=>[a.profile.id,a])):new Map();
             const spawned=rows.map(a=>previous.has(a.profile.id)?{...previous.get(a.profile.id),profile:a.profile}:a);
+            for(const member of teamMembers()){
+                if(spawned.some(a=>a.profile.id===member.id))continue;
+                if(previous.has(member.id)){
+                    spawned.push({...previous.get(member.id),profile:member,inParty:true});
+                }else{
+                    const rng=createRng(hashSeed(`follow:${save.seed||1}:${member.id}`));
+                    spawned.push({profile:member,position:{...save.position},rng,path:[],facing:save.facing||0,moving:false,inParty:true,wait:4,travel:5,hotspot:{...save.position}});
+                }
+            }
             earthSpawns=world.isEarth?socialSpawnDescriptors(spawned):[];
             actors=world.isEarth?(worldRef===world?actors:[]):spawned;worldRef=world;onChange();perf.event('earth-social-ready');
         };
@@ -175,7 +190,7 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
     const pvpQuery=()=>({world:'red-mushroom',native:'all',target:'all',now:Date.now(),type:'weekly',mode:'pvp'});
     async function refreshPvp(){if(!config.gameId)throw Error('排行榜编号尚未配置');const token=epoch,result=await client.rank(config,pvpQuery()),rows=[];for(const group of Object.values(result.age_group||result.data?.age_group||{}))for(const row of group){try{const p=await client.publicRead(row.username);if(p)rows.push({name:p.name,score:row.score});}catch{}if(token!==epoch)return;}ui.pvpRows=rows;}
     function seatOf(p){return ui.allies.findIndex(a=>a&&a.id===p.id);}
-    function teamAdd(p){
+    function teamAdd(p,{silent=false}={}){
         if(getState().save.coopRun)throw Error('请先退出组队副本');
         if(seatOf(p)>=0)return;
         if(teamMembers().length>=teamCapacity())throw Error('队伍已满');
@@ -184,7 +199,85 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
         if(empty<0)empty=ui.allies.findIndex(a=>!a);
         if(empty<0)throw Error('队伍已满');
         ui.allies[empty]=p;ui.openSlots[empty]=false;if(joinTimers[empty]!=null){cancel(joinTimers[empty]);joinTimers[empty]=null;}
-        onPetDialogue(p.id,'greet');onChange();toast?.(`${p.name}加入了队伍`);
+        onPetDialogue(p.id,'greet');onChange();if(!silent)toast?.(`${p.name}加入了队伍`);
+    }
+    function recruitCompanion(profile,{silent=true}={}){
+        const {save,world}=getState();
+        if(!profile?.id||!save||save.coopRun)return false;
+        if(seatOf(profile)<0){
+            if(teamMembers().length>=teamCapacity())return false;
+            try{teamAdd(profile,{silent});}catch{return false;}
+        }
+        if(!ui.roster.some(r=>r.id===profile.id))ui.roster.unshift(profile);
+        if(world&&worldRef===world){
+            const seatIdx=Math.max(0,seatOf(profile));
+            const fanOffsets=[{dx:-52,dy:-16},{dx:54,dy:-14},{dx:-24,dy:-54}];
+            const off=fanOffsets[seatIdx%fanOffsets.length];
+            const spawnPos={x:save.position.x+off.dx,y:save.position.y+off.dy};
+            const existing=actors.find(a=>a.profile.id===profile.id);
+            if(!existing){
+                const rng=createRng(hashSeed(`follow:${save.seed||1}:${profile.id}`));
+                actors.push({profile,position:spawnPos,rng,path:[],facing:save.facing||0,moving:false,inParty:true,wait:4,travel:5,hotspot:{...spawnPos}});
+            }else{
+                existing.profile=profile;
+                existing.position=spawnPos;
+                existing.inParty=true;
+                existing.path=[];
+            }
+        }
+        seedPartyTrail=true;
+        onChange();
+        return true;
+    }
+    function placeIndependentActor(profile,pos,facing=0){
+        const {save,world,assets}=getState();
+        if(!profile?.id||!world||worldRef!==world||!pos)return null;
+        if(seatOf(profile)>=0)return actors.find(a=>a.profile.id===profile.id)||null;
+        let actor=actors.find(a=>a.profile.id===profile.id);
+        if(!actor){
+            const rng=createRng(hashSeed(`indep:${save?.seed||1}:${profile.id}`));
+            actor={profile,position:{x:pos.x,y:pos.y},rng,path:[],facing,moving:false,inParty:false,wait:3,travel:5,hotspot:{x:pos.x,y:pos.y}};
+            actors.push(actor);
+            assets?.warmActors?.({npcs:[],encounters:[]},save,[actor]).catch(()=>{});
+        }else{
+            actor.profile=profile;
+            actor.position={x:pos.x,y:pos.y};
+            actor.facing=facing;
+            actor.inParty=false;
+            actor.path=[];
+            actor.moving=false;
+        }
+        onChange();
+        return actor;
+    }
+    function dismissCompanion(profileId){
+        const seat=ui.allies.findIndex(a=>a?.id===profileId);
+        if(seat>=0){
+            ui.allies[seat]=null;
+            ui.openSlots[seat]=false;
+            if(joinTimers[seat]!=null){cancel(joinTimers[seat]);joinTimers[seat]=null;}
+        }
+        const actor=actors.find(a=>a.profile.id===profileId);
+        if(actor){
+            actor.inParty=false;
+            actor.path=[];
+            actor.moving=false;
+        }
+        onChange();
+        return true;
+    }
+    function playPairedAction(profileId,actionId='jump'){
+        const {world,assets}=getState();
+        if(!profileId||!world||world!==worldRef)return false;
+        const actor=actors.find(a=>a.profile.id===profileId);
+        if(!actor)return false;
+        const valid=['greet','smile','clap','jump','highfive','heart','dance','cheer'];
+        const chosen=valid.includes(actionId)?actionId:'jump';
+        const at=Date.now(),rules=socialActionParams(assets?.content);
+        lastGesture=at;
+        gesture={ids:['hero',profileId],action:chosen,at,until:at+(rules.durationMs||2400),world};
+        onPetDialogue(profileId,chosen,false);
+        return true;
     }
     function teamRemove(p){
         if(getState().save.coopRun)throw Error('请先退出组队副本');
@@ -267,14 +360,19 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
         },
         playArena(decision){if(!ui.pvp?.entered)throw Error('请先进入赛场');playRedMushroom(ui.pvp,decision);finishArena();},
         leaveArena(){arenaArrivals.stop();readyClock.stop();finishArena(true);ui.pvp=null;ui.arenaStep='team';onChange();},
-        async enter(){const {save,world}=getState(),next=JSON.stringify([getOwner()||'guest',getState().roleId||save?.seed]);if(context!==next){draftEditor.cancel();arenaArrivals.stop();readyClock.stop();finishArena(true);arenaKey=next;epoch++;friendsReady=false;gesture=null;lastGesture=-Infinity;actionTicket++;client.reset();cachedCandidates=[];lastRefresh=0;publishPending=!!getOwner();ui.busy=false;clearJoinTimers();setAllies([]);ui.partyDungeonId=null;ui.partyRestart=false;ui.pickingDungeon=false;ui.pvp=null;ui.arenaStep='mode';ui.arenaAllies=[null,null,null];ui.arenaRecord=emptyArenaRecord();ui.dialogue=null;ui.mailDetail=null;ui.mailDraft='';ui.subject='';ui.messages=[];ui.chatTab='scene';context=next;try{ui.publicVisible=localStorage.getItem(`haqi.social.visible.${getOwner()}`)!=='false';}catch{ui.publicVisible=true;}}
+        async enter(){const {save,world}=getState(),next=JSON.stringify([getOwner()||'guest',getState().roleId||save?.seed]);if(context!==next){draftEditor.cancel();arenaArrivals.stop();readyClock.stop();finishArena(true);arenaKey=next;epoch++;friendsReady=false;gesture=null;lastGesture=-Infinity;seedPartyTrail=false;actionTicket++;client.reset();cachedCandidates=[];lastRefresh=0;publishPending=!!getOwner();ui.busy=false;clearJoinTimers();setAllies([]);ui.partyDungeonId=null;ui.partyRestart=false;ui.pickingDungeon=false;ui.pvp=null;ui.arenaStep='mode';ui.arenaAllies=[null,null,null];ui.arenaRecord=emptyArenaRecord();ui.dialogue=null;ui.mailDetail=null;ui.mailDraft='';ui.subject='';ui.messages=[];ui.chatTab='scene';context=next;try{ui.publicVisible=localStorage.getItem(`haqi.social.visible.${getOwner()}`)!=='false';}catch{ui.publicVisible=true;}}
             const token=epoch;await ready();await localArena.prepare([arenaKey]);if(token!==epoch||getState().world!==world)return;ui.arenaRecord=localArena.get(arenaKey)||emptyArenaRecord();if(ui.arenaRecord.active&&!ui.pvp)saveArena(finishArenaRecord(ui.arenaRecord,ui.arenaRecord.active.id,'loss',arenaRules()));installRoster();if(getOwner()&&Date.now()-lastRefresh>60000)void run(refresh);
         },
         get gesture(){return gesture?.world===getState().world&&gesture.until>Date.now()?gesture:null;},
         get actors(){return visibleActors();},get team(){return teamMembers();},
+        extraCompanions(){return config?fillers():[];},
+        recruitCompanion,
+        placeIndependentActor,
+        dismissCompanion,
+        playPairedAction,
         preparedTeam(){const fresh=fillers();ui.allies=ui.allies.map(p=>p?.kind==='companion'?fresh.find(f=>f.id===p.id)||p:p);return teamMembers();},
         pickPartyDungeon,fillOpenSlot,depart,cancelDungeonPick(){if(ui.pickingDungeon){ui.pickingDungeon=false;onChange();}},
-        step(dt,options={}){const s=getState();if(worldRef!==s.world)return;const team=teamMembers().map(p=>p.id);if(s.world.isEarth&&!s.paused)actors=streamSocialActors(actors,earthSpawns,dt,{leader:s.save?.position,view:options.view,team,seed:placementSeed,params:{...SOCIAL_DEFAULTS,...s.assets.content.balanceParams?.islandSocial}});stepSocialActors(actors,s.world,dt,{paused:s.paused,locked:s.locked?ui.selected?.id:null,team:teamMembers().map(p=>p.id),leader:s.save?{...s.save.position,facing:s.save.facing}:null,view:options.view,localSecond:s.localSecond,partyKey,params:{...SOCIAL_DEFAULTS,...s.assets.content.balanceParams?.islandSocial}});},
+        step(dt,options={}){const s=getState();if(worldRef!==s.world)return;const team=teamMembers().map(p=>p.id);if(s.world.isEarth&&!s.paused)actors=streamSocialActors(actors,earthSpawns,dt,{leader:s.save?.position,view:options.view,team,seed:placementSeed,params:{...SOCIAL_DEFAULTS,...s.assets.content.balanceParams?.islandSocial}});stepSocialActors(actors,s.world,dt,{paused:s.paused,locked:s.locked?ui.selected?.id:null,team:teamMembers().map(p=>p.id),leader:s.save?{...s.save.position,facing:s.save.facing}:null,view:options.view,localSecond:s.localSecond,partyKey,seedTrail:seedPartyTrail,params:{...SOCIAL_DEFAULTS,...s.assets.content.balanceParams?.islandSocial}});},
         pick(p){return pickSocialBubble(visibleActors(),getState().save?.position,p,{gesture:api.gesture,at:Date.now(),inParty:teamMembers().length>0||!!getState().save?.coopRun});},
         select(p,kind='social-profile'){const a=actors.find(a=>a.profile.id===p.id),leader=getState().save.position;if(a){a.path=[];a.moving=false;const dx=leader.x-a.position.x,dy=leader.y-a.position.y;a.facing=socialFacing(dx,dy);}ui.selected=p;ui.dialogue=null;ui.dialogueDraft='';ui.actionAffinity=null;onOpen(kind);const ticket=++actionTicket,token=epoch;
             if(kind==='social-actions')void (async()=>{

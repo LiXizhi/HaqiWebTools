@@ -47,8 +47,8 @@ export function socialActivityHubs(world){
         add(landmark,2.5,'landmark',landmark.id);
     }
     for(const npc of world.npcs||[]){
-        const guide=/导师|任务/i.test(npc.name||'');
-        add(npc,guide?3.5:2,'npc',npc.id);
+        const guide=/导师|任务/i.test(npc.name||'')||npc.id===36211;
+        add(npc,guide?4:2,'npc',npc.id);
     }
     for(const encounter of world.encounters||[])add(encounter,1.5,'encounter',encounter.id);
     if(!hubs.length)add(world.center||world.layout?.spawn,1,'center','center');
@@ -218,7 +218,7 @@ export function* createSocialActorsSteps(world,profiles,seed=1) {
 // Arc-length samples preserve the captain's actual turns, including loops and reversals.
 // Never run shortest-path navigation or resident separation on this ordered train.
 const partyTrails=new WeakMap();
-export function stepDungeonParty(actors,world,leader,dt,{key=actors,params=SOCIAL_DEFAULTS}={}){
+export function stepDungeonParty(actors,world,leader,dt,{key=actors,params=SOCIAL_DEFAULTS,seedTrail=false}={}){
     if(!leader||!actors.length)return;
     let trail=partyTrails.get(key);
     const boating=earthBoatAt(world,leader.x,leader.y);
@@ -228,12 +228,17 @@ export function stepDungeonParty(actors,world,leader,dt,{key=actors,params=SOCIA
         if(world.layout?.route){
             const progress=routeLocation(world,leader).progress;
             for(let back=8;back<=gap*(actors.length+2);back+=8)trail.points.push(routePoint(world,Math.max(0,progress-back)));
-        }else if(world.isEarth||actors.some(a=>a.profile.id==='local-hero-1')){
-            const [dx,dy]=[[0,1],[-1,0],[1,0],[0,-1]][leader.facing||0];
-            for(let back=8;back<=socialTrailGap(params)*(actors.length+2);back+=8){
-                const p={x:leader.x-dx*back,y:leader.y-dy*back};
-                if(!walkable(world,p.x,p.y))break;
-                trail.points.push(p);
+        }else if(world.isEarth||seedTrail||actors.some(a=>a.profile.id==='local-hero-1')){
+            const primary=[[0,1],[-1,0],[1,0],[0,-1]][leader.facing||0];
+            const dirs=seedTrail?[primary,[-1,0],[1,0],[0,1],[0,-1]]:[primary];
+            for(const [dx,dy] of dirs){
+                const pts=[];
+                for(let back=8;back<=socialTrailGap(params)*(actors.length+2);back+=8){
+                    const p={x:leader.x-dx*back,y:leader.y-dy*back};
+                    if(!walkable(world,p.x,p.y))break;
+                    pts.push(p);
+                }
+                if(pts.length>=3||!seedTrail){trail.points.push(...pts);break;}
             }
         }
         partyTrails.set(key,trail);
@@ -269,14 +274,14 @@ export function stepDungeonParty(actors,world,leader,dt,{key=actors,params=SOCIA
         if(a.moving)a.facing=socialFacing(target.x-before.x,target.y-before.y,true);
     });
 }
-export function stepSocialActors(actors,world,dt,{paused=false,locked=null,team=[],leader=null,speed=SOCIAL_DEFAULTS.speed,view=null,localSecond=null,partyKey=actors,params=SOCIAL_DEFAULTS}={}) {
+export function stepSocialActors(actors,world,dt,{paused=false,locked=null,team=[],leader=null,speed=SOCIAL_DEFAULTS.speed,view=null,localSecond=null,partyKey=actors,params=SOCIAL_DEFAULTS,seedTrail=false}={}) {
     if(paused)return;
     const members=team.map(id=>actors.find(a=>a.profile.id===id)).filter(Boolean);
     if(world.layout?.route)for(const actor of actors)if(!members.includes(actor))members.push(actor);
     for(const a of actors)a.inParty=members.includes(a);
     const peer=localSecond&&team.length?{profile:{id:'local-hero-1'},position:localSecond.position,facing:localSecond.facing}:null;
     if(peer)members.unshift(peer);
-    if(members.length)stepDungeonParty(members,world,leader,dt,{key:partyKey,params});
+    if(members.length)stepDungeonParty(members,world,leader,dt,{key:partyKey,params,seedTrail});
     else partyTrails.delete(partyKey);
     if(peer){localSecond.position=peer.position;localSecond.facing=peer.facing;}
     if(world.layout?.route)return;

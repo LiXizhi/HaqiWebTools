@@ -10,6 +10,7 @@ import { translatedGoal } from './view_adventure_quests.js';
 import { socialHudButton, teamHudButton, bindDungeonMenu } from './view_adventure_social_hud.js';
 import { captureCompanionGuide, renderCompanionGuide } from './view_companion_guide.js';
 import { objectiveProgress } from './view_objective_progress.js';
+import { createCleanHudToggle } from './view_open_ring.js';
 import {
     buildCatalogTrackLines,
     buildChapterTrackLines,
@@ -363,6 +364,7 @@ function renderHudContents(root, model, cb) {
     const utilities = el('nav', 'utility-nav');
     utilities.setAttribute('aria-label', '其他功能');
     const checkin = button([icon('gourd'), el('span', 'utility-label', '在线奖励'), el('small', '', '')], () => cb.panel('checkin'), 'utility-button checkin-button');
+    checkin.dataset.utilityId = 'checkin';
     checkin.title = '米酒葫芦 · 在线领奖';
     utilities.append(checkin);
     for (const [label, key, action] of [
@@ -370,7 +372,9 @@ function renderHudContents(root, model, cb) {
         ['副本', 'dungeon', () => cb.panel('dungeons')],
         ['设置', 'settings', () => cb.panel('settings')],
     ]) {
-        utilities.append(button([icon(key), el('span', 'utility-label', label)], action, 'utility-button'));
+        const utilBtn = button([icon(key), el('span', 'utility-label', label)], action, 'utility-button');
+        utilBtn.dataset.utilityId = key;
+        utilities.append(utilBtn);
     }
     root.append(utilities);
     const dungeonButton = [...utilities.querySelectorAll('button')].find(b => b.querySelector('[data-ui-icon="dungeon"]') || b.textContent === '副本');
@@ -560,7 +564,9 @@ function renderHudContents(root, model, cb) {
         ['pet', '宠物', 'pet'],
         ['shop', '商店', 'shop'],
     ]) {
-        nav.append(button([icon(key), el('span', '', label)], () => cb.panel(id), 'nav-button'));
+        const navBtn = button([icon(key), el('span', '', label)], () => cb.panel(id), 'nav-button');
+        navBtn.dataset.navId = id;
+        nav.append(navBtn);
     }
     root.append(nav);
     renderCompanionGuide(root, model, cb, { state: guideState });
@@ -657,6 +663,10 @@ function renderHudContents(root, model, cb) {
     interaction.id = 'interact';
     interaction.hidden = true;
     root.append(interaction);
+    root.classList.toggle('open-ring-clean-hud', model.cleanHud === true);
+    if (cb.toggleCleanHud && !model.localSecond) {
+        root.append(createCleanHudToggle(model.cleanHud === true, cb.toggleCleanHud));
+    }
 }
 
 export function updateLocationLabel(hud, world, save, regionName = '', destination = null) {

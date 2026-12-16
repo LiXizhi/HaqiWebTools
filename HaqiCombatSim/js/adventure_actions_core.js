@@ -102,9 +102,12 @@ export function retreatLanding(save, content) {
     if (!pending) return safe;
     const encounter = content.encounters.find(e => e.id === pending.encounterId);
     const laid = content.worldMaps?.[save.zone]?.encounterPositions?.[encounter?.id];
-    const target = laid
-        ? { x: laid[0], y: laid[1] }
-        : (Number.isFinite(encounter?.x) && Number.isFinite(encounter?.y) ? { x: encounter.x, y: encounter.y } : null);
+    const ringAnchor = pending.openRingAnchor;
+    const target = Number.isFinite(ringAnchor?.x) && Number.isFinite(ringAnchor?.y)
+        ? { x: ringAnchor.x, y: ringAnchor.y }
+        : laid
+            ? { x: laid[0], y: laid[1] }
+            : (Number.isFinite(encounter?.x) && Number.isFinite(encounter?.y) ? { x: encounter.x, y: encounter.y } : null);
     if (!target) return { position: { ...save.position }, message: '你离开了战斗。已保留物品与任务进度。' };
     const info = mapInfo(save.zone, content);
     const spot = content.worldMaps?.[save.zone]

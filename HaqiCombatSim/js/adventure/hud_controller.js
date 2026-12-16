@@ -23,6 +23,7 @@ export function createHudController({
     opening,
     languageTasks,
     localPlay,
+    openRing,
     spellSound = services?.feedback?.spellSound,
     renderHud = defaultRenderHud,
     renderPetWelcomeFn = renderPetWelcome,
@@ -76,6 +77,7 @@ export function createHudController({
                 if (res?.message) services?.feedback?.toast?.(res.message);
                 paintHud();
             },
+            toggleCleanHud: openRing ? () => openRing()?.toggleCleanHud?.() : null,
         });
     }
 

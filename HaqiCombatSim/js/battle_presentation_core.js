@@ -27,6 +27,7 @@ export function presentationEffectDuration(effects, card, reducedMotion = false,
 export function presentationEventDurationMs(event, {effects, card, hp = 0, reducedMotion = false, briskTraining = false} = {}) {
     if (!event?.type || event.type === 'combat_end') return 0;
     if (event.type === 'movearrow') return POINTER_TURN_MS;
+    if (event.type === 'ally_join') return reducedMotion ? 320 : 1050;
     if (event.type === 'status') return briskTraining ? 450 : 700;
     if (event.type === 'aura') return 1;
     if (event.type === 'speak') return briskTraining ? 900 : 1300;

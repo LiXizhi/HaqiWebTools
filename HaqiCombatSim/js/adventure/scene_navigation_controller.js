@@ -44,6 +44,7 @@ export function createSceneNavigationController({
     islandSocial,
     petScene,
     localPlay,
+    openRing,
     membership,
     battleIntro,
     perf,
@@ -158,6 +159,11 @@ export function createSceneNavigationController({
             toast('{name}：{description}',{name:target.name,description:target.description});
         }
         if(target.kind==='encounter'){
+            if(target.ambientRing){
+                ctx.clearMovementPath?.();
+                ctx.clearMovementInput?.();
+                ctx.setDestination?.(null);
+            }
             safely(async()=>{
                 ctx.setEncounterStarting(true);
                 try{
@@ -197,7 +203,7 @@ export function createSceneNavigationController({
                             &&W.distance(startPosition,c.save.position)<1
                         );
                     };
-                    if(nowCtx.save.languageLearning?.enabled&&!localPlay().active&&!nowCtx.save.coopRun){
+                    if(!target.ambientRing&&nowCtx.save.languageLearning?.enabled&&!localPlay().active&&!nowCtx.save.coopRun){
                         try{
                             learned=await wordLearning.prepareBattleWordCards(startLanguage,entryLive);
                             if(!entryLive())return;
@@ -209,19 +215,24 @@ export function createSceneNavigationController({
                     if(!entryLive())return;
                     const readyCtx=getContext();
                     const m=membership().state;
+                    const ringController=typeof openRing==='function'?openRing():openRing;
+                    const ringOptions=ringController?.prepareEncounterOptions?.(target,{ambientRing:target.ambientRing||null})||{};
                     beginEncounter(readyCtx.save,readyCtx.assets.content,target.id,{
                         keepworkVip:m.isVip,
                         expiresAt:m.expiresAt,
                         now:Date.now(),
+                        ...ringOptions,
                     });
                     const languageTicket=languageTasks.battleTicket(target.id);
                     if(languageTicket)readyCtx.save.pendingEncounter.languageTask=languageTicket;
-                    wordLearning.attachBattleWordCards(
-                        readyCtx.save.pendingEncounter,
-                        learned,
-                        readyCtx.assets.content.balanceParams,
-                        readyCtx.save.languageLearning.target,
-                    );
+                    if(!ringOptions.openRingAnchor){
+                        wordLearning.attachBattleWordCards(
+                            readyCtx.save.pendingEncounter,
+                            learned,
+                            readyCtx.assets.content.balanceParams,
+                            readyCtx.save.languageLearning.target,
+                        );
+                    }
                     persist();
                     const nextBattle=localPlay().active
                         ?await localPlay().beginBattle()
@@ -238,8 +249,14 @@ export function createSceneNavigationController({
                     nodes.battle.disposeHandGesture?.();
                     nodes.battle.replaceChildren();
                     readyCtx.renderer.prepareScene(readyCtx.world,readyCtx.save);
-                    if(localPlay().active)paintBattle();
-                    else battleIntro.open(nextBattle,readyCtx.assets);
+                    if(nextBattle?.openWorldRing){
+                        ringController?.onBattleEntered?.(nextBattle,{joinedFromAmbient:!!target.ambientRing});
+                        paintBattle();
+                    }else if(localPlay().active){
+                        paintBattle();
+                    }else{
+                        battleIntro.open(nextBattle,readyCtx.assets);
+                    }
                 }finally{
                     getContext().setEncounterStarting(false);
                 }
@@ -476,6 +493,21 @@ export function createSceneNavigationController({
         const babyId=ctx.stage==='world'&&petScene().pick(p);
         if(babyId){
             safely(()=>petScene().adopt(babyId));
+            return false;
+        }
+        const ringController=typeof openRing==='function'?openRing():openRing;
+        const ringHit=!lp.active&&ctx.stage==='world'?ringController?.pickRingAt?.(p):null;
+        if(ringHit){
+            if(ringHit.ring.joinable){
+                const dist=W.distance(ctx.save.position,ringHit.ring);
+                if(dist<=290){
+                    interact({...ringHit.ring.encounter,kind:'encounter',ambientRing:ringHit.ring});
+                }else{
+                    walkTo({...ringHit.ring.encounter,x:ringHit.ring.x,y:ringHit.ring.y,kind:'encounter',ambientRing:ringHit.ring},true);
+                }
+            }else{
+                toast('这座开放法阵 4 席已满，你可以在旁边围观！');
+            }
             return false;
         }
         const social=islandSocial();

@@ -16,6 +16,10 @@ flowchart TB
     TrailLogic --> Lines["star-trail.json · 物品意图、请求、回应词块和动物"]
     TrailLogic --> Dictionary["word_lexicon_core · 统一目标语言和规范词条"]
     Trail --> Tree["language_course / language_tree_store · 角色词树和本地贴纸"]
+    Trail --> Flight["learning/star_flight · 同屏两人或抱抱龙助飞"]
+    Flight --> FlightCore["star_flight_core · 分轨飞行、换位和重试"]
+    Flight --> FlightView["learning/view_star_flight · 按键、多点触摸和飞毯外观"]
+    Flight --> Tree
     Trail --> Pair["social/star_trail_pair · 自愿加入、邀请和接受"]
     Pair --> PairLogic["star_trail_pair_core · 限定短句、轮次和动作"]
     Pair <-->|同岛公开徽记| Presence["adventure_game_server / adventure_presence_core · 当前连接"]

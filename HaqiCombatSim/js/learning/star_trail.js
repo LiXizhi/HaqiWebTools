@@ -9,6 +9,7 @@ import {languageTreeContext, languageTreeStore, watchTreeText} from './language_
 import {recordWordPractice} from './language_course.js';
 import {cancelBrowserSpeech, speakBrowserText} from './browser_speech.js';
 import {createTrailView} from './view_star_trail.js';
+import {openStarFlight} from './star_flight.js';
 
 let source;
 async function trailResources(mode) {
@@ -37,7 +38,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
             && ctx.roleEpoch === roleEpoch && context?.key === learner?.key && context?.epoch === learner?.epoch;
     };
     let dead = false, resources, run, receipt, selected = 0, album = {}, views = 0;
-    let deliveries = {};
+    let deliveries = {}, scores = {}, flight;
     let pair, team, poll, lastMessage = 0, finalMoveReceived = false;
     const zone = 'haqi:' + String(save.zone || 'camp').slice(0,48);
     const myTurn = () => !team || trailTurn(run) === team.seat;
@@ -49,6 +50,14 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
     const view = makeView(root, {assets, save}, {
         close, start, wish, collect:(id,spell)=>collect(id,spell), submit, listen,
         meet,
+        fly() {
+            if (!current() || run || flight) return;
+            reset();
+            const ticket=views;
+            flight=openStarFlight({page:view.flightRoot(), assets, save, resources, trail:resources.data.trails[selected],
+                album, scores, language, native:sourceLanguage, context, valid:()=>current() && ticket===views,
+                back:()=>lobby(), close, listen, toast, sound});
+        },
         deliver() {
             if (!current() || !courier || busy) return;
             if (world.isDungeon || world.isEarth) {
@@ -94,6 +103,8 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
 
     function reset() {
         views++;
+        flight?.dispose();
+        flight=null;
         clearTimeout(timer);
         unwatch?.();
         cancelBrowserSpeech();
@@ -176,6 +187,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, l
         if (!current() || ticket !== views) return;
         album = result?.state.starTrails || {};
         deliveries = result?.state.starCourier || {};
+        scores = result?.state.starFlights || {};
         status = result?.persisted ? '' : '本机记录不可用，本次可以照常玩。';
         paint();
     }

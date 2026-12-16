@@ -174,7 +174,6 @@
 }
 @media(max-width:650px){
  .trail-lobby .trail-actions button{flex-basis:42%}
- .trail-lobby .trail-actions button:first-child{flex-basis:100%}
  .star-trail:has(.trail-social) .trail-footer{width:calc(100% - 94px)}
  .star-trail:has(.trail-social) .trail-spell button{min-width:62px;padding-inline:4px}
  .star-trail:has(.trail-social) .trail-note{padding:4px 10px}

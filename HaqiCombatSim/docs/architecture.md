@@ -17,6 +17,13 @@ flowchart TB
     Pair --> PairLogic["star_trail_pair_core · 限定短句、轮次和动作"]
     Pair <-->|同岛公开徽记| Presence["adventure_game_server / adventure_presence_core · 当前连接"]
     Presence --> Beacon["actor_pass · 等待语伴标记"]
+    Trail --> Courier["learning/star_courier · 岛上星光快递"]
+    Loop["frame_loop_controller · World 移动"] --> Courier
+    Courier --> Sites["star_courier_core · 订单、落点和屏幕投影"]
+    Courier --> Paths["scene_navigation_controller · 现有角色寻路"]
+    Courier --> CourierView["learning/view_star_courier · 取件和交付"]
+    Courier --> Tree
+    Loop --> Glow["renderer/star_courier_pass · 本地星光尾迹"]
     Ctrl --> Pres["视图模型派生 (adventure/presenters/hud_view_model · battle_view_model)"]
     Pres --> View["纯视图与共享 UI (views/adventure/* · home/view_home_* · learning/view_* · hanzi/view_* · combat/* · ui/*)"]
     Ctrl --> Renderer["画布渲染 (scene_renderer -> frame_context / terrain_pass / actor_pass / overlay_pass / minimap)"]

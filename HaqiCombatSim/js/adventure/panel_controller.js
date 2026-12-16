@@ -144,7 +144,7 @@ export function createPanelController(options) {
         const panel = ctx.panel;
         if (['equipment','inventory'].includes(panel) && ctx.equipmentView?.tab === 'hunt') void opening?.drainForestPractice?.();
         if (panel === 'star-trail') {
-            starTrail ??= openStarTrail({root:nodes.overlay, getContext, close, toast, sound:spellSound});
+            starTrail ??= openStarTrail({root:nodes.overlay, getContext, close, toast, sound:spellSound, courier:options.starCourier});
             return;
         }
         if (panel === 'camp-arrival') {

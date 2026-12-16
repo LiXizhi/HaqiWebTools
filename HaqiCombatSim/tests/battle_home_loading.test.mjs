@@ -107,11 +107,12 @@ test('home releases all scene raster caches and backing canvases while retaining
  const terrainRelease=terrain.slice(tStart,terrain.indexOf('    return {',tStart)).replace('function release()','function releaseTerrain()');
  const calls=[],backing={width:1024,height:1024},overview={width:560,height:560};
  const context={terrainTiles:{clear:()=>calls.push('terrain')},terrainRasterizer:{dispose:()=>calls.push('worker')},islandScenery:{clear:()=>calls.push('trees')},streetPainter:{reset:()=>calls.push('street')},backing,backingZone:{},overview,overviewWorld:{},canvas:{width:800,height:600}};
+ context.courierEffect={clear:()=>calls.push('star-trail')};
  context.campToys={clear:()=>calls.push('toys')};
  context.idleGuide={clear:()=>calls.push('idle-guide')};
  context.interactionFeedback={clear:()=>calls.push('feedback')};
  context.terrainPass={release:()=>vm.runInNewContext(terrainRelease+'releaseTerrain()',context)};
  vm.runInNewContext(release+'releaseScene()',context);
- assert.deepEqual(calls,['toys','idle-guide','feedback','terrain','worker','trees','street']);assert.equal(backing.width,0);assert.equal(overview.width,0);
+ assert.deepEqual(calls,['star-trail','toys','idle-guide','feedback','terrain','worker','trees','street']);assert.equal(backing.width,0);assert.equal(overview.width,0);
  assert.equal(context.canvas.width,1);assert.equal(context.terrainRasterizer,null);assert.equal(context.backingZone,null);
 });

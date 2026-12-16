@@ -14,7 +14,7 @@ export function trailStar() {
     return star;
 }
 
-function sprite(art) {
+export function sprite(art) {
     const node = el('span','trail-sprite');
     const [x,y,w,h] = art.crop, side = Math.max(w,h);
     const image = el('span');
@@ -29,7 +29,7 @@ function sprite(art) {
     return node;
 }
 
-function burst(parent) {
+export function burst(parent) {
     for (let i=0; i<14; i++) {
         const star = trailStar(), angle = i * Math.PI / 7;
         const r = i % 2 ? 70 : 116;
@@ -125,10 +125,12 @@ export function createTrailView(root, {assets,save}, cb) {
             shelf.append(item);
         }
         const intro=el('div','trail-intro',pet(),el('div','',el('h1','',trail.title),el('p','',trail.story)));
+        if (m.deliveries[trail.id]) intro.append(button(m.equipped===trail.id?'收起尾迹':'佩戴星光',cb.toggleCharm,'trail-chip'));
         const actions=el('div','trail-actions',
             button('和抱抱龙出发',()=>cb.start('solo'),'primary'),
             button('同屏双人 · 轮流说',()=>cb.start('family'),'secondary'),
-            button('在线语伴',cb.meet,'secondary'));
+            button('在线语伴',cb.meet,'secondary'),
+            m.courier && button('星光快递',cb.deliver,'secondary'));
         page.replaceChildren(el('div','trail-paper trail-lobby',head,routes,intro,shelf,actions,
             el('small','trail-help',m.status || '点图寻宝，拼词施法。双人时，一人说线索，一人找宝物。')));
     }
@@ -240,7 +242,8 @@ export function createTrailView(root, {assets,save}, cb) {
             el('p','',trail.ending),el('strong','',trail.thanks[language]),finds,
             el('p','trail-stats','最佳连击 × '+run.best+'　施法 '+run.spells+' 次　贴纸 '+m.album[trail.id].stickers.length+' / 6'),
             el('div','trail-actions',run.mode==='online' ? button('返回星愿地图',cb.lobby,'primary') :
-                [button('再玩一次',()=>cb.start(run.mode),'secondary'),button('下一站',cb.next,'primary')])));
+                [button('再玩一次',()=>cb.start(run.mode),'secondary'),button('下一站',cb.next,'primary')],
+                m.courier && button('星光快递',cb.deliver,'secondary'))));
     }
 
     page.onkeydown=e=>{

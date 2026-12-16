@@ -27,7 +27,7 @@ async function trailResources(mode) {
     return {data, items, backgrounds};
 }
 
-export function openStarTrail({root, getContext, close, toast, sound, load = trailResources, makeView = createTrailView}) {
+export function openStarTrail({root, getContext, close, toast, sound, courier, load = trailResources, makeView = createTrailView}) {
     const {assets, save, world, roleEpoch} = getContext();
     const context = languageTreeContext();
     const current = () => {
@@ -36,6 +36,7 @@ export function openStarTrail({root, getContext, close, toast, sound, load = tra
             && ctx.roleEpoch === roleEpoch && context?.key === learner?.key && context?.epoch === learner?.epoch;
     };
     let dead = false, resources, run, receipt, selected = 0, album = {}, views = 0;
+    let deliveries = {};
     let pair, team, poll, lastMessage = 0, finalMoveReceived = false;
     const zone = 'haqi:' + String(save.zone || 'camp').slice(0,48);
     const myTurn = () => !team || trailTurn(run) === team.seat;
@@ -47,6 +48,23 @@ export function openStarTrail({root, getContext, close, toast, sound, load = tra
     const view = makeView(root, {assets, save}, {
         close, start, wish, collect:(id,spell)=>collect(id,spell), submit, listen,
         meet,
+        deliver() {
+            if (!current() || !courier || busy) return;
+            if (world.isDungeon || world.isEarth) {
+                toast('先回营地或其他岛屿，再开始星光快递。');
+                return;
+            }
+            const trail = resources.data.trails[selected];
+            const config = {...resources, trail, album:album[trail.id], wishes:run?.wishes, language, native:native()};
+            close();
+            courier.start(config);
+        },
+        toggleCharm() {
+            const key = resources.data.trails[selected].id;
+            if (!courier || !deliveries[key]) return;
+            courier.equip(courier.equipped()===key?null:key);
+            close();
+        },
         invite:(id,key)=>pair?.invite(id,key),
         cancel:()=>pair?.cancel(),
         say(index) {
@@ -143,6 +161,7 @@ export function openStarTrail({root, getContext, close, toast, sound, load = tra
         const result = context?.key && await languageTreeStore.read(treeKey());
         if (!current() || ticket !== views) return;
         album = result?.state.starTrails || {};
+        deliveries = result?.state.starCourier || {};
         status = result?.persisted ? '' : '本机记录不可用，本次可以照常玩。';
         paint();
     }
@@ -159,7 +178,8 @@ export function openStarTrail({root, getContext, close, toast, sound, load = tra
         if (!current()) return;
         unwatch?.();
         const round = run && trailRound(run);
-        view.paint({...resources, selected, language, native: native(), album, status, run, round, pending, line, team, myTurn:myTurn()});
+        view.paint({...resources, selected, language, native: native(), album, status, run, round, pending, line, team, myTurn:myTurn(),
+            courier:!!courier, deliveries, equipped:courier?.equipped()});
         if (round?.target && !pending) {
             const request = round.relay ? 'word' : 'request';
             if (run.mode === 'family' && !round.relay) return;

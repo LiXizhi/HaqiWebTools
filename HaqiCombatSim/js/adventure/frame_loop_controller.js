@@ -111,6 +111,7 @@ export function createFrameLoopController({
     liveEncounterTarget,
     trackedDestinationInteraction,
     startFishing,
+    starCourier,
 }){
     function trackMovingEncounter(nowCtx=getContext()){
         const dest=nowCtx?.destination;
@@ -416,6 +417,7 @@ export function createFrameLoopController({
                 path:fCtx.path,
                 title:fCtx.stage==='title',
                 rewardEffect,
+                courierCharm:!scenePaused&&fCtx.stage==='world'?starCourier?.equipped():null,
                 teleportEffect:fCtx.teleportEffect,
                 fishingPose:sceneFishing.pose(now),
                 membership:membership().state,
@@ -452,6 +454,7 @@ export function createFrameLoopController({
             syncCompanionBar(nodes.hud,null,{});
             syncWelcomeInviteBar(nodes.hud,null,{});
         }
+        starCourier?.tick(fCtx,dt,!scenePaused&&!sceneFishing.active);
         if(earthFrameStart)perf.record(phasePrefix+'draw',performance.now()-earthPhaseStart);
         if(fCtx.stage==='world'&&!scenePaused){
             perf.end('startup');

@@ -16,7 +16,9 @@ export function createBattleScenery({hostname=globalThis.location?.hostname||'',
    const row=data.assets[id];if(!row||mode==='cdn'&&!row.cdn)return;
    const image=new Image();image.crossOrigin='anonymous';
    image.onload=()=>{entry.image=image;};image.onerror=()=>console.warn('战斗美术暂不可用：'+id);
-   image.src=new URL(assetUrl(row,mode),new URL('../',import.meta.url)).href;
+   // Local paths are relative to the game entry. Vite resolves the module's
+   // bare parent directory to the Electron package entry in development.
+   image.src=assetUrl(row,mode);
   }).catch(error=>{console.warn(error.message);});
   return null;
  }

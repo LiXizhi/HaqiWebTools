@@ -1,5 +1,14 @@
 {
   "version": 1,
+  "courier": {
+    "deliver": {"en":"Take the {item} to the {friend}.","zh":"把{item}送给{friend}吧！"},
+    "friends": {
+      "cat": {"art":"pixel_british_shorthair_doudou","stage":1,"en":["cat","Purr! Thank you!"],"zh":["猫","喵呜，谢谢你！"]},
+      "dog": {"art":"pixel_corgi_bobo","stage":1,"en":["dog","Woof! You found me!"],"zh":["狗","汪！你找到我啦！"]},
+      "rabbit": {"art":"pixel_volt_bunny","stage":1,"en":["rabbit","Just in time!"],"zh":["兔子","来得正好！"]},
+      "bird": {"art":"pet_flower_bird","stage":2,"en":["bird","You made my day!"],"zh":["鸟","今天真开心！"]}
+    }
+  },
   "trails": [
     {
       "id": "picnic", "scene": "forest", "title": "林间野餐", "badge": "野餐篮", "art": "picnic-basket",

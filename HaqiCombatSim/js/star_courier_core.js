@@ -26,7 +26,8 @@ export function courierLine(data, round, language) {
     const item = trailLine(data, round.item, language);
     if (round.phase === 'pick') return item;
     const [word, reply] = data.courier.friends[round.friend][language];
-    const request = data.courier.deliver[language].replace('{item}',item.word).replace('{friend}',word);
+    const request = data.courier.deliver[language].replace('{item}',item.word).replace('{friend}',word)
+        .replace('{object}',(item.word.charCodeAt(item.word.length-1)-0xac00)%28 ? '을' : '를');
     return {word, request, reply};
 }
 

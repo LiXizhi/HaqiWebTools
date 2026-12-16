@@ -46,14 +46,16 @@ test('selected single words and repeated words can select an occurrence',()=>{
  const repeat=parseDialogueMapping(JSON.stringify({pairs:[{text:'go',translation:'走',textOccurrence:1,translationOccurrence:1}]}),[{text:'go go'},{text:'走走'}]);
  assert.equal(repeat[0][0].text,'go ');assert.equal(repeat[1][0].color,null);
 });
-test('same requests share work; caller cancellation does not cancel others; saved result avoids generation',async()=>{
- const records=new Map();let calls=0,finish;
+test('same requests share work; caller cancellation does not cancel others; saved result avoids generation',{timeout:10000},async()=>{
+ const records=new Map();let calls=0,finish,notify;
+ const started=new Promise(resolve=>{notify=resolve;});
  const store={get:async key=>records.get(key),put:async(key,value)=>records.set(key,value)};
- const mapper=createDialogueMapper({store,generate:()=>{calls++;return new Promise(resolve=>finish=resolve);}});
+ const mapper=createDialogueMapper({store,generate:()=>{calls++;notify();return new Promise(resolve=>finish=resolve);}});
  assert.equal(await mapper.peek(lines),null);assert.equal(calls,0);
  const first=new AbortController(),second=new AbortController();
  const a=mapper(lines,first.signal),b=mapper(lines,second.signal);
- await new Promise(resolve=>setImmediate(resolve));assert.equal(calls,1);
+ // Web Locks may still be waiting for crypto.subtle.digest on the next event-loop turn.
+ await started;assert.equal(calls,1);
  first.abort();await assert.rejects(a,{name:'AbortError'});finish(output);await b;
  await mapper(lines,new AbortController().signal);assert.equal(calls,1);
  const reopened=createDialogueMapper({store,generate:()=>{throw Error('should use persistent result');}});await reopened(lines);

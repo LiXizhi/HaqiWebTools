@@ -1,64 +1,188 @@
 {
-  "version": 1,
+  "version": 2,
   "courier": {
-    "deliver": {"en":"Take the {item} to the {friend}.","zh":"把{item}送给{friend}吧！"},
+    "deliver": {"en":"Take the {item} to the {friend}.","zh":"把{item}送给{friend}吧！","ja":"{item}を{friend}に届けてね。","ko":"{item}{object} {friend}에게 가져다주세요."},
     "friends": {
-      "cat": {"art":"pixel_british_shorthair_doudou","stage":1,"en":["cat","Purr! Thank you!"],"zh":["猫","喵呜，谢谢你！"]},
-      "dog": {"art":"pixel_corgi_bobo","stage":1,"en":["dog","Woof! You found me!"],"zh":["狗","汪！你找到我啦！"]},
-      "rabbit": {"art":"pixel_volt_bunny","stage":1,"en":["rabbit","Just in time!"],"zh":["兔子","来得正好！"]},
-      "bird": {"art":"pet_flower_bird","stage":2,"en":["bird","You made my day!"],"zh":["鸟","今天真开心！"]}
+      "cat": {"art":"pixel_british_shorthair_doudou","stage":1,"en":["cat","Purr! Thank you!"],"zh":["猫","喵呜，谢谢你！"],"ja":["猫","ゴロゴロ、ありがとう！"],"ko":["고양이","야옹! 고마워요!"]},
+      "dog": {"art":"pixel_corgi_bobo","stage":1,"en":["dog","Woof! You found me!"],"zh":["狗","汪！你找到我啦！"],"ja":["犬","ワン！見つけてくれたね！"],"ko":["개","멍멍! 저를 찾았네요!"]},
+      "rabbit": {"art":"pixel_volt_bunny","stage":1,"en":["rabbit","Just in time!"],"zh":["兔子","来得正好！"],"ja":["うさぎ","ちょうど間に合ったよ！"],"ko":["토끼","딱 맞춰서 왔네요!"]},
+      "bird": {"art":"pet_flower_bird","stage":2,"en":["bird","You made my day!"],"zh":["鸟","今天真开心！"],"ja":["鳥","今日はいい日だな！"],"ko":["새","덕분에 기분이 좋아요!"]}
     }
   },
   "trails": [
     {
       "id": "picnic", "scene": "forest", "title": "林间野餐", "badge": "野餐篮", "art": "picnic-basket",
       "story": "风吹翻了野餐篮！帮抱抱龙找回三样好吃的。",
-      "ending": "抱抱龙把最大的一份留给了你。", "thanks": {"en":"I saved this for you!", "zh":"这是我给你留的！"},
-      "items": ["apple", "banana", "milk-bottle", "bread-loaf", "pear", "orange-fruit"]
+      "ending": "抱抱龙把最大的一份留给了你。",
+      "thanks": {"en":"I saved this for you!","zh":"这是我给你留的！","ja":"君の分も取っておいたよ！","ko":"네 것도 남겨 뒀어!"},
+      "items": ["apple","banana","milk-bottle","bread-loaf","pear","orange-fruit"]
     },
     {
       "id": "school", "scene": "academy", "title": "魔法开学日", "badge": "魔法书包", "art": "school-bag",
       "story": "第一天上课，抱抱龙的书包会打喷嚏！快捡回学习用品。",
-      "ending": "书包终于不打喷嚏了。里面还藏着一张新地图！", "thanks": {"en":"Look! A new map!", "zh":"看！一张新地图！"},
-      "items": ["book", "pencil", "pen", "paper", "school-bag", "computer"]
+      "ending": "书包终于不打喷嚏了。里面还藏着一张新地图！",
+      "thanks": {"en":"Look! A new map!","zh":"看！一张新地图！","ja":"見て！新しい地図だ！","ko":"봐! 새 지도야!"},
+      "items": ["book","pencil","pen","paper","school-bag","computer"]
     },
     {
       "id": "beach", "scene": "beach", "title": "海边小餐馆", "badge": "海风餐桌", "art": "picnic-table",
       "story": "海边小店今天开张。一起为第一位客人准备午餐。",
-      "ending": "客人吃得好开心，邀请你们晚上去看流星。", "thanks": {"en":"Come see the stars with me!", "zh":"和我一起去看星星吧！"},
-      "items": ["cooked-fish", "rice-bowl", "egg", "juice-glass", "roast-chicken", "plate"]
+      "ending": "客人吃得好开心，邀请你们晚上去看流星。",
+      "thanks": {"en":"Come see the stars with me!","zh":"和我一起去看星星吧！","ja":"一緒に星を見に行こう！","ko":"별 보러 같이 가자!"},
+      "items": ["cooked-fish","rice-bowl","egg","juice-glass","roast-chicken","plate"]
     },
     {
       "id": "party", "scene": "starlight", "title": "星夜生日会", "badge": "星光礼盒", "art": "gift-box",
       "story": "今晚有个秘密生日会。帮抱抱龙布置星空下的草地。",
-      "ending": "礼盒打开了，里面是你们一起点亮的星星。", "thanks": {"en":"Make a wish!", "zh":"许个愿吧！"},
-      "items": ["birthday-cake", "ball", "toy-car", "flower", "cup", "desk-lamp"]
+      "ending": "礼盒打开了，里面是你们一起点亮的星星。",
+      "thanks": {"en":"Make a wish!","zh":"许个愿吧！","ja":"願い事をしてね！","ko":"소원을 빌어 봐!"},
+      "items": ["birthday-cake","ball","toy-car","flower","cup","desk-lamp"]
     }
   ],
   "items": {
-    "apple":        {"en":["apple","Can I have an apple?","Here's an apple!"],"zh":["苹果","给我一个苹果，好吗？","给你一个苹果！"]},
-    "banana":       {"en":["banana","Can you peel a banana?","Here's your banana!"],"zh":["香蕉","能帮我剥根香蕉吗？","给你香蕉！"]},
-    "milk-bottle":  {"en":["milk","I'd like some milk.","Here's some milk!"],"zh":["牛奶","我想喝点牛奶。","给你牛奶！"]},
-    "bread-loaf":   {"en":["bread","Let's share some bread.","Here's the bread!"],"zh":["面包","我们分着吃面包吧。","面包来啦！"]},
-    "pear":         {"en":["pear","Can I have a pear?","Here's a pear!"],"zh":["梨子","给我一个梨子，好吗？","给你一个梨子！"]},
-    "orange-fruit": {"en":["orange","Let's share an orange.","Here's an orange!"],"zh":["橙子","我们分一个橙子吃吧。","给你一个橙子！"]},
-    "book":         {"en":["book","Where's my book?","I found your book!"],"zh":["书","我的书在哪儿？","找到你的书了！"]},
-    "pencil":       {"en":["pencil","Can I borrow a pencil?","Here's a pencil!"],"zh":["铅笔","能借我一支铅笔吗？","给你一支铅笔！"]},
-    "pen":          {"en":["pen","Have you seen my pen?","I found your pen!"],"zh":["钢笔","你看到我的钢笔了吗？","找到你的钢笔了！"]},
-    "paper":        {"en":["paper","I need some paper.","Here's some paper!"],"zh":["纸","我需要几张纸。","给你纸！"]},
-    "school-bag":   {"en":["bag","Where's my bag?","I found your bag!"],"zh":["包","我的包在哪儿？","找到你的包了！"]},
-    "computer":     {"en":["computer","Can I use the computer?","The computer is right here!"],"zh":["电脑","我能用电脑吗？","电脑就在这儿！"]},
-    "cooked-fish":  {"en":["fish","I'd like some fish.","Here's your fish!"],"zh":["鱼","我想吃鱼。","你的鱼来啦！"]},
-    "rice-bowl":    {"en":["rice","Can I have more rice?","Here's more rice!"],"zh":["米饭","能再来点米饭吗？","再给你一点米饭！"]},
-    "egg":          {"en":["egg","I'd like an egg.","Here's an egg!"],"zh":["鸡蛋","我想吃个鸡蛋。","给你一个鸡蛋！"]},
-    "juice-glass":  {"en":["juice","Can I have some juice?","Here's your juice!"],"zh":["果汁","我能喝点果汁吗？","给你果汁！"]},
-    "roast-chicken":{"en":["chicken","Let's share the chicken.","Here's the chicken!"],"zh":["鸡","我们分着吃这只鸡吧。","鸡来啦！"]},
-    "plate":        {"en":["plate","I need a plate.","Here's a plate!"],"zh":["盘子","我需要一个盘子。","给你一个盘子！"]},
-    "birthday-cake":{"en":["cake","Where's the birthday cake?","Here's the cake!"],"zh":["蛋糕","生日蛋糕在哪儿？","蛋糕来啦！"]},
-    "ball":         {"en":["ball","Pass me the ball!","Catch the ball!"],"zh":["球","把球传给我！","接住球！"]},
-    "toy-car":      {"en":["car","I lost my toy car.","I found your car!"],"zh":["车","我的玩具车丢了。","找到你的车了！"]},
-    "flower":       {"en":["flower","Can you find a flower?","Here's a flower!"],"zh":["花","能帮我找朵花吗？","给你一朵花！"]},
-    "cup":          {"en":["cup","I need a cup.","Here's a cup!"],"zh":["杯","我需要一个杯子。","给你一个杯子！"]},
-    "desk-lamp":    {"en":["lamp","Can you turn on the lamp?","The lamp is on!"],"zh":["台灯","能打开台灯吗？","台灯亮了！"]}
+    "apple": {
+      "en": ["apple","Can I have an apple?","Here's an apple!"],
+      "zh": ["苹果","给我一个苹果，好吗？",["给你","一个","苹果！"]],
+      "ja": ["りんご","りんごを一つくれる？",["りんごを","どうぞ！"]],
+      "ko": ["사과","사과 하나 줄래요?","여기 사과가 있어요!"]
+    },
+    "banana": {
+      "en": ["banana","Can you peel a banana?","Here's your banana!"],
+      "zh": ["香蕉","能帮我剥根香蕉吗？",["给你","香蕉！"]],
+      "ja": ["バナナ","バナナの皮をむいてくれる？",["バナナの","皮を","むいたよ！"]],
+      "ko": ["바나나","바나나 껍질을 벗겨 줄래요?","바나나 껍질을 벗겼어요!"]
+    },
+    "milk-bottle": {
+      "en": ["milk","I'd like some milk.","Here's some milk!"],
+      "zh": ["牛奶","我想喝点牛奶。",["给你","牛奶！"]],
+      "ja": ["牛乳","牛乳が飲みたいな。",["牛乳を","どうぞ！"]],
+      "ko": ["우유","우유를 마시고 싶어요.","여기 우유가 있어요!"]
+    },
+    "bread-loaf": {
+      "en": ["bread","Let's share some bread.","Here's the bread!"],
+      "zh": ["面包","我们分着吃面包吧。",["面包","来啦！"]],
+      "ja": ["パン","パンを分けて食べよう。",["パンを","持って","きたよ！"]],
+      "ko": ["빵","빵을 나눠 먹어요.","빵을 가져왔어요!"]
+    },
+    "pear": {
+      "en": ["pear","Can I have a pear?","Here's a pear!"],
+      "zh": ["梨子","给我一个梨子，好吗？",["给你","一个","梨子！"]],
+      "ja": ["梨","梨を一つくれる？",["梨を","一つ","どうぞ！"]],
+      "ko": ["배","배 하나 줄래요?","여기 배가 있어요!"]
+    },
+    "orange-fruit": {
+      "en": ["orange","Let's share an orange.","Here's an orange!"],
+      "zh": ["橙子","我们分一个橙子吃吧。",["给你","一个","橙子！"]],
+      "ja": ["オレンジ","オレンジを半分ずつ食べよう。",["オレンジを","どうぞ！"]],
+      "ko": ["오렌지","오렌지를 나눠 먹어요.","여기 오렌지가 있어요!"]
+    },
+    "book": {
+      "en": ["book","Where's my book?","I found your book!"],
+      "zh": ["书","我的书在哪儿？",["找到","你的","书了！"]],
+      "ja": ["本","私の本はどこ？",["本を","見つけたよ！"]],
+      "ko": ["책","제 책이 어디에 있어요?","책을 찾았어요!"]
+    },
+    "pencil": {
+      "en": ["pencil","Can I borrow a pencil?","Here's a pencil!"],
+      "zh": ["铅笔","能借我一支铅笔吗？",["给你","一支","铅笔！"]],
+      "ja": ["鉛筆","鉛筆を貸してくれる？",["鉛筆を","どうぞ！"]],
+      "ko": ["연필","연필 좀 빌려줄래요?","여기 연필이 있어요!"]
+    },
+    "pen": {
+      "en": ["pen","Have you seen my pen?","I found your pen!"],
+      "zh": ["钢笔","你看到我的钢笔了吗？",["找到","你的","钢笔了！"]],
+      "ja": ["ペン","私のペンを見た？",["ペンを","見つけたよ！"]],
+      "ko": ["펜","제 펜을 봤어요?","펜을 찾았어요!"]
+    },
+    "paper": {
+      "en": ["paper","I need some paper.","Here's some paper!"],
+      "zh": ["纸","我需要几张纸。",["给你","纸！"]],
+      "ja": ["紙","紙を何枚かくれる？",["紙を","どうぞ！"]],
+      "ko": ["종이","종이가 몇 장 필요해요.","여기 종이가 있어요!"]
+    },
+    "school-bag": {
+      "en": ["bag","Where's my bag?","I found your bag!"],
+      "zh": ["包","我的包在哪儿？",["找到","你的","包了！"]],
+      "ja": ["かばん","私のかばんはどこ？",["かばんを","見つけたよ！"]],
+      "ko": ["가방","제 가방이 어디에 있어요?","가방을 찾았어요!"]
+    },
+    "computer": {
+      "en": ["computer","Can I use the computer?","The computer is right here!"],
+      "zh": ["电脑","我能用电脑吗？",["电脑","就在","这儿！"]],
+      "ja": ["コンピュータ","コンピュータを使ってもいい？",["コンピュータは","ここに","あるよ！"]],
+      "ko": ["컴퓨터","컴퓨터를 써도 돼요?","컴퓨터는 여기 있어요!"]
+    },
+    "cooked-fish": {
+      "en": ["fish","I'd like some fish.","Here's your fish!"],
+      "zh": ["鱼","我想吃鱼。",["你的","鱼","来啦！"]],
+      "ja": ["魚","魚が食べたいな。",["魚を","どうぞ！"]],
+      "ko": ["생선","생선을 먹고 싶어요.","여기 생선이 있어요!"]
+    },
+    "rice-bowl": {
+      "en": ["rice","Can I have more rice?","Here's more rice!"],
+      "zh": ["米饭","能再来点米饭吗？",["再给你","一点","米饭！"]],
+      "ja": ["ご飯","ご飯のおかわりをください。",["ご飯の","おかわりを","どうぞ！"]],
+      "ko": ["밥","밥 좀 더 줄래요?","여기 밥이 더 있어요!"]
+    },
+    "egg": {
+      "en": ["egg","I'd like an egg.","Here's an egg!"],
+      "zh": ["鸡蛋","我想吃个鸡蛋。",["给你","一个","鸡蛋！"]],
+      "ja": ["卵","卵を一つください。",["卵を","一つ","どうぞ！"]],
+      "ko": ["달걀","달걀 하나 주세요.","여기 달걀이 있어요!"]
+    },
+    "juice-glass": {
+      "en": ["juice","Can I have some juice?","Here's your juice!"],
+      "zh": ["果汁","我能喝点果汁吗？",["给你","果汁！"]],
+      "ja": ["ジュース","ジュースをくれる？",["ジュースを","どうぞ！"]],
+      "ko": ["주스","주스 좀 줄래요?","여기 주스가 있어요!"]
+    },
+    "roast-chicken": {
+      "en": ["chicken","Let's share the chicken.","Here's the chicken!"],
+      "zh": ["鸡","我们分着吃这只烤鸡吧。",["烤鸡","来啦！"]],
+      "ja": ["チキン","チキンを分けて食べよう。",["チキンを","持って","きたよ！"]],
+      "ko": ["치킨","치킨을 나눠 먹어요.","치킨을 가져왔어요!"]
+    },
+    "plate": {
+      "en": ["plate","I need a plate.","Here's a plate!"],
+      "zh": ["盘子","我需要一个盘子。",["给你","一个","盘子！"]],
+      "ja": ["お皿","お皿が必要なんだ。",["お皿を","どうぞ！"]],
+      "ko": ["접시","접시가 필요해요.","여기 접시가 있어요!"]
+    },
+    "birthday-cake": {
+      "en": ["cake","Where's the birthday cake?","Here's the cake!"],
+      "zh": ["蛋糕","生日蛋糕在哪儿？",["蛋糕","来啦！"]],
+      "ja": ["ケーキ","誕生日のケーキはどこ？",["ケーキを","持って","きたよ！"]],
+      "ko": ["케이크","생일 케이크가 어디에 있어요?","케이크를 가져왔어요!"]
+    },
+    "ball": {
+      "en": ["ball","Pass me the ball!","Catch the ball!"],
+      "zh": ["球","把球传给我！",["接住","球！"]],
+      "ja": ["ボール","ボールを投げて！",["ボールを","受け取って！"]],
+      "ko": ["공","공을 던져 줘요!","공을 받아요!"]
+    },
+    "toy-car": {
+      "en": ["car","I lost my toy car.","I found your car!"],
+      "zh": ["车","我的玩具车丢了。",["找到","你的","玩具车了！"]],
+      "ja": ["車","おもちゃの車がなくなったよ。",["おもちゃの","車を","見つけたよ！"]],
+      "ko": ["자동차","장난감 자동차를 잃어버렸어요.","장난감 자동차를 찾았어요!"]
+    },
+    "flower": {
+      "en": ["flower","Can you find a flower?","Here's a flower!"],
+      "zh": ["花","能帮我找朵花吗？",["给你","一朵","花！"]],
+      "ja": ["花","花を一輪探してくれる？",["花を","一輪","どうぞ！"]],
+      "ko": ["꽃","꽃 한 송이를 찾아 줄래요?","여기 꽃이 있어요!"]
+    },
+    "cup": {
+      "en": ["cup","I need a cup.","Here's a cup!"],
+      "zh": ["杯","我需要一个杯子。",["给你","一个","杯子！"]],
+      "ja": ["カップ","カップが必要なんだ。",["カップを","どうぞ！"]],
+      "ko": ["컵","컵이 필요해요.","여기 컵이 있어요!"]
+    },
+    "desk-lamp": {
+      "en": ["lamp","Can you turn on the lamp?","The lamp is on!"],
+      "zh": ["台灯","能打开台灯吗？",["台灯","亮了！"]],
+      "ja": ["ランプ","ランプをつけてくれる？",["ランプを","つけたよ！"]],
+      "ko": ["램프","램프를 켜 줄래요?","램프를 켰어요!"]
+    }
   }
 }

@@ -2,12 +2,13 @@ import {button,el} from '../ui/dom.js';
 import {createCloseButton} from '../ui/controls.js';
 import {heroHeadPortrait,heroPortrait} from '../hero_renderer.js';
 import {TRAIL_GREETINGS} from '../star_trail_pair_core.js';
+import {TRAIL_LANGUAGES} from '../star_trail_core.js';
 
-const lang = language => language === 'zh' ? '中文' : 'English';
+const lang = language => TRAIL_LANGUAGES[language].name;
 const pairName = profile => String(profile.name || '哈奇伙伴').slice(0,16);
 
 export function createTrailSocialView(page, assets, save, cb) {
-    let speech, timer, drawer;
+    let speech, timer, drawer, target, source;
     function meet(m) {
         const box=el('section','trail-paper trail-meet');
         page.dataset.phase='meet';
@@ -46,6 +47,8 @@ export function createTrailSocialView(page, assets, save, cb) {
 
     function chat(m) {
         const {team,language,native}=m;
+        target=language;
+        source=native;
         const dock=el('aside','trail-social');
         const label=el('div','trail-partner',heroHeadPortrait(assets,team.partner,44),
             el('span','',pairName(team.partner)));
@@ -70,7 +73,7 @@ export function createTrailSocialView(page, assets, save, cb) {
         clearTimeout(timer);
         const text=TRAIL_GREETINGS[index];
         speech.hidden=false;
-        speech.replaceChildren(el('strong','',(self?'我 · ':'语伴 · ')+text.en),el('span','',text.zh));
+        speech.replaceChildren(el('strong','',(self?'我 · ':'语伴 · ')+text[target]),el('span','',text[source]));
         timer=setTimeout(()=>{speech.hidden=true;},4800);
     }
     function waiting(m) {
@@ -78,8 +81,8 @@ export function createTrailSocialView(page, assets, save, cb) {
         const box=el('div','trail-paper trail-choose',
             el('small','','第 '+(m.run.step+1)+' 个心愿'),el('h2','',pairName(peer)+' 正在选宝物'),
             el('div','trail-duet',heroPortrait(assets,peer,110,136,{facing:2}),heroPortrait(assets,save,110,136,{facing:1})),
-            el('strong','',"What would you like?"),el('p','','你想要什么？'),
-            button('听一听',()=>cb.listen(m.language==='zh'?'你想要什么？':'What would you like?'),'secondary'));
+            el('strong','',TRAIL_LANGUAGES[m.language].ask),el('p','',TRAIL_LANGUAGES[m.native].ask),
+            button('听一听',()=>cb.listen(TRAIL_LANGUAGES[m.language].ask),'secondary'));
         page.append(box);
     }
     function clear() {

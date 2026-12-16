@@ -133,7 +133,8 @@ export function createTrailView(root, {assets,save}, cb) {
             button('同屏双人 · 轮流说',()=>cb.start('family'),'secondary'),
             button('在线语伴',cb.meet,'secondary'),
             m.courier && button('星光快递',cb.deliver,'secondary'));
-        actions.append(button([trailStar(),el('b','','星光飞毯'),el('span','','双人同时玩')],cb.fly,'flight-entry'));
+        actions.append(button([trailStar(),el('b','','星光飞毯'),el('span','','双人同时玩')],cb.fly,'flight-entry'),
+            button([sprite(items.sunflower),el('b','','萤火花园'),el('span','','每日拼词')],cb.grow,'garden-entry'));
         page.replaceChildren(el('div','trail-paper trail-lobby',head,routes,intro,shelf,actions,
             el('small','trail-help',m.status || '点图寻宝，拼词施法。双人时，一人说线索，一人找宝物。')));
     }
@@ -260,9 +261,9 @@ export function createTrailView(root, {assets,save}, cb) {
 
     return {
         message:social.message,
-        flightRoot() {
+        activityRoot(kind) {
             current=null;
-            page.dataset.phase='flight';
+            page.dataset.phase=kind;
             page.replaceChildren();
             return page;
         },

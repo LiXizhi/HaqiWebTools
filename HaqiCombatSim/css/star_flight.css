@@ -1,5 +1,5 @@
 /* Starflight shares the selected route's landscape and borrowed riding pose. */
-.star-trail .trail-actions .flight-entry{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;background:linear-gradient(#267f9c,#224479);color:#fff5cc;border-radius:22px;border:2px solid #ffc867;box-shadow:0 3px 0 #905c36,0 4px 9px #6e392437}
+.star-trail .trail-actions .flight-entry{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;background:linear-gradient(#267f9c,#224479);color:#fff5cc;border-radius:22px;border:2px solid #ffc867;box-shadow:0 3px 0 #905c36,0 4px 9px #6e392437}
 .flight-entry span{font-weight:500;font-size:14px;color:#e6fdff}
 .flight-entry:hover{filter:brightness(1.16)}
 .star-flight{position:absolute;inset:0;isolation:isolate;overflow:hidden;display:grid;place-items:center;background:linear-gradient(#0e336ec7,#178bad88 42%,#0797bc39 68%,#155288c9);--top:64px;--sky-height:112px;--bottom:18px;--flight-width:clamp(80px,min(15vw,22dvh),166px);--sky-blue:#123451}

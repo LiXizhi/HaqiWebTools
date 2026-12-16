@@ -10,6 +10,7 @@ import {recordWordPractice} from './language_course.js';
 import {cancelBrowserSpeech, speakBrowserText} from './browser_speech.js';
 import {createTrailView} from './view_star_trail.js';
 import {openStarFlight} from './star_flight.js';
+import {openStarGarden} from './star_garden.js';
 
 let source;
 async function trailResources(mode) {
@@ -23,7 +24,8 @@ async function trailResources(mode) {
     ]).catch(error => { source = null; throw error; });
     const [data, catalog, scenery] = await source;
     const art = Object.fromEntries(catalog.items.map(item => [item.id, item.art]));
-    const items = Object.fromEntries(data.trails.flatMap(trail => [...trail.items, trail.art]).map(id =>
+    const used=[...data.garden.art,...data.trails.flatMap(trail => [...trail.items, trail.art])];
+    const items = Object.fromEntries(used.map(id =>
         [id, {...art[id], url: assetUrl(art[id], mode)}]));
     const backgrounds = Object.fromEntries(data.trails.map(({scene}) => [scene, assetUrl(scenery.assets[scene], mode)]));
     return {data, items, backgrounds};
@@ -38,7 +40,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             && ctx.roleEpoch === roleEpoch && context?.key === learner?.key && context?.epoch === learner?.epoch;
     };
     let dead = false, resources, run, receipt, selected = 0, album = {}, views = 0;
-    let deliveries = {}, scores = {}, flight;
+    let deliveries = {}, scores = {}, activity;
     let pair, team, poll, lastMessage = 0, finalMoveReceived = false;
     const zone = 'haqi:' + String(save.zone || 'camp').slice(0,48);
     const myTurn = () => !team || trailTurn(run) === team.seat;
@@ -57,14 +59,8 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             close();
             stroll.start(session);
         },
-        fly() {
-            if (!current() || run || flight) return;
-            reset();
-            const ticket=views;
-            flight=openStarFlight({page:view.flightRoot(), assets, save, resources, trail:resources.data.trails[selected],
-                album, scores, language, native:sourceLanguage, context, valid:()=>current() && ticket===views,
-                back:()=>lobby(), close, listen, toast, sound});
-        },
+        fly:()=>playActivity('flight',openStarFlight),
+        grow:()=>playActivity('garden',openStarGarden),
         deliver() {
             if (!current() || !courier || busy) return;
             if (world.isDungeon || world.isEarth) {
@@ -108,10 +104,18 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         retry: init,
     });
 
+    function playActivity(kind,open) {
+        if (!current() || run || activity || pair) return;
+        reset();
+        const ticket=views;
+        activity=open({page:view.activityRoot(kind), assets, save, resources, trail:resources.data.trails[selected],
+            album, scores, language, native:sourceLanguage, context, valid:()=>current() && ticket===views,
+            back:()=>lobby(), close, listen, toast, sound});
+    }
     function reset() {
         views++;
-        flight?.dispose();
-        flight=null;
+        activity?.dispose();
+        activity=null;
         clearTimeout(timer);
         unwatch?.();
         cancelBrowserSpeech();

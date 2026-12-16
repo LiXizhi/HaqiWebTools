@@ -1,5 +1,9 @@
 {
   "version": 2,
+  "garden": {
+    "visitors": ["nono_leaf_guardian","pet_flower_bird","tangtang_thunder_bee","peach_mimi_kid","pixel_capy_momo","mossball_lion_snail","pixel_thunder_lotus_unicorn_mimi"],
+    "art": ["flower-bed","sunflower","rose-bush","garden-lantern","bush","mushroom","watering-can"]
+  },
   "stroll": [
     {"en":"Nice to meet you!","zh":"很高兴认识你！","ja":"はじめまして！","ko":"만나서 반가워요!"},
     {"en":"How are you?","zh":"你好吗？","ja":"元気？","ko":"잘 지내요?"},

@@ -20,6 +20,10 @@ flowchart TB
     Flight --> FlightCore["star_flight_core · 分轨飞行、换位和重试"]
     Flight --> FlightView["learning/view_star_flight · 按键、多点触摸和飞毯外观"]
     Flight --> Tree
+    Trail --> Garden["learning/star_garden · 萤火花园"]
+    Garden --> GardenCore["star_garden_core · 跨路线回访、连字与每日访客"]
+    Garden --> GardenView["learning/view_star_garden · 点击或拖动连字、输入与开花"]
+    Garden <--> Tree
     Trail --> Pair["social/star_trail_pair · 自愿加入、邀请和接受"]
     Pair --> PairLogic["star_trail_pair_core · 限定短句、轮次和动作"]
     Pair <-->|同岛公开徽记| Presence["adventure_game_server / adventure_presence_core · 当前连接"]

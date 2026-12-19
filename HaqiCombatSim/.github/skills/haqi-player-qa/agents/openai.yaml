@@ -1,0 +1,4 @@
+interface:
+  display_name: "哈奇 2D 玩家视角 QA"
+  short_description: "轮换玩家视角实测哈奇，录制精彩瞬间，复现并验证体验问题的修复"
+  default_prompt: "使用 $haqi-player-qa 换一个玩家视角试玩今天的改动，录制精彩瞬间，修复问题并复测。"

@@ -10,6 +10,12 @@
 
 父级规则见 [web/AGENTS.md](../AGENTS.md)。本目录是独立的纯前端 H5 子项目，**不适用** NPL 的 `NPL.load` / `commonlib.gettable` 规则。
 
+## 社交优先与每日 RSI
+
+遵循[哈奇 2D 项目大纲](../AGENTS.md)。先让家人、好友和语伴愿意结伴冒险，再让第二语言在合作时派上用场。默认用中文学英语实测，保持多语言对可扩展和手机 H5 轻量。
+
+「开始迭代今天的内容」或白天收到迭代方向时，直接按 [haqi-rsi](.github/skills/haqi-rsi/SKILL.md) 启动独立监督服务，每天累计自主开发、实测和独立验收不少于 90 分钟。仅当 Codex 订阅额度充沛时，按上级规则延长至 3 小时。单个智能体提前结束时接续下一轮，只有监督器核对时长、复测、验收和交付后才能标记完成。每轮改完调用 [haqi-player-qa](.github/skills/haqi-player-qa/SKILL.md)，换视角试玩、录屏、直接修复并复测。达到本轮时长目标、复测和独立验收全部通过后，再从全天素材中选出最精彩的一段实机 MP4 并总结全天成果。只有监督程序向钉钉「玩学研发群」统一发送一次。日常 RSI 按此要求做浏览器实测，另行发布时仍遵循下方发布验收规则。
+
 ## 先读什么
 
 1. [docs/plan.md](docs/plan.md) — 阶段任务与当前进度
@@ -49,7 +55,7 @@
 
 先定位 `lxzsrc/apps/`（本机 `C:\lxzsrc\apps`），读取该仓库及目标项目的 `AGENTS.md` 和适用技能再执行。下面路径相对于 apps 仓库；其他机器按实际 checkout 位置解析，不把绝对路径写进游戏运行时代码。
 
-AIChat 及其 `school-teacher` 技能的唯一维护源位于 apps 仓库的 `official/apps/tools/AIChat/`；RSI/RRSI 工作流使用该仓库的 `.github/skills/ris/SKILL.md` 和目标注册表。不要到 `maisi` 或 `maisiDev` 查找、修改或同步 AIChat 的旧副本。
+AIChat 及其 `school-teacher` 技能的唯一维护源位于 apps 仓库的 `official/apps/tools/AIChat/`。AIChat 已注册技能的 RSI/RRSI 评估使用该仓库的 `.github/skills/ris/SKILL.md` 和目标注册表。哈奇产品日常迭代使用本仓库的 `haqi-rsi`。不要到 `maisi` 或 `maisiDev` 查找、修改或同步 AIChat 的旧副本。
 
 | 用途 | 技能路径 |
 |---|---|

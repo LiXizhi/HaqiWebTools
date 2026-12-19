@@ -1,0 +1,26 @@
+[Unit]
+Description=Haqi 2D supervised iteration for Beijing slot %i
+After=company-git-sync.service
+ConditionPathExists=%h/lxzsrc/ParaEngine/ParaWorld/web/HaqiCombatSim/Haqi.html
+StartLimitIntervalSec=15min
+StartLimitBurst=4
+
+[Service]
+Type=exec
+WorkingDirectory=%h/lxzsrc/ParaEngine/ParaWorld/web
+Environment=TZ=Asia/Shanghai
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=HAQI_PLAYWRIGHT=%h/.cache/codex-runtimes/codex-primary-runtime/dependencies/node
+Environment=HAQI_BROWSER_PATH=/usr/bin/google-chrome
+Environment=PLAYWRIGHT_BROWSERS_PATH=%h/.cache/haqi-rsi/playwright
+Environment=HAQI_GAME_SERVER_LITE=%h/lxzsrc/HaqiGameServerLite
+Environment=GIT_OPTIONAL_LOCKS=0
+ExecStart=/usr/bin/python3 -B HaqiCombatSim/.github/skills/haqi-rsi/scripts/daily.py supervise --slot %i --runner %h/.local/libexec/haqi-codex
+UMask=0077
+Restart=on-failure
+RestartSec=30s
+RestartPreventExitStatus=78
+TimeoutStopSec=30s
+KillMode=control-group
+Nice=5
+NoNewPrivileges=yes

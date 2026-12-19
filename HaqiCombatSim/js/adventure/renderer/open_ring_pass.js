@@ -165,7 +165,7 @@ export function drawBilingualWorldBubble(ctx, { x, y, text: mainText, hint = '',
     ctx.save();
     ctx.globalAlpha *= alpha;
     ctx.font = '700 12.5px "PingFang SC", "Microsoft YaHei", sans-serif';
-    const maxW = 248;
+    const maxW = bounds?.maxX > bounds?.minX ? Math.min(248,bounds.maxX-bounds.minX) : 248;
     const wrap = (str, font) => {
         ctx.font = font;
         // Keep English words and their trailing punctuation intact so '?' or '!' never wraps onto an orphan line
@@ -274,6 +274,7 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
             if (ring.encounterId) hiddenEncounterIds.add(ring.encounterId);
             for (const id of ring.socialIds || []) hiddenSocialIds.add(id);
             if (ring.incomingAlly?.profileId) hiddenSocialIds.add(ring.incomingAlly.profileId);
+            if (ring.mine) hideHeroInWorld = true;
             if (ring.isPlayerRing) {
                 hideHeroInWorld = true;
                 activePlayerRing = ring;
@@ -424,6 +425,9 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                 }
             }
 
+            if (!ring.isPlayerRing) {
+                text(ctx, ring.live?'在线 · 第 '+battle.turn+' 回合':'AI 切磋 · 第 '+battle.turn+' 回合',ring.x,ring.y+ry+18,13,'#fff8de');
+            }
             // Active turn pointer inside the sculpted compass center
             const worldPositions = {};
             for (const side of ['near', 'far']) {

@@ -231,6 +231,10 @@
     z-index: 40;
 }
 
+@media (max-height:480px) {
+    .battle-chat-menu.open-ring-popover-menu { max-height:calc(100dvh - 104px); }
+}
+
 .open-ring-popover-menu > small {
     grid-column: 1 / -1;
     color: #674b2b;
@@ -261,7 +265,7 @@
 }
 
 /* Selected tactical intent follows docs/gui-style-guide.md Shared Tabs (#244f3b + #fff8df + #f4ca69) */
-.open-ring-cmd-btn.is-active {
+.open-ring-popover-menu > .open-ring-cmd-btn.is-active {
     background: linear-gradient(180deg, #2d6248 0%, #204936 100%);
     border-color: #f4ca69;
     color: #fff8df;
@@ -1068,3 +1072,127 @@
         max-width: min(340px, calc(100vw - 20px));
     }
 }
+
+.open-ring-spectator-bar.ai-ring-watch {
+    left: 14px;
+    transform: none;
+    gap: 7px;
+    font-size: 13px;
+    padding: 6px 9px;
+}
+.open-ring-spectator-bar.live-ring-watch {
+    bottom: max(10px,env(safe-area-inset-bottom));
+    width: max-content;
+    max-width: min(510px,calc(100vw - 16px));
+    padding: 8px 12px;
+    gap: 8px;
+    font-size: 14px;
+}
+@media (max-width: 740px) and (orientation: portrait) {
+    .open-ring-spectator-bar.live-ring-watch { bottom:max(48px,env(safe-area-inset-bottom)); }
+}
+.live-ring-watch .open-ring-spectator-info { flex: 1 1 140px; }
+.live-ring-watch.is-recap .open-ring-spectator-info { flex-basis:100%; }
+.live-ring-watch.is-recap small { color:#216647; font-weight:700; }
+.live-ring-watch.is-recap .open-ring-spectator-actions { width:100%; }
+.open-ring-spectator-bar.live-ring-watch.is-recap button.small { flex:auto; min-height:44px; }
+.live-ring-options { display:flex; gap: 6px; flex-wrap:wrap; flex-basis:100%; max-height:24dvh; overflow:auto; }
+.live-ring-options button { flex:auto; }
+.open-ring-spectator-bar.live-ring-watch .live-ring-options button.small { min-height:40px; }
+.live-ring-options .is-pending { outline:2px dashed #a55e14; outline-offset:-2px; }
+.live-ring-summary { font-size:13px; line-height:1.45; color:#56452d; overflow-wrap:anywhere; }
+.live-ring-summary b { display:block; color:#216647; }
+.live-ring-notice { color:#914414; font-weight:700; }
+.live-ring-watch .live-ring-summary { border-left:3px solid #c59d56; padding-left:7px; }
+.live-ring-watch .open-ring-spectator-info small { font-size:13px; }
+.battle-layer.open-ring-mode .live-ring-control {
+    position:absolute;
+    top:66px;
+    right:18px;
+    z-index:4;
+    display:grid;
+    justify-items:end;
+    gap:5px;
+    max-width:min(315px,36vw);
+    pointer-events:none;
+}
+.live-ring-control .live-ring-host { pointer-events:auto; }
+.live-ring-control .live-ring-review { pointer-events:auto; }
+@media(min-width:741px) and (min-height:501px) {
+    .battle-layer.open-ring-mode .live-ring-control.is-picking button.live-ring-review { display:none; }
+}
+.live-ring-control :is(.live-ring-summary,.live-ring-status) {
+    padding:5px 9px;
+    background:rgba(255,250,233,.96);
+    border:1px solid #cba75e;
+    border-radius:10px;
+    box-shadow:0 2px 5px #31241026;
+}
+.live-ring-status { color:#24543f; font-size:13px; font-weight:700; overflow-wrap:anywhere; }
+.battle-layer.open-ring-mode .battle-result-content .live-ring-control {
+    position:static;
+    max-width:100%;
+    justify-items:center;
+    margin:8px auto;
+}
+.live-ring-host[aria-pressed=true] { outline:2px solid #357655; }
+@media(max-width:740px) {
+    .open-ring-spectator-bar.ai-ring-watch { left:auto; right:10px; bottom:12px; }
+    .ai-ring-watch strong { display:none; }
+    .battle-layer.open-ring-mode > .live-ring-control { top:94px; right:10px; }
+}
+@media(max-width:740px), (max-height:500px) {
+    .battle-layer.open-ring-mode > .live-ring-control.is-picking {
+        max-width:calc(100vw - 16px);
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        justify-content:flex-end;
+    }
+    .live-ring-control.is-picking .live-ring-status { flex:1 1 170px; }
+    .live-ring-control.is-picking .live-ring-summary { order:1; margin-left:auto; }
+    .live-ring-control.is-picking:has(.live-ring-review[aria-expanded=false]) .live-ring-summary { display:none; }
+    .battle-layer.open-ring-mode > .live-ring-control:not(.is-picking) {
+        top:auto;
+        bottom:94px;
+        max-width:calc(100vw - 16px);
+    }
+}
+@media(max-height:500px) {
+    .battle-layer.open-ring-mode > .live-ring-control:not(.is-picking) { bottom:10px; right:auto; left:10px; }
+}
+
+/* Reserve a single row for actions and the hero's HP under the cards. */
+.open-ring-mode .battle-controls.battle-roster-controls {
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items:center;
+}
+.open-ring-mode .battle-controls .battle-party-controls { grid-column:2; }
+.open-ring-mode .battle-hand:not(.hand-focused) {
+    --hand-width:clamp(72px,14dvh,122px);
+    max-width:min(98vw,1000px);
+}
+.open-ring-mode .battle-hand:not(.hand-focused) .hand-card {width:var(--hand-width);}
+@media(max-width:650px) {
+    .open-ring-mode .battle-controls.battle-roster-controls { grid-template-columns:1fr; gap:5px; }
+    .open-ring-mode .battle-controls .battle-party-controls { grid-column:1; justify-self:center; }
+    .open-ring-mode .battle-controls .battle-hand-actions {gap:3px;}
+    .open-ring-mode .battle-controls .battle-hand-actions button {padding-inline:8px;}
+    .open-ring-mode .battle-hand:not(.hand-focused) {--hand-width:clamp(72px,12dvh,104px);}
+}
+
+@media(max-width:960px) {
+    .battle-layer.open-ring-mode .battle-heading .opening-enemy-intent {
+        margin:0; top:0; left:42%; min-width:0; max-width:32vw;
+        padding:3px 7px; white-space:normal;
+    }
+    .battle-layer.open-ring-mode .opening-enemy-intent strong {white-space:normal;}
+}
+@media(max-width:650px) {
+    .battle-layer.open-ring-mode .battle-heading .opening-enemy-intent {
+        top:52px; right:0; left:auto; transform:none; max-width:42vw;
+    }
+    .battle-layer.open-ring-mode > .live-ring-control.is-picking {top:132px;right:8px;}
+    .open-ring-mode .battle-heading .opening-enemy-intent .intent-art {display:none;}
+}
+.open-ring-spectator-info .live-ring-signal { display:block; color:#216647; font-size:15px; }

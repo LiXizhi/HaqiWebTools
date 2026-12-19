@@ -93,6 +93,64 @@
       { "id": "en_sp_7", "tag": "preserve_trap", "school": "any", "text": "leaving your trap for your big spell!", "hint": "不碰你的陷阱，留给你放大招！", "words": ["trap", "spell"] }
     ]
   },
+  "ja": {
+    "turn_signal": [
+      {"id": "ja_ts_1", "tag": "low_hp", "school": "any", "text": "けがしたの？回復しようか？", "hint": "你受伤了，要治疗吗？"},
+      {"id": "ja_ts_2", "tag": "ready", "school": "any", "text": "今度はどうする？", "hint": "这回合怎么配合？"},
+      {"id": "ja_ts_3", "tag": "ready", "school": "any", "text": "盾が必要なら教えて！", "hint": "需要护盾就告诉我！"}
+    ],
+    "cast_reaction": [
+      {"id": "ja_cr_1", "tag": "crit", "school": "any", "text": "すごい一撃！", "hint": "好强的一击！"},
+      {"id": "ja_cr_2", "tag": "damage", "school": "any", "text": "当たった！", "hint": "打中了！"},
+      {"id": "ja_cr_3", "tag": "heal", "school": "any", "text": "楽になったよ、ありがとう！", "hint": "好多了，谢谢！"},
+      {"id": "ja_cr_4", "tag": "shield", "school": "any", "text": "盾があると安心だね！", "hint": "有护盾，安心多了！"},
+      {"id": "ja_cr_5", "tag": "fizzle", "school": "any", "text": "大丈夫、次のターンにもう一度！", "hint": "没关系，下回合再试！"},
+      {"id": "ja_cr_6", "tag": "mob_hit", "school": "any", "text": "気をつけて！痛いよ！", "hint": "当心，它打得好痛！"}
+    ],
+    "smart_play": [
+      {"id": "ja_sp_1", "tag": "emergency_heal", "school": "any", "text": "待ってて、回復するよ！", "hint": "撑住，我来治疗！"},
+      {"id": "ja_sp_2", "tag": "proactive_shield", "school": "any", "text": "力をためてる。私が守るよ！", "hint": "它在蓄力，我来保护你！"},
+      {"id": "ja_sp_3", "tag": "finisher", "school": "any", "text": "あと一撃、任せて！", "hint": "就差一下，我来！"},
+      {"id": "ja_sp_4", "tag": "blade_setup", "school": "any", "text": "強くするよ。攻撃して！", "hint": "我来强化，你进攻！"},
+      {"id": "ja_sp_5", "tag": "preserve_trap", "school": "any", "text": "わなは君の大技に残すね！", "hint": "陷阱留给你的大招！"}
+    ],
+    "command_ack": [
+      {"id": "ja_ca_1", "tag": "heal", "school": "any", "text": "うん、回復するね！", "hint": "好，我来治疗！"},
+      {"id": "ja_ca_2", "tag": "shield", "school": "any", "text": "任せて、守るよ！", "hint": "交给我，我来保护你！"},
+      {"id": "ja_ca_3", "tag": "focus", "school": "any", "text": "同じ敵を狙うよ！", "hint": "好，我也打这个敌人！"},
+      {"id": "ja_ca_4", "tag": "combo", "school": "any", "text": "よし、合わせるよ！", "hint": "好，我来配合！"},
+      {"id": "ja_ca_5", "tag": "cheer", "school": "any", "text": "ありがとう！", "hint": "谢谢！"}
+    ]
+  },
+  "ko": {
+    "turn_signal": [
+      {"id": "ko_ts_1", "tag": "low_hp", "school": "any", "text": "다쳤어? 치료해 줄까?", "hint": "你受伤了，要治疗吗？"},
+      {"id": "ko_ts_2", "tag": "ready", "school": "any", "text": "이번엔 어떻게 할까?", "hint": "这回合怎么配合？"},
+      {"id": "ko_ts_3", "tag": "ready", "school": "any", "text": "방패가 필요하면 말해 줘!", "hint": "需要护盾就告诉我！"}
+    ],
+    "cast_reaction": [
+      {"id": "ko_cr_1", "tag": "crit", "school": "any", "text": "강력한 한 방이야!", "hint": "好强的一击！"},
+      {"id": "ko_cr_2", "tag": "damage", "school": "any", "text": "맞았다!", "hint": "打中了！"},
+      {"id": "ko_cr_3", "tag": "heal", "school": "any", "text": "나아졌어, 고마워!", "hint": "好多了，谢谢！"},
+      {"id": "ko_cr_4", "tag": "shield", "school": "any", "text": "방패가 있으니 든든해!", "hint": "有护盾，安心多了！"},
+      {"id": "ko_cr_5", "tag": "fizzle", "school": "any", "text": "괜찮아, 다음 턴에 다시 해 보자!", "hint": "没关系，下回合再试！"},
+      {"id": "ko_cr_6", "tag": "mob_hit", "school": "any", "text": "조심해, 많이 아파!", "hint": "当心，它打得好痛！"}
+    ],
+    "smart_play": [
+      {"id": "ko_sp_1", "tag": "emergency_heal", "school": "any", "text": "버텨, 내가 치료할게!", "hint": "撑住，我来治疗！"},
+      {"id": "ko_sp_2", "tag": "proactive_shield", "school": "any", "text": "힘을 모으고 있어. 내가 지켜 줄게!", "hint": "它在蓄力，我来保护你！"},
+      {"id": "ko_sp_3", "tag": "finisher", "school": "any", "text": "한 방 남았어, 맡겨 줘!", "hint": "就差一下，我来！"},
+      {"id": "ko_sp_4", "tag": "blade_setup", "school": "any", "text": "힘을 줄게. 공격해!", "hint": "我来强化，你进攻！"},
+      {"id": "ko_sp_5", "tag": "preserve_trap", "school": "any", "text": "함정은 네 필살기에 쓸게!", "hint": "陷阱留给你的大招！"}
+    ],
+    "command_ack": [
+      {"id": "ko_ca_1", "tag": "heal", "school": "any", "text": "응, 치료해 줄게!", "hint": "好，我来治疗！"},
+      {"id": "ko_ca_2", "tag": "shield", "school": "any", "text": "내가 지켜 줄게!", "hint": "交给我，我来保护你！"},
+      {"id": "ko_ca_3", "tag": "focus", "school": "any", "text": "같은 적을 노릴게!", "hint": "好，我也打这个敌人！"},
+      {"id": "ko_ca_4", "tag": "combo", "school": "any", "text": "좋아, 맞춰 볼게!", "hint": "好，我来配合！"},
+      {"id": "ko_ca_5", "tag": "cheer", "school": "any", "text": "고마워!", "hint": "谢谢！"}
+    ]
+  },
   "zh": {
     "ambient_cast": [
       { "id": "zh_ac_1", "school": "fire", "text": "看我的烈火魔法！", "hint": "kàn wǒ de lièhuǒ mófǎ · Watch my fire magic!", "words": ["火", "魔法"] },

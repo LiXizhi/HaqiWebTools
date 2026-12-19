@@ -1041,3 +1041,195 @@ test('non-party AI players pick real island errands or reasonable AFK landmarks 
     assert.equal(ctrl.squadCount, 0);
     assert.deepEqual(dismissed, [pA.id]);
 });
+
+test('帮一回合沿用场内切磋，点牌没有新遭遇、奖励或练习计数',()=>{
+    const content={...chapter,worldMaps:Object.fromEntries(Object.entries(chapter.worldMapIndex.islands)
+        .map(([id,row])=>[id,readJson('../'+row.file)]))};
+    const save=A.createAdventure(content,{name:'小哈奇',school:'fire',starter:'dragon_green',seed:303});
+    const world=createWorld('camp',content,save);
+    const profiles=[makeProfile('a','青芽','life',3),makeProfile('b','赤羽','fire',3)];
+    const ctrl=createOpenRingController({
+        getContext:()=>({stage:'world',world,save,assets:{dataset,content,effects:{cards:{},bases:{},timeline:{impact:.5}}}}),
+        islandSocial:()=>({actors:[],team:[],extraCompanions:()=>profiles}),
+        localPlay:()=>({active:false}),
+        onEnterAmbientRing:()=>assert.fail('重新开战'),
+        onPracticeWords:()=>assert.fail('错误练习记录'),
+    });
+    ctrl.tick(1000,.01,{deferWalkIn:true});
+    const ring=ctrl.renderRingsForFrame().find(r=>r.joinable);
+    save.position={x:ring.x,y:ring.y-180};
+    ctrl.tick(1100,.01);
+    const before=structuredClone(save),battle=ring.battle;
+    const model=ctrl.spectateUiModel();
+    assert.equal(model.ringId,ring.id);
+    ctrl.helpSpectated(model,'ask');
+    const menu=ctrl.spectateUiModel();
+    assert.ok(menu.options.length);
+    ctrl.helpSpectated(menu,1);
+    const pick=ring.help.choice;
+    ctrl.tick(2100,.02);
+    assert.equal(ring.picking.leadPick.key,pick.key);
+    ctrl.tick(ring.picking.resolveAt+1,.02);
+    assert.equal(ring.battle,battle);
+    assert.equal(battle.completedDecisions,1);
+    assert.equal(battle.lastDecision.key,pick.key);
+    assert.equal(battle.lastDecision.targetId,pick.targetId);
+    assert.deepEqual(before,save);
+});
+
+test('四语战术口令可按原句指挥，AI 应答同语种，缺少的闲聊沿用原配音',()=>{
+    for(const [target,lang,voiceLocale] of [['JA-jp','ja','ja-JP'],['ko-KR','ko','ko-KR'],['ZH-cn','zh','zh-CN'],['en','en','en-US'],['fr','en','en-US']]){
+        assert.deepEqual(resolveOpenRingLanguage({languageLearning:{target}}),{lang,voiceLocale});
+        for(const cmd of OPEN_RING_COMMANDS){
+            assert.equal(parseOpenRingCommand(cmd[lang].replace(/[！!,、 ]/g,''))?.id,cmd.id);
+            const reply=pickRingLine(dialogueBank,{lang,slot:'command_ack',tag:cmd.intent});
+            assert.equal(reply.voiceLocale,voiceLocale);
+            assert.ok(reply.id.startsWith(lang+'_ca_'));
+            assert.ok(reply.text && reply.hint);
+        }
+        const ambient=pickRingLine(dialogueBank,{lang,slot:'ambient_cast'});
+        assert.equal(ambient.voiceLocale,lang==='zh'?'zh-CN':'en-US');
+    }
+});
+
+test('完整口令才记目标词，点选和其他语种不记，口令词在对应词典可查',async()=>{
+    const {buildWordIndex,parseWordLexicon,canonicalWord}=await import('../js/word_lexicon_core.js');
+    const battle={seed:888,turn:1,openWorldRing:{},sides:{near:[{id:'hero',hp:100}]}};
+    for(const lang of ['en','zh','ja','ko']){
+        const tree=buildWordIndex(parseWordLexicon(fs.readFileSync(new URL('../data/adventure/locale/word_'+lang+'.txt',import.meta.url),'utf8'),lang));
+        const practice=[];
+        const ctrl=createOpenRingController({
+            getContext:()=>({battle,stage:'battle',save:{languageLearning:{target:lang}}}),
+            onPracticeWords:(...args)=>practice.push(args),
+        });
+        for(const cmd of OPEN_RING_COMMANDS){
+            const count=practice.length;
+            assert.ok(ctrl.sendTacticalCommand(cmd.id));
+            assert.equal(ctrl.battleCanvasOverlay().bubbles.at(-1).text,cmd[lang]);
+            assert.ok(ctrl.sendTacticalCommand(cmd[lang==='ja'?'ko':'ja'],{input:'voice'}));
+            assert.equal(practice.length,count);
+            assert.ok(ctrl.sendTacticalCommand(cmd[lang],{input:'voice'}));
+            assert.equal(practice.length,count+1);
+            const [words,language,input]=practice.at(-1);
+            assert.equal(language,lang);
+            assert.equal(input,'speech');
+            assert.equal(words.length,1);
+            assert.ok(cmd[lang].toLowerCase().includes(words[0]));
+            assert.ok(canonicalWord(tree,words[0]),words[0]);
+        }
+    }
+});
+
+test('取消、过期或重复的语音回调不能改变新战术，也不能多记一次练习',()=>{
+    const battle={seed:11,turn:1,openWorldRing:{},sides:{near:[{id:'hero'}]}};
+    const save={languageLearning:{target:'ko'}};
+    const practice=[];
+    const ctrl=createOpenRingController({getContext:()=>({battle,stage:'battle',save}),onPracticeWords:(...args)=>practice.push(args)});
+    const old=globalThis.window;
+    let mic;
+    globalThis.window={SpeechRecognition:class{
+        start(){mic=this;}
+        abort(){}
+        say(...texts){this.onresult({results:[texts.map(transcript=>({transcript}))]});}
+    }};
+    try{
+        ctrl.toggleVoiceCommand();
+        assert.equal(mic.lang,'ko-KR');
+        const cancelled=mic;
+        ctrl.stopVoice();
+        ctrl.toggleVoiceCommand();
+        cancelled.say('같이 공격!');
+        assert.ok(ctrl.battleUiModel(battle).listening);
+        battle.turn++;
+        mic.say('지켜 줘!');
+        ctrl.toggleVoiceCommand();
+        save.languageLearning.target='ja';
+        mic.say('같이 공격!');
+        assert.equal(ctrl.battleUiModel(battle).activeIntent,null);
+        assert.equal(practice.length,0);
+        ctrl.toggleVoiceCommand();
+        assert.equal(mic.lang,'ja-JP');
+        mic.say('守って','一緒に攻撃！');
+        mic.say('一緒に攻撃！');
+        assert.equal(ctrl.battleUiModel(battle).activeIntent,'shield');
+        assert.equal(practice.length,1);
+        assert.deepEqual(practice[0][0],['守って']);
+    }finally{
+        if(old===undefined)delete globalThis.window;
+        else globalThis.window=old;
+    }
+});
+
+test('日语韩语求援、出牌反应和伙伴战术短评都覆盖实际触发的意图',()=>{
+    for(const lang of ['ja','ko'])for(const slot of ['turn_signal','cast_reaction','smart_play']){
+        const tags=rows=>new Set(rows.map(r=>r.tag));
+        assert.deepEqual(tags(dialogueBank[lang][slot]),tags(dialogueBank.en[slot]));
+        for(const tag of tags(dialogueBank.en[slot])){
+            const line=pickRingLine(dialogueBank,{lang,slot,tag});
+            assert.ok(line.id.startsWith(lang+'_'));
+            assert.match(line.text,lang==='ja'?/[ぁ-んァ-ン]/:/[가-힣]/);
+            assert.ok(line.hint);
+        }
+    }
+});
+
+async function commandScene(t, seed, target) {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: () => dialogueBank }));
+    const ally = { id: 'ally', school: 'ice', hp: 100, arenaProfile: { id: 'buddy' } };
+    const battle = {
+        seed, turn: 1, openWorldRing: {}, unitsById: { ally },
+        sides: { near: [{ id: 'hero', hp: 100 }, ally] },
+    };
+    const ctx = { stage: 'world', save: { seed, languageLearning: { target } }, world: { encounters: [] } };
+    const ctrl = createOpenRingController({ getContext: () => ctx });
+    ctrl.tick(0, 0);
+    await new Promise(resolve => setImmediate(resolve));
+    Object.assign(ctx, { stage: 'battle', battle });
+    const replies = () => ctrl.battleCanvasOverlay().bubbles.filter(b => b.unitId === ally.id).map(b => b.text);
+    return { ctrl, battle, replies };
+}
+
+for (const [seed, lang, first, last, answer] of [
+    [444023790, 'ja', 'shield', 'focus', '同じ敵を狙うよ！'],
+    [760183627, 'ko', 'focus', 'shield', '내가 지켜 줄게!'],
+]) {
+    test('快速改口令只回应末句，旧应答不能覆盖新战术 ' + lang, async t => {
+        const { ctrl, battle, replies } = await commandScene(t, seed, lang);
+        ctrl.sendTacticalCommand(first);
+        t.mock.timers.tick(152);
+        ctrl.sendTacticalCommand(last);
+        t.mock.timers.tick(600);
+        assert.deepEqual(replies(), [answer]);
+        t.mock.timers.tick(300);
+        assert.deepEqual(replies(), [answer]);
+        assert.equal(ctrl.decorateRoundDecision(battle, { pass: true }).squadIntent.intent, last);
+    });
+}
+
+test('已说出口的旧应答立即收起，随后夸奖只换应答，保留刚改的战术', async t => {
+    const { ctrl, battle, replies } = await commandScene(t, 19, 'ja');
+    ctrl.sendTacticalCommand('focus');
+    t.mock.timers.tick(900);
+    assert.deepEqual(replies(), ['同じ敵を狙うよ！']);
+    ctrl.sendTacticalCommand('shield');
+    assert.deepEqual(replies(), []);
+    t.mock.timers.tick(70);
+    ctrl.sendTacticalCommand('cheer');
+    t.mock.timers.tick(1000);
+    assert.deepEqual(replies(), ['ありがとう！']);
+    assert.equal(ctrl.decorateRoundDecision(battle, { pass: true }).squadIntent.intent, 'shield');
+});
+
+test('回合结束或同一场战斗重新入场，不补说已经过期的指令', async t => {
+    const { ctrl, battle, replies } = await commandScene(t, 19, 'ko');
+    ctrl.sendTacticalCommand('shield');
+    battle.turn++;
+    t.mock.timers.tick(900);
+    assert.deepEqual(replies(), []);
+    ctrl.sendTacticalCommand('focus');
+    ctrl.onBattleEntered(battle);
+    const opening = replies();
+    t.mock.timers.tick(900);
+    assert.deepEqual(replies(), opening);
+});

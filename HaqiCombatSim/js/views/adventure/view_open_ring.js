@@ -1,11 +1,114 @@
 // views/adventure/view_open_ring.js — Pure DOM views for outside-ring spectator bar, companion follow dock/chat drawer, minimal bottom storybook squad/bilingual popover & clean-HUD toggle.
+import { tr } from '../../locale_runtime.js';
+import { ringCommandHint } from '../../open_ring_dialogue_core.js';
 import { el, button } from './primitives.js';
 import { createCloseButton } from '../../ui/controls.js';
 
-/** Outside-ring spectator popup removed to keep world view clean; walking onto or clicking a ring joins directly. */
-export function syncSpectatorBar(hudRoot) {
-    if (!hudRoot) return;
-    hudRoot.querySelector('.open-ring-spectator-bar')?.remove();
+function liveSummary(summary) {
+    if (!summary) return null;
+    const box=el('div','live-ring-summary',el('div','',summary.hero),el('b','',summary.ally),
+        summary.notice?el('div','live-ring-notice',summary.notice):null);
+    box.setAttribute('role','status');
+    return box;
+}
+
+export function syncLiveHost(root,live) {
+    const model=live.hostModel();
+    const old=root.querySelector('.live-ring-control');
+    if (!model) {old?.remove();return;}
+    const key=JSON.stringify(model);
+    if (old?.dataset.key===key) return;
+    const control=el('div','live-ring-control',liveSummary(model.summary));
+    control.dataset.key=key;
+    if (model.label) {
+        control.classList.add('is-picking');
+        const btn=button(model.label,live.toggle,'secondary small live-ring-host');
+        btn.title=model.active?'收起助战，结束同岛观战':'同岛公开战况，允许一人接手 AI 伙伴的手牌';
+        btn.setAttribute('aria-pressed',String(!!model.active));
+        if (model.status) control.append(el('div','live-ring-status',model.status));
+        if (model.summary) {
+            const review=button('上回合',()=>{
+                review.setAttribute('aria-expanded',String(review.getAttribute('aria-expanded')!=='true'));
+            },'secondary small live-ring-review');
+            review.setAttribute('aria-expanded',old?.querySelector('.live-ring-review')?.getAttribute('aria-expanded')||'false');
+            control.append(review);
+        }
+        control.append(btn);
+    }
+    old?.remove();
+    if (model.finished) root.querySelector('.battle-result-content h2')?.after(control);
+    else root.append(control);
+}
+
+function markOption(btn,model,index) {
+    const chosen=model.pick===index;
+    btn.className=(chosen && !model.pending?'primary':'secondary')+' small';
+    if (chosen && model.pending) btn.classList.add('is-pending');
+    btn.setAttribute('aria-pressed',String(chosen));
+}
+
+export function syncSpectatorBar(root,model,cb) {
+    if (!root) return;
+    const old=root.querySelector('.open-ring-spectator-bar');
+    if (!model) {old?.remove();return;}
+    const ai=!!model.ringId && !model.helping;
+    const handActive=!model.ringId && model.options?.length;
+    const key=ai?[model.ringId,model.turn,model.joinable].join(':'):JSON.stringify([model.key,model.ringId,model.turn,model.title,model.signal,model.recap,model.again,model.leave,model.joinable,model.joined,model.options,model.summary,
+        handActive?null:[model.hint,model.pick]]);
+    const selection=handActive?JSON.stringify([model.hint,model.pick,model.pending]):'';
+    if (old?.dataset.key===key) {
+        // Acknowledgements can arrive between finger down and up on a different
+        // card. Keep the same buttons, focus and scroll position for this hand.
+        if (handActive && old.dataset.selection!==selection) {
+            const hint=old.querySelector('.open-ring-spectator-info small');
+            hint.textContent=model.hint;
+            hint.classList.toggle('live-ring-notice',model.pending);
+            old.querySelectorAll('.live-ring-options button').forEach(btn=>markOption(btn,model,Number(btn.dataset.index)));
+            old.dataset.selection=selection;
+        }
+        return;
+    }
+    const bar=el('aside','open-ring-spectator-bar '+(ai?'ai-ring-watch':'live-ring-watch'));
+    // Let focused buttons handle Enter/Space before the world controller
+    // treats them as keyboard commands for the second local player.
+    if (!ai && !model.helping) bar.onkeydown=bar.onkeyup=event=>{
+        if (event.key==='Enter' || event.key===' ') event.stopPropagation();
+    };
+    bar.dataset.key=key;
+    bar.dataset.selection=selection;
+    if (ai) {
+        bar.append(el('strong','','AI 切磋'),button('喝彩',cb.cheer,'secondary small'),button('帮一回合',()=>cb.help(model,'ask'),'secondary small'));
+        if (model.joinable) bar.append(button('一起打',()=>cb.join(model.ringId),'primary small'));
+    } else {
+        const act=action=>model.helping?cb.help(model,action):cb.act(model,action);
+        const hint=el('small',model.pending?'live-ring-notice':'',model.hint);
+        hint.setAttribute('role','status');
+        bar.append(el('div','open-ring-spectator-info',el('strong','',model.title),liveSummary(model.summary),
+            model.signal?el('b','live-ring-signal',model.signal):null,model.hint?hint:null));
+        if (!model.helping && model.joinable) bar.append(button('踏入法阵',()=>act('join'),'primary small'));
+        if (model.recap) {
+            bar.classList.add('is-recap');
+            const actions=el('div','open-ring-spectator-actions');
+            if (model.again) actions.append(button(model.again,()=>act('again'),'primary small'));
+            actions.append(button(model.leave,()=>act('leave'),'secondary small'));
+            bar.append(actions);
+        } else if (model.helping) bar.append(createCloseButton(()=>act('leave'),'结束帮忙'));
+        else if (model.joined) bar.append(button('离阵',()=>act('leave'),'secondary small'));
+        else bar.append(createCloseButton(()=>act('close'),'收起观战'));
+        if (model.options.length) {
+            const hand=el('div','live-ring-options');
+            model.options.forEach((name,i)=>{
+                if (!name) return;
+                const btn=button(name,()=>act(i+1));
+                btn.dataset.index=String(i+1);
+                markOption(btn,model,i+1);
+                hand.append(btn);
+            });
+            bar.append(hand);
+        }
+    }
+    if (old) old.replaceWith(bar);
+    else root.append(bar);
 }
 
 /**
@@ -18,22 +121,22 @@ export function createOpenRingCommandPopover(ringUi, cb, { disabled = false } = 
     const glyph = el('span', 'battle-chat-icon');
     glyph.setAttribute('aria-hidden', 'true');
     glyph.innerHTML = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h18a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H13l-7 5v-5a4 4 0 0 1-3-4V8a4 4 0 0 1 4-4Z"/><circle cx="16" cy="14" r="7"/><path d="M13 12v.5m6-.5v.5m-6 4q3 3 6 0"/></svg>';
-    const tag = el('span', 'open-ring-chat-badge', ringUi.listening ? '听' : (ringUi.lang === 'zh' ? '中' : 'EN'));
+    const tag = el('span', 'open-ring-chat-badge', ringUi.listening ? '听' : (ringUi.lang === 'zh' ? '中' : ringUi.lang.toUpperCase()));
     const trigger = el('summary', 'secondary open-ring-chat-trigger', glyph, tag);
-    const label = ringUi.lang === 'zh' ? '双语指令与伙伴协作' : '外语指挥与伙伴协作';
+    const label = tr('战斗口令');
     trigger.setAttribute('aria-label', label);
     trigger.title = label;
 
     const menu = el('div', 'battle-chat-menu open-ring-popover-menu');
-    menu.append(el('small', '', ringUi.lang === 'zh'
-        ? '点击或说出中文暗号，AI 伙伴会听懂并配合出牌。'
-        : '点击或开口说英文短语，AI 伙伴会回应并按战术配合出牌。'));
+    menu.append(el('small', '', '点口令指挥伙伴。开放助战时，同岛玩家也能看到口令。'));
 
     for (const cmd of ringUi.commands || []) {
-        const primary = ringUi.lang === 'zh' ? cmd.zh : cmd.en;
-        const hint = ringUi.lang === 'zh' ? cmd.zhHint : cmd.enHint;
+        const primary = el('span', 'open-ring-cmd-main');
+        primary.lang = ringUi.lang;
+        primary.textContent = cmd[ringUi.lang];
+        const hint = ringCommandHint(cmd,ringUi.lang,tr);
         const btn = button(
-            [el('span', 'open-ring-cmd-main', primary), el('small', 'open-ring-cmd-hint', hint)],
+            [primary, el('small', 'open-ring-cmd-hint', hint)],
             () => {
                 cb.sendCommand?.(cmd.id);
                 panel.open = false;
@@ -51,7 +154,7 @@ export function createOpenRingCommandPopover(ringUi, cb, { disabled = false } = 
         const micIcon = el('span', 'open-ring-mic-icon');
         micIcon.setAttribute('aria-hidden', 'true');
         micIcon.innerHTML = '<svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="6" height="9.5" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.8M7.5 17.8h5"/></svg>';
-        const micLabel = ringUi.listening ? '聆听中…' : (ringUi.lang === 'zh' ? '语音暗号' : '语音指挥');
+        const micLabel = ringUi.listening ? '聆听中…' : '语音指挥';
         const mic = button(
             [micIcon, el('span', '', micLabel)],
             () => cb.toggleVoice?.(),
@@ -157,7 +260,7 @@ export function syncCompanionBar(hudRoot, companion, cb) {
         const titleText = companion.squadCount > 1
             ? `${companion.partner.name} +${companion.squadCount - 1}`
             : companion.partner.name;
-        const info = el('div', 'open-ring-companion-info', el('strong', '', titleText));
+        const info = el('div', 'open-ring-companion-info', el('strong', '', titleText+' · AI'));
         const actions = el('div', 'open-ring-companion-actions');
         const chatBtn = button(
             companion.chatOpen ? '收起' : '聊天',
@@ -165,7 +268,7 @@ export function syncCompanionBar(hudRoot, companion, cb) {
             `small open-ring-companion-btn${companion.chatOpen ? ' is-active' : ' primary'}`,
         );
         chatBtn.setAttribute('aria-expanded', String(!!companion.chatOpen));
-        actions.append(chatBtn);
+        actions.append(button('回家合练',()=>cb.activity?.('home'),'secondary small open-ring-companion-btn'),chatBtn);
         bar.append(info, actions);
         barSlot.replaceChildren(bar);
     }
@@ -264,7 +367,7 @@ export function syncWelcomeInviteBar(hudRoot, invite, cb) {
     const copy = el(
         'div',
         'open-ring-welcome-copy',
-        el('strong', '', invite.partner.name),
+        el('strong', '', invite.partner.name+' · AI'),
         el('span', 'open-ring-welcome-en', invite.line.text),
     );
     const actions = el(

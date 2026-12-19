@@ -189,7 +189,7 @@
 赢||win,winning,wins,won
 选择||choose,chooses,choosing,chose,chosen,quality,qualities,choice,choices,pick,picked,picking,picks,prime,primed,primes,priming,option,options,alternative,alternatives,selected,selection,selections,prize,prized,prizes,prizing
 搬运||carry,carried,carries,carrying
-保护||protect,protected,protecting,protects,keep,keeping,keeps,kept,security,securities,cover,covered,covering,covers,protection,protections
+保护||protect,shield,protected,protecting,protects,keep,keeping,keeps,kept,security,securities,cover,covered,covering,covers,protection,protections
 生活||live,lived,lives,living,life,lifes,livings
 爱||love,loved,loves,loving
 喜欢||like,liked,likes,liking
@@ -720,7 +720,7 @@
 左右||about,around,influence,influenced,influences,influencing,approximately
 广场,方||square,squared,squares,squaring
 权||weight,weighted,weighting,weights
-治疗||treat,treated,treating,treats,therapy,therapies
+治疗||treat,treated,treating,treats,therapy,therapies,heal
 现实||world,worlds,reality,realities,actual
 速度||rate,rated,rates,rating,speed,speeded,speeding,speeds
 面对||weather,weathered,weathering,weathers

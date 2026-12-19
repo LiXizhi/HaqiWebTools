@@ -7,7 +7,7 @@ import {
     updateLocationLabel as renderLocationLabel,
 } from '../views/adventure/view_hud.js';
 import { syncBattleFrame } from '../views/adventure/view_battle_layer.js';
-import { syncSpectatorBar, syncCompanionBar, syncWelcomeInviteBar } from '../views/adventure/view_open_ring.js';
+import { syncLiveHost, syncSpectatorBar, syncCompanionBar, syncWelcomeInviteBar } from '../views/adventure/view_open_ring.js';
 import * as W from '../adventure_world_core.js';
 import {tickCheckin} from '../adventure_checkin_core.js';
 import {regionAt} from '../adventure_island_layout_core.js';
@@ -377,6 +377,7 @@ export function createFrameLoopController({
         if(!scenePaused)social.step(Math.min(0.1,(now-(social.lastFrame||now))/1000),{view:fCtx.renderer.viewRect?.()});
         social.lastFrame=now;
         const onErrand=starCourier?.playing||starStroll?.playing;
+        ringCtrl?.live?.tick(now,!!(scenePaused||lp.active||onErrand||sceneFishing.active));
         if(!scenePaused)ringCtrl?.tick?.(now,dt,{deferWalkIn:onErrand});
         if(earthFrameStart){
             perf.record(phasePrefix+'social-frame',performance.now()-earthPhaseStart);
@@ -441,16 +442,24 @@ export function createFrameLoopController({
             });
             nodes.world.sceneViewportDirty=false;
         }
+        if(ringCtrl?.live)syncLiveHost(nodes.battle,ringCtrl.live);
         if(ringCtrl&&fCtx.stage==='world'&&!fCtx.panel&&!fCtx.dialog){
             const companion=sceneFishing.active?null:ringCtrl.companionUiModel?.();
             const welcome=companion||sceneFishing.active?null:ringCtrl.welcomeInviteUiModel?.();
-            syncSpectatorBar(nodes.hud,null,{});
-            syncCompanionBar(nodes.hud,companion,{
+            const guest=ringCtrl.live?.guestModel();
+            const ai=!ringCtrl.live?.ring&&!sceneFishing.active&&!onErrand&&!companion?.chatOpen?ringCtrl.spectateUiModel?.():null;
+            syncSpectatorBar(nodes.hud,guest||ai,{
+                act:(model,action)=>ringCtrl.live.act(model,action),
+                help:(model,action)=>ringCtrl.helpSpectated(model,action),
+                cheer:()=>ringCtrl.cheerNearRing(),
+                join:id=>ringCtrl.joinSpectated(id),
+            });
+            syncCompanionBar(nodes.hud,guest||ai?.helping?null:companion,{
                 toggleChat:force=>ringCtrl.toggleCompanionChat?.(force),
                 sendChat:(text,opts)=>ringCtrl.sendCompanionChat?.(text,opts),
                 activity:kind=>ringCtrl.runCompanionActivity?.(kind),
             });
-            syncWelcomeInviteBar(nodes.hud,welcome,{
+            syncWelcomeInviteBar(nodes.hud,guest||ai?.helping?null:welcome,{
                 accept:()=>ringCtrl.acceptWelcomeInvite?.(),
                 dismiss:()=>ringCtrl.dismissWelcomeInvite?.(),
             });

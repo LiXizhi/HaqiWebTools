@@ -17074,3 +17074,134 @@ Word · 回忆拼写||Word · Recall Spelling
 或多或少：每只风筝上，或多或少都有些花纹。||Huò duō huò shǎo means more or less. Every kite has some decoration, some more than others.
 轮到你选了。你喜欢菱形，还是燕子？||Your turn to choose. Which do you like, the diamond or the swallow?
 轻点风筝换个花样||Tap the kite to change its design
+
+# js/social/live_ring.js
+想再约？等{name}收奖回岛。||Want another round? Wait for {name} to collect the reward.
+和{name}一起赢得胜利！||You and {name} won!
+和{name}的战斗结束了||Your battle with {name} is over
+本次助战结束，下次再约！||That's it for now. See you next time!
+等{name}回应 · {enemy}||Waiting for {name} · {enemy}
+{name}邀你一起挑战{enemy}||{name} wants to fight {enemy} with you
+下一场 · {enemy}||Next up · {enemy}
+接受邀请||Accept
+再约一局||Play again
+取消邀请||Cancel invite
+婉拒||Decline
+等{name}入阵 · 现在行动由 AI 代选||Waiting for {name} to join · AI picks if you act now
+已为你留好助战席。||Your assist seat is reserved.
+本回合由 AI 出牌，等待入阵||AI plays this turn. Waiting to join.
+本次助战已结束，下次再约！||The assist is over. See you next time!
+没能开启下一场，先回岛休息吧。||Couldn't start another battle. Take a break on the island.
+{name}暂离 · AI 伙伴||{name} is away · AI companion
+{name}暂离，AI 先帮忙出牌。||{name} is away. AI will play for now.
+刚才的选择已过期，请重新选牌。||Your last choice expired. Pick a card again.
+离阵||Leave
+胜利！||Victory!
+战斗结束||Battle over
+施法中||Casting
+选牌中||Choosing cards
+本场已结束||This battle is over.
+未出手||Did not act
+选牌已收到，未出手||Card received, no action taken
+尝试捕获||Capture attempt
+法术||Spell
+（失误）|| (missed)
+（AI 代选）|| (AI pick)
+选牌已失效，AI 接手||Choice expired. AI took over.
+换牌没赶上||Change arrived too late
+选牌没赶上||Choice arrived too late
+这里走不通||The path is blocked
+换块空地，接着练这一阵。||Find a clear spot to retry this round.
+我在绕路，等我一下！||I’m taking the long way. Wait for me!
+我守着符文，等你过来！||I’ll wait for you on the rune!
+一起绕过去，在符文上会合！||Let’s go around and meet at the runes!
+换地也能保留已点亮的符文。||Lit runes stay lit if we move.
+走到空地，再点继续合练。||Walk to a clear spot and tap Resume.
+继续合练 · 第 {n} 阵||Resume · Round {n}
+换地继续||Move and resume
+回家合练||Practice at home
+和{partner}合练||Practice with {partner}
+{partner} · AI 伙伴||{partner} · AI partner
+练习幻影||Illusion
+结束合练||End practice
+集火||Focus
+再来一局||Play again
+一起回岛||Return together
+三次配合完成！||All three runes lit!
+记住了，就这样配合！||Got it! That’s our plan.
+下次入阵，受伤了我来治疗。||Next battle, I’ll heal you if you’re hurt.
+下次入阵，我先给你加护盾。||Next battle, I’ll shield you first.
+下次入阵，我们一起集火。||Next battle, let’s hit the same foe.
+一起站上符文！||Step onto the runes!
+等我们都到位，就约好了。||Once we’re both there, it’s a deal.
+最后一阵，你来指挥！||Last round! You lead.
+选一个开场战术，我来配合你。||Pick our opening move. I’ll follow.
+火球飞过来了，帮我挡一下！||Fireball! Block it for me!
+我快没血了，帮我一把！||I’m low on health. Help me!
+它露出破绽了，一起上！||An opening! Let’s attack together!
+正中目标，配合得漂亮！||Direct hit! Great teamwork!
+好险！火球被你挡住了。||You blocked it!
+好多了，换我掩护你。||Better! I’ve got your back.
+这里我守着！||I’ve got this one!
+再试一次，我等你。||Try again. I’ll wait.
+一起点亮法阵||Let’s light the circle
+收到，我来护盾！||I’ll shield you!
+收到，我来治疗！||I’ll heal you!
+收到，我来集火！||I’ll attack!
+点「护盾」和我配合。||Tap Shield to help me.
+点「治疗」和我配合。||Tap Heal to help me.
+点「集火」和我配合。||Tap Focus to help me.
+组队||Team up
+聊天||Chat
+一起打||Join fight
+AI 切磋||AI duel
+喝彩||Cheer
+帮一回合||Help once
+打Boss||Boss fight
+离队||Leave
+去钓鱼||Go fishing
+战斗口令||Battle commands
+点口令指挥伙伴。开放助战时，同岛玩家也能看到口令。||Tap a command. When you open the fight to helpers, others on the island can see it too.
+语音指挥||Voice command
+聆听中…||Listening…
+伙伴已就位 · 出牌入阵||Ready · Play a card
+伙伴赶来中…||On the way…
++ 呼唤附近伙伴入阵||+ Call a teammate
+开启护盾||Shield up!
+一起集火||Hit together!
+大招配合||Combo now!
+好帅的魔法||Nice spell!
+按小屋里练的来！||Just like we practiced!
+按小屋里练的，受伤我来治！||As planned, I’ll heal you if you get hurt!
+好，我来治疗！||I’ll heal you!
+交给我，我来保护你！||I’ll protect you!
+好，我也打这个敌人！||I’ll hit that one too!
+好，我来配合！||I’m with you!
+收到！马上给你加血！||Got it! I’ll heal you.
+明白！马上开护盾！||Got it! Shield up!
+好的！一起集火它！||Let’s hit it together!
+太棒了！准备大配合！||Great! Ready for a combo!
+哈哈，我们真默契！||We make a great team!
+收到，马上奶你！||I’ll heal you now!
+好好好，马上给你加血！||Okay, I’ll heal you!
+收到，冰盾套上！||Ice shield up!
+行，这回合我帮你挡！||I’ll block it this turn!
+行，我也打这只！||I’ll hit that one too!
+好嘞，咱俩一起集火它！||Let’s hit that one together!
+好呀，打一波连招！||Let’s do a combo!
+行，我帮你垫下伤害！||I’ll boost your next hit!
+哈哈漂亮！||Nice one!
+好强的一击！||What a hit!
+打中了！||A hit!
+好多了，谢谢！||Much better, thanks!
+有护盾，安心多了！||I feel safer with that shield!
+没关系，下回合再试！||It’s okay. Try again next turn!
+当心，它打得好痛！||Careful, that hurts!
+撑住，我来治疗！||Hang on, I’ll heal you!
+它在蓄力，我来保护你！||It’s charging. I’ll protect you!
+就差一下，我来！||One hit left. My turn!
+我来强化，你进攻！||I’ll boost you. You attack!
+陷阱留给你的大招！||I’ll save the trap for your big spell!
+你受伤了，要治疗吗？||You’re hurt. Need a heal?
+这回合怎么配合？||What’s our plan this turn?
+需要护盾就告诉我！||Tell me if you need a shield!

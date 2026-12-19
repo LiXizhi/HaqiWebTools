@@ -139,3 +139,12 @@ export function applyGoldenEnchantToCard(card, boostPct = 12) {
     }
     return next;
 }
+
+// Borrow native low-cost cards for this encounter only. Social snapshots sometimes
+// contain exclusively late-game spells, leaving both AI and visitors idle for turns.
+export function ringPartnerOpening(school,cards,healer=false) {
+    const first={fire:'Fire_SingleAttackWithDOT_Level1',ice:'Ice_SingleAttack_Level1',
+        storm:'Storm_SingleAttack_Level1',death:'Death_SingleAttack_Level1',life:'Life_SingleAttack_Level1'};
+    return [first[school],'Ice_GlobalShield',(school==='life'||healer)?'Life_SingleHealWithHOT_Level1':null]
+        .filter(key=>key && cards[key]).map(key=>({key,count:1}));
+}

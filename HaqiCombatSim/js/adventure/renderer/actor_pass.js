@@ -599,6 +599,7 @@ export function createActorPass({
         lastPetTime = time;
 
         for (const peer of remotePlayers) {
+            if (openRingScene?.activePlayerRing?.helperId===peer.id || openRingScene?.visibleRings?.some(r=>r.live && (r.hostId===peer.id || r.helperId===peer.id))) continue;
             if (
                 !title
                 && peer.position.x >= viewRect.x - 80

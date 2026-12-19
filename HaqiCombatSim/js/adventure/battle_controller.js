@@ -488,6 +488,8 @@ export function createBattleController({
             const previous = nextBattlePointer(currentBattle);
             const turn = currentBattle.turn;
             const tacticsPractice = nowCtx.tacticsPractice;
+            const live = currentBattle.openWorldRing ? getOpenRing()?.live : null;
+            const assist = live?.assist(currentBattle);
             const round = currentBattle.redMushroom
                 ? { playback: captureBattlePresentation(currentBattle, () => islandSocial().playArena(decision)) }
                 : currentBattle.tacticsField
@@ -495,7 +497,7 @@ export function createBattleController({
                     : resolveRecordedBattleRound({
                           save: nowCtx.save,
                           battle: currentBattle,
-                          resolve: () => P.playPveRound(currentBattle, decision),
+                          resolve: () => P.playPveRound(currentBattle, decision, assist),
                           record: () => A.recordDecision(nowCtx.save, currentBattle.lastDecision || decision, currentBattle),
                           restore: checkpoint => P.restorePveBattle(nowCtx.assets.dataset, nowCtx.assets.content, checkpoint),
                       });
@@ -538,6 +540,7 @@ export function createBattleController({
                 entered: -1,
                 hand: hand.filter(h => (decision.pass || decision.capture || h.seq !== decision.seq) && !decision.discardSeqs?.includes(h.seq)),
             });
+            live?.resolved?.(currentBattle, turn, playback.events, assist);
             paintBattle();
             if (!currentBattle.redMushroom && !currentBattle.tacticsField) persist();
             if (currentBattle.finished) stopBattleChatVoice();
@@ -560,6 +563,7 @@ export function createBattleController({
             getWordLearning().clearConsumedWordAudio();
             spellSound.stopCast();
             ctx.setAnimation(null);
+            if (currentBattle.openWorldRing && currentBattle.finished) getOpenRing()?.live?.playbackEnded?.(currentBattle);
             if (currentBattle.redMushroom && !currentBattle.finished && !localPlay().active) {
                 arenaPickClock.start(currentBattle.resolved.redMushroom.pickMs);
             }
@@ -602,7 +606,8 @@ export function createBattleController({
                 speech.clear(e.caster);
                 speech.say(e.caster, companionText, { duration: 3500 });
             }
-            const text = e.type === 'speak' ? '' : companionText || eventLabel(e, currentBattle, ctx.assets);
+            const pilot = currentBattle.openWorldRing ? getOpenRing()?.live?.pilot : null;
+            const text = e.type === 'speak' ? '' : companionText || eventLabel(e, currentBattle, ctx.assets, pilot);
             if (text || e.type === 'speak') setCastAnnouncement(nodes.battle, text);
         }
         a.statusFeedback = a.statusFeedback.filter(change => now - change.start < 700);

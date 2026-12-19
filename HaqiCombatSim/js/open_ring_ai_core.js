@@ -153,6 +153,9 @@ export function pickOpenRingAllyAction(arena, unit, squadIntent = null) {
     });
     const livingEnemies = (arena.sides.far || []).filter(isAlive);
 
+    // A home rehearsal belongs to the partner who practiced it. Other allies
+    // still read the board and can change course after the first ally acts.
+    if (squadIntent?.allyId && squadIntent.allyId!==unit.id) squadIntent=null;
     const intent = typeof squadIntent === 'string' ? squadIntent : squadIntent?.intent;
     const focusTargetId = typeof squadIntent === 'object' ? squadIntent?.targetId : null;
 
@@ -160,7 +163,7 @@ export function pickOpenRingAllyAction(arena, unit, squadIntent = null) {
     if (intent === 'heal' && hero && isAlive(hero)) {
         const injured = [...arena.sides.near].filter(isAlive).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
         const healTarget = hero.hp < hero.maxHp ? hero : injured[0];
-        if (healTarget) {
+        if (healTarget && healTarget.hp<healTarget.maxHp) {
             const healPick = castable.find(h => {
                 const card = arena.resolved.cards[h.key];
                 return isHealCard(card) && validTargets(arena, unit, card).some(t => t.id === healTarget.id);
@@ -169,7 +172,7 @@ export function pickOpenRingAllyAction(arena, unit, squadIntent = null) {
         }
     }
 
-    if (intent === 'shield' && hero && isAlive(hero)) {
+    if (intent === 'shield' && hero && isAlive(hero) && !unitHasPositiveShield(arena,hero)) {
         const shieldPick = castable.find(h => {
             const card = arena.resolved.cards[h.key];
             return isProtectionCard(arena, card) && validTargets(arena, unit, card).some(t => t.id === hero.id || t.id === unit.id);

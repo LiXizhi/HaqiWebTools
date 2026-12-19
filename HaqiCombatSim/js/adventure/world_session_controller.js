@@ -72,7 +72,7 @@ export function createWorldSessionController({
         timeScroll=null;
     }
 
-    async function openHomePanel({starterRoom=false,offerStarterRoom=false}={}){
+    async function openHomePanel({starterRoom=false,offerStarterRoom=false,practice=false}={}){
         const {stage,assets,world,renderer,roleStore,setPanel}=getContext();
         if(stage!=='world')return;
         localPlay().closeAll();
@@ -83,7 +83,10 @@ export function createWorldSessionController({
         try{
             const {openHomeSystem}=await import('../home/home_session_controller.js');
             if(ticket!==homeTicket||getContext().panel!=='home')return;
+            const partner=!localPlay().active?openRing?.()?.homePartner?.():null;
             const view=await openHomeSystem({
+                partner,practice,
+                onPlan:(id,intent)=>openRing?.()?.rememberHomePlan?.(id,intent),
                 root:nodes.overlay,
                 close,
                 starterRoom,
@@ -91,7 +94,7 @@ export function createWorldSessionController({
                 cloud:getContext().cloudClient,
                 assetMode:assets.mode,
                 loadingAssets:assets,
-                warmHero:()=>Promise.all([getContext().save,localPlay().second].filter(Boolean).map(hero=>assets.hero.ensure(assets.hero.appearance(hero,{mounted:false})))),
+                warmHero:()=>Promise.all([getContext().save,localPlay().second,partner?.profile].filter(Boolean).map(hero=>assets.hero.ensure(assets.hero.appearance(hero,{mounted:false})))),
                 drawTree:(ctx,x,y,size,variant)=>assets.environmentArt?.draw(ctx,'campTrees',['tallPine','layeredPine','cypressPine','blossomTree'][variant%4],x-size*.56,y-size*1.06,size*1.12,size*1.08),
                 drawHero:(ctx,hero,x,y,time,moving,scale,options)=>assets.hero.drawSave(ctx,hero,x,y,time,moving,scale,options),
                 onScene:active=>{

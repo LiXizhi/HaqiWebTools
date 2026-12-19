@@ -1,3 +1,4 @@
+import {liveRingBadge} from './live_ring_core.js';
 import {trailBadge} from './star_trail_pair_core.js';
 import {facingToward} from './hero_pose_core.js';
 
@@ -34,6 +35,9 @@ export function createRemotePresence() {
         if (typeof row.name === 'string') peer.profile.name = row.name.slice(0, 80);
         if (row.appearance && typeof row.appearance === 'object') {
             Object.assign(peer.profile, presenceAppearance(row.appearance));
+            const ring = liveRingBadge(row.appearance.ring);
+            if (ring) peer.profile.ring = ring;
+            else delete peer.profile.ring;
             const badge = trailBadge(row.appearance.trail);
             if (badge) peer.profile.trail = badge;
             else delete peer.profile.trail;

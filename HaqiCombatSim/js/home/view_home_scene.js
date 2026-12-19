@@ -1,4 +1,5 @@
 // home/view_home_scene.js — 家园主视图组装、顶栏与抽屉绑定、渲染调度与生命周期。
+import {syncHomeLink} from './view_home_link.js';
 import { createMotionTrail } from '../adventure_motion_effects.js';
 import { createFrameMeter, createFramePacer } from '../frame_meter_core.js';
 import { createHeroActor } from '../hero_pose_core.js';
@@ -402,6 +403,8 @@ export function createHomeView(root, cb) {
             return;
         }
         body.classList.toggle('is-building', !!next.build);
+        body.classList.toggle('is-linking',!!next.link);
+        syncHomeLink(stage,next,cb,()=>model);
         const starterBlanket = body.querySelector('.home-starter-blanket');
         if (starterBlanket) {
             starterBlanket.hidden = !next.starterBlanket || Boolean(body.dataset.drawer);

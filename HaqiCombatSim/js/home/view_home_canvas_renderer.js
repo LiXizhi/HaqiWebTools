@@ -1,4 +1,5 @@
 // home/view_home_canvas_renderer.js — 家园 2D 画布帧渲染调度（地形、建筑分组与屋顶遮挡、角色与宠物排序绘制）。
+import {drawHomeLink,drawLinkEffects} from './view_home_link.js';
 import { drawMotionTrail, motionStyle } from '../adventure_motion_effects.js';
 import { buildingItem, buildingBounds, buildingWallFeet } from '../home_building_core.js';
 import { footprint } from '../home_core.js';
@@ -66,7 +67,7 @@ export function paintHomeSceneFrame({
         if (now - summonEffects[i].since >= 1200) summonEffects.splice(i, 1);
     }
     const sceneActive = Boolean(
-        model.hero?.moving ||
+        model.link || model.hero?.moving ||
             model.secondHero?.moving ||
             model.destination ||
             gesture ||
@@ -243,6 +244,7 @@ export function paintHomeSceneFrame({
 
     drawHomeSpawnPortal(ctx, { project, scale, sec, r, reducedMotion, portal, hits });
 
+    if (curModel.link) drawHomeLink(ctx,curModel.link,project,scale,sec,reducedMotion);
     const actors = (curModel.pets || []).filter(
         p => Math.abs(p.x - curModel.camera.x) < r.width / scale / 2 + 3 && Math.abs(p.y - curModel.camera.y) < r.height / scale / 2 + 3,
     );
@@ -303,6 +305,7 @@ export function paintHomeSceneFrame({
         ctx.restore();
     }
 
+    if (curModel.link) drawLinkEffects(ctx,curModel,cb.drawLinkMonster,project,scale,sec,reducedMotion,r);
     drawHomeBuildOverlays(ctx, {
         r,
         scale,
@@ -325,7 +328,7 @@ export function paintHomeSceneFrame({
 
     const wish = curModel.wish;
     const pet = wish && actors.find(p => p.id === wish.petId);
-    bubble.hidden = !pet || curModel.quiet;
+    bubble.hidden = !!curModel.link || !pet || curModel.quiet;
     if (pet && !curModel.quiet) {
         const p = activeGesture?.moved && activeGesture.hit?.kind === 'pet' && activeGesture.hit.id === pet.id ? petDragPoint(activeGesture) : project(pet.x, pet.y);
         bubble.classList.toggle('is-collapsed', !wish.expanded);

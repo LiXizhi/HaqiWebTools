@@ -61,6 +61,27 @@ flowchart TB
     Field --> Paths["scene_navigation_controller · 现有角色寻路"]
     Loop -->|散步或送件时暂缓自动入场| Plaza["open_ring_controller · 广场战圈"]
     Plaza -->|避开活动中的战圈| Field
+    Plaza <-->|观战和临时助战| LiveRing["social/live_ring · 申请、确认、退出"]
+    LiveRing <-->|选牌 4.5 秒未刷新后发出暂离标识，释放席位，旧选择不重发| Presence
+    LiveRing -->|有战报且无手牌的施法与收奖画面，暂停刷新后保留 45 秒| Presence
+    LiveRing <-->|回岛后才开放再约，独立计时 45 秒，邀请不续期| Presence
+    LiveRing -->|原队友双方同意后按本地营地进度复核对手| Plaza
+    Plaza -->|复用正式遭遇入口和新战斗检查点| NextEncounter["scene_navigation_controller.interact"]
+    NextEncounter -->|新局用独立编号为原助战者短时留座| LiveRing
+    LiveRing --> LiveCore["live_ring_core · 字段校验、手牌选项与可见战况"]
+    LiveRing -->|行动前读取最新候选| LiveRound["battle_controller.playRound"]
+    LiveRound --> PveRound["combat_pve_core · 行动时复核，战报只留实际出牌"]
+    LiveRound -->|记录成功后立即同步施法，播放结束时同步胜负| LiveRing
+    Plaza -->|随行 AI 伙伴| HomeSession["home/home_session_controller · 小屋合练"]
+    HomeSession -->|以当前空地重新寻路| HomeLink["home_link_core · 符文、两人移动与镜头范围"]
+    HomeLink -->|换地时仅在本次家园访问内保留局次、轮次和失误数| HomeSession
+    HomeLink -->|第三阵双方到位时返回一次战术| HomeSession
+    HomeSession -->|显示确认前写入同一伙伴的开场约定和聊天记录| Plaza
+    HomeLink -->|按第二语言取符文口令| RingDialog["open_ring_dialogue_core · 口令、释义和识别"]
+    Plaza -->|约定、战术应答与施法短评| RingDialog
+    LiveRing -->|两端按本机学习语言显示指令和再约| RingDialog
+    HomeSession -->|合练口令正文遇见| Tree
+    Plaza -->|语音首选完整命中时提交一个目标词| Tree
     Courier --> CourierView["learning/view_star_courier · 取件和交付"]
     Courier --> Tree
     Loop --> Glow["renderer/star_courier_pass · 本地星光尾迹"]

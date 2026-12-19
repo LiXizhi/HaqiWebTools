@@ -1,4 +1,5 @@
 // home/home_session_controller.js — 家园系统主控制器（目录与地块加载、建造编辑、双人移动与生命周期）。
+import {createHomeLink,homeLinkLayout,homeLinkFrame} from '../home_link_core.js';
 import { homeDrawingChange } from '../home_drawing_core.js';
 import { homeCountingArea } from '../home_counting_core.js';
 import { createHomeLanguageGame } from './home_language_game.js';
@@ -51,7 +52,7 @@ import { createHomeSpellSummonController } from './home_spell_summon_controller.
 
 const directories=new Map();
 export async function primeHomeDirectory(cloud,role){if(!cloud?.owner||!role)return;const key=homeScope(cloud.owner,role);try{directories.set(key,await cloud.homeRead(`homes/${role}/index.json`,{refresh:true})||{version:1,entries:{}});}catch{directories.delete(key);}}
-export async function openHomeSystem({root,getContext,close,cloud,starterRoom=false,offerStarterRoom=false,assetMode='cdn',loadingAssets,warmHero=()=>{},drawHero,drawTree,onScene=()=>{},catalog:providedCatalog,store:providedStore,voice:providedVoice,practiceVoiceFactory,initialHomeId,initialCategory,initialPosition={x:0,y:0}}){
+export async function openHomeSystem({root,getContext,close,cloud,partner=null,practice=false,onPlan=()=>{},starterRoom=false,offerStarterRoom=false,assetMode='cdn',loadingAssets,warmHero=()=>{},drawHero,drawTree,onScene=()=>{},catalog:providedCatalog,store:providedStore,voice:providedVoice,practiceVoiceFactory,initialHomeId,initialCategory,initialPosition={x:0,y:0}}){
  const context=getContext(),scope=homeScope(context.owner,context.roleId),store=providedStore||createHomeStore(scope);
  let entering=false,entryTicket=0,retryEntry=null,retrying=null;
  let spellEpoch=0;let showRoofs=true;
@@ -186,7 +187,34 @@ export async function openHomeSystem({root,getContext,close,cloud,starterRoom=fa
  });
  const {summon,choose,drainPractice,record,finish}=spellCtrl;
 
+ let link=null, linkGame=0, linkResume=null;
+ const linkMonster=partner?(Object.values(context.content?.monsters||{}).find(m=>m.name===partner.lastMonster)||context.content?.monsters?.['fire-scout']):null;
+ function startLink(){
+  if(!partner||duo()||entering||build||selection||!home||pending)return;
+  const objects=currentObjects();
+  const tiles=homeLinkLayout(hero,objects,catalog.items,home.seed);
+  if(!tiles){status='附近太挤了，找一块宽敞的空地再试。';emit();return;}
+  stopInput(0);
+  wish=null;
+  link=createHomeLink({partner:partner.profile,hero,tiles,objects,catalog:catalog.items,seed:home.seed,
+   game:linkGame,resume:linkResume,lang:lang(),lastMonster:partner.lastMonster});
+  if(!linkResume)linkGame++;
+  linkResume=null;
+  status='';
+  emit();
+ }
  view=createHomeView(root,{
+  startLink,
+  stopLink:()=>{link=null;emit();},
+  relocateLink:()=>{
+   const checkpoint=link?.checkpoint();
+   if(!checkpoint)return;
+   linkResume=checkpoint;
+   link=null;
+   status='走到空地，再点继续合练。';
+   emit();
+  },
+  pickRune:id=>{link?.choose(id);emit();},
   languageGame:()=>languageGame.open(),
   starterBlanket:()=>{
    if(selection?.starterBlanket){selection=null;preview=null;build=false;showRoofs=true;status='';emit();return;}
@@ -199,12 +227,19 @@ export async function openHomeSystem({root,getContext,close,cloud,starterRoom=fa
   starterLamp:requestStarterLamp,
   initialCategory,
   drawHero,
+  drawLinkMonster:loadingAssets?.drawMonster,
   drawTree,
-  walk:p=>{if(pointerOwner()){secondPath=[];secondDestination=p;}else{walkPath=[];destination=p;}},
+  walk:p=>{if(link)return;if(pointerOwner()){secondPath=[];secondDestination=p;}else{walkPath=[];destination=p;}},
   stopWalk:()=>{if(pointerOwner()){secondPath=[];secondDestination=null;secondHero={...secondHero,moving:false};}else{walkPath=[];destination=null;hero={...hero,moving:false};}emit();},
-  mode:value=>{if(!!value!==build)showRoofs=!value&&home?.id!==STARTER_ROOM_ID;if(!value)spellEpoch++;build=!!value;if(!build||selection?.starterBlanket){selection=null;preview=null;}emit();},
+  mode:value=>{link=null;if(!!value!==build)showRoofs=!value&&home?.id!==STARTER_ROOM_ID;if(!value)spellEpoch++;build=!!value;if(!build||selection?.starterBlanket){selection=null;preview=null;}emit();},
   step:dt=>{
    if(entering||!home)return;
+   if(link){
+    const plan=link.step(dt);
+    if(plan)onPlan(partner.profile.id,plan);
+    emit();
+    return;
+   }
    if(duo())scale=homeDuoScale([hero,secondHero],scale,view.size);
    pads.poll(performance.now());
    if(typing())clearInput();
@@ -272,7 +307,7 @@ export async function openHomeSystem({root,getContext,close,cloud,starterRoom=fa
   practiceTemplate:templateId=>{select('template-'+templateId);view.openSummon();},
   select,
   practice:(itemId,color='')=>{select(itemId,color);view.openSummon();},
-  tap,
+  tap:(hit,p)=>!link && tap(hit,p),
   drop,
   hover,
   rotate,
@@ -333,7 +368,12 @@ export async function openHomeSystem({root,getContext,close,cloud,starterRoom=fa
   }
   return {petId,language:lang(),...petWish(petId,round++,catalog.items,lang()),expanded,until:Date.now()+22000};
  }
- function emit(){if(wish&&wish.language!==lang())wish=currentPetWish(wish.petId,wish.expanded);if(valid())view.render({languageAnchors:languageGame.positionAnchors(),languageCount:languageGame.countOverlay(),languageChoices:languageGame.choiceIds(),history:editHistory.state(),showRoofs,hero,secondHero:duo()?secondHero:null,secondSave:getContext().secondSave,pointerOwner:pointerOwner(),destination,heroSave:getContext().save,build,home,homes,guests,catalog,practiceItems:TEMPLATE_PRACTICE,objects:currentObjects(),pets,petBag,camera,scale,status,selection,preview,candidates,quiet,wish,translation,unsaved:!!pending,starterBlanket:canPlaceStarterBlanket(),starterLamp:canRequestStarterLamp(),blockedPetId:petCtrl.blockedPetId(),lang:lang(),assetMode});}
+ function emit(){if(wish&&wish.language!==lang())wish=currentPetWish(wish.petId,wish.expanded);if(valid())view.render({
+  linkMonster,linkResume,
+  partner:!duo()&&!selection&&!pending&&!entering?partner?.profile:null,
+  link:link?{...link.state,cue:link.cue()}:null,
+  languageAnchors:languageGame.positionAnchors(),languageCount:languageGame.countOverlay(),languageChoices:languageGame.choiceIds(),history:editHistory.state(),showRoofs:link?false:showRoofs,hero:link?.state.hero||hero,secondHero:duo()?secondHero:link?.state.guest,secondSave:duo()?getContext().secondSave:partner?.profile,pointerOwner:pointerOwner(),destination,heroSave:getContext().save,build,home,homes,guests,catalog,practiceItems:TEMPLATE_PRACTICE,objects:currentObjects(),pets,petBag,
+  ...(link?homeLinkFrame(hero,link.state,view.size):{camera,scale}),status,selection,preview,candidates,quiet,wish,translation,unsaved:!!pending,starterBlanket:canPlaceStarterBlanket(),starterLamp:canRequestStarterLamp(),blockedPetId:petCtrl.blockedPetId(),lang:lang(),assetMode});}
  function error(e){if(!valid())return;status=pending?'未保存：本机存储写入失败，请重试保存。':e.message||'操作未完成，请重试';emit();}
  function retrySave(){
   check();if(retrying)return retrying;const job=pending;if(!job)return Promise.resolve();pending=null;
@@ -372,7 +412,7 @@ export async function openHomeSystem({root,getContext,close,cloud,starterRoom=fa
   pets=homeResidentPets(records,saved).map(pet=>{const old=previous.get(pet.id);return {...describe(pet),...saved[pet.id],...(old&&old.homeId===home.id?{x:old.x,y:old.y,activity:old.activity,until:old.until,targetId:old.targetId}:{}),homeId:home.id};});
   petBag=Object.values(records).filter(p=>!Object.hasOwn(saved,p.id)).map(describe);
  }
- async function enter(row){check();spellEpoch++;await mutation.catch(()=>{});check();if(pending)throw Error('请先重试保存未完成的操作');
+ async function enter(row){check();link=null;linkResume=null;spellEpoch++;await mutation.catch(()=>{});check();if(pending)throw Error('请先重试保存未完成的操作');
   editHistory.clear();const ticket=++entryTicket;const checkEntry=()=>{check();if(ticket!==entryTicket)throw Error('家园加载已取消');};entering=true;retryEntry=row;showLoading({phase:'assets',message:'正在读取家园地块…'});
   try{loadTicket++;await voice.cancel();checkEntry();recording=null;selection=null;preview=null;wish=null;petCtrl.resetPetFurnitureVisit();pets=[];for(const key of Object.keys(parts))delete parts[key];
   if(row.cloudOnly){if(!remote)throw Error('请先登录');await remote.download(row);checkEntry();}
@@ -381,14 +421,16 @@ export async function openHomeSystem({root,getContext,close,cloud,starterRoom=fa
   if(ticket!==entryTicket||!valid())return;
   await warmHero();await view.prepare({isCurrent:()=>valid()&&ticket===entryTicket,onProgress:showLoading});
   if(ticket!==entryTicket||!valid())return;
-  entering=false;loading.hide();const practiceHomeId=home.id;
+  entering=false;loading.hide();
+  emit();
+  const practiceHomeId=home.id;
   void drainPractice(practiceHomeId).catch(e=>{
    if(!valid()||ticket!==entryTicket||home?.id!==practiceHomeId)return;
    pending=()=>drainPractice(practiceHomeId);error(e);
   });
   }catch(e){if(ticket===entryTicket&&valid())showLoading({phase:'error',message:e.message||'家园暂时未能加载，请重试。'});}
  }
- async function back(){spellEpoch++;await mutation.catch(()=>{});check();if(pending)throw Error('请先点击重试保存');await saveVisit(true);await voice.cancel();loadTicket++;onScene(false);clearInput();secondDestination=null;secondPath=[];destination=null;walkPath=[];home=null;editHistory.clear();for(const key of Object.keys(parts))delete parts[key];pets=[];selection=null;preview=null;wish=null;await list();}
+ async function back(){link=null;linkResume=null;spellEpoch++;await mutation.catch(()=>{});check();if(pending)throw Error('请先点击重试保存');await saveVisit(true);await voice.cancel();loadTicket++;onScene(false);clearInput();secondDestination=null;secondPath=[];destination=null;walkPath=[];home=null;editHistory.clear();for(const key of Object.keys(parts))delete parts[key];pets=[];selection=null;preview=null;wish=null;await list();}
  async function loadChunks(){if(!home||!valid())return;const ticket=++loadTicket,id=home.id,{width,height}=view.size,keys=visibleChunkKeys(camera,width,height,scale).map(k=>`chunk:${k}`);const values=await Promise.all(keys.map(k=>remote?remote.loadPart(home,k):store.read(id,k)));if(ticket!==loadTicket||home?.id!==id||!valid())return;for(const k of Object.keys(parts))if(k.startsWith('chunk:')&&!keys.includes(k))delete parts[k];keys.forEach((k,i)=>{parts[k]=values[i];});if(walkPath.length&&destination)navigate(destination,0);if(secondPath.length&&secondDestination)navigate(secondDestination,1);emit();}
 
  function select(itemId,color='',fromInventory=false){
@@ -557,7 +599,7 @@ export async function openHomeSystem({root,getContext,close,cloud,starterRoom=fa
  function dispose(){if(dead)return;languageGame.close();clearInput();window.removeEventListener('keydown',keyDown,true);window.removeEventListener('keyup',keyUp,true);window.removeEventListener('blur',clearInput);document.removeEventListener('visibilitychange',clearInput);const finalVisit=saveVisit(true);window.removeEventListener('pagehide',pageExit);document.removeEventListener('visibilitychange',visibility);dead=true;entryTicket++;loading.dispose();onScene(false);clearInterval(timer);abort.abort();loadTicket++;void voice.cancel();view.dispose();void Promise.allSettled([mutation,finalVisit]).then(()=>store.close()).catch(()=>{});}
  try{
   status='家园自动保存到本机，云端同步由你手动开启。';
-  if(starterRoom)await enterStarterRoom();
+  if(starterRoom){await enterStarterRoom();if(practice)startLink();}
   else if(offerStarterRoom)await ensureStarterRoom();
   if(!home){await list();if(initialHomeId)await enter({id:initialHomeId});}
  }catch(e){error(e);}

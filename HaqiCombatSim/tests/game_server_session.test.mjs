@@ -332,3 +332,120 @@ test('public trail emblems retry after a rate drop, expire on room change, and n
         assert.equal(f.client.trailRoom('haqi:town'),null);
     } finally {f.client.stop();}
 });
+
+test('临时助战申请绑定当前分线和本人，换岛不携带卡牌选择',async()=>{
+    const f=fixture();
+    try {
+        f.client.start();await settle();
+        const socket=welcome(f);
+        const room='haqi:camp',id=f.assignment.playerId;
+        const request={key:'duel',turn:2,host:'peer',pick:3};
+        assert.equal(f.client.wearRing(room,'other',request),false);
+        assert.equal(f.client.wearRing(room,id,{...request,pick:100}),false);
+        assert.equal(f.client.wearRing(room,id,{...request,private:'omit'}),true);
+        f.client.tick();
+        assert.deepEqual(socket.sent.at(-1).appearance.ring,request);
+        socket.message({type:'joined',roomId:room,id:'peer',x:30,y:30,appearance:{ring:request}});
+        assert.equal(f.client.ringRoom(room).peers.length,1);
+        socket.message({type:'appear',roomId:room,id:'peer',appearance:{name:'甲'}});
+        assert.equal(f.client.ringRoom(room).peers.length,0);
+        f.setState({roomId:'haqi:ice'});
+        f.client.tick();
+        assert.equal(f.client.ringRoom(room),null);
+        assert.equal(f.client.wearRing(room,id,request),false);
+        assert.equal(socket.sent.at(-1).appearance.ring,undefined);
+    } finally { f.client.stop(); }
+});
+
+test('画面暂停仍发心跳时助战选牌到期，短暂保留回程标识，离阵立即清空',async()=>{
+    let now=0;
+    const f=fixture(undefined,{now:()=>now});
+    try {
+        f.client.start();await settle();
+        const socket=welcome(f);
+        const wear=b=>f.client.wearRing('haqi:camp',f.assignment.playerId,b);
+        const input={key:'duel',turn:1,host:'friend',pick:1,rev:2};
+        wear(input);f.client.tick();
+        now=5000;f.client.tick();
+        const away={key:'duel',turn:1,host:'friend',pick:0,away:true};
+        assert.deepEqual(socket.sent.at(-1).appearance.ring,away);
+        wear(null);f.client.tick();
+        assert.equal(socket.sent.at(-1).appearance.ring,undefined);
+        wear({...input,pick:0,again:'ice-scout'});f.client.tick();
+        now=12000;f.client.tick();
+        assert.deepEqual(socket.sent.at(-1).appearance.ring,away);
+        now=56000;socket.message({type:'relay',players:[]});f.client.tick();
+        assert.equal(socket.sent.at(-1).appearance.ring,undefined);
+    } finally {f.client.stop();}
+});
+
+test('战果广播不受选牌时限影响，更新邀请不续期，换局后恢复短时限',async()=>{
+    let now=0;
+    const f=fixture(undefined,{now:()=>now});
+    try {
+        f.client.start();await settle();
+        const socket=welcome(f);
+        const wear=b=>f.client.wearRing('haqi:camp',f.assignment.playerId,b);
+        const result={turn:2,helper:'friend',name:'小满',seat:1,pick:0,auto:true,hero:['pass'],ally:['idle']};
+        const final={key:'battle',turn:2,phase:'won',enc:'fire-scout',x:10,y:20,foe:[0,50],
+            near:[[10,10,0,'甲','fire'],[10,10,1,'乙','ice']],seat:1,helper:'friend',choices:[],ack:0,
+            result,after:{enc:'ice-scout',ready:false}};
+        function heartbeat(at) {
+            now=at;socket.message({type:'relay',players:[]});f.client.tick();
+            return socket.sent.filter(m=>m.type==='appear').at(-1).appearance.ring;
+        }
+        assert.equal(wear(final),true);
+        assert.deepEqual(heartbeat(0).after,final.after);
+        assert.deepEqual(heartbeat(6000)?.result,result);
+        now=42000;
+        wear({...final,after:{...final.after,ready:true}});
+        assert.equal(heartbeat(44999).after.ready,true);
+        assert.equal(heartbeat(45000),undefined);
+        wear({...final,key:'next',phase:'pick',result:null});
+        assert.equal(heartbeat(45001).after,undefined);
+        assert.equal(heartbeat(50000),undefined);
+        wear({key:'next',turn:2,host:'friend',pick:1});
+        assert.equal(f.client.ringRoom('haqi:camp').inputExpired,false);
+        assert.equal(heartbeat(56000).away,true);
+        assert.equal(f.client.ringRoom('haqi:camp').inputExpired,true);
+    } finally {f.client.stop();}
+});
+
+test('已锁定的施法和收奖前的战果可跨短暂挂起，不能提前再约或延长选牌时限',async()=>{
+    let now=0;
+    const f=fixture(undefined,{now:()=>now});
+    try {
+        f.client.start();await settle();
+        const socket=welcome(f);
+        const wear=badge=>f.client.wearRing('haqi:camp',f.assignment.playerId,badge);
+        const result={turn:1,helper:'friend',name:'小满',seat:1,pick:1,auto:false,hero:['pass'],ally:['cast','Ice_GlobalShield',0]};
+        const final={key:'duel',turn:1,phase:'won',enc:'fire-scout',x:10,y:20,foe:[0,50],
+            near:[[10,10,0,'甲','fire'],[10,10,1,'乙','ice']],seat:1,helper:'friend',choices:[],ack:0,result};
+        function heartbeat(at) {
+            now=at;socket.message({type:'relay',players:[]});f.client.tick();
+            return socket.sent.filter(m=>m.type==='appear').at(-1).appearance.ring;
+        }
+        const play={...final,phase:'play'};
+        for(const badge of [{...play,result:null},{...final,result:null},{...final,phase:'pick',turn:2,choices:[['Ice_GlobalShield',0]],ack:1}]) {
+            assert.equal(wear(badge),true);
+            assert.ok(heartbeat(now));
+            assert.equal(heartbeat(now+4500),undefined);
+        }
+        const start=now;
+        wear(play);
+        assert.deepEqual(heartbeat(start+6000)?.result,result);
+        wear(final);
+        for(const ms of [2000,6000,44000]) {
+            const waiting=heartbeat(start+6000+ms);
+            assert.deepEqual(waiting?.result,result);
+            assert.equal(waiting.after,undefined);
+        }
+        // Collection starts its own window even after a long read of the reward.
+        wear({...final,after:{enc:'ice-scout',ready:false}});
+        assert.equal(heartbeat(start+56000)?.after.enc,'ice-scout');
+        assert.equal(heartbeat(start+95000),undefined);
+        wear({...final,key:'different',phase:'lost',helper:'',result:{...result,pick:0,auto:true,away:true}});
+        assert.equal(heartbeat(now+6000)?.result.away,true);
+        assert.equal(heartbeat(now+39000),undefined);
+    } finally { f.client.stop(); }
+});

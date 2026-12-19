@@ -1,3 +1,4 @@
+import {LIVE_RECAP_MS,liveRingBadge} from './live_ring_core.js';
 import {trailBadge} from './star_trail_pair_core.js';
 // Browser IO only. Credentials/tickets live in closures and never in saves or URLs.
 import {createRemotePresence, presenceAppearance} from './adventure_presence_core.js';
@@ -24,11 +25,12 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
     let lastStatus = '', instanceId = null, requestedInstanceId = null;
     const listeners = new Set();
     const remote = createRemotePresence();
-    let sentAppearance = '', selfId = '', trail = null;
+    let sentAppearance = '', selfId = '', trail = null, ring = null, ringUntil = 0;
+    const inputLifetime = 4500;
     const emit = () => { for (const listener of listeners) listener(); };
     const status = value => { if (value !== lastStatus) { lastStatus = value; onStatus(value); emit(); } };
     function disconnect() {
-        remote.reset(); sentAppearance = ''; selfId = ''; trail = null;
+        remote.reset(); sentAppearance = ''; selfId = ''; trail = null; ring = null;
         generation++; clearTimeout(handshakeTimer); abort?.abort(); abort = null; connecting = false; online = false; instanceId = null;
         const previous = socket; socket = null; previous?.close();
     }
@@ -108,7 +110,7 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
                     // The next regular tick retries the latest state, never an obsolete move.
                     sentAppearance = '';
                 } else if (message.type === 'migrate' && online && Number.isSafeInteger(message.instanceId) && message.instanceId > 0) {
-                    trail = null;
+                    trail = null; ring = null;
                     remote.reset(room, assignment.playerId);
                     instanceId = message.instanceId; requestedInstanceId = instanceId; emit();
                 } else if (message.type === 'reject') {
@@ -152,18 +154,44 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
         if (online && socket?.readyState === 1) {
             try {
                 if (room !== state.roomId) {
-                    trail = null;
+                    trail = null; ring = null;
                     remote.reset(state.roomId);
                     socket.send(JSON.stringify({type: 'enterRoom', roomId: state.roomId, x: state.x, y: state.y})); room = state.roomId;
                 } else socket.send(JSON.stringify({type: 'move', x: state.x, y: state.y, facing: state.facing || 0}));
                 const appearance = presenceAppearance(state.appearance);
                 if (trail) appearance.trail = trail;
+                else if (ring && now()<ringUntil) appearance.ring = ring;
+                else if (ring?.host && now()<ringUntil+LIVE_RECAP_MS) {
+                    // A background tab may stop drawing while heartbeats run.
+                    // Keep only the return address, never a seat, vote or card.
+                    appearance.ring={host:ring.host,key:ring.key,turn:ring.turn,pick:0,away:true};
+                }
                 const serialized = JSON.stringify(appearance);
                 if (serialized !== sentAppearance) { socket.send(JSON.stringify({type: 'appear', appearance})); sentAppearance = serialized; }
             } catch { fail(generation, false, '游戏服发送失败'); }
         }
     }
     return {
+        ringRoom(roomId) {
+            if (project!=='haqi' || !online || room!==roomId || trail) return null;
+            const at=now();
+            return {selfId,instanceId,inputExpired:!!ring?.host && at>=ringUntil,
+                peers:remote.actors(room,at).filter(peer=>peer.profile.ring)};
+        },
+        wearRing(roomId, playerId, badge) {
+            if (!online || roomId!==room || playerId!==selfId || project!=='haqi') return false;
+            const next=liveRingBadge(badge);
+            // Once a pair has acted, their public result is read-only. A
+            // pick may include the previous result but still has live input.
+            const showingResult=next?.result && next.phase!=='pick' && !next.choices.length;
+            // Returning to the island starts a separate, fixed invitation
+            // window. Neither a vote nor a heartbeat may renew it.
+            if (!next?.after || !ring?.after || next.key!==ring.key) {
+                ringUntil=now()+(showingResult || next?.after ? LIVE_RECAP_MS : inputLifetime);
+            }
+            ring=next;
+            return !badge || !!ring;
+        },
         trailRoom(roomId) {
             if (!online || roomId !== room) return null;
             return {selfId, instanceId, peers:remote.actors(room, now()).filter(peer => peer.profile.trail)};

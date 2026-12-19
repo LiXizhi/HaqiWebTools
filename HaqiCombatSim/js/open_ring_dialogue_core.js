@@ -1,68 +1,100 @@
 // open_ring_dialogue_core.js — Bilingual squadmate dialogue selection, anti-repeat ring buffer & forgiving command parser.
+import { speechCode } from './locale_core.js';
+import { WORD_LANGUAGES, wordLanguage, normalizeWord } from './word_lexicon_core.js';
 import { createRng, hashSeed } from './rng_core.js';
 
 export const OPEN_RING_COMMANDS = Object.freeze([
     {
         id: 'heal',
         intent: 'heal',
+        ja: '回復して！',
+        ko: '치료해 줘!',
+        homeHint: '下次入阵，受伤了我来治疗。',
         en: 'Heal me!',
-        enHint: '给我加血',
+        hint: '给我加血',
         zh: '给我加血！',
-        zhHint: 'gěi wǒ jiāxuè · Heal me!',
-        words: { en: ['heal', 'help'], zh: ['加血'] },
+        pinyin: 'gěi wǒ jiāxuè',
+        practice: { en: 'heal', zh: '血', ja: '回復', ko: '치료해' },
     },
     {
         id: 'shield',
         intent: 'shield',
+        ja: '守って！',
+        ko: '지켜 줘!',
+        homeHint: '下次入阵，我先给你加护盾。',
         en: 'Shield up!',
-        enHint: '开启护盾',
+        hint: '开启护盾',
         zh: '开启护盾！',
-        zhHint: 'kāiqǐ hùdùn · Shield up!',
-        words: { en: ['shield', 'protect'], zh: ['护盾'] },
+        pinyin: 'kāiqǐ hùdùn',
+        practice: { en: 'shield', zh: '开', ja: '守って', ko: '지켜' },
     },
     {
         id: 'focus',
         intent: 'focus',
+        ja: '一緒に攻撃！',
+        ko: '같이 공격!',
+        homeHint: '下次入阵，我们一起集火。',
         en: 'Hit together!',
-        enHint: '一起集火',
+        hint: '一起集火',
         zh: '一起进攻！',
-        zhHint: 'yìqǐ jìngōng · Hit together!',
-        words: { en: ['hit', 'together', 'attack'], zh: ['一起', '进攻'] },
+        pinyin: 'yìqǐ jìngōng',
+        practice: { en: 'hit', zh: '进攻', ja: '攻撃', ko: '공격' },
     },
     {
         id: 'combo',
         intent: 'combo',
+        ja: '今だ、コンボ！',
+        ko: '지금 콤보!',
         en: 'Combo now!',
-        enHint: '大招配合',
+        hint: '大招配合',
         zh: '准备配合！',
-        zhHint: 'zhǔnbèi pèihé · Combo now!',
-        words: { en: ['combo', 'ready'], zh: ['配合'] },
+        pinyin: 'zhǔnbèi pèihé',
+        practice: { en: 'now', zh: '配合', ja: '今', ko: '지금' },
     },
     {
         id: 'cheer',
         intent: 'cheer',
+        ja: '見事な魔法！',
+        ko: '마법 최고!',
         en: 'Nice spell!',
-        enHint: '好帅的魔法',
+        hint: '好帅的魔法',
         zh: '好帅的魔法！',
-        zhHint: 'hǎo shuài de mófǎ · Nice spell!',
-        words: { en: ['nice', 'spell'], zh: ['魔法'] },
+        pinyin: 'hǎo shuài de mófǎ',
+        practice: { en: 'nice', zh: '好', ja: '見事', ko: '최고' },
     },
 ]);
 
-/** Resolve target foreign language for open-ring AI squadmates (defaults to natural English per user confirmation). */
-export function resolveOpenRingLanguage(save) {
-    const raw = save?.languageLearning?.target || 'en';
-    const normalized = String(raw).toLowerCase();
-    if (normalized === 'zh' || normalized === 'zh-cn') {
-        return { lang: 'zh', voiceLocale: 'zh-CN' };
-    }
-    return { lang: 'en', voiceLocale: 'en-US' };
+export function ringCommandHint(cmd,lang,translate) {
+    const hint = translate(cmd.hint);
+    return lang === 'zh' ? cmd.pinyin + ' · ' + hint : hint;
 }
+
+export function ringCommandLanguage(target) {
+    const lang = wordLanguage(String(target || '').toLowerCase());
+    return WORD_LANGUAGES.includes(lang) ? lang : 'en';
+}
+
+export function resolveOpenRingLanguage(save) {
+    const lang = ringCommandLanguage(save?.languageLearning?.target);
+    return { lang, voiceLocale: speechCode(lang) };
+}
+
+// Whitespace varies across speech engines. Only a full target phrase earns
+// practice credit, even when a synonym is enough to direct the squad.
+const phraseKey = text => normalizeWord(text).replace(/[\p{P}\s]/gu, '');
+export function spokenCommandWord(cmd, lang, text) {
+    return cmd?.[lang] && phraseKey(text) === phraseKey(cmd[lang]) ? cmd.practice[lang] : null;
+}
+
+const phrases = new Map(OPEN_RING_COMMANDS.flatMap(cmd =>
+    WORD_LANGUAGES.map(lang => [phraseKey(cmd[lang]), cmd])));
 
 /** Forgiving parser for spoken or typed tactical commands (English keywords, Chinese, and pinyin). Never fails harshly. */
 export function parseOpenRingCommand(transcript = '') {
     const text = String(transcript || '').trim().toLowerCase();
     if (!text) return null;
+    const exact = phrases.get(phraseKey(text));
+    if (exact) return exact;
     if (/\b(heal|help|cure|hp|low|save|medicine)\b|加血|治疗|救命|救我|jia\s*xue|jiu/.test(text)) {
         return OPEN_RING_COMMANDS.find(c => c.id === 'heal');
     }
@@ -95,8 +127,10 @@ export function pickRingLine(bank, {
     rng = null,
     seed = 1,
 } = {}) {
-    const langPack = bank?.[lang] || bank?.en;
-    const pool = langPack?.[slot];
+    // Some languages have tactical replies only. Preserve the real voice
+    // of the fallback line for other slots.
+    const spoken = bank?.[lang]?.[slot]?.length ? lang : 'en';
+    const pool = bank?.[spoken]?.[slot];
     if (!Array.isArray(pool) || !pool.length) return null;
 
     const byTag = tag ? pool.filter(row => row.tag === tag) : pool;
@@ -123,6 +157,6 @@ export function pickRingLine(bank, {
         text: chosen.text,
         hint: chosen.hint || '',
         words: Array.isArray(chosen.words) ? [...chosen.words] : [],
-        voiceLocale: lang === 'zh' ? 'zh-CN' : 'en-US',
+        voiceLocale: speechCode(spoken),
     };
 }

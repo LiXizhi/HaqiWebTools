@@ -584,7 +584,12 @@ function renderBattleContent(root, model, cb) {
     const layout = () => {
         const footer = bottom.offsetHeight + (parseFloat(getComputedStyle(bottom).bottom) || 0) + 12;
         if (!selected) hand.style.bottom = `${footer}px`;
-        status.style.top = `${top.offsetTop + top.offsetHeight + 8}px`;
+        // The hand is hidden during open-ring playback. Use that space for
+        // the cast result, leaving the top of the ring for partner dialogue.
+        if (battle.openWorldRing && animating) {
+            status.style.top = 'auto';
+            status.style.bottom = `${footer}px`;
+        } else status.style.top = `${top.offsetTop + top.offsetHeight + 8}px`;
     };
     root.battleLayoutObserver = new ResizeObserver(layout);
     for (const node of [root, top, hand, bottom, status]) root.battleLayoutObserver.observe(node);
@@ -843,9 +848,10 @@ export function animatePlayedCard(root, card, duration) {
     );
 }
 
-export function eventLabel(e, battle, assets) {
-    const caster = battle.unitsById[e.caster]?.name || '';
-    const target = battle.unitsById[e.target]?.name || '';
+export function eventLabel(e, battle, assets, pilot = null) {
+    const name = id => pilot && id === pilot.id ? pilot.profile.name : battle.unitsById[id]?.name || '';
+    const caster = name(e.caster);
+    const target = name(e.target);
     const card = e.wordCardText || assets.dataset.cards[e.card]?.name || '';
     if (e.type === 'tactic_phase') return fill('第二阶段 · {caster} 开始组合施法', { caster }).text;
     if (e.type === 'tactic_prepare_guard') return fill('{caster} 升起蓄力护盾 · 可用小攻击先破盾', { caster }).text;

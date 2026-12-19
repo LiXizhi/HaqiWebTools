@@ -527,6 +527,11 @@ export function createSceneNavigationController({
         }
         const ringController=typeof openRing==='function'?openRing():openRing;
         const ringHit=!lp.active&&ctx.stage==='world'?ringController?.pickRingAt?.(p):null;
+        if(ringHit?.ring.live){
+            ctx.clearMovementPath();
+            ringController.live.reveal();
+            return false;
+        }
         if(ringHit){
             if(ringHit.ring.joinable){
                 const dist=W.distance(ctx.save.position,ringHit.ring);

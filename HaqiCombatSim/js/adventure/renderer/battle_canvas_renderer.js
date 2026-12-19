@@ -8,13 +8,13 @@ import {drawBattlePointer} from '../../battle_pointer.js';
 import {nextBattlePointer} from '../../battle_pointer_core.js';
 import {createBattleScenery,drawBattleBackground,drawBattleDisk} from '../../battle_scenery.js';
 import {battleTargetRects} from '../../battle_target_pick_core.js';
-import {battleViewport} from '../../battle_viewport_core.js';
+import {battleViewport,ringBubbleLanes} from '../../battle_viewport_core.js';
 import {createHeroActor,updateHeroActor} from '../../hero_pose_core.js';
 import {tr} from '../../locale_runtime.js';
 import {spellEffect} from '../../spell_effects_core.js';
 import {drawOverheadStatus,drawStatusFeedback} from '../../views/adventure/view_adventure_overhead_status.js';
 import {drawPetMood} from '../../views/adventure/view_adventure_pet_mood.js';
-import {battleCameraViewport,drawCameraGround} from '../../views/adventure/view_battle_camera.js';
+import {battleCameraViewport,drawCameraGround,ringBubbleHeader} from '../../views/adventure/view_battle_camera.js';
 import {drawBattlePips} from '../../views/adventure/view_battle_pips.js';
 import {drawPetTraitHalo} from '../../views/adventure/view_pet_traits.js';
 import {drawBilingualWorldBubble,openRingDiskId} from './open_ring_pass.js';
@@ -30,9 +30,11 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
         const {scale,w,h}=battleViewport(pixelWidth,pixelHeight);
         if(target.width!==Math.round(pixelWidth*dpr)||target.height!==Math.round(pixelHeight*dpr)){target.width=Math.round(pixelWidth*dpr);target.height=Math.round(pixelHeight*dpr);}
         c.setTransform(dpr*scale,0,0,dpr*scale,0,0);c.clearRect(0,0,w,h);
-        const t=time/1000,cx=w/2,cy=h*.52,r=Math.min(w*.46,h*.76);
         const isOpenWorld=!!battle?.openWorldRing;
-        if(!target.haze||target.hazeW!==w||target.hazeH!==h){
+        // Keep all four bases above the hand, including while changing targets.
+        const t=time/1000,cx=w/2,cy=h*(isOpenWorld ? .42 : .52),r=Math.min(w*.46,h*(isOpenWorld ? .57 : .76));
+        if(!target.haze||target.hazeW!==w||target.hazeH!==h||target.hazeOpen!==isOpenWorld){
+            target.hazeOpen=isOpenWorld;
             const haze=c.createRadialGradient(cx,cy,20,cx,cy,r*1.5);haze.addColorStop(0,'#527e7166');haze.addColorStop(1,'transparent');
             target.haze=haze;target.hazeW=w;target.hazeH=h;
         }
@@ -77,6 +79,8 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
         const aura=presentation&&Object.hasOwn(presentation,'aura')?presentation.aura:battle.aura;
         if(aura?.cardKey)effects.drawEnvironment(c,{card:battle.resolved.cards[aura.cardKey],center:sceneCenter,radius:r*(sceneCenter.scale||1),time:t,reducedMotion:reducedMotion.matches});
         const actorBounds={},rawActorBounds={},speechAnchors={};
+        const pilot=openRing?.pilot;
+        const displayName=u=>pilot?.id===u.id ? String(pilot.profile.name||'队友').slice(0,8) : u.name;
         const drawIds=Object.keys(battle.unitsById);
         if(camera.active)drawIds.sort((a,b)=>positions[b].depth-positions[a].depth);
         for(const id of drawIds) {
@@ -98,7 +102,7 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             if(hp>0)drawPetTraitHalo(c,unit.passiveTraits,positions[id].x,positions[id].y,38);
             drawAnimatedActor(c,positions[id],pose.action,pose.progress,id==='hero'?1:-1,reducedMotion.matches,()=>{
                 if(id==='hero'){avatar(c,{...save,facing},0,0,t,false,BATTLE_HERO_SCALE,false,camera.active?{facing,head:[0,4,12,8][facing]}:updateHeroActor(battleHero,{time:t,facing,reducedMotion:reducedMotion.matches}),bounds);const supportId=save.formation?.[save.heroSlot],support=save.pets?.[supportId];if((!battle.redMushroom||presentation?.showSupportPet)&&support&&assets.content.pets[support.speciesId]?.art)(()=>{c.save();c.translate(36,0);drawPetMood(c,petBattleMood(hp,unit.maxHp,assets.content),time,reducedMotion.matches,48,column=>assets.drawPet(c,support.speciesId,petAppearanceStage(support,assets.content),-24,-48,48,48,column));c.restore();})();}
-                else if(unit.arenaProfile){avatar(c,{...unit.arenaProfile,facing},0,0,t,false,BATTLE_HERO_SCALE,false,null,bounds);}
+                else if(unit.arenaProfile){avatar(c,{...(pilot?.id===id?pilot.profile:unit.arenaProfile),facing},0,0,t,false,BATTLE_HERO_SCALE,false,null,bounds);}
                 else if(save.coopRun?.members.some(m=>m.unit.id===id)){const p=save.coopRun.members.find(m=>m.unit.id===id).profile;avatar(c,{...p,mountId:null,facing},0,0,t,false,BATTLE_HERO_SCALE,false,null,bounds);}
                 else {const unit=battle.unitsById[id],species=unit.speciesId||unit.template?.speciesId;if(unit.isMob)monster(c,unit.template,0,0,t,.95);else if(species&&assets.content.pets[species]?.art)drawPetMood(c,petBattleMood(hp,unit.maxHp,assets.content),time,reducedMotion.matches,84,column=>assets.drawPet(c,species,petAppearanceStage(save.pets?.[unit.id]||save.pets?.[species]||unit,assets.content),-42,-84,84,84,column));else creature(c,unit.isMob?unit.template.id:'pet',0,0,t,.85);}
                 if(bounds.speechHead){
@@ -120,7 +124,7 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             if(camera.active&&camera.focusId&&u.id!==camera.focusId)continue;
             const at=positions[u.id],hp=presentation?.hp?.[u.id]??u.hp,bw=Math.min(115,w*.20);
             statusTargets.push(...drawOverheadStatus(c,u,battle,{...at,statusBottom:camera.active?at.y+(actorBounds[u.id]?.top??actorBounds[u.id]?.hitTop??-100)-12:Number.isFinite(actorBounds[u.id]?.top)?at.y+actorBounds[u.id].top-12:undefined},w,hp,presentation?.status?.[u.id]));
-            plate(c,w<650?u.name.slice(0,6):u.name,at.x,at.y+25,u.id==='hero'?PLATE.hero:u.isMob?PLATE.mob:save.coopRun?.members.some(m=>m.unit.id===u.id)?PLATE.social:PLATE.npc,u.school||'balance');c.fillStyle='#173843';c.beginPath();c.roundRect(at.x-bw/2,at.y+38,bw,10,5);c.fill();
+            plate(c,w<650?displayName(u).slice(0,6):displayName(u),at.x,at.y+25,u.id==='hero'?PLATE.hero:u.isMob?PLATE.mob:save.coopRun?.members.some(m=>m.unit.id===u.id)?PLATE.social:PLATE.npc,u.school||'balance');c.fillStyle='#173843';c.beginPath();c.roundRect(at.x-bw/2,at.y+38,bw,10,5);c.fill();
             c.fillStyle=u.isMob?'#d39a7a':'#8ccc8a';c.beginPath();c.roundRect(at.x-bw/2+2,at.y+40,Math.max(0,(bw-4)*hp/u.maxHp),6,3);c.fill();
         }
         if(ev?.type==='cast'||ev?.type==='fizzle') {
@@ -159,37 +163,25 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
         if(isOpenWorld&&!camera.active&&openRing?.bubbles?.length){
             const latestBySpeaker=new Map();
             for(const b of openRing.bubbles)if(time<b.until)latestBySpeaker.set(b.unitId||'hero',b);
-            const activeBubbles=[...latestBySpeaker.values()].slice(-2);
-            const placed=[];
-            const padX=104;
-            for(const b of activeBubbles){
-                const at=positions[b.unitId];if(!at)continue;
-                let bx=Math.max(padX,Math.min(w-padX,at.x));
-                let by=Math.max(106,at.y-118);
-                // If a lower near-side teammate speaks directly below the hero, shift sideways clear of the hero's head
-                const heroAt=positions.hero;
-                if(b.unitId!=='hero'&&heroAt&&Math.abs(bx-heroAt.x)<115&&at.y>heroAt.y+25){
-                    bx=Math.max(padX,Math.min(w-padX,at.x+124));
-                    by=Math.max(106,at.y-96);
-                }
-                for(const prev of placed){
-                    const overlapX=Math.abs(bx-(prev.x+prev.w/2))<(prev.w*0.5+96);
-                    const overlapY=Math.abs(by-(prev.y+prev.h))<54;
-                    if(overlapX&&overlapY){
-                        by=Math.max(110,prev.y-12);
-                    }
-                }
-                const box=drawBilingualWorldBubble(c,{x:bx,y:by,text:b.text,hint:b.hint,accent:COLORS[b.school]||'#b6893e',alpha:Math.min(1,(b.until-time)/380)});
-                if(box)placed.push(box);
-            }
+            const activeBubbles=[...latestBySpeaker.values()].filter(b=>positions[b.unitId]).slice(-2);
+            const anchors=activeBubbles.map(b=>{
+                const at=positions[b.unitId],hero=positions.hero;
+                const below=b.unitId!=='hero'&&hero&&Math.abs(at.x-hero.x)<115&&at.y>hero.y+25;
+                return {x:at.x+(below?124:0),y:Math.max(106,at.y-(below?96:118))};
+            });
+            const lanes=ringBubbleLanes(w,anchors.map(a=>a.x),ringBubbleHeader(target,scale));
+            activeBubbles.forEach((b,i)=>{
+                drawBilingualWorldBubble(c,{...anchors[i],bounds:lanes[i],text:b.text,hint:b.hint,
+                    accent:COLORS[b.school]||'#b6893e',alpha:Math.min(1,(b.until-time)/380)});
+            });
         }
         c.restore();
         const actionTitle=ev?.type==='pass'?'跳过':ev?.type==='fizzle'?'miss':ev?.type==='cast'&&cinematicCast(ev,card)?(ev.wordCardText||spec?.name||card?.name):null;
         if(camera.active){
             const caster=battle.unitsById[ev.caster],rect=camera.rect;
             const titleLine=ev?.enchanted
-                ? `${tr(caster?.name||'')} · 闪金附魔 · ${tr(actionTitle||spec?.name||card?.name||'')} (+12%)`
-                : `${tr(caster?.name||'')} · ${tr(actionTitle||spec?.name||card?.name||'')}`;
+                ? `${tr(caster?displayName(caster):'')} · 闪金附魔 · ${tr(actionTitle||spec?.name||card?.name||'')} (+12%)`
+                : `${tr(caster?displayName(caster):'')} · ${tr(actionTitle||spec?.name||card?.name||'')}`;
             c.save();c.fillStyle=ev?.enchanted?'#2e2208d8':'#102d38cc';c.beginPath();c.roundRect(rect.x,rect.y-32,rect.width,29,8);c.fill();
             if(ev?.enchanted){c.strokeStyle='#f7cf64';c.lineWidth=1.5;c.stroke();}
             c.font='700 14px "PingFang SC", sans-serif';c.textAlign='center';c.fillStyle=ev?.enchanted?'#fff1a6':'#fff0c9';

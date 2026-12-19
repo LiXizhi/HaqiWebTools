@@ -1,6 +1,24 @@
 import {projectBattlePoint,GROUND_ASPECT} from '../../battle_camera_core.js';
 import {battlePointerAngle} from '../../battle_pointer_core.js';
 
+// The enemy HP bar moves below the controls on narrow screens. Read its
+// actual bounds once per HUD layout, in the same units as the battle canvas.
+export function ringBubbleHeader(canvas,scale) {
+    const root=canvas.closest?.('.battle-layer');
+    const header=root?.querySelector('.battle-heading');
+    if(!header || !canvas.getBoundingClientRect)return {};
+    const cached=canvas.ringHeader;
+    if(cached?.header===header && cached.width===canvas.clientWidth && cached.height===canvas.clientHeight)return cached;
+    const box=canvas.getBoundingClientRect();
+    const bars=Array.from(header.querySelectorAll('.roster-far .combatant-status'),n=>n.getBoundingClientRect());
+    const controls=header.querySelector('.battle-heading-actions')?.getBoundingClientRect();
+    canvas.ringHeader={header,width:canvas.clientWidth,height:canvas.clientHeight,
+        right:Math.max(0,...bars.map(r=>r.right-box.left))/scale,
+        bottom:Math.max(0,...bars.map(r=>r.bottom-box.top))/scale,
+        controls:controls?(controls.bottom-box.top)/scale:0};
+    return canvas.ringHeader;
+}
+
 // Measure only when the layout or playback mode changes; never force layout per frame.
 export function battleCameraViewport(canvas,active,scale){
     const root=canvas.closest?.('.battle-layer'),key=`${canvas.clientWidth}:${canvas.clientHeight}:${active}`;

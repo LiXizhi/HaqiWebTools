@@ -326,8 +326,8 @@ function monstersAct(a,phase) {
         finished(a);
     }
 }
-export function playPveRound(a,decision) {
-    if(!a.tacticalEncounter)return playPveRoundInternal(a,decision);
+export function playPveRound(a,decision,assist=null) {
+    if(!a.tacticalEncounter)return playPveRoundInternal(a,decision,assist);
     const statusSink=a.onStatusEffect;
     a.onStatusEffect=e=>{recordTacticalStatus(a,e);statusSink?.(e);};
     try{return playPveRoundInternal(a,decision);}finally{a.onStatusEffect=statusSink;}
@@ -372,7 +372,7 @@ export function joinPveAlly(arena, spec) {
     });
     return unit;
 }
-function playPveRoundInternal(a,decision) {
+function playPveRoundInternal(a,decision,assist=null) {
     decision=structuredClone(decision);
     if(decision?.joiningAllies!==undefined){
         if(!Array.isArray(decision.joiningAllies)||decision.joiningAllies.length+a.sides.near.length>4)throw Error('入阵伙伴列表无效');
@@ -477,8 +477,15 @@ function playPveRoundInternal(a,decision) {
             if(!U.isAlive(unit)||!beforeAct(a,unit))continue;
             if(a.replaying&&decision.aiVersion===1&&!decision.aiPicks[unit.id])throw Error('战报缺少伙伴行动');
             const useRingAi=decision.squadIntent||(a.openWorldRing&&!decision.chatRequest);
+            // A live teammate may borrow one ally. Recheck after earlier casts, then
+            // record only the resolved pick in aiPicks so replay needs no connection.
+            const requested=!a.replaying && a.openWorldRing && unit.arenaProfile && assist?.id===unit.id && assist.turn===a.turn ? assist.pick : null;
+            const borrowed=requested && U.selectableCards(unit).some(h=>h.seq===requested.seq && h.key===requested.key
+                && U.canCast(unit,a.resolved.cards[h.key],a.resolved)
+                && validTargets(a,unit,a.resolved.cards[h.key]).some(t=>t.id===requested.targetId))
+                ? {seq:requested.seq,key:requested.key,targetId:requested.targetId} : null;
             const pick=decision.aiVersion===1
-                ? decision.aiPicks[unit.id]||(useRingAi
+                ? decision.aiPicks[unit.id]||borrowed||(useRingAi
                     ? pickOpenRingAllyAction(a,unit,decision.squadIntent||null)
                     : chatSupportPick(a,unit,decision.chatRequest,decision.targetId)||new ReasoningBot().pick(a,unit,{periodicsApplied:true}))
                 : new SimpleBot().pick(a,unit);

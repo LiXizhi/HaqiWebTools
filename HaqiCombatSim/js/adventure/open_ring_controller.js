@@ -1,4 +1,6 @@
 // adventure/open_ring_controller.js — Orchestrates live ambient open battle rings, outside spectating/drop-in, mid-battle AI joins, bilingual squad banter & post-battle follow.
+import {ringHandOptions} from '../live_ring_core.js';
+import {createLiveRing} from '../social/live_ring.js';
 import * as P from '../combat_pve_core.js';
 import { ReasoningBot } from '../battle_ai/policy_core.js';
 import { createRng, hashSeed } from '../rng_core.js';
@@ -32,7 +34,8 @@ import {
     selectQuestAlignedRingAnchors,
 } from '../open_ring_quest_core.js';
 import { selectComplementaryAlly, shouldTriggerMidBattleJoin, diagnoseAllyPlay } from '../open_ring_ai_core.js';
-import { OPEN_RING_COMMANDS, parseOpenRingCommand, pickRingLine, resolveOpenRingLanguage } from '../open_ring_dialogue_core.js';
+import { tr } from '../locale_runtime.js';
+import { OPEN_RING_COMMANDS, parseOpenRingCommand, pickRingLine, resolveOpenRingLanguage, ringCommandHint, spokenCommandWord } from '../open_ring_dialogue_core.js';
 import {
     buildSquadGreeting,
     companionPersona,
@@ -41,7 +44,7 @@ import {
     generateCompanionReply,
     pickAmbientStrollLine,
 } from '../open_ring_companion_core.js';
-import { OPEN_RING_SHOWCASE_CARDS, cardChantFor } from '../open_ring_cards_core.js';
+import { OPEN_RING_SHOWCASE_CARDS, cardChantFor, ringPartnerOpening } from '../open_ring_cards_core.js';
 import { buildPlazaWelcomeInvite, pickPlazaDuoBanter, pickPlazaSoloLine } from '../open_ring_playground_core.js';
 import {
     assignWorldPlayerRole,
@@ -61,12 +64,15 @@ export function createOpenRingController({
     spellSound,
     toast,
     onEnterAmbientRing,
+    visitHome,
     onStateChange,
     onPracticeWords,
     walkTo = null,
     goFishing = null,
     openDeepChat = null,
 }) {
+    const live = createLiveRing(getContext, toast, {planNext, startNext});
+    const behindLiveRing = r => live.ring && (live.ring.encounterId===r.encounterId || distance(live.ring,r)<r.rx*1.8);
     let dialogueBank = null;
     let dialogueLoading = null;
     let currentWorldRef = null;
@@ -80,6 +86,7 @@ export function createOpenRingController({
     let walkInCooldownUntil = 0;
     const crossedDuringActivity = new WeakSet();
     let pendingSquadIntent = null;
+    let commandReplyTimer = null;
     let pendingJoinSpecs = [];
     let incomingAlly = null;
     let playerRingBubbles = [];
@@ -106,6 +113,8 @@ export function createOpenRingController({
     let cleanHud = true;
     const enchantedSeqs = new Set();
     const squadProfiles = new Map();
+    let homePlan = null;
+    let squadRole = null;
     const peerRoutines = new Map();
     const squadMemory = {
         winsTogether: 0,
@@ -259,6 +268,29 @@ export function createOpenRingController({
         return true;
     }
 
+    // Follow the same quest order and respawn rules as the camp plaza.
+    // Only a local encounter can enter the normal checkpoint/settlement path.
+    function planNext(battle) {
+        const {save,world}=getContext();
+        if (world.zone!=='camp' || battle.winner!=='near') return null;
+        const available=world.encounters.filter(e=>ringEligibleEncounter(save,e,Date.now()));
+        return pickCampPlazaQuestEncounter(available,currentQuestCtx(),[battle.openWorldRing.encounterId])?.id;
+    }
+
+    function startNext(battle,id) {
+        const {world,save}=getContext();
+        const encounter=world.encounters.find(e=>e.id===id);
+        if (world.zone!=='camp' || !ringEligibleEncounter(save,encounter,Date.now())) return null;
+        const {x,y}=battle.openWorldRing;
+        const ids=new Set(battle.sides.near.map(u=>u.arenaProfile?.id).filter(Boolean));
+        const pool=[...squadProfiles.values(),...socialPool(),...(islandSocial?.()?.extraCompanions?.()||[])];
+        const profiles=pool.filter(p=>ids.has(p.id) && p.snapshot?.unit);
+        if (!profiles.length) return null;
+        onEnterAmbientRing?.({id:'plaza:'+id,encounter,x,y,profiles});
+        const ctx=getContext();
+        return ctx.stage==='battle'?ctx.battle:null;
+    }
+
     function buildAmbientRing(world, save, enc, pool, now, index, { questCtx = null, role = 'current' } = {}) {
         const { assets } = getContext();
         if (!assets?.dataset || !assets?.content) return null;
@@ -282,7 +314,7 @@ export function createOpenRingController({
                 const showcase = (OPEN_RING_SHOWCASE_CARDS[prof.school] || [])
                     .filter(k => assets.dataset.cards?.[k])
                     .map(key => ({ key, count: 1 }));
-                if (showcase.length) spec.fixedCards = [...showcase, ...(spec.fixedCards || [])];
+                spec.fixedCards = [...showcase.slice(0,3), ...ringPartnerOpening(prof.school,assets.dataset.cards), ...showcase.slice(3), ...(spec.fixedCards || [])];
                 return spec;
             })
             .filter(Boolean);
@@ -381,6 +413,16 @@ export function createOpenRingController({
             ambientRings = [];
             spectatedRingId = null;
             return;
+        }
+        const role = JSON.stringify([ctx.roleStore?.owner, ctx.roleStore?.catalog?.activeId, save.seed]);
+        if (role !== squadRole) {
+            squadRole = role;
+            squadProfiles.clear();
+            homePlan = null;
+            companionChatOpen = false;
+            clearTimeout(companionReplyTimer);
+            companionTyping = null;
+            Object.assign(squadMemory,{lastPartnerId:null,messages:[],winsTogether:0,battlesTogether:0,lastMonsterName:''});
         }
         if (currentWorldRef !== world) {
             currentWorldRef = world;
@@ -487,6 +529,7 @@ export function createOpenRingController({
         const e = a.events[a.index];
         if (!e) {
             ring.animation = null;
+            if (a.helped) ring.help=null;
             ring.nextStepAt = now + 1100;
             if (ring.battle.finished && !ring.finishedAt) ring.finishedAt = now;
             return null;
@@ -539,7 +582,12 @@ export function createOpenRingController({
                 const u = ring.battle.unitsById[e.target];
                 if (u) a.hp[e.target] = Math.min(u.maxHp, Number.isFinite(e.hp) ? e.hp : (a.hp[e.target] ?? 0) + e.amount);
             }
-            if (e.type === 'cast' && ring.battle.unitsById[e.caster]?.side === 'near' && dialogueBank) {
+            if (a.helped && e.caster===ring.battle.sides.near[0].id && ['cast','fizzle'].includes(e.type)) {
+                const failed=e.type==='fizzle';
+                const reply=failed?['Almost!','差一点！下次再来。']:['Good call!','听你的，'+(getContext().assets.dataset.cards[e.card].name||'出手')+'！'];
+                const [text,hint]=langInfo().lang==='zh'?reply.reverse():reply;
+                ring.bubbles=[{unitId:e.caster,school:ring.battle.sides.near[0].school,text,hint,until:now+3200}];
+            } else if (e.type === 'cast' && ring.battle.unitsById[e.caster]?.side === 'near' && dialogueBank) {
                 const caster = ring.battle.unitsById[e.caster];
                 const line = pickRingLine(dialogueBank, {
                     slot: 'ambient_cast',
@@ -642,6 +690,53 @@ export function createOpenRingController({
             leadPick,
             cards,
         };
+        if (ring.help?.choice) confirmLeadPick(ring,now);
+        else if (ring.help) offerLeadHand(ring,now);
+    }
+
+    // One play in the ongoing AI exhibition. Keep its HP, RNG, turn and AI fallback.
+    function offerLeadHand(ring,now) {
+        const lead=ring.battle.sides.near[0];
+        const options=ringHandOptions(ring.battle,lead);
+        if (!options.length) {
+            toast?.('这回合没有可用的牌，伙伴先过牌。');
+            ring.help=null;
+            return;
+        }
+        ring.help={options,turn:ring.battle.turn};
+        if (ring.picking) {
+            ring.picking.resolveAt=now+14000;
+            ring.picking.cards=ring.picking.cards.filter(c=>c.unitId!==lead.id);
+        }
+    }
+
+    function confirmLeadPick(ring,now) {
+        const {choice}=ring.help;
+        const unitId=ring.battle.sides.near[0].id;
+        ring.picking.leadPick=choice;
+        ring.picking.cards=ring.picking.cards.filter(c=>c.unitId!==unitId);
+        ring.picking.cards.push({unitId,key:choice.key,revealAt:now});
+        ring.picking.resolveAt=now+750;
+    }
+
+    function helpSpectated(model,action) {
+        const ring=spectatedRing();
+        if (!ring || ring.id!==model.ringId || ring.battle.turn!==model.turn || live.ring) return;
+        const now=performance.now();
+        if (action==='ask') {
+            getContext().clearMovementInput?.();
+            offerLeadHand(ring,now);
+            return;
+        }
+        if (action==='leave') {
+            ring.help=null;
+            if (ring.picking) ring.picking.resolveAt=now+400;
+            return;
+        }
+        const choice=ring.help?.options?.[action-1];
+        if (!choice || ring.help.turn!==ring.battle.turn) return;
+        ring.help={choice};
+        if (ring.picking) confirmLeadPick(ring,now);
     }
 
     function stepAmbientRound(ring, now, plannedLeadPick = null) {
@@ -666,6 +761,7 @@ export function createOpenRingController({
             return;
         }
         ring.animation = {
+            helped:!!ring.help?.choice,
             events: withBattlePointer(
                 playback.events.map(e => ({
                     ...e,
@@ -702,12 +798,20 @@ export function createOpenRingController({
                 && ring.y + ring.ry + 200 >= view.y
                 && ring.y - ring.ry - 200 <= view.y + view.h
             );
+            if (ring.help && (live.ring || spectatedRingId!==ring.id)) {
+                ring.help=null;
+                if (ring.picking) ring.picking.resolveAt=now;
+            }
             if (!nearView) continue;
             if (ring.animation) {
                 ring.presentation = stepAmbientAnimation(ring, now);
             } else if (ring.picking) {
                 ring.presentation = null;
                 if (now >= ring.picking.resolveAt) {
+                    if (ring.help?.options) {
+                        ring.help=null;
+                        toast?.('伙伴先出手了，下回合还能帮忙。');
+                    }
                     const planned = ring.picking.leadPick;
                     ring.picking = null;
                     stepAmbientRound(ring, now, planned);
@@ -1003,7 +1107,7 @@ export function createOpenRingController({
             let closestSpectate = null;
             let closestDist = Infinity;
             for (const ring of ambientRings) {
-                if (ring.battle.finished) continue;
+                if ((ring.battle.finished && !ring.help?.choice) || behindLiveRing(ring) || live.focused) continue;
                 const prox = openRingProximity(ring, ctx.save.position, p);
                 // An errand can cross a plaza ring. If it ends inside, wait
                 // for the hero to leave and walk back in before auto-joining.
@@ -1274,7 +1378,7 @@ export function createOpenRingController({
 
     function spectatedRing() {
         if (!spectatedRingId) return null;
-        return ambientRings.find(r => r.id === spectatedRingId && !r.battle.finished) || null;
+        return ambientRings.find(r => r.id === spectatedRingId && (!r.battle.finished || r.help?.choice)) || null;
     }
 
     function cheerNearRing() {
@@ -1299,7 +1403,7 @@ export function createOpenRingController({
             until: now + 3400,
         });
         speakLine(cheer);
-        if (cheer.words?.length) onPracticeWords?.(cheer.words, lang, 'read', `open-ring-cheer:${ring.id}:${Math.floor(now)}`);
+        // A quick cheer is a social gesture, not verified language practice.
 
         // AI inside the ring warmly responds 650ms later
         const responder = ring.battle.sides.near[0];
@@ -1327,8 +1431,9 @@ export function createOpenRingController({
 
     function pickRingAt(worldPoint) {
         const p = params();
+        if (live.ring && openRingProximity(live.ring,worldPoint,p)==='inside') return {ring:live.ring};
         for (const ring of ambientRings) {
-            if (ring.battle.finished) continue;
+            if (ring.battle.finished || behindLiveRing(ring)) continue;
             const occupied = new Set(ring.battle.sides.near.map((u, i) => u.slot ?? i));
             const seat = pickOpenRingSeat(ring, worldPoint, occupied, p);
             if (seat || openRingProximity(ring, worldPoint, p) === 'inside') {
@@ -1371,10 +1476,15 @@ export function createOpenRingController({
             .map((prof, idx) => buildRingAllySpec(prof, assets.dataset, { id: `ring_ally_${idx + 1}`, slot: idx + 1 }))
             .filter(Boolean);
 
+        for (const ally of openRingAllies) {
+            const healer=homePlan?.partner===ally.arenaProfile.id && homePlan.intent==='heal';
+            ally.fixedCards = [...ringPartnerOpening(ally.school,assets.dataset.cards,healer), ...(ally.fixedCards||[])];
+        }
         return { openRingAnchor: anchor, openRingAllies };
     }
 
     function onBattleEntered(battle, { joinedFromAmbient = false } = {}) {
+        clearCommandDialogue();
         pendingSquadIntent = null;
         pendingJoinSpecs = [];
         incomingAlly = null;
@@ -1405,6 +1515,16 @@ export function createOpenRingController({
 
         const now = performance.now();
         const { lang } = langInfo();
+        const trained = homePlan && battle.turn===1 && battle.sides.near.find(u=>u.arenaProfile?.id===homePlan.partner);
+        if (trained) {
+            const cmd=OPEN_RING_COMMANDS.find(c=>c.id===homePlan.intent);
+            pendingSquadIntent={id:cmd.id,intent:cmd.intent,allyId:trained.id};
+            lastTurnHintKey=battle.seed+':'+battle.turn;
+            playerRingBubbles.push({unitId:trained.id,school:trained.school,text:cmd[lang],commandDialogue:true,
+                hint:tr(cmd.id==='heal'?'按小屋里练的，受伤我来治！':'按小屋里练的来！'),until:now+5200});
+            homePlan=null;
+            return;
+        }
         const existingAlly = battle.sides.near.slice(1).find(u => u.arenaProfile);
         if (existingAlly) {
             const line = pickRingLine(dialogueBank, {
@@ -1465,6 +1585,7 @@ export function createOpenRingController({
         });
         if (!spec) return false;
 
+        spec.fixedCards = [...ringPartnerOpening(spec.school,ctx.assets.dataset.cards), ...(spec.fixedCards||[])];
         lastAutoJoinTurn.set(battle, battle.turn);
         pendingJoinSpecs.push(spec);
         const ring = battle.openWorldRing;
@@ -1524,8 +1645,8 @@ export function createOpenRingController({
     function maybeEmitTurnHint(battle, now) {
         if (!battle?.openWorldRing || battle.finished || !dialogueBank) return;
         const key = `${battle.seed}:${battle.turn}`;
-        if (lastTurnHintKey === key) return;
-        const ally = battle.sides.near.slice(1).find(u => u.hp > 0 && u.arenaProfile);
+        if (lastTurnHintKey === key || pendingSquadIntent) return;
+        const ally = battle.sides.near.slice(1).find(u => u.hp > 0 && u.arenaProfile && u.id!==live.pilot?.id);
         if (!ally) return;
         lastTurnHintKey = key;
         const hero = battle.sides.near[0];
@@ -1547,11 +1668,20 @@ export function createOpenRingController({
                 unitId: ally.id,
                 school: ally.school,
                 text: line.text,
-                hint: line.hint,
+                hint: tr(line.hint),
                 until: now + 4000,
             });
             while (playerRingBubbles.length > 2) playerRingBubbles.shift();
         }
+    }
+
+    // A spoken exchange ends when superseded. The selected tactic has its own
+    // lifetime: cheering a teammate must not cancel their next play.
+    function clearCommandDialogue() {
+        clearTimeout(commandReplyTimer);
+        commandReplyTimer = null;
+        playerRingBubbles = playerRingBubbles.filter(b => !b.commandDialogue);
+        worldBubbles = worldBubbles.filter(b => !b.commandDialogue);
     }
 
     function sendTacticalCommand(commandOrTranscript, { input = 'read' } = {}) {
@@ -1566,58 +1696,61 @@ export function createOpenRingController({
         const now = performance.now();
         const { lang, voiceLocale } = langInfo();
         const hero = battle.sides.near[0];
-        const heroText = lang === 'zh' ? cmd.zh : cmd.en;
-        const heroHint = lang === 'zh' ? cmd.zhHint : cmd.enHint;
+        const heroText = cmd[lang];
+        if (voiceListening) stopVoice();
+        const heroHint = ringCommandHint(cmd,lang,tr);
+        clearCommandDialogue();
 
         playerRingBubbles = playerRingBubbles.filter(b => b.unitId !== hero.id);
         playerRingBubbles.push({
             unitId: hero.id,
             school: hero.school,
+            commandDialogue: true,
             text: heroText,
             hint: heroHint,
             until: now + 3600,
         });
         speakLine({ text: heroText, voiceLocale });
-        const practiced = cmd.words?.[lang] || [];
-        if (practiced.length) onPracticeWords?.(practiced, lang, input, `open-ring:${battle.seed}:${battle.turn}:${cmd.id}:${Math.floor(now)}`);
+        live.signal(battle,cmd.id);
+        const word = input==='voice' && spokenCommandWord(cmd,lang,commandOrTranscript);
+        if (word) onPracticeWords?.([word], lang, 'speech', `open-ring:${battle.seed}:${battle.turn}:${cmd.id}:${Date.now()}`);
 
         if (cmd.intent !== 'cheer') {
             pendingSquadIntent = { intent: cmd.intent, id: cmd.id };
         }
 
         // Find an active or incoming AI teammate to acknowledge enthusiastically
-        const ally = battle.sides.near.slice(1).find(u => u.hp > 0 && u.arenaProfile)
+        const ally = battle.sides.near.slice(1).find(u => u.hp > 0 && u.arenaProfile && u.id!==live.pilot?.id)
             || (pendingJoinSpecs[0] ? { id: pendingJoinSpecs[0].id, school: pendingJoinSpecs[0].school, seat: openRingSlotPoint(battle.openWorldRing, 'near', pendingJoinSpecs[0].slot) } : null);
         if (ally) {
-            const reply = pickRingLine(dialogueBank, {
-                slot: 'command_ack',
-                tag: cmd.intent,
-                school: ally.school,
-                lang,
-                recentIds: recentLineIds,
-                antiRepeatWindow: params().antiRepeatWindow,
-            }) || { text: 'got u! on it', hint: '收到，马上来！', voiceLocale };
-            const ackDelay = 520 + (hashSeed(`${battle.seed}:${battle.turn}:${cmd.id}`) % 360);
-            setTimeout(() => {
-                const nowCtx = getContext();
-                if (nowCtx.battle !== battle || battle.finished) return;
-                if (battle.unitsById[ally.id]) {
-                    playerRingBubbles.push({
-                        unitId: ally.id,
-                        school: ally.school,
-                        text: reply.text,
-                        hint: reply.hint,
-                        until: performance.now() + 3800,
-                    });
-                } else if (ally.seat) {
-                    worldBubbles.push({
-                        x: ally.seat.x,
-                        y: ally.seat.y,
-                        school: ally.school,
-                        text: reply.text,
-                        hint: reply.hint,
-                        until: performance.now() + 3800,
-                    });
+            const turn = battle.turn;
+            const ackDelay = 520 + (hashSeed(`${battle.seed}:${turn}:${cmd.id}`) % 360);
+            commandReplyTimer = setTimeout(() => {
+                commandReplyTimer = null;
+                if (getContext().battle !== battle || battle.turn !== turn || battle.finished
+                    || ally.id === live.pilot?.id || langInfo().lang !== lang) return;
+                const unit = battle.unitsById[ally.id];
+                if (unit ? unit.hp <= 0 : !ally.seat) return;
+                const reply = pickRingLine(dialogueBank, {
+                    slot: 'command_ack',
+                    tag: cmd.intent,
+                    school: ally.school,
+                    lang,
+                    recentIds: recentLineIds,
+                    antiRepeatWindow: params().antiRepeatWindow,
+                });
+                const bubble = {
+                    commandDialogue: true,
+                    school: ally.school,
+                    text: reply?.text || heroText,
+                    hint: reply ? tr(lang === 'zh' ? reply.text : reply.hint) : heroHint,
+                    until: performance.now() + 3800,
+                };
+                if (unit) {
+                    playerRingBubbles = playerRingBubbles.filter(b => b.unitId !== ally.id);
+                    playerRingBubbles.push({ ...bubble, unitId: ally.id });
+                } else {
+                    worldBubbles.push({ ...bubble, x: ally.seat.x, y: ally.seat.y });
                 }
             }, ackDelay);
         }
@@ -1642,35 +1775,34 @@ export function createOpenRingController({
         }
         try {
             const rec = new Rec();
+            const { battle } = getContext();
+            const turn = battle?.turn;
             rec.lang = langInfo().voiceLocale;
             rec.interimResults = false;
             rec.maxAlternatives = 3;
             voiceRecognizer = rec;
             voiceListening = true;
             onStateChange?.();
+            // A new recording or round may have started before results arrive.
+            // Consume each recording once, and never join alternate guesses.
+            const finish = () => {
+                if (voiceRecognizer !== rec) return false;
+                voiceListening = false;
+                voiceRecognizer = null;
+                onStateChange?.();
+                return true;
+            };
             rec.onresult = event => {
-                const transcripts = [];
-                for (let i = 0; i < (event.results?.[0]?.length || 0); i++) {
-                    transcripts.push(event.results[0][i].transcript);
+                if (!finish() || !battle || getContext().battle !== battle || battle.turn !== turn
+                    || rec.lang !== langInfo().voiceLocale) return;
+                const alternatives = Array.from(event.results?.[0] || [], item => item.transcript);
+                const text = alternatives.find(value => parseOpenRingCommand(value));
+                const input = text === alternatives[0] ? 'voice' : 'read';
+                if (!text || !sendTacticalCommand(text, {input})) {
+                    toast?.(`听到了「${alternatives[0] || '…'}」，直接点暗号或正常出牌即可。`);
                 }
-                const combined = transcripts.join(' ');
-                voiceListening = false;
-                voiceRecognizer = null;
-                if (!sendTacticalCommand(combined, { input: 'voice' })) {
-                    toast?.(`听到了「${combined || '…'}」，直接点暗号或正常出牌即可。`);
-                }
-                onStateChange?.();
             };
-            rec.onerror = () => {
-                voiceListening = false;
-                voiceRecognizer = null;
-                onStateChange?.();
-            };
-            rec.onend = () => {
-                voiceListening = false;
-                voiceRecognizer = null;
-                onStateChange?.();
-            };
+            rec.onerror = rec.onend = finish;
             rec.start();
         } catch {
             voiceListening = false;
@@ -1705,14 +1837,14 @@ export function createOpenRingController({
         if (chant.words?.length) {
             onPracticeWords?.(chant.words, lang, input, `open-ring-enchant:${battle.seed}:${battle.turn}:${seq}`);
         }
-        const ally = battle.sides.near.slice(1).find(u => u.hp > 0 && u.arenaProfile);
+        const ally = battle.sides.near.slice(1).find(u => u.hp > 0 && u.arenaProfile && u.id!==live.pilot?.id);
         if (ally) {
             const cheer = lang === 'zh'
                 ? { text: '哇！闪金咒语附魔成功！', hint: 'WHOA! Golden chant spell ready!' }
                 : { text: 'WHOA!! Golden spell power!!', hint: '哇！！闪金咒语附魔太帅了！' };
             setTimeout(() => {
                 const nowCtx = getContext();
-                if (nowCtx.battle !== battle || battle.finished) return;
+                if (nowCtx.battle !== battle || battle.finished || ally.id===live.pilot?.id) return;
                 playerRingBubbles = playerRingBubbles.filter(b => b.unitId !== ally.id);
                 playerRingBubbles.push({
                     unitId: ally.id,
@@ -1730,6 +1862,7 @@ export function createOpenRingController({
     /** Attach pending mid-battle AI joins, golden enchantment and squad intent into the outgoing round decision. */
     function decorateRoundDecision(battle, decision) {
         if (!battle?.openWorldRing) return decision;
+        clearCommandDialogue();
         const next = { ...decision };
         if (Number.isInteger(decision.seq) && enchantedSeqs.has(decision.seq)) {
             next.enchantSeq = decision.seq;
@@ -1743,21 +1876,25 @@ export function createOpenRingController({
         if (pendingSquadIntent) {
             next.squadIntent = {
                 intent: pendingSquadIntent.intent,
+                ...(pendingSquadIntent.allyId ? {allyId:pendingSquadIntent.allyId} : {}),
                 ...(decision.targetId ? { targetId: decision.targetId } : {}),
             };
-            pendingSquadIntent = null;
+            const holdHeal=pendingSquadIntent.allyId && pendingSquadIntent.intent==='heal'
+                && battle.sides.near.every(u=>u.hp===u.maxHp || u.hp<=0);
+            if (!holdHeal) pendingSquadIntent = null;
         }
         return next;
     }
 
     function onBattleAnimationEvent(battle, event, now) {
         if (!battle?.openWorldRing || !event || !dialogueBank) return;
-        const allies = battle.sides.near.slice(1).filter(u => u.hp > 0 && u.arenaProfile);
+        const allies = battle.sides.near.slice(1).filter(u => u.hp > 0 && u.arenaProfile && u.id!==live.pilot?.id);
         if (!allies.length) return;
         const { lang } = langInfo();
         let tag = null;
         let speaker = allies[0];
         if (event.type === 'ally_join') {
+            if (event.unit===live.pilot?.id) return;
             speaker = battle.unitsById[event.unit] || allies[0];
             const questCtx = currentQuestCtx();
             const mobTmpl = battle.monsterTemplates?.[0] || null;
@@ -1812,7 +1949,7 @@ export function createOpenRingController({
                 });
                 return;
             }
-            if (caster?.side === 'near' && caster.arenaProfile) {
+            if (caster?.side === 'near' && caster.arenaProfile && caster.id!==live.pilot?.id) {
                 const pick = battle.lastDecision?.aiPicks?.[caster.id];
                 const smartTag = diagnoseAllyPlay(battle, caster, pick);
                 const smartKey = `${battle.turn}:${caster.id}:${event.card}`;
@@ -1832,7 +1969,7 @@ export function createOpenRingController({
                             unitId: caster.id,
                             school: caster.school,
                             text: smartLine.text,
-                            hint: smartLine.hint,
+                            hint: tr(smartLine.hint),
                             until: now + 3600,
                         });
                         return;
@@ -1860,7 +1997,7 @@ export function createOpenRingController({
                 unitId: speaker.id,
                 school: speaker.school,
                 text: line.text,
-                hint: line.hint,
+                hint: tr(line.hint),
                 until: now + 3200,
             });
         }
@@ -1895,6 +2032,7 @@ export function createOpenRingController({
         ctx.renderer?.setBattleRingCamera?.(false);
         markBattleCleared(battle);
         const rushedInId = incomingAlly?.profileId || pendingJoinSpecs[0]?.arenaProfile?.id || null;
+        clearCommandDialogue();
         pendingSquadIntent = null;
         pendingJoinSpecs = [];
         incomingAlly = null;
@@ -2001,7 +2139,7 @@ export function createOpenRingController({
                 const inviteLine = lang === 'zh'
                     ? { text: '配合挺顺的，要不要组个队？', hint: 'nice fight, wanna team up?', voiceLocale: 'zh-CN' }
                     : { text: 'nice fight! wanna team up?', hint: '配合挺顺的，要不要组个队？', voiceLocale: 'en-US' };
-                welcomeInvite = { profile: lead, line: inviteLine, offeredAt: now };
+                welcomeInvite = { profile: lead, line: inviteLine, offeredAt: now, monsterName };
                 welcomeDismissed = false;
             }
             onStateChange?.();
@@ -2016,7 +2154,9 @@ export function createOpenRingController({
             squadMemory.lastMonsterName = monsterName;
             squadMemory.lastPartnerId = first.id;
 
-            const greeting = buildSquadGreeting({ partner: first, memory: squadMemory, lang, won, questCtx });
+            // Leave the next target to the two players in the victory recap.
+            const greeting = buildSquadGreeting({ partner: first, memory: squadMemory, lang, won,
+                questCtx:live.hasResult(battle) ? null : questCtx });
             appendCompanionMessage({
                 sender: 'ai',
                 name: first.name,
@@ -2100,7 +2240,13 @@ export function createOpenRingController({
         const social = islandSocial?.();
         const { lang } = langInfo();
 
+        if (kind === 'home') {
+            companionChatOpen = false;
+            visitHome?.();
+            return true;
+        }
         if (kind === 'leave') {
+            homePlan = null;
             const leaving = activeFollowingProfiles();
             companionChatOpen = false;
             if (companionReplyTimer) {
@@ -2290,7 +2436,8 @@ export function createOpenRingController({
 
     function renderRingsForFrame(activePresentation = null) {
         const ctx = getContext();
-        const list = ambientRings.slice();
+        const list = ambientRings.filter(r=>!behindLiveRing(r));
+        if (live.ring && ctx.stage==='world') list.push(live.ring);
         if (ctx.stage === 'battle' && ctx.battle?.openWorldRing) {
             const ring = ctx.battle.openWorldRing;
             const socialIds = [
@@ -2305,6 +2452,7 @@ export function createOpenRingController({
                 rx: ring.rx || params().ringRx,
                 ry: ring.ry || params().ringRy,
                 isPlayerRing: true,
+                helperId:live.pilot?.peerId,
                 joinable: ctx.battle.sides.near.length + pendingJoinSpecs.length < 4,
                 socialIds,
                 battle: ctx.battle,
@@ -2318,6 +2466,10 @@ export function createOpenRingController({
 
     function cameraFocusForFrame() {
         const ctx = getContext();
+        const watching=live.focused?live.ring:spectatedRing();
+        if (ctx.stage==='world' && (live.focused || watching?.help) && watching) {
+            return {x:watching.x,y:watching.y,verticalBias:15,fitWidth:watching.rx*2.35};
+        }
         if (ctx.stage !== 'battle' || !ctx.battle?.openWorldRing) return null;
         const ring = ctx.battle.openWorldRing;
         const p = params();
@@ -2384,6 +2536,10 @@ export function createOpenRingController({
         welcomeInvite = null;
         welcomeDismissed = true;
         squadProfiles.set(partner.id, partner);
+        if (squadMemory.lastPartnerId!==partner.id) {
+            Object.assign(squadMemory,{messages:[],lastMonsterName:invite.monsterName||'',
+                winsTogether:invite.monsterName?1:0,battlesTogether:invite.monsterName?1:0});
+        }
         squadMemory.lastPartnerId = partner.id;
         try {
             islandSocial?.()?.recruitCompanion?.(partner, { silent: true });
@@ -2424,8 +2580,15 @@ export function createOpenRingController({
         const ring = spectatedRing();
         if (!ring) return null;
         const { lang } = langInfo();
+        const cards=getContext().assets.dataset.cards;
+        const name=key=>cards[key]?.name || key;
         return {
             ringId: ring.id,
+            helping:!!ring.help,
+            title:ring.battle.sides.near[0].name+' · AI 切磋',
+            hint:ring.help?.choice?'已选 '+name(ring.help.choice.key)+'，看我出手！'
+                :'第 '+ring.battle.turn+' 回合，替我挑一张牌吧！',
+            options:(ring.help?.options||[]).map(p=>name(p.key)+' → '+ring.battle.unitsById[p.targetId].name),
             encounterId: ring.encounterId,
             nearCount: ring.battle.sides.near.length,
             turn: ring.battle.turn,
@@ -2438,6 +2601,25 @@ export function createOpenRingController({
     }
 
     return {
+        live,
+        homePartner() {
+            const profile=primaryCompanion()?.profile;
+            if (!profile) return null;
+            return {profile,lastMonster:squadMemory.lastPartnerId===profile.id?squadMemory.lastMonsterName:''};
+        },
+        rememberHomePlan(id,intent) {
+            const profile=primaryCompanion()?.profile;
+            const cmd=OPEN_RING_COMMANDS.find(c=>c.id===intent);
+            if (!cmd?.homeHint || profile?.id!==id) return;
+            homePlan={partner:id,intent};
+            appendCompanionMessage({sender:'ai',name:profile.name,school:profile.school,
+                text:cmd[langInfo().lang],hint:cmd.homeHint});
+        },
+        helpSpectated,
+        joinSpectated(id) {
+            const ring=spectatedRing();
+            if (ring?.id===id && ring.joinable && !behindLiveRing(ring) && !getContext().encounterStarting) onEnterAmbientRing?.(ring);
+        },
         get cleanHud() { return cleanHud; },
         setCleanHud(enabled) {
             cleanHud = !!enabled;
@@ -2469,7 +2651,8 @@ export function createOpenRingController({
             const ctx = getContext();
             if (ctx.stage !== 'battle' || !ctx.battle?.openWorldRing) return null;
             return {
-                bubbles: playerRingBubbles,
+                bubbles: playerRingBubbles.filter(b=>b.unitId!==live.pilot?.id),
+                pilot: live.pilot,
                 incomingAlly,
             };
         },

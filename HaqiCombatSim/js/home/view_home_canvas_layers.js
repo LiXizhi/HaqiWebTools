@@ -1,4 +1,5 @@
 // home/view_home_canvas_layers.js — 家园 2D 画布分层绘制辅助（家具/积木节点、传送门、角色与宠物、建造提示与召唤特效）。
+import { tr } from '../locale_runtime.js';
 import { drawMotionAccessory } from '../adventure_motion_effects.js';
 import { updateHeroActor } from '../hero_pose_core.js';
 import {
@@ -240,7 +241,13 @@ export function drawHomeHeroActor(
     ctx.fillStyle = '#fff8dc';
     ctx.font = 'bold 13px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(curModel.secondHero ? `${row.owner + 1}号 · ${save?.name || '玩家'}` : '我', p.x, p.y + 22);
+    if (curModel.link) {
+        const name=row.owner?save.name+' · AI':tr('我');
+        ctx.lineWidth=3;
+        ctx.strokeStyle='#233f32';
+        ctx.strokeText(name,p.x,p.y-scale*2.3);
+        ctx.fillText(name,p.x,p.y-scale*2.3);
+    } else ctx.fillText(curModel.secondHero ? `${row.owner + 1}号 · ${save?.name || '玩家'}` : '我', p.x, p.y + 22);
     return nextPos;
 }
 

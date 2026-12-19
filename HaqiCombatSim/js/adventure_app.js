@@ -338,6 +338,7 @@ const openRing=createOpenRingController({
     localPlay:()=>localPlay,
     spellSound,
     toast:(message,vars)=>toast(message,vars),
+    visitHome:()=>openHomePanel({starterRoom:true,practice:true}),
     onEnterAmbientRing:ring=>interact({...ring.encounter,kind:'encounter',ambientRing:ring}),
     walkTo:(target,autoInteract)=>walkTo(target,autoInteract),
     goFishing:spot=>{
@@ -364,9 +365,8 @@ const openRing=createOpenRingController({
         if(state.stage==='battle'&&state.battle)paintBattle();
         else if(state.stage==='world'&&state.save)paintHud();
     },
-    onPracticeWords:(words,lang,input='read',receipt='')=>{
+    onPracticeWords:(words,language,input='read',receipt='')=>{
         if(!words?.length)return;
-        const language=lang==='zh'?'zh-CN':'en';
         void recordWordPractice({language,words,id:receipt||`open-ring:${Date.now()}`,input,source:'open-ring'}).catch(()=>{});
     },
 });

@@ -11,7 +11,7 @@ import {campDetour,campDetourGoal} from '../camp_detour_core.js';
 import {forestCommissionAvailable} from '../forest_commission_core.js';
 import {islandPuzzleForLandmark,islandPuzzleStatus} from '../island_puzzles_core.js';
 import {learningParams} from '../language_adventure_core.js';
-import {openingJourney,openingJourneyActive,openingJourneyScene,openingJourneyTarget} from '../opening_journey_core.js';
+import {openingJourneyActive,openingJourneyScene,openingJourneyTarget} from '../opening_journey_core.js';
 import {createSaveCommitter} from '../adventure_reward_persistence.js';
 
 export function createSceneNavigationController({
@@ -94,7 +94,7 @@ export function createSceneNavigationController({
             &&ctx.save.zone==='camp'
             &&openingJourneyActive(ctx.save)
             &&target.kind==='npc'
-            &&(target.id===openingJourneyTarget(ctx.save)?.id||(target.id===36201&&openingJourney(ctx.save).phase!=='offer'))
+            &&(target.id===openingJourneyTarget(ctx.save)?.id||target.id===36201)
         ){
             opening.openOpeningJourney();
             return;
@@ -349,7 +349,12 @@ export function createSceneNavigationController({
         const poses=monsterScenePositions(world,live);
         const anchor=Number.isFinite(target.x)&&Number.isFinite(target.y)?target:live;
         const closest=poses.reduce((best,pose)=>!best||W.distance(anchor,pose)<W.distance(anchor,best)?pose:best,null);
-        return {...live,x:closest?.x??live.x,y:closest?.y??live.y,kind:'encounter',explicitChallenge:true};
+        // Refresh the moving target, but keep the story cue for this walk.
+        // The battle still derives its support from the saved quest and ring.
+        return {...live,x:closest?.x??live.x,y:closest?.y??live.y,kind:'encounter',explicitChallenge:true,
+            ...(target.rescueKey?{rescueKey:target.rescueKey}:{}),
+            ...(target.trackedCatalogId?{trackedCatalogId:target.trackedCatalogId}:{}),
+            ...(target.firebirdScout?{firebirdScout:target.firebirdScout}:{})};
     }
 
     function trackedDestinationInteraction(target,radius){

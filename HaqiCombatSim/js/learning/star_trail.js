@@ -16,7 +16,7 @@ import {openStarGarden} from './star_garden.js';
 import {openStarPond} from './star_pond.js';
 
 let source;
-async function trailResources(mode) {
+export async function trailResources(mode) {
     async function read(path) {
         const response = await fetch(path);
         if (!response.ok) throw Error('寻宝地图还没准备好');
@@ -44,6 +44,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             && ctx.roleEpoch === roleEpoch && context?.key === learner?.key && context?.epoch === learner?.epoch;
     };
     let dead = false, resources, run, receipt, selected = arrival?.selected || 0, album = {}, views = 0;
+    let camp = arrival?.camp, delivered = false;
     let deliveries = {}, scores = {}, activity;
     let pair, team, poll, lastMessage = 0, finalMoveReceived = false;
     const zone = 'haqi:' + String(save.zone || 'camp').slice(0,48);
@@ -127,6 +128,12 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         },
         hint() { assisted = true; },
         lobby:()=>lobby(),
+        relay() {
+            if (!current() || busy || !delivered || !run?.visitor || run.step!==WISHES || run.relayRequested) return;
+            run={...run,relayRequested:true};
+            view.center();
+            paint();
+        },
         next() { selected = (selected + 1) % resources.data.trails.length; start(run.mode); },
         retry: init,
     });
@@ -205,6 +212,8 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
     function lobby(message='') {
         disconnect();
         reset();
+        camp = null;
+        delivered = false;
         run = null;
         status = message;
         paint();
@@ -310,7 +319,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         deliveries = result?.state.starCourier || {};
         scores = result?.state.starFlights || {};
         status = result?.persisted ? '' : '本机记录不可用，本次可以照常玩。';
-        paint();
+        if (!camp) paint();
     }
 
     async function init() {
@@ -319,7 +328,11 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             resources = await load(assets.mode);
             if (current()) await loadAlbum();
             if (arrival && current()) {
-                if (arrival.nearby) previewNearby(arrival.nearby);
+                if (camp) {
+                    selected = resources.data.trails.findIndex(t => t.id === camp.trail && t.items.includes(camp.wish));
+                    if (selected < 0) throw Error('找不到灯下的心愿');
+                    start(camp.mode);
+                } else if (arrival.nearby) previewNearby(arrival.nearby);
                 else meet();
             }
         } catch { if (current()) view.failed(); }
@@ -330,6 +343,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         unwatch?.();
         const round = run && trailRound(run);
         view.paint({...resources, selected, language, native: sourceLanguage, album, status, run, round, pending, line, team, myTurn:myTurn(),
+            guest:camp?.pet, delivered, thanks:camp?.thanks,
             courier:!!courier, deliveries, equipped:courier?.equipped(),meeting,rematch:team && pair.rematch()});
         if (round?.target && !pending) {
             const request = round.relay ? 'word' : 'request';
@@ -345,8 +359,14 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         reset();
         const trail = resources.data.trails[selected];
         receipt = crypto.randomUUID();
-        const swap=mode==='family' && run?.mode==='family' && run.step===WISHES*2 && !run.swap;
-        run = startTrail(trail, seed ?? parseInt(receipt.slice(0, 8), 16), mode, album[trail.id]?.review, album[trail.id]?.stickers,swap);
+        const swap=mode==='family' && run?.mode==='family' && trailRound(run).phase==='won' && !run.swap;
+        if (run) { camp = null; delivered = false; }
+        const review = camp && mode === 'solo' ? [camp.wish] : album[trail.id]?.review;
+        run = startTrail(trail, seed ?? parseInt(receipt.slice(0, 8), 16), mode, review, album[trail.id]?.stickers,swap);
+        if(camp && mode!=='online')run.visitor=true;
+        // The visitor supplies the first clue. The speaker still has to pass
+        // it on, and both people can choose their own items in later rounds.
+        if (camp && mode === 'family') pending = camp.wish;
         view.center();
         paint();
     }
@@ -445,10 +465,13 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         const response = line(id).reply;
         const sender=letter ? (remote?'语伴回信 · ':'我的回信 · ') : '';
         view.feedback(sender + response + '  ' + line(id, sourceLanguage).reply, true, id, run);
-        const won = run.step === WISHES * 2;
-        if (won) {
+        const won = trailRound(run).phase==='won';
+        if (won && !run.relayRequested) {
             const completed = run, trip = receipt;
             finishTrail(album, completed, trip);
+            if (camp && completed.trail.id === camp.trail && completed.wishes.includes(camp.wish)) {
+                delivered = arrival.delivered();
+            }
             if (context?.key) {
                 void languageTreeStore.update(treeKey(), state => {
                     if (current() && ticket === views) finishTrail(state.starTrails ??= {}, completed, trip);

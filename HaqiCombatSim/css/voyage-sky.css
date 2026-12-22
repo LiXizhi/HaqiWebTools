@@ -1,0 +1,52 @@
+.ship-icon {
+    display:inline-block;
+    width:48px;
+    height:48px;
+    max-width:100%;
+    vertical-align:middle;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    pointer-events:none;
+}
+.voyage-sky {
+    display:block;
+    width:100%;
+    height:auto;
+    aspect-ratio:600/260;
+    overflow:hidden;
+    stroke-linejoin:round;
+    stroke-linecap:round;
+    background:#19264b;
+    pointer-events:none;
+}
+@media(prefers-reduced-motion:no-preference){
+    .voyage-sky .voy-pulse{animation:voy-glow 2s ease-in-out infinite alternate}
+    .voyage-sky .voy-sail{animation:voy-float 2.3s ease-in-out infinite alternate}
+    .voyage-sky .voy-flag{animation:voy-flutter 1.2s ease-in-out infinite alternate}
+    .voyage-sky .voy-lantern{animation:voy-bob 1.8s ease-in-out infinite alternate}
+    .voyage-sky .voy-aurora{animation:voy-flow 4.4s ease-in-out infinite alternate}
+    .voyage-sky .voy-vortex{animation:voy-spin 12s linear infinite}
+    .voyage-sky .voy-rain{animation:voy-rain 1.3s linear infinite}
+    .voyage-sky .voy-ray{animation:voy-beam 1.3s linear infinite}
+    .voyage-sky .voy-whale{animation:voy-bob 2.2s ease-in-out infinite alternate}
+    .voyage-sky .voy-fin{animation:voy-flick 1.4s ease-in-out infinite alternate}
+    .voyage-sky .voy-fall{animation:voy-scatter 3s ease-in-out infinite}
+    .voyage-sky .voy-curtain{animation:voy-curtain 4s ease-in-out infinite alternate}
+    .voyage-sky .voy-snow{animation:voy-snow 3.5s linear infinite}
+    .voyage-sky .voy-ember{animation:voy-ember 2.7s linear infinite}
+    .voyage-sky .voy-stream{animation:voy-stream 1.7s ease-in-out infinite alternate}
+}
+@keyframes voy-curtain{from{opacity:.63}to{transform:translate(-15px,-9px)scale(1.05);opacity:.97}}
+@keyframes voy-snow{0%,100%{opacity:0}20%,80%{opacity:.9}to{transform:translate(-30px,34px)}}
+@keyframes voy-ember{0%,100%{opacity:0}30%,75%{opacity:.92}to{transform:translate(-12px,-42px)}}
+@keyframes voy-stream{from{transform:translate(-6px,-4px)}to{transform:translate(4px,1px)}}
+@keyframes voy-glow{from{opacity:.32}to{opacity:1}}
+@keyframes voy-float{from{transform:translateY(5px)rotate(-2deg)}to{transform:translateY(-6px)rotate(2deg)}}
+@keyframes voy-flutter{from{transform:skewY(4deg)}to{transform:skewY(-6deg)}}
+@keyframes voy-bob{from{transform:translateY(4px)}to{transform:translateY(-6px)}}
+@keyframes voy-flow{to{transform:translate(-16px,19px)scale(1.08)}}
+@keyframes voy-spin{to{transform:rotate(360deg)}}
+@keyframes voy-rain{from{opacity:0;transform:translate(84px,-30px)}45%{opacity:.6}to{opacity:0;transform:translate(-84px,30px)}}
+@keyframes voy-beam{to{stroke-dashoffset:-78}}
+@keyframes voy-flick{from{transform:rotate(-8deg)}to{transform:rotate(3deg)}}
+@keyframes voy-scatter{0%{opacity:0;transform:translateY(-26px)}22%,72%{opacity:.87}100%{opacity:0;transform:translateY(38px)rotate(90deg)}}

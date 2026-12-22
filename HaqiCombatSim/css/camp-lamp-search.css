@@ -1,0 +1,24 @@
+.camp-first-spells{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.camp-first-spells button.secondary{min-height:36px;padding:4px 10px;font-size:14px}
+.overlay.camp-search-layer.visible {display:grid;place-items:center;background:#091b25a1}
+.camp-search {box-sizing:border-box;width:min(92vw,480px);max-height:94dvh;overflow:auto;color:#fff2c8;background:linear-gradient(#173452f5,#154839f0);border:3px solid #e5b762;border-radius:23px;padding:10px 16px 18px;box-shadow:0 12px 32px #12221e7a,inset 0 0 0 2px #483828}
+.camp-search header,.camp-search-targets,.camp-search-field {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.camp-search header strong {font:700 22px var(--gui-title-font,serif)}
+.camp-search p {margin:.25em 0 .8em;min-height:3em;line-height:1.5;font-size:16px}
+.camp-search-field {border-radius:17px;padding:10px;background:radial-gradient(ellipse at left,#ffef9273,transparent 53%),#0d2d32}
+.camp-search-staff {filter:drop-shadow(1px 1px 8px #ffde6e)}
+.camp-search-targets {flex:1;justify-content:space-evenly;min-height:92px}
+.camp-search-light {display:grid;position:relative;justify-items:center;gap:5px;padding:8px 10px;color:#fff1bb;font-weight:bold;border:1px solid #d6b057;border-radius:15px;background:radial-gradient(#edb344aa,#714a1b44)}
+.camp-search-light[data-color=blue] {background:radial-gradient(#4dd4ffac,#19364d66);color:#b3f4ff;border-color:#82d4ff}
+.camp-search-light .wind-icon {display:block;width:48px;height:48px}
+.camp-search-light .wind-icon:first-child {position:absolute;top:25px;left:-6px;transform:rotate(-35deg);width:32px}
+.camp-search-light[data-color=blue] .wind-icon:nth-child(2) {filter:hue-rotate(150deg)}
+.camp-search-light:hover,.camp-search-light:focus-visible {outline:3px solid #ffea96}
+@media (prefers-reduced-motion:no-preference) {
+    .camp-search .wind-icon:nth-child(2) svg {animation:camp-wick 1.1s ease-in-out alternate infinite}
+    .camp-search[data-aim] .camp-search-staff {transform:rotate(22deg);filter:drop-shadow(0 0 12px #fff4b7);transition:transform .25s}
+    @keyframes camp-wick {to{filter:brightness(1.28) drop-shadow(0 0 5px #ffe288);transform:translateY(-3px)}}
+}
+@media(max-width:380px){.camp-search{padding:6px 9px 12px}.camp-search-field{padding:5px}.camp-search-light{padding:8px 5px}}
+
+.camp-first-spells button[aria-pressed=true]{background:#216054;color:#fff7d7;box-shadow:inset 0 0 0 2px #ffd785}

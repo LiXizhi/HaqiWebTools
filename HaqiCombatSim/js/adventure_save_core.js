@@ -44,6 +44,7 @@ import { upgradeAt, upgradeLevels, applyUpgradeStats } from './adventure_upgrade
 import { islandFor, islandSpawn, travelStatus } from './adventure_world_map_core.js';
 import { validateTacticsRecords } from './battle_tactics_journal_core.js';
 import { validateCampDetour } from './camp_detour_core.js';
+import { validateCampPartner } from './camp_partner_core.js';
 import { validateRelationshipEvents } from './character_relationship_core.js';
 import { validateCompanionWordplay } from './companion_wordplay_core.js';
 import { SCHOOLS } from './combat_params_core.js';
@@ -70,7 +71,11 @@ import { validateSpeechClaims } from './language_speech_rewards_core.js';
 import { validateTreeClaims } from './language_tree_rewards_core.js';
 import { normalizeLocaleSave } from './locale_core.js';
 import { validateOpeningJourney } from './opening_journey_core.js';
+import {validRescue} from './firebird_rescue_core.js';
+import {islandEncounter} from './firebird_encounter_core.js';
+import {firebirdSupport} from './firebird_allies_core.js';
 import { OPENING_TRAINING_IDS, OPENING_TRAINING_VERSIONS } from './opening_training_core.js';
+import { canMeetFieldMentor } from './field_mentor_core.js';
 import { publicPhotoHead } from './photo_head_core.js';
 import { hashSeed } from './rng_core.js';
 import { validateTacticsTraining } from './tactics_training_core.js';
@@ -214,12 +219,19 @@ export function parseSave(raw, content) {
     }
     assert(s && s.schemaVersion === SAVE_VERSION && s.contentVersion === content.contentVersion, '存档版本不兼容');
     validateOpeningJourney(s);
+    assert(validRescue(s.firebirdRescue),'火鸟岛救援进度无效');
+    if(s.firebirdRescue?.scout)assert(s.quests?.[62112]?.claimed,'火鸟同行选择无效');
+    if(s.firebirdRescue?.signal)assert(s.quests?.[62120]?.claimed,'火鸟调查选择无效');
+    if(s.quests?.[62120]?.progress?.courier!==undefined)assert(s.quests[62120].progress.courier===1&&s.firebirdRescue?.signal,'火鸟传话记录无效');
+    const rescue=s.quests?.[62126]?.progress;
+    if(rescue?.chiefFreed!==undefined)assert(rescue.chiefFreed===1&&s.openingJourney?.version===1&&!rescue['kill:40112'],'首领救援记录无效');
     validateTacticsTraining(s);
     validateTacticsChallenges(s);
     validateHunt(s,content);
     validateEconomyLedger(s,content);
     validateTacticsRecords(s);
     validateCampDetour(s);
+    validateCampPartner(s);
     validateForestCommission(s);
     validateForgeCommission(s);
     validateIslandPuzzles(s);
@@ -305,6 +317,16 @@ export function parseSave(raw, content) {
         validatePetSynergiesSnapshot(s.pendingEncounter.petSynergies);
         assert(s.pendingEncounter.wordCardScalingVersion === undefined || s.pendingEncounter.wordCardScalingVersion === 1, '文字卡成长版本无效');
         assert(s.pendingEncounter.openingTrainingVersion === undefined || (OPENING_TRAINING_VERSIONS.includes(s.pendingEncounter.openingTrainingVersion) && s.openingJourney?.version === 1 && s.zone === 'camp' && OPENING_TRAINING_IDS.includes(s.pendingEncounter.encounterId)), '新手训练版本无效');
+        assert(s.pendingEncounter.openingCooperationVersion === undefined || (s.pendingEncounter.openingCooperationVersion === 1 && s.pendingEncounter.openingTrainingVersion !== undefined), '新手协作版本无效');
+        assert(s.pendingEncounter.fieldMentorVersion === undefined || (s.pendingEncounter.fieldMentorVersion === 1 && canMeetFieldMentor(s, s.pendingEncounter.encounterId) && !s.pendingEncounter.localHumans), '导师同行记录无效');
+        assert(s.pendingEncounter.islandScene===undefined||(!s.pendingEncounter.localHumans &&
+            s.pendingEncounter.islandScene===islandEncounter(s,content,s.pendingEncounter.encounterId)), '火鸟岛战况无效');
+        assert(s.pendingEncounter.examPlan===undefined || (s.pendingEncounter.examOpening===1 &&
+            ['trap','shield'].includes(s.pendingEncounter.examPlan) && s.pendingEncounter.examPlan===s.quests[63012]?.examPlan), '考核开场选择无效');
+        assert(s.pendingEncounter.examOpening===undefined || (s.pendingEncounter.examOpening===1 &&
+            s.pendingEncounter.fieldMentorVersion===1 && s.pendingEncounter.encounterId==='death-scout'), '考核开场记录无效');
+        assert(s.pendingEncounter.firebirdSupport===undefined || (!s.pendingEncounter.localHumans &&
+            s.pendingEncounter.firebirdSupport===firebirdSupport(s,content,s.pendingEncounter.encounterId)), '火鸟同行记录无效');
         assert((s.pendingEncounter.dungeonTacticsVersion === undefined || s.pendingEncounter.dungeonTacticsId === s.zone) && validDungeonTacticsCheckpoint(s.pendingEncounter, dungeonFor(content, s.zone)), '副本战术版本无效');
         assert(s.pendingEncounter.dailyLanguageVersion === undefined || s.pendingEncounter.dailyLanguageVersion === 1, '语言加成版本无效');
         if (s.pendingEncounter.player?.hanziBattle) validateHanziBattleSpec(s.pendingEncounter.player.hanziBattle);

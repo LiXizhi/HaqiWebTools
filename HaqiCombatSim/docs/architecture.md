@@ -2,6 +2,8 @@
 
 ## 架构图
 
+[搭档信箱、相约提醒、共同家园与星岛互访的运行方式和数据边界](partner-mail.md)
+
 > 2026-11-18 前端架构模块化续接：控制器 DOM 剥离、`app_bus` 事件总线启用、`commitSave` 统一存档提交、`scene_renderer` 按 pass 拆分、`adventure_app` 业务抽离、动作处理注册表化（由 `tests/architecture_boundaries.test.mjs` 守卫）。
 
 ```mermaid
@@ -10,6 +12,103 @@ flowchart TB
     App --> BusSvc["共享总线与服务 (adventure/app_bus · app_services · session_state 切片)"]
     App --> Ctrl["领域控制器与独立域 (adventure/* · membership_controller · home/* · social/* · earth/* · pets/* · learning/* · hanzi/* · photo_head/* · prologue/* · promo/* · audio/*)"]
     Ctrl --> Trail["星愿寻宝 (learning/star_trail)"]
+    Ctrl --> CampLamp["camp_lantern_core · 读取营地任务、开场战绩与角色留灯记录"]
+    CampLamp --> CampView["hud_view_model / view_camp_lantern · 当前目标、场景邀约和纪念品"]
+    Loop -->|按当前视野定位| CampView
+    CampView -->|玩家点选来客和人数| Trail
+    Trail -->|完成访客委托，核对路线与到访次数| CampLamp
+    CampLamp -->|camp-lantern 动作，保存灯色和到访次数| Commit
+    Plaza --> StormLesson["storm_lesson_core · 风暴训练的单回合协作与战果"]
+    StormLesson -->|由实际战报确定灯纹| Commit
+    Plaza --> RoundPlan["opening_round_plan_core · 用下一回合可用手牌检查协作选项"]
+    RoundPlan --> PlanUI["view_round_plan · 从演出到下次确认出牌沿用同一组可改选、取消的按钮"]
+    PlanUI -->|只约定下一回合，出牌时再次核对| Plaza
+    Ctrl -->|新访客的单人营地遭遇记录 fieldMentorVersion| FieldMentors["field_mentor_core · 依据敌阵、回合与真实缺血情况选择借招"]
+    Ctrl -->|主动追踪已完成的营地任务| Handoff["camp_handoff_core · 同一 NPC 的领奖、穿戴与接续在一次存档内完成"]
+    Handoff -->|强化已成功，灯色与访客决定线索| Lamp["view_camp_lamp_search · 照草丛，可关掉再追踪"]
+    Handoff -->|装备附卡和自选牌| Exam["camp_deck_coach_core · 记录开场偏好，保留卡组和手牌数量"]
+    Exam -->|死亡侦察兵新快照| MentorTurn
+    FieldMentors -->|有合适目标才提示| MentorUI["view_field_mentor · 预览、取消或使用自己的牌"]
+    MentorUI -->|核对战斗、回合、导师、卡牌与目标| MentorTurn["combat_pve_core · 结算一次正式行动并重放"]
+    MentorTurn -->|伤害、实际治疗量与护盾| FieldMentors
+    MentorTurn -->|按事件顺序播放| FieldClock["battle_presentation_core · 普通冒险在起手时显示招式名，按原特效时长播完"]
+    FieldClock -->|多人 PvE| PartyClock["battle_party_presentation_core · 选出跟进施法，单独记录飘字寿命"]
+    PartyClock -->|火鸟岛同一手有至少三位实际施法者| IslandChain["partyChain · 熟悉的攻击与跟进法术共用全景，保留逐个命中和状态变动"]
+    IslandChain --> PartyDraw
+    PartyClock -->|营地考核或已交付 62109 的单人火鸟岛| JourneyBeat["createJourneyPlayback · 给演出副本标记首秀、熟招与收尾"]
+    JourneyBeat -->|跟进动作复用全景，保留召唤、伤害和回复| PartyDraw
+    PartyClock --> PartyDraw["renderer/party_effects · 开放法阵和独立战场共用法术轨迹与数值"]
+    Loop -->|火鸟岛的自动寻路| Chick["firebird_trail_core · 路程、已到过的目标和小鸟的三段请求"]
+    Chick -->|只调整当前路径的步行预算| Loop
+    Chick -->|完成一组后，下一段无选择的长路可带顺风| TrailView["view_firebird_trail · 随角色投影的拾取物和旅途进度"]
+    TrailView -->|一次只接受当前路段的选择| Chick
+    Ctrl --> Rescue["firebird_rescue_core · 交还真葫芦后，按每个角色的线索、守卫和救援进度选择目的地"]
+    Rescue -->|足迹或回声| Nest["view_firebird_rescue · 辨认脚印、回应鸟叫、拉绳或带路"]
+    Nest -->|核对角色、场景和步骤| RescueSave["quest_dialogue_controller · 救援成功即存档，确认继续才寻路"]
+    RescueSave --> Rescue
+    Rescue -->|小鸟随行| TrailView
+    Rescue -->|实际守卫法阵| RescuePlan["firebird_orders_core · 只预览在场 AI 队友手里的可用指令"]
+    RescuePlan -->|玩家自主喊话| RescueOrder["open_ring_controller · 与其他战术口令共用 squadIntent"]
+    RescueOrder -->|按出牌时的目标与手牌结算| RescueWin["adventure_core · 只有对应遭遇胜利才能解救幼鸟"]
+    RescueWin --> Rescue
+    Ctrl -->|有对应任务且进入指定法阵| IslandPlan["firebird_encounter_core · 只给新战斗写 islandScene"]
+    IslandPlan -->|阵型、破壳、火种、护巢、触手和潮水| MentorTurn
+    IslandPlan -->|确认领取并返回| BirdStory
+    IslandPlan -->|新战斗的参数快照| EnemyHp["combat_pve_core · 只给剧情敌人的生命天赋加成设上限，保留原抽取与捕捉属性"]
+    IslandPlan -->|62124 单人新战斗 V2| Angus["puppet_tactics_core · 人物与宠物均无可出攻击时，按预告、魔力与前一手列出可借招式"]
+    Angus -->|出招时复核卡号和目标| AngusSpell["field_mentor_core · 小火球、拦重击或设陷、两点魔力掷石。按实际卡牌结算"]
+    Angus -->|恢复旧战斗| AngusV1["angusHelpVersion · V1 保留原借火，无标记则不补发"]
+    Angus --> FieldMentors
+    FieldHand["adventure_hand_core · 无可用人物攻击时展示一张可出的宠物牌或未重复的零费效果"] -->|用原序号选牌、撤回或施放| MentorTurn
+    FieldHand --> CanAttack["readyFieldAttack · 检查魔力、控制、冷却与敌方目标"]
+    Angus --> CanAttack
+    IslandPlan -->|62129 未完成且位于火鸟岛的 40021 单体点| Shadow["phoenix_trial_core · 按种子锁定活着的同伴"]
+    Shadow -->|同一施法与目标编号| ShadowTell["battle_view_model · 影子行动预告"]
+    Shadow -->|可选在场同伴或还击| FieldMentors
+    Shadow -->|不自动换靶| MentorTurn
+    MentorTurn -->|玩家护盾实际消耗且同伴存活| ShadowHit["守护回执及仅下一回合开放的并肩引雷"]
+    ShadowHit --> FieldMentors
+    ShadowTell -->|选牌阶段同一预告| SquadSpeech["island_squad_speech_core · 预告、接令与已显示的结果"]
+    IslandChain -->|逐事件推进屏幕血量| SquadSpeech
+    SquadSpeech -->|AI 伙伴一手至多一次自动反应，改令替换旧回应| SquadBubble["view_battle_pet_hint · 避开战斗控件，窄屏按空位排版"]
+    IslandPlan -->|62126 激活且 40112 未完成| Chief["chief · 首领和带一次性护盾的控心火种"]
+    Chief -->|按本轮集火指令和火种目标查合法单攻| ChiefCall["firebird_orders_core · 未喊话时自主伙伴先支援"]
+    ChiefCall -->|保留真人操作和已记录的 aiPicks| MentorTurn
+    AiLessons["本地生成伙伴 · content.learn 本系已到等级的课程"] -->|companionLessonDeck 再按卡牌本身等级筛选| AiSocial["adventure_social_controller · 生成 AI 伙伴快照"]
+    AiSocial -->|与真人快照分开生成| ChiefCall
+    Chief -->|事件当时的状态快照| ChiefArt["renderer/control_spark · 两个战场共用的火种和盾框"]
+    MentorTurn -->|火种熄灭且首领存活| SavedChief["62126.progress.chiefFreed · 只完成本任务的净化目标"]
+    SavedChief --> Gate
+    SavedChief --> BirdStory
+    PartyClock -->|62109 后按会话记忆识别见过的普通攻击| PartyDraw
+    Chick -->|糖渍抢先拦截，钳印须在获胜后确认| Gourd["62103.progress · 选路只记一次，证据不进背包"]
+    Gourd -->|62107 交付后允许当面辨伪| BirdStory
+    Rescue -->|救援顺序和方法| Birds["firebird_allies_core · 小栗追踪、小啾听声，分别保留拉绳或过河的经历"]
+    Birds -->|62112 认章鱼守卫，完成两次救援后 62120 认绿色食蚁兽| Gate["adventure_catalog_quests_core · 只抵对应击杀，不再发战斗掉落"]
+    Gate -->|安格斯处选出同行者| Nest
+    Gate -->|斯诺曼处查脚印或听树梢，报告前能改选| Nest
+    Nest -->|送出报告才记下 signal，决定 62122 的搭档| RescueSave
+    Birds -->|谁同行、谁去放哨| BirdStory["firebird_story_core · 火鸟岛当场回应和下一个同地点任务"]
+    BirdStory --> RescueSave
+    Nest -->|两鸟归巢后可选 62120.progress.courier| Reply["birdCourier · 追踪者以外的鸟捎回信"]
+    Reply -->|62121 和 62127 只记本任务伍迪对话| Gate
+    Reply -->|62121、62122、62126 的指定交付，需亲自确认| BirdStory
+    BirdStory -->|62127 到场道别后停下，尊重手动追踪| Journey
+    Birds -->|只在对应法阵写入 firebirdSupport| BirdCast["field_mentor_core · 预览一次合击、校验出牌，重放原快照"]
+    BirdCast -->|按 fieldCast 回合、主角和卡牌识别借招，排除反射| BirdTitle["fieldSpellTitle · 战斗记录与画布特写共用小鸟合击名，普通出牌沿用原名"]
+    Birds -->|途中找火羽或绿叶| Chick
+    Nest -->|正文遇见| Exposure["WordTree · 不增加有效输入次数"]
+    Ctrl --> DuoGoal["opening_journey_core · 按队长救援进度和同屏阵位选目标"]
+    DuoGoal -->|同一个目标| CampView
+    DuoGoal --> DuoRoute["local_play_controller · 超过同屏距离时邀请另一位跟随"]
+    DuoGoal --> DuoTalk["local_play_panels · 在莫尼身边邀请咕噜噜"]
+    DuoTalk -->|先确认入队，再保存队长进度和双人阵位| DuoGoal
+    FieldMentors -->|救援与四场侦察任务都已交付| Report["adventure_quests_core · 63010 交战报"]
+    Report -->|沿用主线领取与去重| Commit
+    Ctrl --> Journey["first_journey_core · 由真实交付进度和可接取条件选择渡口及火鸟岛目标"]
+    Journey -->|显示同一个目的地| CampView
+    Journey -->|交谈后继续寻路| FollowQuest["quest_dialogue_controller"]
+    FollowQuest -->|区分对话路线、主动挑战和普通移动| Loop
     Trail --> TrailLogic["star_trail_core · 双语线索、接力和贴纸"]
     Trail --> TrailView["learning/view_star_trail · 场景、人物和输入"]
     TrailView --> Letters["learning/view_trail_letters · 选择语言、拼句回信"]
@@ -62,6 +161,103 @@ flowchart TB
     Loop -->|散步或送件时暂缓自动入场| Plaza["open_ring_controller · 广场战圈"]
     Plaza -->|避开活动中的战圈| Field
     Plaza <-->|观战和临时助战| LiveRing["social/live_ring · 申请、确认、退出"]
+    Loop -->|同营地独立邀请，对局中暂停行走和自动进场| Duet["social/camp_duet · 仅两名在线玩家"]
+    Duet <-->|同一实例的定向邀请、口令、个人选择、击掌与再战确认| Presence
+    Duet --> DuetCore["camp_duet_core · 按局和回合校验双方选择，计算共享生命与连胜"]
+    Duet --> Partner["social/camp_partner · 搭档重认、双向确认与失败回滚"]
+    Partner <-->|当前连接证明、局内临时公钥和加密时段| Presence
+    Partner --> Identity["social/partner_identity · WebCrypto 重认，仅用于社交"]
+    Partner --> Flower["camp_partner_core · 北京时间每日首次共赢与约定服"]
+    Flower -->|仅本人角色| BondSave["角色本地存档与常规云同步"]
+    Loop --> Post["social/partner_post · 按角色和搭档切换信箱"]
+    BondSave -->|当前搭档与约定| Post
+    Post --> Reminder["partner_reminder_core · 北京时间提醒与可选日历"]
+    Post <--> MailClient["social/partner_mail · 浏览器内加解密、重试与轮询"]
+    MailClient <-->|adventure_game_server · 认证 HTTP 接口 /api/partner-mail| MailServer["server/partner_mailbox · SQLite 最近七天最多三十条密文"]
+    Post --> MailUI["view_partner_mail / view_star_relay · 留言、回信和星图接力"]
+    Post --> Garden["social/partner_garden · 家园刷新、旧信补藏和角色隔离"]
+    Garden <--> MailClient
+    Garden --> Island["view_partner_home / view_partner_garden · 共建、收藏与场景装扮"]
+    Loop --> Visits["social/island_visits · 营地名片与互访轮询"]
+    Visits <-->|单人用角色身份，共同家园需同时验证席位| MailServer
+    MailServer --> Doors["server/island_visits · 临时请帖、双向岛友、每日祝福"]
+    Doors -->|只读装扮快照| HomeVisitor["view_island_visits / view_island_festival · 许愿灯与回礼小院"]
+    Visits --> HomeVisitor
+    Island --> HomeVisitor
+    Doors -->|开门状态和真实入场身份| Party["server/island_party · 临时成员、每人私有口令、共同结算"]
+    Party -->|按本人投影| Visits
+    Visits --> Route["island_party_core · 检查开局条件和两轮传递方向"]
+    HomeVisitor --> PartyView["view_island_party · 报名、传星、逐人点亮与续局"]
+    Route --> PartyView
+    PartyView --> Sky["view_party_sky · 星座、共同家园和庆典礼花"]
+    Party -->|胜利时和庆典计数一起写入| Photos["server/island_album · 合影快照、双向赠星、约定和重聚记录"]
+    Doors <-->|按合影和两位岛主当前连接确认赴约权限| Photos
+    Visits --> AlbumCore["island_album_core · 校验本人这一页和提醒"]
+    HomeVisitor --> Book["view_memory_album · 翻页、回赠、应约和报到"]
+    AlbumCore --> Book
+    Book --> Print["view_memory_photo · 当日角色、家园与纪念章"]
+    Print --> Sky
+    Doors <-->|同照资格、当前成员、北京日号| SquadStore["server/island_squad · 邀请、每日心愿与回应、周进度与累计奖章"]
+    Visits --> SquadCore["island_squad_core · 命令与成员校验、等级和周主题"]
+    Book -->|选择合影伙伴| SquadPanel["view_island_squad · 固定小队、双图案接力和共同成长"]
+    HomeVisitor --> SquadPanel
+    SquadCore --> SquadPanel
+    SquadPanel --> SquadSky["view_squad_sky · 星鲸、飞马、帆船和等级装饰"]
+    SquadStore -->|昨日未回应的心愿、本人参与的信件| SquadCore
+    SquadPanel --> SquadMail["view_squad_mail · 复原昨日心愿、补信、回谢和已读"]
+    SquadMail --> SquadLetter["view_squad_letter · 信封、纸飞机与回谢插图"]
+    SquadMail --> SquadControls["view_squad_controls · 双图案记忆与重试"]
+    SquadPanel --> SquadControls
+    SquadStore <-->|成员、累计星光、在线会话、服务器时钟| VoyageStore["server/island_voyage · 预约、实到席位、三关协作与每周勋章"]
+    SquadCore --> VoyageCore["island_voyage_core · 北京周末时段、操作与可见线索校验"]
+    SquadPanel --> VoyagePanel["view_squad_voyage · 航标、接舵与限时合力"]
+    VoyagePanel --> VoyagePort["view_voyage_port · 周末邀约、赴约提醒、登船"]
+    VoyagePanel --> VoyageArt["view_voyage_sky · 云港、航灯、风暴、星鲸与日出"]
+    VoyagePanel --> VoyageCore
+    VoyagePort --> VoyageCore
+    VoyagePort --> VoyageCalendar["partner_reminder_core · 仅在用户请求时生成日历"]
+    VoyageStore <-->|末关点亮与掉落同一事务| ShipStore["server/island_ship · 队伍藏品、各部位修订、航线与六次航海日志"]
+    VoyageCore --> ShipCore["island_ship_core · 星舟投影、装饰计数与光效、航线条件、风向"]
+    SquadPanel --> ShipDock["view_squad_ship · 船坞、试装、选择航线、约下周"]
+    ShipDock --> ShipCore
+    ShipDock --> VoyagePort
+    ShipDock --> Gallery["view_ship_collection · 按航线查看藏品及实际船员贡献"]
+    VoyagePanel --> Gallery
+    ShipDock --> VoyageArt
+    VoyageArt --> Parts["view_ship_art · 共用 12 件装饰和装配形状"]
+    SquadCore --> HarborCore["island_harbor_core · 可见船只、跨队行动与灯塔判定"]
+    HarborCore --> ShipCore
+    SquadPanel --> HarborPanel["view_squad_harbor · 停靠、做客、回礼和伙伴册"]
+    HarborPanel --> RaidPanel["view_harbor_raid · 双队集合、航标互认、点亮双塔"]
+    RaidPanel --> HarborCore
+    HarborPanel --> HarborSky["view_harbor_sky · 双船、礼物光桥与金鲸海域"]
+    HarborSky --> VoyageArt
+    SquadStore --> HarborStore["server/island_harbor · 限时停靠、连接访客、每日互赠与长期伙伴"]
+    HarborStore -->|只投影已装部件和光效| ShipStore
+    HarborStore <-->|双队共用单局，一次结算| FleetStore["server/island_fleet · 船员、航标、队籍报名、重连和限时集合"]
+    HarborCore --> LinkCore["island_alliance_core · 邀约版本、双队计数、共建者署名和提示"]
+    HarborPanel --> LinkPanel["view_harbor_alliance · 约航、结盟、接力和报到"]
+    LinkPanel --> WaitPanel["view_harbor_waiting · 迟到信号、引鲸接力和改约答复"]
+    HarborPanel --> WatchPanel["view_harbor_watch · 观战、双向助威、返港报名与一次加时"]
+    WatchPanel --> HarborCore
+    WaitPanel --> VoyageCore
+    LinkPanel --> VoyageCore
+    LinkPanel --> LinkCalendar["partner_reminder_core · 单独的联航日历"]
+    HarborSky --> Beacon["view_beacon_art · 本周分工、星灯和历周灯塔"]
+    HarborStore <-->|已入队身份与星港伙伴，独立于展示和最近八队| LinkStore["server/island_alliance · 两队提议、签名、当周共建和纪念星"]
+    LinkStore -->|复用北京周末时段| VoyageStore
+    LinkStore --> WaitStore["server/island_waiting · 灯次、短时信号和待确认时段"]
+    WaitStore -->|核对原约的出发状态| FleetStore
+    FleetStore -->|同一事务确认赴约和当周纪念| LinkStore
+    HomeVisitor -->|同营地再次发起邀请| Duet
+    Garden --> IslandCore["partner_home_core · 两席位每日分工与成长里程碑"]
+    Island --> IslandCore
+    MailServer <-->|与成图投递同事务，解绑清除| IslandStore["server/partner_home · 每日两席位、累计天数、装饰和首次收藏日"]
+    Post -->|未读数量、类型和图案，不展示正文| BondView
+    Partner -->|不带种子的展示数据| BondView["view_camp_partner / view_partner_bloom · 搭档册、星愿花和赴约"]
+    Loop -->|仅展示本人的线索与伙伴已发送的口令| DuetView["view_camp_duet / view_duet_stage · 不写主线、货币或练习记录"]
+    Visits -->|回前台核对报名，按服务端剩余秒数提醒| DuetView
+    DuetView -->|本人点提醒，跳到星港确认| HomeVisitor
     LiveRing <-->|选牌 4.5 秒未刷新后发出暂离标识，释放席位，旧选择不重发| Presence
     LiveRing -->|有战报且无手牌的施法与收奖画面，暂停刷新后保留 45 秒| Presence
     LiveRing <-->|回岛后才开放再约，独立计时 45 秒，邀请不续期| Presence

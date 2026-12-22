@@ -15,6 +15,12 @@ import { pickOpenRingAllyAction } from './open_ring_ai_core.js';
 import { openRingBonusCards, applyGoldenEnchantToCard } from './open_ring_cards_core.js';
 import {dungeonTacticsMonsters,dungeonTacticPick} from './dungeon_tactics_core.js';
 import {openingTrainingMonsters} from './opening_training_core.js';
+import {lockPhoenixTarget,phoenixPick,resolvePhoenixHit} from './phoenix_trial_core.js';
+import {islandFormation,startIslandScene,islandObjective,afterIslandSpell,prepareIslandAction} from './firebird_encounter_core.js';
+import {dealExamOpening} from './camp_deck_coach_core.js';
+import {checkedFieldSpell,fieldFormation} from './field_mentor_core.js';
+import {stormLesson} from './storm_lesson_core.js';
+import {followSpark} from './firebird_orders_core.js';
 import {ReasoningBot} from './battle_ai/policy_core.js';
 import {appendThreat,advanceThreat,threatTarget} from './combat_threat_core.js';
 // Kids PvE port for the exported opening encounters. See docs/lua-mapping.md.
@@ -36,7 +42,7 @@ export function runeCardsInHand(battle,unitId=null) {
     if(unitId&&battle.localHumans?.[unitId])return runeCardsInHand({...battle,...battle.localHumans[unitId],localHumans:null});
     return (battle.runes||[]).filter(row=>row.count>(battle.runeUsed[row.itemId]||0)&&runeCardReady(battle,row)).map(row=>({key:row.key,runeId:row.itemId,seq:-row.itemId,count:row.count-(battle.runeUsed[row.itemId]||0)}));
 }
-export function createPveBattle({ dataset, player, monsters, monsterSlots = null, seed = 1, firstSide = 'near', party = null, captureStock = 0, heroLevel = 1, adventureParams = null, runes = [], ownedPets = [], threatRulesVersion = 0, reflectionRulesVersion = 0, standingWardRulesVersion = 0, webHpBuffRulesVersion = 0, magicStarHpRulesVersion = 0, stealthRulesVersion = 0, dispelRulesVersion = 0, specialCardRulesVersion = 0, captureRulesVersion = 0, petTraitRulesVersion = 0, monsterTraits = [], petTraitParams = null, monsterStatsVersion = 1, languageBuff = null, languageBuffLimits = null, localHumans = null, wordCards = null, wordCardScalingVersion = 0, tacticalEncounter = null, towerBlessings = null, hanziSeal = null, campfireBuff = null, petSynergies = null, openRingAnchor = null }) {
+export function createPveBattle({ dataset, player, monsters, monsterSlots = null, seed = 1, firstSide = 'near', party = null, captureStock = 0, heroLevel = 1, adventureParams = null, runes = [], ownedPets = [], threatRulesVersion = 0, reflectionRulesVersion = 0, standingWardRulesVersion = 0, webHpBuffRulesVersion = 0, magicStarHpRulesVersion = 0, stealthRulesVersion = 0, dispelRulesVersion = 0, specialCardRulesVersion = 0, captureRulesVersion = 0, petTraitRulesVersion = 0, monsterTraits = [], petTraitParams = null, monsterVitalityCap = null, monsterStatsVersion = 1, languageBuff = null, languageBuffLimits = null, localHumans = null, wordCards = null, wordCardScalingVersion = 0, tacticalEncounter = null, towerBlessings = null, hanziSeal = null, campfireBuff = null, petSynergies = null, openRingAnchor = null }) {
     if(![0,1].includes(petTraitRulesVersion))throw Error('宠物标签规则版本无效');
     if(petTraitRulesVersion===1){
         if(monsterTraits.length!==monsters.length)throw Error('怪物标签记录无效');
@@ -163,7 +169,15 @@ export function createPveBattle({ dataset, player, monsters, monsterSlots = null
     }
     monsters.forEach((m,i) => {
         const u = arena.sides.far[i]; if(monsterSlots)u.slot=monsterSlots[i]; u.isMob = true; u.maxHp = Number(m.maxHp||m.hp); u.hp = Math.min(u.maxHp, Number(m.hp));
-        if(petTraitRulesVersion===1){const hpPct=applyPetTraitStats({},m.passiveTraits,resolved.petTraits).hpPct;u.hp=applyHpStats(u.hp,hpPct,0,'kids');u.maxHp=applyHpStats(u.maxHp,hpPct,0,'kids');u.passiveTraits={...m.passiveTraits};}
+        if(petTraitRulesVersion===1){
+            // Only new story checkpoints carry this limit. Leave the trait
+            // table, captured ranks, party and all legacy encounter HP intact.
+            const vitality=applyPetTraitStats({},m.passiveTraits,resolved.petTraits).hpPct;
+            const hpPct=Number.isFinite(monsterVitalityCap)&&monsterVitalityCap>=0?Math.min(vitality,monsterVitalityCap):vitality;
+            u.hp=applyHpStats(u.hp,hpPct,0,'kids');
+            u.maxHp=applyHpStats(u.maxHp,hpPct,0,'kids');
+            u.passiveTraits={...m.passiveTraits};
+        }
         u.template = m; u.aiMemory = { round:0, lastHp:petTraitRulesVersion===1?u.hp:m.hp };
         if(petTraitRulesVersion!==1)u.stats.powerPipPct = Number(m.attributes.power_pip_percent || 0);
         for (const key of [...m.pool.map(x=>x.key),...m.sequences.flat().map(x=>x.card),...m.genes.map(x=>x.card)].filter(Boolean)) {
@@ -205,6 +219,7 @@ function advancePveRound(a) {
         emit(a,{type:'pip',unit:u.id,kind,pips:{...u.pips}});
     }
     lockTacticalIntents(a);
+    lockPhoenixTarget(a);
     emit(a,{type:'turn_begin',side:'near'});
 }
 // mob_server.lua PickFromCards L4474: inclusive [0,total] weighted draw.
@@ -221,6 +236,10 @@ function fromPool(a,u,pool) {
 }
 // mob_server.lua L4759–5040: independent before/normal/after sequences, then HP genes, then pool.
 export function pickMonsterCard(a,u,phase='normal') {
+    if(a.islandScene==='tide'&&a.turn===1&&phase==='after'&&u===a.sides.far[0]&&!a.tideEscaped){
+        return {key:'Ice_Rune_AreaAttack_Level2',force_pip_cost:0,scripted:true,speak:'潮水来了！',target_hostile:'threat_highest'};
+    }
+    const shadow=phoenixPick(a,u,phase);if(shadow!==undefined)return shadow;
     const tactical=tacticalMonsterPick(a,u,phase);if(tactical!==undefined)return tactical;
     const memory=u.aiMemory,m=u.template,round=phase==='normal'?++memory.round:(phase==='before'?memory.round+1:memory.round);
     if(m.dungeonTactic){if(phase!=='normal')return null;memory.lastHp=u.hp;return dungeonTacticPick(m,round,a.resolved.cards);}
@@ -256,6 +275,10 @@ function targetFor(a,u,card,pick) {
     const targets=validTargets(a,u,card); if(!targets.length)return null;
     const friendly=cardTargetKind(card)!=='hostile';
     const tag=friendly?pick.target_friendly:pick.target_hostile;
+    if (!friendly && ((a.turn===2 && a.fieldEncounter==='ice-scout') || (a.turn===1 && a.fieldEncounter==='life-scout'))) {
+        const partner=targets.find(t=>t.speciesId==='legacy_gululu');
+        if(partner)return partner;
+    }
     if(tag==='self')return targets.find(t=>t.id===u.id)||targets[0];
     if(tag==='max_max_hp')return [...targets].sort((x,y)=>y.maxHp-x.maxHp)[0];
     if(tag==='lowest_hp')return [...targets].sort((x,y)=>x.hp-y.hp)[0];
@@ -286,7 +309,7 @@ function finished(a) {
     if(a.finished)return true;
     reviveGuardians(a);
     if(!a.sides.near.some(U.isAlive))a.winner='far';
-    else if(!a.sides.far.some(U.isAlive))a.winner='near';
+    else if((a.islandScene&&islandObjective(a))||!a.sides.far.some(U.isAlive))a.winner='near';
     else if(a.remainingRounds<=0)a.winner=null;
     else return false;
     a.finished=true;a.phase='done';emit(a,{type:'combat_end',winner:a.winner});return true;
@@ -315,13 +338,15 @@ function monstersAct(a,phase) {
         const card={...base,accuracy:Number(base.accuracy)+Number(pick.accuracy_boost||0)};
         if(pick.force_pip_cost!==undefined)card.pipcost=Number(pick.force_pip_cost);
         if(pick.speak)emit(a,{type:'speak',caster:u.id,text:pick.speak});
-        const target=pick.lockedTactic?validTargets(a,u,card).find(t=>pick.scope==='all'?pick.affectedTargetIds.includes(t.id):t.id===pick.targetId):targetFor(a,u,card,pick);
-        if(pick.lockedTactic&&!target){emit(a,{type:'pass',caster:u.id,reason:'locked_target_unavailable'});recordTacticalResolution(a,u,pick,'target_unavailable');continue;}
+        const locked=pick.lockedTactic||pick.phoenix;
+        const target=locked?validTargets(a,u,card).find(t=>pick.scope==='all'?pick.affectedTargetIds.includes(t.id):t.id===pick.targetId):targetFor(a,u,card,pick);
+        if(locked&&!target){emit(a,{type:'pass',caster:u.id,reason:'locked_target_unavailable'});recordTacticalResolution(a,u,pick,'target_unavailable');continue;}
         const eventStart=a.events.length;
         const statusEvents=[],statusSink=a.onStatusEffect;
         if(pick.lockedTactic)a.onStatusEffect=e=>{statusEvents.push(e);statusSink?.(e);};
         let result;
         try{result=useCard(a,u,card,target);}finally{if(pick.lockedTactic)a.onStatusEffect=statusSink;}
+        if(pick.phoenix)resolvePhoenixHit(a,target,eventStart);
         recordTacticalResolution(a,u,pick,result.ok?'resolved':result.fizzled?'fizzled':'unavailable',[...a.events.slice(eventStart).filter(e=>e.type!=='effect_used'&&e.sourceType!=='effect_used'),...statusEvents]);
         finished(a);
     }
@@ -372,6 +397,22 @@ export function joinPveAlly(arena, spec) {
     });
     return unit;
 }
+// Only this turn's player choices authorize automatic follow-up attacks. A
+// single self-buff, discard or stale target on a pass cannot carry later turns.
+function openingSupportOnly(arena, decision, picks, unit) {
+    if (arena.openingCooperationVersion !== 1) return false;
+    if (decision.squadIntent?.intent === 'cover' && stormLesson(arena)) return true;
+    for (const [id, pick] of picks) {
+        if (!pick.pass && !pick.capture && U.isAlive(arena.unitsById[id]) &&
+            arena.unitsById[pick.targetId]?.side === 'far') return false;
+    }
+    if (decision.chatRequest === 'attack') return false;
+    const command = decision.squadIntent;
+    if (command?.allyId && command.allyId !== unit.id) return true;
+    const intent = typeof command === 'string' ? command : command?.intent;
+    return intent !== 'focus' && intent !== 'combo';
+}
+
 function playPveRoundInternal(a,decision,assist=null) {
     decision=structuredClone(decision);
     if(decision?.joiningAllies!==undefined){
@@ -391,6 +432,7 @@ function playPveRoundInternal(a,decision,assist=null) {
     const actions=new Map(),picks=new Map();
     function prepareHuman(u,decision,resources){
     const discarded=decision.discardSeqs || [];
+    const loan=checkedFieldSpell(a,decision);
     if(!decision||typeof decision!=='object'||Array.isArray(decision)||!Array.isArray(discarded))throw Error('战斗决定无效');
     const rune=decision.runeId===undefined?null:resources.runes.find(row=>row.itemId===decision.runeId);
     const runeCard=rune?a.resolved.cards[rune.key]:null;
@@ -401,11 +443,11 @@ function playPveRoundInternal(a,decision,assist=null) {
         if(!U.isAlive(u)||!target?.isMob||!U.isAlive(target)||!target.template.speciesId||target.template.unlockLevel>resources.heroLevel||resources.captureUsed>=resources.captureStock)throw Error('无法捕获：需要晶球、存活的野生宠物和解锁等级');
     }
     if(!decision.pass&&!decision.capture&&U.isAlive(u)) {
-        if(!rune&&(!Number.isInteger(decision.seq)||!U.selectableCards(u).some(h=>h.seq===decision.seq&&h.key===decision.key)||discarded.includes(decision.seq)))throw new Error('请选择手中的卡牌');
+        if(!loan&&!rune&&(!Number.isInteger(decision.seq)||!U.selectableCards(u).some(h=>h.seq===decision.seq&&h.key===decision.key)||discarded.includes(decision.seq)))throw new Error('请选择手中的卡牌');
         const word=u.wordCards?.[decision.seq];
         if(word&&!word.activated){if(a.replaying&&decision.wordCardId===word.id)activateWordCard(u,decision.seq);else throw Error('请先激活文字卡');}
         if(word)decision.wordCardId=word.id;
-        const card=a.resolved.cards[decision.key];
+        const card=loan||a.resolved.cards[decision.key];
         if(!U.canCast(u,card,a.resolved))throw new Error('魔力不足或技能尚在冷却');
         if(!validTargets(a,u,card).some(t=>t.id===decision.targetId))throw new Error('请选择有效目标');
     }
@@ -446,7 +488,11 @@ function playPveRoundInternal(a,decision,assist=null) {
                     if(decision.seq>=U.PET_CARD_SEQ_BASE&&u.supportPetTraits)u.stats=applyPetTraitStats(u.stats,Object.fromEntries(Object.entries(u.supportPetTraits).filter(([key])=>['attack','critical','accuracy','healing'].includes(key))),a.resolved.petTraits);
                     a.wordCardCast=u.wordCards?.[decision.seq]?{...u.wordCards[decision.seq],seq:decision.seq,caster:u.id}:null;
                     if(a.wordCardCast&&a.wordCardScalingVersion===1&&a.heroLevel>1)u.stats=applyWordCardLevelScaling(u.stats,a.heroLevel);
-                    useCard(a,u,castCard,target,rune?undefined:decision.seq);
+                    const healedBefore=u.totals.healDone;
+                    const outcome=useCard(a,u,loan||castCard,target,rune?undefined:decision.seq);
+                    if(loan)a.fieldCast={turn:a.turn,mentorId:decision.mentorId,key:decision.key,targetId:target.id,
+                        healed:u.totals.healDone-healedBefore,ok:!!outcome.ok};
+                    if(a.islandScene)afterIslandSpell(a,loan||castCard,target,start,outcome.ok);
                 }finally{u.stats=originalStats;a.wordCardCast=null;}
                 if(enchanted){
                     for(let idx=start;idx<a.events.length;idx++)if(a.events[idx].type==='cast'&&a.events[idx].caster===u.id)a.events[idx].enchanted=true;
@@ -464,6 +510,7 @@ function playPveRoundInternal(a,decision,assist=null) {
     a.phase='play';
     for(const spec of decision.joiningAllies||[])joinPveAlly(a,spec);
     for(const [id,pick] of picks)for(const seq of pick.discardSeqs||[])U.discardCard(a.unitsById[id],seq);
+    if(a.islandScene)prepareIslandAction(a,decision);
     monstersAct(a,'before');
     const partyAct=()=>{
         const caught=new Set();
@@ -484,11 +531,18 @@ function playPveRoundInternal(a,decision,assist=null) {
                 && U.canCast(unit,a.resolved.cards[h.key],a.resolved)
                 && validTargets(a,unit,a.resolved.cards[h.key]).some(t=>t.id===requested.targetId))
                 ? {seq:requested.seq,key:requested.key,targetId:requested.targetId} : null;
-            const pick=decision.aiVersion===1
-                ? decision.aiPicks[unit.id]||borrowed||(useRingAi
-                    ? pickOpenRingAllyAction(a,unit,decision.squadIntent||null)
-                    : chatSupportPick(a,unit,decision.chatRequest,decision.targetId)||new ReasoningBot().pick(a,unit,{periodicsApplied:true}))
-                : new SimpleBot().pick(a,unit);
+            // A replay or a valid live guest already chose a legal move. The
+            // support-only rule applies strictly to autonomous allies and pets.
+            let pick=decision.aiVersion===1 ? decision.aiPicks[unit.id]||borrowed : null;
+            if(!pick&&a.islandScene==='chief'&&U.isAlive(a.sides.near[0]))pick=followSpark(a,unit,decision);
+            if(!pick && openingSupportOnly(a,decision,picks,unit)){
+                const request=decision.squadIntent?.intent==='cover' && stormLesson(a) ? 'help' : decision.chatRequest;
+                pick=chatSupportPick(a,unit,request,decision.targetId)
+                    ||pickOpenRingAllyAction(a,unit,decision.squadIntent,{supportOnly:true});
+            }
+            if(!pick)pick=decision.aiVersion!==1 ? new SimpleBot().pick(a,unit)
+                : useRingAi ? pickOpenRingAllyAction(a,unit,decision.squadIntent)
+                : chatSupportPick(a,unit,decision.chatRequest,decision.targetId)||new ReasoningBot().pick(a,unit,{periodicsApplied:true});
             if(decision.aiVersion===1){
                 if(!pick||typeof pick!=='object'||(pick.discardSeqs!==undefined&&(!Array.isArray(pick.discardSeqs)||pick.discardSeqs.some(seq=>!Number.isInteger(seq)||unit.deckMap[seq]!==1||seq===pick.seq))))throw Error('伙伴弃牌无效');
                 if(!pick.pass&&!U.selectableCards(unit).some(h=>h.seq===pick.seq&&h.key===pick.key&&U.canCast(unit,a.resolved.cards[h.key],a.resolved)&&validTargets(a,unit,a.resolved.cards[h.key]).some(t=>t.id===pick.targetId)))throw Error('伙伴 AI 决定无效');
@@ -517,8 +571,30 @@ export function restorePveBattle(dataset,content,checkpoint) {
     const monsters=checkpoint.dungeonMonsterIds?checkpoint.dungeonMonsterIds.map(id=>content.monsters[id]):[checkpoint.monster||content.monsters[encounter.monsterId]];
     const replayMonsters=checkpoint.towerHpGrowthVersion===1?monsters:monsters.map(monster=>
         monster?.legacyTowerHp===undefined?monster:{...monster,hp:monster.legacyTowerHp});
-    const templates=dungeonTacticsMonsters(openingTrainingMonsters(replayMonsters,checkpoint),checkpoint);
-    const a=createPveBattle({dataset,openRingAnchor:checkpoint.openRingAnchor||null,tacticalEncounter:checkpoint.tacticalEncounter,towerBlessings:checkpoint.towerBlessings,hanziSeal:checkpoint.hanziSeal,campfireBuff:checkpoint.campfireBuff,petSynergies:checkpoint.petSynergies,wordCards:checkpoint.wordCards,wordCardScalingVersion:checkpoint.wordCardScalingVersion||0,localHumans:checkpoint.localHumans,player:checkpoint.player,monsters:stampBattleMonsters(templates,content,dataset),monsterSlots:checkpoint.dungeonMonsterSlots,seed:checkpoint.seed,party:checkpoint.party,captureStock:checkpoint.captureStock,heroLevel:checkpoint.heroLevel,adventureParams:checkpoint.adventureParams,runes:checkpoint.runes,ownedPets:checkpoint.ownedPets||[],threatRulesVersion:checkpoint.threatRulesVersion,reflectionRulesVersion:checkpoint.reflectionRulesVersion,standingWardRulesVersion:checkpoint.standingWardRulesVersion,webHpBuffRulesVersion:checkpoint.webHpBuffRulesVersion,magicStarHpRulesVersion:checkpoint.magicStarHpRulesVersion,stealthRulesVersion:checkpoint.stealthRulesVersion,dispelRulesVersion:checkpoint.dispelRulesVersion,specialCardRulesVersion:checkpoint.specialCardRulesVersion,captureRulesVersion:checkpoint.captureRulesVersion,petTraitRulesVersion:checkpoint.petTraitRulesVersion,monsterTraits:checkpoint.monsterTraits,petTraitParams:checkpoint.petTraitParams,monsterStatsVersion:checkpoint.equipmentStatsVersion>=2?1:0,languageBuff:checkpoint.languageBuff,languageBuffLimits:checkpoint.dailyLanguageVersion===1?dailyBuffParams(content):dungeonLanguageParams(content)});
+    const base=dungeonTacticsMonsters(openingTrainingMonsters(replayMonsters,checkpoint),checkpoint);
+    const templates=islandFormation(fieldFormation(base,checkpoint),checkpoint);
+    const monsterTraits=templates===base?checkpoint.monsterTraits:
+        [...(checkpoint.monsterTraits||[]),...templates.slice(1).map(()=>({}))];
+    // Extra story targets occupy free seats only in this battle. The ring
+    // and its saved monster slots still describe the original wild group.
+    let monsterSlots=checkpoint.dungeonMonsterSlots;
+    if(monsterSlots&&templates.length>base.length){
+        const free=[0,1,2,3].filter(slot=>!monsterSlots.includes(slot));
+        monsterSlots=[...monsterSlots,...free.slice(0,templates.length-base.length)];
+    }
+    const a=createPveBattle({dataset,openRingAnchor:checkpoint.openRingAnchor||null,tacticalEncounter:checkpoint.tacticalEncounter,towerBlessings:checkpoint.towerBlessings,hanziSeal:checkpoint.hanziSeal,campfireBuff:checkpoint.campfireBuff,petSynergies:checkpoint.petSynergies,wordCards:checkpoint.wordCards,wordCardScalingVersion:checkpoint.wordCardScalingVersion||0,localHumans:checkpoint.localHumans,player:checkpoint.player,monsters:stampBattleMonsters(templates,content,dataset),monsterSlots,seed:checkpoint.seed,party:checkpoint.party,captureStock:checkpoint.captureStock,heroLevel:checkpoint.heroLevel,adventureParams:checkpoint.adventureParams,runes:checkpoint.runes,ownedPets:checkpoint.ownedPets||[],threatRulesVersion:checkpoint.threatRulesVersion,reflectionRulesVersion:checkpoint.reflectionRulesVersion,standingWardRulesVersion:checkpoint.standingWardRulesVersion,webHpBuffRulesVersion:checkpoint.webHpBuffRulesVersion,magicStarHpRulesVersion:checkpoint.magicStarHpRulesVersion,stealthRulesVersion:checkpoint.stealthRulesVersion,dispelRulesVersion:checkpoint.dispelRulesVersion,specialCardRulesVersion:checkpoint.specialCardRulesVersion,captureRulesVersion:checkpoint.captureRulesVersion,petTraitRulesVersion:checkpoint.petTraitRulesVersion,monsterTraits,petTraitParams:checkpoint.petTraitParams,
+        monsterVitalityCap:checkpoint.islandScene&&!checkpoint.localHumans?checkpoint.adventureParams?.islandVitalityCap:null,
+        monsterStatsVersion:checkpoint.equipmentStatsVersion>=2?1:0,languageBuff:checkpoint.languageBuff,languageBuffLimits:checkpoint.dailyLanguageVersion===1?dailyBuffParams(content):dungeonLanguageParams(content)});
+    if(checkpoint.fieldMentorVersion===1&&!checkpoint.localHumans)a.fieldEncounter=checkpoint.encounterId;
+    startIslandScene(a,checkpoint.islandScene);
+    if(a.islandScene==='puppet'&&[1,2].includes(checkpoint.angusHelpVersion))a.angusHelpVersion=checkpoint.angusHelpVersion;
+    if(checkpoint.examOpening===1&&a.fieldEncounter==='death-scout'){
+        a.examOpening=true;
+        a.examPlan=checkpoint.examPlan;
+        dealExamOpening(a.sides.near[0],content,a.resolved);
+    }
+    if(checkpoint.firebirdSupport&&!checkpoint.localHumans)a.firebirdSupport=checkpoint.firebirdSupport;
+    if(checkpoint.openingCooperationVersion===1)a.openingCooperationVersion=1;
     a.replaying=true;for(const decision of checkpoint.decisions)playPveRound(a,decision);a.replaying=false;
     for(const [seq,row] of Object.entries(a.sides.near[0].wordCards||{}))if(a.sides.near[0].deckMap[seq]===1&&checkpoint.wordCards.activated.includes(row.id))activateWordCard(a.sides.near[0],Number(seq));
     return a;

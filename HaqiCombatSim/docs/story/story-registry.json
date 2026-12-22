@@ -124569,7 +124569,7 @@
         "S1523-L01": {
           "id": "S1523-L01",
           "key": "prompt",
-          "hash": "13e53103d67db157cdd118acc41071743df4369aea686309be8d693a8b5eea67",
+          "hash": "0c59cae1edcc79c0602f9211eaabf3db6daa1feb1ee8a3984a15ecff4bf97d26",
           "speaker": "虾米粒",
           "phase": "场景对话",
           "active": true
@@ -124585,7 +124585,7 @@
         "S1523-L03": {
           "id": "S1523-L03",
           "key": "ending",
-          "hash": "fa655f21c327e8aed4e9344ec2f1e64fbc20e74cea35631a463f0fe3d1e80bb1",
+          "hash": "274b419a5c2bdff1d8efbe978325a9dc5a4b3f1bf0ffa01d3738f175df507697",
           "speaker": "虾米粒",
           "phase": "回应",
           "active": true
@@ -124609,7 +124609,7 @@
         "S1523-L06": {
           "id": "S1523-L06",
           "key": "promptGloss",
-          "hash": "32317b6ca8b026d66f72bd63ce954011962a20b4357116dfd08aab204219f7c5",
+          "hash": "6712a9c158a664d39134131adac8395a7438b24f0c0b0eb08d7e2ac8dd62c78d",
           "speaker": "释义",
           "phase": "NPC释义",
           "active": true
@@ -124625,7 +124625,7 @@
         "S1523-L08": {
           "id": "S1523-L08",
           "key": "endingGloss",
-          "hash": "040a3d45dc0bae31e21587aadc8b394c4f36462380af9f6748df9f87a3312a5c",
+          "hash": "9bb2786e386f345afbb1ff8983cc2736f133d6079022c7b353200574552910af",
           "speaker": "释义",
           "phase": "回应释义",
           "active": true
@@ -124633,7 +124633,7 @@
         "S1523-L09": {
           "id": "S1523-L09",
           "key": "intro",
-          "hash": "9a30fed7cf3abc87a6830142ea7b592c35fef5aad399b9cb69ee03c9740f766b",
+          "hash": "90daae54cffdc108c61bd72a4cbd7d88c4dd317fb646165b76b1e8bb6dd541a0",
           "speaker": "虾米粒",
           "phase": "练习前对白",
           "active": true
@@ -130774,7 +130774,7 @@
         "S1582-L07": {
           "id": "S1582-L07",
           "key": "ending",
-          "hash": "2a856d7238a6ee124b5eb3802e94b1f4d1105c24df3fdca0ae96cd3e21fea1e9",
+          "hash": "70e98c23b68d5cc04f503062db42dfeb6d0143a3cab882cfc0b1b5b295165523",
           "speaker": "北部雪岭",
           "phase": "回应",
           "active": true
@@ -130782,7 +130782,7 @@
         "S1582-L08": {
           "id": "S1582-L08",
           "key": "endingGloss",
-          "hash": "0e79803215701b0a851d17571143d28e201fc0c217b7e16e77d6804bb2281b06",
+          "hash": "b945124ed493da723fa395e965577bd1df0a16531e5aca9ddf99556068e71348",
           "speaker": "释义",
           "phase": "回应释义",
           "active": true
@@ -130790,7 +130790,7 @@
         "S1582-L09": {
           "id": "S1582-L09",
           "key": "intro",
-          "hash": "1d7566752800ca8361849e9447798a35d6fdd59e5ea61a264804e4bd420ee492",
+          "hash": "f2f176bdf828ddf97bb5864a42c4d3dc231841ddf5d2a2be71918dfcad2b92c2",
           "speaker": "北部雪岭",
           "phase": "练习前对白",
           "active": true
@@ -130861,7 +130861,7 @@
         "S1583-L03": {
           "id": "S1583-L03",
           "key": "prompt",
-          "hash": "1fc492931470f1740a740de8e36a75a28b0dea6c9f3a0474417ea37fa75849bc",
+          "hash": "4edf64bea4f15aad3e9b89b2ee1450fddf1e31fa37b63587280757acc6c4c512",
           "speaker": "蒙克",
           "phase": "场景对话",
           "active": true
@@ -130893,7 +130893,7 @@
         "S1583-L07": {
           "id": "S1583-L07",
           "key": "ending",
-          "hash": "98adb3bfc5e040132c79bcb9a8ad3bbcd87325d93590d5c0b817665d30f4ad7d",
+          "hash": "d8ab6cb2fa19f7a0c4833b4c15e6ded1114ccd4399dbde903fa1fc8b8880cf18",
           "speaker": "蒙克",
           "phase": "回应",
           "active": true
@@ -130901,7 +130901,7 @@
         "S1583-L08": {
           "id": "S1583-L08",
           "key": "endingGloss",
-          "hash": "ed8cf6b63ed9ff24aec118910ac6f92a58fa659f2efdb8244f34accabc01944e",
+          "hash": "10e3ad642e0a572bff127e05b0504d026453e205cb5c7ffc87657d28573ea2ca",
           "speaker": "释义",
           "phase": "回应释义",
           "active": true
@@ -130909,7 +130909,7 @@
         "S1583-L09": {
           "id": "S1583-L09",
           "key": "intro",
-          "hash": "e7f496d2c15b20e5a806d95b5e24c364bfc6e6af2bd9a7117dd4e2d1538d7915",
+          "hash": "bf015aa84283e29d5c5060d547b6fbcec1020fca56a237b3a26f021c36ca45e7",
           "speaker": "蒙克",
           "phase": "练习前对白",
           "active": true
@@ -131004,7 +131004,7 @@
         "S1584-L07": {
           "id": "S1584-L07",
           "key": "ending",
-          "hash": "d5351517c6d7a5d274ba69e5528ca447d26efe5f686c7b0d6b13bc663545cd6c",
+          "hash": "89c075d3974b6022457f505ee9e0247621500bbcaaab84526242bc603f6e2ec6",
           "speaker": "虾米粒",
           "phase": "回应",
           "active": true
@@ -131012,7 +131012,7 @@
         "S1584-L08": {
           "id": "S1584-L08",
           "key": "endingGloss",
-          "hash": "72a7f928271065cf128172b04b94f32c661f8b5fa657f99af2af687feeb7b664",
+          "hash": "62eb85de6b5d6c8e1825644537711d4e05abacf8e8293944c2d954e928079da4",
           "speaker": "释义",
           "phase": "回应释义",
           "active": true
@@ -131020,7 +131020,7 @@
         "S1584-L09": {
           "id": "S1584-L09",
           "key": "intro",
-          "hash": "c2bce59b9cac5b93027496764672122a182652e5038e96af6646ad1bdfbb88fd",
+          "hash": "68ae1702d840291a978bf8f4e12edab0351dcf42aa5cbd3ee4c644597fb6d9d3",
           "speaker": "虾米粒",
           "phase": "练习前对白",
           "active": true
@@ -166040,7 +166040,7 @@
         "S2156-L02": {
           "id": "S2156-L02",
           "key": "prompt",
-          "hash": "c78a62a4db66f2a41e2e042c5ca954d622300aaca5ffb1d23c2e3b191cc674c2",
+          "hash": "9a6d97ee9a8deb321a6573d3058af01159ad4f2b74c4810e8af5cbe0cffa6a4a",
           "speaker": "家园伙伴",
           "phase": "请求",
           "active": true
@@ -175264,7 +175264,7 @@
         "S2316-L02": {
           "id": "S2316-L02",
           "key": "prompt",
-          "hash": "c78a62a4db66f2a41e2e042c5ca954d622300aaca5ffb1d23c2e3b191cc674c2",
+          "hash": "98e3a659c2c7067e6a220701d3c065f1f4ad0fee2e727a307a82e3758cdeb364",
           "speaker": "家园伙伴",
           "phase": "请求",
           "active": true
@@ -197969,7 +197969,7 @@
         "S2675-L02": {
           "id": "S2675-L02",
           "key": "prompt",
-          "hash": "c4541ad583ed1f891cffc8c8cfb410cc3dc9bfdef92c9dadefca5393f9bae9fe",
+          "hash": "3173bdce50ccf0aba2517a13d17661f9ebccbe0afa6d64fd22471ad1f2f569a6",
           "speaker": "家园伙伴",
           "phase": "请求",
           "active": true
@@ -203304,7 +203304,7 @@
         "S2748-L02": {
           "id": "S2748-L02",
           "key": "prompt",
-          "hash": "c78a62a4db66f2a41e2e042c5ca954d622300aaca5ffb1d23c2e3b191cc674c2",
+          "hash": "77998b710c8b0514470ba2a4bd54de551fcdc0c000a7aeba26336154e17150ec",
           "speaker": "家园伙伴",
           "phase": "请求",
           "active": true
@@ -209207,7 +209207,7 @@
     },
     "island-language:en-fire-03:conversation-1": {
       "id": "S2816",
-      "nextLine": 11,
+      "nextLine": 17,
       "lines": {
         "S2816-L01": {
           "id": "S2816-L01",
@@ -209287,6 +209287,54 @@
           "hash": "7cfdb7dd76b16305b7c94222d21e2346148d74c249100964a4c9dff196121da5",
           "speaker": "释义",
           "phase": "回应释义",
+          "active": true
+        },
+        "S2816-L11": {
+          "id": "S2816-L11",
+          "key": "alternative-black-short-answer",
+          "hash": "a329071218843803a25746872efddb7271b8c76bb262278481a16ed18fb2f0a2",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2816-L12": {
+          "id": "S2816-L12",
+          "key": "alternative-black-short-answerGloss",
+          "hash": "cad49c21dffe55b124bbe0b53b504d0a5b21df362b59b9f8b7cafc076b3f66bf",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2816-L13": {
+          "id": "S2816-L13",
+          "key": "alternative-black-statement-answer",
+          "hash": "689c9c795d4e9d1285b42d8420245bc023a2e88917f246ab977da331a28c289a",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2816-L14": {
+          "id": "S2816-L14",
+          "key": "alternative-black-statement-answerGloss",
+          "hash": "c20d8e853b6d06f4236324c2654d228fd718e101a3cd718be94b29834f02ae50",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2816-L15": {
+          "id": "S2816-L15",
+          "key": "alternative-black-contraction-answer",
+          "hash": "b30451ef79b541faf5cb6950ab687fd86105c515cc3fcef57371ad2579dc482b",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2816-L16": {
+          "id": "S2816-L16",
+          "key": "alternative-black-contraction-answerGloss",
+          "hash": "c20d8e853b6d06f4236324c2654d228fd718e101a3cd718be94b29834f02ae50",
+          "speaker": "释义",
+          "phase": "可用替代表达",
           "active": true
         }
       },
@@ -209381,7 +209429,7 @@
     },
     "island-language:en-fire-03:conversation-3": {
       "id": "S2818",
-      "nextLine": 13,
+      "nextLine": 25,
       "lines": {
         "S2818-L01": {
           "id": "S2818-L01",
@@ -209478,6 +209526,102 @@
           "speaker": "释义",
           "phase": "可用替代表达",
           "active": true
+        },
+        "S2818-L13": {
+          "id": "S2818-L13",
+          "key": "alternative-grey-short-answer",
+          "hash": "64e46e7d7d9f0b93bd42da9c5f09bd4b9a7080b6cfee1b6aab30555a1429964e",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2818-L14": {
+          "id": "S2818-L14",
+          "key": "alternative-grey-short-answerGloss",
+          "hash": "030a1a6b8703de77962f5030217a126b56ed7a1959996e918bf0a33dd1a039ac",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2818-L15": {
+          "id": "S2818-L15",
+          "key": "alternative-grey-statement-answer",
+          "hash": "25f05b5667560a8d431ab3c63b12359751acc9c319ee447d47fab8babb510bc7",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2818-L16": {
+          "id": "S2818-L16",
+          "key": "alternative-grey-statement-answerGloss",
+          "hash": "4bec531ceeec6cea78e3cc2476cf061cda1d44e80a3b5358e661d078070d063c",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2818-L17": {
+          "id": "S2818-L17",
+          "key": "alternative-grey-contraction-answer",
+          "hash": "a51646c00e745164f17b0be7d01a914e4c3b9de77c5d0f1af307ee3cdb4a3c53",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2818-L18": {
+          "id": "S2818-L18",
+          "key": "alternative-grey-contraction-answerGloss",
+          "hash": "4bec531ceeec6cea78e3cc2476cf061cda1d44e80a3b5358e661d078070d063c",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2818-L19": {
+          "id": "S2818-L19",
+          "key": "alternative-gray-short-answer",
+          "hash": "453db3e48910bfeb55cbd0a4af03ef7c0042b87fe10adcdf5cdca1b2598d914b",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2818-L20": {
+          "id": "S2818-L20",
+          "key": "alternative-gray-short-answerGloss",
+          "hash": "030a1a6b8703de77962f5030217a126b56ed7a1959996e918bf0a33dd1a039ac",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2818-L21": {
+          "id": "S2818-L21",
+          "key": "alternative-gray-statement-answer",
+          "hash": "0cae3e35e3c58de0a0a9212143ce53f1ccf3cbba7c2b66ee0b5a7950c5404ea6",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2818-L22": {
+          "id": "S2818-L22",
+          "key": "alternative-gray-statement-answerGloss",
+          "hash": "4bec531ceeec6cea78e3cc2476cf061cda1d44e80a3b5358e661d078070d063c",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2818-L23": {
+          "id": "S2818-L23",
+          "key": "alternative-gray-contraction-answer",
+          "hash": "a3555b4f2ecdc1ae345b0c7516cb77c416914bc9a91ae93dc7acd43fb4f26d16",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2818-L24": {
+          "id": "S2818-L24",
+          "key": "alternative-gray-contraction-answerGloss",
+          "hash": "4bec531ceeec6cea78e3cc2476cf061cda1d44e80a3b5358e661d078070d063c",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "active": true
         }
       },
       "active": true
@@ -209571,7 +209715,7 @@
     },
     "island-language:en-fire-03:conversation-5": {
       "id": "S2820",
-      "nextLine": 11,
+      "nextLine": 17,
       "lines": {
         "S2820-L01": {
           "id": "S2820-L01",
@@ -209651,6 +209795,54 @@
           "hash": "c62edbe58eb9184a1d0f3812953b74da94322934180e4437fa5c62ff979bbaad",
           "speaker": "释义",
           "phase": "回应释义",
+          "active": true
+        },
+        "S2820-L11": {
+          "id": "S2820-L11",
+          "key": "alternative-brown-short-answer",
+          "hash": "dea458cd84ebe2e07eba562506709e56b5dec717ce1ca92aba81bdfd98824dd7",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2820-L12": {
+          "id": "S2820-L12",
+          "key": "alternative-brown-short-answerGloss",
+          "hash": "e427f02a7c2e46a364c748ed26d33091995c39531af6df5a338c76b9199df74e",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2820-L13": {
+          "id": "S2820-L13",
+          "key": "alternative-brown-statement-answer",
+          "hash": "3bdd5d98455a121d9182abe9f9a531cb20d3ce8ed7102c7f959c572e089f3f5a",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2820-L14": {
+          "id": "S2820-L14",
+          "key": "alternative-brown-statement-answerGloss",
+          "hash": "c82e36d59f0cceab5f4e0aee2737da713dff0af7f72b84f156b161c48089266e",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2820-L15": {
+          "id": "S2820-L15",
+          "key": "alternative-brown-contraction-answer",
+          "hash": "6bfaf82258a04c527d38b83aa40594da7f32fadaafa5e126de1aa8ce2f976d26",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "active": true
+        },
+        "S2820-L16": {
+          "id": "S2820-L16",
+          "key": "alternative-brown-contraction-answerGloss",
+          "hash": "c82e36d59f0cceab5f4e0aee2737da713dff0af7f72b84f156b161c48089266e",
+          "speaker": "释义",
+          "phase": "可用替代表达",
           "active": true
         }
       },

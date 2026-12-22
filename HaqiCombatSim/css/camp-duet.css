@@ -1,0 +1,184 @@
+/* Camp invitations live outside the repaintable HUD. */
+.duet-invite,.duet-modal{
+    --sea:#164e50;--deep:#153845;--gold:#ffdc88;
+    color:var(--sea);font:600 16px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+.duet-invite{
+    position:absolute;z-index:18;bottom:clamp(104px,17%,160px);left:50%;transform:translateX(-50%);
+    width:max-content;max-width:calc(100% - 22px);padding:9px 12px;border:2px solid #e4cb8c;
+    background:linear-gradient(130deg,#163b49fa,#1b5c5af7);box-shadow:0 5px 15px #16312f62;
+    border-radius:16px;color:#fffbe6;display:grid;gap:8px;text-align:center;
+}
+.duet-info{min-width:0;display:grid;text-align:left;overflow-wrap:anywhere}
+.duet-info strong{font-size:17px;color:var(--gold)}
+.duet-info small{font-size:13px;font-weight:500}
+#hud.open-ring-clean-hud:has(.first-team)~.duet-invite{bottom:auto;top:calc(82px + env(safe-area-inset-top))}
+@media(min-width:701px) and (max-width:1060px), (max-height:509px){
+    #hud.open-ring-clean-hud:has(.first-team)~.duet-invite{left:16px;transform:none;max-width:calc(100% - 370px)}
+}
+@media(max-width:600px) and (max-height:509px){
+    #hud.open-ring-clean-hud:has(.first-team)~.duet-invite{top:auto;bottom:46px;max-width:calc(100% - 30px)}
+}
+.duet-candidates{max-height:104px;overflow:auto;display:grid;gap:8px;scroll-snap-type:y mandatory;padding-bottom:3px}
+.duet-candidates button{scroll-snap-align:start;max-width:205px}
+.duet-glyph{display:inline-flex;width:1.35em;height:1.35em;flex:none}
+.duet-glyph svg{width:100%;height:100%}
+.duet-glyph.swords{color:var(--gold);width:1.65em;height:1.65em}
+.duet-row{display:flex;gap:10px;align-items:center;justify-content:center;min-width:0}
+.duet-btn{
+    min-height:44px;min-width:0;padding:8px 18px;display:flex;gap:8px;align-items:center;justify-content:center;
+    color:#365958;background:#fffbee;border:1px solid #c5b892;border-radius:12px;font-size:16px;font-weight:700;
+    box-shadow:0 3px 0 #cbbd97;line-height:1.25;overflow-wrap:anywhere;touch-action:manipulation;
+}
+.duet-btn:hover{filter:brightness(1.05)}
+.duet-btn:active{box-shadow:none;transform:translateY(2px)}
+.duet-btn:focus-visible{outline:3px solid #e89220;outline-offset:2px}
+.duet-go{background:linear-gradient(#ffea9b,#ffca54);border-color:#f7cf74;color:#63380d;box-shadow:0 3px 0 #bd7c20}
+.duet-modal{
+    position:fixed;inset:0;margin:auto;padding:12px;max-width:none;max-height:none;width:100%;height:100%;
+    background:radial-gradient(ellipse at center,#235865bb,#092735ed);overflow:auto;border:0;overscroll-behavior:contain;
+}
+.duet-modal[open]{display:flex}
+.duet-modal::backdrop{background:#0d32389c;backdrop-filter:blur(6px)}
+.duet-card{
+    margin:auto;width:min(100%,880px);background:#fff8e6;border:2px solid #d5b678;
+    border-radius:24px;box-shadow:0 18px 50px #001d2991;overflow:hidden;flex:none;
+}
+.duet-strip{padding:10px 18px;color:#fff7de;background:linear-gradient(110deg,#173947,#206362)}
+.duet-header,.duet-score{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.duet-header strong{color:var(--gold);font-size:21px;letter-spacing:1px}
+.duet-header .duet-btn{padding:5px 12px;min-height:36px;font-size:14px;background:#113646aa;border-color:#ffffff47;color:white;box-shadow:none}
+.duet-turn{font-size:15px}
+.duet-score{margin-top:8px;padding-top:8px;border-top:1px solid #fff3}
+.duet-progress,.duet-life{display:flex;align-items:center;gap:6px;font-size:14px}
+.duet-progress i{width:24px;height:9px;background:#092d3b;border:1px solid #ffffff54;border-radius:9px}
+.duet-progress .lit{background:var(--gold);box-shadow:0 0 9px #ffde65a6}
+.duet-life small{font-size:14px}
+.duet-glyph.heart{color:#ffadb0}
+.duet-glyph.heart svg{fill:#fa636c}
+.duet-glyph.empty{opacity:.5;color:#a1bfc8}
+.duet-glyph.empty svg{fill:var(--deep)}
+.duet-scene{display:block;width:100%;height:clamp(220px,calc(100dvh - 402px),386px);background:#355e4a}
+.duet-dock{
+    min-height:240px;padding:16px 22px 21px;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    gap:11px;text-align:center;background:radial-gradient(ellipse at 50% 0,#fffdf5,#fbf2d9);border-top:3px solid #dbbf81;
+    overflow-wrap:anywhere;
+}
+.duet-dock small{font-size:14px}
+.duet-dock>.duet-row{width:100%}
+.duet-tip{display:flex;align-items:center;gap:10px;font-size:19px}
+.duet-attack,.duet-guard{color:white;border-radius:7px;padding:4px 10px;font-size:15px;flex:none}
+.duet-attack{background:#b24b1d}
+.duet-guard{background:#166788}
+.duet-reply,.duet-locked{display:flex;justify-content:center;align-items:center;gap:12px;background:#e4f2e9;color:#205e55;border:1px solid #bedbcf;border-radius:12px;padding:6px 16px;min-height:58px;max-width:100%}
+.duet-speaker{border-right:1px solid #9dc9bf;padding-right:13px;max-width:45%;color:#17605a}
+.duet-call{display:grid;gap:2px;line-height:1.25}
+.duet-call b{font-size:19px}
+.duet-wait,.duet-sent,.duet-hint{color:#456b65}
+.duet-signal{min-width:min(100%,300px);gap:15px;padding:9px 16px}
+.duet-signal .duet-call{border-left:1px solid #a966305e;padding-left:15px}
+.duet-dock .duet-go{min-height:52px;font-size:17px;padding-inline:25px}
+.duet-pick{flex:1;max-width:180px;min-height:58px}
+.duet-school{width:34px;height:34px}
+.duet-pick.fire{color:#a34422;background:#ffebda;border-color:#e2a074;box-shadow:0 3px #cf8b5a}
+.duet-pick.ice,.duet-pick.guard{color:#135f81;background:#e2f6ff;border-color:#87b8c9;box-shadow:0 3px #79a6bb}
+.duet-pick.storm{color:#7147a4;background:#f4ecff;border-color:#c7a4da;box-shadow:0 3px #af90c2}
+.duet-win,.duet-miss{font-size:clamp(19px,4vw,25px);color:#96530f}
+.duet-miss{color:#a24634}
+.duet-glyph.star{color:#d38b23}
+.duet-glyph.star svg{fill:#ffd85c}
+.duet-team{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center}
+.duet-team span{background:#ecdfc14f;border-radius:9px;padding:6px 12px}
+.duet-cheer{color:#17635b;background:#e1f6e9;box-shadow:0 3px #71b3a4;border-color:#7ebbad}
+.duet-mutual{color:#0d7665;font-weight:bold;animation:duet-pop .44s ease-out}
+@keyframes duet-pop{50%{transform:scale(1.18) rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.duet-mutual{animation:none}}
+@media(max-width:550px){
+    .duet-invite{padding:8px 10px}
+    .duet-invite .duet-glyph.swords{display:none}
+    .duet-invite .duet-btn{font-size:15px;padding-inline:10px}
+    .duet-modal{padding:6px}
+    .duet-strip{padding:10px 12px}
+    .duet-header strong{font-size:17px}
+    .duet-turn,.duet-progress,.duet-life small{font-size:13px}
+    .duet-row{gap:6px}
+    .duet-dock{padding:12px 9px 18px;gap:9px;min-height:223px}
+    .duet-tip{font-size:17px}
+    .duet-pick,.duet-dock .duet-go{padding-inline:6px;gap:6px}
+    .duet-pick{font-size:15px}
+    .duet-dock .duet-go:not(.duet-signal){padding-inline:18px}
+    .duet-team{font-size:14px;gap:6px}
+    .duet-school{width:29px;height:29px}
+}
+@media(max-height:560px) and (min-width:640px){
+    .duet-modal{padding:4px}
+    .duet-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .duet-strip{grid-column:1/-1;padding:5px 16px}
+    .duet-score{margin-top:4px;padding-top:4px}
+    /* The canvas bitmap retains its portrait height immediately after rotation.
+       Do not let its intrinsic ratio resize the new grid row. */
+    .duet-scene{height:clamp(210px,calc(100dvh - 94px),390px);align-self:center}
+    .duet-dock{padding:9px;gap:7px;border:0;min-height:0}
+    .duet-pick{padding:5px}
+    .duet-dock .duet-go{padding-inline:10px}
+    .duet-team{font-size:14px;gap:5px}
+    .duet-team span{padding:3px 6px}
+}
+@media(max-height:365px) and (min-width:640px){
+    .duet-dock{gap:4px}
+    .duet-dock small{font-size:13px}
+    .duet-btn{padding:6px 10px}
+    .duet-win,.duet-miss{font-size:19px}
+    .duet-signal{min-width:0}
+}
+/* The flower belongs to the two players. Keep it in the same place when
+   switching from a proposal to the reply and the saved appointment. */
+.bloom-result{
+    width:min(100%,510px);padding:10px 14px;border:1px solid #97c6ab;border-radius:16px;
+    background:linear-gradient(110deg,#deefe1,#eff7e1 57%,#fff4cb);color:#154d49;
+    display:grid;gap:9px;justify-items:center;align-items:center;
+}
+.bloom-done,.bloom-booked{background:linear-gradient(110deg,#fcf2cc,#fff5dd);border-color:#dfbc73;color:#6e4216}
+.bloom-line{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.bloom-words{display:grid;flex:1;text-align:left;gap:3px;min-width:0;overflow-wrap:anywhere}
+.bloom-words strong{font-size:17px;line-height:1.3}
+.bloom-words small,.bloom-result>small{font-size:14px;font-weight:500}
+.bloom-pick .bloom-words{text-align:center}
+.partner-bloom{flex:none}
+.bloom-button,.duet-dock .bloom-button.duet-go{min-height:44px;font-size:15px;padding:7px 12px}
+.bloom-primary{border-color:#116762;color:#fff9d9;background:linear-gradient(#258677,#176962);box-shadow:0 3px #0d4d4e}
+.duet-invite.has-bloom[data-phase="nearby"]{
+    width:min(395px,calc(100% - 22px));gap:4px;padding:10px 14px 7px;border-color:#f4d084;
+}
+.duet-invite .bloom-words strong{color:#ffde91}
+.duet-invite .bloom-line{justify-content:space-between}
+.duet-invite .bloom-status{color:#e7f6de;font-size:13px}
+.bloom-manage{font-size:13px;color:#ffe69d;text-decoration:underline;background:none;border:none;min-height:32px;padding:2px 7px}
+.bloom-reopen{display:none}
+.duet-invite.has-bloom.bloom-folded[data-phase="nearby"]{width:max-content;padding:3px 9px}
+.duet-invite.bloom-folded>:not(.bloom-reopen){display:none}
+.bloom-folded .bloom-reopen{display:flex;align-items:center;gap:6px;min-height:40px;color:#ffdf9b;background:none;border:0}
+.bloom-detail{display:grid;text-align:left;gap:4px}
+.bloom-more{border-top:1px solid #fff3;padding:8px 4px}
+.duet-invite.has-bloom .duet-candidates{max-height:52px}
+.duet-life .star{color:#ffe7a7}
+.duet-modal[data-phase="won"] .duet-scene{height:clamp(188px,calc(100dvh - 440px),386px)}
+.duet-modal[data-phase="won"] .duet-dock{min-height:285px}
+@media(max-width:470px){
+    .bloom-line{gap:6px}
+    .bloom-result{padding:8px}
+    .bloom-words strong{font-size:15px}
+    .bloom-words small,.bloom-result>small{font-size:13px}
+    .bloom-line .bloom-button,.duet-dock .bloom-line .bloom-button.duet-go{padding-inline:8px;font-size:14px}
+    .duet-invite.has-bloom .duet-btn{padding-inline:8px;font-size:14px}
+    .duet-invite.has-bloom[data-phase="nearby"]{padding:6px 9px}
+    .duet-modal[data-phase="won"] .duet-dock{min-height:258px}
+}
+@media(max-height:560px) and (min-width:640px){
+    .duet-modal[data-phase="won"] .duet-scene{height:clamp(210px,calc(100dvh - 94px),390px)}
+    .duet-modal[data-phase="won"] .duet-dock{min-height:0}
+    .bloom-result{padding:6px;gap:6px}
+    .bloom-line{gap:5px}
+    .bloom-line .bloom-button,.duet-dock .bloom-line .bloom-button.duet-go{padding-inline:7px;font-size:14px}
+    .bloom-words strong{font-size:15px}
+}

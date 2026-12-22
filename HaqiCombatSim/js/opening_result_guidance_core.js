@@ -1,11 +1,11 @@
-import {openingJourney,openingRetryRest,OPENING_PET} from './opening_journey_core.js';
+import {openingJourney,openingFireChallenge,openingRetryRest,OPENING_PET} from './opening_journey_core.js';
 
 // Read the same pending party and story phase that settlement will use.
 // A won battle alone must never imply that the companion journey is complete.
 export function openingResultGuidance(save,battle){
  const state=openingJourney(save),pending=save.pendingEncounter;
  if(save.zone!=='camp'||!state||!pending||!battle.finished||battle.redMushroom||battle.tacticsField)return null;
- const fire=state.phase==='challenge'&&pending.encounterId==='fire-scout';
+ const fire=openingFireChallenge(state,pending);
  const ice=state.phase==='showcase'&&pending.encounterId==='ice-scout';
  if(!fire&&!ice)return null;
  if(battle.winner!=='near')return {
@@ -24,24 +24,39 @@ export function openingResultGuidance(save,battle){
 
 // Count only actual hits on the same opponent and HP restored to the hero.
 // The arena replay reconstructs these events on reload, including over-heal.
-export function openingTeamResult(battle){
+export function openingTeamResult(battle,translate=source=>source){
  if(!battle?.finished||!battle.monsterTemplates?.some(m=>m.openingTrainingVersion))return '';
  const [hero,...friends]=battle.sides.near;
  const pet=friends.find(unit=>unit.speciesId===OPENING_PET);
- if(!pet)return '';
- let healed=0;
+ const cooperation=battle.openingCooperationVersion===1;
+ if(!cooperation&&!pet)return '';
+ const allies=new Set((cooperation?friends:[pet]).map(unit=>unit.id));
+ let healed=0,playerHits=0,allyHits=0;
  const hits=new Map(),together=new Set();
  for(const event of battle.events||[]){
-  if(event.type==='heal'&&event.caster===pet.id&&event.target===hero.id&&event.effective>0)
+  const ally=allies.has(event.caster);
+  if(event.type==='heal'&&ally&&event.target===hero.id&&event.effective>0)
    healed+=event.effective;
   if(event.type!=='damage'||!(event.amount>0)||event.label||event.periodic||!Number.isInteger(event.turn))continue;
-  if(event.caster!==pet.id&&event.caster!==hero.id)continue;
+  if(!ally&&event.caster!==hero.id)continue;
   if(!battle.sides.far.some(unit=>unit.id===event.target))continue;
+  if(ally)allyHits++;else playerHits++;
   const key=event.turn+':'+event.target;
-  if(hits.has(key)&&hits.get(key)!==event.caster)together.add(event.turn);
-  hits.set(key,event.caster);
+  if(hits.has(key)&&hits.get(key)!==ally)together.add(event.turn);
+  hits.set(key,ally);
  }
- if(healed)return '咕噜噜为你恢复了 '+healed+' 点生命';
- if(together.size)return '你和咕噜噜有 '+together.size+' 回合一起击中了对手';
+ const line=(source,count)=>translate(source).replace('{count}',String(count));
+ if(cooperation){
+  const parts=[];
+  if(together.size)parts.push(line('你和伙伴有 {count} 回合击中同一对手',together.size));
+  else {
+   if(playerHits)parts.push(line('你命中 {count} 次',playerHits));
+   if(allyHits)parts.push(line('伙伴命中 {count} 次',allyHits));
+  }
+  if(healed)parts.push(line('伙伴为你恢复了 {count} 点生命',healed));
+  return parts.join(' · ');
+ }
+ if(healed)return line('咕噜噜为你恢复了 {count} 点生命',healed);
+ if(together.size)return line('你和咕噜噜有 {count} 回合一起击中了对手',together.size);
  return '';
 }

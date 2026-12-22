@@ -1,10 +1,12 @@
 // social/local_play_controller.js — 本地双人模式与 AI 队友主控制器（会话生命周期、世界移动与输入路由）。
 import { migrateCampDrops, locationSnapshot } from '../adventure_coordinates_core.js';
 import { startWorldOnFoot } from '../adventure_mounts_core.js';
+import { localOpeningTarget } from '../opening_journey_core.js';
 import { assignedKeyboardAction, normalizePlayerInputs } from '../player_input_core.js';
 import { createPlayerInput } from '../player_input.js';
 import {
     createLocalFormation,
+    constrainLocalPosition,
     validateLocalFormation,
     wideEnough,
 } from '../adventure_local_coop_core.js';
@@ -19,7 +21,7 @@ import { createLocalBattleController } from './local_play_battle.js';
 import { createLocalPanelsController } from './local_play_panels.js';
 import { createLocalAIController } from './local_play_ai.js';
 import { loadLocalPet, navigateLocalPane, stepLocalWorldMotion, storeLocalDuoSaves } from './local_play_world.js';
-import { el } from '../ui/dom.js';
+import { el, button } from '../ui/dom.js';
 import * as W from '../adventure_world_core.js';
 const day = () => {
     const d = new Date();
@@ -580,6 +582,26 @@ export function createLocalPlay(api) {
         },
         get second() {
             return session?.second;
+        },
+        get openingTarget() {
+            return session ? localOpeningTarget(state().save,session.formation) : null;
+        },
+        inviteOpeningFollow(target) {
+            if (!session || session.controller !== 'human' || state().stage !== 'world' ||
+                teamFollowing() || following.some(Boolean) || dialogs[1] || panels[1] ||
+                constrainLocalPosition(target,session.second.position,innerWidth,innerHeight)) return;
+            const invite = { followPrompt: true };
+            dialogs[1] = invite;
+            const answer = accept => {
+                if (dialogs[1] !== invite) return;
+                close(1);
+                if (accept && session?.controller === 'human') setFollowing(1,true);
+            };
+            roots[1].replaceChildren(el('section','modal',
+                el('header','modal-header',el('h2','',session.second.name)),
+                el('div','modal-body',el('p','','一起去帮咕噜噜吗？随时移动就能取消跟随。'),
+                    button('跟上伙伴',() => answer(true),'primary'),
+                    button('自己走',() => answer(false),'secondary'))));
         },
         get lineupCount() {
             return session?.formation.slots.filter(Boolean).length || 0;

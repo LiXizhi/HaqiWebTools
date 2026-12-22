@@ -3,7 +3,7 @@ import {validTargets} from '../../combat_arena_core.js';
 import {createActorSpeech,placeActorSpeech} from './view_actor_speech.js';
 import {fill,setText} from '../../locale_runtime.js';
 import {trainingSpeechVisible} from '../../opening_training_core.js';
-import {battleViewport} from '../../battle_viewport_core.js';
+import {battleViewport,compactReplyRect} from '../../battle_viewport_core.js';
 // DOM speech balloon anchored to the same screen positions as battle actors.
 export function nearestBattlePet(battle,save,content,positions,scale=1){
     const hero=battle.sides.near[0],origin=positions[hero.id];
@@ -112,7 +112,60 @@ export function battleSpeechController(battle){
     if(!battleSpeechStates.has(battle))battleSpeech(battle,null);
     return battleSpeechStates.get(battle).speech;
 }
-export function updateBattleSpeech(root,battle,canvas,now,event=null){
+// Reuse the actor layout for the single active reply so it also avoids
+// the foe's intent, hand, mentor and the player's next-round controls.
+function placeSquadLine(root,battle,line,anchors,obstacles,now){
+    let node=root.squadReply;
+    if(node?.parentNode!==root)node=null;
+    const actor=line&&battle.unitsById[line.unitId],anchor=actor&&anchors[actor.id];
+    if(!anchor||line.until<=now||battle.finished&&root.querySelector('.result-card')){
+        if(node)node.hidden=true;
+        return null;
+    }
+    if(!node){
+        node=document.createElement('aside');
+        node.className='island-squad-line';
+        node.setAttribute('role','status');
+        node.append(document.createElement('strong'),document.createElement('span'));
+        root.append(node);
+        root.squadReply=node;
+    }
+    if(node.line!==line){
+        node.line=line;
+        node.firstChild.textContent=line.text;
+        node.lastChild.textContent=actor.name+' · '+line.hint;
+    }
+    node.hidden=false;
+    const bounds=root.getBoundingClientRect(),blocked=[...obstacles];
+    for(const el of root.squadObstacles||[]){
+        if(!el||el.hidden)continue;
+        const r=el.getBoundingClientRect();
+        if(r.width&&r.height)blocked.push({x:r.left-bounds.left,y:r.top-bounds.top,width:r.width,height:r.height});
+    }
+    const layout=JSON.stringify([bounds.width,bounds.height,anchor,blocked.map(r=>[r.x,r.y,r.width,r.height])]);
+    if(node.layout===layout&&node.rendered===line){
+        node.hidden=!node.rect;
+        return node.rect;
+    }
+    node.layout=layout;
+    node.rendered=line;
+    node.classList.remove('compact');
+    let rect=placeActorSpeech(node,root,anchor,blocked);
+    if(!rect){
+        node.classList.add('compact');
+        node.hidden=false;
+        rect=compactReplyRect(anchor,{width:node.offsetWidth,height:node.offsetHeight},bounds,blocked);
+        node.hidden=!rect;
+        if(rect){
+            node.style.left=rect.x+'px';
+            node.style.top=rect.y+'px';
+        }
+    }
+    node.rect=rect;
+    return rect;
+}
+
+export function updateBattleSpeech(root,battle,canvas,now,event=null,squadLine=null){
     battleSpeech(battle,now,event);
     const {scale}=battleViewport(canvas.clientWidth||root.clientWidth,canvas.clientHeight);
     const heroId=battle.sides.near?.[0]?.id;
@@ -131,5 +184,7 @@ export function updateBattleSpeech(root,battle,canvas,now,event=null){
     }
     const hint=root.battlePetHint;
     const speechObstacles=hint&&!hint.hidden?[{x:parseFloat(hint.style.left),y:parseFloat(hint.style.top),width:hint.offsetWidth,height:hint.offsetHeight,node:hint}]:[];
+    const reply=(squadLine||root.squadReply)&&placeSquadLine(root,battle,squadLine,anchors,[...obstacles,...speechObstacles],now);
+    if(reply)obstacles.push(reply);
     battleSpeechController(battle).render(root,anchors,now,obstacles,speechObstacles);
 }

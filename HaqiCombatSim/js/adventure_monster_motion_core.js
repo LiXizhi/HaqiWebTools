@@ -78,10 +78,18 @@ function moveToward(p,target,speed,dt,canWalk) {
 // screen was covered. The monster stays idle until the player leaves its territory.
 export function releaseFieldPursuit(world,hero){
     if(!world||world.isDungeon||!hero)return;
-    const scene=scenes.get(world);if(!scene)return;
-    for(const encounter of world.encounters){
-        const poses=scene.get(encounter.id);if(!poses)continue;
+    let scene=scenes.get(world);
+    for(const encounter of world.encounters||[]){
         const alert=inMonsterTerritory(world,encounter,hero);
+        let poses=scene?.get(encounter.id);
+        // A restored hero can already be inside a patrol before its first draw.
+        // Cache only contacts at the spawn point, leaving distant groups lazy.
+        if(!poses){
+            if(!alert)continue;
+            if(!scene){scene=new Map();scenes.set(world,scene);}
+            poses=monsterScenePositions(world,encounter);
+            scene.set(encounter.id,poses);
+        }
         for(const p of poses){
             if(!(alert||p.mode==='warning'||p.mode==='chase'))continue;
             p.holdUntilExit=true;p.mode='idle';p.alertRemaining=0;p.target=null;p.path=null;p.moving=false;

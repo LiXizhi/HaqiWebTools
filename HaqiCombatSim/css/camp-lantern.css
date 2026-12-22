@@ -1,0 +1,211 @@
+/* World-space invitations. Only the speech bubble and the lamp receive taps. */
+#hud .camp-signal { position:absolute; inset:0; pointer-events:none; z-index:4; }
+#hud .camp-signal [hidden], #hud .camp-signal[hidden],
+#hud .camp-signal.folded .camp-paper,
+#hud.open-ring-clean-hud .camp-signal.folded .quest-tracker.first-team,
+#hud .camp-signal:not(.folded) .camp-call,
+#hud:has(.camp-signal:not([hidden],.folded)) > .quest-tracker,
+#hud:has(.open-ring-companion-drawer) .camp-signal { display:none; }
+#hud .camp-signal > button, #hud .camp-paper, #hud.open-ring-clean-hud .camp-signal .quest-tracker.first-team {
+    position:absolute; inset:0 auto auto 0; pointer-events:auto; margin:0; box-sizing:border-box;
+}
+#hud .camp-paper, #hud.open-ring-clean-hud .camp-signal .quest-tracker.first-team {
+    overflow:visible; width:min(332px, calc(100% - 20px)); padding:12px 15px 14px;
+    color:#503b24; background:linear-gradient(132deg,#fffdf3,#fff0cf); border:2px solid #c59a56;
+    border-radius:21px; box-shadow:0 6px 18px #163c3750,inset 0 0 0 3px #fffdf4;
+    text-shadow:none; letter-spacing:normal;
+}
+#hud .camp-signal.anchored .camp-paper::after,
+#hud.open-ring-clean-hud .camp-signal.anchored .quest-tracker.first-team::after {
+    content:""; position:absolute; width:17px; height:17px; bottom:-10px; left:var(--camp-tail);
+    background:#fff4d9; border:solid #c59a56; border-width:0 2px 2px 0; transform:translateX(-50%) rotate(45deg);
+}
+#hud .camp-speaker, #hud .camp-words, #hud .camp-options { display:flex; align-items:center; gap:10px; }
+#hud .camp-speaker { justify-content:space-between; color:#995c20; font-size:14px; }
+#hud .camp-words { margin:0 0 10px; }
+#hud .camp-words .pet-sheet { flex:none; }
+#hud .camp-words .camp-spell { display:block; margin-top:3px; font-size:13px; font-weight:600; color:#146043; }
+#hud .camp-words p { margin:0; color:#493119; font-size:16px; font-weight:600; line-height:1.48; text-align:left; }
+#hud .camp-options button, #hud.open-ring-clean-hud .quest-tracker .track-button.camp-track-action {
+    min-height:44px; line-height:1.3; padding:6px 10px; font-size:15px; white-space:normal; flex:1;
+}
+#hud.open-ring-clean-hud .quest-tracker .track-button.camp-track-action {
+    flex:none; max-width:80px; height:auto; padding:4px 7px; font-size:13px; overflow-wrap:anywhere;
+}
+/* A quest's reward often comes last. Keep it readable after closing dialogue. */
+#hud .quest-tracker .tracker-line:has(.camp-track-action) .tracker-follow {
+    padding-left:2px; min-height:44px; white-space:normal; font-size:13px; line-height:1.4;
+}
+#hud .quest-tracker .tracker-line:has(.camp-track-action) .tracker-follow-text {
+    display:block; -webkit-line-clamp:unset; overflow:visible; overflow-wrap:anywhere; text-overflow:clip;
+}
+#hud .camp-options button.primary { font-weight:bold; }
+#hud .camp-options .light-gold {background:#9f5518;color:white;}
+#hud .camp-options .light-blue {background:#126788;color:white;}
+#hud .camp-options .camp-link, #hud .camp-signal .camp-wander {
+    flex:none; background:none; color:#735530; box-shadow:none; border:0; padding:4px; min-height:36px; font-size:13px;
+}
+#hud .camp-signal .camp-call {
+    background:#1a5547; border:2px solid #f7d994; color:#fff9dc; min-height:44px; font-size:14px;
+    padding:5px 14px; border-radius:24px; box-shadow:0 3px 9px #19302344;
+}
+#hud .camp-signal .camp-touch, #hud .camp-signal .camp-gift {
+    width:54px; height:54px; padding:0; border:0; background:transparent; border-radius:50%; box-shadow:none;
+}
+#hud .camp-gift .trail-sprite { width:50px; height:50px; display:grid; place-items:center; filter:drop-shadow(0 4px 3px #47301277); }
+#hud .camp-gift .trail-sprite > span { display:block; }
+#hud .camp-signal button:focus-visible { outline:3px solid #10aabe; outline-offset:2px; }
+#hud .camp-signal .camp-visitor {
+    width:70px; height:70px; padding:0; border:0; box-shadow:none; border-radius:50%;
+    background:radial-gradient(ellipse 50% 12% at 50% 86%,#3c281976,transparent);
+}
+#hud .camp-visitor .pet-sheet { filter:drop-shadow(0 0 4px #fffbc2); }
+#hud .camp-signal:not(.visiting,.folded) .camp-visitor::before {
+    content:"…"; position:absolute; left:31px; top:-12px; width:28px; height:24px; line-height:16px; font-size:19px;
+    background:#fff6dc; border-radius:16px 16px 16px 2px; color:#81441a; border:1px solid #b78243;
+}
+#game:has(.camp-signal:not([hidden],.folded)) #toast { top:auto; bottom:22%; }
+.battle-layer.open-ring-mode .battle-heading .opening-enemy-intent:has(.storm-choice) {
+    border-radius:16px; flex-wrap:wrap; max-width:min(320px,40vw); padding:8px 10px;
+    pointer-events:auto; gap:6px; width:max-content;
+}
+.battle-layer.open-ring-mode .opening-enemy-intent > span > small.storm-instruction:not([data-cooperation]) {
+    display:block !important; font-size:13px; line-height:1.4; color:#22513d;
+}
+.storm-choice { display:flex; gap:6px; flex:1 0 100%; }
+.storm-choice button.secondary {
+    flex:1; min-width:0; min-height:44px; white-space:normal; padding:4px 8px; font-size:14px; line-height:1.25;
+}
+.storm-choice button[aria-pressed="true"] { background:#1d684c; color:#fffdea; border:2px solid #e8be72; }
+.battle-layer .round-plan {
+    pointer-events:auto; position:absolute; z-index:12; bottom:calc(12px + env(safe-area-inset-bottom));
+    left:50%; transform:translateX(-50%); display:flex; width:max-content; max-width:calc(100% - 20px);
+    align-items:center; gap:8px; padding:7px 9px 7px 15px; border-radius:21px;
+    background:rgba(20,56,49,.96); border:1.5px solid #ebc67d; box-shadow:0 5px 14px #151f1e50;
+    color:#fff3cb; font-size:14px; line-height:1.25;
+}
+.battle-layer .round-plan .round-call {
+    display:grid; place-items:center; padding:6px 12px; min-height:44px; min-width:0; background:#fff6dc;
+    font-size:14px; line-height:1.2; white-space:normal; color:#164f43; border:1px solid #dbb46c; border-radius:14px;
+}
+.battle-layer .round-plan .round-call[aria-pressed=true] { color:white; background:#237354; border-color:#ffe5a6; }
+.battle-layer .round-call small { color:inherit; font-size:12px; }
+.battle-layer.open-ring-mode .round-plan {
+    bottom:calc(5px + env(safe-area-inset-bottom));
+}
+.battle-layer .round-plan strong { width:7em; text-align:center; }
+.battle-layer.open-ring-mode:has(> .round-plan) .battle-controls.battle-roster-controls {
+    bottom:calc(var(--plan-height,72px) + env(safe-area-inset-bottom));
+}
+.battle-layer.open-ring-mode:has(> .round-plan) .battle-hand.hand-focused {
+    bottom:calc(var(--plan-height,72px) + 56px + env(safe-area-inset-bottom)) !important;
+}
+@media(max-width:730px) {
+    .battle-layer .round-plan { bottom:calc(68px + env(safe-area-inset-bottom)); gap:5px; padding:5px 7px; font-size:12px; }
+    .battle-layer .round-plan .round-call { font-size:13px; padding:5px 8px; }
+    .battle-layer .round-plan strong { max-width:6em; }
+}
+@media(max-height:465px) {
+    .battle-layer .round-plan { bottom:4px; padding:4px 7px; }
+    .battle-layer .round-plan strong { display:none; }
+}
+@media(max-width:650px) {
+    .battle-layer.open-ring-mode .battle-heading .opening-enemy-intent:has(.storm-choice) {
+        top:48px; max-width:55vw; padding:6px;
+    }
+    .storm-choice button.secondary { font-size:13px; padding:3px; }
+    .opening-enemy-intent:has(.storm-choice) .intent-art { display:none; }
+}
+@media(max-height:470px) {
+    #hud .camp-paper, #hud.open-ring-clean-hud .camp-signal .quest-tracker.first-team {
+        padding:8px 12px; max-height:calc(100dvh - 72px); overflow:auto; width:min(304px,calc(100% - 20px));
+    }
+}
+@media(prefers-reduced-motion:no-preference) {
+    .camp-words .pet-sheet { animation:camp-arrival .48s ease-out; }
+    .camp-visitor .pet-sheet { animation:camp-arrival .64s ease-out; }
+    @keyframes camp-arrival { 0% { transform:translateY(8px); } 50% { transform:translateY(-8px); } }
+}
+.battle-layer .field-mentor {
+    --trim:#aa5b2d;
+    position:absolute; z-index:14; left:50%; transform:translateX(-50%);
+    display:flex; align-items:center; gap:10px; max-width:min(530px,96%);
+    width:max-content; padding:6px 9px 6px 7px;
+    background:linear-gradient(110deg,#fff8e4,#fffbef); color:#513a22;
+    box-shadow:0 4px 12px #3c221145,inset 0 0 0 2px #fffdf1;
+    border:1px solid #bd945b; border-radius:15px; pointer-events:auto;
+}
+.field-mentor:is([data-school=ice],[data-school=storm]){--trim:#24628c}
+.field-mentor[data-school=life]{--trim:#28674a}
+.field-mentor[data-school=death]{--trim:#744d93}
+.field-mentor .art{flex:none;border-radius:50%;background:#f6e5bb;outline:1.5px solid var(--trim)}
+.field-mentor .field-tip{display:grid;gap:2px;font-size:14px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.field-mentor .field-tip strong{font-size:13px;color:var(--trim)}
+.field-mentor .field-actions{display:flex;align-items:center;flex:none;gap:5px}
+.battle-layer .field-mentor.phoenix-guard {
+    max-width:min(640px,96%); border-color:#24628c;
+}
+.phoenix-guard .field-actions { flex-shrink:1; min-width:0; }
+.phoenix-guard .field-actions .shield-ally { min-width:4em; overflow-wrap:anywhere; }
+@media(max-width:700px) {
+    .battle-layer .field-mentor.phoenix-guard { display:grid; grid-template-columns:auto 1fr; }
+    .phoenix-guard .field-actions { grid-column:1/-1; justify-content:center; }
+    .phoenix-guard .field-actions .shield-ally { flex:1; }
+}
+.field-mentor .field-actions button{font-size:14px;min-height:42px;padding:6px 12px;max-width:10em;line-height:1.2;border-radius:10px}
+.field-mentor button.primary{background:#1e634f;color:#fffbea;border:1px solid #1c5646}
+@media(max-height:450px) and (min-width:520px) {
+    /* Keep the preview and both action rows usable on short landscape phones. */
+    .battle-layer.open-ring-mode:is(.shadow-trial,:has(> .round-plan)) .battle-controls.battle-roster-controls {
+        left:5px; right:5px; grid-template-columns:minmax(0,1fr) auto auto; gap:3px;
+    }
+    .battle-layer.open-ring-mode.shadow-trial:not(:has(> .round-plan)) .battle-controls {bottom:4px}
+    .battle-layer.open-ring-mode:is(.shadow-trial,:has(> .round-plan)) .battle-controls .battle-party-controls {
+        grid-column:2; display:flex; flex-direction:row; gap:3px;
+    }
+    .battle-layer.open-ring-mode:is(.shadow-trial,:has(> .round-plan)) .roster-near .combatant-status.is-self {
+        width:98px; flex-basis:98px; min-height:40px; padding:2px 4px;
+    }
+    .battle-layer.open-ring-mode:is(.shadow-trial,:has(> .round-plan)) .roster-near :is(.combatant-heading,.combatant-effects){display:none}
+    .battle-layer.open-ring-mode:is(.shadow-trial,:has(> .round-plan)) .battle-controls>.companion-guide.in-battle{grid-column:3}
+    .battle-layer.open-ring-mode:is(.shadow-trial,:has(> .round-plan)) .companion-guide-preview{display:none}
+    .battle-layer.open-ring-mode:is(.shadow-trial,:has(> .round-plan)) .battle-controls button.secondary {font-size:12px;padding-inline:5px;min-width:36px}
+    .battle-layer.open-ring-mode.shadow-trial .battle-heading {top:3px;left:5px;right:5px;flex-direction:row;gap:3px;min-height:0}
+    .battle-layer.open-ring-mode.shadow-trial .battle-heading-actions {gap:2px;max-width:none;align-self:flex-start}
+    .battle-layer.open-ring-mode.shadow-trial .battle-heading .opening-enemy-intent {top:4px;left:43%;right:auto;transform:translateX(-50%);max-width:27vw}
+    .battle-layer.open-ring-mode.shadow-trial .roster-far .combatant-status {width:144px;flex-basis:144px;padding:3px 5px}
+    .battle-layer.open-ring-mode.shadow-trial .field-mentor.phoenix-guard {display:flex}
+    .battle-layer.open-ring-mode.shadow-trial .field-mentor {max-width:86%;left:55%;gap:4px;padding:3px 4px}
+    .battle-layer.open-ring-mode.shadow-trial .field-mentor .art {display:none}
+    .battle-layer.open-ring-mode.shadow-trial:has(.round-plan) .field-mentor {right:6px;left:auto;transform:none;max-width:calc(100% - 164px)}
+    .battle-layer.open-ring-mode.shadow-trial:has(.round-plan) .battle-hand:not(.hand-focused) {--hand-width:53px}
+    .battle-layer.open-ring-mode.shadow-trial:has(.round-plan) .field-tip strong{display:inline}
+    .battle-layer.open-ring-mode.shadow-trial:has(.round-plan) .field-tip {display:block}
+    .battle-layer.open-ring-mode.shadow-trial:has(.round-plan) .field-tip strong::after{content:" · "}
+    .battle-layer.open-ring-mode.shadow-trial .field-mentor .field-actions {flex-shrink:0}
+    .battle-layer.open-ring-mode.shadow-trial .field-mentor .shield-ally {flex:auto}
+    .battle-layer.open-ring-mode.shadow-trial .battle-hand:not(.hand-focused) {--hand-width:62px}
+}
+@media(max-width:360px) {
+    .battle-layer.open-ring-mode.shadow-trial .roster-far .combatant-status {max-width:43vw}
+}
+.battle-layer .field-note{color:#185844;font-weight:700}
+.battle-layer.open-ring-mode .battle-roster.roster-far.field-formation {
+    display:grid; grid-template-columns:minmax(0,1fr); width:min(178px,33vw); gap:3px;
+}
+.battle-layer.open-ring-mode .roster-far.field-formation .combatant-status {width:100%;min-height:40px;padding:3px 7px}
+.battle-layer.open-ring-mode .roster-far.field-formation .combatant-heading {margin:0}
+.battle-layer.open-ring-mode .roster-far.field-formation .combatant-heading small {display:none!important}
+@media(max-width:650px),(max-height:520px) {
+    .battle-layer.open-ring-mode:not(.has-selected-card) .field-formation .combatant-status:not(:first-child){display:none}
+}
+@media(max-width:620px),(max-height:520px) {
+    .battle-layer .field-mentor{gap:6px;padding:5px 6px;border-radius:11px}
+    .field-mentor .field-tip,.field-mentor .field-tip strong{font-size:12px}
+    .field-mentor .art{width:32px!important;height:32px!important}
+    .field-mentor .field-actions button{min-height:40px;padding:5px 7px;font-size:13px;max-width:7em}
+}
+@media(max-width:445px) {
+    .field-mentor:not(.phoenix-guard) .field-actions:has(.secondary){flex-direction:column;gap:2px}
+    .field-mentor .field-actions .secondary,.field-mentor .field-actions:has(.secondary) .primary{min-height:32px;min-width:5em}
+}

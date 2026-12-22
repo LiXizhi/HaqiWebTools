@@ -115,7 +115,7 @@ export function syncSpectatorBar(root,model,cb) {
  * Compact bottom-bar storybook popover (reuses native .battle-chat 48x48 button slot)
  * so the combat screen stays as clean & airy as the original MagicHaqi UI.
  */
-export function createOpenRingCommandPopover(ringUi, cb, { disabled = false } = {}) {
+export function createOpenRingCommandPopover(ringUi, cb, { disabled = false, cooperation = false } = {}) {
     if (!ringUi?.active) return null;
     const panel = el('details', 'battle-chat open-ring-squad-menu');
     const glyph = el('span', 'battle-chat-icon');
@@ -123,12 +123,15 @@ export function createOpenRingCommandPopover(ringUi, cb, { disabled = false } = 
     glyph.innerHTML = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h18a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H13l-7 5v-5a4 4 0 0 1-3-4V8a4 4 0 0 1 4-4Z"/><circle cx="16" cy="14" r="7"/><path d="M13 12v.5m6-.5v.5m-6 4q3 3 6 0"/></svg>';
     const tag = el('span', 'open-ring-chat-badge', ringUi.listening ? '听' : (ringUi.lang === 'zh' ? '中' : ringUi.lang.toUpperCase()));
     const trigger = el('summary', 'secondary open-ring-chat-trigger', glyph, tag);
-    const label = tr('战斗口令');
+    if (cooperation) trigger.append(el('span', 'opening-chat-label', '配合'));
+    const label = tr(cooperation ? '伙伴配合 · 战斗口令' : '战斗口令');
     trigger.setAttribute('aria-label', label);
     trigger.title = label;
 
     const menu = el('div', 'battle-chat-menu open-ring-popover-menu');
-    menu.append(el('small', '', '点口令指挥伙伴。开放助战时，同岛玩家也能看到口令。'));
+    menu.append(el('small', '', cooperation
+        ? '你攻击或喊进攻，伙伴就能跟上。开放助战时，同岛玩家也能看到口令。'
+        : '点口令指挥伙伴。开放助战时，同岛玩家也能看到口令。'));
 
     for (const cmd of ringUi.commands || []) {
         const primary = el('span', 'open-ring-cmd-main');
@@ -268,7 +271,8 @@ export function syncCompanionBar(hudRoot, companion, cb) {
             `small open-ring-companion-btn${companion.chatOpen ? ' is-active' : ' primary'}`,
         );
         chatBtn.setAttribute('aria-expanded', String(!!companion.chatOpen));
-        actions.append(button('回家合练',()=>cb.activity?.('home'),'secondary small open-ring-companion-btn'),chatBtn);
+        if(!companion.opening) actions.append(button('回家合练',()=>cb.activity?.('home'),'secondary small open-ring-companion-btn'));
+        actions.append(chatBtn);
         bar.append(info, actions);
         barSlot.replaceChildren(bar);
     }
@@ -296,7 +300,7 @@ export function syncCompanionBar(hudRoot, companion, cb) {
         const headerTools = el('div', 'open-ring-companion-drawer-tools');
         headerTools.append(
             ...(companion.canFish ? [button('去钓鱼', () => cb.activity?.('fish'), 'secondary small open-ring-deep-chat-btn')] : []),
-            button('打Boss', () => cb.activity?.('boss'), 'secondary small open-ring-deep-chat-btn'),
+            ...(!companion.opening ? [button('打Boss', () => cb.activity?.('boss'), 'secondary small open-ring-deep-chat-btn')] : []),
             button('离队', () => cb.activity?.('leave'), 'secondary small open-ring-deep-chat-btn'),
             createCloseButton(() => cb.toggleChat?.(false), '关闭伙伴聊天'),
         );

@@ -1,4 +1,5 @@
 import {trailStar} from '../../learning/view_star_trail.js';
+import {mountCampSignal} from './view_camp_lantern.js';
 import {parseMeeting} from '../../star_meeting_core.js';
 import { SCHOOL_NAMES } from '../../adventure_core.js';
 import {firstJourneyPresentation,journeyHudPresentation} from '../../first_journey_core.js';
@@ -15,6 +16,8 @@ import { captureCompanionGuide, renderCompanionGuide } from './view_companion_gu
 import { captureQuestTracker, addQuestTrackerDisclosure } from './view_quest_tracker_disclosure.js';
 import { objectiveProgress } from './view_objective_progress.js';
 import { createCleanHudToggle } from './view_open_ring.js';
+import { petPortrait } from './view_adventure_pets.js';
+import { OPENING_PET } from '../../opening_journey_core.js';
 import {
     buildCatalogTrackLines,
     buildChapterTrackLines,
@@ -128,7 +131,16 @@ export function updateCheckin(root, model) {
     }
 }
 
-export function appendTrackerQuest(tracker, entry, save, c, cb, teach) {
+export function appendTrackerQuest(tracker, entry, save, c, cb, teach, preview) {
+    if(entry.rescue){
+        const {title,action,hint}=entry.rescue;
+        const go=()=>cb.track(entry.id,{pin:false});
+        tracker.append(el('article','tracker-quest rescue-tracker',
+            el('h3','',button([el('span','quest-state active','!'),el('span','quest-title',title)],go,'quest-track-title')),
+            el('div','tracker-line',button(el('span','tracker-follow-text',hint),go,'tracker-follow'),
+                button(action,go,'track-button'))));
+        return;
+    }
     if (entry.languageQuest?.courseId) {
         const q = entry.languageQuest;
         const open = () => cb.panel('quests', { questId: q.id });
@@ -167,13 +179,15 @@ export function appendTrackerQuest(tracker, entry, save, c, cb, teach) {
         return;
     }
 
-    const { chapter, quest, ready, state, campQuest, teachNow, statusLabel, goals } = buildTrackerEntryState(save, c, entry, teach);
+    const { chapter, quest, ready, state, campQuest, teachNow, statusLabel, goals, hint } = buildTrackerEntryState(save, c, entry, teach);
     const marker = el('span', `quest-state ${ready ? 'ready' : state.accepted ? 'active' : 'available'}`, ready ? '?' : '!');
     marker.setAttribute('aria-hidden', 'true');
     const questLink = button([marker, el('span', 'quest-title', quest.title)], () => cb.panel('quests', { questId: quest.id }), 'quest-track-title');
     questLink.title = fill('{status}，点击查看任务详情', { status: statusLabel }).text;
     questLink.setAttribute('aria-label', fill('{title}，{status}，查看任务详情', { title: quest.title, status: statusLabel }).text);
-    const track = button('追踪', () => cb.track(quest.id, { pin: false }), 'track-button');
+    const live=preview?.id===quest.id?preview:null;
+    const track = button(live?.action || hint?.action || '追踪', () => cb.track(quest.id, { pin: false }), 'track-button');
+    if (hint) track.classList.add('camp-track-action');
     track.title = '追踪这个任务';
     if (teachNow) {
         track.classList.add('teach-target');
@@ -182,7 +196,7 @@ export function appendTrackerQuest(tracker, entry, save, c, cb, teach) {
         track.append(hand);
     }
     const card = el('article', 'tracker-quest', el('h3', '', questLink));
-    const lines = chapter
+    const lines = live ? [{text:live.line}] : chapter
         ? buildChapterTrackLines(save, c, quest, withName, objectiveLabel)
         : buildCatalogTrackLines(save, c, quest, withName, translatedGoal);
     const visibleLines = chapter && campQuest ? [lines.find(line => line.done !== true) || lines[0]].filter(Boolean) : lines;
@@ -348,6 +362,43 @@ export function renderHud(root, model, cb) {
     }
 }
 
+function showFirstTeam(tracker, {assets, openingParty: party}, {state, goal, milestones}, cb) {
+    const challenge = state.phase === 'challenge';
+    const fighting = goal.kind === 'encounter';
+    const invite = party && !party.joined;
+    const [title, action] = ({
+        offer: ['我进不去。能陪我吗？', '陪它去找青龙'],
+        guide: ['帮咕噜噜过门', '去找莫尼'],
+        route: ['帮咕噜噜过门', '去找莫尼'],
+        explain: ['告诉莫尼我们是朋友', '去和莫尼聊聊'],
+        challenge: ['赢下烈火切磋', '挑战烈火'],
+        rescue: ['咕噜噜想加入你们', '去接咕噜噜'],
+        showcase: ['和咕噜噜并肩作战', fighting ? '挑战寒冰' : '安排上场'],
+    })[state.phase];
+    const hint = party?.joined
+        ? fill('{name} · AI 队友已就位',{name:party.name}).text
+        : invite ? fill('{name} · AI 邀你组队',{name:party.name}).text : goal.objective;
+    const actions = el('div', 'first-team-actions');
+    const go = () => cb.track('opening-journey');
+    if (invite) {
+        actions.append(button(state.phase === 'offer' ? '组队去帮它' : '组队出发', () => cb.leadOpeningTeam(party.id, true), 'primary'),
+            button('自己去', () => cb.leadOpeningTeam(party.id, false), 'secondary'));
+    } else {
+        actions.append(button(action, go, 'primary'));
+        if (party?.joined) actions.append(button('聊战术', cb.chatOpeningTeam, 'secondary'));
+    }
+    if (challenge) actions.append(button('换个办法', () => cb.track('opening-journey-plan'), 'text-button'));
+    tracker.classList.add('first-team');
+    tracker.dataset.phase = state.phase;
+    tracker.replaceChildren(
+        el('div','first-team-portrait',petPortrait(assets,OPENING_PET,0,76)),
+        el('div','first-team-story',
+            el('span','eyebrow',state.phase === 'offer' ? '门外的咕噜噜' : fill('第一次搭档 · {count}/3',{count:milestones}).text),
+            el('h3','',title),el('p','',hint)),
+        actions,
+    );
+}
+
 function renderHudContents(root, model, cb, trackerState) {
     const guideState = captureCompanionGuide(root);
     const { assets, save } = model;
@@ -412,6 +463,8 @@ function renderHudContents(root, model, cb, trackerState) {
             el('p', '', '新卡能增强下一次同系攻击。先装进卡包，再和咕噜噜一起出发。'),
             button('打开卡包', () => cb.panel('deck'), 'track-button'),
         );
+    } else if (vm.mode === 'opening' && model.cleanHud && !model.localSecond) {
+        showFirstTeam(tracker, model, vm.payload, cb);
     } else if (vm.mode === 'opening') {
         const { state, goal, milestones } = vm.payload;
         tracker.replaceChildren(
@@ -421,7 +474,7 @@ function renderHudContents(root, model, cb, trackerState) {
             el('div', 'opening-tracker-actions', button('前往', () => cb.track('opening-journey'), 'track-button')),
         );
         tracker.append(objectiveProgress(save, 'opening', milestones, 3));
-        if (state.phase === 'challenge') {
+        if (state.phase === 'challenge' && !model.localSecond) {
             tracker.querySelector('.opening-tracker-actions').append(button('换个办法', () => cb.track('opening-journey-plan'), 'track-button'));
         }
     } else if (vm.mode === 'camp-detour') {
@@ -462,7 +515,7 @@ function renderHudContents(root, model, cb, trackerState) {
         const { entries, teachAllow } = vm.payload;
         const teach = { allow: teachAllow };
         if (entries.length) {
-            for (const entry of entries) appendTrackerQuest(tracker, entry, save, c, cb, teach);
+            for (const entry of entries) appendTrackerQuest(tracker, entry, save, c, cb, teach, model.trackerPreview);
         } else {
             tracker.append(
                 el('h3', '', '新的魔法旅程'),
@@ -587,6 +640,7 @@ function renderHudContents(root, model, cb, trackerState) {
     tracker.classList.toggle('first-journey-tracker',presentation.quiet);
     if(!presentation.quiet)addQuestTrackerDisclosure(tracker, root, trackerState);
     root.append(tracker);
+    mountCampSignal(root, model, tracker, vm.mode, cb, playerKey);
     const nav = el('nav', 'game-nav');
     nav.setAttribute('aria-label', '游戏菜单');
     for (const [id, label, key] of [

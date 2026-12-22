@@ -9,7 +9,7 @@ import {rewardSnapshot,rewardChanges,firstCompanionReward,equipmentChangeLines} 
 import {createSaveCommitter} from '../adventure_reward_persistence.js';
 import {rewardSound} from '../audio/game_sound_core.js';
 import {fill} from '../locale_runtime.js';
-import {openingJourney} from '../opening_journey_core.js';
+import {openingJourney,openingJourneyActive} from '../opening_journey_core.js';
 import {firstJourneyPresentation} from '../first_journey_core.js';
 import {createRewardFeedback} from '../views/adventure/view_adventure_rewards.js';
 import {playOpeningPetWelcome} from '../views/adventure/view_opening_journey.js';
@@ -102,6 +102,7 @@ export function createActionRewardController({
             }else if(reward.gear){
                 info.reason=A.equipmentBlockReason(save,item,assets.content);
                 if(!info.reason){
+                    info.combineCard=save.zone==='camp'&&save.level<10;
                     const preview=previewEquipment(save,assets.content,{type:'equip',itemId:reward.id});
                     info.comparison=equipmentChangeLines(preview.rows.map(row=>({...row,value:row.before})),preview.rows);
                 }
@@ -132,12 +133,15 @@ export function createActionRewardController({
         const openingPet=actionType==='opening-journey'&&event.items.some(item=>item.kind==='pet');
         const firstPet=!openingPet&&!storageWarning?firstCompanionRewardFn(before,save,event):null;
         const welcomePet=openingPet||!!firstPet;
-        // The first card already has a persistent HUD lesson. Do not queue another
-        // equip popup behind that lesson's deck panel.
-        const {quiet,cardLesson:lessonCard}=firstJourneyPresentation(save,assets.content);
+        // Announce the blade without interrupting the rescue. The paired
+        // victory dialogue offers the deck lesson after the ice fight.
+        const {quiet,cardLesson}=firstJourneyPresentation(save,assets.content);
+        const lessonCard=openingJourneyActive(save)?save.openingJourney.firstCardKey:cardLesson;
         rewardFeedback.push({...event,items:event.items.filter(item=>
-            !(welcomePet&&item.kind==='pet')&&!(item.kind==='card'&&item.key===lessonCard)
-        ).map(item=>quiet&&item.kind==='honor'?{...item,bannerOnly:true}:item)});
+            !(welcomePet&&item.kind==='pet')
+        ).map(item=>(actionType==='camp-handoff' && (item.kind==='card'||(item.gear&&save.equipment[assets.content.items[item.id]?.slot]===item.id))) ||
+            (quiet&&item.kind==='honor')||(item.kind==='card'&&item.key===lessonCard)
+            ?{...item,bannerOnly:true}:item)});
         const lines=[
             ...(event.level?[['等级 {from} → {to}',{from:event.fromLevel,to:event.level}]]:[]),
             ...(event.xp?[['经验 +{xp}',{xp:event.xp}]]:[]),
@@ -274,7 +278,7 @@ export function createActionRewardController({
                 'accept','accept-catalog','talk','abandon-quest','track-catalog',
                 'claim','claim-catalog','fishing-bounty','earth-time-claim','daily-bounty-claim',
                 'island-puzzle','stele-rubbing','hanzi-forge','trilogy-curio','trilogy-daily','trilogy-buy',
-                'hunt-forge','forge-commission','campfire-cook','forest-commission','camp-detour','opening-journey',
+                'hunt-forge','forge-commission','campfire-cook','forest-commission','camp-detour','opening-journey','camp-lantern',
                 'buy','npc-purchase','checkin','speech-reward','magic-star-claim',
                 'choose-totem','use-totem-item','fish','stamina-potion',
             ].includes(value.type)){
@@ -295,7 +299,9 @@ export function createActionRewardController({
             if(['claim','claim-catalog'].includes(value.type))islandSocial().activity('quest');
             queueCloudSave();paintHud();paintPanel();
             const text={checkin:'领取成功，奖励已放入背包！',unequip:'装备已卸下，属性与配卡已更新。',equip:'已经装备。属性将在下一场战斗中生效。',ride:'已经骑上坐骑。属性将在下一场战斗中生效。',dismount:'已经下来了。',upgrade:'装备强化成功！',hatch:'咕噜噜从蛋里探出了头，开始跟随你。',feed:'咕噜噜吃饱了，获得了经验！',deck:'卡包已保存。'};
-            if(!sceneFeedback&&(value.type!=='opening-journey'||result?.message))toast(result?.message||text[value.type]||'进度已保存');
+            // The next line of dialogue or the destination already explains these steps.
+            const openingNotice = result?.message && ['rescue','join','continue'].includes(value.step);
+            if(!sceneFeedback&&(value.type!=='opening-journey'||openingNotice))toast(result?.message||text[value.type]||'进度已保存');
             if(value.type==='fish')languageAdventure().emit('fish','camp-coast',{caught:!!result?.caught,itemId:result?.items?.[0]?.id});
             else if(['equip','unequip','ride','dismount'].includes(value.type))languageAdventure().emit('equipment','equipment',{itemId:value.itemId});
             else if(['buy','npc-purchase','claim','claim-catalog'].includes(value.type))languageAdventure().emit('item-gained','inventory');

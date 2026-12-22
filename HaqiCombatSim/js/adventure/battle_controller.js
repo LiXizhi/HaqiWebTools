@@ -1,5 +1,6 @@
 // adventure/battle_controller.js — 战斗回合、入场/计时与结算控制器（AI 提示桥接由 battle_advisor_bridge 管理）。
 import { BATTLE_CHAT } from '../battle_chat_core.js';
+import { fieldMentorOffer } from '../field_mentor_core.js';
 import { firstJourneyPresentation } from '../first_journey_core.js';
 import { HUNT_ID } from '../adventure_hunt_core.js';
 import { createBattleIntro } from '../adventure_battle_intro.js';
@@ -8,6 +9,7 @@ import { captureBattlePresentation, battleStatusChanges, isTacticalPreparation }
 import { resolveRecordedBattleRound } from '../battle_round_transaction.js';
 import { castHitReactions } from '../actor_animation_core.js';
 import { withBattlePointer, nextBattlePointer } from '../battle_pointer_core.js';
+import {partyPresentation,relayCast,partyEventDuration,partyAmounts,createJourneyPlayback} from '../battle_party_presentation_core.js';
 import {
     markRepeatedTacticalCasts,
     presentationEventDurationMs,
@@ -27,6 +29,8 @@ import { createLearningVoice } from '../audio/language_adventure_voice.js';
 import { displayLocale, textFor } from '../locale.js';
 import { fill } from '../locale_runtime.js';
 import * as A from '../adventure_core.js';
+import {islandReturnQuest} from '../firebird_encounter_core.js';
+import {catalogQuestReady} from '../adventure_catalog_quests_core.js';
 import * as P from '../combat_pve_core.js';
 import { battleSpeechController, eventLabel, renderBattle, setCastAnnouncement } from '../views/adventure/view_battle_layer.js';
 import { createBattleAdvisorBridge } from './battle_advisor_bridge.js';
@@ -46,6 +50,7 @@ export function createBattleController({
     enterWorld = services?.navigation?.enterWorld,
     loadPet,
     interact,
+    track,
     finishTacticsFight,
     showRewards,
     updateMusic,
@@ -70,6 +75,7 @@ export function createBattleController({
     const getOpenRing = () => resolveRef(openRing);
     const battleChatRequests = new WeakMap();
     const tacticalSpellsSeen = new WeakMap();
+    const journeyPlayback=createJourneyPlayback();
     let fastChallengePlayback = false;
     const watchedChallenges = new WeakSet();
     const canWatchPartner = battle => !!battle.tacticalEncounter && !battle.finished
@@ -181,7 +187,7 @@ export function createBattleController({
         }
     }
 
-    async function finishBattle(battle, destination, { towerNext = null } = {}) {
+    async function finishBattle(battle, destination, { towerNext = null, returnToQuest=false } = {}) {
         const { stage, battle: activeBattle, save, roleEpoch, assets, roleStorage, roleStore, panel } = getContext();
         if (stage !== 'battle' || activeBattle !== battle || !battle.finished || finishingBattles.has(battle)) return;
         const owner = roleStore?.owner, role = roleStore?.catalog.activeId, zone = save.zone;
@@ -230,6 +236,14 @@ export function createBattleController({
             if (settle?.insufficientStamina) toast('你的精力值不足，无法得到这场战斗的战利品。');
             if (settle?.huntReward) toast(settle.huntReward.message);
             bus?.emit('battle:settled', { settle });
+            if(returnToQuest&&battle.winner==='near'&&!ctx.dialog&&!ctx.localSecond&&isOwner()){
+                const id=islandReturnQuest(battle.islandScene);
+                const quest=assets.content.catalogQuests?.byId[id];
+                if(quest&&save.quests[id]?.accepted&&!save.quests[id].claimed&&catalogQuestReady(save,assets.content,quest)){
+                    track?.(id,{pin:false});
+                }
+                return;
+            }
             if (destination) {
                 openPanel(destination);
                 return;
@@ -310,6 +324,14 @@ export function createBattleController({
             },
             {
                 battleChat: sendBattleChat,
+                planRound: (playingTurn, order) => {
+                    const ok = getOpenRing()?.planOpeningRound?.(currentBattle,playingTurn,order);
+                    if (ok && !getContext().animation) paintBattle();
+                    return ok;
+                },
+                stormOrder: order => {
+                    if (getOpenRing()?.stormOrder?.(currentBattle,order)) paintBattle();
+                },
                 openRingCommand: id => getOpenRing()?.sendTacticalCommand?.(id),
                 openRingToggleVoice: () => getOpenRing()?.toggleVoiceCommand?.(),
                 openRingCallAlly: () => getOpenRing()?.requestAllyDropIn?.(currentBattle),
@@ -424,6 +446,14 @@ export function createBattleController({
                     nowCtx.setSelected(null);
                     paintBattle();
                 },
+                borrow: (id, turn, targetId, key) => {
+                    const live = getContext();
+                    if (live.battle !== currentBattle || live.stage !== 'battle' || live.animation ||
+                        live.selected || currentBattle.turn !== turn || localPlay().active) return;
+                    const offer = fieldMentorOffer(currentBattle,targetId,key);
+                    if (!offer || offer.id !== id || !offer.target || offer.target.id !== targetId) return;
+                    playRound({mentorId:id, key:offer.key, targetId, discardSeqs:live.discarded});
+                },
                 pass: () => playRound({ pass: true, discardSeqs: getContext().discarded }),
                 watchPartner: () => {
                     const latest = getContext();
@@ -454,6 +484,7 @@ export function createBattleController({
                 },
                 continueTower: nextInfo => finishBattle(currentBattle, null, { towerNext: nextInfo }),
                 finish: () => finishBattle(currentBattle),
+                finishAndTrack:track?()=>finishBattle(currentBattle,null,{returnToQuest:true}):null,
             },
         );
     }
@@ -517,11 +548,13 @@ export function createBattleController({
             nowCtx.setPetCardsOpen(false);
             nowCtx.setRuneCardsOpen(false);
             let events = playback.events;
-            if (currentBattle.tacticalEncounter || currentBattle.monsterTemplates?.some(m => m.openingTrainingVersion >= 3)) {
-                if (!tacticalSpellsSeen.has(currentBattle)) tacticalSpellsSeen.set(currentBattle, new Map());
-                events = trainingPlayback(events, turn, currentBattle.sides.far);
-                events = markRepeatedTacticalCasts(events, tacticalSpellsSeen.get(currentBattle));
+            const training=currentBattle.tacticalEncounter||currentBattle.monsterTemplates?.some(m=>m.openingTrainingVersion>=3);
+            if(training)events=trainingPlayback(events,turn,currentBattle.sides.far);
+            if(training||partyPresentation(currentBattle)){
+                if(!tacticalSpellsSeen.has(currentBattle))tacticalSpellsSeen.set(currentBattle,new Map());
+                events=markRepeatedTacticalCasts(events,tacticalSpellsSeen.get(currentBattle));
             }
+            events=journeyPlayback(nowCtx.save,nowCtx.roleEpoch,currentBattle,events);
             nowCtx.setAnimation({
                 turn,
                 events: withBattlePointer(
@@ -577,7 +610,8 @@ export function createBattleController({
             }
             return null;
         }
-        if (a.entered !== a.index) {
+        const entering = a.entered !== a.index;
+        if (entering) {
             a.entered = a.index;
             const cue = isTacticalPreparation(e, currentBattle) ? 'tacticCharge' : battleEventSound(a.events, a.index);
             if (cue && a.index > (a.silentThrough ?? -1)) spellSound.play(cue);
@@ -612,30 +646,37 @@ export function createBattleController({
         }
         a.statusFeedback = a.statusFeedback.filter(change => now - change.start < 700);
         const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const duration = presentationEventDurationMs(e, {
+        const team = partyPresentation(currentBattle);
+        const field = team || (currentBattle.mode === 'pve' && !currentBattle.localHumans && !currentBattle.redMushroom &&
+            !currentBattle.tacticsField && !currentBattle.tacticalEncounter);
+        const card = currentBattle.resolved.cards[e.card];
+        const spec = card && ctx.assets.effects.bases[ctx.assets.effects.cards[card.key]?.base];
+        const relay = team && relayCast(currentBattle,e,spec);
+        const base = presentationEventDurationMs(e, {
+            field,
             effects: ctx.assets.effects,
             card: currentBattle.resolved.cards[e.card],
             hp: a.hp[e.target],
             reducedMotion,
             briskTraining: !!currentBattle.tacticalEncounter || currentBattle.monsterTemplates?.some(m => m.openingTrainingVersion >= 3),
         });
+        const duration = team ? partyEventDuration(e,base,relay,a.hp[e.target],reducedMotion,a.events[a.index+1]) : base;
         const userSpeed = ctx.save?.battleSpeed === 2 ? 2 : 1;
         const speed = watchedChallenges.has(currentBattle) ? 4 : Math.max(userSpeed, currentBattle.tacticalEncounter && fastChallengePlayback ? 1.5 : 1);
         const linear = duration > 0 ? Math.min(1, (now - a.start) * speed / duration) : 1;
         const progress = presentationEventProgress(e, linear, {
+            field,
             effects: ctx.assets.effects,
             card: currentBattle.resolved.cards[e.card],
             reducedMotion,
         });
-        const card = currentBattle.resolved.cards[e.card];
-        const spec = card && ctx.assets.effects.bases[ctx.assets.effects.cards[card.key]?.base];
         const impact = spec?.kind === 'summon' ? ctx.assets.effects.timeline.summonImpact : ctx.assets.effects.timeline.impact;
         a.aura = presentedEnvironment(a.aura, a.events, a.index, progress, impact);
         const reactions = castHitReactions(
             a.events,
             a.index,
             progress,
-            e.type === 'cast' ? presentationEffectDuration(ctx.assets.effects, card, reducedMotion, e.repeatTacticalCast) : duration,
+            e.type === 'cast' && !field ? presentationEffectDuration(ctx.assets.effects, card, reducedMotion, e.repeatTacticalCast) : duration,
             impact,
         );
         a.recoiledEvents ??= new Set();
@@ -658,7 +699,8 @@ export function createBattleController({
             a.start = now;
         }
         return {
-            event: { ...e, recoilPlayed, school: e.school || currentBattle.resolved.cards[e.card]?.spellSchool },
+            event: { ...e, relay, recoilPlayed, school: e.school || currentBattle.resolved.cards[e.card]?.spellSchool },
+            amounts: team ? partyAmounts(a,e,entering,now) : null,
             progress,
             hp: a.hp,
             aura: a.aura,

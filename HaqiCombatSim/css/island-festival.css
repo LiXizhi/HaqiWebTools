@@ -1,0 +1,136 @@
+.festival-scene {
+    width:100%;
+    overflow:hidden;
+    border-radius:16px;
+    background:#142545;
+}
+.festival-stage {
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+}
+.festival-stage > .partner-garden-scene { border-radius:0 }
+.festival-sky {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    stroke-linecap:round;
+}
+.festival-stage .festival-pick {
+    position:absolute;
+    translate:-50% -50%;
+    width:19%;
+    aspect-ratio:106/124;
+    min-width:48px;
+    min-height:48px;
+    padding:0;
+    margin:0;
+    border:0;
+    border-radius:48%;
+    background:none;
+    box-shadow:none;
+    cursor:pointer;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+}
+.festival-stage .festival-pick > svg {
+    display:block;
+    width:100%;
+    height:100%;
+    overflow:visible;
+    filter:drop-shadow(0 3px 4px #0b1835b0);
+    pointer-events:none;
+}
+.festival-stage .festival-pick:focus-visible { outline:3px solid #ffefa2 }
+.festival-stage .festival-pick:active { scale:.91 }
+@media (hover:hover) {
+    .festival-stage .festival-pick:hover { filter:brightness(1.17) }
+}
+.festival-prompt {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    padding:7px 10px;
+    font-size:14px;
+    font-weight:600;
+    line-height:20px;
+    color:#fff2c6;
+}
+.festival-count {
+    color:#ffd66d;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+}
+.festival-complete .festival-count { color:#76f8d3 }
+.festival-links { fill:none; stroke:#ffe195; stroke-width:1.8 }
+.festival-beads { stroke:#fffabc; stroke-width:4; stroke-dasharray:.003 .197 }
+.festival-wake { opacity:0 }
+.festival-burst { opacity:.77 }
+.festival-fireworks { filter:drop-shadow(0 0 3px #fff3b685) }
+
+@media (prefers-reduced-motion:no-preference) {
+    .festival-pick > svg {
+        transform-origin:50% 10%;
+        animation:festival-sway 2s var(--sway-delay) ease-in-out infinite alternate;
+    }
+    .festival-float { animation:festival-drift 2.4s ease-in-out infinite alternate }
+    .festival-playing .festival-flight { animation:festival-rise .86s cubic-bezier(.22,.75,.4,1) both }
+    .festival-playing .festival-thread > path:first-child {
+        stroke-dasharray:1;
+        animation:festival-stitch .44s .42s ease-out both;
+    }
+    .festival-beads { animation:festival-stream 3s linear infinite }
+    .festival-playing .festival-beads { animation-delay:.82s }
+    .festival-playing .festival-wake {
+        stroke-dasharray:.24 .76;
+        animation:festival-rocket .84s ease-out;
+    }
+    .festival-burst { animation:festival-pulse 2.1s ease-in-out infinite alternate }
+    .festival-playing .festival-burst {
+        animation:festival-bloom 1.8s var(--burst-delay) both, festival-pulse 2.1s 2.72s ease-in-out infinite alternate;
+    }
+    .festival-playing .festival-ring { animation:festival-spray 1.8s var(--burst-delay) both }
+}
+@keyframes festival-sway {
+    from { transform:translateY(-4px) rotate(-5deg) }
+    to { transform:translateY(4px) rotate(5deg) }
+}
+@keyframes festival-drift {
+    from { transform:translateY(-3px) }
+    to { transform:translateY(3px) }
+}
+@keyframes festival-rise {
+    0% { transform:translate(var(--from-x),var(--from-y)) scale(2.35) }
+    72% { transform:translate(3px,-7px) scale(.9) rotate(-8deg) }
+    100% { transform:translate(0) scale(1) }
+}
+@keyframes festival-stitch {
+    from { stroke-dashoffset:1 }
+    to { stroke-dashoffset:0 }
+}
+@keyframes festival-stream { to { stroke-dashoffset:-.4 } }
+@keyframes festival-spray {
+    from { transform:rotate(-9deg); opacity:.65 }
+    44% { transform:rotate(6deg); opacity:1 }
+    65% { transform:translate(0,5px); opacity:.9 }
+    to { transform:none; opacity:1 }
+}
+@keyframes festival-rocket {
+    from { stroke-dashoffset:.23; opacity:.35 }
+    50% { opacity:.95 }
+    to { stroke-dashoffset:-1; opacity:0 }
+}
+@keyframes festival-bloom {
+    0% { transform:scale(.05); opacity:0 }
+    12% { transform:scale(.32); opacity:1 }
+    45% { transform:scale(1.58); opacity:1 }
+    80% { transform:scale(1.12); opacity:.55 }
+    100% { transform:scale(1); opacity:.76 }
+}
+@keyframes festival-pulse {
+    from { opacity:.76 }
+    to { opacity:1 }
+}

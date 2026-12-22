@@ -5,6 +5,8 @@ import * as A from '../js/adventure_core.js';
 import {installExpansion} from '../js/adventure_expansion_core.js';
 import {installIslandEncounters} from '../js/adventure_island_encounters_core.js';
 import {fieldTacticsProfile} from '../js/adventure_field_tactics_core.js';
+import {partyPresentation} from '../js/battle_party_presentation_core.js';
+import {addPet} from '../js/adventure_pets_core.js';
 import {restorePveBattle,playPveRound} from '../js/combat_pve_core.js';
 import {tacticalEnemyIntents,tacticalNextIntents} from '../js/tactical_encounter_core.js';
 const read=f=>JSON.parse(fs.readFileSync(new URL('../data/'+f,import.meta.url)));
@@ -33,6 +35,22 @@ test('six curated field elites publish locked intentions and retain deterministi
   assert.deepEqual(replay.events,a.events,e.id);
   assert.equal(a.unsupported?.total||0,0,e.id);
  }
+});
+test('Firebird crab leader uses party timing without dropping the tactical intent',()=>{
+ const {content,dataset}=setup();
+ const e=content.encounters.find(row=>fieldTacticsProfile(row,content)&&row.monsterId?.endsWith('MobTemplate_RedCrabLower.xml'));
+ assert.ok(e);
+ const s=A.createAdventure(content,{seed:23,starter:'dragon_green'});
+ s.zone=e.zone;
+ const ally=addPet(s,content,'legacy_gululu');
+ s.formation[s.heroSlot===0?1:0]=s.petInstanceVersion===1?ally.id:'legacy_gululu';
+ A.beginEncounter(s,content,e.id);
+ const battle=restorePveBattle(dataset,content,s.pendingEncounter);
+ const next=structuredClone(tacticalNextIntents(battle));
+ assert.ok(battle.sides.near.length>=2);
+ assert.ok(next.length);
+ assert.ok(partyPresentation(battle));
+ assert.deepEqual(tacticalNextIntents(battle),next);
 });
 test('new field policy leaves old active battles and authored boss scripts intact',()=>{
  const {content:c,dataset:d}=setup(),e=c.encounters.find(e=>fieldTacticsProfile(e,c));

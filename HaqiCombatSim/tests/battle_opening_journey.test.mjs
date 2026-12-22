@@ -81,7 +81,7 @@ test('friend answer accepts equivalent beginner expressions but never negations 
 });
 test('scene companion responds to earned progress and disappears once a real pet exists',()=>{
  const save={zone:'camp',openingJourney:{version:1,phase:'offer'}},npc={x:100,y:100};
- assert.equal(openingJourneyScene(save,npc),null);
+ assert.equal(openingJourneyScene(save,npc).free,false);
  save.openingJourney.phase='guide';const waiting=openingJourneyScene(save,npc);assert.equal(waiting.free,false);
  save.openingJourney.phase='rescue';const freed=openingJourneyScene(save,npc);assert.equal(freed.free,true);assert.notEqual(freed.x,waiting.x);
  save.openingJourney.petId='real-pet';assert.equal(openingJourneyScene(save,npc),null);
@@ -109,6 +109,14 @@ function act(save,step,extra={}){
 function guide(save,route){
  act(save,'accept');act(save,'meet');act(save,'route',{route});
 }
+test('the first visible Gululu can start the introduction near Moni, but not remotely',()=>{
+ const save=fresh(),[x,y]=content.worldMaps.camp.npcPositions[36201];
+ save.position={x:0,y:0};
+ assert.throws(()=>A.applyAction(save,content,{type:'opening-journey',step:'accept'}),/走到这位居民/);
+ save.position=openingJourneyScene(save,{x,y});
+ A.applyAction(save,content,{type:'opening-journey',step:'accept'});
+ assert.equal(save.openingJourney.phase,'guide');
+});
 function fight(save,id,now=1000000){
  A.beginEncounter(save,content,id,{now});
  const battle=P.restorePveBattle(dataset,content,save.pendingEncounter),bot=new SimpleBot();
@@ -122,6 +130,72 @@ function fight(save,id,now=1000000){
  A.settleEncounter(save,content,battle,{now});
  return {winner:battle.winner,rounds,guidance};
 }
+test('a real fire win before the first quest leads straight to Moni and counts once for both chapters',()=>{
+ let save=fresh();
+ const result=fight(save,'fire-scout');
+ assert.equal(result.winner,'near');
+ assert.match(result.guidance.body,/莫尼/);
+ assert.equal(save.openingJourney.phase,'rescue');
+ assert.equal(save.openingJourney.route,'battle');
+ assert.equal(save.quests[63000],undefined);
+ assert.equal(save.quests[63002],undefined);
+ save=checkedProgress(JSON.stringify(save),content,dataset).save;
+ assert.equal(openingJourneyTarget(save).id,36201);
+ const [x,y]=content.worldMaps.camp.npcPositions[36201];
+ save.position={x,y};
+ const rescue={type:'opening-journey',step:'rescue',join:true};
+ const before=structuredClone(save);
+ assert.throws(()=>persistReward(save,content,rescue,{},{},()=>{throw Error('quota');}),/quota/);
+ assert.deepEqual(save,before);
+ let writes=0;
+ save=persistReward(save,content,rescue,{},{},()=>writes++).save;
+ assert.equal(writes,1);
+ assert.equal(save.quests[63000].claimed,true);
+ assert.equal(save.inventory[17213],(before.inventory[17213]||0)+100);
+ assert.equal(openingJourneyTarget(save).id,'ice-scout');
+ const after=structuredClone(save);
+ assert.throws(()=>A.applyAction(save,content,rescue),/先帮/);
+ assert.equal(A.applyAction(save,content,{type:'claim',questId:63000,npcId:36211}).changed,false);
+ assert.deepEqual(save,after);
+ assert.equal(fight(save,'ice-scout').winner,'near');
+ save=checkedProgress(JSON.stringify(save),content,dataset).save;
+ A.applyAction(save,content,{type:'accept',questId:63001,npcId:36211});
+ assert.equal(A.questReady(save,A.currentQuest(save,content)),false);
+ A.applyAction(save,content,{type:'talk',npcId:36200});
+ A.applyAction(save,content,{type:'claim',questId:63001,npcId:36211});
+ const claim={type:'claim',questId:63002,npcId:36211,openingCredit:true};
+ assert.ok(A.canClaimOpeningVictory(save,A.currentQuest(save,content)));
+ assert.ok(A.applyAction(save,content,claim).changed);
+ assert.equal(A.applyAction(save,content,claim).changed,false);
+ assert.equal(A.currentQuest(save,content).id,63003);
+});
+
+test('older first-card checkpoints recover without granting anything on read or mistaking a collected card for a win',()=>{
+ const won=fresh();
+ fight(won,'fire-scout');
+ for(const phase of ['offer','guide','route','explain','challenge']){
+  const save=structuredClone(won);
+  save.openingJourney={version:1,phase,firstCardKey:won.openingJourney.firstCardKey};
+  if(phase==='explain')save.openingJourney.route='talk';
+  const old=checkedProgress(JSON.stringify(save),content,dataset).save;
+  const snapshot=structuredClone(old);
+  assert.equal(openingJourneyTarget(old).id,36201);
+  assert.deepEqual(openingJourneyMilestones(old).map(m=>m.complete),[true,false,false]);
+  assert.deepEqual(old,snapshot);
+  act(old,'rescue',{join:true});
+  assert.equal(old.quests[63000].claimed,true);
+  assert.equal(old.openingJourney.route,'battle');
+  assert.equal(old.openingJourney.phase,'showcase');
+ }
+ const unrelated=fresh();
+ unrelated.cards[won.openingJourney.firstCardKey]=1;
+ openingJourneyWon(unrelated,{encounterId:'fire-scout',openingTrainingVersion:5});
+ assert.equal(unrelated.openingJourney.phase,'offer');
+ assert.equal(openingJourneyMilestones(unrelated)[0].complete,false);
+ assert.throws(()=>act(unrelated,'rescue',{join:true}),/先帮/);
+ assert.equal(unrelated.quests[63000],undefined);
+});
+
 test('English route recruits one usable companion and a real second fight completes the journey',()=>{
  const save=fresh();guide(save,'talk');
  assert.throws(()=>act(save,'explain',{text:'We are enemies.',receipt:'bad',at:1}),/We are friends/);

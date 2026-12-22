@@ -20,6 +20,9 @@ export function recommendedLanguageQuest(save,content,rows,stats={}){
     const candidates=[...legacy,...rows.filter(q=>q.learningLanguage===language)];
     const available=candidates.filter(q=>['可接取','进行中','可交付'].includes(q.status));
     const active=q=>q.status==='进行中'||q.status==='可交付';
+    // After the reunion a story chosen in the journal remains visible, but
+    // its completion must not silently enrol the player in the next course.
+    if(zone==='fire'&&save.firebirdRescue?.phase==='done')return available.find(q=>q.region===zone&&active(q))||null;
     return available.find(q=>q.region===zone&&active(q))||available.find(q=>q.region===zone)||available.find(active)||available[0]||candidates.find(q=>q.region===zone&&q.status==='已完成')||null;
 }
 export function withLanguageQuest(entries,quest){

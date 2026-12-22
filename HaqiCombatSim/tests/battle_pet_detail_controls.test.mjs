@@ -28,18 +28,28 @@ test('pet detail vital numbers, raw element names and growth stages use real tar
   }
  }finally{setTranslator(null);}
 });
-function render(formation,pendingEncounter=null,petOverrides={},definitionOverrides={},actionResult=()=>true){
+import {petMealLesson} from '../js/views/adventure/view_adventure_pet_food.js';
+function render(formation,pendingEncounter=null,petOverrides={},definitionOverrides={},actionResult=()=>true,saveOverrides={}){
  const nodes=[],actions=[],events=[];
  const el=(tag,cls='',...children)=>{const node={tag,cls,children,dataset:{},attributes:{},classList:{add(){}},setAttribute(key,value){this.attributes[key]=value;},append(...items){this.children.push(...items);},replaceChildren(){this.children=[];},addEventListener(){},showModal(){},close(){events.push('close');},focus(){}};nodes.push(node);return node;};
  const button=(label,action,cls)=>Object.assign(el('button',cls),{label,click:action});
  const context=vm.createContext({fill,tr,setText,STAGE_NAMES:['幼年','青年','成年','隐藏形态'],createPetTraitBadges,applyPetTraitStats,petTraitParams,petHungerMultiplier,powerPipChanceByLevel,petCapacity,document:{activeElement:null,body:el('body')},createCloseButton:()=>button('关闭',()=>{}),petParams:()=>({petXpStep:30,levelCap:50,hungerPerMinute:1,petCopies:2}),petAppearanceStage:()=>0,petMaxHp,nutritionStock:()=>0,petDisplayScale:()=>1,createPetEvolution:()=>el('div')});
+ context.petMealLesson=petMealLesson;
  vm.runInContext(source.slice(source.indexOf('export function showPetDetails')).replace('export function','function'),context);
  const content={pets:{p:{name:'测试宠物',school:'fire',staticAppearance:true,traits:{elementalAttribute:'火'},...definitionOverrides}}};
  const save={pets:{p:{id:'p',speciesId:'p',deck:[],level:1,xp:0,hp:100,hunger:100,...petOverrides}},formation,heroSlot:0,pendingEncounter};
+ Object.assign(save,saveOverrides);
  context.showPetDetails({content,dataset:{cards:{}}},'p',()=>el('canvas'),{el,button},{save,action:a=>{events.push('action');actions.push(a);return actionResult(a);},shop(){}});
  const row=nodes.find(n=>n.cls==='pet-position-actions');
  return {nodes,row,actions,events,save,content,toggle:row.children[0]};
 }
+test('the first meal can be shared directly from the pet portrait using the stocked tray',()=>{
+ const h=render(['hero','p'],null,{hunger:85},{},()=>true,{quests:{63009:{accepted:true}},petFoodSlots:[{count:5,itemId:17172}]});
+ assert.equal(h.nodes.some(n=>n.label==='购买营养餐'),false);
+ h.row.children[1].click();
+ const [a]=h.actions;assert.equal(a.type,'pet-food-feed');assert.equal(a.petId,'p');assert.equal(a.slot,0);
+ assert.deepEqual(h.events,['action','close']);
+});
 test('failed formation keeps the pet dialog open and a successful retry closes after the action',()=>{
  let accepted=false;
  const h=render(['hero',null,null,null],null,{},{},()=>accepted);

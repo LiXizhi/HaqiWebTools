@@ -26,6 +26,14 @@ const NAMES={zh:{student:'你',companion:'伙伴',enemy1:'前排敌人',enemy2:'
 export function mentorPracticeLanguage(value){const lang=wordLanguage(value);return CUES.fire[lang]?lang:'en';}
 export function mentorPracticeCue(state,language=state.language){return CUES[(state.presentationPhase??state.phase)==='counter'?'counter':state.school][mentorPracticeLanguage(language)];}
 export function mentorPracticeName(id,language){return NAMES[mentorPracticeLanguage(language)][id]||id;}
+export function mentorPracticePlan(state){
+ const step=(state.presentationPhase??state.phase)==='counter'?'counter':state.school;
+ const [index,target]={
+  fire:[2,'enemy1'],ice:[1,'companion'],counter:[0,'enemy1'],
+  storm:[0,'enemy2'],life:[0,'companion'],death:[2,'enemy1']
+ }[step];
+ return {key:state.keys[index],target};
+}
 export function mentorPracticeScope(card){
  const kind=cardTargetKind(card);
  if(kind==='self')return '自身';
@@ -88,7 +96,14 @@ export function castMentorPractice(state,targetId){
  state.selected=null;
  if(passed){state.done=true;state.message='实操通过。记住这次的目标和卡牌效果。';}
  else if(state.phase!=='counter'||state.school!=='ice'||state.failed){
-  state.failed=true;state.message=state.school==='storm'?'治疗者还在，已经给前排恢复了生命。重试时先找关键目标。':state.school==='ice'?'这次没有保护好伙伴。重试时先读清要保护谁。':'这次的卡牌或目标没有完成指令。看看生命变化，再试一次。';
+  state.failed=true;
+  state.message={
+   fire:'还有敌人站着。用「全体敌方」的牌，一次打中三个。',
+   ice:'这次没有保护好伙伴。重试时先读清要保护谁。',
+   storm:'后方的治疗者还在。下一次，先把攻击对准它。',
+   life:'伙伴的生命没有增加。选治疗牌，点受伤的伙伴。',
+   death:'你的生命没有恢复。选带「吸血」的攻击牌，击中敌人就能回血。',
+  }[state.school];
  }else if(card.key!=='Ice_GlobalShield'){
   state.failed=true;state.message='敌人还在。重试时先保护伙伴，再用攻击牌反击。';
  }

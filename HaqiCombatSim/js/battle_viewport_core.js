@@ -22,3 +22,27 @@ export function ringBubbleLanes(width,anchors,{right=0,bottom=0,controls=0}={}) 
     const left={minX,maxX:split-5,minY},rightLane={minX:split+5,maxX,minY};
     return anchors[0]<=anchors[1]?[left,rightLane]:[rightLane,left];
 }
+
+// In a packed phone HUD the only free space can be a corner between
+// controls. Test both axes together, with a smaller gap and no pointer.
+export function compactReplyRect(anchor,size,bounds,blocked) {
+    const gap=4, {width,height}=size;
+    const left=bounds.width-width-gap, top=bounds.height-height-gap;
+    const xs=new Set([gap,left]),ys=new Set([gap,top]);
+    for(const r of blocked){
+        xs.add(r.x+r.width+gap);
+        xs.add(r.x-width-gap);
+        ys.add(r.y+r.height+gap);
+        ys.add(r.y-height-gap);
+    }
+    let best=null,distance=Infinity;
+    for(const y of ys)for(const x of xs){
+        if(x<gap||x>left||y<gap||y>top)continue;
+        const d=Math.hypot(x+width/2-anchor.x,y+height-anchor.y);
+        if(d>=distance)continue;
+        if(blocked.some(r=>x+width+gap>r.x&&x<r.x+r.width+gap&&y+height+gap>r.y&&y<r.y+r.height+gap))continue;
+        best={x,y,width,height};
+        distance=d;
+    }
+    return best;
+}

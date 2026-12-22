@@ -1,5 +1,6 @@
 // adventure/presenters/battle_view_model.js — 战斗界面视图模型派生（汇总目标校验、捕捉概率与结算摘要）。
 import { castBlockedFeedback } from '../../adventure_cast_feedback_core.js';
+import {phoenixIntent} from '../../phoenix_trial_core.js';
 import { battleUnitDisplayName } from '../../battle_unit_labels.js';
 import { dungeonProgress } from '../../adventure_coop_core.js';
 import { dungeonFor } from '../../adventure_dungeons_core.js';
@@ -19,6 +20,7 @@ import { dungeonFirstReward } from '../../dungeon_first_rewards_core.js';
 import { dungeonEnemyIntentInfo, towerFloorNumber } from '../../dungeon_tactics_core.js';
 import { openingEnemyIntentInfo } from '../../opening_training_core.js';
 import { openingResultGuidance, openingTeamResult } from '../../opening_result_guidance_core.js';
+import { tr } from '../../locale_runtime.js';
 import { examinerEnemyIntentInfo } from '../../examiner_intent_core.js';
 import { tacticsFieldCue } from '../../tactics_field_battle_core.js';
 import { describeDrop, rollMonsterDrops, waterBubbleDrop } from '../../monster_loot_core.js';
@@ -46,7 +48,7 @@ export function buildBattleHandViewModel({ battle, hero, selected, discarded, as
     const canPlay = selected && !discarded.includes(selected.seq) && U.isAlive(hero) && !blockedMessage;
     const catchCard = selected && battle.resolved.cards[selected.key]?.type === 'CatchPet' ? battle.resolved.cards[selected.key] : null;
     const deckRemainingCount = U.deckRemaining(hero) - discarded.length;
-    const intent = battle.tacticalEncounter ? null : tacticsFieldCue(battle) || openingEnemyIntentInfo(battle) || dungeonEnemyIntentInfo(battle,battleUnitDisplayName) || examinerEnemyIntentInfo(battle);
+    const intent = battle.tacticalEncounter ? null : tacticsFieldCue(battle) || phoenixIntent(battle,battleUnitDisplayName) || openingEnemyIntentInfo(battle) || dungeonEnemyIntentInfo(battle,battleUnitDisplayName) || examinerEnemyIntentInfo(battle);
     return {
         blockedMessage,
         blockedFeedback,
@@ -171,7 +173,7 @@ export function buildBattleResultViewModel({ save, battle, assets, now = Date.no
         captures,
         openingGuidance: openingResultGuidance(save, battle),
         openingCard: grantsLoot ? previewOpeningCard(save, assets.content, save.pendingEncounter) : null,
-        openingTeam: openingTeamResult(battle),
+        openingTeam: openingTeamResult(battle, tr),
         retryStory: dungeonWatchRetryStory(save, dungeonFor(assets.content, save.zone), battle),
     };
 }

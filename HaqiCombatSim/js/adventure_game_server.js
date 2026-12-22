@@ -1,5 +1,9 @@
 import {LIVE_RECAP_MS,liveRingBadge} from './live_ring_core.js';
 import {trailBadge} from './star_trail_pair_core.js';
+import {duetBadge} from './camp_duet_core.js';
+import {partnerBadge} from './partner_badge_core.js';
+import {partnerMailFields} from './social/partner_mail.js';
+import {visitData} from './social/island_visits.js';
 // Browser IO only. Credentials/tickets live in closures and never in saves or URLs.
 import {createRemotePresence, presenceAppearance} from './adventure_presence_core.js';
 export const GAME_SERVER_URL = 'https://us1.gameserver.keepwork.com';
@@ -26,11 +30,13 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
     const listeners = new Set();
     const remote = createRemotePresence();
     let sentAppearance = '', selfId = '', trail = null, ring = null, ringUntil = 0;
+    let duet = null, duetUntil = 0;
+    let bloom = null, bloomUntil = 0;
     const inputLifetime = 4500;
     const emit = () => { for (const listener of listeners) listener(); };
     const status = value => { if (value !== lastStatus) { lastStatus = value; onStatus(value); emit(); } };
     function disconnect() {
-        remote.reset(); sentAppearance = ''; selfId = ''; trail = null; ring = null;
+        remote.reset(); sentAppearance = ''; selfId = ''; trail = null; ring = null; duet = null; bloom = null;
         generation++; clearTimeout(handshakeTimer); abort?.abort(); abort = null; connecting = false; online = false; instanceId = null;
         const previous = socket; socket = null; previous?.close();
     }
@@ -110,7 +116,7 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
                     // The next regular tick retries the latest state, never an obsolete move.
                     sentAppearance = '';
                 } else if (message.type === 'migrate' && online && Number.isSafeInteger(message.instanceId) && message.instanceId > 0) {
-                    trail = null; ring = null;
+                    trail = null; ring = null; duet = null; bloom = null;
                     remote.reset(room, assignment.playerId);
                     instanceId = message.instanceId; requestedInstanceId = instanceId; emit();
                 } else if (message.type === 'reject') {
@@ -154,24 +160,45 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
         if (online && socket?.readyState === 1) {
             try {
                 if (room !== state.roomId) {
-                    trail = null; ring = null;
+                    trail = null; ring = null; duet = null; bloom = null;
                     remote.reset(state.roomId);
                     socket.send(JSON.stringify({type: 'enterRoom', roomId: state.roomId, x: state.x, y: state.y})); room = state.roomId;
                 } else socket.send(JSON.stringify({type: 'move', x: state.x, y: state.y, facing: state.facing || 0}));
                 const appearance = presenceAppearance(state.appearance);
                 if (trail) appearance.trail = trail;
+                else if (duet && now() < duetUntil) appearance.duet = duet;
                 else if (ring && now()<ringUntil) appearance.ring = ring;
                 else if (ring?.host && now()<ringUntil+LIVE_RECAP_MS) {
                     // A background tab may stop drawing while heartbeats run.
                     // Keep only the return address, never a seat, vote or card.
                     appearance.ring={host:ring.host,key:ring.key,turn:ring.turn,pick:0,away:true};
                 }
+                if (bloom && !ring && !trail && room==='haqi:camp' && now()<bloomUntil) appearance.bloom=bloom;
                 const serialized = JSON.stringify(appearance);
                 if (serialized !== sentAppearance) { socket.send(JSON.stringify({type: 'appear', appearance})); sentAppearance = serialized; }
             } catch { fail(generation, false, '游戏服发送失败'); }
         }
     }
     return {
+        duetRoom(roomId) {
+            if (project !== 'haqi' || !online || room !== 'haqi:camp' || roomId !== room || trail || ring) return null;
+            const at = now();
+            return {selfId, instanceId, inputExpired: !!duet && at >= duetUntil, peers: remote.actors(room, at)};
+        },
+        wearPartner(roomId, playerId, badge) {
+            if (project !== 'haqi' || !online || room !== 'haqi:camp' || roomId !== room || playerId !== selfId || trail || ring) return false;
+            bloom = partnerBadge(badge);
+            bloomUntil = now() + 20000;
+            return !badge || !!bloom;
+        },
+        wearDuet(roomId, playerId, badge) {
+            if (project !== 'haqi' || !online || room !== 'haqi:camp' || roomId !== room || playerId !== selfId || trail || ring) return false;
+            duet = duetBadge(badge);
+            // A brief switch to another app should not end a two-person turn.
+            // Invitations and declines keep the shorter presence lifetime.
+            duetUntil = now() + (duet?.phase === 'play' ? 20000 : inputLifetime);
+            return !badge || !!duet;
+        },
         ringRoom(roomId) {
             if (project!=='haqi' || !online || room!==roomId || trail) return null;
             const at=now();
@@ -190,6 +217,7 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
                 ringUntil=now()+(showingResult || next?.after ? LIVE_RECAP_MS : inputLifetime);
             }
             ring=next;
+            if (ring) duet = bloom = null;
             return !badge || !!ring;
         },
         trailRoom(roomId) {
@@ -199,6 +227,7 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
         wearTrail(roomId, playerId, badge) {
             if (!online || roomId !== room || playerId !== selfId || project !== 'haqi') return false;
             trail = trailBadge(badge);
+            if (trail) duet = bloom = null;
             return !badge || !!trail;
         },
         remoteCount(roomId) { return online ? remote.count(roomId) : 0; },
@@ -219,6 +248,36 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
         },
         get state() { return {gatewayUrl: gateway.origin, connected: online, instanceId, message: lastStatus}; },
         subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+        async partnerMail(payload) {
+            const epoch=generation;
+            const state=getState(), credentials=getCredentials();
+            const visiting=payload?.action==='visit', island=instanceId, actor=selfId;
+            const current=()=>epoch===generation && !stopped && online && project==='haqi'
+                && state?.roleId && state.roleId!=='lobby' && state.owner && credentials?.token
+                && (!visiting || (room==='haqi:camp' && getState()?.roomId===room && selfId===actor && instanceId===island))
+                && credentials.username===state.owner && getCredentials()?.username===state.owner
+                && identity===JSON.stringify([state.owner,state.roleId,credentials.token])
+                && state.owner===getState()?.owner && state.roleId===getState()?.roleId
+                && credentials.token===getCredentials()?.token;
+            if (!current()) throw Error('mail session');
+            const fields=partnerMailFields(payload);
+            const present=()=>{
+                const live=new Set(remote.actors(room,now()).map(peer=>peer.id));
+                return fields.nearby.filter(id=>live.has(id));
+            };
+            if (visiting) fields.nearby=present();
+            const response=await fetchImpl(new URL('/api/partner-mail',gateway),{
+                method:'POST',headers:{'content-type':'application/json',Authorization:`Bearer ${credentials.token}`},
+                body:JSON.stringify({username:credentials.username,roleId:state.roleId,...fields}),
+                cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(10000),
+            });
+            if (!current()) throw Error('mail session');
+            if (!response.ok) throw Object.assign(Error('mail unavailable'),{status:response.status});
+            const data=await response.json();
+            if (!current() || !Array.isArray(data?.messages) || data.messages.length>30) throw Error('mail response');
+            if (visiting) return {messages:[],visits:visitData(data.visits,present())};
+            return data;
+        },
         async listInstances(page = 1, {signal} = {}) {
             const url = new URL('/api/instances', gateway); url.searchParams.set('page', page); url.searchParams.set('pageSize', 20);
             const timeout = AbortSignal.timeout(10000);

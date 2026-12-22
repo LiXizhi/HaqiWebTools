@@ -2,6 +2,7 @@
 import { shopNavigationState, equipmentNavigationState } from '../adventure_shop_navigation_core.js';
 import { createShopRefreshQueue, paintShopPreservingFocus } from '../adventure_shop_refresh_core.js';
 import { validateLocalFormation, moveLocalSeat, equipLocalPet } from '../adventure_local_coop_core.js';
+import { localOpeningTarget, openingJourney, OPENING_PET } from '../opening_journey_core.js';
 import { createCloseButton } from '../ui/controls.js';
 import { el, button } from '../ui/dom.js';
 import { renderDialogue } from '../views/adventure/view_npc_dialogue.js';
@@ -443,9 +444,51 @@ export function createLocalPanelsController({
         paintTalk(owner);
     }
 
+    function openingTalk(d) {
+        if (![36201,36211].includes(d.npcId) || d.lines || d.other) return false;
+        const session = getSession();
+        const goal = localOpeningTarget(saves()[0], session?.formation);
+        if (!goal) return false;
+        const invite = goal.kind === 'npc' && goal.id === d.npcId;
+        const replace = session.formation.slots.some(p => p?.owner === 0 && p.kind === 'pet');
+        const label = !invite ? '前往' : replace ? '换咕噜噜上场' : '邀请咕噜噜成为搭档';
+        const go = () => safe(async () => {
+            if (dialogs[0] !== d || session !== getSession() || isBusy() || state().stage !== 'world') return;
+            if (invite) {
+                const next = saves();
+                next[0] = structuredClone(next[0]);
+                const step = openingJourney(next[0])?.phase === 'rescue' ? 'rescue' : 'join';
+                A.applyAction(next[0], state().assets.content, {type:'opening-journey',step,join:true});
+                const id = next[0].openingJourney.petId;
+                const seat = session.formation.slots.findIndex(p => p?.owner === 0 && p.kind === 'pet');
+                const formation = equipLocalPet(session.formation, 0, id, seat < 0 ? session.formation.slots.indexOf(null) : seat, next);
+                storeSaves(next);
+                session.formation = formation;
+                close(0);
+                api.paintHud();
+                await saveFormation();
+            } else {
+                close(0);
+                api.track('opening-journey');
+            }
+        });
+        const other = () => {
+            if (dialogs[0] !== d) return;
+            d.other = true;
+            paintTalk(0);
+        };
+        roots[0].replaceChildren(el('section','modal',
+            el('header','modal-header',el('h2','',d.npc.name),createCloseButton(() => close(0))),
+            el('div','modal-body',petPortrait(state().assets,OPENING_PET,0,78),
+                el('p','',invite ? '带上我，一起去挡住寒冰侦察兵吧！' : goal.objective),
+                button(label,go,'primary'),button('其他话题',other,'secondary'))));
+        return true;
+    }
+
     function paintTalk(owner) {
         const d = dialogs[owner];
         if (!d) return;
+        if (!owner && openingTalk(d)) return;
         const start = (lines, label, done) => {
             Object.assign(d, { lines: lines || [], index: 0, finishLabel: label, done });
             if (!d.lines.length) advance();

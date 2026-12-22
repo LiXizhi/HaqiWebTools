@@ -1,0 +1,134 @@
+.memory-photo {
+    box-sizing:border-box;
+    container-type:inline-size;
+    position:relative;
+    display:block;
+    width:100%;
+    min-width:0;
+    line-height:1;
+    margin:0;
+    padding:1.55% 1.55% 0;
+    background:linear-gradient(120deg,#fffadf,#ffeebc 30%,#fff9dc 47%,#f6d594);
+    border-radius:6px;
+    box-shadow:inset 0 0 0 1px #b06d34,inset 0 0 0 3px #ffeeac,0 3px 6px #6f391f3d;
+}
+.memory-print {
+    position:relative;
+    width:100%;
+    overflow:hidden;
+    isolation:isolate;
+    border-radius:3px;
+    box-shadow:0 0 0 1px #9a502a,0 0 0 3px #f2bd62;
+    background:#311533;
+}
+.memory-print .party-sky,.memory-pier {
+    position:absolute;
+    display:block;
+    inset:0 0 auto;
+    width:100%;
+    height:auto;
+    pointer-events:none;
+}
+/* A fixed exposure keeps fireworks in the frame as the album updates. */
+.memory-print .party-sky * {animation:none !important}
+.memory-seat {
+    position:absolute;
+    height:0;
+    display:flex;
+    justify-content:center;
+    transform:translateX(-50%);
+}
+.memory-seat::before {
+    content:"";
+    position:absolute;
+    width:76%;
+    aspect-ratio:4/1;
+    border-radius:50%;
+    background:radial-gradient(ellipse,#341a3abf 10%,#5023478a 39%,transparent 71%);
+    transform:translateY(-53%);
+}
+.memory-person {
+    position:absolute;
+    width:100%;
+    bottom:0;
+    aspect-ratio:1;
+    filter:drop-shadow(0 0 1px #fff6cd) drop-shadow(0 2px 2px #2e0e46be);
+}
+.memory-person:empty::before {
+    position:absolute;
+    content:"";
+    inset:25% 12% 3%;
+    background:linear-gradient(130deg,#fff4a9,#ffb146 54%,#ff6470);
+    clip-path:polygon(50% 1%,64% 33%,100% 39%,74% 63%,80% 100%,50% 83%,20% 100%,26% 63%,0% 39%,36% 33%);
+}
+.memory-person:empty::after {
+    content:"";
+    position:absolute;
+    inset:52% 33% 28%;
+    border-radius:50%;
+    background:radial-gradient(ellipse 7% 25% at 30% 50%,#fffeca 90%,transparent),
+        radial-gradient(ellipse 7% 25% at 70% 50%,#fffeca 90%,transparent),#592a45;
+}
+.memory-actor {display:block;width:100%;height:auto}
+.memory-name {
+    position:absolute;
+    top:.8cqw;
+    box-sizing:border-box;
+    width:max-content;
+    display:flex;
+    gap:.45cqw;
+    align-items:center;
+    justify-content:center;
+    color:#fff4cc;
+    background:linear-gradient(#3a355d,#211a3d);
+    border:1px solid #ffcf81;
+    border-radius:2.5cqw;
+    box-shadow:0 2px 2px #240e30a8;
+    padding:.65cqw 1.05cqw;
+    font:bold clamp(10px,3.25cqw,16px)/1.18 "PingFang SC","Microsoft YaHei",sans-serif;
+}
+.memory-name bdi {
+    text-overflow:ellipsis;
+    overflow:hidden;
+    white-space:nowrap;
+}
+.memory-host .memory-name::before {
+    content:"";
+    flex:none;
+    width:2.5cqw;
+    aspect-ratio:1;
+    background:#ffcf50;
+    clip-path:polygon(50% 0,64% 33%,100% 39%,74% 63%,80% 100%,50% 83%,20% 100%,26% 63%,0 39%,36% 33%);
+}
+.memory-date {
+    height:7.5cqw;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:3cqw;
+    font:bold 3.75cqw/1 Georgia,"Times New Roman",serif;
+    color:#854220;
+    text-shadow:0 1px #fffcd9;
+    letter-spacing:.24cqw;
+}
+.memory-date::before,.memory-date::after {
+    content:"";
+    width:21%;
+    height:2cqw;
+    background:linear-gradient(90deg,#db9e4e66,#a26732);
+    clip-path:polygon(0% 50%,82% 40%,88% 0,94% 40%,100% 50%,94% 60%,88% 100%,82% 60%);
+}
+.memory-date::after { transform:scaleX(-1) }
+.ma-stamp {
+    position:absolute;
+    bottom:1.15cqw;
+    right:3cqw;
+    transform:rotate(-4deg);
+    padding:.65cqw 1.7cqw;
+    color:#fff5ca;
+    font:bold 3.2cqw/1.18 "Microsoft YaHei",sans-serif;
+    border-radius:1cqw;
+    background:linear-gradient(135deg,#bd4336,#9a2a38);
+    box-shadow:0 0 0 1px #ffeab3,0 0 0 2px #b0392f,0 .45cqw .9cqw #71343a66;
+}
+.ma-stamp::before {content:"★";margin-right:.8cqw;color:#ffdc75}

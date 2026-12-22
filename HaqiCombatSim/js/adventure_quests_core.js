@@ -4,6 +4,7 @@ import { ownedPetSpecies } from './adventure_pet_files_core.js';
 import * as Pets from './adventure_pets_core.js';
 import { resolvePetReward } from './adventure_rewards_core.js';
 import { openingTrainingCredit } from './opening_journey_core.js';
+import { fieldReportReady } from './field_mentor_core.js';
 
 export const SCHOOL_NAMES = { fire: '烈火', ice: '寒冰', storm: '风暴', life: '生命', death: '死亡' };
 
@@ -33,6 +34,9 @@ export function questState(save, id) {
 
 export function questProgress(save, quest) {
     const state = questState(save, quest.id);
+    if (quest.id === 63010 && state.fieldReport === 1) {
+        return [{kind:'action',id:'camp-rescue',count:1,value:fieldReportReady(save) ? 1 : 0}];
+    }
     // Existing accepted saves keep the original strengthening-only objective.
     const goals = quest.id === 63007 && state.equipmentTutorialVersion !== 2
         ? quest.goals.filter(g => g.id !== 'equip-staff')
@@ -51,6 +55,7 @@ export function pendingQuestTalk(save, quest, npcId) {
 
 // Only a real prologue victory can stand in for the later camp challenge.
 export function canClaimOpeningVictory(save, quest) {
+    if (quest?.id === 63010) return !save.quests[quest.id] && fieldReportReady(save) && quest.startNpc === quest.endNpc;
     return !!quest && [63002, 63003].includes(quest.id) && !save.quests[quest.id] &&
         quest.startNpc === quest.endNpc && quest.goals.length > 0 &&
         quest.goals.every(goal => openingTrainingCredit(save, quest.id, goal) >= goal.count);

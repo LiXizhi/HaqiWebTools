@@ -10,6 +10,27 @@ const text={
     'zh-CN':{name:'中文',prompt:'把陷阱和护盾放进卡包。保存后，在考核中试着用一用。',trap:'陷阱',shield:'护盾',yes:'已放入',no:'未放入',ready:'准备好了。保存卡包，在考核中试用这些卡牌。'}
 };
 
+// Put one copy of each lesson the player actually packed within reach. Keep
+// the multiset and hand size, leave the player free to omit any of them.
+export function examShield(card,resolved){
+    const ward=card?.type==='Wards'&&resolved.wards?.[card.params?.wards];
+    return !!(ward&&ward.boost_damage<0&&['all','death'].includes(ward.school));
+}
+
+export function dealExamOpening(hero,content,resolved){
+    if(hero.wordCards)return;
+    const keys=(content.learn?.[hero.school]||[]).filter(row=>[4,6].includes(row.level))
+        .map(row=>row.key).filter(key=>hero.deckSeq.includes(key));
+    const shield=resolved&&hero.deckSeq.find(key=>examShield(resolved.cards[key],resolved));
+    if(shield)keys.push(shield);
+    for(const key of keys){
+        if(hero.deckSeq.some((k,i)=>k===key&&hero.deckMap[i]===1))continue;
+        const from=hero.deckSeq.indexOf(key);
+        const to=hero.deckSeq.findLastIndex((k,i)=>hero.deckMap[i]===1&&!keys.includes(k));
+        if(to>=0 && hero.deckMap[from]===0)[hero.deckSeq[from],hero.deckSeq[to]]=[hero.deckSeq[to],key];
+    }
+}
+
 // Optional preparation feedback, never a new quest gate or a mastery receipt.
 // The draft only counts selectable cards; equipment cards are not placed in this deck.
 export function createCampDeckCoach(save,content,dataset){
@@ -22,7 +43,13 @@ export function createCampDeckCoach(save,content,dataset){
             shield:semantics.roles.includes('shield')
         }];
     }));
-    return {language,name:copy.name,prompt:copy.prompt,evaluate(deck){
+    return {language,name:copy.name,prompt:copy.prompt,
+        examRole(key){
+            if(examShield(resolved.cards[key],resolved))return 'shield';
+            if(roles.get(key)?.trap)return 'trap';
+            return null;
+        },
+        evaluate(deck){
         const selected=(Array.isArray(deck)?deck:[]).filter(row=>Number(row.count)>0);
         const trap=selected.some(row=>roles.get(row.key)?.trap),shield=selected.some(row=>roles.get(row.key)?.shield);
         return {trap,shield,ready:trap&&shield,feedback:trap&&shield?copy.ready:`${copy.trap}: ${trap?copy.yes:copy.no} · ${copy.shield}: ${shield?copy.yes:copy.no}`};

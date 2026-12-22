@@ -1,4 +1,5 @@
 import {learningQuestMatches} from './learning_quest_core.js';
+import {hasGourdPrint,rescueKillCredit} from './firebird_allies_core.js';
 import {catalogGoalSupply} from './adventure_quest_supply_core.js';
 import {memoryCount,memoryParams,memoryBatch} from './hanzi_memory_core.js';
 import {DARK_ISLAND_STORY_QUESTS} from './dark_island_story_core.js';
@@ -104,11 +105,28 @@ export function projectQuestRuntime(catalog, chapterIds = []) {
     return { version: 1, paths, quests };
 }
 
+// Web progression needs 3000 / 3300 / 3600 XP for levels 11 / 12 / 13.
+// Include the voyage's 500 XP and the other hand-ins in each chapter. Keep
+// optional fights additive and the original quest archive untouched.
+const FIREBIRD_STORY_XP = new Map([[62101,2500],[62103,2200],[62106,1800]]);
+function adaptFirebirdStory(quest) {
+    if (quest.region === 'fire' && quest.id === 62108 && quest.startDialog) {
+        return {...quest, startDialog:quest.startDialog.map(line => ({
+            ...line, text:line.text.replace('深蓝噬灵鼠', '深蓝噬巫鼠'),
+        }))};
+    }
+    const xp = FIREBIRD_STORY_XP.get(quest.id);
+    if (!xp || quest.repeat || quest.region !== 'fire') return quest;
+    return {...quest, rewards:quest.rewards.map(group=>({
+        ...group, items:group.items.map(item=>item.id===113?{...item,count:Math.max(item.count,xp)}:item),
+    }))};
+}
+
 export function installCatalogQuests(content, runtime) {
     assert(runtime?.version === 1 && Array.isArray(runtime.quests) && runtime.paths, '全岛任务数据无效');
     const existingIds = new Set(runtime.quests.map(q => q.id));
     const darkAddon = DARK_ISLAND_STORY_QUESTS.filter(q => !existingIds.has(q.id)).map(q => structuredClone(q));
-    const quests = darkAddon.length ? [...runtime.quests, ...darkAddon] : runtime.quests;
+    const quests = [...runtime.quests.map(adaptFirebirdStory), ...darkAddon];
     content.catalogQuests = { paths: runtime.paths, quests, byId: Object.fromEntries(quests.map(q => [q.id, q])) };
     for (const quest of quests) for (const group of quest.rewards) for (const item of group.items) {
         if (item.id !== 113 && !content.items[item.id]) content.items[item.id] = { id: item.id, name: item.name, description: '任务奖励', stats: {}, kind: 0 };
@@ -137,13 +155,22 @@ export function catalogGoalRows(save, content, quest, stats = {}) {
     return (quest.groups || []).flatMap((group, groupIndex) => group.items.map(item => {
         const live = group.kind === 'hanzi' ? {support:'practice',value:state.claimed?item.count:state.wordPracticeVersion===1?(state.progress[progressKey(group.kind,item.id)]||0):0} : group.kind === 'custom' ? customLive(save, content, item.id, stats) : null;
         const stored = state.progress[progressKey(group.kind, item.id)] || 0;
-        const value = Math.min(item.count, live && live.support !== 'event' ? live.value : stored);
+        const chief=quest.id===62126&&quest.region==='fire'&&save.openingJourney?.version===1&&
+            group.kind==='kill'&&item.id===40112&&item.count===1;
+        if(chief&&state.accepted&&state.progress.chiefFreed===1)
+            return {...item,kind:group.kind,condition:group.condition,groupIndex,value:1,supply:'story',freed:true,blocked:false,blockReason:''};
+        const guard = quest.region==='fire' && state.accepted && group.kind==='kill' && item.count===1 &&
+            rescueKillCredit(save,quest.id,item.id);
+        const evidence=quest.id===62108&&quest.region==='fire'&&state.accepted&&group.kind==='loot'&&item.id===70047&&
+            save.quests[62107]?.claimed&&hasGourdPrint(save);
+        if(evidence)return {...item,name:'假葫芦上的钳印',kind:group.kind,evidence:true,condition:group.condition,groupIndex,value:1,supply:'story',blocked:false,blockReason:''};
+        const value = Math.min(item.count, guard ? 1 : live && live.support !== 'event' ? live.value : stored);
         const legacyTrialGoal = quest.region === TRIAL_REALM_REGION && group.kind === 'kill' && value < item.count;
         const supply = catalogGoalSupply(content, {...item, kind: group.kind, value});
         const supplyBlocked = supply === 'blocked' || supply === 'missing';
         const blocked = legacyTrialGoal || live?.support === 'unsupported' || supplyBlocked;
         const blockReason = legacyTrialGoal ? TRIAL_REALM_UNAVAILABLE : supply === 'blocked' ? '这个目标目前还无法挑战' : supply === 'missing' ? '这个目标尚未出现在已开放的遭遇中' : blocked ? (BLOCKED[item.id] || `${item.name}需要原服功能，单人冒险无法推进`) : '';
-        return { ...item, kind: group.kind, condition: group.condition, groupIndex, value, supply, blocked, blockReason };
+        return { ...item, ...(chief&&!value?{rescue:true}:{}), kind: group.kind, condition: group.condition, groupIndex, value, supply, blocked, blockReason };
     }));
 }
 // Presentation only: completion/rewards must still inspect every authored goal.
@@ -235,7 +262,7 @@ export function catalogQuestStatus(save, content, quest, stats = {}) {
     return catalogAcceptBlock(save, content, quest, stats) ? '未开启' : '可接取';
 }
 export function catalogObjectiveLabel(goal) {
-    const name = goal.kind === 'kill' ? `击败${goal.name}` : goal.kind === 'loot' ? `收集${goal.name}` : goal.kind === 'talk' ? `与${goal.name}交谈` : goal.name;
+    const name = goal.freed ? `已救下${goal.name}` : goal.rescue ? `净化${goal.name}` : goal.kind === 'kill' ? `击败${goal.name}` : goal.kind === 'loot' ? `收集${goal.name}` : goal.kind === 'talk' ? `与${goal.name}交谈` : goal.name;
     return goal.blocked ? `${name}（${goal.blockReason}）` : name;
 }
 export function catalogQuestsForNpc(save, content, npcId, stats = {}) {
@@ -386,11 +413,12 @@ function orderedOpen(group, itemIndex, state, kind) {
     if (group.condition !== 2 || itemIndex === 0) return true;
     return group.items.slice(0, itemIndex).every(item => (state.progress[progressKey(kind, item.id)] || 0) >= item.count);
 }
-export function noteCatalogSignal(save, content, kind, id, count = 1) {
+export function noteCatalogSignal(save, content, kind, id, count = 1, onlyQuest = null) {
     const index = content.catalogQuests;
     if (!index || !count) return;
     const target = Number(id);
     for (const quest of index.quests) {
+        if(onlyQuest!==null&&onlyQuest!==quest.id)continue;
         const state = save.quests[quest.id];
         if (!learningQuestMatches(save,quest) || !state?.accepted || state.claimed) continue;
         for (const group of quest.groups) if (group.kind === kind) group.items.forEach((item, itemIndex) => {
@@ -401,7 +429,7 @@ export function noteCatalogSignal(save, content, kind, id, count = 1) {
     }
 }
 // QuestServerLogics.Kill_Handler L275–288: web fights have no difficulty picker, so they count as hard (mode 2).
-export function noteCatalogKills(save, content, monsters, rng = createRng(1)) {
+export function noteCatalogKills(save, content, monsters, rng = createRng(1), lootOnlyQuest = null) {
     const index = content.catalogQuests;
     if (!index) return;
     const counts = new Map();
@@ -412,10 +440,12 @@ export function noteCatalogKills(save, content, monsters, rng = createRng(1)) {
     if (!counts.size) return;
     const sourceMode = 2;
     for (const quest of index.quests) {
+        if(lootOnlyQuest!==null&&quest.id!==lootOnlyQuest)continue;
         const state = save.quests[quest.id];
         if (!learningQuestMatches(save,quest) || !state?.accepted || state.claimed) continue;
+        if(quest.id===62126&&state.progress.chiefFreed===1)continue;
         for (const group of quest.groups) {
-            if (sourceMode < group.mode) continue;
+            if (sourceMode < group.mode || (lootOnlyQuest!==null && group.kind!=='loot')) continue;
             if (group.kind === 'kill') group.items.forEach((item, itemIndex) => {
                 const killed = counts.get(item.id) || 0;
                 if (killed && orderedOpen(group, itemIndex, state, 'kill')) bump(save, quest, 'kill', item.id, killed, item.count);

@@ -56,6 +56,25 @@ class NodeStub {
  replaceChildren(...children){this.children=children;}
  setAttribute(){}
 }
+test('camp equipment folds exactly its displayed card only after a successful equip',()=>{
+ const previous=globalThis.document;globalThis.document={createElement:()=>new NodeStub()};
+ try{
+  for(const inspect of [false,true]){
+   let success=false,continued=0;
+   const root=new NodeStub(),feedback=createRewardFeedback(root,{describe:r=>({label:r.gear?'穿上':'配卡',combineCard:r.gear,name:r.name}),activate:()=>success});
+   const [banner,popup]=root.children;
+   feedback.push({items:[{kind:'item',gear:true,name:'帽子',id:1},{kind:'card',name:'火焰爆',key:'fire'}]});
+   feedback.tick(0,true);feedback.afterItemsHandled(()=>continued++);
+   const action=label=>popup.children.find(row=>row.textContent===label).onclick();
+   assert.ok(banner.children.length);
+   assert.ok(popup.children.some(n=>n.textContent?.includes('火焰爆')));
+   action('穿上');assert.equal(continued,0);assert.ok(feedback.hasPendingItems);
+   success=true;
+   if(inspect){action('先看卡牌');assert.equal(continued,0);action('配卡');}else action('穿上');
+   assert.equal(feedback.hasPendingItems,false);assert.equal(continued,1);
+  }
+ }finally{globalThis.document=previous;}
+});
 test('honor receipts name the achievement instead of a backpack item and remain actionable',()=>{
  const previous=globalThis.document;globalThis.document={createElement:()=>new NodeStub()};
  try{

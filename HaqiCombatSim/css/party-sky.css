@@ -1,0 +1,44 @@
+.party-sky {
+    display:block;
+    width:100%;
+    height:auto;
+    aspect-ratio:2/1;
+    overflow:hidden;
+    pointer-events:none;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    background:#081735;
+}
+.party-sky[data-phase="won"] { aspect-ratio:600/408 }
+.party-sky .party-rainbow { opacity:.46 }
+.party-sky .party-ripples { opacity:.62 }
+.party-sky .party-star-rain { opacity:.64 }
+.party-sky .party-trace { filter:drop-shadow(0 0 3px #ffcc4caa) }
+.party-sky .party-burst { filter:drop-shadow(0 0 3px currentColor) }
+.party-sky .party-constellation { filter:drop-shadow(0 0 4px #abefff66) }
+.party-sky[data-phase="won"] .party-constellation { filter:drop-shadow(0 0 9px #ffd760b3) }
+@media (prefers-reduced-motion:no-preference) {
+    .party-sky .party-dust,
+    .party-sky .party-lit { animation:party-glint 2s ease-in-out infinite alternate }
+    .party-sky .party-lit:nth-child(odd) { animation-delay:-1.3s }
+    .party-sky .party-ripples { animation:party-wave 4.5s ease-in-out infinite alternate }
+    .party-sky .party-rainbow { animation:party-arc 3.6s ease-in-out infinite alternate }
+    .party-sky .party-meteor { animation:party-tail 5s -1.7s ease-in infinite }
+    .party-sky .party-drop { animation:party-tail 3.8s linear infinite }
+    .party-sky .party-burst { animation:party-salute 3.7s var(--when) cubic-bezier(.18,.68,.25,1) infinite }
+}
+@keyframes party-glint { from {opacity:.69} to {opacity:1} }
+@keyframes party-arc { from {opacity:.31} to {opacity:.62} }
+@keyframes party-wave { from {transform:translateX(-8px)} to {transform:translateX(9px)} }
+@keyframes party-tail {
+    0% { opacity:0; transform:translate(105px,-38px) }
+    6%,22% { opacity:1 }
+    37%,100% { opacity:0; transform:translate(-231px,84px) }
+}
+@keyframes party-salute {
+    0% { opacity:0; transform:scale(.03) }
+    12% { opacity:1; transform:scale(.38) }
+    36% { opacity:1; transform:scale(1) }
+    63% { opacity:.71; transform:translateY(7px) scale(1.05) }
+    82%,100% { opacity:0; transform:translateY(18px) scale(1.09) }
+}

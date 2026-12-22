@@ -8,7 +8,7 @@ import {openingFriendAnswer,openingPetDeployed} from '../js/opening_journey_core
 import {tr,fill,setTranslator} from '../js/locale_runtime.js';
 import {firstJourneyPresentation} from '../js/first_journey_core.js';
 const source=fs.readFileSync(new URL('../js/views/adventure/view_opening_journey.js',import.meta.url),'utf8');
-function render(phase,{joined=true,full=false,support=false,generic=false,language='en',actionResult=()=>true,listenResult=()=>true,navigationResult=()=>true}={} ){
+function render(phase,{joined=true,full=false,support=false,generic=false,language='en',openingPartner,actionResult=()=>true,listenResult=()=>true,navigationResult=()=>true}={} ){
  const all=[],document={body:{},activeElement:null};
  function el(tag,cls='',...children){const n={tag,className:cls,children,dataset:{},attributes:{},events:{},disabled:false,textContent:typeof children[0]==='string'?children[0]:'',setAttribute(k,v){this.attributes[k]=v;},removeAttribute(k){delete this.attributes[k];},append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;},contains(node){return this===node||this.children.some(child=>child?.contains?.(node));},querySelectorAll(){return all.filter(node=>['button','input'].includes(node.tag)&&this.contains(node));},addEventListener(key,fn){this.events[key]=fn;},querySelector(){return null;},focus(){this.focused=true;document.activeElement=this;}};all.push(n);return n;}
  const calls=[],state={version:1,phase,petId:'gululu'};
@@ -18,6 +18,10 @@ function render(phase,{joined=true,full=false,support=false,generic=false,langua
  vm.runInContext(source.slice(source.indexOf('export function')).replaceAll('export function','function'),context);
  const cb=Object.fromEntries(['close','go','pets','continue','explore','listen','wordplay'].map(key=>[key,()=>{calls.push(key);return navigationResult(key);}]));cb.action=value=>{calls.push(value);return actionResult(value);};cb.listen=options=>{calls.push('listen');return listenResult(options);};
  const root=el('div'),model={assets:{content:{npcs:{36201:{portrait:'moni'}},pets:{}}},save:{openingJourney:state,languageLearning:{target:language},heroSlot:0,formation:support?(full?['gululu','a','b','c']:['gululu',null,null,null]):joined?['hero','gululu',null,null]:full?['hero','a','b','c']:['hero',null,null,null],pets:{gululu:{speciesId:6,name:'咕噜噜'}}}};
+ if(openingPartner){
+  model.openingPartner=openingPartner;
+  cb.go=plan=>calls.push(plan);
+ }
  if(generic)context.renderPetWelcome(root,model,'gululu',cb);else context.renderOpeningJourney(root,model,cb);
  return {all,calls,root,document,modal:root.children[0],button:label=>all.find(n=>n.tag==='button'&&n.textContent===label)};
 }
@@ -60,8 +64,19 @@ test('first companion reveal keeps one primary action and a short welcome',()=>{
  const ui=render('showcase');
  assert.equal(ui.modal.attributes['aria-label'],'新伙伴！');
  assert.deepEqual(ui.all.filter(n=>n.tag==='button'&&n.className==='primary').map(n=>n.textContent),['带它出发']);
- assert.ok(ui.all.some(n=>n.className==='opening-spoken-line'&&n.textContent==='以后，我陪你冒险！'));
+ assert.ok(ui.all.some(n=>n.className==='opening-spoken-line'&&n.textContent.includes('小招破盾')));
  assert.equal(ui.all.some(n=>n.tag==='button'&&n.textContent==='查看伙伴'),false);
+});
+
+test('the joined buddy offers two different ice openings, without hiding the standalone route',()=>{
+ const openingPartner={id:'ai1',name:'小葵'};
+ assert.ok(render('offer',{openingPartner}).button('和小葵去找莫尼'));
+ for(const [label,plan] of [['我破盾，你跟上','follow'],['我破盾，你护我','shield']]){
+  const team=render('showcase',{openingPartner});
+  team.button(label).click();
+  assert.deepEqual(team.calls,[plan]);
+ }
+ assert.ok(render('showcase').button('带它出发'));
 });
 
 test('restored challenge offers one direct destination and an alternative route',()=>{

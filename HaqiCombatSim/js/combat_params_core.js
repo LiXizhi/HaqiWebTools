@@ -131,6 +131,8 @@ export function defaultParams(version = 'teen') {
             gatherSmeltValue:60,gatherSmeltSeconds:2,gatherDropDistance:65,gatherPickupDistance:23,
             gatherFairyChance:.2,gatherFairyAmount:5,gatherBeanAmount:60,gatherPetCooldown:12,gatherPetRange:160,
             monsterRespawnMs:30000,
+            // The two-bird reunion covers the 501 XP gap after the original hand-ins.
+            firebirdReunionXp:550,
             // Web opening training v1: preserve original rewards and card formulas.
             openingFireHp:150,openingIceHp:260,openingStormHp:360,
             // v2 paired lesson lasts long enough to respond to the charge; solo and v1 retain 360.
@@ -138,6 +140,7 @@ export function defaultParams(version = 'teen') {
             openingIcePartyHpV4:300,openingCompanionCapacity:4,
             openingFirePartyHpV3:380,openingFireSoloHpV3:220,openingStormPartyHpV3:600,
             openingLifePartyHpV3:520,openingLifeSoloHpV3:360,
+            fieldSparkHp:40,fieldHealerHp:85,islandVitalityCap:4,
             fieldEncounterRadius:24,
             dungeonEncounterRadius:84,
             iceAreaAttackThreatRatio:2,

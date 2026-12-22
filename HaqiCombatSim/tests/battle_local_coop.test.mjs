@@ -1,5 +1,6 @@
 import test from 'node:test';
 import {createPetInstance} from '../js/adventure_pet_interactions_core.js';
+import {localOpeningTarget} from '../js/opening_journey_core.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {installExpansion} from '../js/adventure_expansion_core.js';
@@ -20,6 +21,27 @@ const {content,dataset}=installExpansion(read('adventure/chapter.json'),read('ad
 const saves=()=>[createAdventure(content,{name:'甲',seed:11,starter:'dragon_green'}),createAdventure(content,{name:'乙',seed:22,school:'ice',starter:'dragon_green'})];
 function checkpoint(){const ss=saves(),formation=createLocalFormation(['a','b'],ss),party=localParty(formation,ss,content);beginEncounter(ss[0],content,'fire-scout');return {...ss[0].pendingEncounter,party,player:party[0],localHumans:localHumanResources(ss,content)};}
 
+test('Two new players follow the rescue, checking shared seats separately from the solo party',()=>{
+    const ss=saves(),[leader,peer]=ss,formation=createLocalFormation(['a','b'],ss);
+    const other=structuredClone(peer);
+    const target=()=>localOpeningTarget(leader,formation)?.id;
+    leader.openingJourney={version:1,phase:'offer'};
+    assert.equal(target(),'fire-scout');
+    assert.equal(localOpeningTarget(leader,null),null);
+    leader.openingJourney.phase='rescue';
+    assert.equal(target(),36201);
+    leader.openingJourney={version:1,phase:'showcase',petId:'rescued'};
+    leader.formation=[null,'rescued',null,null];leader.heroSlot=0;
+    formation.slots[3]={kind:'pet',owner:1,id:'rescued'};
+    assert.equal(target(),36201);
+    formation.slots[2]={kind:'pet',owner:0,id:'rescued'};
+    assert.equal(target(),'ice-scout');
+    leader.formation[1]=null;
+    assert.equal(target(),36201);
+    leader.openingJourney.phase='done';
+    assert.equal(target(),undefined);
+    assert.deepEqual(peer,other);
+});
 test('shared four-seat formation swaps both heroes without changing either solo formation',()=>{
     const ss=saves(),before=structuredClone(ss),f=createLocalFormation(['a','b'],ss),next=moveLocalSeat(f,0,3);
     assert.equal(next.slots[3].owner,0);assert.equal(next.slots[1].owner,1);assert.equal(next.slots.length,4);

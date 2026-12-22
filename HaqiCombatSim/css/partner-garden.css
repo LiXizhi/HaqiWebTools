@@ -1,0 +1,46 @@
+.partner-garden-scene {
+    display:block;
+    width:100%;
+    height:auto;
+    aspect-ratio:592/400;
+    overflow:hidden;
+    border-radius:16px;
+    background:#142545;
+    stroke-linejoin:round;
+    stroke-linecap:round;
+    pointer-events:none;
+}
+.partner-garden-scene .pg-chart { filter:drop-shadow(0 0 6px #7ee9ff77) }
+.partner-garden-scene .pg-chart .sr-artwork { opacity:.62 }
+@media (prefers-reduced-motion:no-preference) {
+    .partner-garden-scene .pg-twinkle { animation:pg-pulse 3s ease-in-out infinite alternate }
+    .partner-garden-scene .pg-current { animation:pg-water 6s ease-in-out infinite alternate }
+    .partner-garden-scene .pg-drift { animation:pg-cloud 24s ease-in-out infinite alternate }
+    .partner-garden-scene .pg-windmill { animation:pg-spin 9s linear infinite }
+    .partner-garden-scene .pg-pendant { animation:pg-swing 2.3s ease-in-out infinite alternate }
+    .partner-garden-scene .pg-breeze {
+        transform-box:fill-box;
+        transform-origin:bottom center;
+        animation:pg-breeze 2s ease-in-out infinite alternate;
+    }
+    .partner-garden-scene .pg-smoke { animation:pg-rise 3.3s ease-in-out infinite }
+    .partner-garden-scene .pg-firefly { animation:pg-flutter 4.5s ease-in-out infinite alternate }
+    .partner-garden-scene .pg-firefly:nth-child(odd) { animation-delay:-3s; animation-duration:6.4s }
+    .partner-garden-scene .pg-firefly:nth-child(3n) { animation-delay:-1s; animation-duration:5s }
+}
+@keyframes pg-pulse { from {opacity:.59} to {opacity:1} }
+@keyframes pg-water { from {transform:translateX(-6px)} to {transform:translateX(8px)} }
+@keyframes pg-cloud { to {transform:translateX(36px)} }
+@keyframes pg-spin { to {transform:rotate(360deg)} }
+@keyframes pg-swing { from {transform:rotate(-8deg)} to {transform:rotate(8deg)} }
+@keyframes pg-breeze { from {transform:skewX(3deg)} to {transform:skewX(-3deg)} }
+@keyframes pg-rise {
+    from {opacity:0}
+    40% {opacity:.64}
+    to {transform:translate(7px,-16px);opacity:0}
+}
+@keyframes pg-flutter {
+    from {opacity:.25;transform:translate(5px,0)}
+    50% {opacity:1;transform:translate(-9px,-7px)}
+    to {opacity:.3;transform:translate(1px,-20px)}
+}

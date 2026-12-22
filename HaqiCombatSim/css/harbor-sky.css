@@ -1,0 +1,38 @@
+.harbor-sky,.harbor-gift {
+    stroke-linejoin:round;
+    stroke-linecap:round;
+    pointer-events:none;
+}
+.harbor-sky {
+    display:block;
+    width:100%;
+    height:auto;
+    aspect-ratio:720/330;
+    overflow:hidden;
+    background:#1b2863;
+}
+.harbor-gift {
+    display:inline-block;
+    width:44px;
+    height:44px;
+    max-width:100%;
+    vertical-align:middle;
+}
+@media(prefers-reduced-motion:no-preference) {
+    .harbor-sky .voy-sail {animation:voy-float 2.2s ease-in-out infinite alternate}
+    .harbor-sky [data-side="1"] .voy-sail {animation-delay:-2.4s}
+    .harbor-sky .voy-flag {animation:voy-flutter 1.1s ease-in-out infinite alternate}
+    .harbor-sky .voy-stream {animation:voy-stream 1.5s ease-in-out infinite alternate}
+    .harbor-sky .voy-pulse,.harbor-sky .tide-glint {animation:voy-glow 1.9s ease-in-out infinite alternate}
+    .harbor-sky .tide-bob {animation:voy-bob 2s ease-in-out infinite alternate}
+    .harbor-sky .tide-fin {animation:voy-flick 1.3s ease-in-out infinite alternate}
+    .harbor-sky .tide-beam {animation:tide-beam 1.5s linear infinite}
+    .harbor-sky .tide-swirl {animation:voy-spin 11s linear infinite}
+    .harbor-sky .tide-burst {animation:tide-burst 2.5s ease-out infinite}
+}
+@keyframes tide-beam {to{stroke-dashoffset:-126}}
+@keyframes tide-burst {
+    0% {transform:scale(.17);opacity:.25}
+    18%,53% {opacity:1}
+    100% {transform:translateY(13px)scale(1.2);opacity:0}
+}

@@ -1,0 +1,36 @@
+.sq-tabs .sq-btn[data-squad]{padding-inline:4px;font-size:14px;line-height:1.2}
+.sl-card{position:relative;background:linear-gradient(142deg,#fffef6,#fff4d9 60%,#f6e5c3);border-color:#d2ad76}
+.sl-card .sl-date{color:#856142;font-size:13px;letter-spacing:.08em}
+.sl-card .sq-title{color:#413866;line-height:1.4}
+.sl-card .sq-line{gap:6px}
+.sl-card .sq-slot{height:56px}
+.sl-card .sq-name{color:#8e4824}
+.sl-bubble,.sl-options{display:grid;gap:5px}
+.sl-bubble{padding:10px 6px 11px;background:#fcfcff;border:1px solid #b8c9d6;box-shadow:0 2px #8d75521a;border-radius:13px}
+.sl-bubble+.sl-bubble{background:#f3fcf0;border-color:#a5cead}
+.sl-bubble .sq-hint{color:#486465}
+.sl-phrase{display:grid;gap:1px;min-width:0;line-height:1.25}
+.sl-phrase b{font-size:16px;color:#243d60;overflow-wrap:anywhere}
+.sl-phrase .sq-hint{font-size:13px;font-weight:500}
+.sl-options .sq-btn{position:relative;padding:6px 24px;min-height:51px;border-width:1px;background:#fffdf7;color:#174e54;border-color:#ccb18b}
+.sl-options .sq-btn::before{content:"";position:absolute;left:10px;top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:#f59355;box-shadow:inset 0 0 0 1px #79482470}
+.sl-options .sq-btn[data-tone="1"]::before{background:#69bde8}
+.sl-options .sq-btn[data-tone="2"]::before{background:#e383aa}
+.sl-options .sq-btn[aria-pressed=true]{background:#e0f4e5;border-color:#228176;box-shadow:inset 0 0 0 1px #228176}
+.sl-options .sq-btn[aria-pressed=true]::after{content:"✓";position:absolute;right:8px;top:calc(50% - 10px);color:#176457;font-size:17px}
+.sl-kept{color:#126552}
+.sl-card [data-squad=send],.sl-card [data-squad=thank],.sl-card [data-squad=save]{min-width:55%}
+@media(min-height:526px) and (max-height:850px){
+    .sq-panel:has(.sl-options) .squad-letter{margin-block:-3.8%}
+    .sq-panel .sl-card:has(.sl-options){gap:5px}
+}
+@media(max-width:380px){
+    .sl-options .sq-btn[data-squad=tone]{padding-inline:23px}
+    .sl-phrase b{font-size:14px}
+    .sq-panel .sq-tabs .sq-btn[data-squad]{padding-inline:2px;font-size:13px}
+}
+@media(max-height:525px) and (min-width:670px){
+    .in-squad .sq-panel:has(.sl-card) .sq-sky{grid-row:1/4}
+    .in-squad .sq-panel .sl-card{grid-row:2/5}
+    .in-squad .sq-panel:has(.sl-card)>.sq-line:last-child{grid-column:1;grid-row:4}
+}

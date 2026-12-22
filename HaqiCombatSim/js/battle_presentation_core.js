@@ -28,8 +28,23 @@ export function presentationEffectDuration(effects, card, reducedMotion = false,
     return Math.max(1500, authored * 1.65);
 }
 
-export function presentationEventDurationMs(event, {effects, card, hp = 0, reducedMotion = false, briskTraining = false} = {}) {
+// Field play keeps the authored spell clock. Put the name over the wind-up
+// and let speech/status bubbles outlive their queue slot. Hits, sound cues
+// and results still pass through the same ordered sequence, including KOs.
+export function presentationEventDurationMs(event, {effects, card, hp = 0, reducedMotion = false, briskTraining = false, field = false} = {}) {
     if (!event?.type || event.type === 'combat_end') return 0;
+    if (field) {
+        switch (event.type) {
+        case 'cast': return effectDuration(effects,card,reducedMotion);
+        case 'movearrow': return event.from === event.caster ? 0 : POINTER_TURN_MS;
+        case 'speak': return 100;
+        case 'status': return 100;
+        case 'pass': return 300;
+        case 'fizzle': return 820;
+        case 'hot': case 'heal': return 540;
+        case 'damage': case 'dot': return hp <= 0 ? 720 : event.periodic ? 390 : 480;
+        }
+    }
     if (event.type === 'movearrow') return briskTraining && event.from && event.from === event.caster ? 0 : POINTER_TURN_MS;
     if (event.type === 'ally_join') return reducedMotion ? 320 : 1050;
     if (event.type === 'status') return briskTraining ? 450 : 700;
@@ -65,7 +80,7 @@ export function samplePresentationClock(frames, elapsedSeconds) {
 // Readable front-facing name beat, followed by the shared slower effect clock.
 export function presentationEventProgress(event,linear,options={}) {
     const p=Math.max(0,Math.min(1,linear));
-    if(p===1||event?.type!=='cast'||!cinematicCast(event,options.card))return p;
+    if(options.field||p===1||event?.type!=='cast'||!cinematicCast(event,options.card))return p;
     const base = presentationEffectDuration(options.effects, options.card, options.reducedMotion, event.repeatTacticalCast);
     const hold = event.repeatTacticalCast ? REPEAT_NAME_HOLD_MS : CAST_NAME_HOLD_MS;
     const elapsed = p * (hold + base * .88);

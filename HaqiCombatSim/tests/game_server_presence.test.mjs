@@ -33,3 +33,24 @@ test('appearance sends only built-in visual descriptors, never saves or credenti
     const appearance=presenceAppearance({name:'同伴',headId:'elf-boy',token:'secret',inventory:{},customHead:{url:'https://external.invalid'},level:5});
     assert.deepEqual(appearance,{name:'同伴',headId:'elf-boy',level:5});
 });
+
+test('营地搭档的邀请和行动只来自有效外观，移动保留、撤销清空，不能由存档转发',()=>{
+    const remote=createRemotePresence(), roomId='haqi:camp', id='peer';
+    const ask={v:1,key:'0123456789abcdef',to:'haqi_'+'a'.repeat(40),phase:'ask'};
+    const play={...ask,phase:'play',game:1,turn:1,sent:true,pick:0,ready:false};
+    const profile=()=>remote.actors(roomId,1000)[0].profile;
+    const appear=appearance=>remote.receive({type:'appear',id,appearance},1000);
+    remote.reset(roomId,ask.to);
+    remote.receive({type:'welcome',roomId},0);
+    remote.receive({type:'roster',roomId,players:[{id,x:5,y:7,appearance:{name:'小满',duet:{...ask,wins:99}}}]},0);
+    assert.deepEqual(profile().duet,ask);
+    appear({duet:{...play,choices:[0,'fire']}});
+    remote.receive({type:'relay',players:[{id,x:6,y:8}]},1000);
+    assert.deepEqual(profile().duet,play);
+    assert.equal(presenceAppearance(profile()).duet,undefined);
+    appear({duet:{...play,pick:99}});
+    assert.equal(profile().duet,undefined);
+    appear({duet:ask});
+    appear({name:'小满'});
+    assert.equal(profile().duet,undefined);
+});

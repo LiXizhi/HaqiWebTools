@@ -63,6 +63,8 @@ export function createOpeningController({
     enterWorld = services?.navigation?.enterWorld,
     performAction,
     openJourney,
+    openRing,
+    localPlay,
     walkTo,
     track,
     awardLanguageSpeech = () => {},
@@ -521,11 +523,13 @@ export function createOpeningController({
         const ctx = getContext();
         if (ctx.stage !== 'world' || ctx.save.zone !== 'camp') return;
         const state = openingJourney(ctx.save);
-        if (state?.phase === 'showcase' && !openingPetDeployed(ctx.save)) {
+        const local = localPlay?.();
+        const sharedGoal = local?.openingTarget;
+        if (!sharedGoal && state?.phase === 'showcase' && !openingPetDeployed(ctx.save)) {
             openOpeningJourney();
             return;
         }
-        const goal = plan ? { kind: 'npc', id: 36201 } : openingJourneyTarget(ctx.save);
+        const goal = sharedGoal || (plan ? { kind: 'npc', id: 36201 } : openingJourneyTarget(ctx.save));
         if (!goal) return;
         close();
         const placed = goal.kind === 'npc' ? ctx.world.npcs.find(row => row.id === goal.id) : ctx.world.encounters.find(row => row.id === goal.id);
@@ -534,6 +538,7 @@ export function createOpeningController({
             return;
         }
         walkTo({ ...placed, kind: goal.kind }, true);
+        if (sharedGoal) local.inviteOpeningFollow(placed);
     }
 
     function openOpeningJourney() {
@@ -747,7 +752,8 @@ export function createOpeningController({
             return true;
         };
         const routeOpening = () => (onTrackOpeningJourney ? onTrackOpeningJourney() : trackOpeningJourney());
-        renderOpeningJourneyView(nodes.overlay, model(), {
+        const team = openRing?.()?.openingParty?.();
+        renderOpeningJourneyView(nodes.overlay, {...model(), openingPartner:team?.joined ? team : null}, {
             close: leave,
             continue: () => {
                 if (!leave()) return false;
@@ -788,8 +794,9 @@ export function createOpeningController({
                     if (openingSpeech === controller) openingSpeech = null;
                 }
             },
-            go: () => {
+            go: (plan) => {
                 if (!leave()) return false;
+                if (team?.joined && (plan === 'shield' || plan === 'follow')) openRing()?.planOpeningTurn(team.id, plan);
                 routeOpening();
             },
             action: value => {

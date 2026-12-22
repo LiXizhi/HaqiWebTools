@@ -27,7 +27,7 @@ function rewardGroupCaption(group, el) {
 // Layout reference: Aries/Quest/QuestListPage.html and QuestDetailFramePage.html.
 export function translatedGoal(goal) {
     const name = tr(goal.name || '');
-    const pattern = goal.kind === 'kill' ? '击败{name}' : goal.kind === 'loot' ? '收集{name}' : goal.kind === 'talk' ? '与{name}交谈' : '{name}';
+    const pattern = goal.freed ? '已救下{name}' : goal.rescue ? '净化{name}' : goal.kind === 'kill' ? '击败{name}' : goal.kind === 'loot' ? '收集{name}' : goal.kind === 'talk' ? '与{name}交谈' : '{name}';
     const text = tr(pattern).replaceAll('{name}', name);
     return goal.blocked ? fill('{goal}（{reason}）',{goal:text,reason:translatedQuestMessage(goal.blockReason || '')}).text : text;
 }

@@ -1,5 +1,7 @@
 import {liveRingBadge} from './live_ring_core.js';
 import {trailBadge} from './star_trail_pair_core.js';
+import {duetBadge} from './camp_duet_core.js';
+import {partnerBadge} from './partner_badge_core.js';
 import {facingToward} from './hero_pose_core.js';
 
 export const REAL_PLAYER_CROWD_THRESHOLD = 8;
@@ -41,6 +43,12 @@ export function createRemotePresence() {
             const badge = trailBadge(row.appearance.trail);
             if (badge) peer.profile.trail = badge;
             else delete peer.profile.trail;
+            const duet = duetBadge(row.appearance.duet);
+            if (duet) peer.profile.duet = duet;
+            else delete peer.profile.duet;
+            const bloom = partnerBadge(row.appearance.bloom);
+            if (bloom) peer.profile.bloom = bloom;
+            else delete peer.profile.bloom;
         }
         // Stationary heartbeats (including facing-only changes) must not restart
         // the interpolation clock and keep a nearly settled avatar walking forever.

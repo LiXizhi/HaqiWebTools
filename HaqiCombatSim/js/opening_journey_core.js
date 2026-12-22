@@ -4,15 +4,34 @@ import {ownedPetRecords} from './adventure_pet_files_core.js';
 
 export const OPENING_PET='legacy_gululu';
 const PHASES=['offer','guide','route','explain','challenge','rescue','showcase','done'];
+const BEFORE_RESCUE=PHASES.slice(0,PHASES.indexOf('rescue'));
 const assert=(ok,message)=>{if(!ok)throw Error(message);};
 
 export function openingJourney(save){
  const state=save.openingJourney;
- return state?.version===1&&PHASES.includes(state.phase)?state:null;
+ if(state?.version!==1||!PHASES.includes(state.phase))return null;
+ // Older saves recorded the first blade but missed the early fire victory.
+ // Before rescue only the fire scout could grant that marker. Reading a goal
+ // must not mutate a save, so persist this projection on the rescue action.
+ if(state.firstCardKey&&BEFORE_RESCUE.includes(state.phase))return {...state,route:'battle',phase:'rescue'};
+ return state;
 }
 export function openingJourneyActive(save){
  const state=openingJourney(save);
  return !!state&&state.phase!=='done';
+}
+// In local co-op the leader guides the outing. Their solo pet slot and
+// the shared four seats can legitimately differ after changing partners.
+export function localOpeningTarget(save,formation){
+ if(!formation||save?.zone!=='camp'||!openingJourneyActive(save))return null;
+ const state=openingJourney(save);
+ if(state.phase==='rescue')return openingJourneyTarget(save);
+ if(state.phase==='showcase'){
+  const seated=formation.slots.some(p=>p?.kind==='pet'&&p.owner===0&&p.id===state.petId);
+  if(!seated||!openingPetDeployed(save))return {kind:'npc',id:36201,objective:'找莫尼，让咕噜噜加入双人队伍。'};
+  return openingJourneyTarget(save);
+ }
+ return {kind:'encounter',id:'fire-scout',objective:'一起打退烈火侦察兵，帮咕噜噜进营地。'};
 }
 // The opening friendship conversation also satisfies the first chapter talk goal.
 // New opening victories remain useful when the matching chapter is accepted later.
@@ -52,7 +71,7 @@ export function openingFriendAnswer(text,language='en'){
 }
 export function openingJourneyScene(save,npc){
  const state=openingJourney(save);
- if(save.zone!=='camp'||!npc||!state||state.phase==='offer'||state.petId)return null;
+ if(save.zone!=='camp'||!npc||!state||state.petId)return null;
  const free=state.phase==='rescue';
  return {x:npc.x+(free?-40:48),y:npc.y+28,free,label:free?'咕噜噜 · 想和你一起走':'咕噜噜 · 等你帮忙'};
 }
@@ -80,6 +99,7 @@ export function validateOpeningJourney(save){
  const state=save.openingJourney;
  if(state===undefined)return;
  assert(state&&state.version===1&&PHASES.includes(state.phase),'新手冒险记录无效');
+ assert(state.fieldMentors===undefined||state.fieldMentors===1,'导师同行版本无效');
  assert(state.route===undefined||['talk','battle'].includes(state.route),'新手冒险路线无效');
  assert(state.celebrated===undefined||typeof state.celebrated==='boolean','新手冒险完成记录无效');
  assert(state.homeBreakSeen===undefined||typeof state.homeBreakSeen==='boolean','小屋邀请记录无效');
@@ -94,11 +114,17 @@ export function openingPetDeployed(save){
  const petId=openingJourney(save)?.petId;
  return !!petId&&!!save.formation?.some((id,index)=>id===petId&&index!==save.heroSlot);
 }
+// A free-roaming player can beat the real scout before choosing a route.
+// Keep unversioned checkpoints from the original explicit challenge playable.
+export function openingFireChallenge(state,pending){
+ return pending?.encounterId==='fire-scout'&&BEFORE_RESCUE.includes(state?.phase)
+  &&(!!pending.openingTrainingVersion||state.phase==='challenge');
+}
 // Only the active tutorial can restore its participants after a loss.
 export function openingRetryRest(save,pending){
  const state=openingJourney(save);
  if(save.zone!=='camp'||!pending?.openingTrainingVersion||!pending.party?.length||save.coopRun)return false;
- return (state?.phase==='challenge'&&pending.encounterId==='fire-scout')
+ return openingFireChallenge(state,pending)
   ||(state?.phase==='showcase'&&pending.encounterId==='ice-scout');
 }
 export function openingJourneyTarget(save){
@@ -130,7 +156,8 @@ export function applyOpeningJourney(save,content,action){
  const expected={accept:36211,meet:36201,route:36201,explain:36201,rescue:36201}[action.step];
  if(expected){
   const point=content.worldMaps?.camp?.npcPositions?.[expected];
-  assert(point&&Math.hypot(save.position.x-point[0],save.position.y-point[1])<=200,'走到这位居民身边再继续');
+  const near=pos=>pos&&Math.hypot(save.position.x-pos[0],save.position.y-pos[1])<=200;
+  assert(near(point)||(action.step==='accept'&&near(content.worldMaps?.camp?.npcPositions?.[36201])),'走到这位居民身边再继续');
  }
  switch(action.step){
  case 'accept':assert(state.phase==='offer','先完成当前步骤');state.phase='guide';break;
@@ -160,6 +187,7 @@ export function applyOpeningJourney(save,content,action){
   if(!owned)pet.deck=[{key:'Life_SingleAttack_Level0_120_adv',count:2},{key:'Life_SingleHeal_Level0',count:2}];
   state.petId=save.petInstanceVersion===1?pet.id:OPENING_PET;
   state.phase='showcase';
+  save.openingJourney=state;
   if(action.join)joinOpeningPet(save,state);
   break;
  }
@@ -178,9 +206,14 @@ function joinOpeningPet(save,state){
  save.formation[slot]=state.petId;
 }
 export function openingJourneyWon(save,pending){
- const state=openingJourney(save);
- if(save.zone!=='camp'||!state)return;
- if(state.phase==='challenge'&&pending.encounterId==='fire-scout')state.phase='rescue';
+ // Settlement has just awarded the blade. Update the stored checkpoint,
+ // not the projected legacy state returned by openingJourney().
+ const state=save.openingJourney;
+ if(save.zone!=='camp'||state?.version!==1||!pending||pending!==save.pendingEncounter)return;
+ if(openingFireChallenge(state,pending)){
+  state.route='battle';
+  state.phase='rescue';
+ }
  if(state.phase==='showcase'&&pending.encounterId==='ice-scout'&&pending.party?.some(p=>p.speciesId===OPENING_PET)){
   state.phase='done';
  }

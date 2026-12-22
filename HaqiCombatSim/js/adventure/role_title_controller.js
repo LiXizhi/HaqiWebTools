@@ -382,7 +382,7 @@ export function createRoleTitleController({
                         const target = secondLocaleFor(native);
                         next.locale = native;
                         next.languageLearning = { ...next.languageLearning, native, target, selectionConfirmed: true };
-                        if (['en', 'zh-CN', 'ja', 'ko'].includes(target) && native !== target) next.openingJourney = { version: 1, phase: 'offer' };
+                        if (['en', 'zh-CN', 'ja', 'ko'].includes(target) && native !== target) next.openingJourney = { version: 1, phase: 'offer', fieldMentors: 1 };
                         const id = nowCtx.roleStore.create(next, { isVip: accountIsVip() });
                         await activateRole(id);
                         await syncRoles();

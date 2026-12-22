@@ -6,6 +6,10 @@ import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
+// The first screen uses the short authored opening. The longer intro
+// includes hints and is no longer the text shown before the first answer.
+const {games}=JSON.parse(await readFile(path.join(root,'data/adventure/curriculum/english-home-practice.json'),'utf8'));
+const openingFor=id=>games.find(g=>g.id===id).opening;
 test('desktop/mobile four-language course and card entry; home action, retry and delayed language cancellation',{skip:!process.env.HAQI_PLAYWRIGHT,timeout:120000},async()=>{
  const {chromium}=createRequire(path.resolve(process.env.HAQI_PLAYWRIGHT,'package.json'))('playwright');
  const server=http.createServer(async(req,res)=>{try{const file=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);if(!file.startsWith(path.resolve(root)+path.sep))throw Error();res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.txt':'text/plain; charset=utf-8'})[path.extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.writeHead(404).end();}});
@@ -93,12 +97,12 @@ test('desktop/mobile four-language course and card entry; home action, retry and
   assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.chair.practiceCount,2);
   await page.evaluate(()=>languageTest.authoredHome());await page.getByRole('button',{name:'照顾宠物',exact:true}).click();
   await page.locator('.rpg-dialogue').waitFor();assert.equal(await page.getByRole('textbox',{name:'输入回答'}).count(),0);
-  assert.match(await page.locator('.dialogue-text').textContent(),/喝点水/);
+  assert.ok((await page.locator('.dialogue-text').textContent()).includes(openingFor('en-l1-water-after-play')));
   await page.screenshot({path:path.join(root,`tmp/home-authored-intro-${width}.png`)});
   await page.locator('.rpg-dialogue .close-button').click();
   assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.water.practiceCount,1);
   await page.evaluate(()=>languageTest.authoredHome());await page.getByRole('button',{name:'照顾宠物',exact:true}).click();
-  await page.getByRole('button',{name:'我来帮你',exact:true}).click();await page.getByRole('textbox',{name:'输入回答'}).fill('Water, please.');
+  await page.getByRole('button',{name:'好呀',exact:true}).click();await page.getByRole('textbox',{name:'输入回答'}).fill('Water, please.');
   await page.getByRole('button',{name:'回答',exact:true}).click();await page.getByRole('button',{name:'检查并保存练习'}).waitFor();
   assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.water.practiceCount,1);
   await page.evaluate(()=>languageTest.event());await page.getByRole('button',{name:'再玩一轮'}).waitFor();
@@ -106,16 +110,17 @@ test('desktop/mobile four-language course and card entry; home action, retry and
   assert.match((await page.evaluate(()=>languageTest.state('en'))).words.water.lastPractice.source,/^home-story:/);
   await page.evaluate(()=>languageTest.event());assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.water.practiceCount,2);
   await page.evaluate(()=>languageTest.authoredObjectHome());await page.getByRole('button',{name:'找物游戏',exact:true}).click();
-  await page.locator('.rpg-dialogue').waitFor();assert.match(await page.locator('.dialogue-text').textContent(),/book/);
+  await page.locator('.rpg-dialogue').waitFor();
+  assert.ok((await page.locator('.dialogue-text').textContent()).includes(openingFor('en-l1-find-book')));
   assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.book,undefined);
-  await page.getByRole('button',{name:'我来帮你',exact:true}).click();await page.getByRole('textbox',{name:'输入回答'}).fill('A book.');
+  await page.getByRole('button',{name:'好呀',exact:true}).click();await page.getByRole('textbox',{name:'输入回答'}).fill('A book.');
   await page.getByRole('button',{name:'回答',exact:true}).click();await page.getByRole('button',{name:'检查并保存练习'}).waitFor();
   await page.evaluate(()=>languageTest.homeEvent({kind:'find',objectId:'wrong-book'}));
   assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.book,undefined);
   await page.evaluate(()=>languageTest.homeEvent({kind:'find',objectId:'book1'}));await page.getByRole('button',{name:'选择其他游戏'}).waitFor();
   assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.book.practiceCount,1);
   await page.getByRole('button',{name:'选择其他游戏'}).click();await page.getByRole('button',{name:'一起布置',exact:true}).click();
-  await page.getByRole('button',{name:'我来帮你',exact:true}).click();await page.getByRole('textbox',{name:'输入回答'}).fill('The book.');
+  await page.getByRole('button',{name:'好呀',exact:true}).click();await page.getByRole('textbox',{name:'输入回答'}).fill('The book.');
   await page.getByRole('button',{name:'回答',exact:true}).click();await page.getByRole('button',{name:'检查并保存练习'}).waitFor();
   await page.evaluate(()=>languageTest.homeEvent({kind:'find',objectId:'book1'}));assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.book.practiceCount,1);
   await page.evaluate(()=>languageTest.homeEvent({kind:'move',objectId:'book1'}));await page.getByRole('button',{name:'再玩一轮'}).waitFor();
@@ -124,12 +129,12 @@ test('desktop/mobile four-language course and card entry; home action, retry and
   assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.book.practiceCount,2);
   assert.deepEqual((await page.evaluate(()=>languageTest.cardPool('ja'))).cards,[]);
   await page.getByRole('button',{name:'选择其他游戏'}).click();await page.getByRole('button',{name:'找物游戏',exact:true}).click();
-  await page.locator('.rpg-dialogue').waitFor();assert.match(await page.locator('.dialogue-text').textContent(),/lamp/);
-  await page.getByRole('button',{name:'我来帮你',exact:true}).click();await page.getByRole('textbox',{name:'输入回答'}).fill('A lamp.');
+  await page.locator('.rpg-dialogue').waitFor();assert.ok((await page.locator('.dialogue-text').textContent()).includes(openingFor('en-l1-find-lamp')));
+  await page.getByRole('button',{name:'好呀',exact:true}).click();await page.getByRole('textbox',{name:'输入回答'}).fill('A lamp.');
   await page.getByRole('button',{name:'回答',exact:true}).click();await page.getByRole('button',{name:'检查并保存练习'}).waitFor();
   await page.evaluate(()=>languageTest.homeEvent({kind:'find',objectId:'lamp1'}));await page.getByRole('button',{name:'再玩一轮'}).waitFor();
   assert.deepEqual(new Set((await page.evaluate(()=>languageTest.cardPool())).cards.map(c=>c.entryId)),new Set(['book','lamp']));
-  const lampAnswer=await page.evaluate(()=>languageTest.curriculumCard('lamp'));assert.equal(lampAnswer,'lamp');
+  const lampAnswer=await page.evaluate(()=>languageTest.curriculumCard('lamp'));assert.equal(lampAnswer,'A lamp?');
   if(!await page.getByRole('textbox',{name:'文字回答',exact:true}).isVisible())await page.getByRole('button',{name:'打字回答',exact:true}).click();await page.getByRole('textbox',{name:'文字回答',exact:true}).fill(lampAnswer);
   await page.getByRole('button',{name:'发送',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('.word-practice'));
   assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.lamp.practiceCount,2);
@@ -138,10 +143,10 @@ test('desktop/mobile four-language course and card entry; home action, retry and
   await page.getByRole('button',{name:'发送',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('.word-practice'));
   assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.book.practiceCount,3);
   await page.evaluate(()=>languageTest.authoredTurnHome());await page.getByRole('button',{name:'轮流小游戏',exact:true}).click();
-  await page.locator('.rpg-dialogue').waitFor();assert.match(await page.locator('.dialogue-text').textContent(),/read/);
+  await page.locator('.rpg-dialogue').waitFor();assert.match(await page.locator('.dialogue-text').textContent(),/我找到一个读书的好地方，可是还没开始呢。/);
   assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.read,undefined);
   for(let turn=0;turn<2;turn++){
-   await page.getByRole('button',{name:'我来帮你',exact:true}).click();
+   await page.getByRole('button',{name:'好呀',exact:true}).click();
    await page.getByRole('textbox',{name:'输入回答'}).fill(turn===0?'Read, please.':'Please read.');
    await page.getByRole('button',{name:'回答',exact:true}).click();await page.getByRole('button',{name:'检查并保存练习'}).waitFor();
    await page.evaluate(()=>languageTest.homeEvent({kind:'pet-use',objectId:'book1',petId:'wrong-pet',activity:'read'}));
@@ -151,10 +156,10 @@ test('desktop/mobile four-language course and card entry; home action, retry and
    assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.read.practiceCount,turn+1);
    await page.evaluate(()=>languageTest.homeEvent({kind:'pet-use',objectId:'book1',petId:'pet1',activity:'read'}));
    assert.equal((await page.evaluate(()=>languageTest.state('en'))).words.read.practiceCount,turn+1);
-   if(turn===0){await page.getByRole('button',{name:'轮到你提出请求',exact:true}).click();await page.locator('.rpg-dialogue').waitFor();assert.match(await page.locator('.dialogue-text').textContent(),/小导演/);}
+   if(turn===0){await page.getByRole('button',{name:'轮到你提出请求',exact:true}).click();await page.locator('.rpg-dialogue').waitFor();assert.match(await page.locator('.dialogue-text').textContent(),/刚才是我提出想读书。/);}
   }
   await page.evaluate(()=>languageTest.authoredWritingHome());await page.getByRole('button',{name:'写作品标签',exact:true}).click();
-  await page.getByRole('button',{name:'我来帮你',exact:true}).click();await page.getByRole('button',{name:'给物品写标签',exact:true}).waitFor();
+  await page.getByRole('button',{name:'好呀',exact:true}).click();await page.getByRole('button',{name:'给物品写标签',exact:true}).waitFor();
   assert.equal(await page.getByRole('textbox',{name:'输入回答'}).count(),0);
   const receipt=await page.evaluate(()=>languageTest.labelTicket('book1'));assert.ok(receipt);
   await page.evaluate(()=>languageTest.homeEvent({kind:'label',objectId:'book1',text:'My book.',receipt:'stale'}));

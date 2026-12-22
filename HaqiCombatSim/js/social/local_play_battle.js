@@ -200,6 +200,11 @@ export function createLocalBattleController({
         checkpoint.party = party;
         checkpoint.player = party[0];
         checkpoint.localHumans = localHumanResources(saves(), assets.content);
+        delete checkpoint.fieldMentorVersion;
+        delete checkpoint.examOpening;
+        delete checkpoint.examPlan;
+        delete checkpoint.islandScene;
+        delete checkpoint.firebirdSupport;
         const record = getRecord();
         record.pending = {
             kind: 'pve',

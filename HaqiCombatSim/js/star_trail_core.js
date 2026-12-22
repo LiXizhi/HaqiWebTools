@@ -58,9 +58,13 @@ export function startTrail(trail, seed, mode, review = [], stickers = [], swap =
     return {trail, seed, mode, order, swap:mode==='family' && swap, wishes: [], step: 0, misses: [], combo: 0, best: 0, spells: 0, letters:0};
 }
 
+// The plaza guest takes the first three distinct finds home. Online and
+// independently started trails still play the whole relay.
+export const trailLength=run=>run.visitor && run.mode!=='online' && !run.relayRequested ? WISHES : WISHES*2;
+
 export function trailRound(run) {
     const {step, wishes, order, mode, seed} = run;
-    if (step >= WISHES * 2) return {phase: 'won'};
+    if (step >= trailLength(run)) return {phase: 'won'};
     const relay = step >= WISHES;
     const speaker=(step+(run.swap?1:0))%2;
     const target = relay ? wishes[step - WISHES] : mode === 'solo' ? order[step] : wishes[step];

@@ -4,6 +4,8 @@ import { battleActorAction } from '../../actor_animation_core.js';
 import { petBattleMood } from '../../adventure_pet_mood_core.js';
 import { petAppearanceStage } from '../../adventure_pets_core.js';
 import { battleDamageFeedback } from '../../battle_damage_feedback_core.js';
+import {sparkProtected} from './control_spark.js';
+import {drawPartyArc,drawPartyAmounts} from './party_effects.js';
 import { drawBattlePointer } from '../../battle_pointer.js';
 import { nextBattlePointer } from '../../battle_pointer_core.js';
 import { createBattleScenery } from '../../battle_scenery.js';
@@ -508,7 +510,7 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
             } else if (unit.arenaProfile) {
                 avatar(ctx, { ...unit.arenaProfile, facing, mountId: null }, 0, 0, t, false, actorScale, false, null, bounds);
             } else if (unit.isMob) {
-                monster(ctx, unit.template, 0, 0, t, 0.92 * actorScale, { facing: -1 });
+                monster(ctx, unit.template, 0, 0, t, 0.92 * actorScale, { facing: -1, shell:sparkProtected(unit,pres?.status?.[unit.id]) });
             } else if (unit.speciesId && assets.content.pets?.[unit.speciesId]?.art) {
                 assets.drawPet(ctx, unit.speciesId, 0, -34 * actorScale, -68 * actorScale, 68 * actorScale, 68 * actorScale);
             } else {
@@ -607,7 +609,10 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                     : [];
                 const from = worldPositions[ev.caster] || center;
                 const to = worldPositions[ev.target] || from;
-                effects.draw(ctx, {
+                if (ev.relay && spec) {
+                    drawPartyArc(ctx,{from,to,progress:p,targets:affectedIds.map(id=>worldPositions[id]),
+                        reducedMotion:reducedMotion.matches},spec,spec.kind==='summon'?assets.effects.timeline.summonImpact:assets.effects.timeline.impact);
+                } else effects.draw(ctx, {
                     card,
                     progress: p,
                     from,
@@ -670,7 +675,9 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                 }
             }
 
-            if (['damage', 'dot', 'heal', 'hot'].includes(ev?.type) && !backgroundDuringBattle) {
+            if (pres?.amounts && !backgroundDuringBattle) {
+                drawPartyAmounts(ctx,pres.amounts,worldPositions,time,text,reducedMotion.matches);
+            } else if (['damage', 'dot', 'heal', 'hot'].includes(ev?.type) && !backgroundDuringBattle) {
                 const at = worldPositions[ev.target];
                 if (at) {
                     const isHeal = ['heal', 'hot'].includes(ev.type);

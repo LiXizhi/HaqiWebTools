@@ -1,4 +1,5 @@
 import {createPetTraitBadges} from './view_pet_traits.js';
+import {petMealLesson} from './view_adventure_pet_food.js';
 import {applyPetTraitStats,petTraitParams,petHungerMultiplier} from '../../adventure_pet_traits_core.js';
 import {powerPipChanceByLevel} from '../../combat_formulas_core.js';
 import {fill,tr,setText} from '../../locale_runtime.js';
@@ -52,10 +53,14 @@ export function showPetDetails(assets,id,portrait,{el,button,spellFace},options=
             toggle.title=tr(options.save.pendingEncounter?'战斗中无法调整阵容':deployed?'从阵容中休息':empty<0?'阵容已满':'上阵到下一个空位');
             const feed=button(fill(`分享营养餐 · 消耗 1 份（剩余 {v0}）`,{v0:String(nutritionStock(options.save))}).text,()=>perform({type:'pet-feed',petId:id}),'primary');
             feed.disabled=!!options.save.pendingEncounter||!(nutritionStock(options.save)>0);
-            positions.append(toggle,feed);info.append(positions);
+            const lesson=petMealLesson(options.save);
+            const meal=lesson?.petId&&pet.hunger<100
+                ?button(fill('喂{pet}一份口粮',{pet:def.name}).text,()=>perform({type:'pet-food-feed',slot:lesson.slot,petId:id}),'primary')
+                :feed;
+            positions.append(toggle,meal);info.append(positions);
             if(pet.gender)info.append(el('p','muted',fill(`{v0} · 记住 {v1} 位伙伴{v2}`,{v0:String(pet.gender==='male'?'公':'母'),v1:String(pet.memories.length),v2:String(pet.cooldownUntil>Date.now()?' · 繁育冷却中':'')}).text));
             if(pet.hunger===0)info.append(el('p','pet-supply-notice','饥饿中 · 已暂停自然回血'));
-            if(!(nutritionStock(options.save)>0))info.append(button('购买营养餐',()=>{close();options.shop();},'secondary'));
+            if(!lesson&&!(nutritionStock(options.save)>0))info.append(button('购买营养餐',()=>{close();options.shop();},'secondary'));
             // Display progress within the current level, using the existing
             // petXpLevel triangular thresholds (BalanceParams.petXpStep).
             const capped=pet.level>=p.levelCap,base=p.petXpStep*pet.level*(pet.level-1)/2;

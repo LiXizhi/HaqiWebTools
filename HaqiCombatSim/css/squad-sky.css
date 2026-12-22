@@ -1,0 +1,50 @@
+.squad-symbol {
+    display:block;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    filter:drop-shadow(0 1px 1px #7e3a1944);
+}
+.squad-sky {
+    display:block;
+    width:100%;
+    height:auto;
+    aspect-ratio:600/276;
+    overflow:hidden;
+    background:#101341;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    pointer-events:none;
+}
+.squad-sky .sq-dust {opacity:.72}
+.squad-sky .sq-aurora {opacity:.52}
+.squad-sky .sq-meteors {opacity:.47}
+.squad-sky .sq-ripples {opacity:.65}
+.squad-sky .sq-lit {filter:drop-shadow(0 0 5px #83f6ffbb)}
+.squad-sky[data-progress="3"] .sq-lit {filter:drop-shadow(0 0 9px #ffdf81cc)}
+.squad-sky .sq-burst,.squad-sky .sq-crown {filter:drop-shadow(0 0 4px #ffde91aa)}
+@media (prefers-reduced-motion:no-preference) {
+    .squad-sky .sq-lamp {animation:sq-swing 3.3s ease-in-out infinite alternate}
+    .squad-sky .sq-aurora {animation:sq-silk 5.4s ease-in-out infinite alternate}
+    .squad-sky .sq-dust,.squad-sky .sq-pearl {animation:sq-glitter 2.2s ease-in-out infinite alternate}
+    .squad-sky .sq-pearl:nth-child(even) {animation-delay:-1.3s}
+    .squad-sky .sq-meteor {animation:sq-flight 5.5s linear infinite}
+    .squad-sky .sq-burst {animation:sq-burst 3.5s ease-out infinite}
+}
+@keyframes sq-swing {from{transform:rotate(-5deg)} to{transform:rotate(5deg)}}
+@keyframes sq-glitter {from{opacity:.6} to{opacity:1}}
+@keyframes sq-silk {
+    from{opacity:.43;transform:translate(-18px,0)}
+    to{opacity:.76;transform:translate(19px,-8px)}
+}
+@keyframes sq-flight {
+    0%{opacity:0;transform:translateX(140px)}
+    7%,22%{opacity:1}
+    32%,100%{opacity:0;transform:translateX(-254px)}
+}
+@keyframes sq-burst {
+    0%{opacity:0;transform:scale(.1)}
+    20%{opacity:1;transform:scale(.85)}
+    44%{opacity:1;transform:scale(1)}
+    85%,100%{opacity:0;transform:translateY(15px) scale(1.11)}
+}

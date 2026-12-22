@@ -39,12 +39,16 @@ export function renderDeckEditor(body,{assets,save,shopView,deckAnimationClock='
     detail.hidden=true;detail.setAttribute('role','dialog');detail.setAttribute('aria-label',tr('卡牌预览'));
     const coach=createCampDeckCoach(save,content,assets.dataset);
     const presentation=firstJourneyPresentation(save,content);
-    const firstCard=presentation.cardLesson;
+    const exam=!!(cb.track&&save.openingJourney?.fieldMentors===1&&save.quests?.[63012]?.accepted&&!save.quests[63012].claimed);
+    const fixedCards=playerSpec(save,content).fixedCards;
+    let examPlan=exam?save.quests[63012].examPlan:null;
+    const choices=new Map();
+    const firstCard=exam?null:presentation.cardLesson;
     const firstCardHint=firstCard?el('p','bag-hint opening-card-lesson'):null;
     if(firstCardHint)firstCardHint.setAttribute('role','status');
     const coachFeedback=coach?el('p','bag-hint'):null;
     const coachPanel=coach?el('section','bag-equipment',el('strong','',fill('{name} · 考核准备',{name:coach.name}).text),el('p','',coach.prompt),coachFeedback,
-        el('details','',el('summary','',tr('看提示')),el('p','bag-hint',tr('加入适合自己学系的陷阱卡，再加入一张护盾卡。陷阱增强对应学系的后续攻击；护盾保护自己或伙伴。保存后，在考核中试用。')))):null;
+        el('details','',el('summary','',tr('看提示')),el('p','bag-hint',tr(exam?'装备附卡不占卡位。陷阱增强同系的下一击，结界守护能挡死亡伤害。开场会提示选中的牌，你仍然可以出其他牌。':'加入适合自己学系的陷阱卡，再加入一张护盾卡。陷阱增强对应学系的后续攻击；护盾保护自己或伙伴。保存后，在考核中试用。')))):null;
     if(coach){coachPanel.setAttribute('aria-label',tr('考核配卡提示'));coachPanel.querySelector?.('p')?.setAttribute('lang',coach.language);coachFeedback.setAttribute('lang',coach.language);coachFeedback.setAttribute('role','status');}
     const status=el('span','bag-status');status.setAttribute('aria-live','polite');status.hidden=true;
     const counter=el('strong','');
@@ -275,7 +279,14 @@ export function renderDeckEditor(body,{assets,save,shopView,deckAnimationClock='
         return placed(lesson.key)<cap;
     }
     function paintCards(){
-        if(coach)coachFeedback.textContent=coach.evaluate(layouts[active].deck).feedback;
+        if(coach){
+            const plan=coach.evaluate(layouts[active].deck);
+            if(exam){
+                if(![...fixedCards,...layouts[active].deck].some(row=>row.count&&coach.examRole(row.key)===examPlan))examPlan=null;
+                for(const [role,node] of choices)node.setAttribute('aria-pressed',String(role===examPlan));
+                coachFeedback.textContent=tr(examPlan==='trap'?'先放陷阱，同系攻击更强。':examPlan==='shield'?'先减伤，让对手少吸血。':'选开场，或直接保存自己的牌组。');
+            }else coachFeedback.textContent=plan.feedback;
+        }
         setText(counter,'{used}/{capacity} 张 · 单卡最多 {each}',{used:total(),capacity:limits.capacity,each:limits.eachCapacity});slots.replaceChildren();
         if(firstCardHint)setText(firstCardHint,placed(firstCard)>0?'已放入{card}。点保存，下场先给自己用这张牌，再用同系攻击。':'点「{card}」放进卡包，能增强下一次同系攻击。',{card:cards[firstCard]?.name||firstCard});
         for(const row of layouts[active].deck)for(let i=0;i<row.count;i++){
@@ -304,14 +315,42 @@ export function renderDeckEditor(body,{assets,save,shopView,deckAnimationClock='
         }
     }
     const equipment=el('div','bag-slots equipment-card-slots');
-    for(const row of playerSpec(save,content).fixedCards)for(let i=0;i<row.count;i++){
+    for(const row of fixedCards)for(let i=0;i<row.count;i++){
         const card=cards[row.key];if(!card)continue;const slot=button(subject(card),()=>{},'bag-slot');slot.setAttribute('aria-label',card.name+'，装备附卡');previewEvents(slot,row.key);equipment.append(slot);
     }
     const commitDeck=()=>{
-        const saved=cb.action({type:'deck-layouts',layouts,active,learnedKeys:[...learned],...(bagItemId?{bagItemId}:{})});
+        const saved=cb.action({type:'deck-layouts',layouts,active,learnedKeys:[...learned],...(examPlan?{examPlan}:{}),...(bagItemId?{bagItemId}:{})});
         return saved!==false;
     };
-    const saveButton=button('保存',()=>{if(commitDeck())cb.close?.();},'primary');
+    if(exam&&coachPanel){
+        const options=el('div','camp-first-spells');
+        for(const role of ['trap','shield']){
+            const fixed=fixedCards.find(row=>row.count>0&&coach.examRole(row.key)===role);
+            const key=fixed?.key||Object.keys(owned).find(key=>owned[key]&&copies(key)>0&&coach.examRole(key)===role);
+            if(!key)continue;
+            const spell=button(fixed?fill('附卡 · {name}',{name:tr(cards[key].name)}).text:cards[key].name,()=>{
+                if(!fixed&&!placed(key))add(key);
+                if(!fixed&&!placed(key))return;
+                examPlan=role;
+                mark();paintCards();
+                say(fixed?'选好了。装备已附带这张牌，不占卡位。':'已放入，考核开场可以试用。');
+            },'secondary');
+            choices.set(role,spell);
+            options.append(spell);
+        }
+        const newSpell=content.learn?.[save.school]?.find(row=>row.level===6&&owned[row.key]);
+        if(newSpell)options.append(button(cards[newSpell.key].name,()=>{
+            if(!placed(newSpell.key))add(newSpell.key);
+            if(placed(newSpell.key))say('已放入新招。攒够魔力时可以试试。');
+        },'secondary'));
+        coachPanel.querySelector('p').textContent=tr('对手会吸血。埋伏还是防御？');
+        coachPanel.append(options);
+    }
+    const saveButton=button(exam?'保存，去应考':'保存',()=>{
+        if(!commitDeck())return;
+        if(exam&&bagItemId===24003)cb.track(63012,{pin:false});
+        else cb.close?.();
+    },'primary');
     const equipmentSummary=el('summary','');
     setText(equipmentSummary,'装备附卡 {count} 张 · 不占卡位',{count:equipment.children.length});
     const equipmentPanel=el('details','bag-equipment',equipmentSummary,equipment);

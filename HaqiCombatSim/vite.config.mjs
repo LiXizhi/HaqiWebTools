@@ -60,6 +60,9 @@ export default defineConfig(async ({ command }) => {
         root,
         base: './',
         publicDir: false,
+        // Playwright writes and moves live recordings here. Watching those
+        // files can reload the game mid-test or hit locked videos on Windows.
+        server: { watch: { ignored: ['**/.cache/rsi/**'] } },
         define: {
             ...(sdkUrl ? { __HAQI_SDK_URL__: JSON.stringify(sdkUrl) } : {}),
             __HAQI_PACKED_DATA__: JSON.stringify(command === 'build'),

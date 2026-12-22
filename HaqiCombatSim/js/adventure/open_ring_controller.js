@@ -1,5 +1,11 @@
 // adventure/open_ring_controller.js — Orchestrates live ambient open battle rings, outside spectating/drop-in, mid-battle AI joins, bilingual squad banter & post-battle follow.
 import {ringHandOptions} from '../live_ring_core.js';
+import {openingJourneyActive} from '../opening_journey_core.js';
+import {campGuidance} from '../camp_lantern_core.js';
+import {stormChoices} from '../storm_lesson_core.js';
+import {openingRoundPlans} from '../opening_round_plan_core.js';
+import {rescueOrders} from '../firebird_orders_core.js';
+import {islandSquad,islandTurnSpeech,islandImpactSpeech,orderSpeech} from '../island_squad_speech_core.js';
 import {createLiveRing} from '../social/live_ring.js';
 import * as P from '../combat_pve_core.js';
 import { ReasoningBot } from '../battle_ai/policy_core.js';
@@ -90,6 +96,7 @@ export function createOpenRingController({
     let pendingJoinSpecs = [];
     let incomingAlly = null;
     let playerRingBubbles = [];
+    let islandReactionTurn = null;
     let lastAutoJoinTurn = new WeakMap();
     let lastTurnHintKey = '';
     let battleTurnEnteredAt = 0;
@@ -114,6 +121,7 @@ export function createOpenRingController({
     const enchantedSeqs = new Set();
     const squadProfiles = new Map();
     let homePlan = null;
+    let openingPlan = null;
     let squadRole = null;
     const peerRoutines = new Map();
     const squadMemory = {
@@ -152,6 +160,25 @@ export function createOpenRingController({
         const ctx = getContext();
         if (!ctx.world || !ctx.save) return null;
         return resolvePlayerQuestContext(ctx.save, ctx.assets?.content, ctx.world);
+    }
+
+    function firstTeam(save) {
+        return cleanHud && save?.zone === 'camp' && openingJourneyActive(save) && !localPlay?.()?.active;
+    }
+
+    function lanternGuide(save) {
+        if (!cleanHud || save?.zone !== 'camp' || localPlay?.()?.active) return false;
+        // After the Life victory, let Mona explain the wand before the next
+        // automatic rematch invitation. Human invites remain available.
+        if (save.quests?.[63005]?.claimed && !save.quests?.[63006]?.accepted && !save.quests?.[63006]?.claimed) return true;
+        const scene = campGuidance(save,getContext().assets?.content);
+        return !!scene?.hint && scene.hint.id !== 63000;
+    }
+
+    function teamLine(zh, en) {
+        return langInfo().lang === 'zh'
+            ? {text: zh, hint: en, voiceLocale:'zh-CN'}
+            : {text: en, hint: zh, voiceLocale:'en-US'};
     }
 
     function recordRecentEncounter(encId) {
@@ -419,6 +446,7 @@ export function createOpenRingController({
             squadRole = role;
             squadProfiles.clear();
             homePlan = null;
+            openingPlan = null;
             companionChatOpen = false;
             clearTimeout(companionReplyTimer);
             companionTyping = null;
@@ -426,6 +454,7 @@ export function createOpenRingController({
         }
         if (currentWorldRef !== world) {
             currentWorldRef = world;
+            openingPlan = null;
             ambientRings = [];
             recentAmbientEncounterIds = [];
             peerRoutines.clear();
@@ -1152,6 +1181,7 @@ export function createOpenRingController({
         if (
             ctx.stage === 'world'
             && ctx.save
+            && !firstTeam(ctx.save) && !lanternGuide(ctx.save)
             && !ctx.panel
             && !ctx.dialog
             && !localPlay?.()?.active
@@ -1300,11 +1330,12 @@ export function createOpenRingController({
             && !ctx.panel
             && !ctx.dialog
             && !welcomeInvite
+            && !lanternGuide(ctx.save)
             && !welcomeDismissed
             && !activeFollowingProfiles().length
             && !localPlay?.()?.active
             && worldEnteredAt > 0
-            && now - worldEnteredAt >= Math.min(2000, p.welcomeInviteDelayMs ?? 3200)
+            && (firstTeam(ctx.save) || now - worldEnteredAt >= Math.min(2000, p.welcomeInviteDelayMs ?? 3200))
         ) {
             const inRingIds = new Set(ambientRings.flatMap(r => r.socialIds || []));
             const eligibleActors = liveSocialActors.filter(a => a?.profile?.id && !inRingIds.has(a.profile.id) && a.profile.snapshot?.unit);
@@ -1319,7 +1350,9 @@ export function createOpenRingController({
                     const { lang } = langInfo();
                     const questCtx = currentQuestCtx();
                     const pace = assignPeerQuestPace(partner, ctx.save.seed || 1);
-                    const line = questCtx
+                    const line = firstTeam(ctx.save)
+                        ? teamLine('一起帮咕噜噜吧！你来带队。', 'Let’s help Gululu! You lead.')
+                        : questCtx
                         ? buildQuestAwarePeerLine({ slot: 'welcome_quest', pace, questCtx, lang, rng })
                         : buildPlazaWelcomeInvite({ partner, lang });
                     welcomeInvite = { profile: partner, line, offeredAt: now };
@@ -1347,6 +1380,7 @@ export function createOpenRingController({
         if (
             ctx.stage === 'world'
             && ctx.save
+            && !firstTeam(ctx.save) && !lanternGuide(ctx.save)
             && !ctx.panel
             && !ctx.dialog
             && !companionChatOpen
@@ -1485,10 +1519,13 @@ export function createOpenRingController({
 
     function onBattleEntered(battle, { joinedFromAmbient = false } = {}) {
         clearCommandDialogue();
+        const plan = openingPlan;
+        openingPlan = null;
         pendingSquadIntent = null;
         pendingJoinSpecs = [];
         incomingAlly = null;
         playerRingBubbles = [];
+        islandReactionTurn = null;
         enchantedSeqs.clear();
         delayedPlazaBubbles = [];
         welcomeInvite = null;
@@ -1515,6 +1552,19 @@ export function createOpenRingController({
 
         const now = performance.now();
         const { lang } = langInfo();
+        const buddy = plan && battle.turn === 1 && battle.openingCooperationVersion === 1
+            && battle.openWorldRing.encounterId === 'ice-scout'
+            && battle.sides.near.find(u=>u.arenaProfile?.id === plan.partner && u.hp > 0);
+        if (buddy) {
+            const follow = plan.order === 'follow';
+            const intent = follow ? 'focus' : 'shield';
+            pendingSquadIntent = {id:intent, intent, allyId:buddy.id, follow};
+            lastTurnHintKey = battle.seed + ':' + battle.turn;
+            const line = follow ? teamLine('你破盾后，我跟你打同一个！', 'Break the shield and I’ll follow your hit!')
+                : teamLine('收到，你破盾，我来保护你！', 'Break their shield. I’ll cover you!');
+            playerRingBubbles.push({unitId:buddy.id,school:buddy.school,commandDialogue:true,...line,until:now+5200});
+            return;
+        }
         const trained = homePlan && battle.turn===1 && battle.sides.near.find(u=>u.arenaProfile?.id===homePlan.partner);
         if (trained) {
             const cmd=OPEN_RING_COMMANDS.find(c=>c.id===homePlan.intent);
@@ -1527,7 +1577,14 @@ export function createOpenRingController({
         }
         const existingAlly = battle.sides.near.slice(1).find(u => u.arenaProfile);
         if (existingAlly) {
-            const line = pickRingLine(dialogueBank, {
+            if (islandSquad(battle)) {
+                maybeEmitTurnHint(battle,now);
+                return;
+            }
+            if (battle.openingCooperationVersion === 1) lastTurnHintKey = battle.seed + ':' + battle.turn;
+            const line = battle.openingCooperationVersion === 1
+                ? teamLine('你先出招，我跟上！', 'You go first. I’ll follow!')
+                : pickRingLine(dialogueBank, {
                 slot: joinedFromAmbient ? 'spectator_reply' : 'victory_follow',
                 school: existingAlly.school,
                 lang,
@@ -1547,6 +1604,8 @@ export function createOpenRingController({
 
     function maybeTriggerMidBattleJoin(battle, now, { manualRequest = false, elapsedMs = 0 } = {}) {
         if (!battle?.openWorldRing || battle.finished) return false;
+        // Let the leader choose the opening party. Explicit calls for help still work.
+        if (battle.openingCooperationVersion === 1 && !manualRequest) return false;
         if (pendingJoinSpecs.length || incomingAlly) return false;
         const p = params();
         const questCtx = currentQuestCtx();
@@ -1642,13 +1701,37 @@ export function createOpenRingController({
         return true;
     }
 
+    // Use the on-screen HP during playback. The battle object can already
+    // describe a much later hit, even a KO that has not been shown yet.
+    function islandSpeaker(battle, preferred) {
+        const animation=getContext().animation;
+        const available=battle.sides.near.slice(1).filter(u=>u.arenaProfile&&u.id!==live.pilot?.id&&
+            (animation?.hp?.[u.id]??u.hp)>0&&!animation?.events?.some((e,i)=>
+                e.type==='ally_join'&&e.unit===u.id&&i>animation.index));
+        return available.find(u=>u.id===preferred)||available[0];
+    }
+
+    function showIslandLine(ally,line,now) {
+        if(!ally||!line)return;
+        playerRingBubbles=playerRingBubbles.filter(b=>!b.islandLine&&b.unitId!==ally.id);
+        playerRingBubbles.push({unitId:ally.id,school:ally.school,islandLine:true,commandDialogue:true,...line,until:now+3800});
+    }
+
     function maybeEmitTurnHint(battle, now) {
-        if (!battle?.openWorldRing || battle.finished || !dialogueBank) return;
+        if (!battle?.openWorldRing || battle.finished) return;
         const key = `${battle.seed}:${battle.turn}`;
         if (lastTurnHintKey === key || pendingSquadIntent) return;
         const ally = battle.sides.near.slice(1).find(u => u.hp > 0 && u.arenaProfile && u.id!==live.pilot?.id);
         if (!ally) return;
         lastTurnHintKey = key;
+        if(islandSquad(battle)){
+            // Let the last impact finish speaking. A new phoenix tell has
+            // priority because it changes whom the player must protect.
+            if(battle.islandScene!=='shadow'&&playerRingBubbles.some(b=>b.islandLine&&b.until>now))return;
+            showIslandLine(ally,islandTurnSpeech(battle,ally,langInfo().lang),now);
+            return;
+        }
+        if(!dialogueBank)return;
         const hero = battle.sides.near[0];
         const lowHp = hero && hero.maxHp > 0 && hero.hp / hero.maxHp < 0.6;
         // Real teammates stay focused and quiet on some routine rounds instead of speaking like a tutorial bot every turn
@@ -1731,6 +1814,10 @@ export function createOpenRingController({
                     || ally.id === live.pilot?.id || langInfo().lang !== lang) return;
                 const unit = battle.unitsById[ally.id];
                 if (unit ? unit.hp <= 0 : !ally.seat) return;
+                if(islandSquad(battle)&&cmd.intent!=='cheer'){
+                    showIslandLine(unit,orderSpeech(cmd.intent,null,lang,battle),performance.now());
+                    return;
+                }
                 const reply = pickRingLine(dialogueBank, {
                     slot: 'command_ack',
                     tag: cmd.intent,
@@ -1873,6 +1960,13 @@ export function createOpenRingController({
             pendingJoinSpecs = [];
             incomingAlly = null;
         }
+        // A promise to follow is conditional on the leader targeting a foe.
+        if (pendingSquadIntent?.plannedTurn && (live.pilot || pendingSquadIntent.plannedTurn !== battle.turn)) {
+            pendingSquadIntent = null;
+        }
+        if (pendingSquadIntent?.follow && (decision.pass || !battle.sides.far.some(u=>u.id===decision.targetId))) {
+            pendingSquadIntent = null;
+        }
         if (pendingSquadIntent) {
             next.squadIntent = {
                 intent: pendingSquadIntent.intent,
@@ -1887,43 +1981,29 @@ export function createOpenRingController({
     }
 
     function onBattleAnimationEvent(battle, event, now) {
-        if (!battle?.openWorldRing || !event || !dialogueBank) return;
+        if (!battle?.openWorldRing || !event) return;
+        // Ask while approaching the ring. Once seated, the cast banner
+        // already announces the new ally, in the camp and on the islands.
+        if (event.type === 'ally_join') return;
+        if(islandSquad(battle)){
+            const a=getContext().animation;
+            const turn=a?.turn??event.turn;
+            if(!a?.hp||islandReactionTurn===turn||pendingSquadIntent)return;
+            const ally=islandSpeaker(battle,event.type==='heal'&&event.caster==='hero'?event.target:event.caster);
+            if(!ally)return;
+            const line=islandImpactSpeech(battle,event,a.hp,ally,langInfo().lang);
+            if(line){
+                islandReactionTurn=turn;
+                showIslandLine(ally,line,now);
+            }
+            return;
+        }
+        if (!dialogueBank) return;
         const allies = battle.sides.near.slice(1).filter(u => u.hp > 0 && u.arenaProfile && u.id!==live.pilot?.id);
         if (!allies.length) return;
         const { lang } = langInfo();
         let tag = null;
         let speaker = allies[0];
-        if (event.type === 'ally_join') {
-            if (event.unit===live.pilot?.id) return;
-            speaker = battle.unitsById[event.unit] || allies[0];
-            const questCtx = currentQuestCtx();
-            const mobTmpl = battle.monsterTemplates?.[0] || null;
-            const battleQuestCtx = mobTmpl
-                ? {
-                    ...(questCtx || {}),
-                    currentMonsterName: mobTmpl.name || questCtx?.currentMonsterName || '侦察兵',
-                    currentMonsterEn: monsterEnglishLabel(mobTmpl, battle.openWorldRing?.encounterId || ''),
-                }
-                : questCtx;
-            const line = (battleQuestCtx
-                ? buildQuestAwarePeerLine({
-                    slot: 'late_join',
-                    pace: assignPeerQuestPace(speaker.arenaProfile || speaker, getContext().save?.seed || 1),
-                    questCtx: battleQuestCtx,
-                    lang,
-                })
-                : null) || pickRingLine(dialogueBank, {
-                slot: 'midbattle_join',
-                school: speaker.school,
-                lang,
-                recentIds: recentLineIds,
-                antiRepeatWindow: params().antiRepeatWindow,
-            });
-            if (line) {
-                playerRingBubbles.push({ unitId: speaker.id, school: speaker.school, text: line.text, hint: line.hint, until: now + 3800 });
-            }
-            return;
-        }
         if (event.type === 'damage' && battle.unitsById[event.target]?.isMob) {
             tag = event.mark === 'c' || event.amount >= 90 ? 'crit' : 'damage';
             speaker = allies.find(u => u.id !== event.caster) || allies[0];
@@ -2155,7 +2235,11 @@ export function createOpenRingController({
             squadMemory.lastPartnerId = first.id;
 
             // Leave the next target to the two players in the victory recap.
-            const greeting = buildSquadGreeting({ partner: first, memory: squadMemory, lang, won,
+            const greeting = won && firstTeam(ctx.save) && battle.openWorldRing?.encounterId === 'fire-scout'
+                ? teamLine('赢啦！回去接咕噜噜吧。', 'We won! Let’s go get Gululu.')
+                : won && lanternGuide(ctx.save) && !live.hasResult(battle)
+                ? teamLine('这场赢了！一起回去报个好消息吧。', 'We won! Let’s take the news back.')
+                : buildSquadGreeting({ partner: first, memory: squadMemory, lang, won,
                 questCtx:live.hasResult(battle) ? null : questCtx });
             appendCompanionMessage({
                 sender: 'ai',
@@ -2175,6 +2259,15 @@ export function createOpenRingController({
         }
     }
 
+    function openingQuestions() {
+        return [
+            {question:teamLine('怎么配合？','What’s our plan?'),
+                answer:teamLine('你先点攻击牌，再点对手。我会跟上！跳过时我只支援。','Play an attack and pick a foe. If you pass, I’ll only support you.')},
+            {question:teamLine('怎么破盾？','How do we break a shield?'),
+                answer:teamLine('你用小招打掉盾，下一回合咱们再一起放大招！','Use a small hit on the shield. Then we can hit hard together!')},
+        ];
+    }
+
     function companionUiModel() {
         const ctx = getContext();
         if (ctx.stage !== 'world' || !ctx.save || ctx.panel || ctx.dialog || localPlay?.()?.active) {
@@ -2185,6 +2278,7 @@ export function createOpenRingController({
         const { lang } = langInfo();
         const persona = companionPersona(primary.profile.school);
         const questCtx = currentQuestCtx();
+        const opening = firstTeam(ctx.save);
         return {
             partner: {
                 id: primary.profile.id,
@@ -2200,10 +2294,11 @@ export function createOpenRingController({
             chatOpen: companionChatOpen,
             typingName: companionTyping?.partnerId === primary.profile.id ? companionTyping.name : '',
             messages: squadMemory.messages.slice(-10),
-            quickReplies: companionQuickReplies(lang, questCtx),
+            opening,
+            quickReplies: opening ? openingQuestions().map(({question})=>({label:question.text,hint:question.hint})) : companionQuickReplies(lang, questCtx),
             questSig: `${questCtx?.questId || ''}:${questCtx?.questStage || ''}:${questCtx?.currentEncounter?.id || ''}:${questCtx?.bossEncounter?.id || ''}`,
             bossName: questCtx?.bossName || '',
-            canFish: !ctx.world?.isDungeon && !ctx.world?.isEarth,
+            canFish: !opening && !ctx.world?.isDungeon && !ctx.world?.isEarth,
         };
     }
 
@@ -2247,6 +2342,7 @@ export function createOpenRingController({
         }
         if (kind === 'leave') {
             homePlan = null;
+            openingPlan = null;
             const leaving = activeFollowingProfiles();
             companionChatOpen = false;
             if (companionReplyTimer) {
@@ -2389,7 +2485,8 @@ export function createOpenRingController({
 
         const rng = createRng(hashSeed(`${ctx.save.seed || 1}:chat:${squadMemory.messages.length}:${text.length}`));
         const questCtx = currentQuestCtx();
-        const reply = generateCompanionReply({ partner, input: text, memory: squadMemory, lang, rng, questCtx });
+        const tip = firstTeam(ctx.save) && openingQuestions().find(({question}) => [question.text,question.hint].includes(text));
+        const reply = tip?.answer || generateCompanionReply({ partner, input: text, memory: squadMemory, lang, rng, questCtx });
         if (reply.words?.length) {
             onPracticeWords?.(reply.words, lang, input, `open-ring-chat:${partner.id}:${messageSeq}`);
         }
@@ -2437,6 +2534,10 @@ export function createOpenRingController({
     function renderRingsForFrame(activePresentation = null) {
         const ctx = getContext();
         const list = ambientRings.filter(r=>!behindLiveRing(r));
+        if (firstTeam(ctx.save)) {
+            // Keep the live sparring visible without a second recruitment conversation.
+            for (let i=0; i<list.length; i++) if (list[i].bubbles?.length) list[i]={...list[i],bubbles:[]};
+        }
         if (live.ring && ctx.stage==='world') list.push(live.ring);
         if (ctx.stage === 'battle' && ctx.battle?.openWorldRing) {
             const ring = ctx.battle.openWorldRing;
@@ -2486,11 +2587,18 @@ export function createOpenRingController({
         const p = params();
         const { lang } = langInfo();
         const occupied = battle.sides.near.length + pendingJoinSpecs.length;
+        const turn = getContext().animation?.turn;
         return {
             active: true,
             lang,
             commands: OPEN_RING_COMMANDS,
+            rescue: !live.pilot && !turn && !pendingSquadIntent?.plannedTurn
+                ? rescueOrders(getContext().save,battle) : null,
+            plans: !live.pilot && (!pendingSquadIntent || pendingSquadIntent.plannedTurn === battle.turn)
+                ? openingRoundPlans(battle, turn ?? battle.turn-1) : [],
+            planned: pendingSquadIntent?.plannedTurn === battle.turn ? pendingSquadIntent?.id : null,
             activeIntent: pendingSquadIntent?.id || null,
+            humanPilot: !!live.pilot,
             canCallAlly: !battle.finished && occupied < Math.min(4, p.aiMaxPartySize || 4),
             allyIncoming: !!incomingAlly && !incomingAlly.arrived,
             allyReadyToJoin: !!incomingAlly && !!incomingAlly.arrived,
@@ -2512,6 +2620,7 @@ export function createOpenRingController({
             || ctx.dialog
             || activeFollowingProfiles().length
             || !welcomeInvite?.profile
+            || (!welcomeInvite.monsterName && lanternGuide(ctx.save))
             || localPlay?.()?.active
         ) {
             return null;
@@ -2549,7 +2658,9 @@ export function createOpenRingController({
         const bossCn = questCtx?.bossName || '大怪';
         const bossEn = questCtx?.bossEn || 'the boss';
         const npcName = questCtx?.targetNpc?.name || '';
-        const reply = questCtx
+        const reply = firstTeam(getContext().save)
+            ? teamLine('入队啦！你先出招，或喊我进攻。', 'I’m in! Attack or call for a team strike.')
+            : questCtx
             ? (lang === 'zh'
                 ? { text: npcName ? `好耶！先找${npcName}还是直接去打${bossCn}？` : `好耶！走，去试试打${bossCn}？`, hint: npcName ? `nice! talk to ${npcName} first or try ${bossEn}?` : `nice! wanna go try ${bossEn}?`, voiceLocale: 'zh-CN' }
                 : { text: npcName ? `nice! talk to ${npcName} first or try ${bossEn}?` : `nice! wanna go try ${bossEn}?`, hint: npcName ? `好耶！先去找${npcName}还是直接去打${bossCn}？` : `好耶！走，要不要去试试打${bossCn}？`, voiceLocale: 'en-US' })
@@ -2621,6 +2732,46 @@ export function createOpenRingController({
             if (ring?.id===id && ring.joinable && !behindLiveRing(ring) && !getContext().encounterStarting) onEnterAmbientRing?.(ring);
         },
         get cleanHud() { return cleanHud; },
+        get guidingFirstTeam() { return firstTeam(getContext().save); },
+        planOpeningRound(battle, playingTurn, order) {
+            const ctx = getContext();
+            if (ctx.stage !== 'battle' || ctx.battle !== battle || live.pilot || battle.finished ||
+                (pendingSquadIntent && pendingSquadIntent.plannedTurn !== battle.turn)) return false;
+            if (order === null) {
+                if (!pendingSquadIntent || battle.turn !== playingTurn + 1) return false;
+                if(islandSquad(battle))clearCommandDialogue();
+                pendingSquadIntent = null;
+                return true;
+            }
+            if ((ctx.animation && ctx.animation.turn !== playingTurn) || !openingRoundPlans(battle,playingTurn).includes(order)) return false;
+            if(islandSquad(battle)){
+                const line=orderSpeech(order,pendingSquadIntent?.id,langInfo().lang,battle,ctx.animation?.hp);
+                clearCommandDialogue();
+                showIslandLine(islandSpeaker(battle),line,performance.now());
+            }
+            pendingSquadIntent = {id:order,intent:order,plannedTurn:battle.turn};
+            return true;
+        },
+        stormOrder(battle, order) {
+            const ctx = getContext();
+            if (ctx.battle !== battle || ctx.animation || live.pilot || !battle.openWorldRing) return false;
+            const choices = stormChoices(battle);
+            if (!choices || !['focus','cover',null].includes(order) || (order === 'focus' && !choices.canAttack)) return false;
+            clearCommandDialogue();
+            lastTurnHintKey = battle.seed + ':' + battle.turn;
+            pendingSquadIntent = order ? {id:order,intent:order} : null;
+            return true;
+        },
+        planOpeningTurn(id, order) {
+            if (id && id === primaryCompanion()?.profile.id && getContext().save?.openingJourney?.phase === 'showcase'
+                && ['shield','follow'].includes(order)) openingPlan = {partner:id, order};
+        },
+        openingParty() {
+            const partner = primaryCompanion()?.profile;
+            if (partner) return {id:partner.id, name:partner.name, joined:true, chatOpen:companionChatOpen};
+            const invite = welcomeInvite?.profile;
+            return invite ? {id:invite.id, name:invite.name, joined:false} : null;
+        },
         setCleanHud(enabled) {
             cleanHud = !!enabled;
             onStateChange?.();
@@ -2651,7 +2802,9 @@ export function createOpenRingController({
             const ctx = getContext();
             if (ctx.stage !== 'battle' || !ctx.battle?.openWorldRing) return null;
             return {
-                bubbles: playerRingBubbles.filter(b=>b.unitId!==live.pilot?.id),
+                bubbles: playerRingBubbles.filter(b=>!b.islandLine&&b.unitId!==live.pilot?.id),
+                squadLine: playerRingBubbles.find(b=>b.islandLine&&b.unitId!==live.pilot?.id&&
+                    (ctx.animation?.hp?.[b.unitId]??ctx.battle.unitsById[b.unitId]?.hp)>0),
                 pilot: live.pilot,
                 incomingAlly,
             };

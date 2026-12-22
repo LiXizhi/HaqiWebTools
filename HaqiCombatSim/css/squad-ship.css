@@ -1,0 +1,45 @@
+.sh-tabs.sq-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.68fr) repeat(2,minmax(0,1fr))}
+.sh-tabs.sq-tabs .sq-btn[data-squad]{font-size:13px;padding-inline:1px;min-width:0}
+.sh-label{position:absolute;right:9px;top:9px;background:#102b4fe8;color:#fff4b3;border:1px solid #fff2bbbd;font-size:13px;line-height:1.35;padding:3px 10px;border-radius:19px}
+.sh-head{background:linear-gradient(115deg,#312153,#285578 65%,#20686d)}
+.sh-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.sh-nav .sq-btn[data-squad],.sh-box .sq-btn[data-squad]{padding:4px 6px;font-size:14px}
+.sh-nav .sq-btn[data-squad]{border-radius:10px;position:relative}
+.sh-box .sq-title{color:#3b396b}
+.sh-panel .sh-box{background:linear-gradient(160deg,#fffff4,#ffedce);border-color:#d2a364}
+.sh-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.sh-grid.sh-options,.sh-loot:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.sh-grid .sq-btn[data-squad],.sh-gift{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;line-height:1.22;min-width:0;padding:7px 2px;border:1px solid #dbb981;box-shadow:0 2px #ca98574a;border-radius:12px;background:linear-gradient(#fffef4,#ffefd2);color:#684222;position:relative}
+.sh-grid .sq-btn[data-squad][aria-pressed=true],.sh-gift.sh-own{background:linear-gradient(120deg,#254679,#433575);color:#fff3ba;border-color:#ffcb4f;box-shadow:inset 0 0 0 1px #ffdd7c,0 2px #bd7a3d}
+.sh-grid .sq-btn[data-squad][aria-pressed=true] small,.sh-gift.sh-own small,.sh-gift.sh-own .sq-name{color:#f2efff}
+.sh-grid b,.sh-grid small,.sh-grid .sq-name{display:block;max-width:100%;font-size:13px}
+.sh-grid small,.sh-grid .sq-name{font-size:12px;color:#564179}
+.sh-grid .sq-name{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.sh-grid .ship-icon{width:clamp(42px,13vw,64px);height:auto;display:block;flex:none}
+.sh-grid.sh-options .ship-icon{width:clamp(58px,17vw,76px)}
+.sh-grid .sq-btn.sh-locked:not([aria-pressed=true]){background:#f3ebdc;color:#665a51;border-style:dashed;border-color:#bfb4a6}
+.sh-grid .sh-locked .ship-icon{filter:grayscale(.85);opacity:.62}
+.sh-grid.sh-rack .sq-btn{min-height:46px}
+.sh-rack .sq-btn[aria-pressed=true] .sq-name{color:#fff}
+.sh-box .sq-line{gap:5px}
+.sh-box .sq-line .sq-name{font-weight:700}
+.sh-panel .vg-plan{padding-top:5px}
+.vg-panel[data-voyage=won] .sh-loot{margin:1px 0 4px}
+.vg-panel[data-voyage=won] .sh-loot .sh-gift{padding-block:4px}
+.vg-panel[data-voyage=won] .sh-loot .ship-icon{width:46px}
+.vg-panel[data-voyage=won] .vg-box .sq-btn.gold[data-squad=replay]{min-width:0}
+.vg-panel[data-voyage=won] .vg-box:has(.sh-loot) .sq-line{gap:5px}
+@media(max-width:380px){
+    .sq-panel .sh-tabs.sq-tabs .sq-btn[data-squad]{padding-inline:0;font-size:12px}
+    .sh-nav,.sh-grid{gap:3px}
+    .sh-label{font-size:12px;top:5px;right:6px}
+    .sh-panel .sh-grid .sq-btn[data-squad]{padding-inline:1px}
+    .sh-panel .sh-nav .sq-btn[data-squad]{padding-inline:2px;font-size:13px}
+    .sh-grid b{font-size:12px}
+}
+@media(max-height:525px) and (min-width:670px){
+    .in-squad .sh-panel .sq-sky{grid-row:1/3}
+    .in-squad .sh-panel .sh-head{grid-row:3;grid-column:1}
+    .in-squad .sh-panel .sh-nav{grid-row:2;grid-column:2}
+    .in-squad .sh-panel .sh-box{grid-row:3/7;grid-column:2}
+}

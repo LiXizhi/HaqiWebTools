@@ -6,6 +6,7 @@ import {createRng} from '../js/rng_core.js';
 import * as A from '../js/adventure_core.js';
 import {installFishing} from '../js/adventure_fishing_core.js';
 import {installExpansion} from '../js/adventure_expansion_core.js';
+import {journeyHudPresentation} from '../js/first_journey_core.js';
 import {journalQuestStatus,filterJournalQuests} from '../js/adventure_quest_journal_core.js';
 
 const read = name => JSON.parse(fs.readFileSync(new URL(`../data/adventure/${name}.json`, import.meta.url)));
@@ -49,6 +50,32 @@ function expandedContent() {
     installCatalogQuests(content, runtime);
     return content;
 }
+
+test('from graduation to the real gourd each hand-in opens the next stop even without farming',()=>{
+    const content=expandedContent(),save=A.createAdventure(content,{});
+    raise(save,content,10);
+    Object.assign(save,{zone:'fire',graduated:true,openingJourney:{version:1,phase:'done'}});
+    for(const q of content.quests)save.quests[q.id]={accepted:true,claimed:true};
+    const original=runtime.quests.find(q=>q.id===62101).rewards[0].items[0].count;
+    assert.equal(original,1300);
+    assert.match(content.catalogQuests.byId[62108].startDialog.at(-1).text,/深蓝噬巫鼠/);
+    assert.match(runtime.quests.find(q=>q.id===62108).startDialog.at(-1).text,/深蓝噬灵鼠/);
+    for(const id of [63014,62101,62102,62103,62104,62105,62106,62107,62108,62109]){
+        const q=content.catalogQuests.byId[id];
+        if(id===63014)save.quests[id]={accepted:true};
+        assert.equal(journeyHudPresentation(save,content).departureId,id);
+        assert.equal(journeyHudPresentation(save,content,true).advanced,true);
+        if(id!==63014)assert.equal(catalogAcceptBlock(save,content,q),'',String(id));
+        if(id===62102){
+            assert.equal(journeyHudPresentation({...save,level:10},content).advanced,true);
+            assert.equal(journeyHudPresentation({...save,trackedQuestIds:[62104]},content).advanced,true);
+        }
+        const xp=A.rewardsFor(save,content,q).find(r=>r.id===113).count;
+        save.xp+=xp;A.syncProgression(save,content);
+        save.quests[id]={accepted:true,claimed:true};
+    }
+    assert.equal(save.level,13);assert.equal(journeyHudPresentation(save,content).advanced,true);
+});
 
 test('runtime keeps every active quest except the chapter lessons and omits story scripts', () => {
     assert.equal(runtime.version, 1);

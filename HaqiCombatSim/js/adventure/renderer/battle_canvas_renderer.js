@@ -4,6 +4,8 @@ import {petBattleMood} from '../../adventure_pet_mood_core.js';
 import {petAppearanceStage} from '../../adventure_pets_core.js';
 import {cinematicCast,sampleBattleCamera,projectBattlePoint,cameraActorFacing} from '../../battle_camera_core.js';
 import {battleDamageFeedback} from '../../battle_damage_feedback_core.js';
+import {sparkProtected} from './control_spark.js';
+import {drawPartyArc,drawPartyAmounts} from './party_effects.js';
 import {drawBattlePointer} from '../../battle_pointer.js';
 import {nextBattlePointer} from '../../battle_pointer_core.js';
 import {createBattleScenery,drawBattleBackground,drawBattleDisk} from '../../battle_scenery.js';
@@ -11,6 +13,7 @@ import {battleTargetRects} from '../../battle_target_pick_core.js';
 import {battleViewport,ringBubbleLanes} from '../../battle_viewport_core.js';
 import {createHeroActor,updateHeroActor} from '../../hero_pose_core.js';
 import {tr} from '../../locale_runtime.js';
+import {fieldSpellTitle} from '../../field_mentor_core.js';
 import {spellEffect} from '../../spell_effects_core.js';
 import {drawOverheadStatus,drawStatusFeedback} from '../../views/adventure/view_adventure_overhead_status.js';
 import {drawPetMood} from '../../views/adventure/view_adventure_pet_mood.js';
@@ -104,7 +107,7 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
                 if(id==='hero'){avatar(c,{...save,facing},0,0,t,false,BATTLE_HERO_SCALE,false,camera.active?{facing,head:[0,4,12,8][facing]}:updateHeroActor(battleHero,{time:t,facing,reducedMotion:reducedMotion.matches}),bounds);const supportId=save.formation?.[save.heroSlot],support=save.pets?.[supportId];if((!battle.redMushroom||presentation?.showSupportPet)&&support&&assets.content.pets[support.speciesId]?.art)(()=>{c.save();c.translate(36,0);drawPetMood(c,petBattleMood(hp,unit.maxHp,assets.content),time,reducedMotion.matches,48,column=>assets.drawPet(c,support.speciesId,petAppearanceStage(support,assets.content),-24,-48,48,48,column));c.restore();})();}
                 else if(unit.arenaProfile){avatar(c,{...(pilot?.id===id?pilot.profile:unit.arenaProfile),facing},0,0,t,false,BATTLE_HERO_SCALE,false,null,bounds);}
                 else if(save.coopRun?.members.some(m=>m.unit.id===id)){const p=save.coopRun.members.find(m=>m.unit.id===id).profile;avatar(c,{...p,mountId:null,facing},0,0,t,false,BATTLE_HERO_SCALE,false,null,bounds);}
-                else {const unit=battle.unitsById[id],species=unit.speciesId||unit.template?.speciesId;if(unit.isMob)monster(c,unit.template,0,0,t,.95);else if(species&&assets.content.pets[species]?.art)drawPetMood(c,petBattleMood(hp,unit.maxHp,assets.content),time,reducedMotion.matches,84,column=>assets.drawPet(c,species,petAppearanceStage(save.pets?.[unit.id]||save.pets?.[species]||unit,assets.content),-42,-84,84,84,column));else creature(c,unit.isMob?unit.template.id:'pet',0,0,t,.85);}
+                else {const unit=battle.unitsById[id],species=unit.speciesId||unit.template?.speciesId;if(unit.isMob)monster(c,unit.template,0,0,t,.95,{shell:sparkProtected(unit,presentation?.status?.[unit.id])});else if(species&&assets.content.pets[species]?.art)drawPetMood(c,petBattleMood(hp,unit.maxHp,assets.content),time,reducedMotion.matches,84,column=>assets.drawPet(c,species,petAppearanceStage(save.pets?.[unit.id]||save.pets?.[species]||unit,assets.content),-42,-84,84,84,column));else creature(c,unit.isMob?unit.template.id:'pet',0,0,t,.85);}
                 if(bounds.speechHead){
                     const matrix=c.getTransform(),head=bounds.speechHead;
                     speechAnchors[id]={x:(matrix.a*head.x+matrix.c*head.y+matrix.e)/dpr,y:(matrix.b*head.x+matrix.d*head.y+matrix.f)/dpr};
@@ -127,11 +130,17 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             plate(c,w<650?displayName(u).slice(0,6):displayName(u),at.x,at.y+25,u.id==='hero'?PLATE.hero:u.isMob?PLATE.mob:save.coopRun?.members.some(m=>m.unit.id===u.id)?PLATE.social:PLATE.npc,u.school||'balance');c.fillStyle='#173843';c.beginPath();c.roundRect(at.x-bw/2,at.y+38,bw,10,5);c.fill();
             c.fillStyle=u.isMob?'#d39a7a':'#8ccc8a';c.beginPath();c.roundRect(at.x-bw/2+2,at.y+40,Math.max(0,(bw-4)*hp/u.maxHp),6,3);c.fill();
         }
-        if(ev?.type==='cast'||ev?.type==='fizzle') {
+        if(ev?.relay && spec) {
+            drawPartyArc(c,{from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],progress:p,
+                targets:affectedIds.map(id=>positions[id]),reducedMotion:reducedMotion.matches},spec,
+            spec.kind==='summon'?assets.effects.timeline.summonImpact:assets.effects.timeline.impact);
+        } else if(ev?.type==='cast'||ev?.type==='fizzle') {
             effects.draw(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],center:sceneCenter,width:w,height:h,visualScale:camera.active?Math.min(3,positions[ev.target]?.scale||positions[ev.caster]?.scale||1):1,targets:affectedIds.map(id=>positions[id]),seed:`${ev.round}:${ev.caster}:${ev.card}`,reducedMotion:reducedMotion.matches,failed:ev.type==='fizzle',reflection:ev.label==='reflection',environmentManaged:true,enchanted:!!ev.enchanted});
         }
         if(ev?.type==='cast'&&ev.caster==='hero')assets.hanziPresentation?.spell(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],reducedMotion:reducedMotion.matches});
-        if(['damage','dot','heal','hot'].includes(ev?.type)) {
+        if(presentation?.amounts) {
+            drawPartyAmounts(c,presentation.amounts,positions,time,text,reducedMotion.matches);
+        } else if(['damage','dot','heal','hot'].includes(ev?.type)) {
             const at=positions[ev.target];if(at){c.save();c.globalAlpha=1-p*.65;text(c,`${['heal','hot'].includes(ev.type)?'+':'−'}${ev.amount}${ev.mark==='c'?' 暴击':''}`,at.x,at.y-100-p*40,26,['heal','hot'].includes(ev.type)?'#adf8a0':'#fff0b4');c.restore();}
         }
         for(const u of Object.values(battle.unitsById))drawStatusFeedback(c,(presentation?.statusFeedback||[]).filter(change=>change.id===u.id),positions[u.id],time,reducedMotion.matches,w);
@@ -176,7 +185,7 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             });
         }
         c.restore();
-        const actionTitle=ev?.type==='pass'?'跳过':ev?.type==='fizzle'?'miss':ev?.type==='cast'&&cinematicCast(ev,card)?(ev.wordCardText||spec?.name||card?.name):null;
+        const actionTitle=ev?.type==='pass'?'跳过':ev?.type==='fizzle'?'miss':ev?.type==='cast'&&cinematicCast(ev,card)?(fieldSpellTitle(battle,ev)||spec?.name||card?.name):null;
         if(camera.active){
             const caster=battle.unitsById[ev.caster],rect=camera.rect;
             const titleLine=ev?.enchanted

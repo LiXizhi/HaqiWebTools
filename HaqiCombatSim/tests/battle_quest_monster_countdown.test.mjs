@@ -26,6 +26,34 @@ test('quest tracking a nearby monster waits through its normal warning before co
     assert.equal(arrival(world,hero,target)?.id,encounter.id);
     assert.equal(arrival(world,hero,target),null,'completed contact enters only once');
 });
+test('reporting to an NPC crosses a field patrol without an ambush during or after dialogue',()=>{
+    const {world,encounter}=setup(),hero={x:300,y:300};
+    const npc={kind:'npc',questDialogue:true,...hero};
+    for(let i=0;i<30;i++)stepMonsterWander(world,encounter,.05,view,{hero,ambient:false});
+    assert.equal(takeAutoInteraction(world,hero,npc),null);
+    assert.equal(world.autoContact,encounter.id);
+    assert.equal(destinationInteraction(world,hero,npc,82),npc);
+    assert.equal(takeAutoInteraction(world,hero),null);
+    assert.equal(takeAutoInteraction(world,{x:0,y:0}),null);
+    assert.equal(takeAutoInteraction(world,hero)?.id,encounter.id);
+});
+test('reopening a role next to a field boss is safe even before its first scene frame',()=>{
+    const {world,encounter}=setup();
+    const hero={x:300,y:300};
+    const frame=()=>stepMonsterWander(world,encounter,.05,view,{hero,ambient:false});
+    releaseFieldPursuit(world,hero);
+    for(let i=0;i<80;i++){
+        frame();
+        assert.equal(takeAutoInteraction(world,hero),null);
+    }
+    hero.x=500;
+    frame();
+    hero.x=300;
+    for(let i=0;i<29;i++)frame();
+    assert.equal(takeAutoInteraction(world,hero),null);
+    frame();
+    assert.equal(takeAutoInteraction(world,hero)?.id,encounter.id);
+});
 test('pausing beside a warned monster holds combat until the player leaves and returns',()=>{
     const {world,encounter}=setup(),hero={x:300,y:300},viewStep=(at,options)=>stepMonsterWander(world,encounter,.05,view,{hero:at,ambient:false,...options});
     for(let i=0;i<10;i++)viewStep(hero);

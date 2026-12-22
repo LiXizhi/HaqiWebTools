@@ -45,6 +45,10 @@ export function starterPicker(assets,onSelect,{el,button}){
  state.tab=!quiet&&state.tab==='mount'?'mount':'follow';
  const mounts=Object.values(c.items).filter(item=>(save.inventory[item.id]||0)>0&&c.mountByItem?.[item.id]);
  const formation=el('div','pet-stage-line'),shelf=el('div','pet-shelf');
+ // The tray is below the fold on short screens. Keep the current lesson
+ // visible above the formation, even after feeding via a pet's portrait.
+ const mealGuide=el('div','pet-food-guided');
+ body.append(mealGuide);
  const commit=(slots,heroSlot=save.heroSlot)=>cb.action({type:'formation',slots,heroSlot});
  async function place(id,index){
   if(save.pendingEncounter)return;
@@ -235,7 +239,7 @@ export function starterPicker(assets,onSelect,{el,button}){
  },'secondary');
  const footer=el('footer','pet-collection-footer');
  if(!quiet)footer.append(button('图鉴与商店',()=>cb.panel('shop',{category:state.tab==='mount'?'mount':'pet'}),'secondary'),button('营火烹饪锅',()=>cb.panel('campfire-cooking'),'secondary'),notes);
- footer.append(renderPetFood(body,model,cb,{el,button,art}));
+ footer.append(renderPetFood(body,model,cb,{el,button,art,mealGuide}));
  if(!quiet){const link=el('button','pet-home-link',icon('shop'),el('span','','前往家园'));link.type='button';link.onclick=()=>cb.panel('home');footer.append(link);}
  body.append(footer);
 }

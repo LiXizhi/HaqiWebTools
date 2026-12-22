@@ -48,6 +48,13 @@ function setup(x = 300) {
     };
 }
 
+test('an explicit challenge beside the spawn point does not require walking out first', () => {
+    const t = setup();
+    releaseFieldPursuit(t.world, t.save.position);
+    t.ctrl.walkTo({ ...t.monster, kind: 'encounter' }, true);
+    assert.equal(t.entered, 1);
+});
+
 test('explicit tracked challenge works beside a monster held after closing a panel', () => {
     const t = setup();
     for (let i = 0; i < 10; i++) {
@@ -58,6 +65,19 @@ test('explicit tracked challenge works beside a monster held after closing a pan
     assert.equal(W.takeAutoInteraction(t.world, t.save.position), null);
     t.ctrl.walkTo({ ...t.monster, kind: 'encounter' }, true);
     assert.equal(t.entered, 1);
+});
+
+test('a moving encounter retains the scout or rescue cue but the encounter owns the battle data',()=>{
+    const t=setup(500);
+    for(const cue of [{firebirdScout:{route:'tracks',method:'rope'}},{rescueKey:'call-0-guard'}]){
+        t.ctrl.walkTo({...t.monster,kind:'encounter',monsterId:'stale',...cue},true);
+        const key=Object.keys(cue)[0];
+        assert.deepEqual(t.destination[key],cue[key]);
+        assert.equal(t.destination.monsterId,'ice');
+        const moved=t.ctrl.liveEncounterTarget(t.world,t.destination);
+        assert.deepEqual(moved[key],cue[key]);
+        assert.equal(t.monster[key],undefined);
+    }
 });
 
 test('explicit distant tracking challenges on arrival; ordinary movement keeps contact rules', () => {

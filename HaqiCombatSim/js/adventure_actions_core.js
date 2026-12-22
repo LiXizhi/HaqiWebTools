@@ -9,8 +9,11 @@ import { chooseDragonTotem, useDragonTotemItem } from './adventure_progression_b
 import { equipTacticsHonor } from './tactics_challenge_core.js';
 import { customizeHero } from './adventure_hero_customize_core.js';
 import { applyOpeningJourney, openingJourneyActive } from './opening_journey_core.js';
+import { applyCampLantern } from './camp_lantern_core.js';
 import { applyCampDetour } from './camp_detour_core.js';
 import { applyForestCommission } from './forest_commission_core.js';
+import {islandEncounter} from './firebird_encounter_core.js';
+import {birdCourier} from './firebird_story_core.js';
 import { applyIslandPuzzle } from './island_puzzles_core.js';
 import { applySteleRubbing } from './hanzi_stele_scroll_core.js';
 import { applyHanziForge } from './hanzi_forge_core.js';
@@ -67,6 +70,7 @@ import {
 import { catalogStatSnapshot, playerSpec } from './adventure_save_core.js';
 import {
     acceptCatalogQuest,
+    noteCatalogSignal,
     claimCatalogQuest,
     pinTrackedQuest,
     unpinTrackedQuest,
@@ -277,9 +281,15 @@ export const ADVENTURE_ACTION_HANDLERS = {
         claimSpeechReward(save, content, action.index, action.now);
         return { notice: '领取成功，奖励已放入背包！' };
     },
+    'gourd-track': ({save,content,action})=>{
+        assert(['sugar','claw'].includes(action.choice)&&islandEncounter(save,content,action.encounterId)==='chase'
+            &&!save.quests[62103].progress.clawTrail,'噬灵鼠已经跑远了。');
+        save.quests[62103].progress[action.choice==='sugar'?'sugarTrail':'clawTrail']=1;
+    },
+    'camp-lantern': ({save, content, action}) => applyCampLantern(save, content, action),
     'opening-journey': ({ save, content, action, quest: q, applyAction }) => {
         const result = applyOpeningJourney(save, content, action);
-        if (action.step === 'accept' && q?.id === 63000 && !questState(save, 63000).accepted) {
+        if ((action.step === 'accept' || action.step === 'rescue') && q?.id === 63000 && !questState(save, 63000).accepted) {
             applyAction(save, content, { type: 'accept', questId: 63000, npcId: 36211 });
         }
         if (action.step === 'rescue' && q?.id === 63000 && questReady(save, q)) {
@@ -300,7 +310,12 @@ export const ADVENTURE_ACTION_HANDLERS = {
     },
     talk: ({ save, content, action }) => {
         assert(content.npcs[action.npcId], '找不到这位居民');
-        signal(save, content, 'talk', action.npcId);
+        if(action.courierQuest!==undefined){
+            const id=action.courierQuest;
+            assert([62121,62127].includes(id)&&action.npcId===30510&&birdCourier(save,id,action.npcId)&&
+                save.quests[id]?.accepted&&!save.quests[id].claimed,'这封回信已失效');
+            noteCatalogSignal(save,content,'talk',action.npcId,1,id);
+        }else signal(save, content, 'talk', action.npcId);
     },
     'accept-catalog': ({ save, content, action }) => ({
         trackFull: acceptCatalogQuest(save, content, action.questId, action.npcId, catalogStatSnapshot(save, content))?.full === true,
@@ -349,6 +364,7 @@ export const ADVENTURE_ACTION_HANDLERS = {
         if (action.openingCredit && target === q && canClaimOpeningVictory(save, q) && q.endNpc === Number(action.npcId)) {
             // Use the normal accept handler inside this one persisted claim.
             ADVENTURE_ACTION_HANDLERS.accept({ save, content, action, quest: q });
+            if (q.id === 63010) save.quests[q.id].fieldReport = 1;
         }
         assert(target === q && questReady(save, q) && q.endNpc === Number(action.npcId), '任务尚未完成');
         grantQuestRewards(save, content, q);
@@ -465,6 +481,11 @@ export const ADVENTURE_ACTION_HANDLERS = {
         save.deckLayouts = clone(action.layouts);
         save.activeDeckLayout = action.active;
         save.deck = clone(save.deckLayouts[action.active].deck);
+        const lesson=save.quests?.[63012];
+        if(lesson?.accepted&&!lesson.claimed&&save.openingJourney?.fieldMentors===1){
+            if(['shield','trap'].includes(action.examPlan))lesson.examPlan=action.examPlan;
+            else delete lesson.examPlan;
+        }
         save.tips.deckEdited = true;
         save.tips.deckEditedWithBag = save.equipment[24] === 24003;
         syncGoals(save, content);

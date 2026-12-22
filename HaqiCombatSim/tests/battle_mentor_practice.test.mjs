@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {installExpansion} from '../js/adventure_expansion_core.js';
-import {createMentorPractice,selectMentorPractice,castMentorPractice,mentorPracticeCue,mentorPracticeName,mentorPracticeScope} from '../js/mentor_practice_core.js';
+import {createMentorPractice,selectMentorPractice,castMentorPractice,mentorPracticeCue,mentorPracticeName,mentorPracticeScope,mentorPracticePlan} from '../js/mentor_practice_core.js';
 import {createOpeningController} from '../js/adventure/opening_controller.js';
 const read=f=>JSON.parse(fs.readFileSync(new URL('../data/'+f,import.meta.url)));
 const {dataset}=installExpansion(read('adventure/chapter.json'),read('adventure/combat.json'),read('adventure/pets.json'),read('adventure/shop-candidates.json'),read('kids/cards.json'),read('kids/charms.json'));
@@ -17,7 +17,9 @@ test('all five mentors require different real engine effects',()=>{
  const original=JSON.stringify(dataset);
  for(const [npcId,key,target] of [[36206,'Fire_AreaAttackWithDOT_Level4','enemy1'],[36207,'Ice_GlobalShield','companion'],[36208,'Storm_SingleAttack_Level1','enemy2'],[36209,'Life_SingleHeal_Level0','companion'],[36210,'Death_SingleAttackWithLifeTap_Level2','enemy1']]){
   const s=createMentorPractice(dataset,{npcId,seed:42});
+  assert.deepEqual(mentorPracticePlan(s),{key,target});
   assert.equal(cast(s,key,target),true);
+  if(npcId===36207)assert.deepEqual(mentorPracticePlan(s),{key:'Ice_SingleAttack_Level1',target:'enemy1'});
   if(npcId===36207){assert.equal(s.done,false);assert.equal(s.failed,false);assert.equal(s.phase,'counter');assert.ok(s.arena.unitsById.companion.hp>0&&s.arena.unitsById.companion.hp<95);cast(s,'Ice_SingleAttack_Level1','enemy1');}
   assert.equal(s.done,true,`mentor ${npcId}: ${s.message}`);assert.equal(s.failed,false);assert.ok(s.feedback.length);
   const snapshot=JSON.stringify(s);assert.equal(castMentorPractice(s,target),false);assert.equal(JSON.stringify(s),snapshot);
@@ -28,6 +30,7 @@ test('wrong strategies fail, illegal targets stay retryable and restart is isola
  for(const [npcId,key,target] of [[36206,'Fire_SingleAttackWithDOT_Level1','enemy1'],[36207,'Ice_GlobalShield','student'],[36208,'Storm_SingleAttack_Level1','enemy1'],[36209,'Life_SingleHeal_Level0','student'],[36210,'Storm_SingleAttack_Level1','enemy1']]){
   const s=createMentorPractice(dataset,{npcId,seed:41});assert.equal(castMentorPractice(s,target),false);assert.equal(s.failed,false);
   cast(s,key,target);assert.equal(s.done,false);assert.equal(s.failed,true);
+  if(npcId===36210)assert.match(s.message,/吸血/);
   const fresh=createMentorPractice(dataset,{npcId,seed:41});assert.equal(fresh.done,false);assert.equal(fresh.failed,false);assert.equal(fresh.selected,null);
  }
  const s=createMentorPractice(dataset,{npcId:36209});selectMentorPractice(s,'Life_SingleHeal_Level0');const before=s.arena.unitsById.companion.hp;

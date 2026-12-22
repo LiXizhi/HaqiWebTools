@@ -215,11 +215,14 @@ export function autoInteraction(world,p){
 export function resetAutoInteraction(world,p){
     world.autoContact=autoInteraction(world,p)?.id??null;
 }
-export function takeAutoInteraction(world,p){
+export function takeAutoInteraction(world,p,destination=null){
     const target=autoInteraction(world,p);
     if(!target){world.autoContact=null;return null;}
     if(world.autoContact===target.id)return null;
     world.autoContact=target.id;
+    // Latch the contact even on a guided walk. A conversation can finish
+    // inside the territory; only another approach should trigger this fight.
+    if(!world.isDungeon&&destination?.questDialogue&&destination.kind!=='encounter')return null;
     return target;
 }
 // Field monsters enter combat through takeAutoInteraction after their warning

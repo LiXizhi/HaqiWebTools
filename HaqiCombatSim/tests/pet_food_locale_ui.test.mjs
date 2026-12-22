@@ -46,6 +46,28 @@ test('feeding lesson exposes one real action and hides it in combat or after cla
 });
 
 
+test('the meal lesson follows the actual partner and switches to the hand-in without a second charge',()=>{
+ const save={openingJourney:{petId:'friend'},quests:{63009:{accepted:true}},pets:{dragon:{hunger:55,speciesId:'green'},friend:{hunger:92,speciesId:'pink'}},petFoodSlots:[null,{itemId:17172,count:5}]},calls=[];
+ const box=renderPetFood({}, {save,assets:{content:{items:{17172:{name:'口粮'}},pets:{green:{name:'小绿'},pink:{name:'咕噜噜'}}}}}, {action:a=>calls.push(a),track:(id,opts)=>calls.push([id,opts])}, {el,button:(text,run,cls)=>({...el('button',cls,text),run}),art:()=>el('canvas')});
+ const guided=box.children.find(n=>n.className==='pet-food-guided');
+ assert.equal(guided.children[0].children[0],'喂咕噜噜一份口粮');
+ assert.equal(manualFoodCandidate(save)[0],'dragon');
+ guided.children[0].run();
+ save.quests[63009].progress={'action:79019':1};box.refresh();guided.children[0].run();
+ assert.deepEqual(calls,[{type:'pet-food-feed',slot:1,petId:'friend'},[63009,{pin:false}]]);
+ save.quests[63009].claimed=true;box.refresh();assert.equal(guided.children.length,0);
+});
+
+test('the same top guide refreshes when feeding from a portrait, even if the tray is off screen',()=>{
+ const save={quests:{63009:{accepted:true}},pets:{friend:{hunger:80,speciesId:'pink'}},petFoodSlots:[{itemId:17172,count:5}]};
+ const guide=el('div','pet-food-guided');
+ const box=renderPetFood({}, {save,assets:{content:{items:{17172:{name:'口粮'}},pets:{pink:{name:'咕噜噜'}}}}}, {track(){}}, {mealGuide:guide,el,button:(text,run,cls)=>({...el('button',cls,text),run}),art:()=>el('canvas')});
+ assert.equal(box.children.some(n=>n.className==='pet-food-guided'),false);
+ assert.equal(guide.children[0].children[0],'喂咕噜噜一份口粮');
+ save.quests[63009].progress={'action:79019':1};box.refresh();
+ assert.equal(guide.children.length,1);assert.equal(guide.children[0].children[0],'喂好了，找青龙');
+});
+
 test('food slot detail translates the feed action and keeps the selected slot and pet',()=>{
  const originalDocument=globalThis.document;
  function node(tag,className='',...children){

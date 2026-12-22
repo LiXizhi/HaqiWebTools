@@ -1,5 +1,6 @@
 import { SCHOOL_NAMES } from '../../adventure_core.js';
 import { firstJourneyPresentation } from '../../first_journey_core.js';
+import {rescueOrderBar} from './view_firebird_orders.js';
 import { isTacticalPreparation } from './view_battle_presentation.js';
 import { COLORS } from '../../adventure/renderer/primitives.js';
 import { describeCard } from '../../card_description_core.js';
@@ -8,6 +9,7 @@ import { tr, setText, fill } from '../../locale_runtime.js';
 import { battleIntentText } from '../../adventure/presenters/battle_intent_text.js';
 import { createBattleRoster, updateBattleRoster } from './view_adventure_battle_status.js';
 import { guidanceCard } from './view_adventure_guidance.js';
+import { fieldHandBackup } from '../../adventure_hand_core.js';
 import { bindHandGesture } from './view_adventure_hand.js';
 import { attachStatusTooltips } from './view_adventure_status_tooltip.js';
 import { createBattleChat } from './view_battle_chat.js';
@@ -16,6 +18,7 @@ import { defeatReviewNotes, renderDungeonWatchRetry } from './view_battle_review
 import { tacticalIntentPanel } from './view_tactical_intents.js';
 import { tacticalReview } from '../../tactical_review_core.js';
 import { openingTurnGuidance } from '../../opening_turn_guidance_core.js';
+import {stormChoices, stormReport} from '../../storm_lesson_core.js';
 import { huntTurnGuidance } from '../../adventure_hunt_turn_guidance_core.js';
 import { bindResultSettlement } from './view_battle_result_action.js';
 import { bindBattleTargeting } from './view_battle_targeting.js';
@@ -28,6 +31,11 @@ import { campfireBuffDetail } from '../../campfire_cooking_core.js';
 import { PET_SYNERGY_DEFS } from '../../pet_synergy_core.js';
 import { wordCardLevelBonus } from '../../word_cards_core.js';
 import { createOpenRingCommandPopover } from './view_open_ring.js';
+import {mountRoundPlan} from './view_round_plan.js';
+import {fieldMentorPrompt} from './view_field_mentor.js';
+import {birdCourier} from '../../firebird_story_core.js';
+import {islandCue,islandReturnQuest} from '../../firebird_encounter_core.js';
+import {fieldMentorOffer,fieldMentorResult,fieldSpellTitle} from '../../field_mentor_core.js';
 import { el, button, icon, badge, spellFace } from './primitives.js';
 
 export { updateBattleRoster, updateBattlePetHint, updateBattleSpeech, battleSpeechController };
@@ -72,8 +80,15 @@ function renderBattleContent(root, model, cb) {
     const { assets, save, battle, selected, discarded = [], animating } = model;
     const hero = battle.unitsById[model.controlledUnitId] || battle.sides.near[0];
     if (battle.tacticalEncounter && root.handBattle !== battle) root.tacticalMemory = { open: false, answer: '', feedback: '' };
-    root.replaceChildren();
+    // Keep a pressed call button connected across the animation → hand repaint.
+    const plan = mountRoundPlan(root,model,cb);
+    if (plan) {
+        for (const node of Array.from(root.childNodes)) if (node!==plan) node.remove();
+    } else root.replaceChildren();
     root.className = `battle-layer visible${animating ? ' battle-playing' : ''}${battle.openWorldRing ? ' open-ring-mode' : ''}`;
+    root.classList.toggle('shadow-trial',battle.islandScene==='shadow');
+    root.classList.toggle('spark-battle',battle.islandScene==='chief'||battle.islandScene==='spell');
+    root.classList.toggle('island-duel', save.zone === 'fire' && battle.tacticalEncounter?.id === 'elite' && battle.sides.far.length === 1);
     const soundIcon = icon('sound');
     // The storybook atlas has no sound frame; keep the small speaker SVG.
     delete soundIcon.dataset.uiIcon;
@@ -185,7 +200,7 @@ function renderBattleContent(root, model, cb) {
     const status = el('div', 'cast-announcement');
     status.id = 'cast-announcement';
     status.setAttribute('aria-live', 'polite');
-    setText(status, battle.finished ? '对决结束' : animating ? '魔法正在生效…' : model.localDuo ? blockedMessage : '');
+    setText(status, animating ? '魔法正在生效…' : battle.finished ? '对决结束' : model.localDuo ? blockedMessage : '');
     status.classList.toggle('cast-blocked', !!model.localDuo && !!blockedMessage && !animating && !battle.finished);
     const quietJourney = firstJourneyPresentation(save, assets.content).quiet;
     const hand = el('div', 'battle-hand');
@@ -206,13 +221,36 @@ function renderBattleContent(root, model, cb) {
     if (root.handBattle !== battle) root.runePage = 0;
     root.runePage = Math.min(Math.max(0, root.runePage || 0), runePages - 1);
     const playerHand = model.hand ? model.hand.filter(h => !discarded.includes(h.seq)) : handVm.playerHand;
-    const visibleHand = runeCardsOpen ? runeHand.slice(root.runePage * runePageSize, root.runePage * runePageSize + runePageSize) : petCardsOpen ? petHand : playerHand;
-    const turnGuidance = model.localDuo ? null : openingTurnGuidance({ battle, hero, selected, visibleHand, discarded, animating });
+    const islandHand = !hand.hidden && !runeCardsOpen && !petCardsOpen && !model.localBattlePane &&
+        save.zone === 'fire' && save.openingJourney?.version === 1 && !save.coopRun;
+    const backup = islandHand ? fieldHandBackup(battle, playerHand, petHand) : null;
+    // The preview is hidden while a grey card is selected. Name the action
+    // that will reappear on reselect, using the same legality checks.
+    const alternative = islandHand && battle.angusHelpVersion && cb.borrow &&
+        !model.localDuo && !model.openRingUi?.humanPilot ? fieldMentorOffer(battle)?.action : null;
+    const move = alternative || backup?.badge;
+    const cardWarning = (feedback, fallback) => move && feedback?.vars?.required != null
+        ? fill('魔力点不足，需 {required} 点，现有 {available} 点。可改用「{move}」。',
+            { ...feedback.vars, move: tr(move) }).text
+        : fallback;
+    // Keep the real sequence number on both pages. Selecting, swiping and
+    // cancelling this shortcut all go through the existing pet-card rules.
+    const visibleHand = runeCardsOpen ? runeHand.slice(root.runePage * runePageSize, root.runePage * runePageSize + runePageSize)
+        : petCardsOpen ? petHand : backup?.pet ? [...playerHand, backup.hand] : playerHand;
+    const mentor = fieldMentorPrompt(model,cb);
+    root.classList.toggle('angus-offer', !!mentor && !!battle.angusHelpVersion);
+    const turnGuidance = model.localDuo || mentor ? null : openingTurnGuidance({ battle, hero, selected, visibleHand, discarded, animating,
+        ring: !!model.openRingUi?.active, planned: !!model.openRingUi?.planned });
     const huntGuidance = model.localDuo ? null : huntTurnGuidance({ save, battle, hero, selected, visibleHand, discarded, animating });
     const intentGuide = !selected && turnGuidance && handVm.intent && !battle.tacticalEncounter && !model.localBattlePane ? turnGuidance : null;
     if (!intentGuide && (turnGuidance || huntGuidance) && !selected) {
         setText(status, (turnGuidance || huntGuidance).text);
         status.classList.add('opening-turn-guidance');
+    }
+    const clue=!animating&&!selected&&!model.localDuo&&(!mentor||battle.islandScene==='tide')&&islandCue(battle);
+    if(clue){
+        setText(status,clue);
+        status.classList.add('opening-turn-guidance','island-cue');
     }
     hand.setAttribute('aria-label', tr(petCardsOpen ? '宠物卡牌' : '玩家手牌'));
     const togglePets = button(
@@ -264,7 +302,9 @@ function renderBattleContent(root, model, cb) {
         const unavailable = handVm.cardBlockedFeedback(card);
         const available = !unavailable;
         const isSelected = selected?.seq === h.seq;
-        const isGolden = !petCardsOpen && !runeCardsOpen && enchantedSet.has(h.seq);
+        const isBackup = backup?.hand.seq === h.seq;
+        const fromPet = petCardsOpen || (isBackup && backup.pet);
+        const isGolden = !fromPet && !runeCardsOpen && enchantedSet.has(h.seq);
         const node = el('div', `hand-card ${isSelected ? 'selected' : ''} ${available ? '' : 'unavailable'} ${isGolden ? 'is-enchanted-gold' : ''}`);
         node.dataset.seq = h.seq;
         node.style.zIndex = isSelected ? 30 : hand.children.length + 1;
@@ -274,18 +314,20 @@ function renderBattleContent(root, model, cb) {
             node.style.setProperty('--deal-delay', `${hand.children.length * 65}ms`);
         }
         const select = button(spellFace(assets, card, artCard, { golden: isGolden }), () => cb.select(h), 'card-select');
-        const suggested = huntGuidance?.seq === h.seq ? huntGuidance : null;
-        if (battle.tacticalEncounter || quietJourney) {
+        const example = turnGuidance?.badge && turnGuidance.seq === h.seq ? turnGuidance : null;
+        const suggested = isBackup ? backup : huntGuidance?.seq === h.seq ? huntGuidance : example;
+        if (isBackup) node.classList.add('field-backup');
+        if (battle.tacticalEncounter || quietJourney || suggested) {
             const cost = Number(card.pipcost) < 0 || Number(card.pipcost) === 114 ? 'X' : String(card.pipcost ?? 0);
             const role = suggested?.badge || (battle.tacticalEncounter ? tacticalHandRole(battle, hero, card) : null);
             if (role) select.append(el('span', 'tactical-hand-role', role));
-            if (suggested) node.classList.add('hunt-suggested-card');
+            if (suggested) node.classList.add(example || isBackup ? 'opening-example-card' : 'hunt-suggested-card');
             select.append(el('span', 'tactical-hand-caption', el('span', '', artCard.name), el('b', '', cost)));
         }
         select.disabled = animating || battle.finished;
         const selectionLabel = fill('选择{name}', { name: artCard.name }).text;
-        const unavailableReason = unavailable ? fill(unavailable.key, unavailable.vars).text : '';
-        select.setAttribute('aria-label', unavailableReason ? selectionLabel + ' — ' + unavailableReason : selectionLabel + (suggested ? '，' + suggested.badge : ''));
+        const unavailableReason = unavailable ? cardWarning(unavailable, fill(unavailable.key, unavailable.vars).text) : '';
+        select.setAttribute('aria-label', unavailableReason ? selectionLabel + ' — ' + unavailableReason : selectionLabel + (suggested ? '，' + tr(suggested.badge) : ''));
         if (unavailableReason) select.title = unavailableReason;
         select.setAttribute('aria-pressed', String(isSelected));
         const drop = button('弃牌', () => cb.discard(h.seq), 'secondary discard-button');
@@ -295,7 +337,7 @@ function renderBattleContent(root, model, cb) {
         drop.disabled = animating || battle.finished;
         const description = describeCard(card, { dataset: battle.resolved, translate: tr });
         node.title = fill('{name} · {target} · {description}', { name: artCard.name, target: description.target, description: description.summary }).text;
-        node.title += ' · ' + (runeCardsOpen ? fill('符文剩余 {count}', { count: h.count }).text : tr(petCardsOpen ? '宠物卡' : '向下拖动或右键弃牌'));
+        node.title += ' · ' + (runeCardsOpen ? fill('符文剩余 {count}', { count: h.count }).text : tr(fromPet ? '宠物卡' : '向下拖动或右键弃牌'));
         if (h.runeId) node.append(badge(fill('剩余 {count}', { count: h.count }).text));
         if (isSelected) {
             const brief = el(
@@ -312,7 +354,7 @@ function renderBattleContent(root, model, cb) {
                     }).text,
                 ),
             );
-            if (battle.tacticalEncounter && handVm.drawPileCount === 0 && !petCardsOpen && !runeCardsOpen) {
+            if (battle.tacticalEncounter && handVm.drawPileCount === 0 && !fromPet && !runeCardsOpen) {
                 brief.append(el('br'), el('small', '', tr('待抽牌已用完，弃掉后手牌会变少。')));
             }
             if (hero.wordCards?.[h.seq] && battle.wordCardScalingVersion === 1 && battle.heroLevel > 1) {
@@ -349,7 +391,7 @@ function renderBattleContent(root, model, cb) {
             detail.open = false;
             detail.addEventListener('toggle', syncToggle);
             syncToggle();
-            const chant = battle.openWorldRing && !petCardsOpen && !runeCardsOpen && available && model.openRingUi?.chantFor?.(card, h.seq);
+            const chant = battle.openWorldRing && !fromPet && !runeCardsOpen && available && model.openRingUi?.chantFor?.(card, h.seq);
             let chantBox = null;
             if (chant) {
                 const boostPct = model.openRingUi?.enchantBoostPct ?? 12;
@@ -367,7 +409,7 @@ function renderBattleContent(root, model, cb) {
             reselect.dataset.battleControl = 'reselect';
             node.append(brief);
             if (chantBox) node.append(chantBox);
-            node.append(detail, select, el('div', 'hand-focus-actions', petCardsOpen || runeCardsOpen ? null : drop, reselect));
+            node.append(detail, select, el('div', 'hand-focus-actions', fromPet || runeCardsOpen ? null : drop, reselect));
         } else {
             node.append(select);
         }
@@ -387,7 +429,7 @@ function renderBattleContent(root, model, cb) {
         toggle.disabled = battle.finished;
         sound.parentNode.insertBefore(toggle, sound);
     }
-    root.battlePetHint = battle.tacticsField ? null : createBattlePetHint(model, { el, onDismiss: cb.aiHintDismiss });
+    root.battlePetHint = battle.tacticsField || (backup && model.aiHint?.action?.pass) || mentor || islandCue(battle) || (battle.examOpening && turnGuidance) ? null : createBattlePetHint(model, { el, onDismiss: cb.aiHintDismiss });
     if (root.battlePetHint) root.append(root.battlePetHint);
     const { legalTargets, kind, canPlay, catchCard, intent } = handVm;
     const targetEnemy = button('对敌方施法', () => cb.target(legalTargets[0]?.id), 'primary');
@@ -400,7 +442,7 @@ function renderBattleContent(root, model, cb) {
         const instruction = el(
             'p',
             'battle-target-instruction',
-            blockedMessage || (turnGuidance?.text
+            cardWarning(handVm.blockedFeedback, blockedMessage) || (turnGuidance?.text
                 ? turnGuidance.text
                 : !legalTargets.length
                   ? '暂时没有可选目标。'
@@ -409,6 +451,8 @@ function renderBattleContent(root, model, cb) {
                     : '点亮着的对手出招'),
         );
         instruction.setAttribute('role', 'status');
+        if (move && handVm.blockedFeedback?.vars?.required != null) instruction.dataset.alternative = '1';
+        if (turnGuidance && battle.openingCooperationVersion === 1) instruction.dataset.cooperation = '1';
         const chosen = hand.querySelector('.hand-card.selected');
         if (chosen) chosen.insertBefore(instruction, chosen.querySelector('.card-select'));
         root.classList.add('has-selected-card');
@@ -426,7 +470,7 @@ function renderBattleContent(root, model, cb) {
             sendCommand: id => cb.openRingCommand?.(id),
             toggleVoice: () => cb.openRingToggleVoice?.(),
             callAlly: () => cb.openRingCallAlly?.(),
-        }, { disabled: chatDisabled });
+        }, { disabled: chatDisabled, cooperation: battle.openingCooperationVersion === 1 });
     } else if (cb.battleChat && (!quietJourney || battle.sides.near.length > 1)) {
         chat = createBattleChat({
             el, button, onSend: cb.battleChat, battle, cards: assets.dataset.cards,
@@ -455,6 +499,7 @@ function renderBattleContent(root, model, cb) {
         colors: COLORS,
     };
     const foes = createBattleRoster(battle, 'far', rosterOptions);
+    if (battle.fieldEncounter && battle.sides.far.length>1) foes.roster.classList.add('field-formation');
     const allies = createBattleRoster(battle, 'near', rosterOptions);
     root.battleStatusEntries = [...foes.entries, ...allies.entries];
     updateBattleRoster(root.battleStatusEntries, model.presentation);
@@ -523,6 +568,10 @@ function renderBattleContent(root, model, cb) {
         hand.hidden = true;
     }
     root.append(top, canvas, status, ...(model.localBattleShared ? [] : [hand]), bottom);
+    if (mentor) {
+        root.append(mentor);
+        root.battleHintObstacles.push(mentor);
+    }
     if (battle.tacticalEncounter && !animating && !battle.finished) {
         top.append(tacticalIntentPanel(model, cb, root.tacticalMemory));
     } else if (intent && !animating && !battle.finished && !model.localBattlePane) {
@@ -543,24 +592,56 @@ function renderBattleContent(root, model, cb) {
         const intentText = battleIntentText(intent);
         const heading = el('small', '', battle.tacticsField ? '茜茜 · 边打边试' : '对手这一回合');
         const caption = el('span', '', ...(intentGuide ? [] : [heading]), el('strong', '', intentText.label));
-        if (intentGuide) caption.append(el('small', 'opening-turn-guidance', intentGuide.text));
+        if (intentGuide) {
+            const hint = el('small', 'opening-turn-guidance', intentGuide.text);
+            if (battle.openingCooperationVersion === 1) hint.dataset.cooperation = '1';
+            caption.append(hint);
+        }
         if (intentText.next) caption.append(el('small', '', intentText.next));
         const notice = el('aside', 'opening-enemy-intent intent-' + intent.kind, ...(icon ? [icon] : []), caption);
+        const storm = !model.localDuo && !selected && model.openRingUi?.active && !model.openRingUi.humanPilot && stormChoices(battle);
+        if (storm) {
+            const order = model.openRingUi.activeIntent;
+            const choice = (id, label) => {
+                const item = button(label,()=>cb.stormOrder(order === id ? null : id),'secondary');
+                item.setAttribute('aria-pressed', String(order === id));
+                return item;
+            };
+            const strike = choice('focus',storm.canAttack ? '一起抢攻' : '暂无攻击牌');
+            strike.disabled = !storm.canAttack;
+            const help = choice('cover',storm.cover);
+            notice.append(el('div','storm-choice',strike,help));
+            caption.replaceChildren(el('strong','',intentText.label),el('small','storm-instruction',
+                order === 'cover' ? '伙伴这轮只支援。轮到你出牌。' :
+                order === 'focus' ? '伙伴会跟你抢攻。选张牌吧。' :
+                battle.turn % 3 === 2 ? '下轮重击！这轮怎么配合？' : '可以先分工，再选自己的牌。'));
+        }
         if (turnGuidance) notice.setAttribute('data-training', '');
-        if (!battle.tacticsField) {
+        if (!battle.tacticsField && !storm) {
             const details = el('details', 'intent-detail', el('summary', '', '查看行动分工'), el('p', '', intentText.detail));
             notice.append(details);
             notice.title = intentText.detail;
         }
         notice.setAttribute('role', 'status');
-        notice.setAttribute('aria-label', [intentText.label, intentGuide?.text, intentText.next].filter(Boolean).join(' '));
+        notice.setAttribute('aria-label', [intentText.label, intentGuide && tr(intentGuide.text), intentText.next].filter(Boolean).join(' '));
         top.append(notice);
     }
+    if(!animating&&!selected&&!battle.finished&&!model.localDuo&&!model.localBattlePane&&model.openRingUi?.rescue){
+        const anchor=top.querySelector('.tactical-intent-panel')||top;
+        anchor.append(rescueOrderBar(model.openRingUi,cb));
+    }
     // Speech must leave the round controls and targeting surface usable.
+    // Intent panels extend below the heading. Reserve their actual rectangles
+    // after the orders are attached, including when the details are expanded.
+    const intentPanels = Array.from(top.querySelectorAll('.tactical-intent-panel, .opening-enemy-intent, .rescue-order'));
+    if (plan) intentPanels.push(plan);
+    root.battleHintObstacles.push(...intentPanels);
+    root.squadReply = null;
+    root.squadObstacles = [...root.battleStatusEntries.map(entry=>entry.node),activeBuffBar,top.querySelector('.battle-heading-actions'),hand,bottom,mentor,status];
     root.battleSpeechObstacles = training
-        ? [foes.roster, top.querySelector('.battle-heading-actions'), top.querySelector('.opening-enemy-intent'), hand, bottom].filter(Boolean)
-        : [];
-    if (!battle.tacticsField && !model.aiHintsMuted) renderCompanionGuide(root, model, cb, { battle: true, state: guideState });
+        ? [foes.roster, top.querySelector('.battle-heading-actions'), ...intentPanels, hand, bottom, mentor].filter(Boolean)
+        : intentPanels;
+    if (!battle.tacticsField && !model.aiHintsMuted && !mentor) renderCompanionGuide(root, model, cb, { battle: true, state: guideState });
     attachStatusTooltips(root, canvas);
     root.oncontextmenu = e => {
         if (petCardsOpen || runeCardsOpen || animating || battle.finished || e.pointerType === 'touch' || !matchMedia('(pointer:fine)').matches) return;
@@ -582,8 +663,13 @@ function renderBattleContent(root, model, cb) {
                   discard: petCardsOpen || runeCardsOpen || animating || battle.finished ? null : cb.discard,
               });
     const layout = () => {
+        if (plan) root.style.setProperty('--plan-height', (plan.offsetHeight+12)+'px');
         const footer = bottom.offsetHeight + (parseFloat(getComputedStyle(bottom).bottom) || 0) + 12;
         if (!selected) hand.style.bottom = `${footer}px`;
+        if (mentor) {
+            const besideHand = root.classList.contains('angus-offer') && matchMedia('(min-width:481px) and (max-height:450px)').matches;
+            mentor.style.bottom = (besideHand ? footer : footer + hand.offsetHeight + 3) + 'px';
+        }
         // The hand is hidden during open-ring playback. Use that space for
         // the cast result, leaving the top of the ring for partner dialogue.
         if (battle.openWorldRing && animating) {
@@ -592,7 +678,7 @@ function renderBattleContent(root, model, cb) {
         } else status.style.top = `${top.offsetTop + top.offsetHeight + 8}px`;
     };
     root.battleLayoutObserver = new ResizeObserver(layout);
-    for (const node of [root, top, hand, bottom, status]) root.battleLayoutObserver.observe(node);
+    for (const node of [root, top, hand, bottom, status, plan].filter(Boolean)) root.battleLayoutObserver.observe(node);
     layout();
     if (oldHand) animateHandSelection(hand, oldHand, oldSelected, String(selected.seq));
     const log = el(
@@ -661,35 +747,57 @@ function renderBattleContent(root, model, cb) {
             )
             : null;
         const finishLabel = resultVm.huntFeedback ? (won ? '收下奖励 · 查看猎印' : '休整后再挑战') : battle.redMushroom ? '返回红蘑菇赛场' : won ? (resultVm.rewardExhausted ? '结束战斗' : towerContinueBtn ? '返回塔内地图' : '收下奖励') : save.zone === 'camp' ? '返回营地' : '离开战斗';
-        const finishControl = button(finishLabel, null, towerContinueBtn ? 'secondary' : 'primary');
+        const returnId=won&&!model.localDuo&&cb.finishAndTrack&&!resultVm.droppedItems?.length&&islandReturnQuest(battle.islandScene);
+        const handIn=returnId&&model.assets.content.catalogQuests?.byId[returnId];
+        const npc=handIn&&model.assets.content.npcs?.[handIn.endNpc]?.name;
+        const finishControl = button(finishLabel, null, towerContinueBtn||npc ? 'secondary' : 'primary');
         const finishError = el('p', 'battle-result-error');
         finishError.setAttribute('role', 'alert');
         bindResultSettlement(finishControl, cb.finish, setText, () => setText(finishError, '结算暂未完成，请重试。'), () => { finishError.textContent = ''; });
+        let actions=finishControl;
+        if(npc){
+            const courier=birdCourier(save,returnId,handIn.endNpc);
+            const follow=button(courier?fill('收下，请{name}传话',{name:courier.name}).text:fill('收下，去找{name}',{name:npc}).text,null,'primary island-return');
+            bindResultSettlement(follow, cb.finishAndTrack, setText, () => setText(finishError, '结算暂未完成，请重试。'), () => { finishError.textContent = ''; });
+            actions=el('div','island-return-actions',finishControl,follow);
+        }
         const result = el(
             'div',
             'result-card',
             el('p', 'eyebrow', won ? '对决胜利' : '继续加油'),
-            el('h2', '', won ? '我们赢了！' : '休息一下，再来挑战'),
+            el('h2', '', battle.chiefFreed ? '救下首领了！' : won ? '我们赢了！' : '休息一下，再来挑战'),
             rewardLine,
             ...(won && resultVm.droppedItems?.length
                 ? [el('p', 'battle-loot-line', fill('战利品掉落：{drops}', { drops: resultVm.droppedItems.map(d => `${tr(d.name)}×${d.count}`).join(' · ') }).text)]
                 : []),
             towerContinueBtn,
             finishError,
-            finishControl,
+            actions,
         );
         root.append(result);
+        const fieldNote = fieldMentorResult(battle);
+        if(battle.islandResult)result.insertBefore(el('p','team-receipt island-receipt',battle.islandResult),result.lastChild);
+        if (fieldNote) result.insertBefore(el('p','team-receipt field-note',fieldNote), result.lastChild);
         if(resultVm.huntFeedback){
             const {title,body,steps,footnote}=resultVm.huntFeedback;
             result.insertBefore(guidanceCard({eyebrow:'余烬讨伐',title,body,steps,footnote}),result.lastChild);
         }
         const scoutResult = training && battle.monsterTemplates?.some(m => m.openingTrainingVersion);
         const quickWin = scoutResult && won && !resultVm.firstMilestones.length;
+        const cooperation = battle.openingCooperationVersion === 1 && !model.localDuo;
+        if ((quickWin || cooperation) && resultVm.openingCard) {
+            const newCard = assets.dataset.cards[resultVm.openingCard]?.name;
+            const borrowed = cooperation && battle.openWorldRing && hero.deckSeq.includes(resultVm.openingCard);
+            if (newCard) rewardLine.append(' · ', fill(borrowed ? '收下后永久获得试用牌「{card}」' : '新卡 · {card}', { card: tr(newCard) }).text);
+        }
+        const report = stormReport(battle);
+        if (report) result.insertBefore(el('p','team-receipt opening-cooperation-result',report), result.lastChild);
+        if (cooperation && resultVm.openingTeam) {
+            result.insertBefore(el('p', 'team-receipt opening-cooperation-result', resultVm.openingTeam), result.lastChild);
+        }
         if (quickWin) {
             result.classList.add('training-win');
-            const newCard = assets.dataset.cards[resultVm.openingCard]?.name;
-            if (newCard) rewardLine.append(' · ', fill('新卡 · {card}', { card: tr(newCard) }).text);
-            if (resultVm.openingGuidance && resultVm.openingTeam) {
+            if (!cooperation && resultVm.openingGuidance && resultVm.openingTeam) {
                 result.insertBefore(el('p', 'team-receipt', tr(resultVm.openingTeam)), result.lastChild);
             }
             if (resultVm.tacticsReport.length) {
@@ -760,7 +868,7 @@ function renderBattleContent(root, model, cb) {
             }
         }
         if (quickWin) {
-            const heading = resultVm.openingGuidance?.title || resultVm.openingTeam;
+            const heading = resultVm.openingGuidance?.title || (!cooperation && resultVm.openingTeam);
             if (heading) result.querySelector('h2').textContent = tr(heading);
             if (resultVm.openingGuidance) result.insertBefore(el('p', 'training-next', tr(resultVm.openingGuidance.body)), result.lastChild);
         }
@@ -775,7 +883,7 @@ function renderBattleContent(root, model, cb) {
         // Keep settlement reachable while long guidance, loot and reviews scroll.
         const content = el('div', 'battle-result-content');
         for (const child of [...result.children]) {
-            if (child !== finishControl && child !== finishError) content.append(child);
+            if (child !== actions && child !== finishError) content.append(child);
         }
         result.insertBefore(content, finishError);
         result.classList.add('result-with-action');
@@ -852,7 +960,7 @@ export function eventLabel(e, battle, assets, pilot = null) {
     const name = id => pilot && id === pilot.id ? pilot.profile.name : battle.unitsById[id]?.name || '';
     const caster = name(e.caster);
     const target = name(e.target);
-    const card = e.wordCardText || assets.dataset.cards[e.card]?.name || '';
+    const card = fieldSpellTitle(battle,e) || assets.dataset.cards[e.card]?.name || '';
     if (e.type === 'tactic_phase') return fill('第二阶段 · {caster} 开始组合施法', { caster }).text;
     if (e.type === 'tactic_prepare_guard') return fill('{caster} 升起蓄力护盾 · 可用小攻击先破盾', { caster }).text;
     if (e.type === 'tactic_counter_window') {
@@ -910,7 +1018,7 @@ export function syncBattleFrame({ battleRoot, renderer, battle, save, content, n
     if (canvas && renderer) {
         canvas.battlePositions = renderer.renderBattle(canvas, battle, save, now, presentation, openRingOverlay);
         updateBattlePetHint(battleRoot, battle, save, content, canvas);
-        updateBattleSpeech(battleRoot, battle, canvas, now, speechEvent);
+        updateBattleSpeech(battleRoot, battle, canvas, now, speechEvent, openRingOverlay?.squadLine);
     }
     return canvas;
 }

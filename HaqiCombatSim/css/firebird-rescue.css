@@ -1,0 +1,216 @@
+/* Keep the island visible around the little riverside scene. */
+.overlay.visible.nest-layer{display:flex;align-items:flex-end;padding:10px 10px max(5vh,env(safe-area-inset-bottom));background:linear-gradient(transparent 25%,#30101e66);backdrop-filter:none}
+.nest-box{width:min(485px,100%);max-height:100%;overflow:auto;background:linear-gradient(#ffe7ae,#fff4d7);border:2px solid #844831;outline:2px solid #ffdda0;border-radius:22px;padding:12px 16px;color:#492815;box-shadow:0 10px 40px #3d181b88;line-height:1.4;box-sizing:border-box}
+.nest-box header,.nest-actions,.nest-targets,.nest-steps,.nest-birds{display:flex;align-items:center;gap:8px;justify-content:center}
+.overlay.visible.nest-layer{height:min(100%,100dvh);bottom:auto}
+.nest-box h2{flex:1;font-size:17px;margin:0;font-weight:850;letter-spacing:.02em;color:#642d1b}
+.nest-count{background:#753d2a;border-radius:20px;color:#ffefb2;font-size:13px;font-weight:800;padding:3px 9px}
+.nest-box .wind-icon,.nest-box .nest-print{display:block;width:32px;height:32px;line-height:0}
+.nest-box button,.rescue-order button{cursor:pointer;touch-action:manipulation;font:inherit}
+.nest-box :is(.nest-later,.nest-again,.nest-skip){border:0;background:transparent;color:#7c432c;box-shadow:none;font-size:14px;min-height:36px;padding:3px 7px;text-decoration:underline;text-underline-offset:3px}
+.nest-box .nest-skip{display:block;margin:4px auto -4px;font-size:12px}
+.nest-land{position:relative;isolation:isolate;overflow:hidden;margin:8px 0;border-radius:14px;box-shadow:inset 0 0 0 2px #652d2c38;background:radial-gradient(circle at 79% 38%,#ffed97 0 18px,transparent 19px),linear-gradient(#d26956,#fbb45e 58%,#ad5030);height:98px}
+.nest-land::before,.nest-land::after{content:"";position:absolute;inset:0;z-index:-1;background:#ac5151;clip-path:polygon(0 41%,10% 18%,16% 32%,25% 0,44% 54%,61% 41%,68% 62%,95% 26%,100% 32%,100% 100%,0 100%)}
+.nest-land::after{background:linear-gradient(#461b34,#61303b);clip-path:polygon(0 54%,23% 81%,55% 67%,68% 75%,87% 45%,100% 34%,100% 100%,0 100%)}
+.nest-birds{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);transition:left .3s,bottom .3s;pointer-events:none}
+.nest-birds .wind-icon{width:52px;height:52px;filter:drop-shadow(0 3px 0 #3a1f2e44);animation:nest-hop 1.6s ease-in-out infinite alternate}
+.nest-birds .wind-icon + .wind-icon{animation-delay:-1.2s;scale:-1 1;filter:hue-rotate(-28deg)}
+.nest-box[data-scene=offer] .nest-birds{gap:45px;opacity:.78}
+.nest-box[data-scene=gate] .nest-land{display:flex;align-items:center;background:radial-gradient(circle at 51% 29%,#ffeda3 0 14px,transparent 15px),linear-gradient(#344b80,#cc7992 80%,#efa260)}
+.nest-box[data-scene=investigate] .nest-land{background:radial-gradient(ellipse at 50% 0,#e7e69b,transparent 56%),linear-gradient(#539698,#284946)}
+.nest-box[data-scene=investigate] .nest-land:before,.nest-box[data-scene=investigate] .nest-land:after{clip-path:none;background:radial-gradient(ellipse at 0 16%,#18493b 0 27%,transparent 28%),radial-gradient(ellipse at 18% 60%,#447941 0 23%,transparent 24%),radial-gradient(ellipse at 0 100%,#164639 0 36%,transparent 37%);transition:translate .4s ease}
+.nest-box[data-scene=investigate] .nest-land:after{scale:-1 1}
+.nest-box .uncovered .nest-birds{left:32%}
+.nest-box .uncovered:before{translate:-14%}
+.nest-box .uncovered:after{translate:14%}
+.nest-box .iron-wings{position:absolute;left:61%;top:8%;width:58px;height:85%;display:grid;align-items:center;filter:drop-shadow(1px 2px 3px #243c31);animation:nest-hop .6s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.nest-box .iron-wings{animation:none}}
+.nest-land .scout-sign{flex:1;display:grid;justify-items:center;color:#fff9e1;font-size:13px;line-height:1.35}
+.scout-sign b{padding:2px 10px;border-radius:12px;background:#361934e6}
+.scout-sign .wind-icon,.battle-layer .field-mentor[data-bird] .wind-icon{display:block;width:46px;height:46px;flex:none;filter:drop-shadow(0 3px 0 #44172f4d)}
+.scout-sign:last-child .wind-icon{scale:-1 1}
+[data-bird=call] .wind-icon,.battle-layer .field-mentor[data-bird=call] .wind-icon{filter:hue-rotate(-28deg) drop-shadow(0 3px 0 #44172f4d)}
+@media(max-height:480px){.scout-sign .wind-icon,.battle-layer .field-mentor[data-bird] .wind-icon{width:34px;height:34px}}
+.nest-box:is([data-scene=tracks],[data-scene=call],[data-scene=guide],[data-scene=rope]) .nest-land{height:157px}
+.nest-box[data-scene=call] .nest-land{background:linear-gradient(#37325c,#ac6373)}
+.nest-box[data-scene=guide] .nest-land{background:linear-gradient(#7f4734,#ff8141 70%,#ffcb62)}
+.nest-steps{position:absolute;inset:10px 0 auto}
+.nest-steps i{height:6px;background:#62253299;border:1px solid #ffedb477;flex:0 0 13%;border-radius:6px}
+.nest-steps i.lit{background:#ffef83;box-shadow:0 0 6px #ffcf42}
+.nest-birds[style]{left:calc(12% + var(--progress)*76%);bottom:49%}
+.nest-box[data-scene=rope] .nest-birds{left:50%;bottom:calc(5% + var(--progress)*49%);border-bottom:7px solid #ffc161;border-radius:30px}
+.nest-box[data-scene=rope] .nest-birds::before,.nest-box[data-scene=rope] .nest-birds::after{content:"";width:4px;height:160px;background:repeating-linear-gradient(45deg,#fed290 0 3px,#ba7640 3px 5px);position:absolute;bottom:6px;left:0;rotate:-10deg;transform-origin:bottom;z-index:-1}
+.nest-box[data-scene=rope] .nest-birds::after{left:auto;right:0;rotate:10deg}
+.nest-box .nest-knot{font-size:26px;line-height:1}
+.wind-bird[data-first=call] .wind-icon:first-child,.wind-bird[data-first=tracks] .wind-icon:nth-child(2){filter:hue-rotate(-28deg)}
+.wind-bird[data-first] .wind-icon:nth-child(2){position:absolute;top:14px;left:-117px;scale:-1 1}
+.nest-box .nest-steam{color:#ad391b;font-size:28px;line-height:1;rotate:-90deg}
+.nest-targets{position:absolute;inset:auto 0 10px;gap:clamp(12px,4vw,32px)}
+.nest-box[data-scene=rope] .nest-targets{justify-content:space-around}
+.nest-box button.nest-target{width:62px;min-height:54px;padding:4px;border:2px solid #c58a4a;background:linear-gradient(#ffe2a1,#edb365);color:#74371c;border-radius:45%;display:grid;place-content:center;box-shadow:0 4px #8d4c35;font-size:18px;font-weight:800}
+.nest-box[data-scene=call] button.nest-target{color:#ffecc6;background:#483559;border-color:#c18e7b}
+.nest-box button.nest-target.lit{border-color:white;color:#5f391e;background:#ffe35c;box-shadow:0 0 20px #ffe977;transform:translateY(-4px)}
+.nest-box button.nest-target.miss{opacity:.55}
+.nest-box button.nest-target:active{transform:translateY(2px)}
+.nest-line{text-align:center;margin:10px auto;font-size:15px;font-weight:650}
+.nest-phrase{display:grid;gap:3px;line-height:1.25;text-align:center}
+.nest-phrase strong{font-size:16px}
+.nest-phrase small{font-size:13px}
+.nest-box button:is(.nest-reply,.nest-next){flex:1;min-height:47px;padding:10px 5px;border:1px solid #124736;box-shadow:inset 0 1px #ffffff7d,0 3px #124736;color:white;background:linear-gradient(#29886c,#1d6856);border-radius:12px;font-weight:750}
+.nest-box button.nest-reply+button.nest-reply{background:linear-gradient(#5074aa,#355687);border-color:#293757;box-shadow:inset 0 1px #ffffff7d,0 3px #293757}
+.nest-box button:is(.nest-reply,.nest-next):hover{filter:brightness(1.12)}
+.nest-success .nest-birds[style]{left:50%;bottom:30%}
+.nest-success .nest-birds .wind-icon{width:70px;height:70px}
+@keyframes nest-hop{to{translate:0 -5px}}
+.battle-layer .rescue-order{position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:5px;padding:4px 6px;background:#362532ed;color:#fff4c9;border-radius:15px;box-shadow:0 3px 10px #1a131c4d;pointer-events:auto;width:max-content;max-width:94vw;font-size:13px}
+.rescue-order>span{max-width:7em;padding:0 4px;line-height:1.3}
+.battle-layer .tactical-intent-panel .rescue-order{top:calc(100% + 5px)}
+.tactical-intent-details[open]~.rescue-order{display:none}
+.rescue-order button{padding:4px 10px;display:grid;place-items:center;gap:2px;min-height:43px;line-height:1.15;background:#fff2cf;color:#59351f;border:1px solid #c08c54;border-radius:11px;box-shadow:none}
+.rescue-order button[aria-pressed=true]{background:#287161;border-color:#fbe294;color:white}
+.rescue-order button small{color:inherit;font-size:11px}
+@media(max-width:500px){.battle-layer .rescue-order{font-size:11.5px;top:58px}.rescue-order button{padding:4px 6px}}
+@media(max-height:480px){.overlay.visible.nest-layer{padding:7px}.nest-box{padding:6px 10px}.nest-box .nest-land{height:62px;margin:3px auto}.nest-box:is([data-scene=tracks],[data-scene=call],[data-scene=guide],[data-scene=rope]) .nest-land{height:123px}.nest-box .nest-line{margin:6px auto}.nest-birds .wind-icon{width:38px;height:38px}.nest-steps{top:4px}.nest-box button.nest-target{min-height:45px}}
+@media(prefers-reduced-motion:reduce){.nest-birds .wind-icon{animation:none}.nest-birds{transition:none}}
+
+/* The chief has a second target and an order. Keep both portraits,
+   the order and its target clue readable at the same time. */
+.battle-layer .battle-heading>.chief-order{top:0;left:53%}
+.chief-order>span{max-width:8em}
+@media(min-width:651px) and (max-width:990px){
+    .battle-layer .battle-heading>.chief-order{left:auto;right:0;top:45px;transform:none}
+    .battle-layer .battle-heading:has(>.chief-order){min-height:98px}
+}
+@media(max-width:650px){
+    .battle-layer .battle-heading>.chief-order{left:0;top:-5px;transform:none;padding:2px 4px;font-size:12px}
+    .battle-layer .chief-order button{padding-inline:6px;min-height:42px}
+}
+@media(max-width:480px){
+    .battle-layer .battle-heading>.chief-order{left:auto;right:0;top:55px;flex-direction:column;padding:7px;max-width:34vw;text-align:center}
+    .battle-layer .battle-heading:has(>.chief-order)>div:first-child{max-width:calc(100% - 124px)}
+}
+/* A short screen has room for two rows above the hand. Keep the two
+   target buttons in the first row and the clue beside the call below. */
+@media(max-height:450px) and (min-width:481px){
+    .battle-layer.open-ring-mode.spark-battle .battle-heading{top:5px;left:8px;right:8px;flex-direction:row;min-height:0;gap:4px}
+    .spark-battle .battle-roster-heading>div:first-child{max-width:51%;width:auto}
+    .battle-layer.open-ring-mode.spark-battle .roster-far .combatant-status{flex:0 1 48%;padding:3px 5px;min-height:46px}
+    .spark-battle .combatant-heading small,.spark-battle .combatant-effects{display:none}
+    .spark-battle .combatant-heading{margin-bottom:2px}
+    .battle-layer.open-ring-mode.spark-battle .combatant-school{width:23px;height:23px;flex-basis:23px}
+    .battle-layer.open-ring-mode.spark-battle .battle-heading-actions{gap:3px;max-width:none}
+    .battle-layer.open-ring-mode.spark-battle .battle-heading>.chief-order{top:calc(100% + 4px);left:auto;right:0;transform:none;padding:2px 4px;font-size:12px}
+    .battle-layer.spark-battle:has(.chief-order) .cast-announcement.island-cue{left:10px;transform:none;max-width:52%;font-size:12px;padding-inline:8px}
+    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel) .battle-controls.battle-roster-controls{left:5px;right:5px;bottom:5px;grid-template-columns:minmax(0,1fr) auto auto;gap:4px}
+    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel) .battle-controls .battle-party-controls{grid-column:2}
+    .battle-layer:is(.spark-battle,.island-duel) .battle-controls>.companion-guide.in-battle{grid-column:3}
+    .battle-layer:is(.spark-battle,.island-duel) .companion-guide-toggle .companion-guide-preview{display:none}
+    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel) .roster-near .combatant-status.is-self{width:116px;flex-basis:116px;padding:3px 5px}
+    .battle-layer:is(.spark-battle,.island-duel) .battle-hand-actions{gap:3px}
+    .battle-layer:is(.spark-battle,.island-duel) .battle-hand-actions :is(button,summary){min-width:44px;padding-inline:6px;font-size:12px}
+    .battle-layer.open-ring-mode.island-duel .battle-heading{top:5px;left:8px;right:8px;min-height:0;flex-direction:row}
+    .battle-layer.open-ring-mode.island-duel .tactical-intent-panel{top:100%;max-width:57vw}
+    .battle-layer.open-ring-mode.island-duel .combatant-school{width:23px;height:23px;flex-basis:23px}
+    .battle-layer.open-ring-mode.island-duel .roster-far .combatant-status{padding:3px 5px}
+    .battle-layer.open-ring-mode.island-duel .battle-heading-actions{max-width:none;gap:3px;align-self:flex-start}
+}
+@media(min-width:481px) and (max-width:650px) and (max-height:450px){
+    .battle-layer.open-ring-mode.island-duel .tactical-intent-panel{top:42px;left:auto;right:0;transform:none;max-width:55vw}
+    .battle-layer.open-ring-mode.island-duel.has-selected-card .tactical-intent-panel{max-width:36vw}
+    .battle-layer.open-ring-mode.island-duel .battle-hand-actions{flex-wrap:nowrap}
+    .battle-layer.open-ring-mode.island-duel .battle-hand-actions button{font-size:12px;padding-inline:4px;white-space:normal}
+    .battle-layer.open-ring-mode.island-duel .battle-hand:not(.hand-focused){--hand-width:clamp(62px,20dvh,72px)}
+}
+@media(max-width:375px) and (min-height:451px) and (max-height:645px){
+    .battle-layer.open-ring-mode.spark-battle .roster-far .combatant-status{padding:3px 5px}
+    .battle-layer.open-ring-mode.spark-battle .roster-far .combatant-school{width:22px;height:22px;flex-basis:22px}
+    .battle-layer.open-ring-mode.spark-battle .battle-controls{bottom:4px}
+    .battle-layer.open-ring-mode.spark-battle .battle-heading{top:5px}
+    .battle-layer.spark-battle .cast-announcement.island-cue{padding:2px 7px;font-size:11px}
+}
+.island-return-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;flex-shrink:0}
+.island-return-actions button{margin:0}
+
+/* Leave space for all three rows of cards and the enemy's next move. */
+@media(max-width:540px) and (max-height:680px) and (orientation:portrait){
+    .battle-layer.open-ring-mode.island-duel .battle-heading{top:6px;left:8px;right:8px;gap:3px}
+    .battle-layer.open-ring-mode.island-duel .tactical-intent-panel{font-size:12px;margin-top:2px;padding:3px 8px}
+    .battle-layer.open-ring-mode.island-duel .roster-far .combatant-status{padding:3px 5px}
+    .battle-layer.open-ring-mode.island-duel:not(.has-selected-card) .battle-controls{
+        left:5px;right:5px;bottom:5px;grid-template-columns:1fr auto;gap:4px;
+    }
+    .battle-layer.island-duel .battle-actions{grid-column:1/-1}
+    .battle-layer.island-duel .tactical-hand:not(.hand-focused):has(> :nth-child(7)) .card-select{height:clamp(44px,7.6dvh,49px)}
+    .battle-layer.island-duel .battle-hand-actions{flex-wrap:wrap;gap:3px;max-width:calc(100vw - 14px)}
+    .battle-layer.island-duel .battle-hand-actions :is(button,summary){min-width:44px;font-size:12px;white-space:normal;padding-inline:4px}
+    .battle-layer.island-duel .battle-controls>.companion-guide.in-battle{grid-column:2}
+    .battle-layer.island-duel .companion-guide-toggle .companion-guide-preview{display:none}
+}
+
+@media(min-width:481px) and (max-height:450px){
+    /* Keep the help prompt beside the remaining cards, below the intent. */
+    .battle-layer.open-ring-mode.angus-offer .battle-hand:not(.hand-focused){
+        left:auto;right:8px;transform:none;width:53%;max-width:53%;padding-inline:0;
+    }
+    .battle-layer.open-ring-mode.angus-offer .field-mentor{
+        left:6px;transform:none;max-width:42%;padding:5px 7px;gap:5px;flex-wrap:wrap;justify-content:center;
+    }
+    .battle-layer.angus-offer .field-mentor .field-tip{flex:1 0 120px;font-size:12px}
+    .battle-layer.angus-offer .field-mentor .field-actions{margin-left:auto}
+    .battle-layer.angus-offer .field-mentor .field-actions button{font-size:12px;padding-inline:9px}
+    .battle-layer.angus-offer .field-mentor .art{width:32px!important;height:32px!important}
+}
+
+/* Open rings hide ordinary targeting prompts. An unplayable selected card
+   hides the very alternative the player needs to see, so name it here. */
+.battle-layer.open-ring-mode .hand-focused .hand-card.selected .battle-target-instruction[data-alternative]{
+    display:block!important;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+    width:max-content;max-width:min(300px,84vw);font-weight:600;font-size:13px;line-height:1.35;
+    padding:6px 9px;border:1px solid #dfbf72;box-shadow:0 2px 6px #102c3a38;text-wrap:balance;
+}
+/* Put the explanation beside the selected card. The area above it belongs
+   to the two locked intents and the party's counter bonus. */
+@media (orientation:landscape) and (min-width:481px) and (max-height:540px) {
+    .battle-layer.open-ring-mode .hand-focused .hand-card.selected .battle-target-instruction[data-alternative]{
+        left:calc(100% + 10px);top:60%;transform:translateY(-50%);bottom:auto;
+        max-width:min(254px,calc(50vw - 92px));font-size:12px;padding:6px 8px;
+    }
+}
+
+.battle-layer.angus-offer .field-mentor.puppet-tactics{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;max-width:min(610px,95%);
+}
+.battle-layer.angus-offer .puppet-tactics .field-actions button[data-move]{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    min-width:0;text-align:center;white-space:normal;line-height:1.12;overflow-wrap:anywhere;
+}
+.puppet-tactics .field-actions [data-move] small{font-size:11px;color:#fff5ca;font-weight:500;line-height:1.15}
+.battle-layer.angus-offer .puppet-tactics .field-actions button[data-school=ice]{background:#255d89}
+.battle-layer.angus-offer .puppet-tactics .field-actions button[data-school=death]{background:#794581}
+.battle-layer.angus-offer .puppet-tactics .field-actions button[data-move=Fire_SingleAttack_Level6_low_level]{background:#914022}
+@media(max-width:740px), (max-height:450px) {
+    .battle-layer.angus-offer .field-mentor.puppet-tactics{
+        grid-template-columns:auto minmax(0,1fr);gap:4px 6px;max-width:min(348px,96%);padding:5px 7px;
+    }
+    .puppet-tactics .field-tip{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline}
+    .battle-layer.angus-offer .puppet-tactics .field-actions{
+        grid-column:1/-1;align-self:stretch;justify-self:stretch;margin:0;gap:4px;flex-direction:row;
+    }
+    .battle-layer.angus-offer .puppet-tactics .field-actions button{flex:1;min-width:0;max-width:none;padding:4px;font-size:12px;min-height:40px}
+}
+@media(min-width:481px) and (max-height:450px){
+    .battle-layer.open-ring-mode.angus-offer .field-mentor.puppet-tactics{width:42%;max-width:326px}
+}
+
+/* Long translations can take three lines. Keep the counter and its
+   disclosure together, and use the free side opposite the intent. */
+@media (max-width:650px) and (max-height:450px), (max-width:375px) and (max-height:645px) {
+    .battle-layer.open-ring-mode.island-duel .tactical-counter-ready{margin:2px 0;line-height:1.2}
+    .battle-layer.open-ring-mode.island-duel .tactical-intent-details summary{line-height:1.2;padding-block:2px}
+}
+@media (min-width:481px) and (max-width:650px) and (max-height:450px) {
+    .battle-layer.open-ring-mode.island-duel .hand-focused .hand-card.selected .battle-target-instruction[data-alternative]{
+        left:auto;right:calc(100% + 10px);
+    }
+    .battle-layer.open-ring-mode.angus-offer .battle-hand:not(.hand-focused){--hand-width:clamp(54px,18dvh,72px);padding-top:4px}
+}

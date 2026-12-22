@@ -1,3 +1,4 @@
+import {drawControlSpark} from './control_spark.js';
 import { createCameraZoom } from '../../adventure_camera_core.js';
 import { catalogStatSnapshot } from '../../adventure_core.js';
 import { createEarthEnvironmentPainter } from '../../earth/adventure_earth_environment.js';
@@ -104,7 +105,8 @@ export function createRenderer(canvas, assets) {
         c.save();
         c.translate(x, y);
         c.scale(pose?.facing || 1, 1);
-        if (!assets.drawMonster?.(c, m, -52 * scale, -104 * scale + bob, 104 * scale, 104 * scale)) {
+        if(m?.controlSpark)drawControlSpark(c,reducedMotion.matches?0:t,scale,pose?.shell);
+        else if (!assets.drawMonster?.(c, m, -52 * scale, -104 * scale + bob, 104 * scale, 104 * scale)) {
             creature(c, m?.id || 'water-bubble', 0, bob, t, scale, false);
         }
         c.restore();

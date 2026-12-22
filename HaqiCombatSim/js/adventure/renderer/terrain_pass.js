@@ -1,4 +1,5 @@
 import { alignCameraOrigin } from '../../adventure_camera_core.js';
+import {campLantern, lampPoint} from '../../camp_lantern_core.js';
 import { regionAt } from '../../adventure_island_layout_core.js';
 import { paintLargeTerrain, paintLargeTerrainSteps } from '../../adventure_large_terrain.js';
 import { fitLocalCamera } from '../../adventure_local_coop_core.js';
@@ -12,7 +13,61 @@ import { drawCityScene } from '../../views/adventure/view_city_dungeon.js';
 import { createStreetPainter } from '../../views/adventure/view_city_street.js';
 import { drawDungeonEntrance } from '../../views/adventure/view_dungeon_entrance.js';
 import { drawEarthDocks } from '../../views/adventure/view_earth_boat.js';
-import { circleRune, ellipse } from './primitives.js';
+import { circleRune, ellipse, plate, PLATE } from './primitives.js';
+
+// The painted landmark is below actors. The HUD projects its accessible target
+// from the same lampPoint without introducing a collision in the shared map.
+function drawPartnerLantern(ctx, art, world, viewport, t, color = null, emblem = null) {
+    const mentor = world.npcs.find(npc => npc.id === 36211 && !npc.hidden);
+    if (!mentor) return;
+    // The team approaches the mentor from the east after the ice duel.
+    const {x,y} = lampPoint(mentor, !!color);
+    if (x < viewport.x - 72 || x > viewport.x + viewport.w + 72 ||
+        y < viewport.y - 32 || y > viewport.y + viewport.h + 100) return;
+    ctx.save();
+    ellipse(ctx, x, y - 3, 27, 7, 'rgba(80,54,21,.24)');
+    // The glass is left of the post, about halfway up the campProps sprite.
+    const lightX = x - 15, lightY = y - 43;
+    if (!art?.draw(ctx, 'campProps', 'magicLantern', x - 40, y - 80, 80, 80)) {
+        // Keep the light visible while the camp atlas loads.
+        ctx.fillStyle = '#694431';
+        ctx.fillRect(x, y - 69, 7, 66);
+        ctx.fillRect(x - 23, y - 64, 36, 5);
+        ctx.fillRect(lightX - 1, y - 60, 2, 12);
+        ctx.fillRect(lightX - 8, lightY - 10, 16, 20);
+        ctx.fillStyle = '#ffdb79';
+        ctx.fillRect(lightX - 5, lightY - 7, 10, 14);
+    }
+    const radius = 45 + Math.sin(t * 2.2) * 4;
+    const glow = ctx.createRadialGradient(lightX, lightY, 0, lightX, lightY, radius);
+    glow.addColorStop(0, '#fffcd9');
+    glow.addColorStop(.15, color === 'blue' ? '#bffaff' : 'rgba(255,216,75,.85)');
+    glow.addColorStop(.5, color === 'blue' ? '#50cfffaa' : 'rgba(255,171,38,.32)');
+    glow.addColorStop(1, 'rgba(255,174,44,0)');
+    ellipse(ctx, lightX, lightY, radius, radius, glow);
+    if (color) {
+        for (let i = 0; i < 7; i++) {
+            const phase = (t * .38 + i / 7) % 1;
+            ellipse(ctx, lightX + Math.sin(i * 7 + t) * 25, y - 12 - phase * 85,
+                2, 2, color === 'blue' ? '#c7ffff' : '#fff599');
+        }
+        // A small enamel charm on the wooden post.
+        const shape = emblem === 'shield' ? [[0,-10],[9,-6],[7,4],[0,11],[-7,4],[-9,-6]]
+            : emblem === 'bolt' ? [[1,-11],[-8,2],[-1,2],[-4,11],[8,-3],[2,-3],[6,-11]]
+            : [[0,-11],[3,-4],[11,-3],[5,2],[7,10],[0,6],[-7,10],[-5,2],[-11,-3],[-3,-4]];
+        ctx.translate(x+4,y-23);
+        ellipse(ctx,0,0,14,14,'#604128');
+        ellipse(ctx,0,0,12,12,color === 'blue' ? '#165379' : '#a3441a');
+        ctx.beginPath();
+        for (const [dx,dy] of shape) ctx.lineTo(dx,dy);
+        ctx.closePath();
+        ctx.fillStyle = '#fff2ac';
+        ctx.fill();
+        ctx.translate(-x-4,23-y);
+    }
+    plate(ctx, color ? '引路灯' : '搭档灯', x, y + 16, PLATE.npc);
+    ctx.restore();
+}
 
 export function createTerrainPass({ canvas, ctx, cam, cameraZoom, resolution, reducedMotion, perf, assets }) {
     let backing = null;
@@ -222,6 +277,12 @@ export function createTerrainPass({ canvas, ctx, cam, cameraZoom, resolution, re
                 ctx.quadraticCurveTo(x + 13, y + 4, x + 26, y);
                 ctx.stroke();
             }
+        }
+        if (!title && world.zone === 'camp' && save.zone === 'camp') {
+            const time = reducedMotion.matches || graphics.low ? 0 : t;
+            const {color} = campLantern(save);
+            if (save.openingJourney?.phase === 'done') drawPartnerLantern(ctx, assets.terrainDecorationArt, world, viewport, time);
+            if (color) drawPartnerLantern(ctx, assets.terrainDecorationArt, world, viewport, time, color, save.tips.campEmblem);
         }
         if (path.length && !title) {
             ctx.strokeStyle = '#fff6bc88';

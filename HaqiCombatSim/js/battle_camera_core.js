@@ -7,7 +7,7 @@ const mix=(a,b,t)=>a+(b-a)*t;
 export const GROUND_ASPECT=.39/.76;
 
 export function cinematicCast(event,card,reducedMotion=false){
-    if(reducedMotion)return false;
+    if(reducedMotion||event?.relay)return false;
     if(['pass','fizzle'].includes(event?.type))return true;
     return event?.type==='cast'&&event.label!=='reflection'&&event.sourceType!=='reflection'
         &&typeof card?.pipcost==='number'&&Number.isFinite(card.pipcost)&&card.pipcost>=1;

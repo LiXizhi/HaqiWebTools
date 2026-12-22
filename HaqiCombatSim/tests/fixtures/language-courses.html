@@ -7,6 +7,7 @@ import {installNpcArt} from '../../js/adventure_npc_art_core.js';
 import {installIslandPackActors} from '../../js/adventure_island_packs_core.js';
 import {languageSceneTarget} from '../../js/language_quest_core.js';
 import {createAdventure} from '../../js/adventure_core.js';
+import {installExpansion} from '../../js/adventure_expansion_core.js';
 import {installCatalogQuests} from '../../js/adventure_catalog_quests_core.js';
 import {createQuestJournalLoader} from '../../js/adventure_quest_journal.js';
 import {renderHud} from '../../js/views/adventure/view_hud.js';
@@ -27,6 +28,7 @@ let role='course',save={zone:'town',languageLearning:{target:'en'}},active=true,
 const key=()=>JSON.stringify(['isolated-language-test',role]);configureLanguageTreeCapture(()=>({key:key()}));
 const loaded=await loadLanguageCourses();
 const read=async url=>(await fetch(new URL('../../'+url,location.href))).json(),content=await read('data/adventure/chapter.json');
+installExpansion(content,...await Promise.all(['adventure/combat','adventure/pets','adventure/shop-candidates','kids/cards','kids/charms'].map(id=>read('data/'+id+'.json'))));
 installCatalogQuests(content,await read('data/adventure/quest-runtime.json'));
 content.worldMaps=Object.fromEntries(await Promise.all(Object.entries(content.worldMapIndex.islands).map(async([id,m])=>[id,await read(m.file)])));
 installNpcCatalog(content,await read('data/adventure/npc-catalog.json'));installNpcArt(content,await read('data/adventure/npc-art.json'));
@@ -54,7 +56,14 @@ const voice={async cancel(){},async start(){},async finish(){return 'Please use 
 const home=createHomeLanguageGame({loadAuthored:async index=>{if(!homeAuthored)throw Error('测试作者文件不可用');return loadAuthoredHomeGames(index);},getState:()=>({active,homeId:'isolated',target:save.languageLearning.target,settings:save.languageLearning,objects:homeAuthored==='find'?[{id:'book1',itemId:'book',x:2,y:3},{id:'lamp1',itemId:'desk-lamp',x:4,y:3}]:homeAuthored?[{id:'cup1',itemId:'cup',x:2,y:3}]:[{id:'chair1',itemId:'chair',x:2,y:3}],pets:[{id:'pet1',name:'小伙伴'}],catalog:[{id:'chair',zh:'椅子',activity:'sit'},{id:'cup',zh:'杯子',activity:'drink'},{id:'book',zh:'书',activity:'read'},{id:'desk-lamp',zh:'台灯'}],introModel:model()}),voiceFactory:()=>voice,record:async(event,valid)=>{if(fail)throw Error('测试保存失败');return recordWordPractice(event,valid);}});
 const practice=createWordCardPractice({getState:()=>({save,owner:'isolated-language-test',role,content:{}}),onSaved(){},voice});
 window.languageTest={
- async course(language='en'){closeJournal();home.close();practice.close();role='course-'+language;save=createAdventure(content,{name:'任务验收'});save.zone='town';world=createWorld('town',content,save);visits=[];save.languageLearning={...save.languageLearning,enabled:true,target:language};tasks.ensure();paintHud();},
+ async course(language='en'){
+  closeJournal();home.close();practice.close();role='course-'+language;save=createAdventure(content,{name:'任务验收'});
+  // The island journal belongs to a graduate. A level-one visitor only
+  // sees the camp objective. Keep this fixture independent of real saves.
+  save.graduated=true;save.level=10;save.xp=content.progression.xpThresholds[save.level-1];
+  save.zone='town';world=createWorld('town',content,save);visits=[];
+  save.languageLearning={...save.languageLearning,enabled:true,target:language};tasks.ensure();paintHud();
+ },
  toggle(enabled){save.languageLearning.enabled=enabled;paintHud();},
  travel(zone){closeJournal();save.zone=zone;world=createWorld(zone,content,save);save.position={...world.layout.spawn};paintHud();},
  answer(){return currentRow.course.steps[currentRow.next].answer;},

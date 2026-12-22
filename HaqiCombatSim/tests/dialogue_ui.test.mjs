@@ -93,18 +93,21 @@ test('tracking dialogue closes after success and follows only the sole updated t
         {name:'ordinary accept keeps menu',ids:[1]},
         {name:'catalog accept continues',tracked:true,ids:[1],expected:1,catalog:'startCatalog'},
         {name:'catalog claim follows successor',tracked:true,ids:[2],expected:2,catalog:'finishCatalog'},
+        {name:'returning the real gourd waits for the visible invitation instead of walking to Angus',
+            tracked:true,ids:[61076],catalog:'finishCatalog',realGourd:true},
         {name:'chapter reward popup prevents following successor',tracked:true,ids:[],chapter:2,advance:'reward',rewards:true},
         {name:'catalog reward popup prevents following successor',tracked:true,ids:[2],catalog:'finishCatalog',rewards:true},
         {name:'existing reward popup prevents following accepted quest',tracked:true,ids:[1],rewards:true},
     ]){
-        const calls=[],quest={id:1,startNpc:10,endNpc:10,title:'Quest'},save={ids:[]};
+        const calls=[],quest={id:scenario.realGourd?62109:1,startNpc:10,endNpc:10,title:'Quest'},save={ids:[]};
+        if(scenario.realGourd)Object.assign(save,{zone:'fire',openingJourney:{version:1,phase:'done'}});
         let callbacks;
         const update=()=>{save.ids=scenario.ids;return scenario.advance;};
         const state={
             dialog:{npcId:10,fromQuestTracking:!!scenario.tracked,questDialogue:false,lines:[{}],index:0},
             dialogDone:update,stage:'world',
             save,
-            assets:{content:{quests:[quest,{id:2}]}},
+            assets:{content:{quests:[quest,{id:2}],catalogQuests:{byId:{61076:{id:61076}}}}},
             setDialog:next=>{state.dialog=next;},
             setDialogDone:next=>{state.dialogDone=next;},
         };

@@ -1,6 +1,8 @@
 // Explain existing cast restrictions without changing combat rules or spending pips.
 import { canAffordCard, isOwnSchoolCost } from './combat_formulas_core.js';
 import { canCast, isAlive } from './combat_unit_core.js';
+import { isAttackCard } from './combat_card_targeting_core.js';
+import { validTargets } from './combat_arena_core.js';
 
 function feedback(key, vars = {}) {
     let message = key;
@@ -20,6 +22,14 @@ export function castBlockedFeedback(hero, card, resolved) {
     const cooldown = hero.cooldowns[card.spellName] || 0;
     if (cooldown > 0) return feedback('卡牌冷却中：还需 {cooldown} 回合。请重新选择卡牌或跳过本回合。', { cooldown });
     return canCast(hero, card, resolved) ? null : feedback('当前无法施放这张卡牌，请重新选择。');
+}
+
+// The hand shortcut and the emergency loan must agree about affordable
+// attacks, including school-dependent pips, cooldowns and target rules.
+export function readyFieldAttack(battle, hand) {
+    const hero = battle.sides.near[0], card = battle.resolved.cards[hand.key];
+    return !!card && isAttackCard(card) && !castBlockedFeedback(hero, card, battle.resolved) &&
+        validTargets(battle, hero, card).some(unit => unit.side !== hero.side);
 }
 
 export function castBlockedMessage(hero, card, resolved) {

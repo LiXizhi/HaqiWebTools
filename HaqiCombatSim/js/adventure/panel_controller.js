@@ -105,6 +105,7 @@ export function createPanelController(options) {
 
     const hud = createHudController({
         nodes,
+        openTrail,
         getContext,
         model,
         services,

@@ -1,37 +1,37 @@
 {
   "version": 1,
   "sources": {
-    "config/opening-dialogue.json": "24a816f37aeea0aa1324defb2461d08b6b7bbc369a66be28a7a91f81ff96ec47",
-    "data/adventure/camp-conversations.json": "e1c745bd86af42a1eb0a4a216eec7df63611d54fbccf44334a0b868f7d652658",
-    "data/adventure/chapter.json": "bea0c98839c7edf85b8cae30fbceb5b15991849d2d94338dc972a83432567c2c",
-    "data/adventure/curriculum/english-home-practice.json": "a92e0810fe710b8534b13c564022c69eed69b5d4d5bd4b84d71ef8bd4e0b583a",
-    "data/adventure/dungeon-journeys.json": "b63b2d1ee8947436694e616f71f83132a02222e8c4674083263c9ee3cbe560b7",
-    "data/adventure/earth/time-scroll/common.json": "887f3bb911f066dfc745033597562bc2011e1532b2953e2b73b05f6d37749c78",
-    "data/adventure/island-language-courses.json": "15413d9839ccb67581107f8a0f9c382660e86a1056b69a7356e672ad7f20ac9e",
-    "data/adventure/island-packs/float.json": "006e14dc3782af86a2b1dfb9094fe1ab9c0e552c98e53bbc46d04c0431c2211a",
-    "data/adventure/island-packs/hanzi.json": "305fbb9868c52b132fd6f75e6030fcc94f081720daf0dcd6d817e71a35c1bc39",
-    "data/adventure/island-packs/index.json": "ca125f5fad0f4643622b52fa2399903f2dd17b79270c9b7a171ba2bb67fa88a9",
-    "data/adventure/island-packs/sail.json": "72a26ecc02609d7dd8e4617ee913e04cb39616c8aca644d3a3e3e6e86319063f",
-    "data/adventure/island-packs/tide.json": "58132b99f24479606ad702d7e62f9ae7c7ad806d8cf84268ba7b9dddc7c8c07b",
-    "data/adventure/language-courses.json": "d1604c9cb14355327d81ce48b59ff8e18ca913c568427a2c4bf36dcc676cbde1",
-    "data/adventure/npc-art.json": "4e3a50778bca4ee9ea576368af4a03d8dbc7be06d3176da5bc8adad9e44535ac",
-    "data/adventure/npc-catalog.json": "18f2eb8d90056f3338d987d72c09ceed9472ff80094bea80aa714bb9fd7b923f",
+    "config/opening-dialogue.json": "c6adb7d927864f3fd719be8251ebe3608e7e1c28261110e0c088decd806ed748",
+    "data/adventure/camp-conversations.json": "2c89bf5f03ef0eecdd9c5b0db6c7b27bbb92b933eb2424b52dc58c1e9dba44c7",
+    "data/adventure/chapter.json": "b3d36ff606dafe8571c6394bb385e7fe1848f8d3c68354169ff20c4de3cdeac9",
+    "data/adventure/curriculum/english-home-practice.json": "75b433e2c07a6a79e687be4867db7df148180acb7d4ee31d72ce789f956e2f7c",
+    "data/adventure/dungeon-journeys.json": "b90aba2995dcf69cfd7ae935740ef13a6fba965c2d1106c3d4aeb57649193500",
+    "data/adventure/earth/time-scroll/common.json": "7e3359ce281518473ef1084733fc8f71798dd139cb2ae229b4a5b7a9561692a3",
+    "data/adventure/island-language-courses.json": "aecf256a3ef4ee1b455ad838eaf474a0c49ac22d09de3851e1480c5fb0d7ea21",
+    "data/adventure/island-packs/float.json": "6230979adcd6d24c9c40850f0173be20235baff90c292ec3a7bd56a272601a76",
+    "data/adventure/island-packs/hanzi.json": "2a040c952ed2762eb17e359865db6ffa12726fcfe160a2b34cfa20399460ee32",
+    "data/adventure/island-packs/index.json": "743388e06e8da5fa882b582e8d0d2440b537132716175ba0443b6145bfa899de",
+    "data/adventure/island-packs/sail.json": "66c33d43d2fe48bd04ad77ea7bbbe12b0e0d1ef84a57cbba51b9d4518298674d",
+    "data/adventure/island-packs/tide.json": "82cf0566287130550f1c39af0b7a339f37571a3f43ca02da401814b04f352580",
+    "data/adventure/language-courses.json": "9af1b1ca247ecb8a62002d1c71a819078ac020fae17691d0af3b264f33e33174",
+    "data/adventure/npc-art.json": "cb5eea54e918411dfae536c0a4ac1d758632f1bcff0a148c30a616d3329b3244",
+    "data/adventure/npc-catalog.json": "5301f9cc9973203e55735ab851b45d1cc8ecd5e5d0ed0a7947d0e8516b24430a",
     "data/adventure/quest-catalog.json": "d654903f8a14d9e0d11df7cbef51728416f28fd8906bd11973e9ab6423d9f807",
     "data/adventure/quest-journal.json": "8a9205c9596a984e68741f1ff424052f94bde93c4eed0112622b5d75a4a62e6c",
     "data/adventure/quest-runtime.json": "44fcf7d152dd63fc54f51887a6e2720e3a76ce6367e371f922241e2dc28db8b8",
-    "js/adventure_catalog_quests_core.js": "766b1d3ff7b15c0ceb187e5e88aba6fe6bb6320798c9ea16cf278d62452da2a2",
-    "js/adventure_core.js": "9412a4425264514dedf26147db536a5d8f740c54a6406cafbcec77595ad80c1c",
-    "js/adventure_dungeon_story.js": "1a60d7eb599e91ec01ae1966b128ed37c67c0225272edd2b1bb2964b79c14ed6",
-    "js/adventure_npc_art_core.js": "dfb129d3fdfbb10b50138fdf32b2193c48cc7bce877fd2b3c20aead6cf85f35a",
-    "js/adventure_npc_core.js": "0af67d7a423e645f8be6b0083cd492d972fd1ded82c23e2a5acc9847efe4166e",
-    "js/combat_params_core.js": "f9e2eb49233ea9c917cb11a64e5a9bf921f4f9ca2c90e46705746b5d90f92ab6",
-    "js/language_encounter_core.js": "69d11a77db1b2bbcaf0d673b8644c541f4b0d7a100d51f96c62e090111343a53",
-    "js/learning/language_story.js": "3dbc12b90df1ef35f9b9e2f788d8c122af02aa2a1b2d46fc72b6e7d90aa68ddd",
-    "js/views/adventure/view_npc_dialogue.js": "23474d72b48f772a67fe36fe6092edde7da0ae5fce59d488a2e64a5d82bc1e16",
-    "js/views/adventure/view_red_mushroom.js": "d01b5856454dcf1bba9fa3067d450d385ff591ab0fa65027bfe6d906c5a2d79d",
-    "scripts/camp_beginner_stories.mjs": "bb69c7a5621b1f57f307f2536a2f43a5601923194bc47ba8f3a43ed76a7e24b8",
-    "scripts/language_patterns.mjs": "05c102c00a47d6dbabe291a4baacb416a92e409aadc2c7d00fdb443b294b5527",
-    "scripts/prepare_camp_conversations.mjs": "7cf511a7624b2ff8baaad295030bbb29dc377d7c583dcedc106cff9ef9291e77"
+    "js/adventure_catalog_quests_core.js": "ee316e7f3dd55855f99165bb9b282f085980a6cb28b48e96b4dc97a26faa49d9",
+    "js/adventure_core.js": "15cb1c4bba2bcdb33da7ec4ded90866a572e93c9b35fbeaec2565e1a2a994bd0",
+    "js/adventure_dungeon_story.js": "c9eb6ed504eef89ef80ba589b736c3f95126c826be83205e3f9666483738c115",
+    "js/adventure_npc_art_core.js": "47db75cf7f94cc83f62cecc45d24cae80c43b5bf4b9f7dd121b5406926107e07",
+    "js/adventure_npc_core.js": "defa62835a43458750aaf5d9f5d2b49286b5c3f6a8839c824a7048ad2a508153",
+    "js/combat_params_core.js": "38fbffa2ebc293649d37afa950793fde39994b4524011f483ea5221933cb7138",
+    "js/language_encounter_core.js": "32dd166d3ba1fa1280dd02a44c6948556bc6ff588ee004712bff7b8b44fe34a0",
+    "js/learning/language_story.js": "67bfe90a5850883e359ad4fc6770f3092c7a6dfbd0bb50fb9b44beabf79eec31",
+    "js/views/adventure/view_npc_dialogue.js": "58ce746be79161214b5ffb623a310fac2abda8e2a7fc27bf39d55faaa90dea65",
+    "js/views/adventure/view_red_mushroom.js": "cb6c00297943da2b3236f943daf9c50e654f663faa480fd3196e2dcc31b5234f",
+    "scripts/camp_beginner_stories.mjs": "d7f47917922b378d955c3912df17dc3fc7868969ec347ae98a391662a89dc624",
+    "scripts/language_patterns.mjs": "61c1d82f0664657559c8c523859589c20d95ddbd733b4ab097454994865396ea",
+    "scripts/prepare_camp_conversations.mjs": "33c45be8e44665317550a404322f6d8a7e009599cae12e2af6e14a32696709dc"
   },
   "questChapters": [
     {
@@ -327376,7 +327376,7 @@
       "rewards": [],
       "storyId": "journey:first-watch",
       "classification": "可选副本入场／配音入口",
-      "level": 1,
+      "level": 5,
       "note": "全部对白发生在入场时；文中行动是故事叙述，不表示已有机关、送信或战后结局交互。",
       "rewardNote": "战斗经验与货币依实际怪物结算；宝箱额外奖励未据故事台词推定。",
       "titleSource": {
@@ -327559,7 +327559,7 @@
       "rewards": [],
       "storyId": "journey:lost-spark",
       "classification": "可选副本入场／配音入口",
-      "level": 3,
+      "level": 6,
       "note": "全部对白发生在入场时；文中行动是故事叙述，不表示已有机关、送信或战后结局交互。",
       "rewardNote": "战斗经验与货币依实际怪物结算；宝箱额外奖励未据故事台词推定。",
       "titleSource": {
@@ -328657,7 +328657,7 @@
       "rewards": [],
       "storyId": "journey:ember-night",
       "classification": "可选副本入场／配音入口",
-      "level": 12,
+      "level": 50,
       "note": "全部对白发生在入场时；文中行动是故事叙述，不表示已有机关、送信或战后结局交互。",
       "rewardNote": "战斗经验与货币依实际怪物结算；宝箱额外奖励未据故事台词推定。",
       "titleSource": {
@@ -345542,13 +345542,13 @@
         {
           "id": "S1523-L09",
           "key": "intro",
-          "text": "今天有点冷。去看雪之前，我们先试试怎么说出这种感觉。",
+          "text": "虾米粒想和蒙克一起看雪，可蒙克走了很远的路。她说：“我给蒙克留了最后一张空床。他却怕我等太久，想马上出发。你先帮我看看，外面冷不冷？”",
           "speaker": "虾米粒",
           "phase": "练习前对白",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/0/intro",
-            "sha256": "9a30fed7cf3abc87a6830142ea7b592c35fef5aad399b9cb69ee03c9740f766b"
+            "sha256": "90daae54cffdc108c61bd72a4cbd7d88c4dd317fb646165b76b1e8bb6dd541a0"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -345602,13 +345602,13 @@
         {
           "id": "S1523-L01",
           "key": "prompt",
-          "text": "Is the wind strong outside today?",
+          "text": "Is it cold outside today?",
           "speaker": "虾米粒",
           "phase": "场景对话",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/0/prompt",
-            "sha256": "13e53103d67db157cdd118acc41071743df4369aea686309be8d693a8b5eea67"
+            "sha256": "0c59cae1edcc79c0602f9211eaabf3db6daa1feb1ee8a3984a15ecff4bf97d26"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -345622,13 +345622,13 @@
         {
           "id": "S1523-L06",
           "key": "promptGloss",
-          "text": "今天外面的风很冷吗？",
+          "text": "今天外面冷吗？",
           "speaker": "释义",
           "phase": "NPC释义",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/0/promptGloss",
-            "sha256": "32317b6ca8b026d66f72bd63ce954011962a20b4357116dfd08aab204219f7c5"
+            "sha256": "6712a9c158a664d39134131adac8395a7438b24f0c0b0eb08d7e2ac8dd62c78d"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -345682,13 +345682,13 @@
         {
           "id": "S1523-L03",
           "key": "ending",
-          "text": "Then let me bring a warm coat first.",
+          "text": "Then I will keep the bed warm for Monk.",
           "speaker": "虾米粒",
           "phase": "回应",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/0/ending",
-            "sha256": "fa655f21c327e8aed4e9344ec2f1e64fbc20e74cea35631a463f0fe3d1e80bb1"
+            "sha256": "274b419a5c2bdff1d8efbe978325a9dc5a4b3f1bf0ffa01d3738f175df507697"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -345702,13 +345702,13 @@
         {
           "id": "S1523-L08",
           "key": "endingGloss",
-          "text": "那我先拿一件暖和的外套。",
+          "text": "那我就给蒙克留着这张暖和的床。",
           "speaker": "释义",
           "phase": "回应释义",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/0/endingGloss",
-            "sha256": "040a3d45dc0bae31e21587aadc8b394c4f36462380af9f6748df9f87a3312a5c"
+            "sha256": "9bb2786e386f345afbb1ff8983cc2736f133d6079022c7b353200574552910af"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -345816,13 +345816,13 @@
         {
           "id": "S1582-L09",
           "key": "intro",
-          "text": "雪铺在山岭上。你停下脚步，试着说出眼前的雪。",
+          "text": "你来到北部雪岭，眼前都是雪。虾米粒还在等消息：蒙克要走的是一条什么样的路？先把看见的东西说清楚。",
           "speaker": "北部雪岭",
           "phase": "练习前对白",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/1/intro",
-            "sha256": "1d7566752800ca8361849e9447798a35d6fdd59e5ea61a264804e4bd420ee492"
+            "sha256": "f2f176bdf828ddf97bb5864a42c4d3dc231841ddf5d2a2be71918dfcad2b92c2"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -345956,13 +345956,13 @@
         {
           "id": "S1582-L07",
           "key": "ending",
-          "text": "The snow is deep. Monk will want to rest first.",
+          "text": "Deep snow. It is a long walk for tired feet.",
           "speaker": "北部雪岭",
           "phase": "回应",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/1/ending",
-            "sha256": "2a856d7238a6ee124b5eb3802e94b1f4d1105c24df3fdca0ae96cd3e21fea1e9"
+            "sha256": "70e98c23b68d5cc04f503062db42dfeb6d0143a3cab882cfc0b1b5b295165523"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -345976,13 +345976,13 @@
         {
           "id": "S1582-L08",
           "key": "endingGloss",
-          "text": "雪很厚，蒙克肯定想先休息一下。",
+          "text": "厚厚的雪。脚累了，走这段路可不轻松。",
           "speaker": "释义",
           "phase": "回应释义",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/1/endingGloss",
-            "sha256": "0e79803215701b0a851d17571143d28e201fc0c217b7e16e77d6804bb2281b06"
+            "sha256": "b945124ed493da723fa395e965577bd1df0a16531e5aca9ddf99556068e71348"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -346090,13 +346090,13 @@
         {
           "id": "S1583-L09",
           "key": "intro",
-          "text": "走了一会儿，有点累了吧？我们试试怎么说“休息”。",
+          "text": "蒙克已经很累，却还惦记着虾米粒：“她等了我这么久，我不能再让她等了。”你告诉蒙克，虾米粒给他留着一张床。蒙克这才问你，要继续走，还是先休息？",
           "speaker": "蒙克",
           "phase": "练习前对白",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/2/intro",
-            "sha256": "e7f496d2c15b20e5a806d95b5e24c364bfc6e6af2bd9a7117dd4e2d1538d7915"
+            "sha256": "bf015aa84283e29d5c5060d547b6fbcec1020fca56a237b3a26f021c36ca45e7"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -346150,13 +346150,13 @@
         {
           "id": "S1583-L03",
           "key": "prompt",
-          "text": "Should we keep walking or stop here?",
+          "text": "Should we keep walking or rest?",
           "speaker": "蒙克",
           "phase": "场景对话",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/2/prompt",
-            "sha256": "1fc492931470f1740a740de8e36a75a28b0dea6c9f3a0474417ea37fa75849bc"
+            "sha256": "4edf64bea4f15aad3e9b89b2ee1450fddf1e31fa37b63587280757acc6c4c512"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -346230,13 +346230,13 @@
         {
           "id": "S1583-L07",
           "key": "ending",
-          "text": "Thank you. That warm empty bed looks just right.",
+          "text": "Thank you. I will rest in that warm bed first.",
           "speaker": "蒙克",
           "phase": "回应",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/2/ending",
-            "sha256": "98adb3bfc5e040132c79bcb9a8ad3bbcd87325d93590d5c0b817665d30f4ad7d"
+            "sha256": "d8ab6cb2fa19f7a0c4833b4c15e6ded1114ccd4399dbde903fa1fc8b8880cf18"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -346250,13 +346250,13 @@
         {
           "id": "S1583-L08",
           "key": "endingGloss",
-          "text": "谢谢你，那张暖和的空床正合适。",
+          "text": "谢谢你。那我先去那张暖和的床上休息。",
           "speaker": "释义",
           "phase": "回应释义",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/2/endingGloss",
-            "sha256": "ed8cf6b63ed9ff24aec118910ac6f92a58fa659f2efdb8244f34accabc01944e"
+            "sha256": "10e3ad642e0a572bff127e05b0504d026453e205cb5c7ffc87657d28573ea2ca"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -346364,13 +346364,13 @@
         {
           "id": "S1584-L09",
           "key": "intro",
-          "text": "回来啦！外面冷不冷？你可以用刚才听过的话告诉我。",
+          "text": "你回来告诉虾米粒，蒙克愿意先休息了。虾米粒松了一口气：“我不是想催他。一个人看雪，哪有一起去好？”她又问起雪岭上的天气。",
           "speaker": "虾米粒",
           "phase": "练习前对白",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/3/intro",
-            "sha256": "c2bce59b9cac5b93027496764672122a182652e5038e96af6646ad1bdfbb88fd"
+            "sha256": "68ae1702d840291a978bf8f4e12edab0351dcf42aa5cbd3ee4c644597fb6d9d3"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -346504,13 +346504,13 @@
         {
           "id": "S1584-L07",
           "key": "ending",
-          "text": "Let Monk rest first. The snow will still wait for us.",
+          "text": "Then Monk can rest. We can see the snow together later.",
           "speaker": "虾米粒",
           "phase": "回应",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/3/ending",
-            "sha256": "d5351517c6d7a5d274ba69e5528ca447d26efe5f686c7b0d6b13bc663545cd6c"
+            "sha256": "89c075d3974b6022457f505ee9e0247621500bbcaaab84526242bc603f6e2ec6"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -346524,13 +346524,13 @@
         {
           "id": "S1584-L08",
           "key": "endingGloss",
-          "text": "先让蒙克好好休息，雪会等我们的。",
+          "text": "那就让蒙克休息吧。我们晚一点再一起看雪。",
           "speaker": "释义",
           "phase": "回应释义",
           "source": {
             "file": "data/adventure/island-language-courses.json",
             "pointer": "/courses/15/steps/3/endingGloss",
-            "sha256": "72a7f928271065cf128172b04b94f32c661f8b5fa657f99af2af687feeb7b664"
+            "sha256": "62eb85de6b5d6c8e1825644537711d4e05abacf8e8293944c2d954e928079da4"
           },
           "author": {
             "file": "data/adventure/island-language-courses.json",
@@ -394853,6 +394853,126 @@
           "writable": true,
           "action": null,
           "previous": "S2816-L09",
+          "next": "S2816-L11"
+        },
+        {
+          "id": "S2816-L11",
+          "key": "alternative-black-short-answer",
+          "text": "Black.",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/0/alternatives/0/answer",
+            "sha256": "a329071218843803a25746872efddb7271b8c76bb262278481a16ed18fb2f0a2"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/0/alternatives/0/answer"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2816-L10",
+          "next": "S2816-L12"
+        },
+        {
+          "id": "S2816-L12",
+          "key": "alternative-black-short-answerGloss",
+          "text": "黑色。",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/0/alternatives/0/answerGloss",
+            "sha256": "cad49c21dffe55b124bbe0b53b504d0a5b21df362b59b9f8b7cafc076b3f66bf"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/0/alternatives/0/answerGloss"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2816-L11",
+          "next": "S2816-L13"
+        },
+        {
+          "id": "S2816-L13",
+          "key": "alternative-black-statement-answer",
+          "text": "It is black.",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/0/alternatives/1/answer",
+            "sha256": "689c9c795d4e9d1285b42d8420245bc023a2e88917f246ab977da331a28c289a"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/0/alternatives/1/answer"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2816-L12",
+          "next": "S2816-L14"
+        },
+        {
+          "id": "S2816-L14",
+          "key": "alternative-black-statement-answerGloss",
+          "text": "它是黑色的。",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/0/alternatives/1/answerGloss",
+            "sha256": "c20d8e853b6d06f4236324c2654d228fd718e101a3cd718be94b29834f02ae50"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/0/alternatives/1/answerGloss"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2816-L13",
+          "next": "S2816-L15"
+        },
+        {
+          "id": "S2816-L15",
+          "key": "alternative-black-contraction-answer",
+          "text": "It's black.",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/0/alternatives/2/answer",
+            "sha256": "b30451ef79b541faf5cb6950ab687fd86105c515cc3fcef57371ad2579dc482b"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/0/alternatives/2/answer"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2816-L14",
+          "next": "S2816-L16"
+        },
+        {
+          "id": "S2816-L16",
+          "key": "alternative-black-contraction-answerGloss",
+          "text": "它是黑色的。",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/0/alternatives/2/answerGloss",
+            "sha256": "c20d8e853b6d06f4236324c2654d228fd718e101a3cd718be94b29834f02ae50"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/0/alternatives/2/answerGloss"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2816-L15",
           "next": null
         }
       ],
@@ -395321,6 +395441,246 @@
           "writable": true,
           "action": null,
           "previous": "S2818-L11",
+          "next": "S2818-L13"
+        },
+        {
+          "id": "S2818-L13",
+          "key": "alternative-grey-short-answer",
+          "text": "Grey.",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/1/answer",
+            "sha256": "64e46e7d7d9f0b93bd42da9c5f09bd4b9a7080b6cfee1b6aab30555a1429964e"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/1/answer"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2818-L12",
+          "next": "S2818-L14"
+        },
+        {
+          "id": "S2818-L14",
+          "key": "alternative-grey-short-answerGloss",
+          "text": "灰色。",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/1/answerGloss",
+            "sha256": "030a1a6b8703de77962f5030217a126b56ed7a1959996e918bf0a33dd1a039ac"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/1/answerGloss"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2818-L13",
+          "next": "S2818-L15"
+        },
+        {
+          "id": "S2818-L15",
+          "key": "alternative-grey-statement-answer",
+          "text": "It is grey.",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/2/answer",
+            "sha256": "25f05b5667560a8d431ab3c63b12359751acc9c319ee447d47fab8babb510bc7"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/2/answer"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2818-L14",
+          "next": "S2818-L16"
+        },
+        {
+          "id": "S2818-L16",
+          "key": "alternative-grey-statement-answerGloss",
+          "text": "它是灰色的。",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/2/answerGloss",
+            "sha256": "4bec531ceeec6cea78e3cc2476cf061cda1d44e80a3b5358e661d078070d063c"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/2/answerGloss"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2818-L15",
+          "next": "S2818-L17"
+        },
+        {
+          "id": "S2818-L17",
+          "key": "alternative-grey-contraction-answer",
+          "text": "It's grey.",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/3/answer",
+            "sha256": "a51646c00e745164f17b0be7d01a914e4c3b9de77c5d0f1af307ee3cdb4a3c53"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/3/answer"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2818-L16",
+          "next": "S2818-L18"
+        },
+        {
+          "id": "S2818-L18",
+          "key": "alternative-grey-contraction-answerGloss",
+          "text": "它是灰色的。",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/3/answerGloss",
+            "sha256": "4bec531ceeec6cea78e3cc2476cf061cda1d44e80a3b5358e661d078070d063c"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/3/answerGloss"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2818-L17",
+          "next": "S2818-L19"
+        },
+        {
+          "id": "S2818-L19",
+          "key": "alternative-gray-short-answer",
+          "text": "Gray.",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/4/answer",
+            "sha256": "453db3e48910bfeb55cbd0a4af03ef7c0042b87fe10adcdf5cdca1b2598d914b"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/4/answer"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2818-L18",
+          "next": "S2818-L20"
+        },
+        {
+          "id": "S2818-L20",
+          "key": "alternative-gray-short-answerGloss",
+          "text": "灰色。",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/4/answerGloss",
+            "sha256": "030a1a6b8703de77962f5030217a126b56ed7a1959996e918bf0a33dd1a039ac"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/4/answerGloss"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2818-L19",
+          "next": "S2818-L21"
+        },
+        {
+          "id": "S2818-L21",
+          "key": "alternative-gray-statement-answer",
+          "text": "It is gray.",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/5/answer",
+            "sha256": "0cae3e35e3c58de0a0a9212143ce53f1ccf3cbba7c2b66ee0b5a7950c5404ea6"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/5/answer"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2818-L20",
+          "next": "S2818-L22"
+        },
+        {
+          "id": "S2818-L22",
+          "key": "alternative-gray-statement-answerGloss",
+          "text": "它是灰色的。",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/5/answerGloss",
+            "sha256": "4bec531ceeec6cea78e3cc2476cf061cda1d44e80a3b5358e661d078070d063c"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/5/answerGloss"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2818-L21",
+          "next": "S2818-L23"
+        },
+        {
+          "id": "S2818-L23",
+          "key": "alternative-gray-contraction-answer",
+          "text": "It's gray.",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/6/answer",
+            "sha256": "a3555b4f2ecdc1ae345b0c7516cb77c416914bc9a91ae93dc7acd43fb4f26d16"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/6/answer"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2818-L22",
+          "next": "S2818-L24"
+        },
+        {
+          "id": "S2818-L24",
+          "key": "alternative-gray-contraction-answerGloss",
+          "text": "它是灰色的。",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/6/answerGloss",
+            "sha256": "4bec531ceeec6cea78e3cc2476cf061cda1d44e80a3b5358e661d078070d063c"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/2/alternatives/6/answerGloss"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2818-L23",
           "next": null
         }
       ],
@@ -395749,6 +396109,126 @@
           "writable": true,
           "action": null,
           "previous": "S2820-L09",
+          "next": "S2820-L11"
+        },
+        {
+          "id": "S2820-L11",
+          "key": "alternative-brown-short-answer",
+          "text": "Brown.",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/4/alternatives/0/answer",
+            "sha256": "dea458cd84ebe2e07eba562506709e56b5dec717ce1ca92aba81bdfd98824dd7"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/4/alternatives/0/answer"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2820-L10",
+          "next": "S2820-L12"
+        },
+        {
+          "id": "S2820-L12",
+          "key": "alternative-brown-short-answerGloss",
+          "text": "棕色。",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/4/alternatives/0/answerGloss",
+            "sha256": "e427f02a7c2e46a364c748ed26d33091995c39531af6df5a338c76b9199df74e"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/4/alternatives/0/answerGloss"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2820-L11",
+          "next": "S2820-L13"
+        },
+        {
+          "id": "S2820-L13",
+          "key": "alternative-brown-statement-answer",
+          "text": "It is brown.",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/4/alternatives/1/answer",
+            "sha256": "3bdd5d98455a121d9182abe9f9a531cb20d3ce8ed7102c7f959c572e089f3f5a"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/4/alternatives/1/answer"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2820-L12",
+          "next": "S2820-L14"
+        },
+        {
+          "id": "S2820-L14",
+          "key": "alternative-brown-statement-answerGloss",
+          "text": "它是棕色的。",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/4/alternatives/1/answerGloss",
+            "sha256": "c82e36d59f0cceab5f4e0aee2737da713dff0af7f72b84f156b161c48089266e"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/4/alternatives/1/answerGloss"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2820-L13",
+          "next": "S2820-L15"
+        },
+        {
+          "id": "S2820-L15",
+          "key": "alternative-brown-contraction-answer",
+          "text": "It's brown.",
+          "speaker": "玩家",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/4/alternatives/2/answer",
+            "sha256": "6bfaf82258a04c527d38b83aa40594da7f32fadaafa5e126de1aa8ce2f976d26"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/4/alternatives/2/answer"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2820-L14",
+          "next": "S2820-L16"
+        },
+        {
+          "id": "S2820-L16",
+          "key": "alternative-brown-contraction-answerGloss",
+          "text": "它是棕色的。",
+          "speaker": "释义",
+          "phase": "可用替代表达",
+          "source": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/4/alternatives/2/answerGloss",
+            "sha256": "c82e36d59f0cceab5f4e0aee2737da713dff0af7f72b84f156b161c48089266e"
+          },
+          "author": {
+            "file": "data/adventure/island-language-courses.json",
+            "pointer": "/courses/61/steps/4/alternatives/2/answerGloss"
+          },
+          "writable": true,
+          "action": null,
+          "previous": "S2820-L15",
           "next": null
         }
       ],
@@ -456302,13 +456782,13 @@
         {
           "id": "S2156-L02",
           "key": "prompt",
-          "text": "What do we need for our snack?",
+          "text": "What do we need for our drawing corner?",
           "speaker": "家园伙伴",
           "phase": "请求",
           "source": {
             "file": "data/adventure/curriculum/english-home-practice.json",
             "pointer": "/games/500/prompt",
-            "sha256": "c78a62a4db66f2a41e2e042c5ca954d622300aaca5ffb1d23c2e3b191cc674c2"
+            "sha256": "9a6d97ee9a8deb321a6573d3058af01159ad4f2b74c4810e8af5cbe0cffa6a4a"
           },
           "author": {
             "file": "data/adventure/curriculum/english-home-practice.json",
@@ -475582,13 +476062,13 @@
         {
           "id": "S2316-L02",
           "key": "prompt",
-          "text": "What do we need for our snack?",
+          "text": "What do we need for our game?",
           "speaker": "家园伙伴",
           "phase": "请求",
           "source": {
             "file": "data/adventure/curriculum/english-home-practice.json",
             "pointer": "/games/660/prompt",
-            "sha256": "c78a62a4db66f2a41e2e042c5ca954d622300aaca5ffb1d23c2e3b191cc674c2"
+            "sha256": "98e3a659c2c7067e6a220701d3c065f1f4ad0fee2e727a307a82e3758cdeb364"
           },
           "author": {
             "file": "data/adventure/curriculum/english-home-practice.json",
@@ -513596,13 +514076,13 @@
         {
           "id": "S2675-L02",
           "key": "prompt",
-          "text": "Can you ask how I feel?",
+          "text": "Can you ask if my foot hurts?",
           "speaker": "家园伙伴",
           "phase": "请求",
           "source": {
             "file": "data/adventure/curriculum/english-home-practice.json",
             "pointer": "/games/971/prompt",
-            "sha256": "c4541ad583ed1f891cffc8c8cfb410cc3dc9bfdef92c9dadefca5393f9bae9fe"
+            "sha256": "3173bdce50ccf0aba2517a13d17661f9ebccbe0afa6d64fd22471ad1f2f569a6"
           },
           "author": {
             "file": "data/adventure/curriculum/english-home-practice.json",
@@ -518342,13 +518822,13 @@
         {
           "id": "S2748-L02",
           "key": "prompt",
-          "text": "What do we need for our snack?",
+          "text": "What do we need for our story corner?",
           "speaker": "家园伙伴",
           "phase": "请求",
           "source": {
             "file": "data/adventure/curriculum/english-home-practice.json",
             "pointer": "/games/1010/prompt",
-            "sha256": "c78a62a4db66f2a41e2e042c5ca954d622300aaca5ffb1d23c2e3b191cc674c2"
+            "sha256": "77998b710c8b0514470ba2a4bd54de551fcdc0c000a7aeba26336154e17150ec"
           },
           "author": {
             "file": "data/adventure/curriculum/english-home-practice.json",

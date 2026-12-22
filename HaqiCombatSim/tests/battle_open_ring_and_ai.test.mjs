@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { installExpansion } from '../js/adventure_expansion_core.js';
+import {rescueOrders} from '../js/firebird_orders_core.js';
+import {rescueGoal} from '../js/firebird_rescue_core.js';
 import * as A from '../js/adventure_core.js';
 import { createWorld } from '../js/adventure_world_core.js';
 import * as P from '../js/combat_pve_core.js';
@@ -83,8 +85,8 @@ const dataset = { ...readJson('../data/adventure/combat.json'), cards: readJson(
 const chapter = readJson('../data/adventure/chapter.json');
 const dialogueBank = readJson('../data/adventure/open-ring-dialogue.json');
 
-function makeProfile(id, name, school, level = 5) {
-    const unit = { id, name, school, level, isBot: true, deck: presetDeck(dataset, school, { maxLevel: level, maxCards: 24 }), stats: {} };
+function makeProfile(id, name, school, level = 5, source = dataset) {
+    const unit = { id, name, school, level, isBot: true, deck: presetDeck(source, school, { maxLevel: level, maxCards: 24 }), stats: {} };
     return {
         id,
         name,
@@ -94,7 +96,7 @@ function makeProfile(id, name, school, level = 5) {
         kind: 'companion',
         native: 'en',
         target: 'zh',
-        snapshot: makeSocialSnapshot(unit, dataset),
+        snapshot: makeSocialSnapshot(unit, source),
     };
 }
 
@@ -409,6 +411,22 @@ test('proactive Round 1 join, crisis school priority, and autonomous human-IQ bo
     });
     const allyUnit = arena.sides.near[1];
     allyUnit.pips = { normal: 4, power: 0 };
+
+    // Make the visible choices agree with the real command policy, including
+    // a changed hand, a stunned partner and returning to an unrelated arena.
+    const saveRescue={zone:'fire',openingJourney:{version:1},quests:{62109:{claimed:true}},
+        firebirdRescue:{first:'tracks',phase:'guard',safe:0,methods:[]}};
+    const field={...arena,openWorldRing:{encounterId:rescueGoal(saveRescue).guard}};
+    const partner={...allyUnit,arenaProfile:{id:'ally_smart'}};
+    field.sides={...arena.sides,near:[arena.sides.near[0],partner]};
+    const before=structuredClone(partner.hand);
+    assert.deepEqual(rescueOrders(saveRescue,field).orders,['focus','shield']);
+    assert.deepEqual(partner.hand,before);
+    assert.equal(pickOpenRingAllyAction(field,partner,'focus').targetId,arena.sides.far[0].id);
+    assert.equal(pickOpenRingAllyAction(field,partner,'shield').key,shieldCardKey);
+    partner.stunned=true;
+    assert.equal(rescueOrders(saveRescue,field),null);
+    assert.equal(rescueOrders(saveRescue,arena),null);
 
     // 1) Emergency heal when hero <55% HP
     arena.sides.near[0].hp = Math.floor(arena.sides.near[0].maxHp * 0.42);
@@ -1040,6 +1058,102 @@ test('non-party AI players pick real island errands or reasonable AFK landmarks 
     assert.equal(ctrl.runCompanionActivity('leave'), true);
     assert.equal(ctrl.squadCount, 0);
     assert.deepEqual(dismissed, [pA.id]);
+});
+
+test('开局首帧邀请场内伙伴，入队后不强加路人，离队后可独自继续', () => {
+    const { content, dataset: fullDataset } = installExpansion(...[
+        'adventure/chapter.json', 'adventure/combat.json', 'adventure/pets.json',
+        'adventure/shop-candidates.json', 'kids/cards.json', 'kids/charms.json',
+    ].map(file => readJson('../data/' + file)));
+    content.worldMaps = { camp: readJson('../data/adventure/maps/camp.json') };
+    const save = A.createAdventure(content, { school: 'fire', starter: 'dragon_green', seed: 303 });
+    save.openingJourney = { version: 1, phase: 'offer' };
+    const world = createWorld('camp', content, save);
+    const scout = world.encounters.find(e => e.id === 'fire-scout');
+    const partner = makeProfile('comp:partner', '青芽', 'life', 1, fullDataset);
+    const passerby = makeProfile('comp:passerby', '小霜', 'ice', 1, fullDataset);
+    const extras = ['fire', 'storm', 'ice', 'life'].map((school, i) =>
+        makeProfile('extra:' + i, '切磋伙伴' + i, school, 1, fullDataset));
+    const social = {
+        actors: [{ profile: partner, position: { ...save.position }, path: [] }],
+        state: () => ({ roster: [partner, passerby] }),
+        team: [],
+        extraCompanions: () => extras,
+        recruitCompanion(p) { this.team.push(p); },
+        dismissCompanion(id) { this.team = this.team.filter(p => p.id !== id); },
+    };
+    const effects = { cards: {}, bases: {}, timeline: { impact: .5 } };
+    const ctx = { stage: 'world', world, save, assets: { dataset: fullDataset, content, effects } };
+    const ctrl = createOpenRingController({
+        getContext: () => ctx, islandSocial: () => social, localPlay: () => ({ active: false }),
+    });
+    const start = performance.now() + 1;
+    ctrl.tick(start, .01, { deferWalkIn: true });
+    assert.ok(ctrl.guidingFirstTeam);
+    assert.deepEqual(ctrl.openingParty(), { id: partner.id, name: partner.name, joined: false });
+    assert.deepEqual(ctrl.prepareEncounterOptions(scout).openRingAllies, []);
+    assert.equal(ctrl.acceptWelcomeInvite(), true);
+    assert.equal(ctrl.openingParty().joined, true);
+    const options = ctrl.prepareEncounterOptions(scout);
+    assert.deepEqual(options.openRingAllies.map(u => u.arenaProfile.id), [partner.id]);
+
+    const { checkpoint } = A.beginEncounter(save, content, scout.id, options);
+    const battle = P.restorePveBattle(fullDataset, content, checkpoint);
+    Object.assign(ctx, { stage: 'battle', battle });
+    ctrl.onBattleEntered(battle);
+    assert.equal(battle.openingCooperationVersion, 1);
+    assert.equal(battle.sides.near[1].arenaProfile.id, partner.id);
+    const pass = () => ctrl.decorateRoundDecision(battle, { pass: true, aiVersion: 1 });
+    P.playPveRound(battle, pass());
+    ctrl.tick(start + 1000, .01);
+    ctrl.tick(start + 4000, .01);
+    assert.ok(shouldTriggerMidBattleJoin(battle, OPEN_RING_DEFAULTS, { elapsedMs: 3000, isQuestTarget: true }));
+    assert.equal(pass().joiningAllies, undefined);
+    assert.equal(ctrl.requestAllyDropIn(battle), true);
+    assert.deepEqual(pass().joiningAllies.map(u => u.arenaProfile.id), [passerby.id]);
+
+    A.applyAction(save, content, { type: 'retreat' });
+    Object.assign(ctx, { stage: 'world', battle: null });
+    ctrl.onBattleExit(battle, { retreated: true });
+    // A second agreement on the walk to the ice scout replaces the first.
+    const ice = world.encounters.find(e => e.id === 'ice-scout');
+    const iceSave = structuredClone(save);
+    iceSave.openingJourney = { version:1, phase:'showcase' };
+    ctx.save = iceSave;
+    const opening = A.beginEncounter(iceSave, content, ice.id, ctrl.prepareEncounterOptions(ice));
+    const iceBattle = P.restorePveBattle(fullDataset, content, opening.checkpoint);
+    const buddyId = iceBattle.sides.near.find(u=>u.arenaProfile?.id===partner.id).id;
+    const plan = (...orders) => {
+        for(const order of orders) ctrl.planOpeningTurn(partner.id,order);
+        ctrl.onBattleEntered(iceBattle);
+    };
+    plan('shield');
+    assert.deepEqual(ctrl.decorateRoundDecision(iceBattle,{pass:true}).squadIntent,{intent:'shield',allyId:buddyId});
+    plan('shield','follow');
+    const targetId = iceBattle.sides.far[0].id;
+    assert.deepEqual(ctrl.decorateRoundDecision(iceBattle,{targetId}).squadIntent,{intent:'focus',allyId:buddyId,targetId});
+    plan('follow');
+    assert.equal(ctrl.decorateRoundDecision(iceBattle,{pass:true,targetId}).squadIntent,undefined);
+    plan('follow');
+    assert.equal(ctrl.decorateRoundDecision(iceBattle,{targetId:'hero'}).squadIntent,undefined);
+    ctx.save = save;
+    assert.equal(ctrl.runCompanionActivity('leave'), true);
+    assert.equal(ctrl.openingParty(), null);
+    assert.deepEqual(ctrl.prepareEncounterOptions(scout).openRingAllies, []);
+    const [x, y] = content.worldMaps.camp.npcPositions[36211];
+    save.position = { x, y };
+    A.applyAction(save, content, { type: 'opening-journey', step: 'accept' });
+    assert.equal(save.openingJourney.phase, 'guide');
+
+    const solo = A.beginEncounter(save, content, scout.id, ctrl.prepareEncounterOptions(scout));
+    ctx.battle = P.restorePveBattle(fullDataset, content, solo.checkpoint);
+    ctx.stage = 'battle';
+    ctrl.onBattleEntered(ctx.battle);
+    assert.equal(ctx.battle.sides.near.length, 1);
+    const now = performance.now() + 3000;
+    ctrl.tick(now, .01);
+    assert.ok(shouldTriggerMidBattleJoin(ctx.battle, OPEN_RING_DEFAULTS, { elapsedMs: 3000 }));
+    assert.equal(ctrl.decorateRoundDecision(ctx.battle, { pass: true, aiVersion: 1 }).joiningAllies, undefined);
 });
 
 test('帮一回合沿用场内切磋，点牌没有新遭遇、奖励或练习计数',()=>{

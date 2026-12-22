@@ -1,0 +1,79 @@
+.partner-island .post-header .isle-host{margin-left:auto;min-height:36px;flex:none;font-size:14px;padding:5px 11px;background:#ffe2a2;color:#70461a}
+.duet-invite .visit-entry{padding:6px 14px;min-height:36px;border:1px solid #a9cbbd;color:#fff5d8;background:#2d726c;font-size:14px;box-shadow:none}
+.duet-invite .visit-entry.highlight{background:linear-gradient(#fff4a9,#ffc767);color:#78410e;border-color:#ffdf8b}
+.duet-invite .visit-entry.highlight::before{content:'';height:9px;width:9px;border-radius:50%;background:#ce5237;box-shadow:0 0 0 2px #fff4b2}
+.duet-invite:has(>.visit-entry){grid-auto-flow:row}
+.duet-invite.has-bloom .duet-row:has(.visit-entry){justify-content:space-between}
+.island-visits{
+    max-width:none;width:min(550px,calc(100vw - 16px),max(375px,66dvh));max-height:calc(100dvh - 18px);
+    margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    position:fixed;inset:0;background:#fff7e6;color:#204f4b;border:2px solid #edc275;
+    border-radius:22px;box-shadow:0 18px 70px #061c2add;font:500 16px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    text-align:center;overflow-wrap:anywhere;scrollbar-color:#b9a37a #fff4d7;
+}
+.island-visits::backdrop{background:#071c30c2;backdrop-filter:blur(5px)}
+.island-visits .post-header{background:linear-gradient(120deg,#132b49,#145654);padding:5px 13px 5px 18px;position:sticky;top:0;z-index:3}
+.island-visits .post-header h2{font-size:19px;min-width:0;overflow-wrap:anywhere}
+.island-visits .post-header .close-button,.island-visits .post-header h2::before{flex:none}
+.island-visits .post-header h2::before{
+    width:24px;height:24px;background:#ffe3a1;border:0;
+    clip-path:polygon(50% 0,62% 35%,100% 39%,71% 62%,80% 100%,50% 78%,20% 100%,29% 62%,0 39%,38% 35%);
+}
+.island-visits .post-header .close-button{
+    position:static;display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;border:1px solid #d6d9bd80;background:#ffffff12;box-shadow:none;
+}
+.visit-row,.visit-nav,.visit-person,.visit-line{display:flex;gap:7px;align-items:center;justify-content:center}
+.visit-nav{padding:6px 11px;background:#eee5cb}
+.visit-row,.visit-line,.visit-person{flex-wrap:wrap}
+.visit-line{justify-content:space-between}
+.visit-total{color:#955314;font-size:14px;font-weight:700}
+.visit-stage{background:#16304b}
+.visit-stage .festival-scene,.visit-stage .partner-garden-scene{border-radius:0}
+.visit-button{
+    padding:8px 14px;min-height:42px;touch-action:manipulation;border:1px solid #166b61;
+    background:linear-gradient(#348775,#16665f);font-weight:700;line-height:1.28;
+    border-radius:12px;color:#fff9dc;font-size:15px;box-shadow:0 2px #134a4b;
+}
+.visit-button.gold{background:linear-gradient(#ffef9d,#ffcb5c);border-color:#dfa341;color:#683910;box-shadow:0 2px #b77a23}
+.visit-button.quiet{background:#fffdfa;color:#235c50;border-color:#a8bba3;box-shadow:none;padding:6px 10px;min-height:38px;font-size:14px}
+.visit-button.warn{background:#fff1de;border-color:#bf7958;color:#893820;box-shadow:none}
+.visit-button:active{box-shadow:none;transform:translateY(1px)}
+.visit-button:focus-visible{outline:3px solid #d39a37;outline-offset:2px}
+.visit-button.visit-tab{flex:1;min-height:39px;box-shadow:none}
+.visit-tab[aria-pressed=false]{background:transparent;border-color:transparent;color:#35615b}
+.visit-nav .quiet{background:#ffffff61}
+.visit-body{display:grid;gap:10px;padding:13px}
+.visit-hint{display:block;color:#53695b;font-size:14px}
+.visit-card{display:grid;gap:12px;background:radial-gradient(ellipse at top,#fffdf3,#ffedbd);padding:19px 12px;border:1px solid #dbb679;border-radius:16px}
+.visit-card strong{font-size:19px;color:#855120}
+.visit-person{background:#fffdf6;border:1px solid #dacab0;border-radius:14px;padding:10px;justify-content:flex-start;gap:9px;min-width:0}
+.visit-person .visit-row{margin-left:auto;justify-content:flex-end}
+.visit-who{display:grid;gap:1px;text-align:left;flex:1;min-width:76px}
+.visit-who small{font-size:13px}
+.visit-avatar{display:grid;place-items:center;width:38px;height:38px;background:linear-gradient(145deg,#278e82,#164653);border-radius:50%;color:#fff2b7;box-shadow:0 0 0 2px #edd294;font-size:18px;font-weight:700}
+.visit-person .visit-button{padding:7px 10px;font-size:14px}
+.visit-banner:not(:empty){padding:8px;background:#ffebaa}
+.visit-quote{color:#995717}
+.visit-notice:not(:empty){background:#164e50;color:#fff3c6;padding:8px 12px;font-size:14px}
+.visit-button.wish{padding:8px 10px;background:#ffdc87;color:#633b14;border-color:#dca452;box-shadow:0 2px #b8822d}
+.visit-button.tone-1{background:#ffdae1;color:#762945;border-color:#e493a6;box-shadow:0 2px #c07590}
+.visit-button.tone-2{background:#bdeaf9;color:#205074;border-color:#7cb6d2;box-shadow:0 2px #4b89a3}
+@media(max-width:470px){
+    .visit-body{padding:10px;gap:8px}
+    .visit-nav{padding:5px 8px}
+    .visit-avatar{width:32px;height:32px;font-size:16px}
+    .visit-button,.visit-button.wish{font-size:14px;padding-inline:9px}
+    .visit-person{padding:8px;gap:7px}
+    .visit-person .visit-button{font-size:13px;padding:6px 9px}
+    .visit-hint{font-size:13px}
+    .island-visits .post-header h2{font-size:17px}
+    .partner-island .post-header .isle-host{font-size:13px;padding-inline:8px}
+}
+@media(max-height:525px) and (min-width:670px){
+    .island-visits{width:min(900px,98vw);max-height:98dvh}
+    .island-visits[open]:has(.visit-stage:not([hidden])){display:grid;grid-template-columns:47% 53%;align-content:start}
+    .island-visits .post-header,.visit-banner,.visit-notice{grid-column:1/-1}
+    .visit-stage{grid-row:3/5;grid-column:1;align-self:center}
+    .visit-nav,.visit-body{grid-column:2}
+    .visit-button{font-size:14px}
+}

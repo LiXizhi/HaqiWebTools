@@ -1,0 +1,38 @@
+.squad-letter {
+    display:block;
+    width:100%;
+    height:auto;
+    aspect-ratio:600/245;
+    overflow:hidden;
+    background:#171943;
+    stroke-linejoin:round;
+    stroke-linecap:round;
+    pointer-events:none;
+}
+.squad-letter .sl-hover,.squad-letter .sl-plane {filter:drop-shadow(0 5px 3px #65275854)}
+@media (prefers-reduced-motion:no-preference) {
+    .squad-letter .sl-hover {animation:sl-bob 2.6s ease-in-out infinite alternate}
+    .squad-letter .sl-plane {animation:sl-sail 3s ease-in-out infinite alternate}
+    .squad-letter .sl-feathers {animation:sl-flap 1.3s ease-in-out infinite alternate}
+    .squad-letter .sl-trace {animation:sl-stream 2s linear infinite}
+    .squad-letter .sl-water {animation:sl-shift 2s ease-in-out infinite alternate}
+    .squad-letter .sl-glint,.squad-letter .sl-stars {animation:sl-pulse 1.7s ease-in-out infinite alternate}
+    .squad-letter .sl-heart {animation:sl-rise 4.8s ease-in-out infinite}
+}
+@keyframes sl-bob {
+    from {transform:translateY(-4px) rotate(-1.5deg)}
+    to {transform:translateY(5px) rotate(1.5deg)}
+}
+@keyframes sl-sail {
+    from {transform:translate(-5px,6px) rotate(-2deg)}
+    to {transform:translate(10px,-6px) rotate(2deg)}
+}
+@keyframes sl-flap {from {transform:rotate(-11deg)} to {transform:rotate(7deg)}}
+@keyframes sl-stream {to {stroke-dashoffset:-114}}
+@keyframes sl-shift {from {transform:translateX(-4px)} to {transform:translateX(5px)}}
+@keyframes sl-pulse {from {opacity:.33} to {opacity:1}}
+@keyframes sl-rise {
+    0% {transform:translateY(37px) scale(.75);opacity:0}
+    25%,65% {opacity:1}
+    100% {transform:translateY(-48px) scale(1.13);opacity:0}
+}

@@ -22,6 +22,9 @@ import {counterReadyText,tacticalIntentPanel} from '../js/views/adventure/view_t
 import {installDungeonIndex} from '../js/adventure_dungeons_core.js';
 import {renderDungeons} from '../js/views/adventure/view_adventure_dungeons.js';
 import {dungeonList} from '../js/adventure_dungeon_recommendations_core.js';
+import {openingTeamResult} from '../js/opening_result_guidance_core.js';
+import {openingTurnGuidance} from '../js/opening_turn_guidance_core.js';
+import {OPEN_RING_COMMANDS} from '../js/open_ring_dialogue_core.js';
 
 test('an empty recommendation opens quests without changing dungeon or team state',t=>{
  fakeDom(t);
@@ -85,6 +88,101 @@ function fakeDom(t){
  globalThis.document={createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag),createTextNode:text=>({nodeType:3,textContent:text}),addEventListener(){},removeEventListener(){},defaultView:{addEventListener(){},removeEventListener(){}}};
  globalThis.matchMedia=()=>({matches:false});globalThis.ResizeObserver=class{observe(){}disconnect(){}};globalThis.getComputedStyle=()=>({bottom:'24px'});
 }
+
+function scoutEncounter(id='fire-scout', school='fire') {
+ const read=p=>JSON.parse(fs.readFileSync(new URL('../data/'+p,import.meta.url)));
+ const {content,dataset}=installExpansion(...['adventure/chapter.json','adventure/combat.json','adventure/pets.json','adventure/shop-candidates.json','kids/cards.json','kids/charms.json'].map(read));
+ const save=createAdventure(content,{seed:1,school,starter:'dragon_green'});
+ save.openingJourney={version:1,phase:'challenge',route:'battle'};
+ const {checkpoint}=beginEncounter(save,content,id,{
+  openRingAnchor:{x:860,y:1580,rx:168,ry:96,encounterId:id,ringId:'player:camp:'+id},
+  openRingAllies:[{id:'mint',name:'青芽',school:'life',slot:2,level:3,stats:{},
+   deck:[{key:'Life_SingleAttack_Level0_45',count:3},{key:'Life_SingleHeal_Level0',count:3}]}],
+ });
+ const battle=restorePveBattle(dataset,content,checkpoint);
+ return {assets:{content,dataset,effects:{cards:{}}},save,battle,discarded:[],
+  openRingUi:{active:true,lang:'en',commands:OPEN_RING_COMMANDS}};
+}
+
+test('opening ring shows one example, an optional command, then targeting and the earned receipt',t=>{
+ fakeDom(t);
+ const model=scoutEncounter(),{save,battle}=model,hero=battle.sides.near[0],root=new Element('div');
+ const text=node=>(node.textContent||'')+(node.children?.map(text).join('')||'');
+ const calls=[],cb={openRingCommand:id=>calls.push(id),finish(){}};
+ const before=JSON.stringify({save,battle}),initialSave=structuredClone(save);
+ renderBattle(root,model,cb);
+ const examples=root.querySelectorAll('.opening-example-card');
+ assert.equal(examples.length,1);
+ assert.match(examples[0].querySelector('.card-select').getAttribute('aria-label'),/出击/);
+ const hint=root.querySelector('.opening-turn-guidance');
+ assert.equal(hint.dataset.cooperation,'1');
+ assert.match(text(hint),/出击.*对手.*伙伴/);
+ assert.equal(text(root.querySelector('.opening-chat-label')),'配合');
+ let focused=false;
+ root.querySelector('.open-ring-chat-trigger').focus=()=>{focused=true;};
+ root.querySelectorAll('.open-ring-cmd-btn').find(b=>text(b).includes('Hit together!')).onclick();
+ assert.deepEqual(calls,['focus']);assert.equal(focused,true);
+ model.selected=cardsInHand(hero).find(entry=>String(entry.seq)===String(examples[0].dataset.seq));
+ assert.ok(model.selected);
+ renderBattle(root,model,cb);
+ assert.equal(root.querySelectorAll('.opening-example-card').length,0);
+ assert.equal(root.querySelectorAll('.opening-turn-guidance').length,0);
+ assert.equal(root.querySelector('.battle-target-instruction').dataset.cooperation,'1');
+ assert.match(text(root.querySelector('.battle-target-instruction')),/对手/);
+ assert.equal(JSON.stringify({save,battle}),before);
+ const hit=entry=>playPveRound(battle,{...entry,targetId:battle.sides.far[0].id,aiVersion:1,squadIntent:{intent:'focus'}});
+ hit(model.selected);model.selected=null;
+ for(let turn=0;turn<5&&!battle.finished;turn++){
+  const attack=cardsInHand(hero).find(entry=>entry.key==='Fire_SingleAttack_Level0_120_adv');
+  if(attack)hit(attack);else playPveRound(battle,{pass:true,aiVersion:1});
+ }
+ assert.equal(battle.winner,'near');
+ renderBattle(root,model,cb);
+ const result=root.querySelector('.result-card');
+ assert.equal(result.querySelectorAll('.opening-cooperation-result').length,1);
+ assert.match(text(result),/击中同一对手/);
+ assert.match(text(result),/收下后永久获得试用牌/);
+ assert.match(text(result),/莫尼/);
+ assert.deepEqual(save,initialSave);
+});
+
+test('a pass brings the marker back, but commands, unavailable cards and old checkpoints never fake a partner attack',()=>{
+ const {battle}=scoutEncounter(),[hero,ally]=battle.sides.near;
+ const guide=(extra={})=>openingTurnGuidance({battle,hero,visibleHand:cardsInHand(hero),ring:true,...extra});
+ const first=guide();
+ assert.notEqual(guide({discarded:[first.seq]}).seq,first.seq);
+ playPveRound(battle,{pass:true,aiVersion:1});
+ assert.match(guide().text,/只跳过/);
+ battle.lastDecision.squadIntent={intent:'focus'};
+ assert.equal(guide().badge,undefined);
+ assert.doesNotMatch(guide().text,/伙伴配合/);
+ delete battle.lastDecision.squadIntent;
+ ally.hp=0;
+ assert.doesNotMatch(guide().text,/伙伴/);
+ delete battle.openingCooperationVersion;
+ assert.equal(guide().badge,undefined);
+});
+
+test('scout guidance marks a usable small hit against a shield in each school',()=>{
+ for(const school of ['fire','ice','storm','life','death']){
+  const {battle}=scoutEncounter('ice-scout',school),hero=battle.sides.near[0],visibleHand=cardsInHand(hero);
+  const suggestion=openingTurnGuidance({battle,hero,visibleHand});
+  assert.equal(suggestion.badge,'破盾',school);
+  const entry=visibleHand.find(row=>row.seq===suggestion.seq);
+  assert.equal(Number(battle.resolved.cards[entry.key].pipcost),0,school);
+ }
+});
+
+test('two helpers cannot earn a joint hit for an idle player, and only effective healing counts',()=>{
+ const battle={finished:true,openingCooperationVersion:1,monsterTemplates:[{openingTrainingVersion:5}],
+  sides:{near:[{id:'hero'},{id:'a'},{id:'b'}],far:[{id:'mob'}]},events:[]};
+ const hit={turn:1,type:'damage',target:'mob',amount:10};
+ battle.events.push({...hit,caster:'a'},{...hit,caster:'b'},{...hit,caster:'hero',periodic:true},{...hit,caster:'hero',label:'reflection'},
+  {type:'heal',caster:'a',target:'hero',amount:20,effective:0},{type:'heal',caster:'b',target:'hero',amount:30,effective:11});
+ assert.equal(openingTeamResult(battle),'伙伴命中 2 次 · 伙伴为你恢复了 11 点生命');
+ battle.events.push({...hit,caster:'hero'},{...hit,caster:'hero'});
+ assert.equal(openingTeamResult(battle),'你和伙伴有 1 回合击中同一对手 · 伙伴为你恢复了 11 点生命');
+});
 
 test('hunt hand highlights one playable response and selection keeps native targeting instructions',t=>{
  fakeDom(t);

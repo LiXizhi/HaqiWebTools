@@ -77,6 +77,19 @@ export function aggregateDeck(deck) {
     return Array.from(map, ([key, count]) => ({ key, count }));
 }
 
+// Adventure loads the monster and pet spells into the same dictionary as
+// player spells. A missing requireLevel there is not a level-zero lesson.
+// Restrict only generated teammates, never a player's deck or snapshot.
+export function companionLessonDeck(dataset, content, school, level) {
+    const cards = {};
+    for (const {key, level: lessonLevel} of content.learn[school]) {
+        const card = dataset.cards[key];
+        if (!card || !(lessonLevel <= level)) continue;
+        cards[key] = {...card, requireLevel: Math.max(lessonLevel, card.requireLevel || 0)};
+    }
+    return presetDeck({cards, aiDecks: dataset.aiDecks}, school, {maxLevel: level, maxCards: 24});
+}
+
 /** 该系卡的简要清单（UI 卡组编辑用） */
 export function schoolCardCatalog(dataset, school) {
     return Object.values(dataset.cards || {})

@@ -1,0 +1,164 @@
+/* Both the keepsake and the playable sky use the same 400 × 240 chart. */
+.relay-art {
+    display:block;
+    width:100%;
+    height:auto;
+    aspect-ratio:5/3;
+    border-radius:14px;
+    overflow:hidden;
+}
+.star-relay {
+    box-sizing:border-box;
+    width:min(100%, 462px);
+    margin-inline:auto;
+    padding:8px 0 0;
+    border:1px solid #a2d5ec;
+    border-radius:16px;
+    overflow:hidden;
+    color:#f5fbff;
+    background:linear-gradient(#173260,#07152f 70px);
+}
+.relay-instruction,
+.relay-guide {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+}
+.relay-instruction {
+    padding-inline:12px;
+    line-height:20px;
+    font-size:15px;
+    font-weight:650;
+    text-align:center;
+    overflow-wrap:anywhere;
+}
+.relay-count {
+    font-size:14px;
+    color:#ffe49a;
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+}
+.relay-guide {
+    height:40px;
+    gap:15px;
+}
+.relay-step {
+    position:relative;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    background:#132953;
+    border:1px solid #5475a5;
+    display:grid;
+    place-items:center;
+}
+.relay-step + .relay-step::before {
+    content:"";
+    position:absolute;
+    left:-13px;
+    width:8px;
+    height:1px;
+    background:#7e99bf;
+}
+.relay-step svg { width:17px; height:17px }
+.relay-step[aria-current] {
+    box-shadow:0 0 0 2px #ffe288, 0 0 12px #ffcb54;
+    border-color:#ffffdb;
+    background:#59421d;
+    transform:scale(1.1);
+}
+.relay-step.sr-past { border-color:#89ede4; background:#13625f }
+.relay-step.sr-past svg { opacity:.55 }
+.star-relay[data-state="retry"] .relay-status { color:#ffbb99 }
+.star-relay[data-state="done"] .relay-status { color:#ffe48a }
+.star-relay[data-state="done"] .relay-step { box-shadow:0 0 9px #bfecff88 }
+.star-relay[data-state="done"] .relay-step svg { opacity:1 }
+
+.relay-field {
+    position:relative;
+    container-type:inline-size;
+}
+.relay-field .relay-art { border-radius:0 }
+.relay-art .sr-artwork {
+    opacity:.17;
+    stroke:#a2efff;
+    stroke-width:1.5;
+    stroke-linejoin:round;
+}
+.relay-art .sr-fold { fill:#4271de }
+.relay-art .sr-glass { fill:#ccfaff; opacity:.52 }
+.relay-art .sr-ink { stroke:#e6fbff; stroke-linecap:round; stroke-width:2; fill:none }
+.relay-art .sr-links > path {
+    stroke:#a7cbf0;
+    stroke-width:1.4;
+    stroke-linecap:round;
+    stroke-dasharray:3 6;
+    opacity:.64;
+}
+.relay-art .sr-links > path.sr-lit {
+    stroke:#ffe398;
+    stroke-width:2.3;
+    stroke-dasharray:none;
+    opacity:1;
+}
+.relay-art .sr-stars > g:not(.sr-lit) > :not(.sr-pin),
+.relay-art .sr-stars > .sr-lit > .sr-pin { display:none }
+.relay-art.sr-complete .sr-artwork { opacity:.81 }
+.relay-art.sr-complete .sr-links { filter:drop-shadow(0 0 3px #ffce5e) }
+.relay-art.sr-complete .sr-links > path { stroke:#fff1ba }
+
+.relay-field .relay-pick {
+    position:absolute;
+    box-sizing:border-box;
+    display:grid;
+    place-items:center;
+    translate:-50% -50%;
+    padding:0;
+    width:44px;
+    height:44px;
+    width:clamp(39px,13cqw,52px);
+    height:clamp(39px,13cqw,52px);
+    color:white;
+    border:2px solid #b5e8ff;
+    border-radius:50%;
+    background:radial-gradient(ellipse at 44% 14%,#557cb5,#193568 55%,#091e4c 90%);
+    box-shadow:0 2px 3px #041638cc, inset 0 0 0 2px #112a56, inset 0 -4px 7px #456ec2, 0 0 13px #7fdfff94;
+    cursor:pointer;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+}
+.relay-field .relay-pick[hidden] { display:none }
+.relay-pick svg { width:60%; height:60%; filter:drop-shadow(0 1px 1px #042141); pointer-events:none }
+.relay-field .relay-pick:focus-visible { outline:3px solid #ffe39a; outline-offset:2px }
+.relay-field .relay-pick:active { scale:.91 }
+@media (hover:hover) {
+    .relay-field .relay-pick:hover { border-color:#fff7a2; box-shadow:0 0 16px #ffdb67cc }
+}
+.relay-field .relay-pick.sr-miss {
+    border-color:#ffa587;
+    box-shadow:0 0 13px #f07175ad, inset 0 0 10px #a43f51;
+}
+@media (prefers-reduced-motion:no-preference) {
+    .relay-art .sr-artwork { transition:opacity .65s ease }
+    .relay-art .sr-lit > path {
+        transform-box:fill-box;
+        transform-origin:center;
+        animation:sr-twinkle .55s ease-out;
+    }
+    .relay-art .sr-lit > circle:first-child {
+        transform-box:fill-box;
+        transform-origin:center;
+        animation:sr-breathe 2.3s ease-in-out infinite alternate;
+    }
+    .relay-art .sr-stars > .sr-lit:nth-child(odd) > circle:first-child { animation-delay:-1.1s }
+}
+@keyframes sr-twinkle {
+    from { transform:scale(.4) rotate(-36deg) }
+    38% { transform:scale(1.95) rotate(14deg) }
+    to { transform:scale(1) rotate(0) }
+}
+@keyframes sr-breathe {
+    from { transform:scale(.82); opacity:.76 }
+    to { transform:scale(1.1); opacity:1 }
+}

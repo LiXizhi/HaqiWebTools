@@ -78,8 +78,8 @@ export function captureCompanionGuide(root){
 }
 function battleGuide(root,model){
  const b=model.battle;
- if(b.finished)return {text:b.winner==='near'?'赢啦！收下奖励吧。':'调整卡牌，再来一次！',label:'指给我看',help:()=>focus(root.querySelector('.result-card button'))};
  if(model.animating)return {text:'看，这一招出手了！'};
+ if(b.finished)return {text:b.winner==='near'?'赢啦！收下奖励吧。':'调整卡牌，再来一次！',label:'指给我看',help:()=>focus(root.querySelector('.result-card button'))};
  if(model.selected){
   const advice=companionSelectedAdvice(b,model.selected,model.discarded);
   if(advice.wait)return {text:advice.text,label:'找到跳过按钮',help:()=>focus(battleControl(root,'pass'))};

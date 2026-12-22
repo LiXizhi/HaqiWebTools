@@ -72,12 +72,18 @@ export function renderEntry(root,assets,stored,cb,error='') {
         cb.stopPreview?.();form.replaceChildren();
         if(accountChoice&&draft.account!=='guest'){
             root.classList.remove('school-step','companion-step');
+            const quickStart=()=>{
+                if(cb.busy||!form.isConnected)return;
+                cb.create({name:'小火苗',school:'fire',starter:'dragon_green',appearance:draft.appearance,headId:draft.headId,bodyId:draft.bodyId,customHead:draft.customHead});
+            };
             const choices=el('div','entry-account-choices',
-                button('登录 Keepwork',()=>cb.login?.(),'primary entry-account-choice'),
-                el('p','entry-account-hint','登录后，角色与旅途进度可跨设备同步。'),
+                button('快速出发',quickStart,'primary entry-account-choice entry-quick-start'),
+                el('p','entry-account-hint','小火苗 · 火系 · 绿抱抱龙，仅保存在本机。'),
                 button('本地访客',()=>{draft.account='guest';error='';paint('step');root.scrollTop=0;},'secondary entry-account-choice'),
-                el('p','entry-account-hint','仅保存在此设备，不同步到云端。'));
-            form.append(el('p','eyebrow','开启旅程'),el('h2','','选择进入方式'),el('p','creation-caption','你的魔法世界，正在等你。'),choices);
+                el('p','entry-account-hint','自己取名字、选伙伴和系别，仅保存在本机。'),
+                button('登录 Keepwork',()=>cb.login?.(),'secondary entry-account-choice'),
+                el('p','entry-account-hint','登录后，角色与旅途进度可跨设备同步。'));
+            form.append(el('p','eyebrow','第一次搭档'),el('h2','','咕噜噜在等你'),el('p','creation-caption','它被拦在营地外了。找个队友，带它进来吧！'),choices);
             operationFeedback();
             return;
         }

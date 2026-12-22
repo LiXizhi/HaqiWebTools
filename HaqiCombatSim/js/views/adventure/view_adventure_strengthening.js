@@ -1,6 +1,7 @@
 import {fill,setText} from '../../locale_runtime.js';
 import {STRENGTHENING_FILTERS,affordableUnstrengthenedGear,strengtheningItems,strengtheningPreview} from '../../adventure_strengthening_core.js';
 import {teachPointer} from '../../learning/view_teaching.js';
+import {questReady} from '../../adventure_quests_core.js';
 // Kids MCML window: selected equipment → target properties / material; 4 × 3 paged inventory.
 export function renderStrengthening(body,model,cb,{el,button,art}) {
     const {save,assets,strengtheningView:state}=model,c=assets.content;
@@ -42,14 +43,18 @@ export function renderStrengthening(body,model,cb,{el,button,art}) {
         const p=strengtheningPreview(save,c,state.guid);
         if(p.error){state.message=p.error;paint();return;}
         if(state.pending)return;
+        const search=cb.track&&submit.dataset.search==='true';
         state.pending=true;submit.disabled=true;
         try {
             const result=cb.action({type:'upgrade',itemId:p.item.id,guid:p.instance.guid});
             if(result===false){state.message='强化未成功，请检查材料后重试。';return;}
             state.message=fill(`强化成功！{v0} +{v1}`,{v0:String(p.item.name),v1:String(p.level+1)}).text;
         }finally{state.pending=false;cb.refresh?.();paint();}
+        if(search)cb.track(63007,{pin:false});
     },'primary strengthening-submit');
-    left.append(heading,slot,arrow,preview,el('h3','strengthening-material-title','强化材料'),material,submit,status);
+    const report=button('回去找青龙',()=>cb.track(63007,{pin:false}),'primary strengthening-submit');
+    const actions=el('div','strengthening-actions',report,submit);
+    left.append(heading,slot,arrow,preview,el('h3','strengthening-material-title','强化材料'),material,actions,status);
     const tabs=el('div','strengthening-filters');
     STRENGTHENING_FILTERS.forEach((filter,index)=>{
         const b=button(filter.name,()=>{state.filter=index;state.page=0;paint();},'strengthening-filter');b.setAttribute('aria-pressed',String(index===state.filter));tabs.append(b);
@@ -66,7 +71,20 @@ export function renderStrengthening(body,model,cb,{el,button,art}) {
     }
     function paint(){
         const p=strengtheningPreview(save,c,state.guid);
-        const guide=affordableUnstrengthenedGear(save,c);
+        const lesson=save.quests?.[63007];
+        const ready=!!(cb.track&&lesson?.accepted&&!lesson.claimed&&questReady(save,c.quests?.find(q=>q.id===63007)));
+        const guide=!ready&&affordableUnstrengthenedGear(save,c);
+        const lamp=save.openingJourney?.fieldMentors===1 && save.equipment[11]===1912 && lesson?.accepted&&!lesson.claimed;
+        setText(report,lamp?'用法杖照草丛':'回去找青龙');
+        report.hidden=!ready;
+        report.disabled=!!save.pendingEncounter;
+        submit.classList.toggle('primary',!ready);
+        submit.classList.toggle('secondary',ready);
+        if(submit.dataset.ready!==String(ready)){
+            submit.dataset.search=String(!!lamp && !ready && !!cb.track);
+            setText(submit,ready?'继续强化':submit.dataset.search==='true'?'强化，照亮草丛':'强 化');
+            submit.dataset.ready=String(ready);
+        }
         let rows=strengtheningItems(save,c,state.filter);
         if(guide&&!rows.some(row=>row.guid===guide.guid)&&state.filter!==0){state.filter=0;state.page=0;paint();return;}
         if(guide){
@@ -77,7 +95,7 @@ export function renderStrengthening(body,model,cb,{el,button,art}) {
         const pages=Math.max(1,Math.ceil(rows.length/12));state.page=Math.max(0,Math.min(state.page||0,pages-1));
         [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===state.filter)));
         slot.replaceChildren();preview.replaceChildren();material.replaceChildren();grid.replaceChildren();pager.replaceChildren();
-        slot.disabled=!p.item;setText(heading,p.item?'确认材料，强化这件装备':'先选一件要强化的装备');
+        slot.disabled=!p.item;setText(heading,lamp&&ready?'杖尖亮了！看看咕噜噜在找什么。':lamp&&p.item?'强化给法杖充能，照亮草丛':ready?'强化任务已完成，无需再消耗材料。':p.item?'确认材料，强化这件装备':'先选一件要强化的装备');
         if(p.item){
             slot.append(art(assets,p.item.art,64,64),el('span','strengthening-level',`+${p.level}`));
             slot.title=fill(`{v0} +{v1}，点击取出`,{v0:String(p.item.name),v1:String(p.level)}).text;
@@ -111,7 +129,7 @@ export function renderStrengthening(body,model,cb,{el,button,art}) {
         previous.disabled=state.page===0;next.disabled=state.page===pages-1;
         pager.append(previous,el('span','',`${state.page+1} / ${pages}`),next);
         const visible=guide&&[...grid.children].find(node=>node.getAttribute?.('data-guid')===guide.guid);
-        showGuide(guide?(p.item&&!p.error?submit:visible||submit):null);
+        showGuide(ready?report:guide?(p.item&&!p.error?submit:visible||submit):null);
     }
     paint();
 }

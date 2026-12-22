@@ -62,13 +62,22 @@ export function createRewardFeedback(root,{describe,activate,showBanner=true,onB
         const info=describe(reward),heading=document.createElement('strong'),name=document.createElement('p'),hint=document.createElement('small');
         setText(heading,reward.kind==='honor'?'解锁新称号':reward.kind==='pet'?'新伙伴加入':reward.kind==='dictionary'?'获得汉字卡':reward.kind==='card'?'获得新卡牌':reward.gear?'获得新装备':'获得新物品');
         setText(name,reward.kind==='honor'||!reward.count||reward.count===1?'{name}':'{name} ×{count}',{name:info.name||reward.name,count:reward.count});
-        setText(hint,info.reason||info.hint||(reward.kind==='dictionary'?'翻开看看吧':'已放入背包'));
+        const card=info.combineCard&&active.items.length===2&&active.items[1].kind==='card'?active.items[1]:null;
+        if(card)setText(hint,'新卡「{name}」已收入卡包，随时可以配卡。',{name:describe(card).name||card.name});
+        else setText(hint,info.reason||info.hint||(reward.kind==='dictionary'?'翻开看看吧':'已放入背包'));
         if(info.art)popup.append(info.art);
         const use=document.createElement('button');use.type='button';use.className='primary';use.disabled=!!info.reason;
         setText(use,info.label);
-        use.onclick=()=>{if(activate(reward)!==false)next();};
+        use.onclick=()=>{
+            if(activate(reward)===false)return;
+            // These items were already granted. Only fold the notification
+            // for the card this player saw, never a later addition to the queue.
+            if(card&&active?.items[1]===card)active.items.splice(1,1);
+            next();
+        };
         const skip=document.createElement('button');skip.type='button';skip.className='secondary';
-        if(active.items.length>1){setText(skip,'下一件（{count}）',{count:active.items.length-1});skip.title=tr(reward.kind==='honor'?'称号已解锁，继续查看下一件奖励':'这件已放入背包，继续查看下一件奖励');}
+        if(card)setText(skip,'先看卡牌');
+        else if(active.items.length>1){setText(skip,'下一件（{count}）',{count:active.items.length-1});skip.title=tr(reward.kind==='honor'?'称号已解锁，继续查看下一件奖励':'这件已放入背包，继续查看下一件奖励');}
         else setText(skip,'收下');
         skip.onclick=next;
         popup.append(heading,name,hint);

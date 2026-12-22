@@ -1,8 +1,9 @@
 // open_ring_ai_core.js — Pure human-IQ complementary ally selection, proactive mid-battle drop-in, and smart tactical card picking.
 import { selectableCards, canCast, isAlive } from './combat_unit_core.js';
 import { validTargets } from './combat_arena_core.js';
-import { isHealCard, cardTargetKind } from './combat_cards_core.js';
+import { isHealCard, isAreaCard, cardTargetKind } from './combat_cards_core.js';
 import { ReasoningBot } from './battle_ai/policy_core.js';
+import { chatSupportPick } from './battle_chat_core.js';
 import { OPEN_RING_DEFAULTS } from './open_ring_core.js';
 
 // Complementary 5-school pairing weights so solo players organically attract supportive squadmates.
@@ -144,7 +145,7 @@ function wouldWasteHeroTrap(arena, unit, card, target, hero) {
  *    - Trap etiquette: refuses to pop the hero's school trap with a tiny 0-pip hit
  *    - Proactive blade/charm setup when hero has pips ready for a big spell
  */
-export function pickOpenRingAllyAction(arena, unit, squadIntent = null) {
+export function pickOpenRingAllyAction(arena, unit, squadIntent = null, { supportOnly = false, commandOnly = false, singleOnly = false } = {}) {
     if (!arena || !unit || !isAlive(unit)) return { pass: true };
     const hero = arena.sides.near[0];
     const castable = selectableCards(unit).filter(h => {
@@ -185,6 +186,10 @@ export function pickOpenRingAllyAction(arena, unit, squadIntent = null) {
         }
     }
 
+    // The opening scouts let the player set the pace. Reuse the defensive
+    // choices for "charging" and never fall through to an autonomous finisher.
+    if (supportOnly) return chatSupportPick(arena, unit, 'charge') || { pass: true };
+
     if (intent === 'focus') {
         const preferred = livingEnemies.find(e => e.id === focusTargetId)
             || [...livingEnemies].sort((a, b) => a.hp - b.hp)[0];
@@ -192,7 +197,7 @@ export function pickOpenRingAllyAction(arena, unit, squadIntent = null) {
             const attackChoices = castable
                 .filter(h => {
                     const card = arena.resolved.cards[h.key];
-                    return isAttackCard(card) && validTargets(arena, unit, card).some(t => t.id === preferred.id);
+                    return isAttackCard(card) && (!singleOnly || !isAreaCard(card)) && validTargets(arena, unit, card).some(t => t.id === preferred.id);
                 })
                 .sort((a, b) => cardPipCost(arena.resolved.cards[b.key]) - cardPipCost(arena.resolved.cards[a.key]));
             if (attackChoices.length) {
@@ -216,6 +221,9 @@ export function pickOpenRingAllyAction(arena, unit, squadIntent = null) {
         }
     }
 
+    // The rescue prompt can inspect the same legal options without running
+    // the autonomous policy, spending a card or advancing the random stream.
+    if(commandOnly)return null;
     // --- 2. Autonomous Human-IQ Board Reading (no player command required!) ---
     // 2a. Emergency triage heal when hero or any teammate is below 55% HP
     const injuredTeam = [...arena.sides.near]

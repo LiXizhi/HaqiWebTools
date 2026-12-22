@@ -1261,6 +1261,9 @@
 /* Reuse the generated cream button asset for compact rule disclosure. */
 .forest-ui .battle-card-detail:not([open])>summary{border:12px solid transparent;border-image:var(--ui-cream) var(--ui-cream-slice) fill / 12px 24px / 0 stretch;background:none;box-shadow:none;color:var(--ink);padding:0 14px;min-height:44px;box-sizing:border-box}
 .pet-food-guided:empty{display:none}.pet-food-guided>button{max-width:260px;white-space:normal}
+.pet-collection-modal .modal-body>.pet-food-guided:not(:empty){position:sticky;top:0;z-index:5;display:flex;justify-content:center;grid-column:1/-1;padding:4px 0;background:var(--paper,#fff6dc);border-radius:12px}
+.pet-collection-modal .pet-food-guided>button{min-height:44px;max-width:100%}
+@media(orientation:landscape) and (max-height:550px){.pet-collection-modal.opening-pet-collection .modal-body>.pet-food-guided:not(:empty){grid-column:2;grid-row:1}}
 
 .forest-ui .companion-guide-card{border:18px solid transparent;border-image:var(--ui-tooltip,var(--ui-paper)) var(--ui-tooltip-slice,100 120 100 120) fill / 28px / 0 stretch;background:none;border-radius:0;box-shadow:none;padding:8px;width:min(310px,calc(100vw - 28px))}
 .forest-ui .companion-guide-card>.close-button{top:0;right:0}
@@ -1468,6 +1471,7 @@
 .mentor-cue{display:flex;align-items:center;flex-wrap:wrap;gap:10px;line-height:1.5}
 .mentor-cue strong{flex:1 1 280px;font-size:20px}
 .mentor-hint{width:100%;margin:0}
+.mentor-practice-layer .mentor-suggested{outline:3px solid #18816b;outline-offset:2px}
 .mentor-spell-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .mentor-field{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .mentor-team{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}

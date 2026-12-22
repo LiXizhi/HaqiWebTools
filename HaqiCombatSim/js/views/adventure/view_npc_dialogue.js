@@ -49,13 +49,13 @@ export function renderDialogue(root,model,dialog,cb) {
         if(last)next.title=tr(dialog.finishLabel);
         content.append(el('p','dialogue-text',line.text));
         const quest=Array.isArray(c.quests)&&save.quests?currentQuest(save,c):null;
-        if(last&&quest&&[63002,63003].includes(quest.id)&&[quest.startNpc,quest.endNpc].includes(npc.id)){
-            for(const reward of rewardsFor(save,c,quest)){
+        if(last&&quest&&(line.gear?.length || [63002,63003].includes(quest.id))&&[quest.startNpc,quest.endNpc].includes(npc.id)){
+            for(const reward of line.gear || rewardsFor(save,c,quest)){
                 const item=c.items[reward.id];if(!item?.slot)continue;
                 const cards=[139,140,141].map(id=>c.cardItems[item.stats?.[id]]).filter(Boolean).map(key=>assets.dataset.cards[key]?.name||key);
                 content.append(el('div','opening-equipment-preview',art(assets,item.art,64,64),el('div','',
                     el('strong','',item.name),
-                    el('p','',cards.length?'穿上可用：'+cards.join('、'):'穿上后提升角色属性。'))));
+                    el('p','',item.slot===24?'背上后可以装更多魔法卡。':cards.length?'穿上可用：'+cards.join('、'):'穿上后提升角色属性。'))));
             }
         }
         const footer=el('div','dialogue-bottom',el('span','muted',`${dialog.index+1} / ${dialog.lines.length}`));
@@ -71,9 +71,11 @@ export function renderDialogue(root,model,dialog,cb) {
         if(q&&(q.startNpc===npc.id||q.endNpc===npc.id))content.append(el('div','dialogue-rewards',el('span','dialogue-reward-label','任务奖励'),...rewardsFor(save,c,q).map(r=>rewardChip(c,r,{el}))));
         if(q&&!state.accepted&&q.startNpc===npc.id){const accept=button('',()=>cb.startQuest(q),'primary');setText(accept,'接取任务 · {title}',{title:q.title});choices.append(accept);}
         if(q&&ready&&q.endNpc===npc.id){const claim=button('',()=>cb.finishQuest(q),'primary');setText(claim,'完成任务 · {title}',{title:q.title});choices.append(claim);}
-        for(const quest of advanced?here.accept:[]){const accept=button('',()=>cb.startCatalog(quest),'primary');setText(accept,'接取任务 · {title}',{title:quest.title});choices.append(accept);}
-        for(const quest of here.claim){const claim=button('',()=>cb.finishCatalog(quest),'primary');setText(claim,'完成任务 · {title}',{title:quest.title});choices.append(claim);}
-        for(const {quest,talk} of catalogTalksForNpc(save,c,npc.id,snap))choices.append(button(fill('{title} · {label}',{title:quest.title,label:talk.label||'交谈'}).text,()=>cb.questTalk(quest,talk),'primary'));
+        const requested=dialog.questDialogue&&dialog.npc?.trackedCatalogId;
+        const matches=quest=>!requested||quest.id===requested;
+        for(const quest of advanced?here.accept.filter(matches):[]){const accept=button('',()=>cb.startCatalog(quest),'primary');setText(accept,'接取任务 · {title}',{title:quest.title});choices.append(accept);}
+        for(const quest of here.claim.filter(matches)){const claim=button('',()=>cb.finishCatalog(quest),'primary');setText(claim,'完成任务 · {title}',{title:quest.title});choices.append(claim);}
+        for(const {quest,talk} of catalogTalksForNpc(save,c,npc.id,snap))if(matches(quest))choices.append(button(fill('{title} · {label}',{title:quest.title,label:talk.label||'交谈'}).text,()=>cb.questTalk(quest,talk),'primary'));
         if(dialog.questDialogue){
             dialog.questDialogue=false;
             if(choices.children.length===1){choices.children[0].click();return;}

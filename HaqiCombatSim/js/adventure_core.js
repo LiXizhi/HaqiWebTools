@@ -1,5 +1,8 @@
 import {economySnapshot,recordEconomyChange} from './adventure_economy_ledger_core.js';
 import {recordForgeCommissionVictory} from './forge_commission_core.js';
+import {rescueVictory} from './firebird_rescue_core.js';
+import {islandEncounter} from './firebird_encounter_core.js';
+import {firebirdSupport} from './firebird_allies_core.js';
 import {dungeonTacticsProfile,dungeonTacticsVersion,towerFloorTactic,towerFloorNumber} from './dungeon_tactics_core.js';
 import {describeDrop,grantMonsterDrops,waterBubbleDrop} from './monster_loot_core.js';
 import {battleHeroExperience} from './adventure_rewards_core.js';
@@ -11,6 +14,7 @@ import {campfireBuffSnapshot,consumeCampfireBuffOnVictory,recoverCampfireParty} 
 import {petSynergiesSnapshot} from './pet_synergy_core.js';
 import {recordDailyBountyProgress} from './daily_bounties_core.js';
 import {settleTacticsRecord} from './battle_tactics_journal_core.js';
+import {stormEmblem} from './storm_lesson_core.js';
 import {settleDungeonChallenge} from './dungeon_challenge_core.js';
 import {grantDungeonFirstReward} from './dungeon_first_rewards_core.js';
 import {dungeonLanguageBuff,dungeonLanguageBaseHp} from './adventure_dungeon_language_core.js';
@@ -28,6 +32,7 @@ import {magicStarCombatLevel} from './adventure_magic_star_core.js';
 import {openingJourneyWon,openingRetryRest} from './opening_journey_core.js';
 import {awardOpeningCard,openingVictoryXp} from './first_journey_core.js';
 import {OPENING_TRAINING_IDS,openingTrainingVersion} from './opening_training_core.js';
+import {canMeetFieldMentor} from './field_mentor_core.js';
 // AdventureContent / AdventureSave v1. 任务与存档校验/创建分别拆至 ./adventure_quests_core.js 与 ./adventure_save_core.js 并于此重导出。
 import { dispatchAdventureAction, retreatLanding } from './adventure_actions_core.js';
 import * as Pets from './adventure_pets_core.js';
@@ -176,7 +181,21 @@ export function beginEncounter(save,content,encounterId,access={}) {
         save.pendingEncounter.huntReward={version:snapshot.version,selected:snapshot.selected};
         save.pendingEncounter.tacticalEncounter=snapshot.tactics;
     }
-    if(save.openingJourney?.version===1&&save.zone==='camp'&&OPENING_TRAINING_IDS.includes(encounterId))save.pendingEncounter.openingTrainingVersion=openingTrainingVersion(encounterId,initialParty);
+    if(canMeetFieldMentor(save,encounterId))save.pendingEncounter.fieldMentorVersion=1;
+    if(encounterId==='death-scout'&&save.pendingEncounter.fieldMentorVersion===1){
+        save.pendingEncounter.examOpening=1;
+        const plan=save.quests[63012]?.examPlan;
+        if(['trap','shield'].includes(plan))save.pendingEncounter.examPlan=plan;
+    }
+    const bird=firebirdSupport(save,content,encounterId);
+    if(bird)save.pendingEncounter.firebirdSupport=bird;
+    const scene=islandEncounter(save,content,encounterId);
+    if(scene)save.pendingEncounter.islandScene=scene;
+    if(scene==='puppet')save.pendingEncounter.angusHelpVersion=2;
+    if(save.openingJourney?.version===1&&save.zone==='camp'&&OPENING_TRAINING_IDS.includes(encounterId)){
+        save.pendingEncounter.openingTrainingVersion=openingTrainingVersion(encounterId,initialParty);
+        save.pendingEncounter.openingCooperationVersion=1;
+    }
     if(dungeonTacticsProfile(dungeon))Object.assign(save.pendingEncounter,{dungeonTacticsVersion:dungeonTacticsVersion(dungeon),dungeonTacticsId:dungeon.id});
     else if(towerFloorTactic(dungeon,encounterId))Object.assign(save.pendingEncounter,{dungeonTacticsVersion:3,dungeonTacticsId:dungeon.id});
     if(dungeonTacticsProfile(dungeon)?.companionSlots)save.pendingEncounter.journeyPartyVersion=1;
@@ -304,6 +323,11 @@ export function settleEncounter(save,content,battle,{now=0}={}) {
         }
         // Award the first card from the same phase and lineup used by the result screen.
         openingJourneyWon(save,pending);
+        rescueVictory(save,pending);
+        if (save.zone === 'camp' && save.quests[63004]?.accepted && !save.quests[63004].claimed) {
+            const emblem = stormEmblem(battle,pending);
+            if (emblem) save.tips.campEmblem = emblem;
+        }
         const activeDungeon=dungeonFor(content,save.zone);
         if(pending.dungeonMonsterIds && activeDungeon)dungeonProgress(save)[save.zone].cleared.push(encounter.id);
         recordTowerWin(save,activeDungeon,encounter?.id);
@@ -316,8 +340,16 @@ export function settleEncounter(save,content,battle,{now=0}={}) {
         }
         // Hunt templates reuse native art, but must not grant that creature's story or catalog credit.
         if(pending.encounterId!==HUNT_ID){
-            if (monster.goalId) signal(save,content,'defeat',monster.goalId);
-            noteCatalogKills(save,content,pending.dungeonMonsterIds?pending.dungeonMonsterIds.map(id=>content.monsters[id]):[monster],createRng(hashSeed(`${save.seed}:quest:${pending.id}`)));
+            // The rescued chief stays alive. Persist this story outcome separately
+            // from kills, loot and other quests using the same monster template.
+            const rescued=pending.islandScene==='chief'&&battle.chiefFreed;
+            const freed=pending.islandScene==='spell'&&battle.warriorFreed;
+            if(rescued)save.quests[62126].progress.chiefFreed=1;
+            if (monster.goalId&&!freed&&!rescued) signal(save,content,'defeat',monster.goalId);
+            if(!rescued)noteCatalogKills(save,content,pending.dungeonMonsterIds?pending.dungeonMonsterIds.map(id=>content.monsters[id]):[monster],createRng(hashSeed(`${save.seed}:quest:${pending.id}`)),freed?62105:null);
+            if(pending.islandScene==='chase'&&save.quests[62103]?.progress?.clawTrail===1&&save.quests[62103].progress['loot:70046']){
+                save.quests[62103].progress.gourdPrint=1;
+            }
         }
         syncProgression(save,content);
     } else if(content.pets) {

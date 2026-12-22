@@ -59,10 +59,10 @@ export function renderOpeningJourney(root,model,cb){
  for(const item of milestones)progress.append(el('li','',item.complete?fill('已完成：{goal}',{goal:item.label}).text:item.label));
  details.append(progress);
  if(state.phase==='offer'){
-  say('青龙刚说完，莫尼那边有个小家伙被拦住了，我们去看看！');
-  action('带抱抱龙去看看',{step:'accept'},true);
+  say('看，咕噜噜一个人等在门外！我们去找守门的莫尼，带它进来吧。');
+  action(model.openingPartner?fill('和{name}去找莫尼',{name:model.openingPartner.name}).text:'带抱抱龙去看看',{step:'accept'},true);
  }else if(state.phase==='guide'){
-  say('咕噜噜想进营地。你愿意带它一起走吗？');
+  say('咕噜噜还没有搭档。和烈火侦查兵切磋赢一场，或告诉我你们是朋友，我就放它进来。');
   action('先和侦查兵切磋',{step:'route',route:'battle'},true);
   const ask=el('details','opening-progress');ask.append(el('summary','','先问问咕噜噜想做什么'),el('p','','咕噜噜：我想找个搭档，一起去营地外看看。你们愿意带上我吗？'));body.append(ask);
   action('先和莫尼聊聊',{step:'route',route:'talk'});
@@ -118,7 +118,7 @@ export function renderOpeningJourney(root,model,cb){
   action('我想先解释一下',{step:'route',route:'talk'});
  }else if(state.phase==='rescue'){
   const full=!model.save.formation.some((id,index)=>id===null&&index!==model.save.heroSlot);
-  say('带上我吧，下一场我来帮你！');
+  say('谢谢你带我进来！我叫咕噜噜。下一场对付寒冰侦查兵，能让我也上场吗？');
   if(!full)action('一起上场',{step:'rescue',join:true},true);
   else body.append(el('p','opening-join-hint','队伍已满。可以先放入宠物背包，之后再安排上场。'));
   action('放入宠物背包',{step:'rescue',join:false},full);
@@ -127,23 +127,30 @@ export function renderOpeningJourney(root,model,cb){
   const joined=openingPetDeployed(model.save),full=!model.save.formation.some((id,index)=>id===null&&index!==model.save.heroSlot);
   body.append(el('p','opening-pet-award','咕噜噜'));
   portrait.setAttribute('aria-label',tr('咕噜噜 · 棉花啾兔'));
-  say(joined?'以后，我陪你冒险！':'让我加入队伍吧！');
+  say(joined?'寒冰侦查兵会举盾。你用小招破盾，我来帮忙！':'让我加入队伍吧！');
   if(!joined){
    if(model.save.formation[model.save.heroSlot]===state.petId)body.append(el('p','opening-join-hint','咕噜噜正在主角位支援。请安排到其他卡位，才能一起完成挑战。'));
    if(!full)action('加入队伍',{step:'join'},true);
    else body.append(el('p','opening-join-hint','队伍已满，先在宠物面板留出一个位置。'));
    if(cb.pets)actions.append(button('打开宠物面板',navigate(cb.pets),full?'primary':'secondary'));
   }
-  else actions.append(button('带它出发',navigate(cb.go),'primary'));
+  else if(model.openingPartner){
+   body.append(el('p','opening-tactics-question',fill('和{name}约好第一回合怎么打',{name:model.openingPartner.name}).text));
+   actions.className+=' opening-formation';
+   actions.append(button('我破盾，你跟上',navigate(()=>cb.go('follow')),'primary'),
+    button('我破盾，你护我',navigate(()=>cb.go('shield')),'secondary'));
+  }else actions.append(button('带它出发',navigate(cb.go),'primary'));
  }else if(state.phase==='done'){
+  body.append(el('p','opening-tactics-question','我们做到了！青龙身旁的搭档灯亮了。'));
   const {quiet,cardLesson}=firstJourneyPresentation(model.save,model.assets.content);
   if(quiet){
    const card=cardLesson&&cb.deck&&model.assets.dataset?.cards?.[cardLesson];
+   say('我在门外等了好久，才等到你。我们去找青龙，给下一个迷路的伙伴也留盏灯吧！');
+   actions.append(button('一起去找青龙',navigate(cb.continue),'primary'));
    if(card){
-    say(fill('赢啦！把「{card}」装进卡包吧。下次你先加刃，我来打头阵！',{card:card.name}).text);
-    actions.append(button('装上新卡',navigate(cb.deck),'primary'));
-   }else say('我们配合得不错！去找青龙登记训练成果，领新装备和新法术吧。');
-   actions.append(button('一起去找青龙',navigate(cb.continue),card?'secondary':'primary'));
+    body.append(el('small','',fill('新卡「{card}」已收好，随时能装进卡包。',{card:card.name}).text));
+    actions.append(button('装上新卡',navigate(cb.deck),'secondary'));
+   }
   }else{
    say(fill('抱抱龙想和你玩口令，试试用{language}指挥它！',{language:lesson.name}).text);
    actions.append(button('和伙伴玩口令',navigate(cb.wordplay),'primary'),button('先去找青龙',navigate(cb.continue),'secondary'));

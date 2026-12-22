@@ -1,9 +1,13 @@
 // adventure/hud_controller.js — HUD 渲染守卫与营地/首只伙伴欢迎引导视图控制。
 import { campArrivalPet } from '../adventure_arrival_core.js';
+import {campGuidance} from '../camp_lantern_core.js';
+import {buildCampScene} from './presenters/hud_view_model.js';
+import {trailResources} from '../learning/star_trail.js';
 import { createHudRenderGuard } from '../hud_render_guard.js';
 import { recommendedLanguageQuest, languageSceneTarget } from '../language_quest_core.js';
 import { openingJourney, openingJourneyActive } from '../opening_journey_core.js';
-import {firstJourneyPresentation} from '../first_journey_core.js';
+import {journeyHudPresentation} from '../first_journey_core.js';
+import {rescueInvitation} from '../firebird_rescue_core.js';
 import { playOpeningPetWelcome, renderPetWelcome } from '../views/adventure/view_opening_journey.js';
 import { renderHud as defaultRenderHud } from '../views/adventure/view_hud.js';
 
@@ -18,6 +22,7 @@ export function createHudController({
     queueCloudSave = services?.persistence?.queueCloudSave,
     loginRoles,
     track,
+    openTrail,
     interactNearest,
     performAction,
     dungeon,
@@ -56,13 +61,49 @@ export function createHudController({
         languageTasks.ensure();
         if (ctx.world) {
             const languageQuest =
-                firstJourneyPresentation(ctx.save).quiet || openingJourneyActive(ctx.save) || (ctx.save.zone === 'camp' && openingJourney(ctx.save))
+                journeyHudPresentation(ctx.save,ctx.assets.content,!!ctx.localSecond).quiet || openingJourneyActive(ctx.save) || (ctx.save.zone === 'camp' && openingJourney(ctx.save))
+                || (!ctx.localSecond&&ctx.save.zone==='fire'&&rescueInvitation(ctx.save,languageTasks.snapshot().rows))
                     ? null
                     : recommendedLanguageQuest(ctx.save, ctx.assets.content, languageTasks.snapshot().rows);
             ctx.world.languageQuestTarget = languageQuest?.courseId ? languageSceneTarget(languageQuest, ctx.world) : null;
         }
         const openPanelFn = (...args) => (onOpenPanel || openPanel)(...args);
-        renderHud(nodes.hud, model(), {
+        const ring = openRing?.();
+        const hudModel = model();
+        hudModel.trackerPreview=ctx.dialog?.trackerPreview;
+        const camp = () => campGuidance(getContext().save, getContext().assets.content);
+        if (!hudModel.localSecond && hudModel.cleanHud && ctx.save.zone === 'camp') {
+            hudModel.campScene = buildCampScene(ctx.save,ctx.assets);
+            if (hudModel.campScene?.last) {
+                const id = hudModel.campScene.last.trail;
+                hudModel.campGift = trailResources(ctx.assets.mode).then(({data,items}) =>
+                    items[data.trails.find(t => t.id === id)?.art]).catch(() => null);
+            }
+        }
+        if (ring?.guidingFirstTeam) hudModel.openingParty = ring.openingParty();
+        renderHud(nodes.hud, hudModel, {
+            lightCamp: color => {
+                if (camp()?.kind !== 'light') return paintHud();
+                if (performAction({type:'camp-lantern', step:'light', color})) spellSound.play('petJoin');
+            },
+            visitCamp: mode => {
+                const scene = camp();
+                if (!scene || scene.count !== hudModel.campScene?.count) return paintHud();
+                const {visitor, count} = scene;
+                openTrail({camp:{...visitor,mode}, delivered:() => {
+                    if (camp()?.count !== count) return false;
+                    return !!performAction({type:'camp-lantern', step:'visit', trail:visitor.trail, count});
+                }});
+            },
+            leadOpeningTeam: (id, accept) => {
+                const current = ring?.welcomeInviteUiModel?.();
+                if (current?.partner.id !== id) return paintHud();
+                if (accept) {
+                    if (!ring.acceptWelcomeInvite()) return paintHud();
+                } else ring.dismissWelcomeInvite();
+                track('opening-journey');
+            },
+            chatOpeningTeam: () => ring?.toggleCompanionChat?.(true),
             panel: openPanelFn,
             playerPanel: (owner, kind) => localPlay().openPanel(owner, kind),
             playerMountToggle: owner => localPlay().toggleMount(owner),

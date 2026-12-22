@@ -31,6 +31,215 @@ function welcome(f) {
     return socket;
 }
 
+const mailList={action:'list',channel:'A'.repeat(43)};
+function mailFixture(reply=()=>Response.json({messages:[]})) {
+    const f=fixture(()=>f.requests.at(-1).url.pathname==='/api/partner-mail'?reply():Response.json(f.assignment),
+        {gatewayUrl:'https://test.gameserver.keepwork.com'});
+    f.assignment.url='wss://test.gameserver.keepwork.com/world/8798';
+    return f;
+}
+
+test('搭档信箱只接受已完成握手且仍有有效角色和凭据的会话',async()=>{
+    const f=mailFixture();
+    try {
+        const request=()=>f.client.partnerMail(mailList);
+        await assert.rejects(request());
+        f.setState({owner:null});
+        f.client.start();await settle();
+        await assert.rejects(request());
+        assert.equal(f.requests.length,0);
+        f.setState({owner:'alice'});
+        f.client.tick();await settle();
+        await assert.rejects(request());
+        welcome(f);
+        f.setState({roleId:'lobby'});
+        await assert.rejects(request());
+        f.setState({roleId:'role-1'});
+        f.setCredentials(null);
+        await assert.rejects(request());
+        assert.equal(f.requests.length,1);
+    } finally {f.client.stop();}
+});
+
+test('凭据用户名已切换时不能沿用旧角色的信箱，即使下一帧还未断开连接',async()=>{
+    const f=mailFixture();
+    try {
+        f.client.start();await settle();welcome(f);
+        f.setCredentials({username:'bob',token:f.requests[0].options.headers.Authorization.slice(7)});
+        await assert.rejects(f.client.partnerMail(mailList));
+        assert.equal(f.requests.length,1);
+    } finally {f.client.stop();}
+});
+
+test('信箱列表、投递、已读和解绑只发往选中网关，正文只含允许字段',async()=>{
+    const f=mailFixture();
+    try {
+        f.client.start();await settle();
+        const socket=welcome(f),sent=socket.sent.length;
+        const {channel}=mailList;
+        for (const payload of [mailList,{action:'post',channel,id:'a'.repeat(32),box:'B'.repeat(84)},
+            {action:'read',channel,through:23},{action:'unlink',channel}]) {
+            const request={...payload,username:'other',roleId:'other',owner:'other',seed:'discard',
+                text:'discard',profile:{name:'discard'},to:'discard',metadata:{extra:true}};
+            const before=f.requests.length;
+            assert.deepEqual(await f.client.partnerMail(request),{messages:[]});
+            assert.equal(f.requests.length,before+1);
+            const {url,options}=f.requests.at(-1);
+            assert.equal(url.href,'https://test.gameserver.keepwork.com/api/partner-mail');
+            assert.equal(options.method,'POST');
+            assert.equal(options.headers['content-type'],'application/json');
+            assert.ok(options.headers.Authorization===f.requests[0].options.headers.Authorization);
+            assert.equal(options.credentials,'omit');
+            assert.equal(options.cache,'no-store');
+            assert.equal(options.redirect,'error');
+            assert.ok(options.signal instanceof AbortSignal);
+            assert.deepEqual(JSON.parse(options.body),{username:'alice',roleId:'role-1',...payload});
+        }
+        assert.equal(socket.sent.length,sent);
+    } finally {f.client.stop();}
+});
+
+test('切换账号、角色或关闭连接后，等待 HTTP 响应或解析中的信件均不能交给新会话',async()=>{
+    for (const stage of ['fetch','json']) {
+        for (const change of ['account','role','close','stop']) {
+            let complete;
+            const wait=new Promise(resolve=>{complete=resolve;});
+            const f=mailFixture(()=>stage==='fetch'?wait:{ok:true,json:()=>wait});
+            try {
+                f.client.start();await settle();
+                const socket=welcome(f);
+                const pending=f.client.partnerMail(mailList);
+                await settle();
+                assert.equal(f.requests.length,2);
+                if (change==='account') f.setCredentials({username:'bob',token:f.requests[0].options.headers.Authorization.slice(7)});
+                if (change==='role') f.setState({roleId:'role-2'});
+                if (change==='close') socket.close();
+                if (change==='stop') f.client.stop();
+                const body={messages:[]};
+                complete(stage==='fetch'?Response.json(body):body);
+                await assert.rejects(pending);
+            } finally {f.client.stop();}
+        }
+    }
+});
+
+test('搭档信箱保留网关错误状态，拒绝缺少列表或超过 30 条的响应',async()=>{
+    let reply;
+    const f=mailFixture(()=>reply);
+    try {
+        f.client.start();await settle();welcome(f);
+        for (const status of [401,404,405,410,501]) {
+            reply=new Response('untrusted gateway body',{status});
+            await assert.rejects(f.client.partnerMail(mailList),
+                err=>err.status===status && !err.message.includes('untrusted'));
+        }
+        for (const body of [{},{messages:{}},{messages:Array(31).fill({})}]) {
+            reply=Response.json(body);
+            await assert.rejects(f.client.partnerMail(mailList));
+        }
+        assert.ok(f.client.connected);
+    } finally {f.client.stop();}
+});
+
+test('搭档家园与接力纪念只向当前网关投递对应操作的白名单字段',async()=>{
+    const home={day:20800,seat:1,days:0,done:0,art:[0,0,0],decor:[-1,-1,-1,-1],revision:0};
+    const f=mailFixture(()=>Response.json({messages:[],home}));
+    const {channel}=mailList;
+    const source='a'.repeat(32),finish='b'.repeat(32),pattern=2;
+    const homeRequest={action:'home',channel};
+    const post={action:'post',channel,id:finish,box:'Z'.repeat(84)};
+    try {
+        f.client.start();await settle();
+        const socket=welcome(f),before=socket.sent.length;
+        const operations=[{kind:'help',day:home.day},{kind:'place',slot:3,value:2,previous:-1},
+            {kind:'collect',source,finish,pattern}];
+        const extras={username:'other',roleId:'other',text:'ignore',seed:'ignore',revision:999};
+        for (const op of [undefined,...operations]) {
+            const result=await f.client.partnerMail({...post,...homeRequest,...extras,
+                op:op && {...op,...extras},through:5,keepsake:{source,pattern}});
+            assert.deepEqual(result.home,home);
+            const {url,options}=f.requests.at(-1);
+            assert.equal(url.href,'https://test.gameserver.keepwork.com/api/partner-mail');
+            assert.deepEqual(JSON.parse(options.body),{username:'alice',roleId:'role-1',...homeRequest,...(op?{op}:{})});
+        }
+        await f.client.partnerMail({...post,op:operations[0],...extras,keepsake:{source,pattern,...extras}});
+        assert.deepEqual(JSON.parse(f.requests.at(-1).options.body),{username:'alice',roleId:'role-1',...post,keepsake:{source,pattern}});
+        await f.client.partnerMail({...mailList,keepsake:{source,pattern},op:operations[2],id:finish,box:post.box});
+        assert.deepEqual(JSON.parse(f.requests.at(-1).options.body),{username:'alice',roleId:'role-1',...mailList});
+        const sent=f.requests.length;
+        for (const bad of [{...homeRequest,op:{kind:'reset'}},{...homeRequest,op:{kind:'place',slot:0,value:1}},
+            {...post,keepsake:{source,pattern:3}},{...post,keepsake:{source:'bad',pattern}}]) {
+            await assert.rejects(f.client.partnerMail(bad),err=>err.status===400);
+        }
+        assert.equal(f.requests.length,sent);
+        assert.equal(socket.sent.length,before);
+    } finally {f.client.stop();}
+});
+
+test('家园保留冲突和解绑状态，切换角色后丢弃等待中的家园状态',async()=>{
+    let response;
+    const f=mailFixture(()=>response);
+    const payload={action:'home',channel:mailList.channel,op:{kind:'help',day:20800}};
+    try {
+        f.client.start();await settle();welcome(f);
+        for (const status of [409,410]) {
+            response=new Response('',{status});
+            await assert.rejects(f.client.partnerMail(payload),err=>err.status===status);
+        }
+        let resolve;
+        response=new Promise(done=>{resolve=done;});
+        const pending=f.client.partnerMail(payload);
+        f.setState({roleId:'role-2'});
+        resolve(Response.json({messages:[],home:{seat:1}}));
+        await assert.rejects(pending);
+    } finally {f.client.stop();}
+});
+
+test('岛友互访仅使用营地当前分线在场连接，不发送角色私有字段或转发多余响应',async()=>{
+    const person={id:'a'.repeat(32),name:'小蓝',playerId:'visible',near:true,invited:false,friend:'yes',buddy:'yes'};
+    const visits={people:[{...person,private:'discard'}],inbox:[],host:null,away:null,private:'discard'};
+    const f=mailFixture(()=>Response.json({messages:[{private:'discard'}],visits,private:'discard'}));
+    try {
+        f.client.start();await settle();
+        const socket=welcome(f);
+        socket.message({type:'roster',roomId:'haqi:camp',players:[{id:'visible',name:'小蓝',x:10,y:15}]});
+        const guest={action:'visit',nearby:['visible','gone',f.assignment.playerId],name:'小溪',
+            op:{kind:'friend',target:person.id,private:'discard'},seed:'discard',username:'other'};
+        const result=await f.client.partnerMail(guest);
+        assert.deepEqual(result,{messages:[],visits:{people:[person],inbox:[],host:null,away:null}});
+        assert.deepEqual(JSON.parse(f.requests.at(-1).options.body),{
+            username:'alice',roleId:'role-1',action:'visit',name:'小溪',nearby:['visible'],op:{kind:'friend',target:person.id},
+        });
+        const owner={...guest,channel:mailList.channel,op:{kind:'open'}};
+        socket.message({type:'left',roomId:'haqi:camp',id:'visible'});
+        const after=await f.client.partnerMail(owner);
+        assert.equal(after.visits.people[0].near,false);
+        assert.equal(after.visits.people[0].playerId,'');
+        const request=JSON.parse(f.requests.at(-1).options.body);
+        assert.ok(request.channel===mailList.channel);
+        assert.deepEqual(request.nearby,[]);
+        f.setState({roomId:'haqi:forest'});
+        await assert.rejects(f.client.partnerMail(guest));
+        assert.equal(f.requests.length,3);
+    } finally {f.client.stop();}
+});
+
+test('岛友名单响应未返回时离开营地或迁移分线，不复用旧的邀请地址',async()=>{
+    for (const migrate of [false,true]) {
+        let release;
+        const f=mailFixture(()=>new Promise(resolve=>{release=resolve;}));
+        try {
+            f.client.start();await settle();
+            const socket=welcome(f);
+            const response=f.client.partnerMail({action:'visit',name:'访客',nearby:[],op:{kind:'poll'}});
+            if (migrate) socket.message({type:'migrate',instanceId:2});
+            else f.setState({roomId:'haqi:town'});
+            release(Response.json({messages:[],visits:{people:[],inbox:[],host:null,away:null}}));
+            await assert.rejects(response);
+        } finally {f.client.stop();}
+    }
+});
+
 test('guest never sends credentials; welcome is required before online and movement', async () => {
     const f = fixture();
     try {
@@ -330,6 +539,122 @@ test('public trail emblems retry after a rate drop, expire on room change, and n
         assert.equal(f.client.wearTrail(room,id,badge),false);
         socket.close();
         assert.equal(f.client.trailRoom('haqi:town'),null);
+    } finally {f.client.stop();}
+});
+
+test('营地搭档重认与出牌可同时发布，时段和存档不进入公开资料，换岛失效',async()=>{
+    let at=0;
+    const f=fixture(undefined,{now:()=>at}),room='haqi:camp',id=f.assignment.playerId;
+    const bloom={v:1,proof:'A'.repeat(43)};
+    const duet={v:1,key:'0123456789abcdef',to:'peer',phase:'ask',reunion:true};
+    try {
+        f.setState({appearance:{name:'雪团',campPartner:{slot:'noon'},bloom}});
+        f.client.start();await settle();
+        const socket=welcome(f);
+        assert.equal(socket.sent[0].appearance.bloom,undefined);
+        assert.equal(socket.sent[0].appearance.campPartner,undefined);
+        assert.equal(f.client.wearPartner(room,'another',bloom),false);
+        assert.ok(f.client.wearPartner(room,id,{...bloom,slot:'evening',record:{}}));
+        assert.ok(f.client.wearDuet(room,id,duet));
+        f.client.tick();
+        const both=socket.sent.at(-1).appearance;
+        assert.deepEqual(both.bloom,bloom);
+        assert.deepEqual(both.duet,duet);
+        socket.message({type:'joined',roomId:room,id:'other',x:30,y:40,appearance:both});
+        assert.deepEqual(f.client.duetRoom(room).peers[0].profile.bloom,bloom);
+        socket.message({type:'appear',roomId:room,id:'other',appearance:{}});
+        assert.equal(f.client.duetRoom(room).peers[0].profile.bloom,undefined);
+        at=20000;f.client.tick();
+        assert.equal(socket.sent.at(-1).appearance.bloom,undefined);
+        assert.ok(f.client.wearPartner(room,id,bloom));
+        f.client.tick();
+        socket.message({type:'migrate',instanceId:4});
+        f.client.tick();
+        assert.equal(socket.sent.at(-1).appearance.bloom,undefined);
+    } finally {f.client.stop();}
+});
+
+test('营地双人邀请只由本人发布，能发现未组队的玩家，丢包重发且心跳不续期',async()=>{
+    let now=0;
+    const f=fixture(undefined,{now:()=>now});
+    const room='haqi:camp', id=f.assignment.playerId, peer='haqi_'+'b'.repeat(40);
+    const ask={v:1,key:'0123456789abcdef',to:peer,phase:'ask'};
+    try {
+        f.client.start();await settle();
+        assert.equal(f.client.duetRoom(room),null);
+        assert.equal(f.client.wearDuet(room,id,ask),false);
+        const socket=welcome(f);
+        socket.message({type:'joined',roomId:room,id:peer,x:30,y:30,appearance:{name:'小满'}});
+        const camp=f.client.duetRoom(room);
+        assert.equal(camp.selfId,id);
+        assert.equal(camp.instanceId,f.assignment.instanceId);
+        assert.deepEqual(camp.peers.map(p=>p.id),[peer]);
+        socket.message({type:'appear',id:peer,appearance:{duet:{...ask,to:id}}});
+        assert.deepEqual(f.client.duetRoom(room).peers[0].profile.duet,{...ask,to:id});
+        assert.equal(f.client.wearDuet(room,peer,ask),false);
+        assert.equal(f.client.wearDuet(room,id,{...ask,key:'invalid'}),false);
+        assert.equal(f.client.wearDuet(room,id,{...ask,wins:8}),true);
+        f.client.tick();
+        assert.deepEqual(socket.sent.at(-1).appearance.duet,ask);
+        socket.message({type:'appearDropped'});
+        now=4000;f.client.tick();
+        assert.deepEqual(socket.sent.at(-1).appearance.duet,ask);
+        assert.equal(f.client.duetRoom(room).inputExpired,false);
+        now=4500;f.client.tick();
+        assert.equal(f.client.duetRoom(room).inputExpired,true);
+        assert.equal(socket.sent.at(-1).appearance.duet,undefined);
+        assert.equal(f.client.wearDuet(room,id,null),true);
+        assert.equal(f.client.duetRoom(room).inputExpired,false);
+        const play={...ask,phase:'play',game:1,turn:1,sent:true,pick:null,ready:false};
+        assert.ok(f.client.wearDuet(room,id,play));
+        now+=6500;
+        assert.equal(f.client.duetRoom(room).inputExpired,false);
+        now+=13500;
+        assert.equal(f.client.duetRoom(room).inputExpired,true);
+    } finally {f.client.stop();}
+});
+
+test('营地双人行动在换岛、离开营地或参加其他活动后不会恢复',async()=>{
+    const f=fixture(),room='haqi:camp',id=f.assignment.playerId;
+    const play={v:1,key:'0123456789abcdef',to:'peer',phase:'play',game:1,turn:1,sent:true,pick:'ice',ready:false};
+    const wear=()=>f.client.wearDuet(room,id,play);
+    try {
+        f.client.start();await settle();
+        const socket=welcome(f);
+        const publish=()=>{
+            assert.equal(wear(),true);f.client.tick();
+            assert.deepEqual(socket.sent.at(-1).appearance.duet,play);
+        };
+        publish();
+        socket.message({type:'migrate',instanceId:2});f.client.tick();
+        assert.equal(f.client.duetRoom(room).instanceId,2);
+        assert.equal(socket.sent.at(-1).appearance.duet,undefined);
+        publish();
+        f.setState({roomId:'haqi:ice'});f.client.tick();
+        assert.equal(f.client.duetRoom('haqi:ice'),null);
+        assert.equal(f.client.wearDuet('haqi:ice',id,play),false);
+        assert.equal(socket.sent.at(-1).appearance.duet,undefined);
+        f.setState({roomId:room});f.client.tick();
+        for(const [activity,badge] of [
+            ['wearRing',{key:'duel',turn:1,host:'peer',pick:1}],
+            ['wearTrail',{v:1,key:'abcdef123456',phase:'open',language:'en',route:1,seq:0,say:0}],
+        ]){
+            publish();
+            assert.equal(f.client[activity](room,id,badge),true);f.client.tick();
+            assert.equal(f.client.duetRoom(room),null);
+            assert.equal(wear(),false);
+            assert.equal(f.client[activity](room,id,null),true);f.client.tick();
+            assert.equal(socket.sent.at(-1).appearance.duet,undefined);
+        }
+        publish();socket.close();
+        assert.equal(f.client.duetRoom(room),null);
+        assert.equal(wear(),false);
+        f.assignment.instanceId=2;
+        f.advance();f.client.tick();await settle();
+        const fresh=welcome(f);f.client.tick();
+        assert.notEqual(fresh,socket);
+        assert.equal(f.client.connected,true);
+        assert.equal(fresh.sent.some(m=>m.appearance?.duet),false);
     } finally {f.client.stop();}
 });
 

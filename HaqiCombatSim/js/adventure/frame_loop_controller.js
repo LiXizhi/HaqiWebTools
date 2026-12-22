@@ -7,6 +7,10 @@ import {
     updateLocationLabel as renderLocationLabel,
 } from '../views/adventure/view_hud.js';
 import { syncBattleFrame } from '../views/adventure/view_battle_layer.js';
+import {syncCampSignal} from '../views/adventure/view_camp_lantern.js';
+import {islandEncounter} from '../firebird_encounter_core.js';
+import {createFirebirdView} from '../views/adventure/view_firebird_trail.js';
+import {createFirebirdTrail,routeKey,routeLength} from '../firebird_trail_core.js';
 import { syncLiveHost, syncSpectatorBar, syncCompanionBar, syncWelcomeInviteBar } from '../views/adventure/view_open_ring.js';
 import * as W from '../adventure_world_core.js';
 import {tickCheckin} from '../adventure_checkin_core.js';
@@ -19,13 +23,17 @@ import {learningParams} from '../language_adventure_core.js';
 import {localBuffDay} from '../language_daily_buff_core.js';
 import {TELEPORT_EFFECT_MS} from '../views/adventure/view_adventure_teleport.js';
 import {hanziAnimationActive} from '../hanzi/view_hanzi_animation.js';
+import {createCampDuet} from '../social/camp_duet.js';
+import {createPartnerPost} from '../social/partner_post.js';
+import {createIslandVisits} from '../social/island_visits.js';
+import {createCampDuetView} from '../views/adventure/view_camp_duet.js';
 
 export function updateLocationLabel(world,save,hud,destination=null){
     const regionName = world?.layout ? regionAt(world, save.position)?.name || '' : '';
     renderLocationLabel(hud, world, save, regionName, destination);
 }
 
-export function stepWorldMovement(nowCtx,nodes,dt,now,languageAdventure,requestHeroPath){
+export function stepWorldMovement(nowCtx,nodes,dt,now,languageAdventure,requestHeroPath,tailwind=1){
     let dx=Number(nowCtx.keys.has('right'))-Number(nowCtx.keys.has('left'));
     let dy=Number(nowCtx.keys.has('down'))-Number(nowCtx.keys.has('up'));
     if(!dx&&!dy){
@@ -52,7 +60,7 @@ export function stepWorldMovement(nowCtx,nodes,dt,now,languageAdventure,requestH
         }
     }
     if(!dx&&!dy&&nowCtx.path.length){
-        const travel=W.WALK_SPEED*(nowCtx.save.mountId?nowCtx.assets.content.balanceParams?.adventure?.mountSpeed||1.35:1)*dt;
+        const travel=W.WALK_SPEED*(nowCtx.save.mountId?nowCtx.assets.content.balanceParams?.adventure?.mountSpeed||1.35:1)*dt*tailwind;
         const previous=nowCtx.save.position;
         const next=W.followPath(nowCtx.world,nowCtx.save.position,nowCtx.path,travel);
         nowCtx.save.position=next.position;
@@ -115,6 +123,18 @@ export function createFrameLoopController({
     starStroll,
     gardenCompanion,
 }){
+    const duet=createCampDuet(getContext,toast,()=>{
+        persist();
+        if(getContext().storageWarning)return false;
+        queueCloudSave();
+        return true;
+    },Date.now,()=>dungeon.travel('camp'));
+    const post=createPartnerPost();
+    const visits=createIslandVisits();
+    const duetView=createCampDuetView(duet,post,visits);
+    const trailView=createFirebirdView(nodes.hud);
+    let trail=createFirebirdTrail(), trailOwner=null;
+    let inDuet=false;
     function trackMovingEncounter(nowCtx=getContext()){
         const dest=nowCtx?.destination;
         if(dest?.kind!=='encounter'||!dest.explicitChallenge||!liveEncounterTarget)return false;
@@ -193,6 +213,43 @@ export function createFrameLoopController({
             return;
         }
         const ringCtrl=typeof openRing==='function'?openRing():openRing;
+        const blocked=ctx.stage!=='world'||lp.active||lp.paused||ctx.panel||ctx.dialog||ctx.encounterStarting||sceneFishing.active
+            ||ctx.characterChat.active||ctx.secondCharacterChat?.active||languageAdventure.active||ctx.teleportEffect
+            ||starCourier?.playing||starStroll?.playing||ringCtrl?.live?.focused;
+        const island=ctx.save.zone==='fire' && !ctx.save.coopRun && !lp.active && ctx.stage!=='title';
+        const owner=island ? ctx.save.seed+':'+ctx.save.name : null;
+        if(owner!==trailOwner){
+            trailOwner=owner;
+            trail=createFirebirdTrail();
+            trailView.clear();
+        }
+        if(blocked||!island)trailView.clear();
+        if(!island || ctx.stage!=='world'||!ctx.destination)trail.close();
+        duet.tick(now,!!blocked);
+        post.tick(ctx,duet.model,now);
+        visits.tick(ctx,post,now);
+        duetView.sync(nodes.hud,ctx.assets,ctx.save,now,!!blocked);
+        if(duet.active || duetView.reading){
+            trailView.clear();
+            if(!inDuet){
+                heroNavigation.cancel();
+                ctx.resetMovementInput();
+                ctx.clearMovementInput();
+                ctx.setMoving(false);
+                ctx.setTalkApproach(null);
+                ctx.setFishingApproach(null);
+                inDuet=true;
+            }
+            // The duel or mailbox owns the screen. Keep the session and saves live, but do
+            // not advance pathfinding, walk-in encounters or the AI party.
+            ctx.setLastFrame(now);
+            ctx.setLastCare(now);
+            social.lastFrame=now;
+            pets.lastFrame=now;
+            void autoSave.tick();
+            return;
+        }
+        inDuet=false;
         const openRingActive=Boolean(ringCtrl&&((ctx.stage==='battle'&&ringCtrl.isOpenRingBattle?.(ctx.battle))||ringCtrl.renderRingsForFrame?.().length>0));
         const sceneActive=
             ctx.stage==='battle'
@@ -292,6 +349,28 @@ export function createFrameLoopController({
             &&!nowCtx.characterChat.active
             &&!nowCtx.secondCharacterChat?.active
         ){
+            const pathKey=island&&!blocked&&!nowCtx.keys.size&&!nowCtx.heldPointer&&!nowCtx.joystick.x&&!nowCtx.joystick.y
+                ? routeKey(nowCtx.destination) : null;
+            if(trail.current?.key!==pathKey)trail.close();
+            if(pathKey&&!trail.current&&nowCtx.path.length){
+                const origin=nowCtx.save.position;
+                const speed=W.WALK_SPEED*(nowCtx.save.mountId?nowCtx.assets.content.balanceParams?.adventure?.mountSpeed||1.35:1);
+                const {save,assets,destination,roleEpoch,roleStorage}=nowCtx;
+                const chase=destination.kind==='encounter'&&islandEncounter(save,assets.content,destination.id)==='chase';
+                const fork=chase&&!save.quests[62103].progress.clawTrail ? choice=>{
+                    const current=getContext();
+                    // Pet care can replace the save while walking. Validate the
+                    // active character, trip and quest, then stage the latest save.
+                    if(current.stage!=='world'||current.panel||current.dialog||current.roleEpoch!==roleEpoch||
+                       current.roleStorage!==roleStorage||current.encounterStarting||routeKey(current.destination)!==pathKey)return false;
+                    const committed=services.feedback.safely(()=>services.persistence.commitSave(
+                        next=>A.applyAction(next,assets.content,{type:'gourd-track',choice,encounterId:destination.id}),
+                        {paint:'none',mutateInPlace:true}));
+                    return !!committed?.result?.changed;
+                }:null;
+                const lookout=!!(save.firebirdRescue?.scout&&destination.trackedCatalogId&&!destination.rescueKey);
+                trail.start(pathKey,origin,routeLength(origin,nowCtx.path),speed,!!destination.rescueKey,destination.firebirdScout,fork,lookout);
+            }
             stepWorldMovement(
                 {...nowCtx,isMoving:()=>getContext().moving},
                 nodes,
@@ -299,7 +378,9 @@ export function createFrameLoopController({
                 now,
                 languageAdventure,
                 requestHeroPath,
+                trail.pace(),
             );
+            trail.advance(nowCtx.save.position);
             const cell=nowCtx.world.zone+':'+Math.floor(nowCtx.save.position.x/512)+','+Math.floor(nowCtx.save.position.y/512);
             if(cell!==nowCtx.warmCell){
                 nowCtx.setWarmCell(cell);
@@ -307,11 +388,11 @@ export function createFrameLoopController({
             }
             W.updateDungeonExploration(nowCtx.world,nowCtx.save);
             W.updateEncounterVisibility(nowCtx.world,nowCtx.save,Date.now());
-            const auto=W.takeAutoInteraction(nowCtx.world,nowCtx.save.position);
-            if(auto)interact(auto);
+            const auto=W.takeAutoInteraction(nowCtx.world,nowCtx.save.position,nowCtx.destination);
+            if(auto){trail.close(true);interact(auto);}
             else{
                 const arrival=trackedDestinationInteraction(nowCtx.destination,82);
-                if(arrival)interact(arrival);
+                if(arrival){trail.close(true);interact(arrival);}
                 else trackMovingEncounter(nowCtx);
             }
             const near=nearbySceneInteraction();
@@ -378,7 +459,12 @@ export function createFrameLoopController({
         social.lastFrame=now;
         const onErrand=starCourier?.playing||starStroll?.playing;
         ringCtrl?.live?.tick(now,!!(scenePaused||lp.active||onErrand||sceneFishing.active));
-        if(!scenePaused)ringCtrl?.tick?.(now,dt,{deferWalkIn:onErrand});
+        const firstTeam=ringCtrl?.guidingFirstTeam;
+        const guidingLamp = nodes.hud?.campSignal?.scene?.hint && !nodes.hud.campSignal.host.classList.contains('folded');
+        // Crossing a sparring circle on the way to an interaction is not a
+        // request to join it. Explicit ring clicks still resolve on arrival.
+        const approaching = !!(fCtx.destination || fCtx.talkApproach || fCtx.fishingApproach);
+        if(!scenePaused)ringCtrl?.tick?.(now,dt,{deferWalkIn:onErrand||firstTeam||approaching});
         if(earthFrameStart){
             perf.record(phasePrefix+'social-frame',performance.now()-earthPhaseStart);
             earthPhaseStart=performance.now();
@@ -431,7 +517,8 @@ export function createFrameLoopController({
                 hideLocalActors:fCtx.panel==='companion-wordplay',
                 monstersPaused:scenePaused||!!(fCtx.panel||fCtx.dialog||languageAdventure.active||fCtx.characterChat.active||fCtx.secondCharacterChat?.active),
                 learningGreeting:languageAdventure.greeting,
-                openRings:ringCtrl?.renderRingsForFrame?.(openRingPresentation)||[],
+                openRings:(ringCtrl?.renderRingsForFrame?.(openRingPresentation)||[]).map(r =>
+                    guidingLamp && fCtx.stage==='world' && !r.isPlayerRing && r.bubbles?.length && r !== ringCtrl?.live?.ring ? {...r,bubbles:[]} : r),
                 openRingFocus:ringCtrl?.cameraFocusForFrame?.()||null,
                 openRingBubbles:onErrand?[]:ringCtrl?.worldBubbles||[],
                 hideFps:ringCtrl?.cleanHud===true,
@@ -442,19 +529,27 @@ export function createFrameLoopController({
             });
             nodes.world.sceneViewportDirty=false;
         }
+        const campFocus = syncCampSignal(nodes.hud,fCtx,scenePaused || fCtx.stage !== 'world' ||
+            fCtx.panel || fCtx.dialog || lp.active || onErrand || fCtx.moving || fCtx.destination ||
+            languageAdventure.active || sceneFishing.active || fCtx.characterChat?.active ||
+            ringCtrl?.live?.ring || rewardFeedback.hasPendingItems || fCtx.encounterStarting);
+        // The default compact HUD hides the activity menu, not encounters
+        // on the route the player is already walking.
+        if(island)trailView.sync(trail,fCtx,blocked||scenePaused||!fCtx.destination||fCtx.dialog||fCtx.panel||
+            fCtx.encounterStarting||fCtx.stage!=='world');
         if(ringCtrl?.live)syncLiveHost(nodes.battle,ringCtrl.live);
         if(ringCtrl&&fCtx.stage==='world'&&!fCtx.panel&&!fCtx.dialog){
             const companion=sceneFishing.active?null:ringCtrl.companionUiModel?.();
-            const welcome=companion||sceneFishing.active?null:ringCtrl.welcomeInviteUiModel?.();
+            const welcome=firstTeam||companion||sceneFishing.active?null:ringCtrl.welcomeInviteUiModel?.();
             const guest=ringCtrl.live?.guestModel();
-            const ai=!ringCtrl.live?.ring&&!sceneFishing.active&&!onErrand&&!companion?.chatOpen?ringCtrl.spectateUiModel?.():null;
+            const ai=!campFocus&&!firstTeam&&!ringCtrl.live?.ring&&!sceneFishing.active&&!onErrand&&!companion?.chatOpen?ringCtrl.spectateUiModel?.():null;
             syncSpectatorBar(nodes.hud,guest||ai,{
                 act:(model,action)=>ringCtrl.live.act(model,action),
                 help:(model,action)=>ringCtrl.helpSpectated(model,action),
                 cheer:()=>ringCtrl.cheerNearRing(),
                 join:id=>ringCtrl.joinSpectated(id),
             });
-            syncCompanionBar(nodes.hud,guest||ai?.helping?null:companion,{
+            syncCompanionBar(nodes.hud,guest||ai?.helping||(firstTeam&&!companion?.chatOpen)?null:companion,{
                 toggleChat:force=>ringCtrl.toggleCompanionChat?.(force),
                 sendChat:(text,opts)=>ringCtrl.sendCompanionChat?.(text,opts),
                 activity:kind=>ringCtrl.runCompanionActivity?.(kind),

@@ -1,7 +1,8 @@
 import {setText,fill} from '../../locale_runtime.js';
 import {monsterArtBinding} from '../../adventure_monster_art_core.js';
 import {heroPortrait} from '../../hero_renderer.js';
-import {mentorPracticeCue,mentorPracticeName,mentorPracticeScope} from '../../mentor_practice_core.js';
+import {mentorPracticeCue,mentorPracticeName,mentorPracticeScope,mentorPracticePlan} from '../../mentor_practice_core.js';
+import {questProgress} from '../../adventure_quests_core.js';
 import {OPENING_PET} from '../../opening_journey_core.js';
 import {renderDebugEditor} from './view_adventure_debug.js';
 import {renderDeckEditor} from './view_adventure_deck.js';
@@ -44,14 +45,23 @@ export function updateMentorPracticeHealth(field,lesson,cast){
     }
 }
 export function renderMentorPractice(root,model,lesson,cb){
-    const {assets,save}=model,body=modal(root,lesson.title,'导师实操 · 借用练习卡，不消耗背包',cb);
+    const {assets,save}=model,quest=assets.content.quests?.find(q=>q.id===63010);
+    const goals=quest&&save.quests?.[63010]?.accepted?questProgress(save,quest).filter(g=>g.kind==='talk'):[];
+    const count=goals.filter(g=>g.value>=g.count).length;
+    const heading=goals.length?fill('导师实操 {count}/{total} · 练习卡不消耗背包',{count,total:goals.length}).text:'导师实操 · 借用练习卡，不消耗背包';
+    const body=modal(root,lesson.title,heading,cb);
     root.classList.add('mentor-practice-layer');
     const npc=assets.content.npcs[lesson.npcId],speaker=el('div','practice-speaker');
     if(npc?.portrait)speaker.append(art(assets,npc.portrait,60,74));
     speaker.append(el('p','',lesson.presentation?'施法中，观察卡牌对目标的效果。':lesson.message));speaker.setAttribute('role','status');body.append(speaker);
     const cue=el('div','mentor-cue',el('strong','',mentorPracticeCue(lesson)),button('听指令',cb.listen,'secondary'),button(lesson.hint?'收起提示':'看提示',cb.hint,'secondary'));
     cue.firstChild.lang=lesson.language;
-    if(lesson.hint)cue.append(el('p','mentor-hint',mentorPracticeCue(lesson,save.languageLearning?.native||'zh')));
+    const plan=lesson.hint&&!lesson.done&&!lesson.presentation?mentorPracticePlan(lesson):null;
+    if(plan){
+        const native=mentorPracticeCue(lesson,save.languageLearning?.native||'zh');
+        const move=fill('选「{card}」，再点「{target}」。',{card:assets.dataset.cards[plan.key].name,target:mentorPracticeName(plan.target,lesson.language)}).text;
+        cue.append(el('p','mentor-hint',native===mentorPracticeCue(lesson)?move:native+' '+move));
+    }
     body.append(cue);
     const field=el('div','mentor-field');
     for(const side of ['near','far']){
@@ -61,6 +71,7 @@ export function renderMentorPractice(root,model,lesson,cb){
             const hp=lesson.presentation?.beforeHp[unit.id]??unit.hp;
             const name=mentorPracticeName(unit.id,lesson.language),target=button([image,el('strong','',name),el('span','mentor-hp',`${hp} / ${unit.maxHp}`)],()=>cb.target(unit.id),'practice-partner');
             target.setAttribute('aria-label',`${name} ${hp} / ${unit.maxHp}`);
+            if(plan&&plan.key===lesson.selected&&plan.target===unit.id)target.classList.add('mentor-suggested');
             target.dataset.unitId=unit.id;target.disabled=!!lesson.presentation||lesson.done||lesson.failed||unit.hp===0;
             const health=el('progress','');health.max=unit.maxHp;health.value=hp;health.setAttribute('aria-label',name);target.append(health);group.append(target);
         }
@@ -74,7 +85,10 @@ export function renderMentorPractice(root,model,lesson,cb){
         const cards=el('div','practice-cards');
         for(const key of lesson.keys){
             const card=lesson.arena.resolved.cards[key],original=assets.dataset.cards[key];
-            const pick=button([spellFace(assets,card,original),el('span','practice-card-caption',mentorPracticeScope(card)+' · '+spellHint(card,assets.dataset))],()=>cb.select(key),'practice-card'+(lesson.selected===key?' selected':''));
+            const scope=mentorPracticeScope(card);
+            const caption=key==='Death_SingleAttackWithLifeTap_Level2'?fill('{scope} · 吸血',{scope}).text:scope;
+            const pick=button([spellFace(assets,card,original),el('span','practice-card-caption',caption+' · '+spellHint(card,assets.dataset))],()=>cb.select(key),'practice-card'+(lesson.selected===key?' selected':''));
+            if(plan?.key===key&&lesson.selected!==key)pick.classList.add('mentor-suggested');
             pick.disabled=!!lesson.presentation;pick.setAttribute('aria-label','选择'+original.name);pick.setAttribute('aria-pressed',String(lesson.selected===key));cards.append(pick);
         }
         body.append(cards);

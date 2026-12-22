@@ -77,6 +77,15 @@ test('old automatic preview callbacks cannot change the new school or supersede 
  ui.button('上一步').onclick();ui.previews.at(-1)[3]('离开后的状态');assert.equal(ui.draft.step,2);
 });
 
+test('first local guest can choose the starter team without overwriting a manual draft',()=>{
+ const ui=wizard({accountChoice:true});
+ ui.button('快速出发').onclick();
+ assert.deepEqual({...ui.created[0]},{name:'小火苗',school:'fire',starter:'dragon_green',appearance:'girl',headId:'jade',bodyId:'female-ref',customHead:undefined});
+ assert.equal(ui.draft.name,'小风');
+ const busy=wizard({accountChoice:true,busy:'正在保存…'});busy.button('快速出发').onclick();assert.equal(busy.created.length,0);
+ assert.equal(wizard().button('快速出发'),undefined);
+});
+
 test('guest account choice enters the name field and busy creation cannot advance or preview',()=>{
  const ui=wizard({accountChoice:true});submit(ui);assert.equal(ui.draft.step,1);assert.equal(ui.find('#hero-name'),null);
  ui.button('本地访客').onclick();assert.equal(ui.document.activeElement.id,'hero-name');

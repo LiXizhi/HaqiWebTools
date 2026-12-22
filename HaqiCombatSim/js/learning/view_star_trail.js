@@ -1,4 +1,5 @@
 import {createTrailSocialView} from './view_trail_pair.js';
+import {tr} from '../locale_runtime.js';
 import {showNearbyCard} from './view_star_nearby.js';
 import {heroHeadPortrait,heroPortrait} from '../hero_renderer.js';
 import {el, button, svgEl} from '../ui/dom.js';
@@ -6,7 +7,7 @@ import {createCloseButton} from '../ui/controls.js';
 import {guidePet} from '../companion_guide_core.js';
 import {petPortrait} from '../views/adventure/view_adventure_pets.js';
 import {facingToward} from '../hero_pose_core.js';
-import {WISHES, TRAIL_LANGUAGES} from '../star_trail_core.js';
+import {WISHES, TRAIL_LANGUAGES, trailLength} from '../star_trail_core.js';
 import {openTrailComposer,showTrailLanguages} from './view_trail_letters.js';
 
 export function trailStar() {
@@ -143,7 +144,7 @@ export function createTrailView(root, {assets,save}, cb) {
 
     function progress(run) {
         const stars=el('div','trail-stars');
-        for (let i=0;i<WISHES*2;i++) {
+        for (let i=0;i<trailLength(run);i++) {
             const star=trailStar();
             if(i<run.step) star.classList.add('lit');
             stars.append(star);
@@ -194,8 +195,8 @@ export function createTrailView(root, {assets,save}, cb) {
         hint.hidden=!translation.hidden;
         const voice=button('听一听',()=>cb.listen(phrase),'trail-chip');
         const watching=m.team&&!m.myTurn;
-        const speaker=m.team?(watching?'语伴正在找':'轮到你找')+(relay?' · 接力':''):relay?'星光接力 · '+(run.step-WISHES+1)+' / 3':secret?(round.speaker?'家长找':'小朋友找'):'抱抱龙的心愿';
-        const face=m.team?heroHeadPortrait(assets,watching?save:m.team.partner,64):pet();
+        const speaker=m.team?(watching?'语伴正在找':'轮到你找')+(relay?' · 接力':''):relay?'星光接力 · '+(run.step-WISHES+1)+' / 3':secret?(round.speaker?'家长找':'小朋友找'):m.guest?assets.content.pets[m.guest]?.name:'抱抱龙的心愿';
+        const face=m.team?heroHeadPortrait(assets,watching?save:m.team.partner,64):m.guest?petPortrait(assets,m.guest,0,92):pet();
         const bubble=el('div','trail-bubble',face,el('div','trail-sentence',el('small','',speaker),clue,translation),
             el('div','trail-tools',voice,hint));
         field=el('div','trail-field');
@@ -253,7 +254,7 @@ export function createTrailView(root, {assets,save}, cb) {
         const trail=run.trail;
         const prize=el('div','trail-prize',sprite(items[trail.art]));
         const photo=el('div','trail-memento',heroPortrait(assets,save,102,120,{facing:2}),prize,
-            m.team?heroPortrait(assets,m.team.partner,102,120,{facing:1}):pet());
+            m.team?heroPortrait(assets,m.team.partner,102,120,{facing:1}):m.guest?petPortrait(assets,m.guest,0,96):pet());
         photo.style.backgroundImage='url("'+m.backgrounds[trail.scene]+'")';
         burst(prize);
         const finds=el('div','trail-finds');
@@ -264,11 +265,14 @@ export function createTrailView(root, {assets,save}, cb) {
         box.hidden=true;
         info.setAttribute('role','status');
         replay={box,info,go};
-        page.append(el('div','trail-paper trail-victory',photo,el('h1','',trail.badge+' · 六星达成'),
-            el('p','',trail.ending),el('strong','',trail.thanks[language]),finds,
+        page.append(el('div','trail-paper trail-victory',photo,el('h1','',trail.badge+(trailLength(run)===WISHES?' · 找齐三件':' · 六星达成')),
+            el('p','',m.delivered ? tr(m.thanks) : trail.ending),el('strong','',trail.thanks[language]),finds,
             el('p','trail-stats','最佳连击 × '+run.best+'　施法 '+run.spells+' 次　回信 '+run.letters+' 封　贴纸 '+m.album[trail.id].stickers.length+' / 6'),
             m.team && box,
-            el('div','trail-actions',run.mode==='online' ? button(m.team?'离队回地图':'返回星愿地图',cb.lobby,m.team?'secondary':'primary') :
+            el('div','trail-actions',m.delivered ? [button(tr('带纪念品回广场'),cb.close,'primary'),
+                !run.relayRequested&&button('再玩三次接力',cb.relay,'secondary'),
+                button(tr(run.mode==='family'?'换人先说':'两人轮流玩'),()=>cb.start('family'),'secondary')] :
+                run.mode==='online' ? button(m.team?'离队回地图':'返回星愿地图',cb.lobby,m.team?'secondary':'primary') :
                 [button('再玩一次',()=>cb.start(run.mode),'secondary'),button(run.mode==='family'?'下一站 · 换人先说':'下一站',cb.next,'primary')],
                 m.courier && button(m.team?'离队送快递':'星光快递',cb.deliver,'secondary'))));
         rematch(m.rematch);

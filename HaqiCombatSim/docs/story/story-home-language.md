@@ -12456,7 +12456,7 @@
 
 **请求**
 
-[S2156-L02] 家园伙伴：What do we need for our snack?
+[S2156-L02] 家园伙伴：What do we need for our drawing corner?
 
 **表达**
 
@@ -16468,7 +16468,7 @@
 
 **请求**
 
-[S2316-L02] 家园伙伴：What do we need for our snack?
+[S2316-L02] 家园伙伴：What do we need for our game?
 
 **表达**
 
@@ -24382,7 +24382,7 @@
 
 **请求**
 
-[S2675-L02] 家园伙伴：Can you ask how I feel?
+[S2675-L02] 家园伙伴：Can you ask if my foot hurts?
 
 **表达**
 
@@ -25376,7 +25376,7 @@
 
 **请求**
 
-[S2748-L02] 家园伙伴：What do we need for our snack?
+[S2748-L02] 家园伙伴：What do we need for our story corner?
 
 **表达**
 

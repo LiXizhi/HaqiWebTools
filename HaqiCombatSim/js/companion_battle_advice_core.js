@@ -1,7 +1,9 @@
 import {heavyProtection} from './battle_protection_advice_core.js';
 import {castableCards,validTargets} from './combat_arena_core.js';
-import {isAttackCard,isHealCard,expectedBaseDamage} from './combat_cards_core.js';
+import {isAttackCard,isAreaCard,isHealCard,expectedBaseDamage} from './combat_cards_core.js';
 import {openingEnemyIntentInfo} from './opening_training_core.js';
+import {crabProtectsMedic,chiefSpark,sparkShielded} from './firebird_encounter_core.js';
+import {openingTurnGuidance} from './opening_turn_guidance_core.js';
 import {dungeonEnemyIntentInfo} from './dungeon_tactics_core.js';
 import {tacticalEnemyIntents} from './tactical_encounter_core.js';
 import {canCast,isAlive,selectableCards} from './combat_unit_core.js';
@@ -26,6 +28,18 @@ export function companionSelectedAdvice(battle,selected,discarded=[]){
  if(blocked)return {text:blocked,blocked:true,practice:false};
  const targets=validTargets(battle,hero,card);
  if(!targets.length)return {text:'这张牌暂时没有可选目标，换一张吧。',blocked:true,practice:false};
+ if(battle.islandScene&&isAttackCard(card)){
+  const helper=battle.sides.far[1];
+  const scene=battle.islandScene;
+  if(chiefSpark(battle)&&targets.includes(helper)){
+   if(isAreaCard(card))return {text:'群攻也会打到首领。想救它，可以换单攻。',blocked:false,practice:false,reconsider:true};
+   return {text:sparkShielded(helper)?'点「控心火种」破盾，留大招救首领。':'点「控心火种」，让首领醒过来！',targetId:helper.id,blocked:false,practice:false};
+  }
+  if((scene==='spell'||scene==='tentacle')&&helper&&isAlive(helper)&&targets.includes(helper))
+   return {text:'点左上角的「'+helper.name+'」，先打掉它！',targetId:helper.id,blocked:false,practice:false};
+  if(scene==='shell'&&battle.turn===1&&Number(card.pipcost)>1)
+   return {text:'这张会被挡住。低费攻击能敲出裂缝。',blocked:false,practice:false};
+ }
  if(isHealCard(card)){
   const injured=targets.filter(u=>u.hp<u.maxHp).sort((a,b)=>(b.maxHp-b.hp)-(a.maxHp-a.hp))[0];
   if(!injured)return {text:'生命都满了，先留着治疗牌。',blocked:false,practice:false,reconsider:true};
@@ -46,6 +60,10 @@ export function companionBattleAdvice(battle,visibleSeqs,names={}){
  const choices=[...castableCards(battle,hero),...runeCardsInHand(battle).map(h=>({...h,card:battle.resolved.cards[h.key]}))].filter(ready);
  const practice=selectableCards(hero).map(h=>({...h,card:battle.resolved.cards[h.key]})).find(h=>hero.wordCards?.[h.seq]&&!hero.wordCards[h.seq].activated&&ready(h));
  const R=battle.resolved,hasEffect=(card,field,test)=>String(card.params?.[field]??'').split(',').some(id=>test(R[field]?.[id]));
+ if(battle.examOpening&&battle.turn===1){
+  const tip=openingTurnGuidance({battle,hero,visibleHand:choices});
+  if(tip?.seq!=null)return {text:tip.text,seqs:[tip.seq]};
+ }
  const attacks=choices.filter(h=>isAttackCard(h.card));
  const helpsAttack=e=>Number(e?.boost_damage)>0&&attacks.some(h=>String(e.school||'all').toLowerCase()==='all'||String(e.school).toLowerCase()===String(h.card.params?.damage_school||h.card.spellSchool).toLowerCase());
  const addsEffect=(h,field)=>validTargets(battle,hero,h.card).some(target=>String(h.card.params?.[field]??'').split(',').some(id=>helpsAttack(R[field]?.[id])&&!(target[field]||[]).some(active=>Number(typeof active==='object'?active.id:active)%1000===Number(id)%1000)));
@@ -56,6 +74,30 @@ export function companionBattleAdvice(battle,visibleSeqs,names={}){
  const intent=currentIntent(battle),name=h=>names[h.key]?.name||h.card.name||'这张牌';
  if(!choices.length&&practice)return {kind:'practice',text:'试试语言卡：点目标，再完成互动。',seqs:[practice.seq]};
  if(!choices.length)return {text:'这页的牌用不了，换页或跳过。',seqs:[]};
+ if(battle.islandScene){
+  const [leader,helper]=battle.sides.far;
+  const suggest=(text,rows=[],target=leader)=>({text,seqs:rows.map(h=>h.seq),targetId:target?.id});
+  const scene=battle.islandScene;
+  if(chiefSpark(battle)){
+   const single=attacks.filter(h=>!isAreaCard(h.card)&&validTargets(battle,hero,h.card).includes(helper));
+   if(!single.length)return suggest('找张单攻牌，瞄准火种。群攻会误伤首领。',[],helper);
+   if(sparkShielded(helper)){
+    const light=single.sort((x,y)=>Number(x.card.pipcost)-Number(y.card.pipcost))[0];
+    return suggest('用「'+name(light)+'」敲开火种的盾。',[light],helper);
+   }
+   return suggest('再打火种！别打首领。',single,helper);
+  }
+  if(scene==='shell'&&battle.turn===1){
+   const small=attacks.find(h=>Number(h.card.pipcost)<=1);
+   return small?suggest('用「'+name(small)+'」敲壳，我会跟上。',[small]):
+    suggest('也能在宠物卡里找找低费攻击。');
+  }
+  if(scene==='chase'&&battle.turn===1)return trap?suggest('用「'+name(trap)+'」拦住它。',[trap]):suggest('先让伙伴打破它的保护。');
+  if((scene==='spell'||scene==='tentacle')&&helper&&isAlive(helper))return suggest('选攻击牌，再点左上角的「'+helper.name+'」。',attacks,helper);
+  if(crabProtectsMedic(battle))return suggest('先瞄准前排烈火蟹，别浪费攻击打医师的盾。',attacks);
+  if(battle.turn===1&&['swarm','nest','ice','tide'].includes(scene))return suggest(
+   scene==='swarm'?'借群攻，一次打中三只。':scene==='tide'?'跟小鸟合击，躲开潮水。':'先借护盾，再打弱点。');
+ }
  if(intent?.kind==='heavy'){
   const threatened=battle.unitsById?.[intent.targetId];
   const defensive=heavyProtection(battle,choices,intent);

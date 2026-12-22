@@ -15,7 +15,7 @@ import {defaultParams} from '../combat_params_core.js';
 import {selectCompanionId} from '../adventure_companion_core.js';
 import {petAppearanceStage} from '../adventure_pets_core.js';
 import {ownedPetRecords} from '../adventure_pet_files_core.js';
-import {presetDeck} from '../combat_presets_core.js';
+import {companionLessonDeck} from '../combat_presets_core.js';
 import {createRng,hashSeed} from '../rng_core.js';
 import {playerSpec} from '../adventure_core.js';
 import {createLearningVoice} from '../audio/language_adventure_voice.js';
@@ -120,7 +120,7 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
         const rows=config.personas.flatMap((p,i)=>[0,1,2,3].map(direction=>{
             const id=world?.isEarth?`companion:earth:${world.earthRules.generationVersion}:${world.earthSocialId}:${i}:${direction}`:`companion:${i}:${direction}`,level=save.level,templateKey=`${i}:${level}`;
             let template=fillerTemplates.get(templateKey);
-            if(!template){const unit={id,name:p.name,school:p.school,level,isBot:true,deck:presetDeck(assets.dataset,p.school,{maxLevel:level,maxCards:24}),stats:{}};template=makeSocialSnapshot(unit,assets.dataset);fillerTemplates.set(templateKey,template);}
+            if(!template){const unit={id,name:p.name,school:p.school,level,isBot:true,deck:companionLessonDeck(assets.dataset,assets.content,p.school,level),stats:{}};template=makeSocialSnapshot(unit,assets.dataset);fillerTemplates.set(templateKey,template);}
             const snapshot={...template,unit:{...template.unit,id}},appearance=i%2?'girl':'boy';
             const nativeLang=langPair[direction]||userTarget;
             const targetLang=nativeLang===userTarget?userNative:userTarget;

@@ -9,10 +9,18 @@
 .fishing-bobber-target{width:64px;height:64px;border:0!important;background:transparent!important;pointer-events:auto;touch-action:manipulation;border-radius:50%;padding:0}
 .fishing-status,.fishing-catch-label{max-width:220px;width:max-content;text-align:center;pointer-events:none;font-size:13px;font-weight:700;line-height:1.5;color:#fffbea;text-shadow:0 2px 3px #143b3a,1px 0 2px #143b3a,-1px 0 2px #143b3a;filter:drop-shadow(0 1px 2px #153e4966)}
 .scene-fishing[data-phase=bite] .fishing-status{font-size:20px;color:#ffe397}
+.fishing-call{display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 10px;padding:4px 12px;border:1px solid #edce80;border-radius:14px;background:#173e3cf5;color:#ffe397;line-height:1.2;text-shadow:none}
+.fishing-call-label{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;color:#fff5d5;font-size:12px;font-variant-numeric:tabular-nums}
+.fishing-call-word{font-size:20px;pointer-events:auto}
+.fishing-call-hint{color:#fffbea;font-size:14px}
 .fishing-catch-label{color:#fff1b1;font-size:17px;max-width:260px}
 .fishing-controls{display:flex;align-items:center;gap:5px;pointer-events:auto;border-radius:28px;background:#183e40c9;padding:0 4px 0 12px;color:#fff5d5;white-space:nowrap}
 .fishing-energy{font-size:11px}.fishing-gear{min-width:44px;min-height:48px;background:transparent;color:#fff5d5;font-size:12px;padding:4px;border:0;touch-action:manipulation}.fishing-gear:disabled{opacity:.5}
 .fishing-tools{translate:-50% 0;width:min(252px,calc(100% - 16px));max-height:160px;overflow:auto;pointer-events:auto;background:#fff3d9f5;color:#345442;border:1px solid #d8bf78;border-radius:12px;padding:10px;box-shadow:0 4px 18px #123e4940}
+.fishing-net-supply{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;text-align:center;font-size:14px;line-height:1.4}
+.fishing-net-name,.fishing-net-claim[hidden]+.fishing-net-stop{grid-column:1/-1}
+#game .fishing-net-supply button{min-height:46px;min-width:0;touch-action:manipulation;padding:4px 8px;white-space:normal;font-size:13px;line-height:1.3}
+#game .fishing-net-claim:disabled{background:#f1e4bf;color:#604925;border:1px solid #d8bf78;opacity:1;box-shadow:none;text-shadow:none}
 .fishing-select{width:100%;min-height:44px;min-width:0;background:#fff9e9;color:#264e43;border:1px solid #c7b57e;border-radius:7px;padding:5px;font-size:13px}.fishing-tools small{display:block;font-size:11px;line-height:1.5;margin:6px 0}.fishing-potions{display:flex;flex-direction:column;gap:5px}.fishing-potions button{min-height:44px;font-size:12px}
 @keyframes fishing-bite-pop{from{filter:brightness(1)}to{filter:brightness(1.18)}}
 @media(prefers-reduced-motion:reduce){.scene-fishing[data-phase=bite] .fishing-trigger{animation:none}}
@@ -23,8 +31,11 @@
 .fishing-direction{position:absolute;translate:-50% -50%;box-sizing:border-box;pointer-events:auto;touch-action:manipulation;width:60px;height:60px;border-radius:50%;border:2px solid #aab7a0;background:radial-gradient(circle at 35% 25%,#477d62,#23533f);color:#fff8db;font-size:19px;font-weight:700;box-shadow:0 3px 0 #163e35;padding:0;cursor:pointer}
 .fishing-direction[data-active=true]{border-color:#fff1b2;background:radial-gradient(circle at 35% 25%,#fff4bd,#e7b442);color:#584215;box-shadow:0 3px 0 #986d23,0 0 0 6px #ffdf8244;animation:fishing-bite-pop .45s ease-in-out infinite alternate}
 .fishing-direction:focus-visible{outline:3px solid #fff4b9;outline-offset:4px}.fishing-direction:disabled{opacity:.6}
+/* Late taps must hit the original circles even during miss shake or success pop. */
+.scene-fishing[data-phase=reel] .fishing-direction:disabled{opacity:0;cursor:default;animation:none}
 @media(prefers-reduced-motion:reduce){.fishing-direction[data-active=true]{animation:none}}
 .fishing-direction-glyph{display:block;pointer-events:none;transform:translate(var(--pull-x,0px),var(--pull-y,0px)) scale(var(--pull-scale,1));transform-origin:center}
+.fishing-direction-glyph:lang(en){font-size:16px;line-height:1.15}
 .fishing-direction[data-feedback=good]{border-color:#fff6c2;background:radial-gradient(circle at 35% 25%,#fff7c2,#f0b429);color:#4a3410;box-shadow:0 0 0 10px #ffe88d88,0 0 28px #ffe88dcc}
 .fishing-direction[data-feedback=miss]{border-color:#ffd0bc;background:radial-gradient(circle at 35% 25%,#ffd7c8,#c45b3e);color:#fff8f4;box-shadow:0 0 0 10px #efb38c99,0 0 24px #e07a55cc}
 .fishing-direction[data-feedback=neutral]{border-color:#d9fff0;background:radial-gradient(circle at 35% 25%,#f3fff8,#2f8f78);color:#f7fff9;box-shadow:0 0 0 10px #b7ffe099,0 0 24px #7dffe0aa}
@@ -34,7 +45,7 @@
 @keyframes fishing-key-pop{0%{scale:1}18%{scale:1.42}100%{scale:1}}
 @keyframes fishing-key-shake{0%,100%{translate:-50% -50%}18%{translate:calc(-50% - 14px) -50%}36%{translate:calc(-50% + 14px) -50%}54%{translate:calc(-50% - 8px) -50%}72%{translate:calc(-50% + 8px) -50%}}
 @keyframes fishing-key-ripple{from{opacity:.95;scale:.55}to{opacity:0;scale:1.9}}
-.fishing-press-flash{position:absolute;translate:-50% -50%;pointer-events:none;font-size:22px;font-weight:800;letter-spacing:.04em;color:#fff8dc;text-shadow:0 2px 0 #143b3a,0 0 12px #143b3a;opacity:0}
+.fishing-press-flash{position:absolute;white-space:nowrap;translate:-50% -50%;pointer-events:none;font-size:22px;font-weight:800;letter-spacing:.04em;color:#fff8dc;text-shadow:0 2px 0 #143b3a,0 0 12px #143b3a;opacity:0}
 .fishing-press-flash[data-feedback=good]{color:#ffe58a}
 .fishing-press-flash[data-feedback=miss]{color:#ffc2ae}
 .fishing-press-flash[data-feedback=neutral]{color:#d9fff2}
@@ -47,4 +58,59 @@
 /* Fishing owns its result presentation. Keep other notifications out of the trophy area. */
 #game.is-fishing .reward-feedback{visibility:hidden}
 #game.is-fishing #toast{top:auto;bottom:16px}
+@media(max-width:430px){
+    /* Keep the claim notice to the right of the HUD toggle on small phones. */
+    #game.is-fishing:has(.open-ring-hud-toggle) #toast{left:calc(50% + 50px);width:max-content;max-width:calc(100% - 124px)}
+}
 .fishing-catch-label{max-width:min(260px,calc(100% - 24px));padding:7px 12px;border:1px solid #d8bf7870;border-radius:10px;background:#173e3ce8;box-shadow:0 3px 12px #102d3840;filter:none;text-shadow:0 1px 2px #102d38;font-variant-numeric:tabular-nums}
+@media(max-width:380px){.fishing-controls{max-width:calc(100% - 8px)}.fishing-controls .fishing-gear{white-space:normal;line-height:1.15}.fishing-controls .close-button{flex-shrink:0}}
+
+.fishing-companion{position:absolute;translate:-50% 0;box-sizing:border-box;width:min(306px,calc(100% - 16px));pointer-events:auto;padding:9px 10px 10px;border:1px solid #d8bf78;border-radius:16px;background:#fff5defa;color:#244f3b;box-shadow:0 4px 14px #123e4944;text-align:center;font-size:15px;line-height:1.35}
+.fishing-companion .fishing-phrase{display:block}
+.fishing-prompt{display:flex;gap:8px;align-items:center;justify-content:center}
+.fishing-author{font-size:12px;font-weight:700;max-width:36%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#785022}
+.fishing-companion small{display:block;font-size:12px;font-weight:400;line-height:1.3}
+.fishing-review-head{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:6px;align-items:center;min-height:54px}
+.fishing-review-original .fishing-prompt{display:block;line-height:1.25}
+.fishing-review-original .fishing-author{display:block;max-width:100%}
+#game .fishing-review-head button{min-height:46px;min-width:0;padding:4px;white-space:normal;font-size:13px;line-height:1.2;touch-action:manipulation}
+.fishing-review-line{display:flex;align-items:center;gap:6px;color:#244f3b}
+.fishing-review-clue{flex:1;min-width:0;line-height:1}
+#game .fishing-review-head .fishing-pass,
+#game .fishing-review-head .fishing-more{width:64px}
+.fishing-review-title{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.fishing-review-title .fishing-review-step{font-variant-numeric:tabular-nums;font-weight:700;padding:1px 5px;border-radius:6px;color:#714714;background:#f9e4b4}
+.fishing-review-word{font-size:20px;line-height:1.25}
+.fishing-review-line .fishing-review-hint{font-size:14px}
+.fishing-guess-arrows{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:6px;margin-top:7px}
+#game .fishing-guess-arrows button{min-width:0;min-height:48px;font-size:26px;line-height:1;touch-action:manipulation;padding:4px}
+/* A fading gold answer would point at the previous direction on the new question. */
+#game .fishing-guess-arrows button[data-feedback=""]{transition:none}
+#game .fishing-guess-arrows [data-feedback=good]{color:#493612;border-color:#986d23;background:#ffe397}
+#game .fishing-guess-arrows [data-feedback=miss]{color:#813323;border-color:#c45b3e;background:#ffdfcf}
+.fishing-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
+#game .fishing-answers button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;min-height:48px;white-space:normal;padding:4px 6px;line-height:1.3;touch-action:manipulation;font-size:15px}
+@media(max-height:760px),(max-width:650px){
+    /* Only the brief trophy uses the star-trail slot. Leave the health bar in place. */
+    #game.is-fishing:has(.fishing-catch-label:not([hidden])) #hud>.trail-launch{visibility:hidden}
+    .fishing-press-flash{font-size:16px}
+}
+@media(max-height:519px){
+    .scene-fishing[data-phase=bite] .fishing-status{font-size:16px;line-height:1.25}
+    .fishing-direction-glyph{transform:translate(calc(var(--pull-x)*.24),calc(var(--pull-y)*.24))}
+    .fishing-call{column-gap:6px;padding-inline:7px;white-space:nowrap}
+    .fishing-call-word{font-size:18px}
+    .fishing-call-hint{font-size:13px}
+    .fishing-catch-label{font-size:13px;line-height:1.2;padding:4px 8px;max-width:min(260px,44%)}
+    .fishing-review-head{grid-template-columns:minmax(0,1fr) 66px;min-height:50px}
+    #game .fishing-review-head .fishing-pass{width:54px}
+    .fishing-review-title{gap:3px}
+    .fishing-review-title .fishing-review-step{padding-inline:3px}
+    .fishing-review-head:has(.fishing-more:not([hidden]),.fishing-pass:not([hidden])) .fishing-review-word{font-size:17px}
+    .fishing-review-line .fishing-review-hint{font-size:13px}
+    /* Allow two lines of feedback between the two actions on short screens. */
+    .fishing-more:not([hidden]) + .fishing-review-clue .fishing-review-word{line-height:1.1}
+    .fishing-more:not([hidden]) + .fishing-review-clue .fishing-review-hint{font-size:12px;line-height:1.15;text-wrap:balance}
+    .fishing-review-original .fishing-phrase{font-size:13px}
+    .fishing-companion{width:min(284px,44%);font-size:14px;padding:7px 8px 8px}
+}

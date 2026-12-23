@@ -159,3 +159,41 @@ test('the actual adventure controller invalidates paths on manual input, battle,
         }
     }finally{globalThis.document=originalDoc;}
 });
+
+test('去岸边时，未显示的抱抱龙助手不会截走法阵点选，主动入阵取消钓鱼寻路',t=>{
+    const h=inputNavigationHarness(t),point={x:200,y:100};
+    const ring={joinable:true,encounter:{id:'fire-scout'},...point};
+    Object.assign(h.world,{npcs:[],encounters:[],portal:{x:900,y:900}});
+    Object.assign(h.state,{
+        save:{position:{...point}},path:[{x:200,y:500}],fishingApproach:{shore:{x:200,y:500}},
+        renderer:{screenToWorld:()=>point,companionTarget:()=>point},
+        bumpFishingLoadEpoch(){},setFishingApproach(spot){this.fishingApproach=spot;},
+    });
+    let picked,visible=false;
+    const hud={querySelector:()=>visible?{contains:()=>false,querySelector:()=>null}:null};
+    const lp={active:false,interceptSocial:()=>false,routePointer:()=>false,collectClick:()=>false,
+        interceptNpc:target=>{picked=target;return true;}};
+    const ctrl=createWorldInteractionController({nodes:{world:h.surface,hud},getContext:()=>h.state,
+        heroNavigation:h.nav,localPlay:()=>lp,petScene:()=>({pick:()=>null}),
+        openRing:()=>({pickRingAt:()=>({ring})}),framePacer:{wake(){}},paintHud(){}});
+    ctrl.clickWorld(200,100);
+    assert.equal(picked?.ambientRing,ring);
+    assert.equal(h.state.fishingApproach,null);
+    assert.deepEqual(h.state.path,[]);
+    visible=true;
+    assert.equal(ctrl.pickWorldTarget(200,100).target?.kind,'companion-guide');
+});
+
+test('行程结束只撤销本次钓鱼提示，重复结束不会撤掉后续提示',async()=>{
+    const {createAdventureSessionState}=await import('../js/adventure/session_state.js');
+    const state=createAdventureSessionState(),removed=[];
+    const first={dismissNotice:()=>removed.push('first')};
+    state.setFishingApproach(first);
+    state.setFishingApproach(first);
+    assert.deepEqual(removed,[]);
+    state.setFishingApproach({dismissNotice:()=>removed.push('second')});
+    assert.deepEqual(removed,['first']);
+    state.setFishingApproach(null);
+    state.setFishingApproach(null);
+    assert.deepEqual(removed,['first','second']);
+});

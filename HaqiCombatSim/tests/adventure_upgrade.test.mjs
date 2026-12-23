@@ -70,7 +70,7 @@ test('six Lua strengthening contributions are cumulative target values, only equ
 test('strengthening panel exposes working button before equipment comparison and completes task',()=>{
     const s=hero();act(s,'accept',{questId:q.id,npcId:q.startNpc});act(s,'equip',{itemId:1912});
     class Element{
-            constructor(tag,cls,...children){this.tag=tag;this.children=children.flat();this.attributes={};this.style={};this.classList={add(){}};}
+            constructor(tag,cls,...children){this.tag=tag;this.children=children.flat();this.attributes={};this.style={};this.dataset={};this.classList={add(){},toggle(){}};}
             append(...children){this.children.push(...children.flat());}
             replaceChildren(...children){this.children=children;}
             setAttribute(k,v){this.attributes[k]=v;}
@@ -90,7 +90,7 @@ test('strengthening panel exposes working button before equipment comparison and
 test('strengthening arrow stays while worn gear can take its first upgrade and materials are enough',()=>{
     const paint=(save,guid=null)=>{
         class Element{
-            constructor(tag,cls,...children){this.tag=tag;this.children=children.flat();this.attributes={};this.style={};this.classList={add(){},remove(){}};}
+            constructor(tag,cls,...children){this.tag=tag;this.children=children.flat();this.attributes={};this.style={};this.dataset={};this.classList={add(){},remove(){},toggle(){}};}
             append(...children){this.children.push(...children.flat());}
             replaceChildren(...children){this.children=children;}
             setAttribute(k,v){this.attributes[k]=v;}

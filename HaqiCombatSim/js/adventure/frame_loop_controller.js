@@ -11,7 +11,7 @@ import {syncCampSignal} from '../views/adventure/view_camp_lantern.js';
 import {islandEncounter} from '../firebird_encounter_core.js';
 import {createFirebirdView} from '../views/adventure/view_firebird_trail.js';
 import {createFirebirdTrail,routeKey,routeLength} from '../firebird_trail_core.js';
-import { syncLiveHost, syncSpectatorBar, syncCompanionBar, syncWelcomeInviteBar } from '../views/adventure/view_open_ring.js';
+import { measureWorldSpeechHud, syncLiveHost, syncSpectatorBar, syncCompanionBar, syncWelcomeInviteBar } from '../views/adventure/view_open_ring.js';
 import * as W from '../adventure_world_core.js';
 import {tickCheckin} from '../adventure_checkin_core.js';
 import {regionAt} from '../adventure_island_layout_core.js';
@@ -135,6 +135,7 @@ export function createFrameLoopController({
     const trailView=createFirebirdView(nodes.hud);
     let trail=createFirebirdTrail(), trailOwner=null;
     let inDuet=false;
+    let plazaSpeechHidden=false;
     function trackMovingEncounter(nowCtx=getContext()){
         const dest=nowCtx?.destination;
         if(dest?.kind!=='encounter'||!dest.explicitChallenge||!liveEncounterTarget)return false;
@@ -419,6 +420,8 @@ export function createFrameLoopController({
         if(fCtx.teleportEffect&&(fCtx.stage!=='world'||now-fCtx.teleportEffect.started>=TELEPORT_EFFECT_MS)){
             fCtx.setTeleportEffect(null);
         }
+        // Keep the arrival frame covered while startFishing loads its data.
+        const fishingTrip=!!fCtx.fishingApproach||sceneFishing.active;
         if(fCtx.fishingApproach){
             if(fCtx.stage!=='world'||document.hidden||fCtx.panel||fCtx.dialog||fCtx.keys.size||fCtx.joystick.x||fCtx.joystick.y||fCtx.heldPointer){
                 fCtx.setFishingApproach(null);
@@ -427,7 +430,7 @@ export function createFrameLoopController({
                 fCtx.setFishingApproach(null);
                 if(W.distance(fCtx.save.position,spot.shore)<24){
                     fCtx.setMoving(false);
-                    void startFishing(spot.water);
+                    void startFishing(spot.water,spot.withCompanion);
                 }else{
                     toast('没能走到水边，换个位置再试试。');
                 }
@@ -455,7 +458,7 @@ export function createFrameLoopController({
         let earthPhaseStart=earthFrameStart?performance.now():0;
         if(earthFrameStart)perf.record(phasePrefix+'update',earthPhaseStart-earthFrameStart);
         lp.tick(now,dt);
-        if(!scenePaused)social.step(Math.min(0.1,(now-(social.lastFrame||now))/1000),{view:fCtx.renderer.viewRect?.()});
+        if(!scenePaused)social.step(Math.min(0.1,(now-(social.lastFrame||now))/1000),{view:fCtx.renderer.viewRect?.(),fishing:sceneFishing.active});
         social.lastFrame=now;
         const onErrand=starCourier?.playing||starStroll?.playing;
         ringCtrl?.live?.tick(now,!!(scenePaused||lp.active||onErrand||sceneFishing.active));
@@ -464,7 +467,7 @@ export function createFrameLoopController({
         // Crossing a sparring circle on the way to an interaction is not a
         // request to join it. Explicit ring clicks still resolve on arrival.
         const approaching = !!(fCtx.destination || fCtx.talkApproach || fCtx.fishingApproach);
-        if(!scenePaused)ringCtrl?.tick?.(now,dt,{deferWalkIn:onErrand||firstTeam||approaching});
+        if(!scenePaused)ringCtrl?.tick?.(now,dt,{deferWalkIn:onErrand||firstTeam||approaching||fishingTrip});
         if(earthFrameStart){
             perf.record(phasePrefix+'social-frame',performance.now()-earthPhaseStart);
             earthPhaseStart=performance.now();
@@ -490,54 +493,12 @@ export function createFrameLoopController({
         const isOpenRingBattle=fCtx.stage==='battle'&&!battleIntro.active&&!!ringCtrl?.isOpenRingBattle?.(fCtx.battle);
         const openRingSpeechEvent=isOpenRingBattle?fCtx.animation?.events[fCtx.animation.index]:null;
         const openRingPresentation=isOpenRingBattle?tickAnimation(now):null;
-        let remotePlayers;
-        if(!scenePaused||(nodes.world.sceneViewportDirty&&!document.hidden)){
-            remotePlayers=fCtx.gameServerSession?.remoteActors(`haqi:${String(fCtx.save?.zone||'camp').slice(0,48)}`)||[];
-            fCtx.renderer.render(fCtx.world,fCtx.save,now,{
-                remotePlayers,
-                localSecond:lp.second,
-                localSecondMoving:lp.moving[1],
-                localFollowing:lp.following,
-                localSecondFollowing:lp.secondFollowing,
-                gatheringPets:lp.gatheringPets,
-                graphics:adaptiveGraphics.effects(gameSettings.value),
-                petScene:fCtx.save.petInstanceVersion===1&&fCtx.stage==='world'?pets:null,
-                socialGesture:lp.gesture||social.gesture,
-                socialActors:social.actors,
-                inParty:social.team.length>0,
-                moving:!scenePaused&&(fCtx.moving||lp.moving[0]),
-                path:fCtx.path,
-                title:fCtx.stage==='title',
-                rewardEffect,
-                courierCharm:!scenePaused&&fCtx.stage==='world'?starCourier?.equipped():null,
-                teleportEffect:fCtx.teleportEffect,
-                fishingPose:sceneFishing.pose(now),
-                membership:membership().state,
-                motionHidden:scenePaused||fCtx.stage!=='world'||document.hidden,
-                hideLocalActors:fCtx.panel==='companion-wordplay',
-                monstersPaused:scenePaused||!!(fCtx.panel||fCtx.dialog||languageAdventure.active||fCtx.characterChat.active||fCtx.secondCharacterChat?.active),
-                learningGreeting:languageAdventure.greeting,
-                openRings:(ringCtrl?.renderRingsForFrame?.(openRingPresentation)||[]).map(r =>
-                    guidingLamp && fCtx.stage==='world' && !r.isPlayerRing && r.bubbles?.length && r !== ringCtrl?.live?.ring ? {...r,bubbles:[]} : r),
-                openRingFocus:ringCtrl?.cameraFocusForFrame?.()||null,
-                openRingBubbles:onErrand?[]:ringCtrl?.worldBubbles||[],
-                hideFps:ringCtrl?.cleanHud===true,
-                companionBubble:
-                    fCtx.stage==='world'&&!fCtx.panel&&!fCtx.dialog&&!languageAdventure.active&&!fCtx.characterChat.active&&!fCtx.secondCharacterChat?.active&&!sceneFishing.active
-                        ?languageAdventure.bubble&&languageAdventure.invitation
-                        :null,
-            });
-            nodes.world.sceneViewportDirty=false;
-        }
         const campFocus = syncCampSignal(nodes.hud,fCtx,scenePaused || fCtx.stage !== 'world' ||
             fCtx.panel || fCtx.dialog || lp.active || onErrand || fCtx.moving || fCtx.destination ||
             languageAdventure.active || sceneFishing.active || fCtx.characterChat?.active ||
             ringCtrl?.live?.ring || rewardFeedback.hasPendingItems || fCtx.encounterStarting);
-        // The default compact HUD hides the activity menu, not encounters
-        // on the route the player is already walking.
-        if(island)trailView.sync(trail,fCtx,blocked||scenePaused||!fCtx.destination||fCtx.dialog||fCtx.panel||
-            fCtx.encounterStarting||fCtx.stage!=='world');
-        if(ringCtrl?.live)syncLiveHost(nodes.battle,ringCtrl.live);
+        // Update the docks before measuring them. Opening or closing the hand
+        // also changes the camera on this frame, even during a cheer reply.
         if(ringCtrl&&fCtx.stage==='world'&&!fCtx.panel&&!fCtx.dialog){
             const companion=sceneFishing.active?null:ringCtrl.companionUiModel?.();
             const welcome=firstTeam||companion||sceneFishing.active?null:ringCtrl.welcomeInviteUiModel?.();
@@ -563,6 +524,60 @@ export function createFrameLoopController({
             syncCompanionBar(nodes.hud,null,{});
             syncWelcomeInviteBar(nodes.hud,null,{});
         }
+        let remotePlayers,socialActors;
+        // A dialogue pauses the canvas. Refresh once so the last speech bubble
+        // cannot remain frozen behind the lower edge of the conversation.
+        const hideSpeech=!!ringCtrl?.dialogueCoversPlaza;
+        if(!scenePaused||((nodes.world.sceneViewportDirty||hideSpeech!==plazaSpeechHidden)&&!document.hidden)){
+            socialActors=social.actors;
+            remotePlayers=fCtx.gameServerSession?.remoteActors(`haqi:${String(fCtx.save?.zone||'camp').slice(0,48)}`)||[];
+            const openRings=(ringCtrl?.renderRingsForFrame?.(openRingPresentation)||[]).map(r =>
+                guidingLamp && fCtx.stage==='world' && !r.isPlayerRing && r.bubbles?.length && r !== ringCtrl?.live?.ring ? {...r,bubbles:[]} : r);
+            const spectatedRing=ringCtrl?.spectatedRing?.() || null;
+            const openRingBubbles=onErrand||sceneFishing.active?[]:ringCtrl?.worldBubbles||[];
+            fCtx.renderer.render(fCtx.world,fCtx.save,now,{
+                remotePlayers,
+                localSecond:lp.second,
+                localSecondMoving:lp.moving[1],
+                localFollowing:lp.following,
+                localSecondFollowing:lp.secondFollowing,
+                gatheringPets:lp.gatheringPets,
+                graphics:adaptiveGraphics.effects(gameSettings.value),
+                petScene:fCtx.save.petInstanceVersion===1&&fCtx.stage==='world'?pets:null,
+                socialGesture:lp.gesture||social.gesture,
+                socialActors,
+                inParty:social.team.length>0,
+                moving:!scenePaused&&(fCtx.moving||lp.moving[0]),
+                path:fCtx.path,
+                title:fCtx.stage==='title',
+                rewardEffect,
+                courierCharm:!scenePaused&&fCtx.stage==='world'?starCourier?.equipped():null,
+                teleportEffect:fCtx.teleportEffect,
+                fishingPose:sceneFishing.pose(now),
+                membership:membership().state,
+                motionHidden:scenePaused||fCtx.stage!=='world'||document.hidden,
+                hideLocalActors:fCtx.panel==='companion-wordplay',
+                monstersPaused:scenePaused||!!(fCtx.panel||fCtx.dialog||languageAdventure.active||fCtx.characterChat.active||fCtx.secondCharacterChat?.active),
+                learningGreeting:languageAdventure.greeting,
+                openRings,
+                openRingFocus:ringCtrl?.cameraFocusForFrame?.()||null,
+                openRingBubbles,
+                spectatedRing,
+                speechHud:fCtx.stage==='world'&&!sceneFishing.active?measureWorldSpeechHud(nodes.hud,openRingBubbles,openRings,spectatedRing):null,
+                hideFps:ringCtrl?.cleanHud===true,
+                companionBubble:
+                    fCtx.stage==='world'&&!fCtx.panel&&!fCtx.dialog&&!languageAdventure.active&&!fCtx.characterChat.active&&!fCtx.secondCharacterChat?.active&&!sceneFishing.active
+                        ?languageAdventure.bubble&&languageAdventure.invitation
+                        :null,
+            });
+            plazaSpeechHidden=hideSpeech;
+            nodes.world.sceneViewportDirty=false;
+        }
+        // The default compact HUD hides the activity menu, not encounters
+        // on the route the player is already walking.
+        if(island)trailView.sync(trail,fCtx,blocked||scenePaused||!fCtx.destination||fCtx.dialog||fCtx.panel||
+            fCtx.encounterStarting||fCtx.stage!=='world');
+        if(ringCtrl?.live)syncLiveHost(nodes.battle,ringCtrl.live);
         starCourier?.tick(fCtx,dt,!scenePaused&&!sceneFishing.active);
         const exploring=!lp.active && !starCourier?.playing && !languageAdventure.greeting;
         starStroll?.tick(fCtx,dt,!scenePaused&&!sceneFishing.active,remotePlayers,exploring);
@@ -582,7 +597,7 @@ export function createFrameLoopController({
                 sceneFishing.update(model(),now,p=>({
                     x:(p.x-origin.x)/(unit.x-origin.x),
                     y:(p.y-origin.y)/(unit.y-origin.y),
-                }));
+                }),socialActors?.find(actor=>actor.inParty)?.position);
             }
         }
         if(fCtx.stage==='battle'&&!battleIntro.active){

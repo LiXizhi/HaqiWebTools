@@ -20,3 +20,16 @@ test('current fishing load starts and a current failure remains retryable',async
 test('a newer fishing request supersedes both success and failure',async()=>{
  for(const failed of [false,true]){const h=harness();try{const first=h.start(),second=h.start();if(failed)h.requests[0].reject(Error('offline'));else h.requests[0].resolve();await first;assert.deepEqual(h.events,[]);h.requests[1].resolve();await second;assert.deepEqual(h.events,['start']);}finally{h.restore();}}
 });
+
+test('结伴到岸加载中离队时不补开钓鱼，之后可独自点海面',async()=>{
+ const h=harness();
+ try{
+  let together=true;
+  const pending=h.controller.startFishing({x:100000,y:100000},()=>together);
+  together=false;
+  h.requests[0].resolve();await pending;
+  assert.deepEqual(h.events,[]);
+  const solo=h.start();h.requests[1].resolve();await solo;
+  assert.deepEqual(h.events,['start']);
+ }finally{h.restore();}
+});

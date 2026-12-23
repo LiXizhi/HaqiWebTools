@@ -771,6 +771,9 @@
 }
 
 .open-ring-companion-drawer {
+    max-height: calc(100dvh - 148px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     width: min(440px, calc(100vw - 24px));
     display: flex;
     flex-direction: column;
@@ -796,9 +799,13 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-width: 0;
 }
 
 .open-ring-companion-drawer-title strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 13.5px;
     color: #352414;
 }
@@ -824,12 +831,20 @@
 }
 
 .open-ring-companion-messages {
+    min-height: 80px;
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    /* Anchor the log at the newest message on rotation. Keep DOM order. */
+    flex-direction: column-reverse;
     max-height: 186px;
     overflow-y: auto;
     padding: 2px 2px 4px;
+}
+
+.open-ring-chat-history {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .open-ring-chat-msg {
@@ -911,6 +926,9 @@
 }
 
 .open-ring-quick-btn {
+    min-height: 44px;
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -923,6 +941,12 @@
     text-align: left;
     cursor: pointer;
     transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.open-ring-quick-btn.is-social {
+    background: linear-gradient(180deg, #f4fff3, #daefce);
+    border-color: #78a16a;
+    color: #214c38;
 }
 
 .open-ring-quick-btn:hover {
@@ -987,6 +1011,52 @@
 
     .open-ring-companion-drawer {
         width: min(370px, calc(100vw - 20px));
+    }
+}
+
+@media (max-width: 380px) {
+    .open-ring-companion-drawer-tools { gap: 3px; }
+    .open-ring-companion-drawer-tools .open-ring-deep-chat-btn {
+        padding-inline: 5px !important;
+        font-size: 11px !important;
+    }
+}
+
+/* Keep the conversation and leave button within reach on a turned phone. */
+@media (max-height: 540px) {
+    .open-ring-companion-dock:has(.open-ring-companion-drawer) {
+        bottom: 6px;
+        gap: 4px;
+    }
+    .open-ring-companion-drawer {
+        max-height: calc(100dvh - 62px);
+        gap: 5px;
+        padding: 7px 10px;
+    }
+    .open-ring-companion-drawer-header {
+        padding-bottom: 2px;
+    }
+}
+@media (max-height: 540px) and (min-width: 560px) {
+    /* Match the drawer width so the latest reply and close button stay on screen. */
+    .open-ring-companion-dock {
+        max-width: min(490px, calc(100vw - 24px));
+    }
+    .open-ring-companion-messages { min-height: 100px; }
+    .open-ring-chat-history { gap: 3px; }
+    .open-ring-chat-msg {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0 6px;
+        padding: 2px 8px;
+    }
+    .open-ring-chat-author { grid-row: 1 / 3; }
+    .open-ring-chat-hint, .open-ring-chat-action-tag { grid-column: 2; }
+    .open-ring-companion-drawer {
+        width: min(490px, calc(100vw - 24px));
+    }
+    .open-ring-companion-quick {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
@@ -1113,6 +1183,15 @@
 }
 
 @media (max-width: 780px) {
+    .open-ring-welcome-copy {
+        flex-direction: column;
+        gap: 1px;
+    }
+    .open-ring-welcome-en {
+        max-width: 100%;
+        white-space: normal;
+        line-height: 1.2;
+    }
     .open-ring-welcome-bar {
         right: 10px;
         bottom: 76px;
@@ -1139,6 +1218,10 @@
     .open-ring-spectator-bar.live-ring-watch { bottom:max(48px,env(safe-area-inset-bottom)); }
 }
 .live-ring-watch .open-ring-spectator-info { flex: 1 1 140px; }
+/* A short translated confirmation can be narrower than the 140px basis.
+   Keep the close control on the right and let only the text wrap. */
+.live-ring-watch.is-ai-help:not(.is-ai-hand) { flex-wrap: nowrap; }
+.is-ai-help:not(.is-ai-hand) .open-ring-spectator-info { min-width: 0; overflow-wrap: anywhere; }
 .live-ring-watch.is-recap .open-ring-spectator-info { flex-basis:100%; }
 .live-ring-watch.is-recap small { color:#216647; font-weight:700; }
 .live-ring-watch.is-recap .open-ring-spectator-actions { width:100%; }
@@ -1146,12 +1229,129 @@
 .live-ring-options { display:flex; gap: 6px; flex-wrap:wrap; flex-basis:100%; max-height:24dvh; overflow:auto; }
 .live-ring-options button { flex:auto; }
 .open-ring-spectator-bar.live-ring-watch .live-ring-options button.small { min-height:40px; }
+/* Keep the first quest beside its action throughout AI spectating and
+   card selection. Leave the single row of settings above it and the AI hand below. */
+@media (orientation: landscape) and (max-width: 740px) and (max-height: 420px) {
+    #hud:not(.open-ring-clean-hud):has(> .is-ai-help, > .ai-ring-watch) .first-journey-tracker {
+        --quest-top: calc(max(7px, env(safe-area-inset-top)) + 59px);
+        top: var(--quest-top);
+        width: 220px;
+        padding: 7px 9px;
+        /* 150px hand including the 48px close control, plus 6px clearance. */
+        max-height: calc(100dvh - var(--quest-top) - 156px - max(10px, env(safe-area-inset-bottom)));
+        overflow: auto;
+    }
+    #hud:not(.open-ring-clean-hud):has(> .is-ai-help, > .ai-ring-watch) .first-journey-tracker:has(> .opening-tracker-actions) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 68px;
+        column-gap: 6px;
+    }
+    #hud:not(.open-ring-clean-hud):has(> .is-ai-help, > .ai-ring-watch) .first-journey-tracker > .opening-tracker-actions {
+        grid-area: 1 / 2 / 3 / 3;
+        align-self: center;
+        margin: 0;
+    }
+    #hud:not(.open-ring-clean-hud):has(> .is-ai-help, > .ai-ring-watch) .first-journey-tracker .objective-progress {
+        grid-column: 1 / -1;
+    }
+}
+/* Leave the right-hand fighter visible. Only the single-action opening
+   quest fits beside Settings (landscape) or Star Trail (portrait). */
+@media (orientation: landscape) and (min-width: 550px) and (max-height: 420px),
+       (orientation: portrait) and (max-width: 480px) {
+    #hud:has(> .is-ai-help, > .ai-ring-watch) .first-journey-tracker:has(> .opening-tracker-actions:not(.dungeon-tracker-actions) > :only-child) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 56px;
+        column-gap: 4px;
+        top: max(5px, env(safe-area-inset-top));
+        right: calc(max(7px, env(safe-area-inset-right)) + 68px);
+        width: min(232px, 100vw - 306px - env(safe-area-inset-left) - env(safe-area-inset-right));
+        max-width: 232px;
+        padding: 3px 6px;
+        max-height: 84px;
+        overflow: auto;
+    }
+    #hud:has(> .is-ai-help, > .ai-ring-watch) .first-journey-tracker:has(> .opening-tracker-actions > :only-child) h3 {
+        margin: 0;
+        font-size: 12px;
+        letter-spacing: 0;
+    }
+    #hud:has(> .is-ai-help, > .ai-ring-watch) .first-journey-tracker > .opening-tracker-actions:not(.dungeon-tracker-actions):has(> :only-child) {
+        grid-area: 1 / 2 / 3 / 3;
+        align-self: center;
+        margin: 0;
+    }
+    #hud:has(> .is-ai-help, > .ai-ring-watch) .first-journey-tracker > .opening-tracker-actions .track-button:only-child {
+        min-width: 0;
+        padding-inline: 3px;
+    }
+    #hud:has(> .is-ai-help, > .ai-ring-watch) .first-journey-tracker .objective-progress {
+        grid-column: 1 / -1;
+        margin-top: 3px;
+    }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+    #hud:has(> .is-ai-help, > .ai-ring-watch):has(> .first-journey-tracker) .hero-status {
+        padding-block: 2px;
+    }
+}
+@media (orientation: portrait) and (max-width: 480px) {
+    #hud:has(> .is-ai-help, > .ai-ring-watch) .first-journey-tracker:has(> .opening-tracker-actions:not(.dungeon-tracker-actions) > :only-child) {
+        top: calc(max(7px, env(safe-area-inset-top)) + 67px);
+        right: max(7px, env(safe-area-inset-right));
+        width: min(212px, 100vw - 142px);
+        grid-template-columns: minmax(0, 1fr) 52px;
+        max-height: 100px;
+    }
+    /* Three lines beside the HUD switch leave room for a pinyin gloss
+       even when a spell banner occupies the gap above the hand. */
+    .open-ring-spectator-bar.live-ring-watch.is-ai-hand { bottom: max(68px, env(safe-area-inset-bottom)); }
+}
+/* A phone can be wider than 740px after rotating. Keep all six
+   choices on the short screen, including translated names. */
+@media (max-width: 740px), (orientation: landscape) and (max-height: 500px) {
+    .is-ai-hand .live-ring-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        /* Three 40px rows with two 6px gaps. */
+        max-height: max(132px, 24dvh);
+    }
+    #hud .is-ai-hand .live-ring-options button.small {
+        min-width: 0;
+        padding: 2px;
+        font-size: clamp(12px, 3.6vw, 14px);
+        line-height: 1.25;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+/* Leave the HUD switch accessible beside the AI hand on landscape phones. */
+@media (orientation: landscape) and (max-width: 740px) {
+    .open-ring-spectator-bar.live-ring-watch.is-ai-hand {
+        left: auto;
+        right: 8px;
+        transform: none;
+        width: min(510px, calc(100vw - 122px));
+        padding: 5px 8px;
+        row-gap: 4px;
+    }
+}
+@media (orientation: landscape) and (max-width: 740px),
+       (orientation: landscape) and (max-height: 500px) {
+    .is-ai-hand .live-ring-options {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        /* Two rows of 40px buttons and their 6px gap. */
+        max-height: max(86px, 24dvh);
+    }
+    #hud .is-ai-hand .live-ring-options button.small { font-size: 12px; }
+}
 .live-ring-options .is-pending { outline:2px dashed #a55e14; outline-offset:-2px; }
 .live-ring-summary { font-size:13px; line-height:1.45; color:#56452d; overflow-wrap:anywhere; }
 .live-ring-summary b { display:block; color:#216647; }
 .live-ring-notice { color:#914414; font-weight:700; }
 .live-ring-watch .live-ring-summary { border-left:3px solid #c59d56; padding-left:7px; }
 .live-ring-watch .open-ring-spectator-info small { font-size:13px; }
+.ai-shield-request b { color:var(--green); font-size:14px; }
 .battle-layer.open-ring-mode .live-ring-control {
     position:absolute;
     top:66px;
@@ -1187,6 +1387,43 @@
     .open-ring-spectator-bar.ai-ring-watch { left:auto; right:10px; bottom:12px; }
     .ai-ring-watch strong { display:none; }
     .battle-layer.open-ring-mode > .live-ring-control { top:94px; right:10px; }
+}
+/* A companion can cheer with the player. Keep the full watch row
+   tappable above the companion and the HUD switch on narrow phones. */
+@media (orientation: portrait) and (max-width: 480px) {
+    #hud:has(> .open-ring-companion-dock) > .ai-ring-watch {
+        bottom: calc(max(6px, env(safe-area-inset-bottom)) + 52px);
+    }
+    #hud:has(> .ai-ring-watch) > .open-ring-companion-dock {
+        right: 6px;
+        bottom: max(6px, env(safe-area-inset-bottom));
+        max-width: calc(100vw - 112px);
+    }
+    #hud:has(> .ai-ring-watch) .open-ring-companion-bar {
+        max-width: 100%;
+        padding: 4px 6px;
+        gap: 4px;
+    }
+    #hud:has(> .ai-ring-watch) .open-ring-companion-info {
+        min-width: 0;
+    }
+    #hud:has(> .ai-ring-watch) .open-ring-companion-info strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #hud:has(> .ai-ring-watch) .open-ring-companion-btn {
+        padding: 2px 6px !important;
+        max-width: 90px;
+        white-space: normal;
+    }
+}
+@media (orientation: portrait) and (max-width: 420px) {
+    /* The translated watch actions can span the width of the phone.
+       Stack the invitation above them and keep the HUD switch below. */
+    .open-ring-spectator-bar.ai-ring-watch { bottom: max(48px, env(safe-area-inset-bottom)); }
+    #hud:has(> .ai-ring-watch) > .open-ring-welcome-bar {
+        bottom: calc(max(48px, env(safe-area-inset-bottom)) + 56px);
+    }
 }
 @media(max-width:740px), (max-height:500px) {
     .battle-layer.open-ring-mode > .live-ring-control.is-picking {

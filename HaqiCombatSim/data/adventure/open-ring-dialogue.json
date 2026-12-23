@@ -9,28 +9,29 @@
   },
   "en": {
     "ambient_cast": [
-      { "id": "en_ac_1", "school": "fire", "text": "watch this fire hit!", "hint": "看我这发火球！", "words": ["watch", "fire"] },
-      { "id": "en_ac_2", "school": "ice", "text": "putting a shield on us!", "hint": "先套个冰盾！", "words": ["shield"] },
-      { "id": "en_ac_3", "school": "life", "text": "here, quick heal!", "hint": "来，给你奶一口！", "words": ["quick", "heal"] },
-      { "id": "en_ac_4", "school": "storm", "text": "pls dont fizzle pls dont fizzle...", "hint": "千万别空千万别空…", "words": ["dont", "fizzle"] },
-      { "id": "en_ac_5", "school": "death", "text": "nice, got my hp back too", "hint": "舒服，血也吸回来了", "words": ["nice", "back"] },
-      { "id": "en_ac_6", "school": "any", "text": "uh this guy hits kinda hard, help!", "hint": "这怪打人有点疼，来个人帮忙！", "words": ["hits", "hard", "help"] },
-      { "id": "en_ac_7", "school": "any", "text": "yo empty spot right here, jump in!", "hint": "这里还有空位，快进来！", "words": ["empty", "spot", "jump"] },
-      { "id": "en_ac_8", "school": "fire", "text": "ooh fire combo time", "hint": "烈火连招来了", "words": ["fire", "combo"] },
-      { "id": "en_ac_9", "school": "ice", "text": "blocking the next hit!", "hint": "我来挡下一击！", "words": ["block", "next", "hit"] },
-      { "id": "en_ac_10", "school": "life", "text": "dont worry i got heals", "hint": "放心我有加血", "words": ["worry", "heals"] }
+      { "id": "en_ac_1", "cue": "fireSpell", "school": "fire", "tag": "attack", "text": "Watch my fire spell!", "hint": "看我的烈火魔法！", "hints": {"ja": "炎の魔法を見て！", "ko": "불 마법을 봐!"}, "words": ["watch", "fire"] },
+      { "id": "en_ac_2", "cue": "block", "school": "any", "tag": "shield", "text": "I'll block it!", "hint": "我来挡！", "hints": {"ja": "私が防ぐよ！", "ko": "내가 막을게!"}, "words": ["block"] },
+      { "id": "en_ac_3", "cue": "healing", "school": "any", "tag": "heal", "text": "Healing now!", "hint": "我来治疗！", "hints": {"ja": "回復するよ！", "ko": "치료해 줄게!"}, "words": ["heal"] },
+      { "id": "en_ac_11", "cue": "attack", "school": "any", "tag": "attack", "text": "I'll attack!", "hint": "我来进攻！", "hints": {"ja": "攻撃するよ！", "ko": "내가 공격할게!"}, "words": ["attack"] },
+      { "id": "en_ac_12", "cue": "attackTogether", "school": "any", "tag": "attack", "text": "Let's attack together!", "hint": "一起进攻！", "hints": {"ja": "一緒に攻撃！", "ko": "같이 공격하자!"}, "words": ["attack", "together"] },
+      { "id": "en_ac_13", "cue": "myTurn", "school": "any", "tag": "magic", "text": "My turn!", "hint": "轮到我啦！", "hints": {"ja": "私の番だよ！", "ko": "내 차례야!"}, "words": ["turn"] },
+      { "id": "en_ac_14", "cue": "watch", "school": "any", "tag": "magic", "text": "Watch this!", "hint": "看这招！", "hints": {"ja": "見ててね！", "ko": "이거 봐!"}, "words": ["watch"] },
+      { "id": "en_ac_15", "cue": "powerUp", "school": "any", "tag": "boost", "text": "Power up!", "hint": "增强攻击！", "hints": {"ja": "攻撃力アップ！", "ko": "공격력 상승!"}, "words": ["power"] },
+      { "id": "en_ac_9", "cue": "shieldUp", "school": "any", "tag": "shield", "text": "Shield up!", "hint": "开启护盾！", "hints": {"ja": "盾を出すよ！", "ko": "방패를 펼칠게!"}, "words": ["shield"] },
+      { "id": "en_ac_10", "cue": "recover", "school": "any", "tag": "heal", "text": "Time to heal!", "hint": "快恢复！", "hints": {"ja": "回復の時間だよ！", "ko": "회복할 시간이야!"}, "words": ["heal"] },
+      { "id": "en_ac_16", "cue": "stronger", "school": "any", "tag": "boost", "text": "A stronger hit next time!", "hint": "下一击更强！", "hints": {"ja": "次はもっと強いよ！", "ko": "다음 공격은 더 세!"}, "words": ["stronger", "hit"] }
     ],
     "spectator_cheer": [
-      { "id": "en_sc_1", "school": "any", "text": "whoa cool spell!", "hint": "哇这招好帅！", "words": ["cool", "spell"] },
-      { "id": "en_sc_2", "school": "any", "text": "nice hit!!", "hint": "打得漂亮！", "words": ["nice", "hit"] },
-      { "id": "en_sc_3", "school": "any", "text": "yooo that combo was crazy", "hint": "哇刚才那套连招太猛了", "words": ["combo", "crazy"] },
-      { "id": "en_sc_4", "school": "any", "text": "wait can i jump in?", "hint": "等下我能进来一起打吗？", "words": ["wait", "jump"] }
+      { "id": "en_sc_1", "school": "any", "text": "whoa cool spell!", "hint": "哇这招好帅！", "hints": {"ja": "わあ、かっこいい魔法！", "ko": "와, 마법 멋지다!"}, "words": ["cool", "spell"] },
+      { "id": "en_sc_2", "school": "any", "text": "nice hit!!", "hint": "打得漂亮！", "hints": {"ja": "ナイスヒット！", "ko": "잘 맞혔어!"}, "words": ["nice", "hit"] },
+      { "id": "en_sc_3", "school": "any", "text": "yooo that combo was crazy", "hint": "哇刚才那套连招太猛了", "hints": {"ja": "今のコンボ、すごかった！", "ko": "방금 콤보 대단했어!"}, "words": ["combo", "crazy"] },
+      { "id": "en_sc_4", "school": "any", "text": "wait can i jump in?", "hint": "等下我能进来一起打吗？", "hints": {"ja": "ねえ、一緒に戦ってもいい？", "ko": "잠깐, 나도 같이 싸워도 돼?"}, "words": ["wait", "jump"] }
     ],
     "spectator_reply": [
-      { "id": "en_sr_1", "school": "any", "text": "haha thanks! hop in!", "hint": "哈哈谢啦，快进来！", "words": ["thanks", "hop"] },
-      { "id": "en_sr_2", "school": "fire", "text": "yess come help us finish it", "hint": "快进来一起收掉它！", "words": ["come", "help", "finish"] },
-      { "id": "en_sr_3", "school": "ice", "text": "yeah jump in, still got room!", "hint": "来呀，还有位子呢！", "words": ["jump", "room"] },
-      { "id": "en_sr_4", "school": "life", "text": "come in! ill heal u", "hint": "进来吧，我奶你！", "words": ["come", "heal"] }
+      { "id": "en_sr_1", "school": "any", "text": "haha thanks! hop in!", "hint": "哈哈谢啦，快进来！", "hints": {"ja": "あはは、ありがとう！おいで！", "ko": "하하, 고마워! 같이 하자!"}, "words": ["thanks", "hop"] },
+      { "id": "en_sr_2", "school": "fire", "text": "yess come help us finish it", "hint": "快进来一起收掉它！", "hints": {"ja": "うん！一緒に倒そう！", "ko": "응! 같이 물리치자!"}, "words": ["come", "help", "finish"] },
+      { "id": "en_sr_3", "school": "ice", "text": "yeah jump in, still got room!", "hint": "来呀，还有位子呢！", "hints": {"ja": "おいで！まだ入れるよ！", "ko": "어서 와! 자리 있어!"}, "words": ["jump", "room"] },
+      { "id": "en_sr_4", "school": "life", "text": "come in! ill heal u", "hint": "进来吧，我奶你！", "hints": {"ja": "おいで！回復するよ！", "ko": "이리 와! 치료해 줄게!"}, "words": ["come", "heal"] }
     ],
     "midbattle_join": [
       { "id": "en_mj_1", "school": "ice", "text": "wait for me! got ice shields", "hint": "等等我！我有冰盾", "words": ["wait", "ice", "shield"] },
@@ -94,6 +95,31 @@
     ]
   },
   "ja": {
+    "ambient_cast": [
+      { "id": "ja_ac_1", "cue": "fireSpell", "school": "fire", "tag": "attack", "text": "炎の魔法を見て！", "hint": "看我的烈火魔法！", "hints": {"en": "Watch my fire spell!", "ko": "불 마법을 봐!"} },
+      { "id": "ja_ac_2", "cue": "block", "school": "any", "tag": "shield", "text": "私が防ぐよ！", "hint": "我来挡！", "hints": {"en": "I'll block it!", "ko": "내가 막을게!"} },
+      { "id": "ja_ac_3", "cue": "healing", "school": "any", "tag": "heal", "text": "回復するよ！", "hint": "我来治疗！", "hints": {"en": "Healing now!", "ko": "치료해 줄게!"} },
+      { "id": "ja_ac_4", "cue": "attack", "school": "any", "tag": "attack", "text": "攻撃するよ！", "hint": "我来进攻！", "hints": {"en": "I'll attack!", "ko": "내가 공격할게!"} },
+      { "id": "ja_ac_5", "cue": "attackTogether", "school": "any", "tag": "attack", "text": "一緒に攻撃！", "hint": "一起进攻！", "hints": {"en": "Let's attack together!", "ko": "같이 공격하자!"} },
+      { "id": "ja_ac_6", "cue": "myTurn", "school": "any", "tag": "magic", "text": "私の番だよ！", "hint": "轮到我啦！", "hints": {"en": "My turn!", "ko": "내 차례야!"} },
+      { "id": "ja_ac_7", "cue": "watch", "school": "any", "tag": "magic", "text": "見ててね！", "hint": "看这招！", "hints": {"en": "Watch this!", "ko": "이거 봐!"} },
+      { "id": "ja_ac_8", "cue": "powerUp", "school": "any", "tag": "boost", "text": "攻撃力アップ！", "hint": "增强攻击！", "hints": {"en": "Power up!", "ko": "공격력 상승!"} },
+      { "id": "ja_ac_9", "cue": "shieldUp", "school": "any", "tag": "shield", "text": "盾を出すよ！", "hint": "开启护盾！", "hints": {"en": "Shield up!", "ko": "방패를 펼칠게!"} },
+      { "id": "ja_ac_10", "cue": "recover", "school": "any", "tag": "heal", "text": "回復の時間だよ！", "hint": "快恢复！", "hints": {"en": "Time to heal!", "ko": "회복할 시간이야!"} },
+      { "id": "ja_ac_11", "cue": "stronger", "school": "any", "tag": "boost", "text": "次はもっと強いよ！", "hint": "下一击更强！", "hints": {"en": "A stronger hit next time!", "ko": "다음 공격은 더 세!"} }
+    ],
+    "spectator_cheer": [
+      {"id": "ja_sc_1", "school": "any", "text": "わあ、すごい魔法！", "hint": "哇，这魔法好帅！", "hints": {"en": "Wow, cool spell!", "ko": "와, 마법 멋지다!"}},
+      {"id": "ja_sc_2", "school": "any", "text": "ナイスヒット！", "hint": "打得漂亮！", "hints": {"en": "Nice hit!", "ko": "잘 맞혔어!"}},
+      {"id": "ja_sc_3", "school": "any", "text": "すごいコンボ！", "hint": "连招好厉害！", "hints": {"en": "Great combo!", "ko": "콤보 대단해!"}},
+      {"id": "ja_sc_4", "school": "any", "text": "一緒に戦ってもいい？", "hint": "我能一起打吗？", "hints": {"en": "Can I join in?", "ko": "나도 같이 싸워도 돼?"}}
+    ],
+    "spectator_reply": [
+      {"id": "ja_sr_1", "school": "any", "text": "ありがとう！一緒にやろう！", "hint": "谢啦！一起来吧！", "hints": {"en": "Thanks! Let's team up!", "ko": "고마워! 같이 하자!"}},
+      {"id": "ja_sr_2", "school": "fire", "text": "うん！手伝って！", "hint": "好！帮帮我！", "hints": {"en": "Yes! Help me!", "ko": "응! 도와줘!"}},
+      {"id": "ja_sr_3", "school": "ice", "text": "おいで！まだ入れるよ！", "hint": "来吧！还有位子！", "hints": {"en": "Join us! We have room!", "ko": "어서 와! 자리 있어!"}},
+      {"id": "ja_sr_4", "school": "life", "text": "おいで！回復するよ！", "hint": "来吧！我帮你治疗！", "hints": {"en": "Come on! I'll heal you!", "ko": "이리 와! 치료해 줄게!"}}
+    ],
     "turn_signal": [
       {"id": "ja_ts_1", "tag": "low_hp", "school": "any", "text": "けがしたの？回復しようか？", "hint": "你受伤了，要治疗吗？"},
       {"id": "ja_ts_2", "tag": "ready", "school": "any", "text": "今度はどうする？", "hint": "这回合怎么配合？"},
@@ -123,6 +149,31 @@
     ]
   },
   "ko": {
+    "ambient_cast": [
+      { "id": "ko_ac_1", "cue": "fireSpell", "school": "fire", "tag": "attack", "text": "불 마법을 봐!", "hint": "看我的烈火魔法！", "hints": {"en": "Watch my fire spell!", "ja": "炎の魔法を見て！"} },
+      { "id": "ko_ac_2", "cue": "block", "school": "any", "tag": "shield", "text": "내가 막을게!", "hint": "我来挡！", "hints": {"en": "I'll block it!", "ja": "私が防ぐよ！"} },
+      { "id": "ko_ac_3", "cue": "healing", "school": "any", "tag": "heal", "text": "치료해 줄게!", "hint": "我来治疗！", "hints": {"en": "Healing now!", "ja": "回復するよ！"} },
+      { "id": "ko_ac_4", "cue": "attack", "school": "any", "tag": "attack", "text": "내가 공격할게!", "hint": "我来进攻！", "hints": {"en": "I'll attack!", "ja": "攻撃するよ！"} },
+      { "id": "ko_ac_5", "cue": "attackTogether", "school": "any", "tag": "attack", "text": "같이 공격하자!", "hint": "一起进攻！", "hints": {"en": "Let's attack together!", "ja": "一緒に攻撃！"} },
+      { "id": "ko_ac_6", "cue": "myTurn", "school": "any", "tag": "magic", "text": "내 차례야!", "hint": "轮到我啦！", "hints": {"en": "My turn!", "ja": "私の番だよ！"} },
+      { "id": "ko_ac_7", "cue": "watch", "school": "any", "tag": "magic", "text": "이거 봐!", "hint": "看这招！", "hints": {"en": "Watch this!", "ja": "見ててね！"} },
+      { "id": "ko_ac_8", "cue": "powerUp", "school": "any", "tag": "boost", "text": "공격력 상승!", "hint": "增强攻击！", "hints": {"en": "Power up!", "ja": "攻撃力アップ！"} },
+      { "id": "ko_ac_9", "cue": "shieldUp", "school": "any", "tag": "shield", "text": "방패를 펼칠게!", "hint": "开启护盾！", "hints": {"en": "Shield up!", "ja": "盾を出すよ！"} },
+      { "id": "ko_ac_10", "cue": "recover", "school": "any", "tag": "heal", "text": "회복할 시간이야!", "hint": "快恢复！", "hints": {"en": "Time to heal!", "ja": "回復の時間だよ！"} },
+      { "id": "ko_ac_11", "cue": "stronger", "school": "any", "tag": "boost", "text": "다음 공격은 더 세!", "hint": "下一击更强！", "hints": {"en": "A stronger hit next time!", "ja": "次はもっと強いよ！"} }
+    ],
+    "spectator_cheer": [
+      {"id": "ko_sc_1", "school": "any", "text": "와, 마법 멋지다!", "hint": "哇，这魔法好帅！", "hints": {"en": "Wow, cool spell!", "ja": "わあ、すごい魔法！"}},
+      {"id": "ko_sc_2", "school": "any", "text": "잘 맞혔어!", "hint": "打得漂亮！", "hints": {"en": "Nice hit!", "ja": "ナイスヒット！"}},
+      {"id": "ko_sc_3", "school": "any", "text": "콤보 대단해!", "hint": "连招好厉害！", "hints": {"en": "Great combo!", "ja": "すごいコンボ！"}},
+      {"id": "ko_sc_4", "school": "any", "text": "나도 같이 싸워도 돼?", "hint": "我能一起打吗？", "hints": {"en": "Can I join in?", "ja": "一緒に戦ってもいい？"}}
+    ],
+    "spectator_reply": [
+      {"id": "ko_sr_1", "school": "any", "text": "고마워! 같이 하자!", "hint": "谢啦！一起来吧！", "hints": {"en": "Thanks! Let's team up!", "ja": "ありがとう！一緒にやろう！"}},
+      {"id": "ko_sr_2", "school": "fire", "text": "응! 도와줘!", "hint": "好！帮帮我！", "hints": {"en": "Yes! Help me!", "ja": "うん！手伝って！"}},
+      {"id": "ko_sr_3", "school": "ice", "text": "어서 와! 자리 있어!", "hint": "来吧！还有位子！", "hints": {"en": "Join us! We have room!", "ja": "おいで！まだ入れるよ！"}},
+      {"id": "ko_sr_4", "school": "life", "text": "이리 와! 치료해 줄게!", "hint": "来吧！我帮你治疗！", "hints": {"en": "Come on! I'll heal you!", "ja": "おいで！回復するよ！"}}
+    ],
     "turn_signal": [
       {"id": "ko_ts_1", "tag": "low_hp", "school": "any", "text": "다쳤어? 치료해 줄까?", "hint": "你受伤了，要治疗吗？"},
       {"id": "ko_ts_2", "tag": "ready", "school": "any", "text": "이번엔 어떻게 할까?", "hint": "这回合怎么配合？"},
@@ -153,18 +204,25 @@
   },
   "zh": {
     "ambient_cast": [
-      { "id": "zh_ac_1", "school": "fire", "text": "看我的烈火魔法！", "hint": "kàn wǒ de lièhuǒ mófǎ · Watch my fire magic!", "words": ["火", "魔法"] },
-      { "id": "zh_ac_2", "school": "ice", "text": "冰盾保护大家！", "hint": "bīngdùn bǎohù dàjiā · Ice shield protects everyone!", "words": ["冰", "盾", "保护"] },
-      { "id": "zh_ac_3", "school": "life", "text": "生命之光，快恢复！", "hint": "shēngmìng zhī guāng · Healing light, recover!", "words": ["生", "光"] },
-      { "id": "zh_ac_4", "school": "any", "text": "法阵还有空位，快来帮忙！", "hint": "fǎzhèn hái yǒu kòngwèi · Open spot in the ring, come help!", "words": ["空", "来", "帮"] }
+      { "id": "zh_ac_1", "cue": "fireSpell", "school": "fire", "tag": "attack", "text": "看我的烈火魔法！", "hint": "kàn wǒ de lièhuǒ mófǎ · Watch my fire spell!", "hints": {"ja": "kàn wǒ de lièhuǒ mófǎ · 炎の魔法を見て！", "ko": "kàn wǒ de lièhuǒ mófǎ · 불 마법을 봐!"}, "words": ["火", "魔法"] },
+      { "id": "zh_ac_2", "cue": "block", "school": "any", "tag": "shield", "text": "我来挡！", "hint": "wǒ lái dǎng · I'll block it!", "hints": {"ja": "wǒ lái dǎng · 私が防ぐよ！", "ko": "wǒ lái dǎng · 내가 막을게!"}, "words": ["挡"] },
+      { "id": "zh_ac_3", "cue": "healing", "school": "any", "tag": "heal", "text": "我来治疗！", "hint": "wǒ lái zhìliáo · Healing now!", "hints": {"ja": "wǒ lái zhìliáo · 回復するよ！", "ko": "wǒ lái zhìliáo · 치료해 줄게!"}, "words": ["治疗"] },
+      { "id": "zh_ac_12", "cue": "attack", "school": "any", "tag": "attack", "text": "我来进攻！", "hint": "wǒ lái jìngōng · I'll attack!", "hints": {"ja": "wǒ lái jìngōng · 攻撃するよ！", "ko": "wǒ lái jìngōng · 내가 공격할게!"}, "words": ["进攻"] },
+      { "id": "zh_ac_5", "cue": "attackTogether", "school": "any", "tag": "attack", "text": "一起进攻！", "hint": "yìqǐ jìngōng · Let's attack together!", "hints": {"ja": "yìqǐ jìngōng · 一緒に攻撃！", "ko": "yìqǐ jìngōng · 같이 공격하자!"}, "words": ["一起", "进攻"] },
+      { "id": "zh_ac_6", "cue": "myTurn", "school": "any", "tag": "magic", "text": "轮到我啦！", "hint": "lún dào wǒ la · My turn!", "hints": {"ja": "lún dào wǒ la · 私の番だよ！", "ko": "lún dào wǒ la · 내 차례야!"}, "words": ["我"] },
+      { "id": "zh_ac_7", "cue": "watch", "school": "any", "tag": "magic", "text": "看这招！", "hint": "kàn zhè zhāo · Watch this!", "hints": {"ja": "kàn zhè zhāo · 見ててね！", "ko": "kàn zhè zhāo · 이거 봐!"}, "words": ["看"] },
+      { "id": "zh_ac_8", "cue": "powerUp", "school": "any", "tag": "boost", "text": "增强攻击！", "hint": "zēngqiáng gōngjī · Power up!", "hints": {"ja": "zēngqiáng gōngjī · 攻撃力アップ！", "ko": "zēngqiáng gōngjī · 공격력 상승!"}, "words": ["攻击"] },
+      { "id": "zh_ac_9", "cue": "shieldUp", "school": "any", "tag": "shield", "text": "开启护盾！", "hint": "kāiqǐ hùdùn · Shield up!", "hints": {"ja": "kāiqǐ hùdùn · 盾を出すよ！", "ko": "kāiqǐ hùdùn · 방패를 펼칠게!"}, "words": ["护盾"] },
+      { "id": "zh_ac_10", "cue": "recover", "school": "any", "tag": "heal", "text": "快恢复！", "hint": "kuài huīfù · Time to heal!", "hints": {"ja": "kuài huīfù · 回復の時間だよ！", "ko": "kuài huīfù · 회복할 시간이야!"}, "words": ["恢复"] },
+      { "id": "zh_ac_11", "cue": "stronger", "school": "any", "tag": "boost", "text": "下一击更强！", "hint": "xià yì jī gèng qiáng · A stronger hit next time!", "hints": {"ja": "xià yì jī gèng qiáng · 次はもっと強いよ！", "ko": "xià yì jī gèng qiáng · 다음 공격은 더 세!"}, "words": ["强"] }
     ],
     "spectator_cheer": [
-      { "id": "zh_sc_1", "school": "any", "text": "哇，好帅的魔法！", "hint": "wa, hǎo shuài de mófǎ · Whoa, cool magic!", "words": ["好", "魔法"] },
-      { "id": "zh_sc_2", "school": "any", "text": "太强了！加油！", "hint": "tài qiáng le, jiāyóu · So strong! Go team!", "words": ["强", "加油"] }
+      { "id": "zh_sc_1", "school": "any", "text": "哇，好帅的魔法！", "hint": "wa, hǎo shuài de mófǎ · Whoa, cool magic!", "hints": {"ja": "wa, hǎo shuài de mófǎ · わあ、かっこいい魔法！", "ko": "wa, hǎo shuài de mófǎ · 와, 마법 멋지다!"}, "words": ["好", "魔法"] },
+      { "id": "zh_sc_2", "school": "any", "text": "太强了！加油！", "hint": "tài qiáng le, jiāyóu · So strong! Go team!", "hints": {"ja": "tài qiáng le, jiāyóu · 強いね！頑張って！", "ko": "tài qiáng le, jiāyóu · 정말 강하네! 힘내!"}, "words": ["强", "加油"] }
     ],
     "spectator_reply": [
-      { "id": "zh_sr_1", "school": "any", "text": "谢谢！快踩进法阵一起打！", "hint": "xièxie! kuài cǎi jìn fǎzhèn · Thanks! Step into the ring!", "words": ["谢谢", "一起"] },
-      { "id": "zh_sr_2", "school": "any", "text": "来吧，我们一起配合！", "hint": "lái ba, wǒmen yìqǐ pèihé · Come on, let's team up!", "words": ["来", "一起"] }
+      { "id": "zh_sr_1", "school": "any", "text": "谢谢！快踩进法阵一起打！", "hint": "xièxie! kuài cǎi jìn fǎzhèn · Thanks! Step into the ring!", "hints": {"ja": "xièxie! kuài cǎi jìn fǎzhèn · ありがとう！魔法陣に入って一緒に戦おう！", "ko": "xièxie! kuài cǎi jìn fǎzhèn · 고마워! 마법진에 들어와 같이 싸우자!"}, "words": ["谢谢", "一起"] },
+      { "id": "zh_sr_2", "school": "any", "text": "来吧，我们一起配合！", "hint": "lái ba, wǒmen yìqǐ pèihé · Come on, let's team up!", "hints": {"ja": "lái ba, wǒmen yìqǐ pèihé · さあ、力を合わせよう！", "ko": "lái ba, wǒmen yìqǐ pèihé · 자, 힘을 합치자!"}, "words": ["来", "一起"] }
     ],
     "midbattle_join": [
       { "id": "zh_mj_1", "school": "ice", "text": "撑住！我来帮你开冰盾！", "hint": "chēngzhù! wǒ lái bāng nǐ · Hold on! Ice shield coming!", "words": ["帮", "冰", "盾"] },

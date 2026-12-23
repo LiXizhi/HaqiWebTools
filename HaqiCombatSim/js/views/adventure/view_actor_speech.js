@@ -1,5 +1,5 @@
-export function speechPlacement(anchor,size,bounds,obstacles=[]){
-    const gap=10,clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+export function speechPlacement(anchor,size,bounds,obstacles=[],gap=10){
+    const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
     if(size.width>bounds.width-16||size.height>bounds.height-16)return null;
     const preferred={x:anchor.x-size.width/2,y:anchor.y-size.height-gap};
     const candidates=[preferred];

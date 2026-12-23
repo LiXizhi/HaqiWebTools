@@ -1,8 +1,30 @@
 // views/adventure/view_open_ring.js — Pure DOM views for outside-ring spectator bar, companion follow dock/chat drawer, minimal bottom storybook squad/bilingual popover & clean-HUD toggle.
+import { watchTreeText } from '../../learning/language_tree_capture.js';
 import { tr } from '../../locale_runtime.js';
 import { ringCommandHint } from '../../open_ring_dialogue_core.js';
 import { el, button } from './primitives.js';
 import { createCloseButton } from '../../ui/controls.js';
+
+// The HUD and the canvas share one viewport. Measure once per frame with
+// speech, including the translated spectator dock and multi-line quests.
+export function measureWorldSpeechHud(hud, bubbles, rings, spectatedRing = null) {
+    const event = spectatedRing?.presentation?.event;
+    const casting = event?.type === 'cast' || event?.type === 'fizzle';
+    if (!casting && !bubbles.some(b => !b.pairedJump)
+        && !rings.some(r => !r.isPlayerRing && !r.live && r.bubbles?.length)) return null;
+    const top = '.hero-status, .trail-launch, .quest-tracker';
+    const controls = top + ', .location-label, .interact-button, .utility-button, .open-ring-hud-toggle, .open-ring-welcome-bar, .open-ring-spectator-bar, .open-ring-companion-bar, .game-nav';
+    const origin = hud.getBoundingClientRect();
+    const hudRects = [];
+    let hudBottom = 0;
+    for (const node of hud.querySelectorAll(controls)) {
+        const {x, y, width, height} = node.getBoundingClientRect();
+        if (!width || !height) continue;
+        hudRects.push({x:x-origin.x, y:y-origin.y, width, height});
+        if (node.matches(top)) hudBottom = Math.max(hudBottom, y-origin.y+height);
+    }
+    return {hudRects, hudBottom};
+}
 
 function liveSummary(summary) {
     if (!summary) return null;
@@ -42,7 +64,9 @@ export function syncLiveHost(root,live) {
 
 function markOption(btn,model,index) {
     const chosen=model.pick===index;
-    btn.className=(chosen && !model.pending?'primary':'secondary')+' small';
+    const requested=model.helping && model.shieldRequest?.index===index;
+    btn.className=(requested || (chosen && !model.pending)?'primary':'secondary')+' small';
+    if (requested) btn.setAttribute('aria-describedby','ai-shield-request');
     if (chosen && model.pending) btn.classList.add('is-pending');
     btn.setAttribute('aria-pressed',String(chosen));
 }
@@ -53,10 +77,16 @@ export function syncSpectatorBar(root,model,cb) {
     if (!model) {old?.remove();return;}
     const ai=!!model.ringId && !model.helping;
     const handActive=!model.ringId && model.options?.length;
-    const key=ai?[model.ringId,model.turn,model.joinable].join(':'):JSON.stringify([model.key,model.ringId,model.turn,model.title,model.signal,model.recap,model.again,model.leave,model.joinable,model.joined,model.options,model.summary,
-        handActive?null:[model.hint,model.pick]]);
+    const key=ai?['ai',model.ringId,model.joinable].join(':'):JSON.stringify([model.key,model.ringId,model.turn,model.title,model.signal,model.recap,model.again,model.leave,model.joinable,model.joined,model.options,model.summary,
+        handActive?null:[model.hint,model.pick,model.shieldRequest]]);
     const selection=handActive?JSON.stringify([model.hint,model.pick,model.pending]):'';
     if (old?.dataset.key===key) {
+        // A cast must not remove a button between focus and activation.
+        // Only the request for a hand is tied to the current AI turn.
+        if (ai && old.dataset.turn!==String(model.turn)) {
+            old.dataset.turn=String(model.turn);
+            old.querySelector('.ai-ring-help').onclick=()=>cb.help(model,'ask');
+        }
         // Acknowledgements can arrive between finger down and up on a different
         // card. Keep the same buttons, focus and scroll position for this hand.
         if (handActive && old.dataset.selection!==selection) {
@@ -71,20 +101,31 @@ export function syncSpectatorBar(root,model,cb) {
     const bar=el('aside','open-ring-spectator-bar '+(ai?'ai-ring-watch':'live-ring-watch'));
     // Let focused buttons handle Enter/Space before the world controller
     // treats them as keyboard commands for the second local player.
-    if (!ai && !model.helping) bar.onkeydown=bar.onkeyup=event=>{
+    bar.onkeydown=bar.onkeyup=event=>{
         if (event.key==='Enter' || event.key===' ') event.stopPropagation();
     };
     bar.dataset.key=key;
     bar.dataset.selection=selection;
     if (ai) {
-        bar.append(el('strong','','AI 切磋'),button('喝彩',cb.cheer,'secondary small'),button('帮一回合',()=>cb.help(model,'ask'),'secondary small'));
+        bar.dataset.turn=String(model.turn);
+        bar.append(el('strong','','AI 切磋'),button('喝彩',cb.cheer,'secondary small'),button('帮一回合',()=>cb.help(model,'ask'),'secondary small ai-ring-help'));
         if (model.joinable) bar.append(button('一起打',()=>cb.join(model.ringId),'primary small'));
     } else {
         const act=action=>model.helping?cb.help(model,action):cb.act(model,action);
-        const hint=el('small',model.pending?'live-ring-notice':'',model.hint);
+        const request=model.helping && model.shieldRequest;
+        const hint=el('small',model.pending?'live-ring-notice':'',request?null:model.hint);
+        if (request) {
+            hint.id='ai-shield-request';
+            hint.classList.add('ai-shield-request');
+            const phrase=el('b','');
+            phrase.lang=model.lang;
+            phrase.textContent=request.text;
+            hint.append(request.name+'：',phrase,' ',request.hint);
+            watchTreeText(phrase,{source:'open-ring',label:'法阵求助',locale:model.lang,text:request.text});
+        }
         hint.setAttribute('role','status');
         bar.append(el('div','open-ring-spectator-info',el('strong','',model.title),liveSummary(model.summary),
-            model.signal?el('b','live-ring-signal',model.signal):null,model.hint?hint:null));
+            model.signal?el('b','live-ring-signal',model.signal):null,model.hint||request?hint:null));
         if (!model.helping && model.joinable) bar.append(button('踏入法阵',()=>act('join'),'primary small'));
         if (model.recap) {
             bar.classList.add('is-recap');
@@ -92,10 +133,13 @@ export function syncSpectatorBar(root,model,cb) {
             if (model.again) actions.append(button(model.again,()=>act('again'),'primary small'));
             actions.append(button(model.leave,()=>act('leave'),'secondary small'));
             bar.append(actions);
-        } else if (model.helping) bar.append(createCloseButton(()=>act('leave'),'结束帮忙'));
-        else if (model.joined) bar.append(button('离阵',()=>act('leave'),'secondary small'));
+        } else if (model.helping) {
+            bar.classList.add('is-ai-help');
+            bar.append(createCloseButton(()=>act('leave'),tr('结束帮忙')));
+        } else if (model.joined) bar.append(button('离阵',()=>act('leave'),'secondary small'));
         else bar.append(createCloseButton(()=>act('close'),'收起观战'));
         if (model.options.length) {
+            if (model.helping) bar.classList.add('is-ai-hand');
             const hand=el('div','live-ring-options');
             model.options.forEach((name,i)=>{
                 if (!name) return;
@@ -203,23 +247,33 @@ export const createOpenRingBattleBar = createOpenRingCommandPopover;
 /** Lightweight bottom-left toggle allowing testers to expand/collapse simplified HUD. */
 export function createCleanHudToggle(cleanHud, onToggle) {
     const btn = button(cleanHud ? '显示全部界面' : '恢复极简界面', onToggle, 'open-ring-hud-toggle');
-    btn.title = cleanHud ? '当前已隐藏次级入口与旁支栏，点击可展开全部界面' : '隐藏次级入口，保持清爽体验';
+    btn.title = tr(cleanHud ? '当前已隐藏次级入口与旁支栏，点击可展开全部界面' : '隐藏次级入口，保持清爽体验');
     btn.setAttribute('aria-pressed', String(!!cleanHud));
     return btn;
 }
 
-function renderCompanionMessages(listEl, messages = [], typingName = '') {
+// Chat, unlike interface copy, must keep the original wording. Never
+// capture a player's free text or name as a WordTree example.
+function chatPhrase(tag, cls, text, lang, authored = false) {
+    const node = el(tag, cls);
+    node.lang = lang;
+    node.textContent = text;
+    if (authored) watchTreeText(node, {source:'companion-chat', label:'伙伴聊天', locale:lang, text});
+    return node;
+}
+
+function renderCompanionMessages(listEl, messages = [], typingName = '', lang) {
     const sig = `${messages.map(m => m.id).join(',')}|${typingName || ''}`;
     if (listEl.dataset.sig === sig) return;
     listEl.dataset.sig = sig;
-    listEl.replaceChildren();
+    const history = el('div', 'open-ring-chat-history');
     for (const msg of messages) {
         const bubble = el('div', `open-ring-chat-msg ${msg.sender === 'hero' ? 'is-hero' : 'is-ai'}`);
         const author = el('span', 'open-ring-chat-author', msg.name || (msg.sender === 'hero' ? '你' : '伙伴'));
-        const body = el('p', 'open-ring-chat-text', msg.text || '');
+        const body = chatPhrase('p', 'open-ring-chat-text', msg.text, msg.lang, msg.sender === 'ai' && msg.lang === lang);
         bubble.append(author, body);
         if (msg.hint) bubble.append(el('small', 'open-ring-chat-hint', msg.hint));
-        listEl.append(bubble);
+        history.append(bubble);
     }
     if (typingName) {
         const typing = el('div', 'open-ring-chat-msg is-ai is-typing');
@@ -227,9 +281,10 @@ function renderCompanionMessages(listEl, messages = [], typingName = '') {
             el('span', 'open-ring-chat-author', typingName),
             el('p', 'open-ring-chat-text', '正在输入…'),
         );
-        listEl.append(typing);
+        history.append(typing);
     }
-    listEl.scrollTop = listEl.scrollHeight;
+    listEl.replaceChildren(history);
+    listEl.scrollTop = 0;
 }
 
 /**
@@ -246,7 +301,7 @@ export function syncCompanionBar(hudRoot, companion, cb) {
 
     if (!dock) {
         dock = el('aside', 'open-ring-companion-dock');
-        dock.setAttribute('aria-label', '随行伙伴互动栏');
+        dock.setAttribute('aria-label', tr('随行伙伴互动栏'));
         const drawerSlot = el('div', 'open-ring-companion-drawer-slot');
         const barSlot = el('div', 'open-ring-companion-bar-slot');
         dock.append(drawerSlot, barSlot);
@@ -285,7 +340,7 @@ export function syncCompanionBar(hudRoot, companion, cb) {
         return;
     }
 
-    const drawerKey = `${companion.partner.id}:${companion.lang}:${companion.canFish}:${companion.questSig || ''}`;
+    const drawerKey = `${companion.partner.id}:${companion.lang}:${companion.native}:${companion.canFish}:${companion.questSig || ''}`;
     if (drawerSlot.dataset.drawerKey !== drawerKey) {
         drawerSlot.dataset.drawerKey = drawerKey;
         const drawer = el('section', 'open-ring-companion-drawer');
@@ -313,10 +368,12 @@ export function syncCompanionBar(hudRoot, companion, cb) {
         const quickEl = el('div', 'open-ring-companion-quick');
         for (const chip of companion.quickReplies || []) {
             const chipBtn = button(
-                [el('span', 'open-ring-quick-main', chip.label), el('small', 'open-ring-quick-hint', chip.hint)],
-                () => cb.sendChat?.(chip.label, { input: 'read' }),
+                [chatPhrase('span', 'open-ring-quick-main', chip.label, companion.lang, true),
+                    el('small', 'open-ring-quick-hint', chip.hint)],
+                () => cb.sendChat?.(chip.label, {input:'read', keepDraft:!!input.value}),
                 'open-ring-quick-btn',
             );
+            if (chip.intent === 'greet' || chip.intent === 'jump') chipBtn.classList.add('is-social');
             quickEl.append(chipBtn);
         }
 
@@ -325,8 +382,8 @@ export function syncCompanionBar(hudRoot, companion, cb) {
         input.type = 'text';
         input.maxLength = 140;
         input.autocomplete = 'off';
-        input.placeholder = '和伙伴随便聊聊，中英文都行…';
-        input.setAttribute('aria-label', '发送给随行伙伴的消息');
+        input.placeholder = tr('打出上面的问候，或随便聊聊…');
+        input.setAttribute('aria-label', tr('发送给随行伙伴的消息'));
         input.onkeydown = event => {
             event.stopPropagation();
             if (event.key === 'Escape') {
@@ -351,7 +408,7 @@ export function syncCompanionBar(hudRoot, companion, cb) {
     }
 
     const messagesEl = drawerSlot.querySelector('.open-ring-companion-messages');
-    if (messagesEl) renderCompanionMessages(messagesEl, companion.messages, companion.typingName);
+    if (messagesEl) renderCompanionMessages(messagesEl, companion.messages, companion.typingName, companion.lang);
 }
 
 /** Lightweight bottom-right plaza welcome invite when a solo adventurer meets a friendly complementary AI buddy. */
@@ -366,13 +423,13 @@ export function syncWelcomeInviteBar(hudRoot, invite, cb) {
     if (bar && bar.dataset.key === key) return;
     const next = el('aside', 'open-ring-welcome-bar');
     next.dataset.key = key;
-    next.setAttribute('aria-label', '营地伙伴组队邀请');
+    next.setAttribute('aria-label', tr('营地伙伴组队邀请'));
 
     const copy = el(
         'div',
         'open-ring-welcome-copy',
         el('strong', '', invite.partner.name+' · AI'),
-        el('span', 'open-ring-welcome-en', invite.line.text),
+        chatPhrase('span', 'open-ring-welcome-en', invite.line.text, invite.lang),
     );
     const actions = el(
         'div',

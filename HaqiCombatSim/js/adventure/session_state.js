@@ -103,6 +103,10 @@ export function createAdventureSessionState({
             session.roleEpoch++;
             battle.encounterStarting = false;
         },
+        setFishingApproach: next => {
+            if (world.fishingApproach !== next) world.fishingApproach?.dismissNotice?.();
+            world.fishingApproach = next;
+        },
         clearMovementPath: () => {
             world.path = [];
             world.destination = null;
@@ -154,7 +158,6 @@ export function createAdventureSessionState({
         ['setMoving', 'moving'],
         ['setLastFrame', 'lastFrame'],
         ['setLastRuntimeSave', 'lastRuntimeSave'],
-        ['setFishingApproach', 'fishingApproach'],
         ['setTalkApproach', 'talkApproach'],
         ['setWarmCell', 'warmCell'],
         ['setSelected', 'selected'],

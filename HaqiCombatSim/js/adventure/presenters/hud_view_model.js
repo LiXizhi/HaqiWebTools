@@ -70,6 +70,18 @@ export function buildCheckinViewModel(model) {
     return checkinStatus(model.save, model.assets.content, model.now ?? Date.now(), model.membership);
 }
 
+// Only ordinary, unclaimed gourds that actually supply a usable net.
+export function nextFishingGourd(model) {
+    const content = model.assets.content;
+    if (!content.checkinConfig) return null;
+    for (const gourd of buildCheckinViewModel(model).gourds) {
+        if (gourd.claimed) continue;
+        const net = gourd.rewards.find(item => content.fishing.nets.some(n => n.id === item.id));
+        if (net) return {...gourd, name:content.items[net.id].name, count:net.count};
+    }
+    return null;
+}
+
 export function isOpeningQuiet(save) {
     return firstJourneyPresentation(save).quiet;
 }

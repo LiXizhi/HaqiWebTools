@@ -170,3 +170,37 @@ test('mount visibility preference is device-local: absent from durable saves, re
     assert.equal(catalog({...save,mountHidden:true}),catalog({...save,mountHidden:false}));
     assert.equal(splitRoleSave({...save,mountHidden:true}).state.mountHidden,undefined);
 });
+
+test('同日重开访客角色保留钓鱼精力，跨天补满，设备值不进入云端',async()=>{
+    const {checkedRoleProgress}=await import('../js/adventure_roles_core.js');
+    const {checkedProgress}=await import('../js/adventure_cloud_core.js');
+    const {previewDailyStamina}=await import('../js/adventure_stamina_core.js');
+    const h=harness(),guest=h.make();
+    guest.open();guest.create(createAdventure(content));
+    const save=JSON.parse(guest.scoped().getItem(SAVE_KEY));
+    save.stamina=93;save.staminaRefillDay='2026-12-20';
+    guest.scoped().setItem(SAVE_KEY,JSON.stringify(save));
+    const reload=h.make();reload.open();
+    const restored=checkedRoleProgress(reload.catalog.roles[0].save,content,dataset).save;
+    assert.equal(restored.stamina,93);
+    assert.equal(restored.staminaRefillDay,'2026-12-20');
+    assert.equal(previewDailyStamina(restored,content,new Date(2026,11,20,23).getTime()),93);
+    assert.equal(previewDailyStamina(restored,content,new Date(2026,11,21,1).getTime()),100);
+    for(const target of [checkedProgress(restored,content,dataset).save,splitRoleSave(restored).state,
+        JSON.parse(h.values.get('haqi.roles.v1.guest')).catalog.roles[0].save]){
+        assert.equal(target.stamina,undefined);
+        assert.equal(target.staminaRefillDay,undefined);
+    }
+    h.store.open('alice');
+    assert.equal(h.store.catalog.roles[0].save.stamina,undefined);
+});
+
+test('本机精力为零时不因选角补满，旧角色无日期也保留有效值',async()=>{
+    const {checkedRoleProgress}=await import('../js/adventure_roles_core.js');
+    const save=createAdventure(content);
+    const read=extra=>checkedRoleProgress({...save,...extra},content,dataset).save;
+    assert.equal(read({stamina:0}).stamina,0);
+    assert.equal(read({stamina:150}).stamina,100);
+    assert.equal(read({stamina:'broken'}).stamina,undefined);
+    assert.equal(read({stamina:50,staminaRefillDay:{}}).staminaRefillDay,undefined);
+});

@@ -5501,12 +5501,22 @@ S4死亡装供货商||S4 Death gear supplier
 等咬钩||Waiting for a bite
 抛线中||Casting
 收杆中||Reeling in
+猜方向||Guess
+回看方向||Review
+下一个词||Next
+回到对话||Back
+完成本轮||Done
+换人猜||Pass it
+轮到你，选箭头！||Your turn! Pick an arrow.
+再猜一个||Next
+继续回看||Review
 松线||Let out line
 提竿！||Set the hook!
 再抛一竿||Cast again
 鱼||Fish
-别急，等金色方向亮起；按中一次就有收获||Wait for the gold direction to light up. One correct press is enough to catch something!
-松线稍等，收得太急会让鱼变小||Let out some line and wait. Reeling too fast makes the fish smaller.
+别急，等金色方向亮起；按中一次就有收获||Wait for gold. One hit is enough!
+松线稍等，收得太急会让鱼变小||Wait! Rushing makes the fish smaller.
+没有捕鱼道具了||No nets left
 没有捕鱼道具了，看看米酒葫芦吧||You're out of fishing gear. Check the Rice Wine Gourd.
 精力不足，打开渔具使用药剂||Not enough stamina. Open Fishing gear to use a potion.
 抛竿…||Casting...
@@ -8589,10 +8599,10 @@ VIP 有效期由账号下所有角色共享；魔豆放入当前角色背包，�
 第 {v0} 名||Rank {v0}
 精力 {v0} · 渔获 {v1}||Energy {v0} · Catch {v1}
 使用{v0} ×{v1}||Use {v0} ×{v1}
-{v0} {v1}/{v2} · 松线稍等||{v0} {v1}/{v2} · Let out line and wait
+{v0} {v1}/{v2} · 松线稍等||{v0} {v1}/{v2} · Wait
 拉住了！||Got it!
-没关系，下次按中就有收获||It's okay. Get the timing right next time and you'll catch something.
-鱼还在！这次会小一点||The fish is still here! It'll be a little smaller this time.
+没关系，下次按中就有收获||One hit is enough!
+鱼还在！这次会小一点||Still on! A bit smaller.
 向{v0}提竿！ {v1}/{v2}||Set the hook toward {v0}! {v1}/{v2}
 {v0}：确认||{v0}: Confirm
 合计 {v0} 奇豆||Total: {v0} Qi beans
@@ -18574,3 +18584,38 @@ AI 切磋||AI duel
 护住{ally}，下次受伤减 {value}%。||Guard {ally}. Next hit −{value}%.
 下一击加 {value}%，队友也能触发。||Next hit +{value}%, even from allies.
 攻击{target}，基础伤害 {value}。||Hit {target} for {value} base damage.
+
+# RSI companion activities
+打出上面的问候，或随便聊聊…||Type the greeting or chat…
+正在输入…||Typing…
+随行伙伴互动栏||Companion actions
+发送给随行伙伴的消息||Message your companion
+营地伙伴组队邀请||Camp team invitation
+领取普通奖励||Claim regular reward
+渔网到手，点「抛竿」试试！||Net ready! Tap Cast to try it.
+今天的葫芦渔网已领完||All gourd nets claimed for today
+米酒葫芦 · {name} × {count}||Rice Wine Gourd · {name} × {count}
+还需 {seconds} 秒||{seconds}s left
+正和 {name} 一起前往海边钓鱼…||Heading to the shore to fish with {name}…
+臭脚丫马靴||Stinky Boot
+胖乎乎水母||Chubby Jellyfish
+小毛头泥鳅||Little Loach
+呆呆大头鱼||Bighead Fish
+大个头螃蟹||Giant Crab
+千克||kg
+个人新纪录！||New personal best!
+进入该鱼种前十 · 第 {rank} 名||Top 10 · Rank {rank}
+每种鱼保留前十。首次上岸、钓到大鱼或巨物都能领赏金。||Your ten heaviest catches per species. Claim rewards for a first, big or giant catch.
+已领取钓鱼图鉴赏金！||Fishing bounty claimed!
+按中||Got it!
+偏了||Missed
+鱼影躲开了，渔网还在。||It got away. You kept your net.
+鱼儿跑掉了。||It got away.
+精力已满||Energy full
+必中道具会自动提竿；手动提竿有机会钓到更大的鱼||Sure-catch gear reels in automatically. Reel in by hand for a chance at a bigger catch.
+第 {turn} 回合，替我挑一张牌吧！||Turn {turn} · Pick a card for me!
+结束帮忙||Stop helping
+显示全部界面||Full view
+恢复极简界面||Simple view
+当前已隐藏次级入口与旁支栏，点击可展开全部界面||Show all menus and side panels
+隐藏次级入口，保持清爽体验||Hide extra menus and side panels

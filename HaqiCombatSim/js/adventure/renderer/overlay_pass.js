@@ -162,6 +162,9 @@ export function createOverlayPass({ assets, ctx, cam, reducedMotion, interaction
             openRingPass.drawEffectsAndBubbles(openRingScene?.visibleRings || [], {
                 time,
                 worldBubbles: options.openRingBubbles || [],
+                hero: save.position,
+                speechHud: options.speechHud,
+                spectatedRing: options.spectatedRing,
                 activePlayerRing: openRingScene?.activePlayerRing || null,
             });
         }

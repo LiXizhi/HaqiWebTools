@@ -167,7 +167,8 @@ export const haqiRulesAdapter={
         // Encounter setup is already reflected in public units. New setup-only
         // budgets must not reseed unrelated live AI choices.
         resolved.adventure={...resolved.adventure};
-        for(const key of ['islandVitalityCap','openingStormPartyHpV2','openingFirePartyHpV3','openingFireSoloHpV3','openingStormPartyHpV3','openingLifePartyHpV3','openingLifeSoloHpV3'])delete resolved.adventure[key];
+        for(const key of ['firebirdReunionXp','fieldSparkHp','fieldHealerHp','islandVitalityCap',
+            'openingStormPartyHpV2','openingFirePartyHpV3','openingFireSoloHpV3','openingStormPartyHpV3','openingLifePartyHpV3','openingLifeSoloHpV3'])delete resolved.adventure[key];
         return String(hashSeed(JSON.stringify({...observation,resolved})));
     },
     coverage:observation=>U.selectableCards(observation.units.find(u=>u.id===observation.unitId)).map(h=>observation.resolved.cards[h.key]).filter(Boolean).filter(c=>!isSupportedType(c.type)).map(c=>({key:c.key,type:c.type,status:'unsupported'})),

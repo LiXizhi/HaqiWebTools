@@ -1,3 +1,10 @@
+## 2026-12-23 营地互动、结伴钓鱼与火鸟岛协作合并验证
+
+合入 `ac6e7c4` 后，火鸟岛重逢经验和两项导师生命值配置改变了无关对局的 AI 决策种子，营地切磋出现 8 项失败。将三个仅用于奖励或开局配置的字段排除在决策标识之外，保留实际场上数值。原营地场景和手牌断言不变。另为强化面板的测试元素补齐 dataset 和 classList.toggle。
+
+- 战斗快速回归 3327 项全部通过。全量 npm test 6390 项通过、123 项跳过、0 失败，包含战斗回归。
+- 单独启用本机 Chrome 验证提竿触摸范围、访客亲子轮流寻宝、回到世界和重载保留进度，4 项通过。未验证正式服务器。
+
 ## 2026-12-22　安格斯的缺魔战术与灰牌提示
 
 [全程 MP4](../.cache/rsi/2026-12-23/puppet-tactics/delivery/Haqi-Puppet-Tactics.mp4) · [按章回放](../.cache/rsi/2026-12-23/puppet-tactics/delivery/watch.html) · [对比复盘](../.cache/rsi/2026-12-23/puppet-tactics/delivery/review.html) · [独立复核](../.cache/rsi/2026-12-23/puppet-tactics/independent.md)

@@ -1,6 +1,7 @@
 // Account-owned role catalog; clocks, identifiers and persistence are supplied by IO.
 import { checkedProgress } from './adventure_cloud_core.js';
 import { validateMagicBeanExchange } from './adventure_magic_bean_exchange_core.js';
+import { readStamina } from './adventure_stamina_core.js';
 import {validateDailyBuff} from './language_daily_buff_core.js';
 
 export const MAX_ROLES_FREE = 5;
@@ -15,6 +16,15 @@ export function roleLimitReachedMessage(isVip) {
 export function emptyRoles() { return { schemaVersion: 1, activeId: null, roles: [] }; }
 export function checkedRoleProgress(raw,content,dataset){
     const result=checkedProgress(raw,content,dataset),daily=raw.dailyLanguageBuff;
+    // checkedProgress filters out device-only fields. Keep the matching
+    // runtime's shared fishing/dungeon balance through both catalog and role
+    // validation. The day check still belongs to ensureDailyStamina.
+    if (Number.isInteger(raw.stamina)) {
+        result.save.stamina = readStamina(raw, content);
+        if (typeof raw.staminaRefillDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.staminaRefillDay)) {
+            result.save.staminaRefillDay = raw.staminaRefillDay;
+        }
+    }
     if(daily){
         validateDailyBuff(daily.counts);
         if(!/^\d{4}-\d{2}-\d{2}$/.test(daily.day)||!Array.isArray(daily.events)||daily.events.length>40||daily.events.some(id=>typeof id!=='string'||id.length>512))throw Error('每日语言奖励记录无效');

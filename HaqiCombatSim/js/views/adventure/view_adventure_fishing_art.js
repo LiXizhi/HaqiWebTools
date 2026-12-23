@@ -23,11 +23,21 @@ function catchArt(c,assets,result,x,y,size,angle=0){
 export function fishingCatchLayout(s){
     const grams=Math.max(0,...(s.result?.catches||[]).map(row=>row.grams));
     const tier=fishSize(grams),factor=grams ? .75+1.45*Math.sqrt(Math.min(1,grams/fishingTuning.fishingMaxGrams)):1;
-    const size=Math.min((s.compact?64:76)*s.scale*factor,s.compact?128:210,(s.width||800)*.46);
+    const width=s.width||800;
+    // Leave the angler and partner visible during the whole landing arc.
+    // On a tall screen use the open side. In landscape the dialogue sits
+    // on the left, so lift the catch beyond the pair on the right.
+    const flank=s.companionSide&&!s.compact;
+    const room=flank?(s.companionSide>0?s.hero.x:width-s.hero.x):width;
+    const size=Math.min((s.compact?64:76)*s.scale*factor,s.compact?128:210,width*.46,Math.max(48,room-52));
     const side=s.target.x<s.hero.x?-1:1;
-    const x=s.compact?s.hero.x+side*155:s.hero.x;
-    const y=s.compact?Math.max(size/2+20,s.hero.y-42):Math.max(size/2+110,s.hero.y-102*s.scale);
-    return {x,y,size,tier,labelX:s.compact?s.hero.x-side*170:x,labelY:s.compact?Math.max(55,s.hero.y-90):y-size/2-48};
+    const offset=flank?-s.companionSide*(size/2+40):0;
+    const x=s.compact&&s.companionSide?Math.min(s.hero.x+244,width-size/2-8)
+        :s.compact?s.hero.x+side*155:s.hero.x+offset;
+    // Keep the landed fish below Settings in landscape. On phones the
+    // weight and record need their own row below the health bar.
+    const y=s.compact?Math.max(size/2+74,s.hero.y-42):Math.max(size/2+160,s.hero.y-102*s.scale);
+    return {x,y,size,tier,labelX:s.compact?s.hero.x-(s.companionSide?1:side)*170:s.hero.x,labelY:s.compact?Math.max(55,s.hero.y-90):y-size/2-48};
 }
 
 // Procedural rod, line and water effects; existing item art supplies the actual catch.

@@ -7,7 +7,7 @@ import {languageId} from '../character_relationship_core.js';
 import {randomHeroBodyId} from '../hero_body_core.js';
 import {createSocialClient} from './adventure_social.js';
 import {socialCapacity,selectSocialRoster,makeSocialSnapshot,snapshotUnit,markSocialActivity,weeklyActivity,utcDay,utcWeek,pickAutoJoinPartner,autoJoinDelayMs,SOCIAL_DEFAULTS} from '../adventure_social_core.js';
-import {createSocialActors,createSocialActorsSteps,stepSocialActors,socialFacing,pickSocialBubble} from '../adventure_social_motion_core.js';
+import {createSocialActors,createSocialActorsSteps,pairedJumpSpot,stepSocialActors,socialFacing,pickSocialBubble} from '../adventure_social_motion_core.js';
 import {performanceDiagnostics as perf} from '../performance_diagnostics.js';
 import {arenaSeats,arenaBenchPets,arenaDifficulty,emptyArenaRecord,beginArenaRecord,finishArenaRecord,startRedMushroom,playRedMushroom,settleArenaQuests} from '../adventure_red_mushroom_core.js';
 import {createRuntimeStore} from '../adventure_runtime_store.js';
@@ -252,6 +252,7 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
         return actor;
     }
     function dismissCompanion(profileId){
+        if(gesture?.ids.includes(profileId))gesture=null;
         const seat=ui.allies.findIndex(a=>a?.id===profileId);
         if(seat>=0){
             ui.allies[seat]=null;
@@ -267,8 +268,8 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
         onChange();
         return true;
     }
-    function playPairedAction(profileId,actionId='jump'){
-        const {world,assets}=getState();
+    function playPairedAction(profileId,actionId='jump',{beside=false}={}){
+        const {world,assets,save}=getState();
         if(!profileId||!world||world!==worldRef)return false;
         const actor=actors.find(a=>a.profile.id===profileId);
         if(!actor)return false;
@@ -277,6 +278,9 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
         const at=Date.now(),rules=socialActionParams(assets?.content);
         lastGesture=at;
         gesture={ids:['hero',profileId],action:chosen,at,until:at+(rules.durationMs||2400),world};
+        if(chosen==='jump'||beside){
+            gesture.sideStep=pairedJumpSpot(world,save?.position,actor,actors,{...SOCIAL_DEFAULTS,...assets?.content?.balanceParams?.islandSocial});
+        }
         onPetDialogue(profileId,chosen,false);
         return true;
     }
@@ -373,7 +377,21 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
         playPairedAction,
         preparedTeam(){const fresh=fillers();ui.allies=ui.allies.map(p=>p?.kind==='companion'?fresh.find(f=>f.id===p.id)||p:p);return teamMembers();},
         pickPartyDungeon,fillOpenSlot,depart,cancelDungeonPick(){if(ui.pickingDungeon){ui.pickingDungeon=false;onChange();}},
-        step(dt,options={}){const s=getState();if(worldRef!==s.world)return;const team=teamMembers().map(p=>p.id);if(s.world.isEarth&&!s.paused)actors=streamSocialActors(actors,earthSpawns,dt,{leader:s.save?.position,view:options.view,team,seed:placementSeed,params:{...SOCIAL_DEFAULTS,...s.assets.content.balanceParams?.islandSocial}});stepSocialActors(actors,s.world,dt,{paused:s.paused,locked:s.locked?ui.selected?.id:null,team:teamMembers().map(p=>p.id),leader:s.save?{...s.save.position,facing:s.save.facing}:null,view:options.view,localSecond:s.localSecond,partyKey,seedTrail:seedPartyTrail,params:{...SOCIAL_DEFAULTS,...s.assets.content.balanceParams?.islandSocial}});},
+        step(dt,options={}){
+            const s=getState();
+            if(worldRef!==s.world)return;
+            const team=teamMembers().map(p=>p.id);
+            const params={...SOCIAL_DEFAULTS,...s.assets.content.balanceParams?.islandSocial};
+            if(s.world.isEarth&&!s.paused)actors=streamSocialActors(actors,earthSpawns,dt,{
+                leader:s.save?.position,view:options.view,team,seed:placementSeed,params,
+            });
+            stepSocialActors(actors,s.world,dt,{
+                paused:s.paused,locked:s.locked?ui.selected?.id:null,team,
+                leader:s.save?{...s.save.position,facing:s.save.facing}:null,
+                view:options.view,localSecond:s.localSecond,partyKey,seedTrail:seedPartyTrail,params,
+                gesture:gesture?.world===s.world?gesture:null,now:Date.now(),fishing:options.fishing,
+            });
+        },
         pick(p){return pickSocialBubble(visibleActors(),getState().save?.position,p,{gesture:api.gesture,at:Date.now(),inParty:teamMembers().length>0||!!getState().save?.coopRun});},
         select(p,kind='social-profile'){const a=actors.find(a=>a.profile.id===p.id),leader=getState().save.position;if(a){a.path=[];a.moving=false;const dx=leader.x-a.position.x,dy=leader.y-a.position.y;a.facing=socialFacing(dx,dy);}ui.selected=p;ui.dialogue=null;ui.dialogueDraft='';ui.actionAffinity=null;onOpen(kind);const ticket=++actionTicket,token=epoch;
             if(kind==='social-actions')void (async()=>{

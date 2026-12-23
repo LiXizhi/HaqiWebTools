@@ -13,6 +13,7 @@ import { renderHanziSteleScroll } from '../js/hanzi/view_hanzi_stele_scroll.js';
 import { renderArchipelagoChronicle } from '../js/views/adventure/view_archipelago_chronicle.js';
 import { renderCampfireCooking } from '../js/views/adventure/view_campfire_cooking.js';
 import { buildHudTrackerViewModel } from '../js/adventure/presenters/hud_view_model.js';
+import { syncSpectatorBar } from '../js/views/adventure/view_open_ring.js';
 
 const read = file => JSON.parse(fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8'));
 
@@ -220,4 +221,93 @@ test('membership renders actual experience multipliers and inactive zero-star re
   assert.ok(root.textContent.includes('当前等级每周可领取 '+(level?config.levels[level].weekly_money:0)+' 仙豆'));
  });
  assert.deepEqual(config,before,'presentation does not mutate original config');
+});
+
+test('AI 观战按钮保留回车和空格的原生操作，Tab 和移动键仍可传递', () => {
+    withFakeDom(({ root }) => {
+        syncSpectatorBar(root, {ringId:'camp', turn:1, joinable:true}, {});
+        const bar = root.querySelector('.ai-ring-watch');
+        const target = bar.querySelector('button');
+        assert.equal(target.textContent, '喝彩');
+        for (const handler of [bar.onkeydown, bar.onkeyup]) {
+            for (const key of ['Enter', ' ', 'Tab', 'ArrowRight']) {
+                let stopped = false;
+                handler?.({target, key, stopPropagation:() => { stopped = true; }});
+                assert.equal(stopped, key === 'Enter' || key === ' ', key);
+            }
+        }
+    });
+});
+
+test('AI 新回合保留观战按钮焦点，帮忙使用当前回合', () => {
+    withFakeDom(({ root }) => {
+        const asked = [];
+        const cb = {help:(model,action) => asked.push([model.turn,action])};
+        const model = {ringId:'camp', turn:2, joinable:true};
+        syncSpectatorBar(root, model, cb);
+        const bar = root.querySelector('.ai-ring-watch');
+        bar.replaceWith = next => root.replaceChildren(next);
+        const [cheer, help] = bar.querySelectorAll('button');
+        syncSpectatorBar(root, {...model, turn:3}, cb);
+        const buttons = root.querySelector('.ai-ring-watch').querySelectorAll('button');
+        assert.equal(buttons[0], cheer);
+        assert.equal(buttons[1], help);
+        help.onclick();
+        assert.deepEqual(asked, [[3, 'ask']]);
+    });
+});
+
+test('横屏 AI 手牌保留第六个目标和关闭操作，在线手牌沿用原布局', () => {
+    for (const helping of [true, false]) withFakeDom(({root}) => {
+        const options = ['火', '冰', '盾', '光', '雨', '治疗'];
+        const model = {ringId:helping ? 'camp' : undefined, helping, turn:2, title:'切磋', options};
+        const events = [];
+        const cb = {
+            help:(_, action) => events.push(['ai', action]),
+            act:(_, action) => events.push(['live', action]),
+        };
+        syncSpectatorBar(root, model, cb);
+        const bar = root.querySelector('.live-ring-watch');
+        assert.equal(bar.classList.contains('is-ai-help'), helping);
+        assert.equal(bar.classList.contains('is-ai-hand'), helping);
+        const cards = bar.querySelector('.live-ring-options').querySelectorAll('button');
+        assert.deepEqual(cards.map(b => b.textContent), options);
+        cards.at(-1).onclick();
+        bar.querySelector('.close-button').onclick();
+        assert.deepEqual(events, helping ? [['ai', 6], ['ai', 'leave']] : [['live', 6], ['live', 'close']]);
+    });
+});
+
+test('AI 选牌确认保留任务栏布局，收起选项后仍可结束帮忙', () => {
+    withFakeDom(({root}) => {
+        const events = [];
+        const model = {ringId:'camp', helping:true, turn:3, title:'切磋', options:[], hint:'生灵光弧 → 烈火侦察兵（已选）'};
+        syncSpectatorBar(root, model, {help:(_,action) => events.push(action)});
+        const bar = root.querySelector('.is-ai-help');
+        assert.ok(bar);
+        assert.ok(!bar.classList.contains('is-ai-hand'));
+        assert.equal(bar.querySelectorAll('button').length, 1);
+        bar.querySelector('.close-button').onclick();
+        assert.deepEqual(events,['leave']);
+    });
+});
+
+test('求助指向同名盾牌的正确目标，未替玩家按下，仍能改选',()=>{
+    withFakeDom(({root})=>{
+        const events=[];
+        const model={ringId:'camp',helping:true,turn:2,title:'晴川 · AI 切磋',lang:'en',
+            options:['结界守护 → 晴川','结界守护 → 小葵'],
+            shieldRequest:{name:'小葵',text:'Shield me!',hint:'用盾保护我！',index:2}};
+        syncSpectatorBar(root,model,{help:(_,action)=>events.push(action)});
+        const request=root.querySelector('.ai-shield-request');
+        assert.match(request.textContent,/小葵.*Shield me!.*用盾保护我！/);
+        assert.equal(request.querySelector('b').lang,'en');
+        const cards=root.querySelector('.live-ring-options').querySelectorAll('button');
+        assert.deepEqual(cards.map(b=>b.classList.contains('primary')),[false,true]);
+        assert.equal(cards[1].getAttribute('aria-describedby'),request.id);
+        assert.equal(cards[1].getAttribute('aria-pressed'),'false');
+        assert.deepEqual(events,[]);
+        cards[0].onclick();
+        assert.deepEqual(events,[1]);
+    });
 });

@@ -1314,7 +1314,7 @@
 性格||personality,personalities
 慢||slow,slower,slowest
 指标||score,scored,scores,scoring,index,indexed,indexes,indexing
-改进||up,uped,ups,improvement,improvements
+改进||improvement,improvements
 教训||correct,corrected,correcting,corrects
 文献||document,documented,documenting,documents
 种族||race,raced,races,racing,cultural
@@ -1398,3 +1398,5 @@
 靴子||boot,boots
 便签||note,notes
 帐篷||tent,tents
+向上||up,upped,upping,ups
+向下||down

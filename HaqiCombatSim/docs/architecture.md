@@ -139,7 +139,7 @@ flowchart TB
     Trip -->|原有旅行与低等级确认| Ctrl
     Pair --> PairLogic["star_trail_pair_core · 限定短句、轮次、动作和双方续局确认"]
     Pair <-->|同岛公开徽记| Presence["adventure_game_server / adventure_presence_core · 当前连接"]
-    Presence --> Beacon["actor_pass · 等待语伴标记"]
+    Presence --> Beacon["actor_pass · 角色动作与等待语伴标记"]
     Presence --> Near["view_star_nearby · 就近显示一名自愿玩家，预览问候"]
     Near -->|本人点选短句后进入| Stroll
     Pair <-->|转交同一个邀请会话| Stroll["social/star_stroll · 语伴散步、回应与邀请"]
@@ -158,8 +158,21 @@ flowchart TB
     Hand --> CourierView
     Field --> Sites["star_courier_core · 落点和屏幕投影"]
     Field --> Paths["scene_navigation_controller · 现有角色寻路"]
-    Loop -->|散步或送件时暂缓自动入场| Plaza["open_ring_controller · 广场战圈"]
+    Loop -->|散步、送件、前往钓点和钓鱼时暂缓自动入场| Plaza["open_ring_controller · 广场战圈"]
     Plaza -->|避开活动中的战圈| Field
+    Plaza -->|按实际牌型判断攻击、治疗、护盾或增强攻击| CastTag["open_ring_ai_core · ambientCastTag"]
+    Plaza -->|按动作和语言对选句，切换语言时按 cue 重取同一句| RingDialog
+    RingDialog --> RingBank["open-ring-dialogue.json · 四语施法、喝彩和回应"]
+    Plaza -->|使用已载入的怪物译名| RingQuest["open_ring_quest_core · 任务邀请"]
+    Plaza --> RingPlaza["open_ring_playground_core · 场边喝彩和广场对话"]
+    RingQuest --> RingDialog
+    RingPlaza --> RingDialog
+    Plaza -->|当前法阵的施法、喝彩与帮忙回应、伙伴告别和路人对答| Loop
+    Loop -->|经 overlay_pass 传入当前法阵，画外喝彩回应也参与避让| PlazaDraw
+    Loop -->|先同步观战与伙伴栏，有对白或观战施法时量取控件| PlazaHud["view_open_ring · 共享界面矩形"]
+    PlazaHud -->|按相机比例换算人物、施法牌名和已绘对白，换行后避让| PlazaDraw["renderer/open_ring_pass · 双语气泡"]
+    PlazaDraw --> SpeechLayout["view_actor_speech · speechPlacement 共用布局"]
+    Beacon -->|观战鼓掌时避开控件，为人物和手势留位| SpeechLayout
     Plaza <-->|观战和临时助战| LiveRing["social/live_ring · 申请、确认、退出"]
     Loop -->|同营地独立邀请，对局中暂停行走和自动进场| Duet["social/camp_duet · 仅两名在线玩家"]
     Duet <-->|同一实例的定向邀请、口令、个人选择、击掌与再战确认| Presence
@@ -268,6 +281,25 @@ flowchart TB
     LiveRing -->|行动前读取最新候选| LiveRound["battle_controller.playRound"]
     LiveRound --> PveRound["combat_pve_core · 行动时复核，战报只留实际出牌"]
     LiveRound -->|记录成功后立即同步施法，播放结束时同步胜负| LiveRing
+    Plaza -->|按母语和目标语选择问候、散步邀请和共同喝彩| SquadChat["open_ring_companion_core · 随行短句与意图"]
+    SquadChat -->|邀请挑战首领时复用任务译名| RingQuest
+    Plaza -->|新邀约取消旧回复或出发计时，约钓鱼后寻路| Paths
+    Loop -->|到岸后开始钓鱼| Shore["view_adventure_scene_fishing · 抛竿与提竿"]
+    Loop -->|钓鱼时为随行伙伴找侧后方空位| PairMotion
+    Shore -->|收鱼时按大小和能否再抛选短句，手动全未命中时提示金色箭头| Plaza
+    Plaza -->|伙伴邀约和本次可用回答，连续空竿可答应下一竿指方向| Shore
+    Shore -->|指方向时按当次咬钩方向取双语短句，核对伙伴与语言| Plaza
+    Shore -->|确认仍为同伴并点选，再抛或结束| Plaza
+    Shore -->|手动收鱼按本竿金色箭头取双语词，回看和猜题复核伙伴与语言| Plaza
+    Shore -->|普通收鱼首题隐藏答案，伙伴指路后先回看实际提示| ShoreReview["view_adventure_fishing_review · 回看与同屏换人猜"]
+    ShoreReview -->|复核当前邀请，结束回看后恢复缺网补给| Shore
+    Shore -->|可见的预设短句和回看词，只记遇见| Tree
+    Shore -->|缺网时查询下一份含网的普通奖励| Pres
+    Shore -->|玩家点领取，提交 checkin 和葫芦序号| FishAction["action_reward_controller.performAction"]
+    FishAction --> Commit
+    Plaza -->|问候、邀跳和并肩鼓掌| PairMotion["adventure_social_controller · adventure_social_motion_core"]
+    PairMotion -->|临时站位与动作，保留队长足迹| Loop
+    Plaza -->|短句正文遇见，手打完整问候或邀跳时记录一个目标词| Tree
     Plaza -->|随行 AI 伙伴| HomeSession["home/home_session_controller · 小屋合练"]
     HomeSession -->|以当前空地重新寻路| HomeLink["home_link_core · 符文、两人移动与镜头范围"]
     HomeLink -->|换地时仅在本次家园访问内保留局次、轮次和失误数| HomeSession

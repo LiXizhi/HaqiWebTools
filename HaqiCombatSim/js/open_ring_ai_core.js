@@ -1,5 +1,6 @@
 // open_ring_ai_core.js — Pure human-IQ complementary ally selection, proactive mid-battle drop-in, and smart tactical card picking.
-import { selectableCards, canCast, isAlive } from './combat_unit_core.js';
+import { selectableCards, canCast, isAlive, countWards } from './combat_unit_core.js';
+import { isAttackCard as dealsDamage, splitCardList } from './combat_card_targeting_core.js';
 import { validTargets } from './combat_arena_core.js';
 import { isHealCard, isAreaCard, cardTargetKind } from './combat_cards_core.js';
 import { ReasoningBot } from './battle_ai/policy_core.js';
@@ -75,6 +76,29 @@ function isProtectionCard(arena, card) {
     return false;
 }
 
+// Only a single ally's damage shield can answer “Shield me!”. A trap,
+// stun immunity or team-wide effect must not suggest a particular seat.
+export function isSingleTargetShield(arena, key) {
+    const card = arena.resolved.cards[key];
+    if (card?.type !== 'Wards') return false;
+    const ids = splitCardList(card.params.wards ?? card.params.ward);
+    return ids.length > 0 && ids.every(id => {
+        const ward = arena.resolved.wards[id];
+        return ward?.positive === true && ward.boost_damage < 0;
+    });
+}
+
+// Use the same one-based choices as the spectator buttons, after truncation.
+export function requestedShieldIndex(arena, options) {
+    return 1 + options.findIndex(({key, targetId}) => {
+        const ally = arena.unitsById[targetId];
+        return ally?.arenaProfile && ally !== arena.sides.near[0] && ally.side === 'near'
+            && isAlive(ally) && isSingleTargetShield(arena, key)
+            && !countWards(ally, arena.resolved, 'shield')
+            && !ally.wards.some(w => w.absorb && w.pts > 0);
+    });
+}
+
 function isBoostCard(arena, card, targetSchool) {
     if (!card || (card.type !== 'Charms' && card.type !== 'AreaCharm')) return false;
     const ids = String(card.params?.charms || '').split(',').filter(Boolean);
@@ -82,6 +106,18 @@ function isBoostCard(arena, card, targetSchool) {
         const charm = arena.resolved.charms[id];
         return charm?.positive && Number(charm.boost_damage) > 0 && ['all', targetSchool].includes(charm.school);
     });
+}
+
+// The caster's school alone says little about the card in play. In
+// particular, a Life teammate can attack, heal or cast a borrowed shield.
+export function ambientCastTag(arena, key) {
+    const card = arena.resolved.cards[key];
+    if (!card) return 'magic';
+    if (dealsDamage(card)) return 'attack';
+    if (isHealCard(card)) return 'heal';
+    if (isSingleTargetShield(arena, key) || card.type === 'Absorb' || card.type === 'AreaAbsorb') return 'shield';
+    if (isBoostCard(arena, card, card.spellSchool)) return 'boost';
+    return 'magic';
 }
 
 function isAttackCard(card) {

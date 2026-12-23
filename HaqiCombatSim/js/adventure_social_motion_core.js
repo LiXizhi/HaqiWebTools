@@ -1,6 +1,6 @@
 import {socialGesturePose,socialHeadAnchor} from './adventure_social_actions_core.js';
 import {createRng,hashSeed} from './rng_core.js';
-import {findPath,followPath,nearestWalkable,walkable,routeLocation,routePoint} from './adventure_world_core.js';
+import {clearSegment,findPath,followPath,nearestWalkable,walkable,routeLocation,routePoint} from './adventure_world_core.js';
 import {segmentDistance} from './adventure_island_layout_core.js';
 import {SOCIAL_DEFAULTS} from './adventure_social_core.js';
 import {earthBoatAt} from './adventure_earth_boat_core.js';
@@ -274,7 +274,44 @@ export function stepDungeonParty(actors,world,leader,dt,{key=actors,params=SOCIA
         if(a.moving)a.facing=socialFacing(target.x-before.x,target.y-before.y,true);
     });
 }
-export function stepSocialActors(actors,world,dt,{paused=false,locked=null,team=[],leader=null,speed=SOCIAL_DEFAULTS.speed,view=null,localSecond=null,partyKey=actors,params=SOCIAL_DEFAULTS,seedTrail=false}={}) {
+// A stationary party normally stands single-file. Reserve an open spot
+// beside the leader for a paired jump or fishing, without adding points to the trail.
+export function pairedJumpSpot(world,leader,actor,actors,params=SOCIAL_DEFAULTS){
+    return partnerSideStep(world,leader,actor,actors,params,false);
+}
+
+function partnerSideStep(world,leader,actor,actors,params,fishing){
+    if(!leader||!actor.inParty||world.isEarth||world.isDungeon||world.layout?.route)return null;
+    const from=actor.position;
+    if(Math.hypot(from.x-leader.x,from.y-leader.y)>params.followDistance)return null;
+    const occupied=actors.filter(a=>a!==actor).map(a=>a.position);
+    for(const side of [1,-1]){
+        // Stand a step back from the four fishing controls and the line.
+        const to={x:leader.x+side*params.followSpacing*(fishing?2.5:2),y:leader.y-(fishing?params.followSpacing:0)};
+        if(!clearsPeople(world,to,[],params)||occupied.some(p=>!actorsApart(p,to,params.separation)))continue;
+        if(clearSegment(world,from,to))return {id:actor.profile.id,anchor:{...leader},from:{...from},to};
+    }
+    return null;
+}
+
+function sideStepDuration({from,to},params){
+    return Math.hypot(to.x-from.x,to.y-from.y)/params.dungeonFollowSpeed*1000;
+}
+
+function stepBesideLeader(gesture,now,members,leader,params){
+    const step=gesture?.sideStep;
+    if(!step||!leader||now<=gesture.at||now>=gesture.until||leader.x!==step.anchor.x||leader.y!==step.anchor.y)return;
+    const actor=members.find(a=>a.profile.id===step.id);
+    if(!actor)return;
+    const {from,to}=step;
+    const duration=sideStepDuration(step,params);
+    const progress=duration ? Math.min(1,(now-gesture.at)/duration,(gesture.until-now)/duration) : 1;
+    actor.position={x:from.x+(to.x-from.x)*progress,y:from.y+(to.y-from.y)*progress};
+    actor.moving=progress<1;
+    actor.facing=socialFacing(leader.x-to.x,0);
+}
+
+export function stepSocialActors(actors,world,dt,{paused=false,locked=null,team=[],leader=null,speed=SOCIAL_DEFAULTS.speed,view=null,localSecond=null,partyKey=actors,gesture=null,fishing=false,now=0,params=SOCIAL_DEFAULTS,seedTrail=false}={}) {
     if(paused)return;
     const members=team.map(id=>actors.find(a=>a.profile.id===id)).filter(Boolean);
     if(world.layout?.route)for(const actor of actors)if(!members.includes(actor))members.push(actor);
@@ -283,6 +320,18 @@ export function stepSocialActors(actors,world,dt,{paused=false,locked=null,team=
     if(peer)members.unshift(peer);
     if(members.length)stepDungeonParty(members,world,leader,dt,{key:partyKey,params,seedTrail});
     else partyTrails.delete(partyKey);
+    const trail=partyTrails.get(partyKey);
+    if(!peer&&trail&&leader){
+        // Reserve once per cast session, including a failed search on a narrow bank.
+        if(fishing&&trail.bank?.until!==Infinity){
+            trail.bank={at:now,until:Infinity,sideStep:partnerSideStep(world,leader,members[0],actors,params,true)};
+        }else if(!fishing&&trail.bank){
+            const bank=trail.bank;
+            if(!bank.sideStep||now>=bank.until)trail.bank=null;
+            else if(bank.until===Infinity)bank.until=now+Math.min(now-bank.at,sideStepDuration(bank.sideStep,params));
+        }
+        stepBesideLeader(trail.bank||gesture,now,members,leader,params);
+    }
     if(peer){localSecond.position=peer.position;localSecond.facing=peer.facing;}
     if(world.layout?.route)return;
     world=socialNavigationWorld(world);

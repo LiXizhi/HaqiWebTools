@@ -113,6 +113,16 @@ export function parseOpenRingCommand(transcript = '') {
     return null;
 }
 
+// Spoken lines are independent of the interface language. Some older
+// English/Chinese exchanges have a shorter gloss for the opposite direction.
+export function peerLine(row, lang, native) {
+    const spoken = WORD_LANGUAGES.includes(lang) ? lang : 'en';
+    const fallback = spoken === 'zh' ? 'en' : 'zh';
+    const gloss = native !== spoken && WORD_LANGUAGES.includes(native) ? native : fallback;
+    const hint = gloss === fallback ? row[spoken + 'Hint'] ?? row[gloss] : row[gloss];
+    return {text:row[spoken], hint, voiceLocale:speechCode(spoken)};
+}
+
 /**
  * Pick a persona-matched bilingual line from the corpus using an anti-repetition ring buffer.
  * Mutates `recentIds` in place (or returns updated array when omitted).
@@ -122,18 +132,22 @@ export function pickRingLine(bank, {
     school = 'any',
     tag = null,
     lang = 'en',
+    native = null,
     recentIds = [],
     antiRepeatWindow = 12,
     rng = null,
     seed = 1,
 } = {}) {
-    // Some languages have tactical replies only. Preserve the real voice
-    // of the fallback line for other slots.
-    const spoken = bank?.[lang]?.[slot]?.length ? lang : 'en';
+    // Explicit pairs must not fall back to an unrelated voice or hint.
+    // Ambient callers without a pair can still use the English bank.
+    const spoken = native != null || bank?.[lang]?.[slot]?.length ? lang : 'en';
     const pool = bank?.[spoken]?.[slot];
     if (!Array.isArray(pool) || !pool.length) return null;
 
     const byTag = tag ? pool.filter(row => row.tag === tag) : pool;
+    // An older bank has school-based lines only. Never announce a heal
+    // for an attack just because the caster belongs to the Life school.
+    if (slot === 'ambient_cast' && tag && !byTag.length) return null;
     const taggedPool = byTag.length ? byTag : pool;
     const bySchool = school && school !== 'any'
         ? taggedPool.filter(row => row.school === school || row.school === 'any')
@@ -149,13 +163,32 @@ export function pickRingLine(bank, {
     const chosen = finalPool[picker.int(0, finalPool.length - 1)];
     if (!chosen) return null;
 
+    const line = localizedRingLine(chosen, spoken, native);
+    if (!line) return null;
     recentIds.push(chosen.id);
     while (recentIds.length > Math.max(1, antiRepeatWindow)) recentIds.shift();
+    return line;
+}
+
+// Keep the same utterance across a settings change without another roll
+// or a new entry in the recent-line history. Language IDs need not align.
+export function translateAmbientCast(bank, cue, lang, native) {
+    const row = cue && bank?.[lang]?.ambient_cast?.find(r => r.cue === cue);
+    return row ? localizedRingLine(row, lang, native) : null;
+}
+
+function localizedRingLine(chosen, spoken, native) {
+    // The original hint is Chinese, or pinyin + English for Chinese speech.
+    const defaultHint = spoken === 'zh' ? 'en' : 'zh';
+    const translated = WORD_LANGUAGES.includes(native) && native !== spoken && native !== defaultHint;
+    const hint = translated ? chosen.hints?.[native] : chosen.hint;
+    if (native != null && !hint) return null;
 
     return {
         id: chosen.id,
+        ...(chosen.cue && {cue:chosen.cue}),
         text: chosen.text,
-        hint: chosen.hint || '',
+        hint: hint || '',
         words: Array.isArray(chosen.words) ? [...chosen.words] : [],
         voiceLocale: speechCode(spoken),
     };

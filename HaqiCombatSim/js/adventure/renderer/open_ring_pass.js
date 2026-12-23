@@ -15,6 +15,7 @@ import { drawSchoolIcon } from '../../card_renderer.js';
 import { tr } from '../../locale_runtime.js';
 import { openRingSlotPoint } from '../../open_ring_core.js';
 import { spellEffect } from '../../spell_effects_core.js';
+import { speechPlacement } from '../../views/adventure/view_actor_speech.js';
 import { drawOverheadStatus, drawStatusFeedback } from '../../views/adventure/view_adventure_overhead_status.js';
 import { drawPetMood } from '../../views/adventure/view_adventure_pet_mood.js';
 import { drawBattlePips } from '../../views/adventure/view_battle_pips.js';
@@ -117,21 +118,30 @@ function ringInView(ring, viewRect) {
     );
 }
 
-function drawMiniCastCard(ctx, { x, y, card, school, progress, failed = false, reduced = false }) {
+function drawMiniCastCard(ctx, { x, y, card, school, progress, failed = false, reduced = false, layout, spectated }) {
     const alpha = Math.min(1, progress / 0.14, (1 - progress) / 0.18);
     if (alpha <= 0.02) return;
-    const lift = reduced ? 0 : Math.sin(Math.min(1, progress / 0.3) * Math.PI * 0.5) * 14;
+    const maxLift = reduced ? 0 : 14;
+    const lift = maxLift * Math.sin(Math.min(1, progress / 0.3) * Math.PI * 0.5);
     const label = tr(card?.name || (failed ? '失误' : '魔法'));
     const cost = card?.pipcost === undefined ? '' : (Number(card.pipcost) < 0 || Number(card.pipcost) === 114 ? 'X' : String(card.pipcost));
     const accent = failed ? '#d68263' : (COLORS[school] || '#e4c267');
 
     ctx.save();
     ctx.globalAlpha *= alpha;
-    ctx.translate(x, y - lift);
     ctx.font = '700 12px "PingFang SC", "Microsoft YaHei", sans-serif';
     const textWidth = Math.min(126, ctx.measureText(label).width);
     const w = Math.max(82, textWidth + 48);
     const h = 30;
+    // Reserve the whole rise once per frame, so speech stays still as the card lifts.
+    if (layout) {
+        const pos = layout.banner({x:x-w/2, y:y-h/2-maxLift, w, h:h+maxLift}, spectated);
+        if (pos) {
+            x = pos.left + w/2;
+            y = pos.top + h/2 + maxLift;
+        }
+    }
+    ctx.translate(x, y - lift);
     ctx.shadowColor = 'rgba(13, 35, 31, 0.45)';
     ctx.shadowBlur = 10;
     ctx.fillStyle = '#fff9e6';
@@ -162,46 +172,79 @@ function drawMiniCastCard(ctx, { x, y, card, school, progress, failed = false, r
     ctx.restore();
 }
 
-export function drawBilingualWorldBubble(ctx, { x, y, text: mainText, hint = '', accent = '#7a6335', alpha = 1, bounds = null }) {
+export function drawBilingualWorldBubble(ctx, {
+    x, y, text: mainText, hint = '', alpha = 1, bounds = null, below = false,
+    place = null, compactWidth = null, screenScale = null, compact = false,
+}) {
     if (!mainText || alpha <= 0.02) return null;
     ctx.save();
     ctx.globalAlpha *= alpha;
-    ctx.font = '700 12.5px "PingFang SC", "Microsoft YaHei", sans-serif';
-    const maxW = bounds?.maxX > bounds?.minX ? Math.min(248,bounds.maxX-bounds.minX) : 248;
+    // The AI help camera zooms out to fit the whole ring. Keep the
+    // spectator's own exchange at HUD text sizes in CSS pixels.
+    const bodySize = screenScale ? Math.max(12, (compact ? 12 : 14) / screenScale) : 12;
+    const hintSize = screenScale ? Math.max(10, (compact ? 10 : 12) / screenScale) : 10;
+    const bodyFont = `700 ${bodySize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+    const hintFont = `500 ${hintSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+    const bodyStep = bodySize + 2.5;
+    const hintStep = hintSize + 2.5;
+    const maxW = Math.min(screenScale ? 248 / screenScale : 248, compactWidth ?? Infinity,
+        bounds?.maxX > bounds?.minX ? bounds.maxX - bounds.minX : Infinity);
     const wrap = (str, font) => {
         ctx.font = font;
-        // Keep English words and their trailing punctuation intact so '?' or '!' never wraps onto an orphan line
-        const tokens = str.match(/[A-Za-z0-9'-]+[?!.,;:]*|\s+|[^\sA-Za-z0-9'-]/g) || [str];
+        // In the narrow space beside the hand, prefer Korean word and
+        // Chinese/Japanese phrase boundaries before splitting a long phrase.
+        const grouped = screenScale && /[ぁ-んァ-ヶ가-힣。！？]/.test(str);
+        const tokens = grouped
+            ? str.match(/[^\s，。？！、；：:?!.,;]+[，。？！、；：:?!.,;]*|\s+|./gu)
+            : str.match(/[\p{Script=Latin}0-9'-]+[?!.,;:]*|\s+|.[，。？！、；：:]*/gu);
         const lines = [];
         let cur = '';
-        for (const token of tokens) {
+        const append = token => {
             if (ctx.measureText(cur + token).width > maxW - 22 && cur.trim()) {
                 lines.push(cur.trim());
                 cur = token.trimStart();
             } else {
                 cur += token;
             }
+        };
+        for (const token of tokens || [str]) {
+            if (grouped && token.length > 1 && ctx.measureText(token).width > maxW - 22) {
+                for (const part of token.match(/.[，。？！、；：:?!.,;]*/gu)) append(part);
+            } else append(token);
         }
         if (cur.trim()) lines.push(cur.trim());
         return lines;
     };
-    const mainLines = wrap(mainText, '700 12px "PingFang SC", "Microsoft YaHei", sans-serif').slice(0, 3);
-    const hintLines = hint ? wrap(hint, '500 10px "PingFang SC", "Microsoft YaHei", sans-serif').slice(0, 2) : [];
+    const mainLines = wrap(mainText, bodyFont);
+    const hintLines = hint ? wrap(hint, hintFont) : [];
+    if (!screenScale) {
+        mainLines.splice(3);
+        if (!compactWidth) hintLines.splice(2);
+    }
 
-    ctx.font = '700 12px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = bodyFont;
     let innerW = Math.max(...mainLines.map(l => ctx.measureText(l).width), 46);
     if (hintLines.length) {
-        ctx.font = '500 10px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.font = hintFont;
         innerW = Math.max(innerW, ...hintLines.map(l => ctx.measureText(l).width));
     }
     const w = Math.min(maxW, innerW + 22);
-    const h = mainLines.length * 14.5 + (hintLines.length ? hintLines.length * 12.5 + 2 : 0) + 10;
+    const h = mainLines.length * bodyStep + (hintLines.length ? hintLines.length * hintStep + 2 : 0) + 10;
     let left = x - w / 2;
-    let top = y - h - 8;
+    let top = below ? y + 8 : y - h - 8;
     if (bounds) {
         if (Number.isFinite(bounds.minX)) left = Math.max(bounds.minX, left);
         if (Number.isFinite(bounds.maxX)) left = Math.min(bounds.maxX - w, left);
         if (Number.isFinite(bounds.minY)) top = Math.max(bounds.minY, top);
+        if (Number.isFinite(bounds.maxY)) top = Math.min(bounds.maxY - h, top);
+    }
+    if (place) {
+        const position = place({x:left, y:top, w, h, below});
+        if (!position) {
+            ctx.restore();
+            return null;
+        }
+        ({left, top, below} = position);
     }
     const centerX = left + w / 2;
     const tailX = Math.max(left + 14, Math.min(left + w - 14, x));
@@ -231,36 +274,210 @@ export function drawBilingualWorldBubble(ctx, { x, y, text: mainText, hint = '',
     ctx.stroke();
 
     // Speech tail matching parchment fill & gold rim
-    ctx.fillStyle = '#f3e1b6';
+    const rim = below ? top : top + h;
+    const direction = below ? -1 : 1;
+    ctx.fillStyle = below ? '#fffaf0' : '#f3e1b6';
     ctx.strokeStyle = '#b6893e';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(tailX - 6, top + h - 1);
-    ctx.lineTo(tailX, top + h + 6);
-    ctx.lineTo(tailX + 6, top + h - 1);
+    ctx.moveTo(tailX - 6, rim - direction);
+    ctx.lineTo(tailX, rim + 6 * direction);
+    ctx.lineTo(tailX + 6, rim - direction);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     // Cover seam between tail and box
-    ctx.fillStyle = '#f3e1b6';
-    ctx.fillRect(tailX - 5.5, top + h - 2.5, 11, 3);
+    ctx.fillRect(tailX - 5.5, rim - (below ? 0.5 : 2.5), 11, 3);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#3b2917';
-    ctx.font = '700 12px "PingFang SC", "Microsoft YaHei", sans-serif';
-    mainLines.forEach((line, i) => ctx.fillText(line, centerX, top + 5 + i * 14.5, w - 14));
+    ctx.font = bodyFont;
+    mainLines.forEach((line, i) => ctx.fillText(line, centerX, top + 5 + i * bodyStep, w - 14));
     if (hintLines.length) {
         ctx.fillStyle = '#79603f';
-        ctx.font = '500 10px "PingFang SC", "Microsoft YaHei", sans-serif';
-        hintLines.forEach((line, i) => ctx.fillText(line, centerX, top + 6 + mainLines.length * 14.5 + i * 12.5, w - 14));
+        ctx.font = hintFont;
+        hintLines.forEach((line, i) => ctx.fillText(line, centerX, top + 6 + mainLines.length * bodyStep + i * hintStep, w - 14));
     }
     ctx.restore();
     return { x: left, y: top, w, h };
 }
 
+// Convert the measured bubble to CSS pixels once, just like DOM actor speech.
+// A camera shift or rotation starts a fresh layout with the new HUD footprint.
+function plazaSpeechLayout(cam, canvas, bubbles, hero, time, hud, placements, spectatedRing) {
+    const controls = hud?.hudRects;
+    if (!controls || !cam || !canvas?.clientHeight) return null;
+    const {scale} = cam;
+    const viewport = {width:canvas.clientWidth, height:canvas.clientHeight};
+    const project = ({x, y, w, h}) => ({
+        x:(x-cam.x)*scale, y:(y-cam.y)*scale, width:w*scale, height:h*scale,
+    });
+    const occupied = [...controls];
+    const actors = [], faces = [];
+    const personal = [], replies = [], chatter = [], casts = [];
+    const actor = (at, foot) => project({x:at.x-32, y:at.y-88, w:64, h:88+foot});
+    if (hero) occupied.push(actor(hero, 32));
+    for (const b of bubbles) {
+        if (b.actorId && time <= b.until) actors.push(actor(b, 48));
+    }
+
+    // Hold the current reply or named cast steady as the banner fades.
+    // A new utterance has its own identity, even if the words are identical.
+    const focused = spectatedRing?.bubbles?.find(b => (b.cheerReply || b.helpReply) && time <= b.until)
+        ?? spectatedRing?.bubbles?.find(b => b.ambientCast && time <= b.until);
+    function recall(key) {
+        const last = placements.get(key);
+        if (!last || last.scale !== scale || last.camX !== cam.x || last.camY !== cam.y
+            || last.width !== viewport.width || last.height !== viewport.height) return null;
+        return clearOf(last.rect, occupied) && clearOf(last.rect, faces) ? last : null;
+    }
+    function remember(key, box, style) {
+        placements.set(key, {...viewport, scale, camX:cam.x, camY:cam.y, box, rect:project(box), ...style});
+    }
+    const gap = 8;
+    function clearOf(rect, obstacles) {
+        // Projecting a world position back to CSS pixels can turn 508 into 507.99999999999994.
+        const separation = gap - 1e-6;
+        return obstacles.every(r => rect.x + rect.width + separation <= r.x || r.x + r.width + separation <= rect.x
+            || rect.y + rect.height + separation <= r.y || r.y + r.height + separation <= rect.y);
+    }
+    function fit(target, avoidFaces = false, blocked = occupied) {
+        const size = {width:target.width, height:target.height};
+        const center = target.x + size.width/2;
+        const y = target.y + size.height + 10;
+        // A short landscape screen may have space diagonally across from
+        // the speaker, with both the head and the column below it blocked.
+        const edges = center < viewport.width/2 ? [0, viewport.width] : [viewport.width, 0];
+        const required = avoidFaces ? blocked.concat(faces) : blocked;
+        for (const obstacles of [blocked.concat(actors), required]) {
+            for (const x of [center, ...edges]) {
+                const rect = speechPlacement({x, y}, size, viewport, obstacles);
+                if (!rect) continue;
+                return {left:cam.x + rect.x/scale, top:cam.y + rect.y/scale};
+            }
+        }
+        // A narrow gap between other lines may be away from both edges
+        // and the speaker. Probe its left edge with room for the speech tail.
+        const lefts = [gap, ...required.map(r => r.x + r.width + gap)];
+        for (const left of lefts) {
+            if (left < gap || left + size.width > viewport.width - gap) continue;
+            const anchor = {x:left + size.width/2, y:gap*2 + size.height};
+            const rect = speechPlacement(anchor, size, viewport, required, gap);
+            if (rect) return {left:cam.x + rect.x/scale, top:cam.y + rect.y/scale};
+        }
+        return null;
+    }
+    function place(bubble, preferred, avoidFaces) {
+        const pos = fit(project(preferred), avoidFaces);
+        if (pos) return {...pos, below:pos.top+preferred.h/2 > bubble.y-48};
+        // Keep the farewell in its original HUD-safe band even if the scene
+        // fills up. Passive chatter can wait until the next animation frame.
+        return bubble.farewell ? {left:preferred.x, top:preferred.y, below:preferred.below} : null;
+    }
+    function reserve(box) {
+        if (box) occupied.push(project(box));
+    }
+    // Leave room for the second voice. Try stacking narrow cheers from
+    // the top, then reflow beside the hand before covering a fighter.
+    function drawExchange(ctx, at, options, bubble) {
+        const previous = bubble && bubble === focused && recall(bubble);
+        if (previous) {
+            const {box, compact, compactWidth} = previous;
+            const kept = drawBilingualWorldBubble(ctx, {
+                ...options, screenScale:scale, compact, compactWidth,
+                place:rect => rect.w === box.w && rect.h === box.h
+                    ? {left:box.x, top:box.y, below:box.y+box.h/2 > at.y-48} : null,
+            });
+            if (kept) return kept;
+        }
+        const widths = at.spectatorCheer ? [248, 112, 144, 96] : [248, 144, 112, 96];
+        // A three-line response can also fit beside the HUD switch on
+        // a 320px phone. Actual control bounds still decide whether it fits.
+        if (!at.spectatorCheer && viewport.width < viewport.height) widths.splice(1, 0, 190);
+        // A passive cast may wait for room. It never covers a face.
+        const faceOptions = bubble?.ambientCast ? [true] : faces.length ? [true, false] : [false];
+        for (const avoidFaces of faceOptions) {
+            for (const compact of [false, true]) {
+                for (const width of widths) {
+                    const stack = at.spectatorCheer && width < 248;
+                    const box = drawBilingualWorldBubble(ctx, {
+                        ...options, screenScale:scale, compact, compactWidth:width/scale,
+                        place:rect => place(at, stack ? {...rect, y:cam.y} : rect, avoidFaces),
+                    });
+                    if (box) {
+                        if (bubble && bubble === focused) remember(focused, box, {compact, compactWidth:width/scale});
+                        return box;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+    return {
+        reserve,
+        banner(box, spectated) {
+            const target = project(box);
+            if (target.x+target.width <= 0 || target.x >= viewport.width
+                || target.y+target.height <= 0 || target.y >= viewport.height) return null;
+            if (!spectated) {
+                occupied.push(target);
+                return null;
+            }
+            // The presentation copies its event each frame. Keep a displaced
+            // banner with the original cast through the end of its fade.
+            const animation = spectatedRing.animation;
+            const cast = animation?.events?.[animation.index];
+            const pinned = recall(cast);
+            if (pinned && pinned.box.w === box.w && pinned.box.h === box.h) {
+                occupied.push(pinned.rect);
+                return {left:pinned.box.x, top:pinned.box.y};
+            }
+            const previous = recall(focused);
+            const alternate = previous && fit(target, true, occupied.concat(previous.rect));
+            const pos = alternate || fit(target);
+            if (pos) {
+                const placed = {...box, x:pos.left, y:pos.top};
+                reserve(placed);
+                if (alternate && cast) remember(cast, placed);
+            } else occupied.push(target);
+            return pos;
+        },
+        fighter(at, spectated) {
+            actors.push(actor(at, 34));
+            // When a hand leaves little space, the area below a face
+            // can still fit a reply without hiding the expression.
+            if (spectated) faces.push(project({x:at.x-24, y:at.y-78, w:48, h:44}));
+        },
+        ringLine(at, bubble, options) {
+            const priority = bubble === focused || bubble.cheerReply || bubble.helpReply;
+            (priority ? replies : casts).push({at, options, bubble});
+        },
+        worldLine(at, options) {
+            (at.speakerName && !at.companionCue ? chatter : personal).push({at, options});
+        },
+        draw(ctx) {
+            for (const group of [personal, replies, chatter, casts]) {
+                for (const {at, options, bubble} of group) {
+                    const direct = at.spectatorCheer || at.companionCue || group === replies;
+                    const passive = group === chatter || group === casts;
+                    // Zooming out for the hand can otherwise shrink a
+                    // bystander's hint to less than six CSS pixels.
+                    const screenScale = passive && spectatedRing ? scale : null;
+                    reserve(direct ? drawExchange(ctx, at, options, bubble)
+                        : drawBilingualWorldBubble(ctx, {
+                            ...options, screenScale, compact:true,
+                            place:rect => place(at, rect, passive),
+                        }));
+                }
+            }
+        },
+    };
+}
+
 export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, avatar, monster, creature }) {
     const battleScenery = createBattleScenery();
+    const placements = new WeakMap();
     let lastPlayerProjection = null;
 
     function collectSceneState(rings = [], viewRect) {
@@ -583,7 +800,9 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
         ctx.restore();
     }
 
-    function drawEffectsAndBubbles(visibleRings, { time, worldBubbles = [], activePlayerRing = null }) {
+    function drawEffectsAndBubbles(visibleRings, { time, worldBubbles = [], hero = null, speechHud = null, spectatedRing = null, activePlayerRing = null }) {
+        const layout = activePlayerRing ? null
+            : plazaSpeechLayout(cam, ctx.canvas, worldBubbles, hero, time, speechHud, placements, spectatedRing);
         for (const ring of visibleRings) {
             const backgroundDuringBattle = !!activePlayerRing && !ring.isPlayerRing;
             const battle = ring.battle;
@@ -594,6 +813,7 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
             for (const side of ['near', 'far']) {
                 for (const [i, u] of battle.sides[side].entries()) {
                     worldPositions[u.id] = openRingSlotPoint(ring, side, u.slot ?? i);
+                    layout?.fighter(worldPositions[u.id], ring === spectatedRing);
                 }
             }
             const center = { x: ring.x, y: ring.y };
@@ -632,6 +852,8 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                 if (!backgroundDuringBattle) {
                     const casterUnit = battle.unitsById[ev.caster];
                     drawMiniCastCard(ctx, {
+                        layout,
+                        spectated: ring === spectatedRing,
                         x: from.x,
                         y: from.y - 102,
                         card: assets.dataset.cards[ev.card] || card,
@@ -747,15 +969,36 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                         bx = bx <= prev.x + prev.w / 2 ? prev.x - 76 : prev.x + prev.w + 76;
                     }
                 }
-                const box = drawBilingualWorldBubble(ctx, {
+                const options = {
                     x: bx,
                     y: by,
                     text: bubble.text,
                     hint: bubble.hint,
                     accent: COLORS[bubble.school] || '#b6893e',
                     alpha: fade,
-                });
-                if (box) placedBubbles.push(box);
+                };
+                if (layout && !ring.isPlayerRing && !ring.live) {
+                    // The spectator can still cheer from the far side of a narrow
+                    // screen. Only their current ring may bring a reply into view.
+                    const answering = ring === spectatedRing && (bubble.cheerReply || bubble.helpReply);
+                    const nearby = at.x >= cam.x && at.x <= cam.x + ctx.canvas.clientWidth/scale
+                        && at.y >= cam.y && at.y <= cam.y + ctx.canvas.clientHeight/scale + 98;
+                    // Skip offscreen chatter even after walking away. Falling
+                    // through to world space can leave half a line at the edge.
+                    // The reply may need to move across the ring, even while
+                    // another teammate is casting. Identify the actual speaker.
+                    // A cast may also be placed well away from its caster.
+                    const identify = answering || (ring === spectatedRing && bubble.ambientCast);
+                    const speaker = identify && battle.unitsById[bubble.unitId]?.name;
+                    if (speaker) options.text = `${speaker}: ${bubble.text}`;
+                    if (answering || nearby) layout.ringLine(at, bubble, options);
+                    continue;
+                }
+                const box = drawBilingualWorldBubble(ctx, options);
+                if (box) {
+                    placedBubbles.push(box);
+                    layout?.reserve(box);
+                }
             }
         }
 
@@ -771,11 +1014,13 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                     minY: cam.y + 56 / scale,
                 }
                 : null;
+            const viewH = ctx.canvas?.clientHeight;
             for (const bubble of worldBubbles || []) {
                 if (time > bubble.until) continue;
                 const fade = Math.min(1, (bubble.until - time) / 380);
                 let bx = bubble.x;
-                let by = bubble.y - 96;
+                // Leave room above both raised hands and their jump icons.
+                let by = bubble.y - (bubble.pairedJump ? 136 : 96);
                 // Keep outside crowd bubbles from covering fighters standing inside nearby ambient battle rings
                 for (const ring of visibleRings || []) {
                     const rx = ring.rx || 204;
@@ -793,18 +1038,39 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                         by = prev.y - 12;
                     }
                 }
+                // A short portrait screen has a quest tracker above the hero.
+                // If the two-line count-in would sit under it, point up from
+                // below the nameplates instead of covering either jumper.
+                let below = bubble.pairedJump && cam && viewW <= viewH && (by - cam.y - 48) * scale < 160;
+                let bounds = bubble.pairedJump && bubbleBounds && viewH < 540
+                    ? {...bubbleBounds, minY:cam.y + 8 / scale} : bubbleBounds;
+                if (bubble.farewell && bubbleBounds && viewH && speechHud) {
+                    // The partner can walk under the tracker while saying goodbye.
+                    // Keep the two-line reply above the bottom HUD toggle as well.
+                    const minY = cam.y + (speechHud.hudBottom + 12) / scale;
+                    below = by - 48 < minY;
+                    bounds = {...bubbleBounds, minY, maxY:cam.y + (viewH - 48) / scale};
+                }
                 const labelText = bubble.speakerName ? `${bubble.speakerName}: ${bubble.text}` : bubble.text;
-                const box = drawBilingualWorldBubble(ctx, {
+                const options = {
                     x: bx,
-                    y: by,
+                    y: below ? bubble.y + 54 : by,
+                    below,
                     text: labelText,
                     hint: bubble.hint,
                     accent: COLORS[bubble.school] || '#b6893e',
                     alpha: fade,
-                    bounds: bubbleBounds,
-                });
+                    bounds,
+                };
+                if (layout && !bubble.pairedJump) {
+                    layout.worldLine(bubble, options);
+                    continue;
+                }
+                const box = drawBilingualWorldBubble(ctx, options);
                 if (box) placedWorld.push(box);
+                layout?.reserve(box);
             }
+            layout?.draw(ctx);
         }
     }
 

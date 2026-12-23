@@ -1,8 +1,10 @@
 // open_ring_companion_core.js — Pure human-like persona memory, post-battle dialogue, natural intent parsing & island co-op activity planner.
+import { peerLine } from './open_ring_dialogue_core.js';
+import { normalizeWord } from './word_lexicon_core.js';
 import { createRng, hashSeed } from './rng_core.js';
 import { fishingSpot } from './adventure_fishing_spot_core.js';
 import { walkable, distance } from './adventure_world_core.js';
-import { assignPeerVibe } from './open_ring_quest_core.js';
+import { assignPeerVibe, buildQuestAwarePeerLine } from './open_ring_quest_core.js';
 
 export const COMPANION_PERSONAS = Object.freeze({
     life: {
@@ -41,7 +43,87 @@ export function companionPersona(school = 'life') {
     return COMPANION_PERSONAS[school] || COMPANION_PERSONAS.life;
 }
 
+// Short shared exchanges use the learner's language pair. Keep the spoken
+// phrase independent of the UI dictionary (including Chinese as a target).
+const CHAT = {
+    invite: {zh:'你好！一起组队吗？', en:'Hi! Want to team up?', ja:'こんにちは！一緒に遊ぼう！', ko:'안녕! 같이 팀을 짤까?'},
+    welcome: {zh:'你好！我们是队友啦！', en:"Hello! We're a team now!", ja:'こんにちは！もう仲間だね！', ko:'안녕! 이제 우린 한 팀이야!'},
+    greet: {zh:'你好！', en:'Hello!', ja:'こんにちは！', ko:'안녕!'},
+    jump: {zh:'一起跳吧！', en:'Jump with me!', ja:'一緒にジャンプ！', ko:'같이 점프하자!'},
+    greetReply: {zh:'你好！想一起跳吗？', en:'Hi! Want to jump together?', ja:'やっほー！一緒に跳ぶ？', ko:'반가워! 같이 뛸래?'},
+    jumpReply: {zh:'一、二、三，跳！', en:'One, two, three, jump!', ja:'いち、に、さん、ジャンプ！', ko:'하나, 둘, 셋, 점프!'},
+    won: {zh:'赢啦！一起跳吗？', en:'We won! Want to jump?', ja:'勝ったね！一緒に跳ぶ？', ko:'이겼다! 같이 뛸래?'},
+    lost: {zh:'差一点！休息一下吧。', en:'So close! Let’s rest.', ja:'惜しかったね！少し休もう。', ko:'아깝다! 좀 쉬자.'},
+    bye: {zh:'待会儿见！', en:'See you later!', ja:'またね！', ko:'또 만나!'},
+    boss: {zh:'一起打首领吗？', en:'Fight the boss?', ja:'ボスに挑む？', ko:'보스 잡으러 갈까?'},
+    quest: {zh:'一起做任务吗？', en:'Do a quest?', ja:'クエストに行く？', ko:'같이 퀘스트 할까?'},
+    fish: {zh:'去钓鱼吗？', en:'Go fishing?', ja:'釣りに行く？', ko:'낚시하러 갈까?'},
+    learn_phrase: {zh:'教我一句吧！', en:'Teach me a phrase!', ja:'一言教えて！', ko:'한마디 알려 줘!'},
+    clap: {zh:'击个掌吧！', en:'High five!', ja:'ハイタッチ！', ko:'하이 파이브!'},
+    hunt: {zh:'再打一场吗？', en:'Another fight?', ja:'もう一戦しよう？', ko:'한 판 더 할까?'},
+    bossReply: {zh:'走，我来掩护你！', en:'Let’s go! I’ll cover you!', ja:'行こう！私が守るよ！', ko:'가자! 내가 지켜 줄게!'},
+    questReply: {zh:'好，一起去吧！', en:'Sure, let’s go together!', ja:'うん、一緒に行こう！', ko:'좋아, 같이 가자!'},
+    fishReply: {zh:'你会钓到什么呢？', en:'What will you catch?', ja:'何が釣れるかな？', ko:'뭐가 잡힐까?'},
+    missedPull: {zh:'按金色箭头！', en:'Press the gold arrow!', ja:'金色の矢印を押してね！', ko:'금색 화살표를 눌러 봐!'},
+    guidePull: {zh:'我来指方向！', en:"I'll show you!", ja:'方向を教えるね！', ko:'방향을 알려 줄게!'},
+    pull_up: {zh:'向上！', en:'Up!', ja:'上！', ko:'위!'},
+    pull_right: {zh:'右边！', en:'Right!', ja:'右！', ko:'오른쪽!'},
+    pull_down: {zh:'向下！', en:'Down!', ja:'下！', ko:'아래!'},
+    pull_left: {zh:'左边！', en:'Left!', ja:'左！', ko:'왼쪽!'},
+    ambient_cast: {zh:'看这招！', en:'Watch this!', ja:'見ててね！', ko:'이거 봐!'},
+    cheerTogether: {zh:'一起喝彩吗？', en:'Cheer with me?', ja:'一緒に応援しない？', ko:'같이 응원할까?'},
+    spectator_cheer: {zh:'加油！', en:'Go team!', ja:'頑張って！', ko:'힘내!'},
+    spectator_reply: {zh:'谢谢！一起加油！', en:"Thanks! Let's do this!", ja:'ありがとう！一緒に頑張ろう！', ko:'고마워! 같이 힘내자!'},
+    shieldRequest: {zh:'用盾保护我！', en:'Shield me!', ja:'守って！', ko:'지켜 줘!'},
+    shieldThanks: {zh:'谢谢你给我加盾！', en:'Thanks for the shield!', ja:'守ってくれてありがとう！', ko:'지켜 줘서 고마워!'},
+    helpPick: {zh:'听你的，{card}！', en:'Good call!', ja:'いいね！', ko:'좋은 생각이야!'},
+    helpMiss: {zh:'差一点！下次再来。', en:'Almost!', ja:'惜しい！', ko:'아깝다!'},
+    catchCheer: {zh:'钓得好！', en:'Nice catch!', ja:'やったね！', ko:'잘 잡았어!'},
+    catchAgain: {zh:'钓得好！再来一竿？', en:'Nice catch! One more?', ja:'やったね！もう一回？', ko:'잘 잡았어! 한 번 더?'},
+    bigCatchAgain: {zh:'好大呀！再来一竿？', en:'So big! One more?', ja:'大きいね！もう一回？', ko:'크다! 한 번 더?'},
+    castAgain: {zh:'再来一竿！', en:'One more!', ja:'もう一回！', ko:'한 번 더!'},
+    rest: {zh:'歇会儿吧。', en:"Let's rest.", ja:'休もう。', ko:'쉬자.'},
+    learn_phraseReply: {zh:'想夸队友就说「好厉害！」', en:'Try “Great job!” to cheer me on.', ja:'仲間をほめるときは「すごい！」', ko:'친구를 칭찬할 땐 “잘했어!”'},
+    clapReply: {zh:'耶！好搭档！', en:'Yay! Great teamwork!', ja:'やった！息ぴったり！', ko:'신난다! 우린 잘 맞아!'},
+    huntReply: {zh:'走，去找下一只！', en:'Let’s find another one!', ja:'次の相手を探そう！', ko:'다음 상대를 찾자!'},
+    exploreReply: {zh:'一起散步吧！', en:'Let’s take a walk!', ja:'一緒に散歩しよう！', ko:'같이 산책하자!'},
+    shore: {zh:'在这里钓鱼吗？', en:'Fish here?', ja:'ここで釣ってみる？', ko:'여기서 낚시할까?'},
+    ring: {zh:'要看他们打吗？', en:'Watch the fight?', ja:'戦いを見てみる？', ko:'싸우는 거 볼까?'},
+    npc: {zh:'去打个招呼吗？', en:'Shall we say hello?', ja:'あいさつしようか？', ko:'인사하러 갈까?'},
+    chat: {zh:'我们接下来玩什么？', en:'What should we play next?', ja:'次は何して遊ぶ？', ko:'다음엔 뭐 하고 놀까?'},
+};
+const CHAT_WORDS = {
+    greet: {zh:'你好', en:'hello', ja:'こんにちは', ko:'안녕'},
+    jump: {zh:'跳', en:'jump', ja:'ジャンプ', ko:'점프'},
+};
+const chatKey = value => normalizeWord(value).trim().replace(/[!?.。]+$/u,'').replace(/\s+/gu,' ');
+const chatIntents = new Map(['greet','jump','boss','quest','fish','learn_phrase','clap','hunt']
+    .flatMap(id => Object.values(CHAT[id]).map(text => [chatKey(text), id])));
+
+export function companionLine(id, lang, native) {
+    return peerLine(CHAT[id], lang, native);
+}
+
+function chatChip(intent, lang, native) {
+    const {text, hint} = companionLine(intent, lang, native);
+    return {label:text, hint, intent};
+}
+
+export function companionGreetings(lang, native) {
+    return [chatChip('greet', lang, native), chatChip('jump', lang, native)];
+}
+
+// A conversational match can be loose. Practice needs the complete displayed
+// target, and only the player's own single focus word is ever submitted.
+export function typedCompanionWord(text, lang) {
+    const key = chatKey(text);
+    const id = chatIntents.get(key);
+    return CHAT_WORDS[id] && key === chatKey(CHAT[id][lang]) ? CHAT_WORDS[id][lang] : null;
+}
+
 const INTENT_RULES = [
+    { id: 'greet', patterns: [/^(こんにちは|やっほー|안녕하세요|안녕)[！!。,.、?？\s]*$/u] },
+    { id: 'clap', patterns: [/^(すごい|ありがとう|잘했어|고마워)[！!。,.、\s]*$/u] },
     { id: 'learn_phrase', patterns: [/\bteach\b/i, /\benglish\b/i, /\bword\b/i, /\bphrase\b/i, /\bpractice\b/i, /\bspeak\b/i, /\bhow\s*do\s*(u|you)\s*say\b/i, /教我|英语|外语|短语|单词|练口语|怎么说/i] },
     { id: 'boss', patterns: [/\bboss\b/i, /\bexam\b/i, /\bstrongest\b/i, /\bshadow\s*exam\b/i, /\blife\s*scout\b/i, /打\s*boss|挑战\s*boss|主线\s*boss|强敌|最终考核|死亡侦察兵|生命侦察兵|要不要挑战/i] },
     { id: 'quest', patterns: [/\bquest\b/i, /\bmission\b/i, /\bmain\s*story\b/i, /\bstory\b/i, /\bnext\s*step\b/i, /主线|任务|接下来做什么|下一步|剧情|去哪交/i] },
@@ -59,10 +141,12 @@ const INTENT_RULES = [
     { id: 'greet', patterns: [/^\s*(hi|hello|hey|yo|sup|morning|evening)\b/i, /你好|嗨|哈喽|早上好|晚上好|在吗/i] },
 ];
 
-/** Classify natural free-text player input (English, Chinese, or Pinyin) into a conversational & co-op intent. */
+/** Prefer a whole authored phrase over loose conversational keywords. */
 export function parseCompanionIntent(text = '') {
     const raw = String(text || '').trim();
     if (!raw) return 'idle';
+    const exact = chatIntents.get(chatKey(raw));
+    if (exact) return exact;
     for (const rule of INTENT_RULES) {
         if (rule.patterns.some(re => re.test(raw))) return rule.id;
     }
@@ -83,7 +167,8 @@ export function extractPracticedWords(text = '', lang = 'en') {
 }
 
 /** Build a natural, human-like post-battle remark right when returning to the island together. */
-export function buildSquadGreeting({ partner, memory = {}, lang = 'en', won = true, questCtx = null }) {
+export function buildSquadGreeting({ partner, memory = {}, lang = 'en', native, won = true, questCtx = null }) {
+    if (lang === 'ja' || lang === 'ko') return companionLine(won ? 'won' : 'lost', lang, native);
     const monster = memory.lastMonsterName || '那只怪';
     const wins = memory.winsTogether || 0;
     const bossCn = questCtx?.bossName || '';
@@ -178,7 +263,11 @@ export function buildSquadGreeting({ partner, memory = {}, lang = 'en', won = tr
 }
 
 /** Natural kid-like quick reply bubbles shown inside the companion chat drawer. */
-export function companionQuickReplies(lang = 'en', questCtx = null) {
+export function companionQuickReplies(lang = 'en', questCtx = null, native) {
+    if (lang === 'ja' || lang === 'ko' || native === 'ja' || native === 'ko') {
+        return [questCtx?.bossName ? 'boss' : 'clap', questCtx?.questTitle ? 'quest' : 'hunt', 'fish', 'learn_phrase']
+            .map(id => chatChip(id, lang, native));
+    }
     const bossCn = questCtx?.bossName || '';
     const bossEn = questCtx?.bossEn || '';
     const questTitle = questCtx?.questTitle || '';
@@ -190,7 +279,7 @@ export function companionQuickReplies(lang = 'en', questCtx = null) {
             { label: '要不要去海边钓会儿鱼？', hint: 'wanna go fish?' },
             { label: '教我一句好玩的中文！', hint: 'teach me a fun phrase!' },
         );
-        if (!bossCn) list.push({ label: '一起跳两下哈哈', hint: 'jump with me haha' });
+        if (!bossCn) list.push(chatChip('clap', lang, native));
         if (!questTitle) list.push({ label: '再去打一只怪？', hint: 'another fight?' });
         return list.slice(0, 4);
     }
@@ -201,17 +290,26 @@ export function companionQuickReplies(lang = 'en', questCtx = null) {
         { label: 'Wanna go fish?', hint: '要不要去海边钓鱼？' },
         { label: 'How do you say that in English?', hint: '教我一句好玩的英语' },
     );
-    if (!bossEn) list.push({ label: 'Jump with me haha!', hint: '一起跳两下哈哈' });
+    if (!bossEn) list.push(chatChip('clap', lang, native));
     if (!questTitle) list.push({ label: 'Another fight?', hint: '再去打一场？' });
     return list.slice(0, 4);
 }
 
 /** Generate a natural, in-character kid-player bilingual reply + optional world co-op action. */
-export function generateCompanionReply({ partner, input = '', memory = {}, lang = 'en', rng = null, questCtx = null }) {
+export function generateCompanionReply({ partner, input = '', memory = {}, lang = 'en', native, rng = null, questCtx = null }) {
+    const intent = parseCompanionIntent(input);
+    if (intent === 'greet' || intent === 'jump' || lang === 'ja' || lang === 'ko'
+        || native === 'ja' || native === 'ko') {
+        const id = intent + 'Reply';
+        const action = ['greet','jump','clap','quest','boss','fish','hunt','explore'].includes(intent) ? intent : null;
+        return {
+            ...companionLine(CHAT[id] ? id : 'chat', lang, native), intent, action,
+            quickReplies: companionQuickReplies(lang, questCtx, native),
+        };
+    }
     const school = partner?.school || 'life';
     const persona = companionPersona(school);
     const vibe = assignPeerVibe(partner, hashSeed(`${partner?.id || 'p'}:chat`));
-    const intent = parseCompanionIntent(input);
     const pick = arr => arr[Math.floor((rng ? rng.float() : 0) * arr.length) % arr.length];
     const monster = memory.lastMonsterName || '那只怪';
     const wins = memory.winsTogether || 0;
@@ -309,14 +407,8 @@ export function generateCompanionReply({ partner, input = '', memory = {}, lang 
     }
 
     if (intent === 'fish') {
-        return make(
-            'ooh yes! lets walk to the water, bet i catch a bigger one haha',
-            '好呀好呀！去水边，赌一把谁先钓到大鱼哈哈',
-            '好呀！去水边钓鱼，看谁先钓到大鱼哈哈',
-            'ooh yes! lets go fish, bet i catch a big one haha',
-            'fish',
-            isZh ? ['钓鱼'] : ['fish', 'water'],
-        );
+        const {text, hint} = companionLine('fishReply', lang, native);
+        return make(text, hint, text, hint, 'fish', isZh ? ['钓鱼'] : ['fish', 'water']);
     }
     if (intent === 'hunt') {
         const huntTargetEn = nextEn !== monster ? nextEn : curEn;
@@ -334,16 +426,6 @@ export function generateCompanionReply({ partner, input = '', memory = {}, lang 
             `bet, lets go fight ${huntTargetEn}`,
             'hunt',
             isZh ? ['打怪'] : ['fight', 'find'],
-        );
-    }
-    if (intent === 'jump') {
-        return make(
-            'haha ok jump on three! 1 2 3!',
-            '哈哈行，数到三一起跳！一二三！',
-            '哈哈行，数到三一起跳！一二三！',
-            'haha ok jump on three! 1 2 3!',
-            'jump',
-            isZh ? ['一起跳'] : ['jump', 'three'],
         );
     }
     if (intent === 'clap') {
@@ -450,17 +532,6 @@ export function generateCompanionReply({ partner, input = '', memory = {}, lang 
             isZh ? ['哈哈'] : ['haha', 'fun'],
         );
     }
-    if (intent === 'greet') {
-        return make(
-            `yo! im ${partner?.name || 'here'}, where we going?`,
-            `嘿！我是${partner?.name || '你搭档'}，咱们往哪走？`,
-            `嘿！我是${partner?.name || '你搭档'}，咱们往哪走？`,
-            `yo! im ${partner?.name || 'here'}, where we going?`,
-            'clap',
-            isZh ? ['你好'] : ['hey', 'going'],
-        );
-    }
-
     // Natural kid-like casual replies (zero AI-assistant phrasing!)
     const fallbacks = [
         [
@@ -488,56 +559,26 @@ export function generateCompanionReply({ partner, input = '', memory = {}, lang 
     return make(enLine, enHint, enHint, enLine, null, []);
 }
 
-/** Ambient stroll commentary triggered naturally while walking past real island landmarks together. */
-export function pickAmbientStrollLine({ partner, cue = 'idle', lang = 'en', rng = null, questCtx = null }) {
-    const pick = arr => arr[Math.floor((rng ? rng.float() : 0) * arr.length) % arr.length];
-    const bossEn = questCtx?.bossEn || '';
-    const bossCn = questCtx?.bossName || '';
-    const curEn = questCtx?.currentMonsterEn || '';
-    const curCn = questCtx?.currentMonsterName || '';
-    const bank = {
-        shore: [
-            ['ooh water looks clear, wanna fish for a bit?', '哇水好清，要不要钓会儿鱼？'],
-            ['bet theres a huge fish right there', '我赌那边水里肯定有大鱼'],
-        ],
-        ring: [
-            ['oh someone is fighting in that ring, wanna watch?', '哎前面有人在打架，过去看看？'],
-            ['wanna jump into that ring or keep walking?', '要踩进那个法阵还是继续逛？'],
-            ...(curEn ? [[`hey thats ${curEn} in there, wanna jump in?`, `里面正好在打${curCn}耶，要进去吗？`]] : []),
-        ],
-        monster: [
-            ['careful monster right there, wanna take it?', '小心前面有怪，要上吗？'],
-            ...(bossEn
-                ? [[`wait wanna go try ${bossEn} together?`, `等等，要不要一起去试试打${bossCn}？`]]
-                : [['wanna jump that monster ahead?', '要不要一起把前面那只怪打了？']]),
-        ],
-        npc: [
-            ...(questCtx?.targetNpc?.name
-                ? [[`oh ${questCtx.targetNpc.name} is right there, gotta talk to him?`, `哎${questCtx.targetNpc.name}就在前面，要过去对话吗？`]]
-                : [['wonder what that npc says', '不知道那个居民会说啥']]),
-        ],
-        quest_boss: [
-            [
-                bossEn ? `hey kinda wanna try ${bossEn}, u down?` : 'hey wanna try the boss?',
-                bossCn ? `嘿有点想去试试打${bossCn}，你敢吗？` : '嘿要不要去试试打大怪？',
-            ],
-            [
-                curEn ? `u still need ${curEn} right? wanna go?` : 'what are we doing next?',
-                curCn ? `你好像还要打${curCn}吧？去不去？` : '咱们接下来去哪呀？',
-            ],
-        ],
-        idle: [
-            ['kinda nice just walking around here tbh', '在这岛上瞎逛还挺舒服的'],
-            ...(bossEn
-                ? [[`think we can beat ${bossEn} right now?`, `你觉得咱俩现在打得过${bossCn}吗？`]]
-                : [['my dragon keeps staring at yours haha', '我宠物老盯着你的看哈哈']]),
-        ],
-    };
-    const [enText, enHint] = pick(bank[cue] || bank.idle);
-    if (lang === 'zh') {
-        return { text: enHint, hint: enText, voiceLocale: 'zh-CN' };
+// Pick the meaning once, then read both sides of the same invitation.
+// A nearby ring need not contain the monster from the tracked quest.
+const STROLL_LINES = {
+    shore: [CHAT.shore, {zh:'水里有大鱼吗？', en:'Any big fish here?', ja:'大きな魚、いるかな？', ko:'여기 큰 물고기가 있을까?'}],
+    ring: [CHAT.ring, {zh:'一起去看看？', en:'Want to go watch?', ja:'一緒に見に行く？', ko:'같이 보러 갈까?'}],
+    monster: [
+        {zh:'小心，前面有怪！', en:'Look out! A monster!', ja:'気をつけて！敵だよ！', ko:'조심해! 몬스터야!'},
+        {zh:'一起打这只怪吗？', en:'Fight this monster together?', ja:'一緒にこの敵を倒す？', ko:'이 몬스터 같이 잡을까?'},
+    ],
+    npc: [CHAT.npc, {zh:'去听听看？', en:'Want to hear what they say?', ja:'話を聞いてみる？', ko:'무슨 얘기인지 들어 볼까?'}],
+    quest_boss: [CHAT.boss],
+    idle: [CHAT.chat, {zh:'一起散步真好！', en:'I like walking with you!', ja:'一緒に歩くと楽しいね！', ko:'같이 걸으니 좋다!'}],
+};
+
+export function pickAmbientStrollLine({ cue = 'idle', lang = 'en', native, rng = null, questCtx = null, translate }) {
+    if (cue === 'quest_boss' && questCtx?.bossName) {
+        return buildQuestAwarePeerLine({slot:'boss_invite', lang, native, rng, questCtx, translate});
     }
-    return { text: enText, hint: enHint, voiceLocale: 'en-US' };
+    const lines = STROLL_LINES[cue] || STROLL_LINES.idle;
+    return peerLine(lines[Math.floor((rng?.float() ?? 0) * lines.length)], lang, native);
 }
 
 /** Locate the nearest reachable island activity target ('boss' | 'quest' | 'hunt' | 'fish' | 'explore') for the squad. */

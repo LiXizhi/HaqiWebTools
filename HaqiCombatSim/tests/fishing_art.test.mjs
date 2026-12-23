@@ -13,3 +13,23 @@ test('large fish actually draw a larger icon and stay inside portrait and landsc
         s.reduced=true;drawFishingScene(context,s,assets);assert.equal(draws[1][4],large.size);
     }
 });
+
+test('结伴收鱼时为两个人留出空间，小屏鱼图和上方文字分开',()=>{
+    for(const [width,height] of [[320,568],[390,844],[568,320],[844,390]]){
+        const compact=height<520;
+        for(const sign of [1,-1]){
+            const hero={x:width/2,y:height*.43};
+            const s={...scene(18000,compact),width,height,hero,companionSide:sign};
+            const layout=fishingCatchLayout(s),half=layout.size/2;
+            assert.ok(layout.x-half>0&&layout.x+half<width);
+            assert.ok(layout.y-half>=(compact?70:156)&&layout.y+half<height);
+            assert.ok(Math.abs(layout.x-hero.x)>half+32);
+            if(!compact){
+                assert.equal(Math.sign(layout.x-hero.x),-sign);
+                assert.ok(layout.labelY+42<layout.y-half);
+            }else{
+                assert.ok(Math.abs(layout.x-(hero.x+sign*122))>half+22);
+            }
+        }
+    }
+});

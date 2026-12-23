@@ -9,7 +9,7 @@ const texts=Object.fromEntries(['en','zh','ja','ko'].map(language=>[language,fs.
 const indexes=Object.fromEntries(Object.entries(texts).map(([language,text])=>[language,buildWordIndex(parseWordLexicon(text,language))]));
 
 test('all languages share exactly the Chinese key list and index explicit forms',()=>{
- assert.equal(indexes.zh.data.keys.length,2068); // 2012 existing + 44 L1 + 9 corrected senses + 3 forest object keys.
+ assert.equal(indexes.zh.data.keys.length,2070); // 2012 existing + 44 L1 + 9 corrected senses + 3 forest objects + 2 directions.
  assert.ok(texts.zh.trim().split(/\r?\n/).every(line=>/^\p{Script=Han}+(?:,\p{Script=Han}+)*$/u.test(line)));
  for(const index of Object.values(indexes)){assert.deepEqual(new Set(index.data.keys),new Set(indexes.zh.data.keys));for(const row of index.entries.values()){assert.ok(row.meaning.trim());assert.ok(row.senses.length);for(const sense of row.senses)assert.ok(index.senses.get(sense).has(row.id));}}
  const files=localePackageFiles(new URL('../data/adventure/locale/',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1'));
@@ -142,4 +142,32 @@ test('tree shows only each line first word while every form still matches and sa
   assert.equal(matchWordText(index,alias).length,1);
   if(language!=='zh')assert.equal(canonicalWord(index,alias),primary);
  }
+});
+
+test('岸边回答「歇会儿」时，日语和韩语的邀请形识别为已有的休息词条',()=>{
+ for(const [language,text,lemma] of [['ja','休もう。','休む'],['ko','쉬자.','쉬다']]){
+  const index=indexes[language];
+  assert.deepEqual(matchWordText(index,text).map(row=>row.id),[canonicalWord(index,lemma)]);
+ }
+});
+
+test('提竿的四种方向按相同中文词义对应，各语言各有独立词条',()=>{
+ const directions=[
+  ['向上','Up','上','위'],['右边','Right','右','오른쪽'],
+  ['向下','Down','下','아래'],['左边','Left','左','왼쪽'],
+ ];
+ for(const [i,lang] of ['zh','en','ja','ko'].entries()){
+  const ids=new Set();
+  for(const row of directions){
+   const word=row[i];
+   const [match]=matchWordText(indexes[lang],word+'!');
+   assert.equal(match.text,word);
+   ids.add(match.id);
+   assert.ok(indexes[lang].entries.get(match.id).senses.includes('zh:'+row[0]));
+  }
+  assert.equal(ids.size,4);
+ }
+ assert.equal(canonicalWord(indexes.en,'Up'),'up');
+ assert.equal(canonicalWord(indexes.en,'improvements'),'improvement');
+ assert.ok(!indexes.en.entries.get('up').senses.includes('zh:改进'));
 });

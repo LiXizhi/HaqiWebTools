@@ -39,19 +39,24 @@ import {
     resolvePlayerQuestContext,
     selectQuestAlignedRingAnchors,
 } from '../open_ring_quest_core.js';
-import { selectComplementaryAlly, shouldTriggerMidBattleJoin, diagnoseAllyPlay } from '../open_ring_ai_core.js';
-import { tr } from '../locale_runtime.js';
-import { OPEN_RING_COMMANDS, parseOpenRingCommand, pickRingLine, resolveOpenRingLanguage, ringCommandHint, spokenCommandWord } from '../open_ring_dialogue_core.js';
+import { ambientCastTag, selectComplementaryAlly, shouldTriggerMidBattleJoin, diagnoseAllyPlay, isSingleTargetShield, requestedShieldIndex } from '../open_ring_ai_core.js';
+import { wordLanguage } from '../word_lexicon_core.js';
+import { textFor } from '../locale.js';
+import { fill, tr } from '../locale_runtime.js';
+import { OPEN_RING_COMMANDS, parseOpenRingCommand, pickRingLine, translateAmbientCast, resolveOpenRingLanguage, ringCommandHint, spokenCommandWord } from '../open_ring_dialogue_core.js';
 import {
     buildSquadGreeting,
     companionPersona,
+    companionGreetings,
+    companionLine,
+    typedCompanionWord,
     companionQuickReplies,
     findNearestWorldActivity,
     generateCompanionReply,
     pickAmbientStrollLine,
 } from '../open_ring_companion_core.js';
 import { OPEN_RING_SHOWCASE_CARDS, cardChantFor, ringPartnerOpening } from '../open_ring_cards_core.js';
-import { buildPlazaWelcomeInvite, pickPlazaDuoBanter, pickPlazaSoloLine } from '../open_ring_playground_core.js';
+import { plazaQuestReply, buildPlazaWelcomeInvite, pickPlazaDuoBanter, pickPlazaSoloLine } from '../open_ring_playground_core.js';
 import {
     assignWorldPlayerRole,
     computeSafeDispersalSpots,
@@ -82,6 +87,7 @@ export function createOpenRingController({
     let dialogueBank = null;
     let dialogueLoading = null;
     let currentWorldRef = null;
+    let plazaTarget, plazaNative;
     let plazaCrowdSeededWorld = null;
     let ambientRings = [];
     let clearedSpots = [];
@@ -89,6 +95,8 @@ export function createOpenRingController({
     let worldBubbles = [];
     let recentLineIds = [];
     let spectatedRingId = null;
+    let cheerReplyTimer = null;
+    let pendingHelpReply = null;
     let walkInCooldownUntil = 0;
     const crossedDuringActivity = new WeakSet();
     let pendingSquadIntent = null;
@@ -154,6 +162,14 @@ export function createOpenRingController({
 
     function langInfo() {
         return resolveOpenRingLanguage(getContext().save);
+    }
+
+    function nativeLanguage() {
+        return wordLanguage(String(getContext().save?.languageLearning?.native || '').toLowerCase());
+    }
+
+    function questLine(options) {
+        return buildQuestAwarePeerLine({...options, native:nativeLanguage(), translate:textFor});
     }
 
     function currentQuestCtx() {
@@ -262,16 +278,22 @@ export function createOpenRingController({
         return { profile, actor, list };
     }
 
-    function pushWorldBubbleForPartner(partner, line, durationMs = 4400) {
+    function pushWorldBubbleForPartner(partner, line, durationMs = 4400, {
+        stroll = false, companionCue, now = performance.now(),
+    } = {}) {
         if (!partner || !line?.text) return;
         const ctx = getContext();
         const actor = (islandSocial?.()?.actors || []).find(a => a.profile.id === partner.id);
         const x = actor ? actor.position.x : (ctx.save?.position?.x || 0) + 52;
         const y = actor ? actor.position.y : (ctx.save?.position?.y || 0) - 6;
-        const now = performance.now();
         worldBubbles = worldBubbles.filter(b => (b.actorId || b.partnerId) !== partner.id);
         delayedPlazaBubbles = delayedPlazaBubbles.filter(item => item.actorId !== partner.id);
         worldBubbles.push({
+            speakerName: stroll || companionCue ? partner.name : undefined,
+            plazaChatter: stroll,
+            companionCue,
+            pairedJump: line.action === 'jump',
+            farewell: line.action === 'leave',
             actorId: partner.id,
             partnerId: partner.id,
             x,
@@ -284,7 +306,7 @@ export function createOpenRingController({
     }
 
     function appendCompanionMessage(entry) {
-        squadMemory.messages.push({ id: ++messageSeq, at: Date.now(), ...entry });
+        squadMemory.messages.push({ id: ++messageSeq, at: Date.now(), lang: langInfo().lang, ...entry });
         while (squadMemory.messages.length > 16) squadMemory.messages.shift();
     }
 
@@ -405,25 +427,19 @@ export function createOpenRingController({
             aheadMonsterName: monster.name,
             aheadMonsterEn: ringEnName,
         };
-        const opening = buildQuestAwarePeerLine({
+        const opening = questLine({
             slot: 'early_ring',
             pace: role === 'ahead' || role === 'boss' ? 'ahead' : 'same',
             vibe: assignPeerVibe(chosenProfiles[0], save.seed || 1),
             questCtx: ringQuestCtx,
             lang: langInfo().lang,
             rng,
-        }) || pickRingLine(dialogueBank, {
-            slot: 'ambient_cast',
-            school: chosenProfiles[0].school,
-            lang: langInfo().lang,
-            recentIds: recentLineIds,
-            antiRepeatWindow: p.antiRepeatWindow,
-            rng,
         });
         if (opening) {
             ring.bubbles.push({
                 unitId: partySpecs[0].id,
                 school: chosenProfiles[0].school,
+                ambientOpening: true,
                 text: opening.text,
                 hint: opening.hint,
                 until: now + 4600,
@@ -432,13 +448,41 @@ export function createOpenRingController({
         return ring;
     }
 
+    function syncPlazaLanguage(learning) {
+        if (plazaTarget === learning?.target && plazaNative === learning?.native) return;
+        plazaTarget = learning?.target;
+        plazaNative = learning?.native;
+        // Discard old incidental chatter as a pair. Preserve the action
+        // currently on screen, including its speaker and original deadline.
+        delayedPlazaBubbles = [];
+        worldBubbles = worldBubbles.filter(b => !b.plazaChatter);
+        const {lang} = langInfo();
+        const native = nativeLanguage();
+        const refreshCompanion = bubble => {
+            if (!bubble.companionCue) return;
+            const {text, hint} = companionLine(bubble.companionCue, lang, native);
+            Object.assign(bubble, {text, hint});
+        };
+        worldBubbles.forEach(refreshCompanion);
+        for (const ring of ambientRings) {
+            ring.bubbles = ring.bubbles.filter(b => !b.ambientOpening);
+            for (const bubble of ring.bubbles) {
+                if (!bubble.ambientCast) { refreshCompanion(bubble); continue; }
+                const line = translateAmbientCast(dialogueBank, bubble.cue, lang, native)
+                    || companionLine('ambient_cast', lang, native);
+                bubble.text = line.text;
+                bubble.hint = line.hint;
+            }
+        }
+    }
+
     function syncAmbientRings(now) {
         const ctx = getContext();
         const { world, save, stage } = ctx;
         const p = params();
         if (!p.enabled || !world || !save || !openRingSupportsWorld(world, { localDuo: localPlay?.()?.active })) {
             ambientRings = [];
-            spectatedRingId = null;
+            setSpectatedRingId(null);
             return;
         }
         const role = JSON.stringify([ctx.roleStore?.owner, ctx.roleStore?.catalog?.activeId, save.seed]);
@@ -448,8 +492,7 @@ export function createOpenRingController({
             homePlan = null;
             openingPlan = null;
             companionChatOpen = false;
-            clearTimeout(companionReplyTimer);
-            companionTyping = null;
+            cancelCompanionReply();
             Object.assign(squadMemory,{lastPartnerId:null,messages:[],winsTogether:0,battlesTogether:0,lastMonsterName:''});
         }
         if (currentWorldRef !== world) {
@@ -460,13 +503,14 @@ export function createOpenRingController({
             peerRoutines.clear();
             worldBubbles = [];
             delayedPlazaBubbles = [];
-            spectatedRingId = null;
+            setSpectatedRingId(null);
             welcomeInvite = null;
             welcomeDismissed = false;
             worldEnteredAt = now;
             lastPlazaBanterAt = now;
             nextPlazaBanterAt = now + 1800;
         }
+        syncPlazaLanguage(save.languageLearning);
         void ensureDialogueBank();
 
         const squadIds = new Set(activeFollowingProfiles().map(prof => prof.id));
@@ -481,7 +525,21 @@ export function createOpenRingController({
             if ((ring.socialIds || []).some(id => squadIds.has(id))) return false;
             const liveEnc = world.encounters?.find(e => e.id === ring.encounterId);
             if (!ringEligibleEncounter(save, liveEnc, Date.now())) return false;
-            if (ring.finishedAt && now - ring.finishedAt >= fadeMs) {
+            ring.bubbles = ring.bubbles.filter(b => now < b.until);
+            if (!ring.finishedAt) return true;
+
+            // A winning play can finish before the thank-you even starts.
+            // Keep the selected play, its close button and camera together
+            // until that reply expires. Leaving still clears the exchange.
+            if (ring.help?.choice) {
+                const queued = pendingHelpReply?.ring === ring && now < pendingHelpReply.bubble.until;
+                if (!queued && !ring.bubbles.some(b => b.helpReply)) ring.help = null;
+            }
+            if (now - ring.finishedAt < fadeMs) return true;
+            // Start the usual cooldown even while the spectator is reading.
+            if (!ring.coolingDown) {
+                ring.coolingDown = true;
+                if (ring.plaza) recordRecentEncounter(ring.encounterId);
                 clearedSpots.push({
                     zone: world.zone,
                     x: ring.x,
@@ -490,15 +548,20 @@ export function createOpenRingController({
                     radius: 360,
                     until: now + respawnMs,
                 });
-                return false;
             }
-            return true;
+            return !!ring.help?.choice;
         });
 
         const maxRings = p.ambientMaxPerZone || OPEN_RING_DEFAULTS.ambientMaxPerZone;
         if (ambientRings.length >= maxRings) return;
-        const pool = ambientRingPool(squadIds);
+        let pool = ambientRingPool(squadIds);
         if (!pool.length) return;
+        // Several rings can spawn in one tick. A second ring must not draft
+        // the same pair and keep them busy after the plaza match finishes.
+        function addAmbientRing(ring) {
+            ambientRings.push(ring);
+            pool = pool.filter(profile => !ring.socialIds.includes(profile.id));
+        }
 
         const eligibleEncounters = (world.encounters || []).filter(e =>
             ringEligibleEncounter(save, e, Date.now())
@@ -519,15 +582,25 @@ export function createOpenRingController({
         ) {
             const rawSpot = { x: 1740, y: 1965 };
             const spot = walkable(world, rawSpot.x, rawSpot.y) ? rawSpot : (nearestWalkable(world, rawSpot.x, rawSpot.y) || rawSpot);
-            if (!isRingSpotCoolingDown(clearedSpots, { zone: world.zone, x: spot.x, y: spot.y }, now)) {
-                const baseEnc = pickCampPlazaQuestEncounter(eligibleEncounters, questCtx, recentAmbientEncounterIds);
-                if (baseEnc && !ambientRings.some(r => r.encounterId === baseEnc.id)) {
+            if (isRingSpotCoolingDown(clearedSpots, { zone: world.zone, x: spot.x, y: spot.y }, now)) {
+                // While the spectator waits here, don't give the last slot to
+                // a distant encounter that won't advance outside the view.
+                if (distance(spot, save.position) <= p.spectateRadius) return;
+            } else {
+                const available = eligibleEncounters.filter(e => !ambientRings.some(r => r.encounterId === e.id));
+                const baseEnc = pickCampPlazaQuestEncounter(available, questCtx, recentAmbientEncounterIds);
+                if (baseEnc) {
                     const plazaEnc = { ...baseEnc, x: spot.x, y: spot.y };
                     const role = baseEnc.id === questCtx?.bossEncounter?.id
                         ? 'boss'
                         : (baseEnc.id === questCtx?.aheadEncounter?.id ? 'ahead' : 'current');
                     const plazaRing = buildAmbientRing(world, save, plazaEnc, pool, now, ambientRings.length, { questCtx, role });
-                    if (plazaRing) ambientRings.push(plazaRing);
+                    if (plazaRing) {
+                        plazaRing.plaza = true;
+                        // A ring appearing under a stationary player isn't a walk-in.
+                        if (openRingProximity(plazaRing, save.position, p) === 'inside') crossedDuringActivity.add(plazaRing);
+                        addAmbientRing(plazaRing);
+                    }
                 }
             }
         }
@@ -545,20 +618,22 @@ export function createOpenRingController({
             },
         );
         for (const { enc, role } of anchors) {
-            if (ambientRings.length >= maxRings) break;
+            if (!pool.length || ambientRings.length >= maxRings) break;
             if (ambientRings.some(r => r.encounterId === enc.id)) continue;
             const ring = buildAmbientRing(world, save, enc, pool, now, ambientRings.length, { questCtx, role });
-            if (ring) ambientRings.push(ring);
+            if (ring) addAmbientRing(ring);
         }
     }
 
     function stepAmbientAnimation(ring, now) {
         const a = ring.animation;
         if (!a) return null;
+        // The player can close this result and choose the next hand during playback.
+        const assisted = a.help && a.help === ring.help;
         const e = a.events[a.index];
         if (!e) {
             ring.animation = null;
-            if (a.helped) ring.help=null;
+            if (assisted && !ring.battle.finished) ring.help = null;
             ring.nextStepAt = now + 1100;
             if (ring.battle.finished && !ring.finishedAt) ring.finishedAt = now;
             return null;
@@ -587,14 +662,14 @@ export function createOpenRingController({
                         lastSpectatorReactAt = now;
                         const cheer = pickPlazaSoloLine({
                             crowd: true,
-                            lang: langInfo().lang,
+                            lang: langInfo().lang, native: nativeLanguage(),
                             recentIds: plazaRecentIds,
                             rng: ring.rng,
                         });
                         if (cheer) {
                             worldBubbles = worldBubbles.filter(b => (b.actorId || b.partnerId) !== watcher.profile.id);
                             worldBubbles.push({
-                                actorId: watcher.profile.id,
+                                plazaChatter: true, actorId: watcher.profile.id,
                                 speakerName: watcher.profile.name,
                                 x: watcher.position.x,
                                 y: watcher.position.y,
@@ -611,23 +686,37 @@ export function createOpenRingController({
                 const u = ring.battle.unitsById[e.target];
                 if (u) a.hp[e.target] = Math.min(u.maxHp, Number.isFinite(e.hp) ? e.hp : (a.hp[e.target] ?? 0) + e.amount);
             }
-            if (a.helped && e.caster===ring.battle.sides.near[0].id && ['cast','fizzle'].includes(e.type)) {
-                const failed=e.type==='fizzle';
-                const reply=failed?['Almost!','差一点！下次再来。']:['Good call!','听你的，'+(getContext().assets.dataset.cards[e.card].name||'出手')+'！'];
-                const [text,hint]=langInfo().lang==='zh'?reply.reverse():reply;
-                ring.bubbles=[{unitId:e.caster,school:ring.battle.sides.near[0].school,text,hint,until:now+3200}];
-            } else if (e.type === 'cast' && ring.battle.unitsById[e.caster]?.side === 'near' && dialogueBank) {
+            if (assisted && e.caster===ring.battle.sides.near[0].id && e.sourceType!=='reflection' && ['cast','fizzle'].includes(e.type)) {
+                const { lang } = langInfo();
+                const { speaker, text, hint } = helpResponse(ring, e, lang);
+                // Even a second speaker waits for the leader's answer.
+                const cheer = ring.bubbles.find(b => b.cheerReply && b.unitId === e.caster);
+                const bubble = {
+                    unitId: speaker.id, school: speaker.school,
+                    helpReply: true, text, hint, until: (cheer?.until ?? now) + 3200,
+                };
+                if (cheer) pendingHelpReply = { ring, lang, native: nativeLanguage(), bubble, showAt: cheer.until };
+                else ring.bubbles = [bubble];
+            } else if (e.type === 'cast' && ring.battle.unitsById[e.caster]?.side === 'near') {
                 const caster = ring.battle.unitsById[e.caster];
+                const { lang } = langInfo();
+                const native = nativeLanguage();
                 const line = pickRingLine(dialogueBank, {
                     slot: 'ambient_cast',
-                    school: caster.school,
-                    lang: langInfo().lang,
+                    tag: ambientCastTag(ring.battle, e.card),
+                    school: ring.battle.resolved.cards[e.card]?.spellSchool || caster.school,
+                    lang, native,
                     recentIds: recentLineIds,
                     antiRepeatWindow: params().antiRepeatWindow,
                     rng: ring.rng,
-                });
-                if (line) {
-                    ring.bubbles = [{ unitId: caster.id, school: caster.school, text: line.text, hint: line.hint, until: now + 3400 }];
+                }) || companionLine('ambient_cast', lang, native);
+                // A cast can land just after a spectator receives an answer.
+                // Keep that reply until its regular expiry in tick().
+                if (!ring.bubbles.some(b => b.cheerReply || b.helpReply)) {
+                    ring.bubbles = [{
+                        unitId: caster.id, school: caster.school, ambientCast: true, cue: line.cue,
+                        text: line.text, hint: line.hint, until: now + 3400,
+                    }];
                 }
             }
         }
@@ -723,6 +812,27 @@ export function createOpenRingController({
         else if (ring.help) offerLeadHand(ring,now);
     }
 
+    function helpResponse(ring, event, lang) {
+        const { battle, animation } = ring;
+        const { choice } = animation.help;
+        // The round has already resolved. Check its actual ward application,
+        // not the original suggestion or the target's end-of-round inventory.
+        const recipient = battle.unitsById[event.target];
+        if (event.type === 'cast' && event.card === choice.key && event.target === choice.targetId
+            && recipient?.side === 'near' && isSingleTargetShield(battle, event.card)
+            && animation.events.some(e => e.sourceType === 'ward' && e.caster === event.caster
+                && e.target === event.target && e.card === event.card)) {
+            return {speaker:recipient, ...companionLine('shieldThanks', lang, nativeLanguage())};
+        }
+        const line = companionLine(event.type === 'fizzle' ? 'helpMiss' : 'helpPick', lang, nativeLanguage());
+        const name = getContext().assets.dataset.cards[event.card]?.name || '出手';
+        return {
+            speaker:battle.sides.near[0],
+            text:line.text.replace('{card}', name),
+            hint:line.hint.replace('{card}', name),
+        };
+    }
+
     // One play in the ongoing AI exhibition. Keep its HP, RNG, turn and AI fallback.
     function offerLeadHand(ring,now) {
         const lead=ring.battle.sides.near[0];
@@ -732,7 +842,7 @@ export function createOpenRingController({
             ring.help=null;
             return;
         }
-        ring.help={options,turn:ring.battle.turn};
+        ring.help={options,turn:ring.battle.turn,shieldIndex:requestedShieldIndex(ring.battle,options)};
         if (ring.picking) {
             ring.picking.resolveAt=now+14000;
             ring.picking.cards=ring.picking.cards.filter(c=>c.unitId!==lead.id);
@@ -789,8 +899,9 @@ export function createOpenRingController({
             ring.finishedAt = now;
             return;
         }
+        if (ring.battle.finished) ring.joinable = false;
         ring.animation = {
-            helped:!!ring.help?.choice,
+            help: ring.help?.choice ? ring.help : null,
             events: withBattlePointer(
                 playback.events.map(e => ({
                     ...e,
@@ -820,7 +931,6 @@ export function createOpenRingController({
 
         // Update active ambient rings when visible or nearby
         for (const ring of ambientRings) {
-            ring.bubbles = ring.bubbles.filter(b => now < b.until);
             const nearView = !view || (
                 ring.x + ring.rx + 200 >= view.x
                 && ring.x - ring.rx - 200 <= view.x + view.w
@@ -1101,7 +1211,7 @@ export function createOpenRingController({
                     if (actor && ctx.stage === 'world') {
                         worldBubbles = worldBubbles.filter(b => b.actorId !== item.actorId);
                         worldBubbles.push({
-                            actorId: item.actorId,
+                            plazaChatter: true, actorId: item.actorId,
                             speakerName: item.speakerName,
                             x: actor.position.x,
                             y: actor.position.y,
@@ -1146,7 +1256,7 @@ export function createOpenRingController({
                 const dist = Math.hypot(ctx.save.position.x - ring.x, ctx.save.position.y - ring.y);
                 if (prox === 'inside' && ring.joinable && now >= walkInCooldownUntil) {
                     walkInCooldownUntil = now + 2200;
-                    spectatedRingId = null;
+                    setSpectatedRingId(null);
                     onEnterAmbientRing?.(ring);
                     return;
                 }
@@ -1157,12 +1267,23 @@ export function createOpenRingController({
             }
             const nextId = closestSpectate?.id || null;
             if (nextId !== spectatedRingId) {
-                spectatedRingId = nextId;
+                setSpectatedRingId(nextId);
                 onStateChange?.();
             }
         } else if (spectatedRingId) {
-            spectatedRingId = null;
+            setSpectatedRingId(null);
             onStateChange?.();
+        }
+
+        // Resolve after proximity checks so leaving on this frame cancels the reply.
+        if (pendingHelpReply) {
+            const { ring, lang, native, bubble, showAt } = pendingHelpReply;
+            if (ring !== spectatedRing() || lang !== langInfo().lang || native !== nativeLanguage() || now >= bubble.until) {
+                pendingHelpReply = null;
+            } else if (now >= showAt) {
+                ring.bubbles = [bubble];
+                pendingHelpReply = null;
+            }
         }
 
         // Trigger proactive Round 1 / crisis AI drop-in during player's open-ring pick phase
@@ -1190,9 +1311,11 @@ export function createOpenRingController({
         ) {
             const inRingIds = new Set(ambientRings.flatMap(r => r.socialIds || []));
             const activeBubbleIds = new Set(worldBubbles.map(b => b.actorId || b.partnerId).filter(Boolean));
+            const { lang } = langInfo();
+            const native = nativeLanguage();
             const strollers = liveSocialActors.filter(a => {
                 if (!a?.profile?.id || inRingIds.has(a.profile.id) || activeBubbleIds.has(a.profile.id)) return false;
-                if (companionChatOpen && a.inParty) return false;
+                if (a.inParty && (spectatedRingId || companionChatOpen || lang === 'ja' || lang === 'ko')) return false;
                 // Keep truly AFK players quiet instead of spamming chat while AFK
                 const rt = peerRoutines.get(a.profile.id);
                 if (rt?.atAfkSpot && !a.inParty) return false;
@@ -1204,7 +1327,6 @@ export function createOpenRingController({
             });
             if (strollers.length) {
                 lastPlazaBanterAt = now;
-                const { lang } = langInfo();
                 const rng = createRng(hashSeed(`${ctx.save.seed || 1}:plaza:${Math.floor(now / 1000)}:${strollers.length}`));
                 // Irregular human pause (4.6s - 8.4s) so chatter never feels like a bot timer
                 nextPlazaBanterAt = now + 4600 + rng.int(0, 3800);
@@ -1227,66 +1349,39 @@ export function createOpenRingController({
                     secondActor.wait = Math.max(secondActor.wait || 0, 3.6);
                     const replyDelay = 1550 + rng.int(0, 850);
                     const questCtx = currentQuestCtx();
-                    if (questCtx && rng.float() < 0.5) {
-                        const firstPace = assignPeerQuestPace(firstActor.profile, ctx.save.seed || 1);
-                        const firstVibe = assignPeerVibe(firstActor.profile, ctx.save.seed || 1);
-                        const secondPace = assignPeerQuestPace(secondActor.profile, ctx.save.seed || 1);
-                        const firstLine = buildQuestAwarePeerLine({
-                            slot: firstPace === 'ahead' ? 'boss_invite' : 'plaza',
-                            pace: firstPace,
-                            vibe: firstVibe,
-                            questCtx,
-                            lang,
-                            rng,
+                    let first, second;
+                    const aboutQuest = questCtx && rng.float() < 0.5;
+                    if (aboutQuest) {
+                        const pace = assignPeerQuestPace(firstActor.profile, ctx.save.seed || 1);
+                        first = questLine({
+                            slot: pace === 'ahead' ? 'boss_invite' : 'plaza',
+                            pace,
+                            vibe: assignPeerVibe(firstActor.profile, ctx.save.seed || 1),
+                            questCtx, lang, rng,
                         });
-                        const secondLine = lang === 'zh'
-                            ? (secondPace === 'behind'
-                                ? { text: '等等我，我也还没打完那个呢', hint: 'wait for me, i still need that too' }
-                                : { text: '行呀，一起去打比较快', hint: 'sure, way faster with two' })
-                            : (secondPace === 'behind'
-                                ? { text: 'wait up, i still need that one too', hint: '等等我，我也还没打完那个' }
-                                : { text: 'bet, im in if u go', hint: '行呀，你去的话算我一个' });
-                        worldBubbles.push({
-                            actorId: firstActor.profile.id,
-                            speakerName: firstActor.profile.name,
-                            x: firstActor.position.x,
-                            y: firstActor.position.y,
-                            school: firstActor.profile.school,
-                            text: firstLine.text,
-                            hint: firstLine.hint,
-                            until: now + 4400,
-                        });
-                        delayedPlazaBubbles.push({
-                            actorId: secondActor.profile.id,
-                            speakerName: secondActor.profile.name,
-                            school: secondActor.profile.school,
-                            text: secondLine.text,
-                            hint: secondLine.hint,
-                            showAt: now + replyDelay,
-                            durationMs: 4200,
-                        });
+                        second = plazaQuestReply(assignPeerQuestPace(secondActor.profile, ctx.save.seed || 1), lang, native);
                     } else {
-                        const duo = pickPlazaDuoBanter({ lang, recentIds: plazaRecentIds, rng });
-                        worldBubbles.push({
-                            actorId: firstActor.profile.id,
-                            speakerName: firstActor.profile.name,
-                            x: firstActor.position.x,
-                            y: firstActor.position.y,
-                            school: firstActor.profile.school,
-                            text: duo.first.text,
-                            hint: duo.first.hint,
-                            until: now + 4300,
-                        });
-                        delayedPlazaBubbles.push({
-                            actorId: secondActor.profile.id,
-                            speakerName: secondActor.profile.name,
-                            school: secondActor.profile.school,
-                            text: duo.second.text,
-                            hint: duo.second.hint,
-                            showAt: now + replyDelay,
-                            durationMs: 4200,
-                        });
+                        ({first, second} = pickPlazaDuoBanter({lang, native, recentIds:plazaRecentIds, rng}));
                     }
+                    worldBubbles.push({
+                        plazaChatter: true, actorId: firstActor.profile.id,
+                        speakerName: firstActor.profile.name,
+                        x: firstActor.position.x,
+                        y: firstActor.position.y,
+                        school: firstActor.profile.school,
+                        text: first.text,
+                        hint: first.hint,
+                        until: now + (aboutQuest ? 4400 : 4300),
+                    });
+                    delayedPlazaBubbles.push({
+                        actorId: secondActor.profile.id,
+                        speakerName: secondActor.profile.name,
+                        school: secondActor.profile.school,
+                        text: second.text,
+                        hint: second.hint,
+                        showAt: now + replyDelay,
+                        durationMs: 4200,
+                    });
                 } else {
                     const speaker = strollers[Math.floor(rng.float() * strollers.length) % strollers.length];
                     const nearRing = ambientRings.some(r => !r.battle?.finished && distance(speaker.position, r) <= 340);
@@ -1294,7 +1389,7 @@ export function createOpenRingController({
                     const pace = assignPeerQuestPace(speaker.profile, ctx.save.seed || 1);
                     const vibe = assignPeerVibe(speaker.profile, ctx.save.seed || 1);
                     const line = (questCtx && rng.float() < 0.58)
-                        ? buildQuestAwarePeerLine({
+                        ? questLine({
                             slot: pace === 'ahead' && rng.float() < 0.5 ? 'boss_invite' : 'plaza',
                             pace,
                             vibe,
@@ -1305,12 +1400,12 @@ export function createOpenRingController({
                         : pickPlazaSoloLine({
                             school: speaker.profile.school,
                             crowd: nearRing,
-                            lang,
+                            lang, native,
                             recentIds: plazaRecentIds,
                             rng,
                         });
                     worldBubbles.push({
-                        actorId: speaker.profile.id,
+                        plazaChatter: true, actorId: speaker.profile.id,
                         speakerName: speaker.profile.name,
                         x: speaker.position.x,
                         y: speaker.position.y,
@@ -1320,6 +1415,19 @@ export function createOpenRingController({
                         until: now + 4200,
                     });
                 }
+            }
+        }
+
+        // An unanswered invitation survives a visit to language settings.
+        // Update its live bubble too, but do not rewrite conversation history.
+        if (welcomeInvite && ctx.stage === 'world' && !ctx.panel) {
+            const {lang} = langInfo();
+            const native = nativeLanguage();
+            if (welcomeInvite.lang !== lang || welcomeInvite.native !== native) {
+                const line = companionLine('invite', lang, native);
+                const bubble = worldBubbles.find(b => b.partnerId === welcomeInvite.profile.id && b.text === welcomeInvite.line.text);
+                if (bubble) Object.assign(bubble, {text:line.text, hint:line.hint});
+                Object.assign(welcomeInvite, {line, lang, native});
             }
         }
 
@@ -1352,10 +1460,12 @@ export function createOpenRingController({
                     const pace = assignPeerQuestPace(partner, ctx.save.seed || 1);
                     const line = firstTeam(ctx.save)
                         ? teamLine('一起帮咕噜噜吧！你来带队。', 'Let’s help Gululu! You lead.')
+                        : lang === 'ja' || lang === 'ko'
+                        ? companionLine('invite', lang, nativeLanguage())
                         : questCtx
-                        ? buildQuestAwarePeerLine({ slot: 'welcome_quest', pace, questCtx, lang, rng })
-                        : buildPlazaWelcomeInvite({ partner, lang });
-                    welcomeInvite = { profile: partner, line, offeredAt: now };
+                        ? questLine({ slot: 'welcome_quest', pace, questCtx, lang, rng })
+                        : buildPlazaWelcomeInvite({ partner, lang, native:nativeLanguage() });
+                    welcomeInvite = { profile: partner, line, lang, native:nativeLanguage(), offeredAt: now };
                     const actor = liveSocialActors.find(a => a.profile.id === partner.id);
                     worldBubbles = worldBubbles.filter(b => (b.actorId || b.partnerId) !== partner.id);
                     delayedPlazaBubbles = delayedPlazaBubbles.filter(item => item.actorId !== partner.id);
@@ -1376,43 +1486,77 @@ export function createOpenRingController({
             }
         }
 
-        // Living island stroll banter with following AI buddies when walking past shore, rings, monsters or NPCs
-        if (
-            ctx.stage === 'world'
-            && ctx.save
-            && !firstTeam(ctx.save) && !lanternGuide(ctx.save)
-            && !ctx.panel
-            && !ctx.dialog
-            && !companionChatOpen
-            && !localPlay?.()?.active
-            && worldBubbles.length < 2
-            && now - lastStrollBanterAt >= 15000
-        ) {
-            const primary = primaryCompanion();
-            if (primary?.profile && primary?.actor) {
-                lastStrollBanterAt = now;
-                let cue = 'idle';
-                const pos = ctx.save.position;
-                if (ambientRings.some(r => !r.battle?.finished && distance(pos, r) <= 440)) cue = 'ring';
-                else if ((ctx.world?.encounters || []).some(e => !e.hidden && distance(pos, e) <= 300)) cue = 'monster';
-                else if ((ctx.world?.npcs || []).some(n => !n.hidden && distance(pos, n) <= 210)) cue = 'npc';
-                else {
-                    const shore = findNearestWorldActivity(ctx.world, pos, { kind: 'fish' });
-                    if (shore && distance(pos, shore) <= 230) cue = 'shore';
-                }
-                const rng = createRng(hashSeed(`${ctx.save.seed || 1}:stroll:${Math.floor(now / 1000)}:${cue}`));
-                const questCtx = currentQuestCtx();
-                if (cue === 'idle' && questCtx?.bossName && rng.float() < 0.55) cue = 'quest_boss';
-                const line = pickAmbientStrollLine({ partner: primary.profile, cue, lang: langInfo().lang, rng, questCtx });
-                if (line) pushWorldBubbleForPartner(primary.profile, line, 4400);
-            }
+        updateStroll(ctx, now, deferWalkIn);
+    }
+
+    function updateStroll(ctx, now, deferWalkIn) {
+        // Only invite a joint cheer while the player can actually tap Cheer.
+        const watching = spectatedRing();
+        const busy = companionChatOpen || companionTyping || live.ring || watching?.help || watching?.battle.finished;
+        const invitation = worldBubbles.find(b => b.companionCue === 'cheerTogether');
+        if (invitation && (busy || !watching || primaryCompanion()?.actor?.profile.id !== invitation.partnerId)) {
+            worldBubbles = worldBubbles.filter(b => b !== invitation);
         }
-        void dt;
+        if (busy || firstTeam(ctx.save) || lanternGuide(ctx.save) || watching?.cheerOffered || ctx.stage !== 'world' || !ctx.save || ctx.panel || ctx.dialog || deferWalkIn
+            || now - lastStrollBanterAt < 15000 || localPlay?.()?.active) return;
+        const primary = primaryCompanion();
+        if (!primary?.actor || worldBubbles.some(b => b.spectatorCheer || b.pairedJump || b.companionCue)) return;
+        if (!watching && worldBubbles.length >= 2) return;
+
+        lastStrollBanterAt = now;
+        const {lang} = langInfo();
+        const native = nativeLanguage();
+        if (watching) {
+            // Silence is a choice. A fresh exhibition gets a fresh offer.
+            watching.cheerOffered = true;
+            pushWorldBubbleForPartner(primary.profile, companionLine('cheerTogether', lang, native),
+                4400, {companionCue:'cheerTogether', now});
+            return;
+        }
+        let cue = 'idle';
+        const pos = ctx.save.position;
+        if (ambientRings.some(r => !r.battle?.finished && distance(pos, r) <= 440)) cue = 'ring';
+        else if ((ctx.world?.encounters || []).some(e => !e.hidden && distance(pos, e) <= 300)) cue = 'monster';
+        else if ((ctx.world?.npcs || []).some(n => !n.hidden && distance(pos, n) <= 210)) cue = 'npc';
+        else {
+            const shore = findNearestWorldActivity(ctx.world, pos, { kind: 'fish' });
+            if (shore && distance(pos, shore) <= 230) cue = 'shore';
+        }
+        const rng = createRng(hashSeed(`${ctx.save.seed || 1}:stroll:${Math.floor(now / 1000)}:${cue}`));
+        const questCtx = currentQuestCtx();
+        if (cue === 'idle' && questCtx?.bossName && rng.float() < 0.55) cue = 'quest_boss';
+        const line = pickAmbientStrollLine({cue, lang, native, rng, questCtx, translate:textFor});
+        pushWorldBubbleForPartner(primary.profile, line, 4400, {stroll:true, now});
+    }
+
+    function clearSpectatorExchange() {
+        clearTimeout(cheerReplyTimer);
+        cheerReplyTimer = null;
+        pendingHelpReply = null;
+        worldBubbles = worldBubbles.filter(b => !b.spectatorCheer && b.companionCue !== 'cheerTogether');
+    }
+
+    function setSpectatedRingId(id) {
+        if (id === spectatedRingId) return;
+        // Don't leave a personal reply in world space when the camera follows
+        // the player away. Ordinary chatter still belongs to the ring.
+        clearSpectatorExchange();
+        const previous = ambientRings.find(r => r.id === spectatedRingId);
+        if (previous) previous.bubbles = previous.bubbles.filter(b => !b.cheerReply && !b.helpReply);
+        spectatedRingId = id;
     }
 
     function spectatedRing() {
         if (!spectatedRingId) return null;
         return ambientRings.find(r => r.id === spectatedRingId && (!r.battle.finished || r.help?.choice)) || null;
+    }
+
+    function spectatorLine(slot, school, lang, native) {
+        return pickRingLine(dialogueBank, {
+            slot, school, lang, native,
+            recentIds: recentLineIds,
+            antiRepeatWindow: params().antiRepeatWindow,
+        }) || companionLine(slot, lang, native);
     }
 
     function cheerNearRing() {
@@ -1421,20 +1565,36 @@ export function createOpenRingController({
         if (!ring || !save) return false;
         const now = performance.now();
         const { lang } = langInfo();
-        const cheer = pickRingLine(dialogueBank, {
-            slot: 'spectator_cheer',
-            school: save.school,
-            lang,
-            recentIds: recentLineIds,
-            antiRepeatWindow: params().antiRepeatWindow,
-        }) || { text: 'Whoa! Cool spell!', hint: '哇，好帅的魔法！', voiceLocale: 'en-US', words: ['cool', 'spell'] };
+        const native = nativeLanguage();
+        // A paired invitation calls for an actual cheer. Ordinary solo
+        // spectators can still comment on spells or ask to join the fight.
+        const partner = primaryCompanion();
+        const paired = !!partner?.actor && !companionTyping && !worldBubbles.some(b => b.pairedJump);
+        const cheer = paired ? companionLine('spectator_cheer', lang, native)
+            : spectatorLine('spectator_cheer', save.school, lang, native);
+        // A solo cheer or a different teammate cannot stand in for this pair.
+        // Keep the player's bubble at the hero, separate from partnerId tracking.
+        const clapPartnerId = paired ? partner.profile.id : undefined;
+        if (paired && !worldBubbles.some(b => b.spectatorCheer && b.clapPartnerId === clapPartnerId && now < b.until)) {
+            ring.cheerOffered = true;
+            islandSocial?.()?.playPairedAction?.(partner.profile.id, 'clap', {beside:true});
+            lastStrollBanterAt = now;
+            worldBubbles = worldBubbles.filter(b => b.partnerId !== partner.profile.id);
+        }
+        // Only the latest exchange should take up space above the hand.
+        clearSpectatorExchange();
+        ring.bubbles = ring.bubbles.filter(b => !b.cheerReply);
+        const until = now + 3400;
         worldBubbles.push({
+            spectatorCheer: true,
+            clapPartnerId,
+            companionCue: paired ? 'spectator_cheer' : undefined,
             x: save.position.x,
             y: save.position.y,
             school: save.school,
             text: cheer.text,
             hint: cheer.hint,
-            until: now + 3400,
+            until,
         });
         speakLine(cheer);
         // A quick cheer is a social gesture, not verified language practice.
@@ -1442,17 +1602,16 @@ export function createOpenRingController({
         // AI inside the ring warmly responds 650ms later
         const responder = ring.battle.sides.near[0];
         if (responder) {
-            setTimeout(() => {
-                if (!ambientRings.includes(ring) || ring.battle.finished) return;
-                const reply = pickRingLine(dialogueBank, {
-                    slot: 'spectator_reply',
-                    school: responder.school,
-                    lang,
-                    recentIds: recentLineIds,
-                    antiRepeatWindow: params().antiRepeatWindow,
-                }) || { text: 'Thanks! Step into the ring and help!', hint: '谢谢！快踩进法阵一起打！', voiceLocale: 'en-US' };
+            cheerReplyTimer = setTimeout(() => {
+                cheerReplyTimer = null;
+                if (spectatedRing() !== ring || ring.battle.finished || performance.now() >= until
+                    || langInfo().lang !== lang || nativeLanguage() !== native) return;
+                const reply = paired ? companionLine('spectator_reply', lang, native)
+                    : spectatorLine('spectator_reply', responder.school, lang, native);
                 ring.bubbles.push({
                     unitId: responder.id,
+                    cheerReply: true,
+                    companionCue: paired ? 'spectator_reply' : undefined,
                     school: responder.school,
                     text: reply.text,
                     hint: reply.hint,
@@ -1532,11 +1691,7 @@ export function createOpenRingController({
         lastTurnHintKey = '';
         lastSmartCastKey = '';
         companionChatOpen = false;
-        if (companionReplyTimer) {
-            clearTimeout(companionReplyTimer);
-            companionReplyTimer = null;
-        }
-        companionTyping = null;
+        cancelCompanionReply();
         battleTurnEnteredAt = performance.now();
         lastBattleTurnKey = battle ? `${battle.seed}:${battle.turn}` : '';
         stopVoice();
@@ -1544,7 +1699,7 @@ export function createOpenRingController({
         // Only replace the ambient battle after the player's checkpoint was saved.
         if (joinedFromAmbient) {
             ambientRings = ambientRings.filter(r => r.id !== battle.openWorldRing.ringId);
-            spectatedRingId = null;
+            setSpectatedRingId(null);
         }
         const ctx = getContext();
         const p = params();
@@ -1584,8 +1739,8 @@ export function createOpenRingController({
             if (battle.openingCooperationVersion === 1) lastTurnHintKey = battle.seed + ':' + battle.turn;
             const line = battle.openingCooperationVersion === 1
                 ? teamLine('你先出招，我跟上！', 'You go first. I’ll follow!')
-                : pickRingLine(dialogueBank, {
-                slot: joinedFromAmbient ? 'spectator_reply' : 'victory_follow',
+                : joinedFromAmbient ? spectatorLine('spectator_reply', existingAlly.school, lang, nativeLanguage()) : pickRingLine(dialogueBank, {
+                slot: 'victory_follow',
                 school: existingAlly.school,
                 lang,
                 recentIds: recentLineIds,
@@ -1679,7 +1834,7 @@ export function createOpenRingController({
             : questCtx;
         const pace = assignPeerQuestPace(candidate, ctx.save?.seed || 1);
         const line = (battleQuestCtx
-            ? buildQuestAwarePeerLine({ slot: 'late_join', pace, questCtx: battleQuestCtx, lang, rng })
+            ? questLine({ slot: 'late_join', pace, questCtx: battleQuestCtx, lang, rng })
             : null) || pickRingLine(dialogueBank, {
             slot: 'midbattle_join',
             school: candidate.school,
@@ -2216,10 +2371,8 @@ export function createOpenRingController({
 
             // Optional non-blocking invite ONLY if player currently has no explicit team; player must explicitly click 组队!
             if (explicitIds.size === 0 && won && lead.snapshot?.unit) {
-                const inviteLine = lang === 'zh'
-                    ? { text: '配合挺顺的，要不要组个队？', hint: 'nice fight, wanna team up?', voiceLocale: 'zh-CN' }
-                    : { text: 'nice fight! wanna team up?', hint: '配合挺顺的，要不要组个队？', voiceLocale: 'en-US' };
-                welcomeInvite = { profile: lead, line: inviteLine, offeredAt: now, monsterName };
+                const inviteLine = companionLine('invite', lang, nativeLanguage());
+                welcomeInvite = { profile: lead, line: inviteLine, lang, native:nativeLanguage(), offeredAt: now, monsterName };
                 welcomeDismissed = false;
             }
             onStateChange?.();
@@ -2239,7 +2392,7 @@ export function createOpenRingController({
                 ? teamLine('赢啦！回去接咕噜噜吧。', 'We won! Let’s go get Gululu.')
                 : won && lanternGuide(ctx.save) && !live.hasResult(battle)
                 ? teamLine('这场赢了！一起回去报个好消息吧。', 'We won! Let’s take the news back.')
-                : buildSquadGreeting({ partner: first, memory: squadMemory, lang, won,
+                : buildSquadGreeting({ partner: first, memory: squadMemory, lang, native:nativeLanguage(), won,
                 questCtx:live.hasResult(battle) ? null : questCtx });
             appendCompanionMessage({
                 sender: 'ai',
@@ -2276,6 +2429,7 @@ export function createOpenRingController({
         const primary = primaryCompanion();
         if (!primary?.profile) return null;
         const { lang } = langInfo();
+        const native = nativeLanguage();
         const persona = companionPersona(primary.profile.school);
         const questCtx = currentQuestCtx();
         const opening = firstTeam(ctx.save);
@@ -2295,11 +2449,56 @@ export function createOpenRingController({
             typingName: companionTyping?.partnerId === primary.profile.id ? companionTyping.name : '',
             messages: squadMemory.messages.slice(-10),
             opening,
-            quickReplies: opening ? openingQuestions().map(({question})=>({label:question.text,hint:question.hint})) : companionQuickReplies(lang, questCtx),
+            native,
+            quickReplies: opening ? openingQuestions().map(({question})=>({label:question.text,hint:question.hint})) : companionChatOpen ? [
+                ...companionGreetings(lang, native),
+                ...companionQuickReplies(lang, questCtx, native),
+            ] : [],
             questSig: `${questCtx?.questId || ''}:${questCtx?.questStage || ''}:${questCtx?.currentEncounter?.id || ''}:${questCtx?.bossEncounter?.id || ''}`,
             bossName: questCtx?.bossName || '',
             canFish: !opening && !ctx.world?.isDungeon && !ctx.world?.isEarth,
         };
+    }
+
+    // Called once when the result of a cast comes into view. These replies belong
+    // to the current cast, not the free-chat planner or its departure timers.
+    function fishingReaction(outcome, canCast, repeatedMiss = false) {
+        if (outcome === 'miss' && !canCast) return null;
+        const ctx = getContext();
+        const partner = primaryCompanion()?.profile;
+        if (!partner || ctx.stage !== 'world' || !ctx.save || ctx.panel || ctx.dialog || localPlay?.()?.active) return null;
+        const {lang} = langInfo(), native = nativeLanguage(), world = ctx.world;
+        const guide = outcome === 'miss' && repeatedMiss;
+        const cue = guide ? 'guidePull' : outcome === 'miss' ? 'missedPull'
+            : !canCast ? 'catchCheer' : outcome === 'normal' ? 'catchAgain' : 'bigCatchAgain';
+        const line = companionLine(cue, lang, native);
+        appendCompanionMessage({sender:'ai', name:partner.name, school:partner.school, text:line.text, hint:line.hint});
+        lastStrollBanterAt = performance.now();
+        const reaction = {name:partner.name, lang, line};
+        let answered = null;
+        function current(now) {
+            return now.stage === 'world' && now.world === world && now.save && !now.panel && !now.dialog
+                && !localPlay?.()?.active && primaryCompanion()?.profile.id === partner.id
+                && langInfo().lang === lang && nativeLanguage() === native;
+        }
+        // A catch can start a quiz even on the last net. Only an accepted offer
+        // after two misses may call out directions during the next cast.
+        if (guide || outcome !== 'miss') {
+            const canReview = () => answered === (guide ? 'again' : null) && current(getContext());
+            const direction = id => canReview() ? companionLine('pull_' + id, lang, native) : null;
+            if (guide) Object.assign(reaction, {canReview, direction});
+            else reaction.quiz = {lang, canReview, direction};
+        }
+        if (!canCast) return reaction;
+        const again = companionLine('castAgain', lang, native), rest = companionLine('rest', lang, native);
+        return {...reaction, again, rest, reply(choice) {
+            const now = getContext();
+            if (answered || (choice !== 'again' && choice !== 'rest') || !current(now)) return false;
+            answered = choice;
+            const response = choice === 'again' ? again : rest;
+            appendCompanionMessage({sender:'hero', name:now.save.name, school:now.save.school, text:response.text, hint:response.hint});
+            return true;
+        }};
     }
 
     function toggleCompanionChat(force) {
@@ -2308,13 +2507,7 @@ export function createOpenRingController({
         if (companionChatOpen && !squadMemory.messages.length) {
             const primary = primaryCompanion();
             if (primary?.profile) {
-                const greeting = buildSquadGreeting({
-                    partner: primary.profile,
-                    memory: squadMemory,
-                    lang: langInfo().lang,
-                    won: squadMemory.winsTogether > 0,
-                    questCtx: currentQuestCtx(),
-                });
+                const greeting = companionLine('welcome', langInfo().lang, nativeLanguage());
                 appendCompanionMessage({
                     sender: 'ai',
                     name: primary.profile.name,
@@ -2327,10 +2520,19 @@ export function createOpenRingController({
         onStateChange?.();
     }
 
+    // Both the typing delay and the pause before departure belong to the
+    // last invitation. A direct activity button supersedes it just like chat.
+    function cancelCompanionReply() {
+        clearTimeout(companionReplyTimer);
+        companionReplyTimer = null;
+        companionTyping = null;
+    }
+
     function runCompanionActivity(kind, { fromChat = false } = {}) {
         const primary = primaryCompanion();
         const ctx = getContext();
         if (!primary?.profile || !ctx.world || !ctx.save) return false;
+        cancelCompanionReply();
         const partner = primary.profile;
         const social = islandSocial?.();
         const { lang } = langInfo();
@@ -2341,15 +2543,14 @@ export function createOpenRingController({
             return true;
         }
         if (kind === 'leave') {
+            if (ctx.fishingApproach?.withCompanion) {
+                ctx.setFishingApproach(null);
+                ctx.clearMovementPath();
+            }
             homePlan = null;
             openingPlan = null;
             const leaving = activeFollowingProfiles();
             companionChatOpen = false;
-            if (companionReplyTimer) {
-                clearTimeout(companionReplyTimer);
-                companionReplyTimer = null;
-            }
-            companionTyping = null;
             squadProfiles.clear();
             for (const prof of leaving) {
                 social?.dismissCompanion?.(prof.id);
@@ -2361,10 +2562,8 @@ export function createOpenRingController({
                     wasMoving: false,
                 });
             }
-            const bye = lang === 'zh'
-                ? { text: '好呀，那各自逛去啦，待会儿见！', hint: 'ok cya around!', voiceLocale: 'zh-CN' }
-                : { text: 'ok cya around! catch u later', hint: '好呀，那各自逛去啦，待会儿见！', voiceLocale: 'en-US' };
-            pushWorldBubbleForPartner(partner, bye, 3800);
+            const bye = companionLine('bye', lang, nativeLanguage());
+            pushWorldBubbleForPartner(partner, {...bye, action:'leave'}, 3800);
             onStateChange?.();
             return true;
         }
@@ -2398,15 +2597,12 @@ export function createOpenRingController({
                 return false;
             }
             companionChatOpen = false;
-            goFishing?.(spot);
+            goFishing?.(spot, partner.name, () => primaryCompanion()?.profile.id === partner.id);
             if (!fromChat) {
-                const line = lang === 'zh'
-                    ? { text: '走吧，去海边看谁先钓到大鱼！', hint: 'Let us fish at the shore!', voiceLocale: 'zh-CN' }
-                    : { text: 'Let us head to the water and fish together!', hint: '走吧，一起去海边钓鱼！', voiceLocale: 'en-US' };
+                const line = companionLine('fishReply', lang, nativeLanguage());
                 pushWorldBubbleForPartner(partner, line, 4200);
                 speakLine(line);
             }
-            toast?.(`正和 ${partner.name} 一起前往海边钓鱼…`);
             onStateChange?.();
             return true;
         }
@@ -2430,15 +2626,7 @@ export function createOpenRingController({
                 walkTo?.({ ...target.encounter, kind: 'encounter', explicitChallenge: true }, true);
             }
             if (!fromChat) {
-                const bossCn = questCtx?.bossName || '主线强敌';
-                const bossEn = questCtx?.bossEn || 'the Main Quest Boss';
-                const line = kind === 'boss'
-                    ? (lang === 'zh'
-                        ? { text: `冲！一起去挑战主线强敌「${bossCn}」！`, hint: `Let us challenge ${bossEn} together!`, voiceLocale: 'zh-CN' }
-                        : { text: `Let us challenge ${bossEn} for our main quest!`, hint: `冲！一起去挑战主线强敌「${bossCn}」！`, voiceLocale: 'en-US' })
-                    : (lang === 'zh'
-                        ? { text: '出发！并肩推进主线战斗！', hint: 'Let us clear our main quest together!', voiceLocale: 'zh-CN' }
-                        : { text: 'Onward! Let us team up for our quest!', hint: '出发！一起并肩推进主线！', voiceLocale: 'en-US' });
+                const line = companionLine(kind + 'Reply', lang, nativeLanguage());
                 pushWorldBubbleForPartner(partner, line, 4200);
                 speakLine(line);
                 const label = kind === 'boss'
@@ -2466,14 +2654,21 @@ export function createOpenRingController({
         return false;
     }
 
-    function sendCompanionChat(rawText, { input = 'type' } = {}) {
+    function sendCompanionChat(rawText, { input = 'type', keepDraft = false } = {}) {
         const text = String(rawText || '').trim();
         if (!text) return false;
         const primary = primaryCompanion();
         const ctx = getContext();
-        if (!primary?.profile || !ctx.save) return false;
+        if (!primary?.profile || !ctx.save || ctx.stage !== 'world') return false;
         const partner = primary.profile;
         const { lang } = langInfo();
+        const native = nativeLanguage();
+        const world = ctx.world;
+        const stillTogether = () => {
+            const now = getContext();
+            return now.stage === 'world' && now.world === world && !now.panel && !now.dialog
+                && primaryCompanion()?.profile.id === partner.id && langInfo().lang === lang && nativeLanguage() === native;
+        };
 
         appendCompanionMessage({
             sender: 'hero',
@@ -2486,25 +2681,23 @@ export function createOpenRingController({
         const rng = createRng(hashSeed(`${ctx.save.seed || 1}:chat:${squadMemory.messages.length}:${text.length}`));
         const questCtx = currentQuestCtx();
         const tip = firstTeam(ctx.save) && openingQuestions().find(({question}) => [question.text,question.hint].includes(text));
-        const reply = tip?.answer || generateCompanionReply({ partner, input: text, memory: squadMemory, lang, rng, questCtx });
-        if (reply.words?.length) {
-            onPracticeWords?.(reply.words, lang, input, `open-ring-chat:${partner.id}:${messageSeq}`);
-        }
+        const reply = tip?.answer || generateCompanionReply({ partner, input: text, memory: squadMemory, lang, native, rng, questCtx });
+        const word = input === 'type' && typedCompanionWord(text, lang);
+        if (reply.intent === 'jump' && (input === 'read' || word) && !keepDraft) companionChatOpen = false;
+        if (word) onPracticeWords?.([word], lang, 'text', `open-ring-chat:${partner.id}:${Date.now()}:${messageSeq}`);
 
         // Natural human reading & typing pause (720-1220ms) instead of robotic 0ms bot echo
-        if (companionReplyTimer) clearTimeout(companionReplyTimer);
+        cancelCompanionReply();
         const typingDelayMs = 720 + Math.min(500, Math.round((reply.text?.length || 20) * 7)) + rng.int(0, 180);
         companionTyping = { partnerId: partner.id, name: partner.name, startedAt: performance.now() };
         pushWorldBubbleForPartner(partner, { text: '...', hint: '' }, typingDelayMs + 300);
-        onStateChange?.();
 
+        // The frame loop syncs this drawer incrementally. A full HUD repaint
+        // here or on reply would discard the text currently being composed.
         companionReplyTimer = setTimeout(() => {
             companionReplyTimer = null;
             companionTyping = null;
-            if (getContext().stage !== 'world') {
-                onStateChange?.();
-                return;
-            }
+            if (!stillTogether()) return;
             appendCompanionMessage({
                 sender: 'ai',
                 name: partner.name,
@@ -2515,26 +2708,30 @@ export function createOpenRingController({
             pushWorldBubbleForPartner(partner, reply, 4800);
             speakLine(reply);
             lastStrollBanterAt = performance.now();
-            onStateChange?.();
 
-            if (reply.action === 'jump' || reply.action === 'clap') {
-                setTimeout(() => {
-                    if (getContext().stage === 'world') runCompanionActivity(reply.action, { fromChat: true });
-                }, 220);
-            } else if (['boss', 'quest', 'fish', 'hunt', 'explore'].includes(reply.action)) {
-                const actionKind = reply.action;
-                setTimeout(() => {
-                    if (getContext().stage === 'world') runCompanionActivity(actionKind, { fromChat: true });
-                }, 680);
+            // A newer invitation, leaving the party or entering battle cancels
+            // both the typing delay and the short pause before moving.
+            if (reply.action) {
+                const gesture = ['greet', 'jump', 'clap'].includes(reply.action);
+                companionReplyTimer = setTimeout(() => {
+                    companionReplyTimer = null;
+                    if (!stillTogether()) return;
+                    if (gesture) islandSocial?.()?.playPairedAction?.(partner.id, reply.action);
+                    else runCompanionActivity(reply.action, { fromChat: true });
+                }, gesture ? 220 : 680);
             }
         }, typingDelayMs);
         return true;
     }
 
+    function dialogueCoversPlaza(ctx = getContext()) {
+        return ctx.stage === 'world' && Boolean(ctx.dialog || ctx.panel === 'opening-journey');
+    }
+
     function renderRingsForFrame(activePresentation = null) {
         const ctx = getContext();
         const list = ambientRings.filter(r=>!behindLiveRing(r));
-        if (firstTeam(ctx.save)) {
+        if (firstTeam(ctx.save) || dialogueCoversPlaza(ctx)) {
             // Keep the live sparring visible without a second recruitment conversation.
             for (let i=0; i<list.length; i++) if (list[i].bubbles?.length) list[i]={...list[i],bubbles:[]};
         }
@@ -2654,19 +2851,9 @@ export function createOpenRingController({
             islandSocial?.()?.recruitCompanion?.(partner, { silent: true });
         } catch { /* keep local record */ }
         const { lang } = langInfo();
-        const questCtx = currentQuestCtx();
-        const bossCn = questCtx?.bossName || '大怪';
-        const bossEn = questCtx?.bossEn || 'the boss';
-        const npcName = questCtx?.targetNpc?.name || '';
         const reply = firstTeam(getContext().save)
             ? teamLine('入队啦！你先出招，或喊我进攻。', 'I’m in! Attack or call for a team strike.')
-            : questCtx
-            ? (lang === 'zh'
-                ? { text: npcName ? `好耶！先找${npcName}还是直接去打${bossCn}？` : `好耶！走，去试试打${bossCn}？`, hint: npcName ? `nice! talk to ${npcName} first or try ${bossEn}?` : `nice! wanna go try ${bossEn}?`, voiceLocale: 'zh-CN' }
-                : { text: npcName ? `nice! talk to ${npcName} first or try ${bossEn}?` : `nice! wanna go try ${bossEn}?`, hint: npcName ? `好耶！先去找${npcName}还是直接去打${bossCn}？` : `好耶！走，要不要去试试打${bossCn}？`, voiceLocale: 'en-US' })
-            : (lang === 'zh'
-                ? { text: '好耶！我跟着你一起逛！', hint: 'nice! ill tag along with u', voiceLocale: 'zh-CN' }
-                : { text: 'nice! ill tag along with u', hint: '好耶！我跟着你一起逛！', voiceLocale: 'en-US' });
+            : companionLine('welcome', lang, nativeLanguage());
         appendCompanionMessage({
             sender: 'ai',
             name: partner.name,
@@ -2674,9 +2861,14 @@ export function createOpenRingController({
             text: reply.text,
             hint: reply.hint,
         });
-        pushWorldBubbleForPartner(partner, reply, 4800);
+        pushWorldBubbleForPartner(partner, reply, 4800, {companionCue:'welcome'});
         speakLine(reply);
-        setTimeout(() => islandSocial?.()?.playPairedAction?.(partner.id, 'jump'), 160);
+        setTimeout(() => {
+            if (getContext().stage === 'world' && primaryCompanion()?.profile.id === partner.id
+                && worldBubbles.some(b => b.partnerId === partner.id && b.companionCue === 'welcome')) {
+                islandSocial?.()?.playPairedAction?.(partner.id, 'jump');
+            }
+        }, 160);
         onStateChange?.();
         return true;
     }
@@ -2692,14 +2884,23 @@ export function createOpenRingController({
         if (!ring) return null;
         const { lang } = langInfo();
         const cards=getContext().assets.dataset.cards;
-        const name=key=>cards[key]?.name || key;
+        const choiceLabel = ({key, targetId}) =>
+            tr(cards[key]?.name || key) + ' → ' + tr(ring.battle.unitsById[targetId].name);
+        const index = ring.help?.shieldIndex;
+        const shieldRequest = index ? {
+            index, name:tr(ring.battle.unitsById[ring.help.options[index-1].targetId].name),
+            ...companionLine('shieldRequest', lang, nativeLanguage()),
+        } : null;
         return {
             ringId: ring.id,
             helping:!!ring.help,
-            title:ring.battle.sides.near[0].name+' · AI 切磋',
-            hint:ring.help?.choice?'已选 '+name(ring.help.choice.key)+'，看我出手！'
-                :'第 '+ring.battle.turn+' 回合，替我挑一张牌吧！',
-            options:(ring.help?.options||[]).map(p=>name(p.key)+' → '+ring.battle.unitsById[p.targetId].name),
+            shieldRequest,
+            title:ring.battle.sides.near[0].name+' · '+tr('AI 切磋')
+                + (shieldRequest ? ' · '+fill('第 {turn} 回合',{turn:ring.battle.turn}).text : ''),
+            hint:ring.help?.choice
+                ? fill('{v0}（已选）', {v0:choiceLabel(ring.help.choice)}).text
+                : fill('第 {turn} 回合，替我挑一张牌吧！', {turn:ring.battle.turn}).text,
+            options:(ring.help?.options||[]).map(choiceLabel),
             encounterId: ring.encounterId,
             nearCount: ring.battle.sides.near.length,
             turn: ring.battle.turn,
@@ -2780,7 +2981,14 @@ export function createOpenRingController({
             cleanHud = !cleanHud;
             onStateChange?.();
         },
-        get worldBubbles() { return worldBubbles; },
+        get dialogueCoversPlaza() { return dialogueCoversPlaza(); },
+        get worldBubbles() {
+            if (dialogueCoversPlaza()) return [];
+            // Keep surrounding conversation alive, but leave the two jumpers
+            // unobstructed until their count-in fades.
+            const jump = worldBubbles.find(b => b.pairedJump);
+            return jump ? [jump] : worldBubbles;
+        },
         get squadCount() { return squadProfiles.size; },
         isOpenRingBattle: battle => !!battle?.openWorldRing,
         tick,
@@ -2815,6 +3023,7 @@ export function createOpenRingController({
         welcomeInviteUiModel,
         acceptWelcomeInvite,
         dismissWelcomeInvite,
+        fishingReaction,
         companionUiModel,
         toggleCompanionChat,
         sendCompanionChat,

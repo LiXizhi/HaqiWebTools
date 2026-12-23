@@ -274,6 +274,8 @@ const sceneLoading=createIslandSceneLoading({
 const touchIndicator=el('div','touch-joystick floating-joystick active',el('span','joystick-stick'));
 touchIndicator.hidden=true;touchIndicator.setAttribute('aria-hidden','true');nodes.world.parentElement.append(touchIndicator);
 const sceneFishing=createSceneFishing(nodes.world.parentElement,{
+    onCatch:(size,canCast)=>openRing.fishingReaction(size,canCast),
+    onMiss:(canCast,repeated)=>openRing.fishingReaction('miss',canCast,repeated),
     activeChanged:active=>{state.renderer?.setFishingCamera(active);if(active){clearTimeout(state.toastTimer);nodes.toast.classList.remove('visible');}},
     isWater:point=>state.world&&!dungeonFor(state.assets.content,state.world.zone)&&isOcean(state.world,point.x,point.y),
     vibrate:pattern=>{try{if(!document.hidden)navigator.vibrate?.(pattern);}catch{}},
@@ -344,21 +346,30 @@ const openRing=createOpenRingController({
     visitHome:()=>openHomePanel({starterRoom:true,practice:true}),
     onEnterAmbientRing:ring=>interact({...ring.encounter,kind:'encounter',ambientRing:ring}),
     walkTo:(target,autoInteract)=>walkTo(target,autoInteract),
-    goFishing:spot=>{
+    goFishing:(spot,name,withCompanion)=>{
         if(!spot||!state.save)return;
         close();
         state.path=[];state.destination=null;
         if(W.distance(state.save.position,spot.shore)<=16){
-            void worldInteraction.startFishing(spot.water);
+            void worldInteraction.startFishing(spot.water,withCompanion);
             return;
         }
         requestHeroPath(spot.shore,route=>{
+            if(!withCompanion())return;
             state.path=route;
             if(!route.length){
                 toast('这处岸边暂时走不到，换个位置吧。');
                 return;
             }
-            state.fishingApproach=spot;
+            toast('正和 {name} 一起前往海边钓鱼…',{name});
+            const timer=state.toastTimer;
+            state.setFishingApproach({...spot,withCompanion,dismissNotice:()=>{
+                if(timer!==state.toastTimer)return;
+                clearTimeout(timer);
+                nodes.toast.classList.remove('visible');
+                nodes.toast.textContent='';
+                delete nodes.toast.dataset.zh;
+            }});
         });
     },
     openDeepChat:profile=>{
@@ -470,7 +481,7 @@ function close({silent=false}={}){
     islandSocial.close();
     state.fishingLoadEpoch++;
     languageAdventure.close();
-    state.fishingApproach=null;
+    state.setFishingApproach(null);
     state.talkApproach=null;
     sceneFishing.stop();
     nodes.overlay.disposeDialogue?.();

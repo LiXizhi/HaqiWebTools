@@ -1,5 +1,6 @@
 // open_ring_quest_core.js — Pure quest-line awareness, peer pacing ('ahead' | 'same' | 'behind'),
 // quest-aligned open battle ring anchor selection & boss-challenge dialogue for AI companions.
+import { peerLine } from './open_ring_dialogue_core.js';
 import { currentQuest, questProgress, questReady, questState } from './adventure_quests_core.js';
 import { trackedQuestIds, catalogTracksMonster } from './adventure_catalog_quests_core.js';
 import { createRng, hashSeed } from './rng_core.js';
@@ -343,7 +344,7 @@ export function pickCampPlazaQuestEncounter(eligibleEncounters = [], questCtx = 
 
 /**
  * Generate a natural, kid-like foreign-language line (no bot-speak, no em-dashes, no emojis)
- * tailored to the peer's quest pace and personal vibe, always keeping foreign-language first + casual Chinese micro-hint.
+ * tailored to the peer's quest pace and personal vibe, using the learner's target and native languages.
  */
 export function buildQuestAwarePeerLine({
     slot = 'plaza',
@@ -351,9 +352,10 @@ export function buildQuestAwarePeerLine({
     vibe = 'chill',
     questCtx = null,
     lang = 'en',
+    native,
+    translate,
     rng = null,
 } = {}) {
-    const isZh = lang === 'zh';
     const curCn = questCtx?.currentMonsterName || '侦察兵';
     const curEn = questCtx?.currentMonsterEn || 'this monster';
     const aheadCn = questCtx?.aheadMonsterName || curCn;
@@ -364,46 +366,60 @@ export function buildQuestAwarePeerLine({
     const npcName = questCtx?.targetNpc?.name || '';
 
     const pick = list => list[Math.floor((rng ? rng.float() : 0) * list.length) % list.length];
-    const fmt = row => ({
-        text: isZh ? row.zh : row.en,
-        hint: isZh ? row.zhHint : row.enHint,
-        voiceLocale: isZh ? 'zh-CN' : 'en-US',
-    });
+    const fmt = row => {
+        // Resolve names only for the selected line, using already loaded
+        // dictionaries. Never insert untranslated Chinese in a JA/KO phrase.
+        const localized = {...row};
+        for (const id of [lang, native]) {
+            if ((id !== 'ja' && id !== 'ko') || !row[id].includes('{foe}')) continue;
+            const name = translate?.(row.foe, id);
+            const fallback = id === 'ja' ? 'この敵' : '이 몬스터';
+            localized[id] = row[id].replace('{foe}', name && name !== row.foe ? name : fallback);
+        }
+        return peerLine(localized, lang, native);
+    };
 
     if (slot === 'late_join') {
         const lines = pace === 'behind'
             ? [
                 {
                     en: `wait for me! i still need ${curEn}`,
-                    enHint: `等等我！我也还要打${curCn}`,
                     zh: `等等我！我也还要打${curCn}`,
-                    zhHint: `wait for me! i still need ${curEn}`,
+                    ja: '待って！私も{foe}を倒したい！',
+                    ko: '기다려! 나도 {foe} 잡아야 해!',
+                    foe: curCn,
                 },
                 {
                     en: `hold on dont finish ${curEn} yet haha im coming`,
-                    enHint: `先别打完${curCn}哈哈，我马上进来！`,
                     zh: `先别打完${curCn}哈哈，我马上进来！`,
+                    ja: '{foe}を倒すのは待って！今行くよ！',
+                    ko: '{foe} 아직 잡지 마! 지금 갈게!',
                     zhHint: `dont finish ${curEn} yet haha im coming`,
+                    foe: curCn,
                 },
                 {
                     en: `omg save me a spot, i need ${curEn} too`,
-                    enHint: `留个位子！我也正好要打${curCn}`,
                     zh: `留个位子！我也正好要打${curCn}`,
+                    ja: '場所を空けて！私も{foe}を倒したい！',
+                    ko: '자리 남겨 줘! 나도 {foe} 잡아야 해!',
                     zhHint: `save me a spot, i need ${curEn} too`,
+                    foe: curCn,
                 },
             ]
             : [
                 {
                     en: `oh nice youre fighting ${curEn}, room for one more?`,
-                    enHint: `正好也在打${curCn}呀，加我一个行吗？`,
                     zh: `正好也在打${curCn}呀，加我一个行吗？`,
+                    ja: '{foe}と戦ってるの？入っていい？',
+                    ko: '{foe} 잡는 중이야? 나도 껴도 돼?',
                     zhHint: `fighting ${curEn}? room for one more?`,
+                    foe: curCn,
                 },
                 {
                     en: `yo let me jump in too!`,
-                    enHint: `我也跳进来一起打！`,
                     zh: `我也跳进来一起打！`,
-                    zhHint: `yo let me jump in too!`,
+                    ja: '私も一緒に戦うよ！',
+                    ko: '나도 같이 싸울게!',
                 },
             ];
         return fmt(pick(lines));
@@ -416,33 +432,39 @@ export function buildQuestAwarePeerLine({
             hyped: [
                 {
                     en: `yo jump in! fighting ${targetEn} rn`,
-                    enHint: `快进来！我正在打${targetCn}`,
                     zh: `快进来！我正在打${targetCn}`,
-                    zhHint: `yo jump in! fighting ${targetEn} rn`,
+                    ja: 'おいで！{foe}と戦ってるよ！',
+                    ko: '이리 와! {foe} 잡는 중이야!',
+                    foe: targetCn,
                 },
             ],
             shy: [
                 {
                     en: `um help pls? ${targetEn} hits kinda hard`,
-                    enHint: `能进来帮下忙吗，${targetCn}打人有点疼`,
                     zh: `能进来帮下忙吗，${targetCn}打人有点疼`,
+                    ja: '助けてくれる？{foe}は強いよ。',
+                    ko: '도와줄래? {foe} 너무 세!',
                     zhHint: `help pls? ${targetEn} hits kinda hard`,
+                    foe: targetCn,
                 },
             ],
             joker: [
                 {
                     en: `come jump this ${targetEn} with me haha`,
-                    enHint: `快来一起收拾这只${targetCn}哈哈`,
                     zh: `快来一起收拾这只${targetCn}哈哈`,
+                    ja: '一緒に{foe}をやっつけよう！',
+                    ko: '같이 {foe} 잡자!',
                     zhHint: `come beat this ${targetEn} with me haha`,
+                    foe: targetCn,
                 },
             ],
             chill: [
                 {
                     en: `fighting ${targetEn} here, hop in if u want`,
-                    enHint: `在打${targetCn}，想一起的话直接踩进来`,
                     zh: `在打${targetCn}，想一起的话直接踩进来`,
-                    zhHint: `fighting ${targetEn} here, hop in if u want`,
+                    ja: '{foe}と戦ってるよ。一緒にどう？',
+                    ko: '{foe} 잡는 중이야. 같이 할래?',
+                    foe: targetCn,
                 },
             ],
         };
@@ -457,33 +479,38 @@ export function buildQuestAwarePeerLine({
             hyped: [
                 {
                     en: `wanna try ${bossEn}? bet we can beat it`,
-                    enHint: `要不要去试试${bossCn}？感觉打得过`,
                     zh: `要不要去试试${bossCn}？感觉打得过`,
-                    zhHint: `wanna try ${bossEn}? bet we can beat it`,
+                    ja: '{foe}に挑もうよ！勝てそう！',
+                    ko: '{foe} 잡아 볼래? 이길 것 같아!',
+                    foe: bossCn,
                 },
             ],
             shy: [
                 {
                     en: `is ${bossEn} hard? kinda scared to solo it...`,
-                    enHint: `${bossCn}难打吗？我一个人有点不敢上…`,
                     zh: `${bossCn}难打吗？我一个人有点不敢上…`,
-                    zhHint: `is ${bossEn} hard? kinda scared to solo it...`,
+                    ja: '{foe}は強い？一人だと怖いな。',
+                    ko: '{foe} 어려워? 혼자 하긴 무서워.',
+                    foe: bossCn,
                 },
             ],
             joker: [
                 {
                     en: `yo wanna go poke the ${lvTag}${bossEn} lol`,
-                    enHint: `走不走，去碰一下那个${lvCn}${bossCn}哈哈`,
                     zh: `走不走，去碰一下那个${lvCn}${bossCn}哈哈`,
+                    ja: 'ねえ、{foe}に挑まない？',
+                    ko: '우리 {foe} 잡아 볼까?',
                     zhHint: `wanna go try ${lvTag}${bossEn} lol`,
+                    foe: bossCn,
                 },
             ],
             chill: [
                 {
                     en: `feel like trying ${bossEn} together?`,
-                    enHint: `要不要一起去试试打${bossCn}？`,
                     zh: `要不要一起去试试打${bossCn}？`,
-                    zhHint: `feel like trying ${bossEn} together?`,
+                    ja: '一緒に{foe}に挑んでみる？',
+                    ko: '같이 {foe} 잡아 볼래?',
+                    foe: bossCn,
                 },
             ],
         };
@@ -494,15 +521,18 @@ export function buildQuestAwarePeerLine({
         const chosen = pace === 'ahead'
             ? {
                 en: `hey wanna try ${bossEn} together?`,
-                enHint: `嘿，一起去打${bossCn}吗？`,
                 zh: `嘿，一起去打${bossCn}吗？`,
-                zhHint: `hey wanna try ${bossEn} together?`,
+                ja: '一緒に{foe}に挑もう！',
+                ko: '같이 {foe} 잡아 볼래?',
+                foe: bossCn,
             }
             : {
                 en: `yo u doing ${curEn} too? team up?`,
-                enHint: `你也在打${curCn}吗？组个队？`,
                 zh: `你也在打${curCn}吗？组个队？`,
+                ja: '君も{foe}を倒すの？組もうよ！',
+                ko: '너도 {foe} 잡아? 같이 할래?',
                 zhHint: `u doing ${curEn} too? team up?`,
+                foe: curCn,
             };
         return fmt(chosen);
     }
@@ -513,45 +543,52 @@ export function buildQuestAwarePeerLine({
         pool.push(
             {
                 en: `moving on to ${aheadEn} now, anyone coming?`,
-                enHint: `我先去打${aheadCn}了，有人一起吗？`,
                 zh: `我先去打${aheadCn}了，有人一起吗？`,
-                zhHint: `moving on to ${aheadEn} now, anyone coming?`,
+                ja: '次は{foe}だよ。誰か来る？',
+                ko: '다음은 {foe} 차례야. 같이 갈 사람?',
+                foe: aheadCn,
             },
             {
                 en: `anyone wanna try ${bossEn} with me?`,
-                enHint: `有人想一起去试试打${bossCn}吗？`,
                 zh: `有人想一起去试试打${bossCn}吗？`,
-                zhHint: `anyone wanna try ${bossEn} with me?`,
+                ja: '誰か{foe}に挑まない？',
+                ko: '나랑 {foe} 잡을 사람?',
+                foe: bossCn,
             },
         );
     } else if (pace === 'behind') {
         pool.push(
             {
                 en: `ugh i still need ${curEn}, wait up`,
-                enHint: `哎我还没打完${curCn}呢，等等我`,
                 zh: `哎我还没打完${curCn}呢，等等我`,
-                zhHint: `ugh i still need ${curEn}, wait up`,
+                ja: '待って！まだ{foe}を倒してないよ。',
+                ko: '기다려! 나 아직 {foe} 못 잡았어.',
+                foe: curCn,
             },
             {
                 en: `if u start ${curEn} lemme join ok?`,
-                enHint: `你要开打${curCn}的话拉我一下呀`,
                 zh: `你要开打${curCn}的话拉我一下呀`,
-                zhHint: `if u start ${curEn} lemme join ok?`,
+                ja: '{foe}と戦うなら呼んでね！',
+                ko: '{foe} 잡을 때 불러 줘!',
+                foe: curCn,
             },
         );
     } else {
         pool.push({
             en: `u on ${curEn} too? wanna team up`,
-            enHint: `你也在打${curCn}吗？一起组队呗`,
             zh: `你也在打${curCn}吗？一起组队呗`,
-            zhHint: `u on ${curEn} too? wanna team up`,
+            ja: '君も{foe}を倒すの？一緒にどう？',
+            ko: '너도 {foe} 잡아? 같이 할래?',
+            foe: curCn,
         });
         if (npcName) {
             pool.push({
                 en: `gotta go talk to ${npcName} first, then ${curEn}`,
-                enHint: `我先去找${npcName}接一下任务，再去打${curCn}`,
                 zh: `我先去找${npcName}接一下任务，再去打${curCn}`,
+                ja: '先に話を聞いてから{foe}に挑むよ。',
+                ko: '먼저 이야기하고 {foe} 잡으러 갈게.',
                 zhHint: `gotta talk to ${npcName} first, then ${curEn}`,
+                foe: curCn,
             });
         }
     }

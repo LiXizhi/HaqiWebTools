@@ -33,6 +33,7 @@ import {
 import { hashSeed } from '../../rng_core.js';
 import { mergeSceneObjects } from '../../scene_order_core.js';
 import { petIdleLift } from '../../views/adventure/view_adventure_pet_mood.js';
+import { speechPlacement } from '../../views/adventure/view_actor_speech.js';
 import { drawSocialPet } from '../../views/adventure/view_adventure_pet_social.js';
 import { drawCityHotspot } from '../../views/adventure/view_city_dungeon.js';
 import { drawDungeonEntrance } from '../../views/adventure/view_dungeon_entrance.js';
@@ -79,6 +80,30 @@ export function createActorPass({
     let companionId = null;
     let companionWorld = null;
     let companionSave = null;
+
+    function drawGesture(o, pose, {options, frame}) {
+        const head = socialHeadAnchor(o);
+        const {speechHud, spectatedRing, socialGesture} = options;
+        if (socialGesture.action !== 'clap' || !spectatedRing || !speechHud) {
+            text(ctx, pose.icon, head.x, head.y + 9, 27, '#fff');
+            return;
+        }
+        // A short landscape screen puts the tracker over both heads. Use
+        // the outer shoulder if needed and reserve the icon for speech layout.
+        const {scale} = cam;
+        const size = 30 * scale;
+        const x = (o.x - cam.x) * scale, y = (o.y - cam.y) * scale;
+        const face = {x:x-23*scale, y:y-80*scale, width:46*scale, height:76*scale};
+        const {sideStep} = socialGesture;
+        const side = (sideStep && sideStep.to.x < sideStep.anchor.x ? -1 : 1) * (o.kind === 'hero' ? -1 : 1);
+        const anchor = {x:x+side*42*scale, y:y-38*scale+3};
+        const box = speechPlacement(anchor, {width:size, height:size}, {width:frame.w, height:frame.h},
+            [...speechHud.hudRects, face], 3);
+        if (!box || Math.hypot(box.x + size/2 - x, box.y + size/2 - y) > 120*scale) return;
+        speechHud.hudRects.push(box, face);
+        ctx.textBaseline = 'middle';
+        text(ctx, pose.icon, cam.x+(box.x+size/2)/scale, cam.y+(box.y+size/2)/scale, 27, '#fff');
+    }
 
     function drawObject(o, state) {
         const { world, save, time, frame, options, visualSave, heroPose, localPose, star, starLevel, motion, streetFocus, petId } = state;
@@ -152,7 +177,7 @@ export function createActorPass({
         }
         if (o.kind === 'building') {
             ctx.save();
-            if ((o.atlas || world.zone === 'town') && Math.abs(save.position.x - o.x) < o.w * 0.5 && save.position.y < o.y && save.position.y > o.y - o.h) {
+            if (!(fishingPose && o.frame === 'harbor') && (o.atlas || world.zone === 'town') && Math.abs(save.position.x - o.x) < o.w * 0.5 && save.position.y < o.y && save.position.y > o.y - o.h) {
                 ctx.globalAlpha = 0.52;
             }
             const bob = o.frame === 'boat' && !reducedMotion.matches ? Math.sin(t * 1.4 + o.x) * 2 : 0;
@@ -333,10 +358,7 @@ export function createActorPass({
             if (graphics.trails && fx?.motion && !title && !motionHidden && !spectating) drawMotionAccessory(ctx, fx.motion, o, time, reducedMotion.matches, true);
             plate(ctx, p.sceneLabel || p.name, o.x, nameY + 16, PLATE.social);
             plate(ctx, presenceLanguageLabel(p.native), o.x, nameY + 40, PLATE.social);
-            if (gesturePose) {
-                const head = socialHeadAnchor(o);
-                text(ctx, gesturePose.icon, head.x, head.y + 9, 27, '#fff');
-            }
+            if (gesturePose) drawGesture(o, gesturePose, state);
             ctx.restore();
             return;
         }
@@ -411,10 +433,7 @@ export function createActorPass({
                 const honor = (save.tacticsRecord || save.dungeonChallengeRecords || save.tacticsChallenges) ? activeAdventureHonor(save) : null;
                 if (honor) plate(ctx, '「' + honor.title + '」', o.x, nameY + 21, PLATE.npc);
             }
-            if (gesturePose) {
-                const head = socialHeadAnchor(o);
-                text(ctx, gesturePose.icon, head.x, head.y + 9, 27, '#fff');
-            }
+            if (gesturePose) drawGesture(o, gesturePose, state);
             ctx.restore();
             return;
         }
@@ -466,6 +485,11 @@ export function createActorPass({
         const turnableSocial = heroSocialLookPeers(socialActors, { inParty: inParty || !!save.coopRun });
         if (localSecond && !title && !localFollowing && !localSecondMoving) {
             turnableSocial.push({ id: 'local-hero-1', ...localSecond.position });
+        }
+        const step = options.socialGesture?.sideStep;
+        if (step && !moving && step.anchor.x === save.position.x && step.anchor.y === save.position.y) {
+            const partner = socialActors.find(a => a.inParty && a.profile.id === step.id);
+            if (partner) turnableSocial.push({id:step.id, ...partner.position});
         }
         const heroPose = updateHeroActor(heroActor, {
             id: 'hero',
@@ -948,9 +972,16 @@ export function createActorPass({
         world.hanziScene = frame.hanziScene || null;
         world.laterScene = frame.laterScene || null;
         const drawState = { world, save, time, frame, options, visualSave, heroPose, localPose, star, starLevel, motion, streetFocus, petId };
+        // The pier is the floor for the fishing close-up. Keep the angler
+        // and their party above it and the pets, preserving their depth order.
+        const anglers = fishingPose ? [] : null;
         for (let objectIndex = 0; objectIndex < objects.length; objectIndex++) {
             const o = objects[objectIndex];
             if (o.hidden) continue;
+            if (anglers && (o.kind === 'hero' || (o.kind === 'social' && o.actor.inParty))) {
+                anglers.push(o);
+                continue;
+            }
             if (islandCache && o.kind === 'tree' && !(o.x < cam.x - 200 || o.x > cam.x + w / cam.scale + 200 || o.y < cam.y - 50 || o.y > cam.y + h / cam.scale + 230)) {
                 const end = terrain.islandScenery.draw(ctx, objects, objectIndex, save.position, viewport);
                 if (end > objectIndex) {
@@ -960,6 +991,7 @@ export function createActorPass({
             }
             drawObject(o, drawState);
         }
+        if (anglers) for (const actor of anglers) drawObject(actor, drawState);
         mark('earth-render-objects');
         return { objects, visualSave, companion, petId, relocatedNpcPositions };
     }

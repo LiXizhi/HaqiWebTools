@@ -167,9 +167,10 @@ test('designer runner reports an exhausted encounter as an explicit draw',()=>{
  assert.equal(result.winner,'draw');assert.ok(Object.values(result.remainingHp).every(hp=>hp>0));
 });
 
-test('new training setup budgets do not reseed AI decisions in an existing arena',()=>{
+test('training, field setup and Firebird rewards do not reseed AI decisions in an existing arena',()=>{
  const a=arena(),id=a.sides.near[0].id,first=observeBattle(a,id),identity=haqiRulesAdapter.stateId(first);
  const bot=new ReasoningBot({difficulty:'easy'}),pick=bot.pick(a,a.unitsById[id]);
- a.resolved.adventure={...a.resolved.adventure,openingStormPartyHpV2:999,openingFirePartyHpV3:999,openingFireSoloHpV3:999,openingStormPartyHpV3:999,openingLifePartyHpV3:999,openingLifeSoloHpV3:999};
+ a.resolved.adventure={...a.resolved.adventure,openingStormPartyHpV2:999,openingFirePartyHpV3:999,openingFireSoloHpV3:999,openingStormPartyHpV3:999,openingLifePartyHpV3:999,openingLifeSoloHpV3:999,
+  fieldSparkHp:60,fieldHealerHp:90,firebirdReunionXp:900};
  assert.equal(haqiRulesAdapter.stateId(observeBattle(a,id)),identity);assert.deepEqual(bot.pick(a,a.unitsById[id]),pick);
 });

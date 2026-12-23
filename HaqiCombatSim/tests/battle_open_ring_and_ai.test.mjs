@@ -28,6 +28,7 @@ import {
 } from '../js/open_ring_core.js';
 import {
     diagnoseAllyPlay,
+    isSingleTargetShield,
     pickOpenRingAllyAction,
     selectComplementaryAlly,
     shouldTriggerMidBattleJoin,
@@ -71,6 +72,7 @@ import {
 import {
     buildPlazaWelcomeInvite,
     pickPlazaDuoBanter,
+    plazaQuestReply,
     pickPlazaSoloLine,
 } from '../js/open_ring_playground_core.js';
 import {
@@ -893,6 +895,59 @@ test('AI dialogue stays natural and kid-like with distinct vibes and zero bot/tu
     }
 });
 
+for (const phase of ['typing', 'answered']) {
+    test(`伙伴${phase === 'typing' ? '输入中' : '已答应'}时改约，顶部按钮和短句只执行最后一项`, t => {
+        t.mock.timers.enable({apis:['setTimeout']});
+        const content = {
+            ...chapter,
+            worldMaps: Object.fromEntries(
+                Object.entries(chapter.worldMapIndex.islands).map(([id, row]) => [id, readJson(`../${row.file}`)]),
+            ),
+        };
+        const save = A.createAdventure(content, { name: '南风', school: 'fire', starter: 'dragon_green', seed: 303 });
+        save.languageLearning = {native:'zh-CN', target:'ja'};
+        const world = createWorld('camp', content, save);
+        const partner = makeProfile('leaf', '小葵', 'life', 3);
+        const trips = [];
+        const ctrl = createOpenRingController({
+            getContext: () => ({ stage:'world', world, save, assets:{ dataset, content } }),
+            islandSocial: () => ({ actors:[], team:[partner], playPairedAction:(_id, action) => trips.push(action) }),
+            walkTo: target => trips.push(target.id),
+            goFishing: () => trips.push('fish'),
+            visitHome: () => trips.push('home'),
+        });
+        const invite = text => {
+            ctrl.toggleCompanionChat(true);
+            ctrl.sendCompanionChat(text, {input:'read'});
+            if (phase === 'answered') t.mock.timers.tick(1350);
+            assert.equal(!!ctrl.companionUiModel().typingName, phase === 'typing');
+        };
+        const settle = () => {
+            t.mock.timers.tick(1500);
+            t.mock.timers.tick(750);
+        };
+        invite('釣りに行く？');
+        ctrl.runCompanionActivity('boss');
+        assert.equal(ctrl.companionUiModel().typingName, '');
+        settle();
+        assert.deepEqual(trips, ['life-scout']);
+        assert.match(ctrl.worldBubbles.at(-1).text, /守る/);
+        invite('ボスに挑む？');
+        ctrl.runCompanionActivity('fish');
+        settle();
+        assert.deepEqual(trips, ['life-scout', 'fish']);
+        assert.match(ctrl.worldBubbles.at(-1).text, /釣れ/);
+        invite('釣りに行く？');
+        ctrl.sendCompanionChat('ボスに挑む？', {input:'read'});
+        settle();
+        assert.deepEqual(trips, ['life-scout', 'fish', 'life-scout']);
+        invite('一緒にジャンプ！');
+        ctrl.runCompanionActivity('home');
+        settle();
+        assert.deepEqual(trips, ['life-scout', 'fish', 'life-scout', 'home']);
+    });
+}
+
 test('walking through a plaza ring on an errand never auto-joins until a fresh walk-in', () => {
     const content = {
         ...chapter,
@@ -1156,15 +1211,18 @@ test('开局首帧邀请场内伙伴，入队后不强加路人，离队后可�
     assert.equal(ctrl.decorateRoundDecision(ctx.battle, { pass: true, aiVersion: 1 }).joiningAllies, undefined);
 });
 
-test('帮一回合沿用场内切磋，点牌没有新遭遇、奖励或练习计数',()=>{
+function watchCampRing(seed=303,languageLearning=null,social={}){
     const content={...chapter,worldMaps:Object.fromEntries(Object.entries(chapter.worldMapIndex.islands)
         .map(([id,row])=>[id,readJson('../'+row.file)]))};
-    const save=A.createAdventure(content,{name:'小哈奇',school:'fire',starter:'dragon_green',seed:303});
+    const save=A.createAdventure(content,{name:'小哈奇',school:'fire',starter:'dragon_green',seed});
+    if(languageLearning) save.languageLearning=languageLearning;
     const world=createWorld('camp',content,save);
     const profiles=[makeProfile('a','青芽','life',3),makeProfile('b','赤羽','fire',3)];
+    const effects=readJson('../data/adventure/spell-effects.json');
+    const ctx={stage:'world',world,save,assets:{dataset,content,effects}};
     const ctrl=createOpenRingController({
-        getContext:()=>({stage:'world',world,save,assets:{dataset,content,effects:{cards:{},bases:{},timeline:{impact:.5}}}}),
-        islandSocial:()=>({actors:[],team:[],extraCompanions:()=>profiles}),
+        getContext:()=>ctx,
+        islandSocial:()=>({actors:[],team:[],extraCompanions:()=>profiles,...social}),
         localPlay:()=>({active:false}),
         onEnterAmbientRing:()=>assert.fail('重新开战'),
         onPracticeWords:()=>assert.fail('错误练习记录'),
@@ -1173,6 +1231,800 @@ test('帮一回合沿用场内切磋，点牌没有新遭遇、奖励或练习�
     const ring=ctrl.renderRingsForFrame().find(r=>r.joinable);
     save.position={x:ring.x,y:ring.y-180};
     ctrl.tick(1100,.01);
+    return {ctrl,ring,save,ctx};
+}
+
+test('散步邀请六种场景始终按同一语义搭配正文、母语和语音',()=>{
+    const voices={zh:'zh-CN',en:'en-US',ja:'ja-JP',ko:'ko-KR'};
+    const scripts={zh:/[\p{Script=Han}]/u,en:/[a-z]/i,ja:/[ぁ-んァ-ン]/,ko:/[가-힣]/};
+    const context={bossName:'烈火侦察兵',bossEn:'Fire Scout',currentMonsterName:'寒冰侦察兵',
+        currentMonsterEn:'Ice Scout',targetNpc:{name:'青龙'}};
+    for(const cue of ['ring','shore','monster','npc','quest_boss','idle']){
+        for(const questCtx of [context,null]) for(const draw of [0,.55,.99]){
+            const line=(lang,native)=>pickAmbientStrollLine({cue,questCtx,lang,native,rng:{float:()=>draw}});
+            for(const lang of Object.keys(voices)) for(const native of Object.keys(voices)){
+                if(lang===native) continue;
+                const {text,hint,voiceLocale}=line(lang,native);
+                assert.equal(voiceLocale,voices[lang]);
+                assert.match(text,scripts[lang],cue);
+                assert.match(hint,scripts[native],cue);
+                assert.equal(hint,line(native,lang).text,cue);
+                if(lang==='en') assert.doesNotMatch(text,/[\p{Script=Han}]/u);
+                if(cue==='ring') assert.doesNotMatch(text,/Ice Scout|寒冰侦察兵/,'不能把任务目标当成场内对手');
+            }
+        }
+    }
+});
+
+function watchWithCompanion(t) {
+    t.mock.timers.enable({apis:['setTimeout']});
+    let now=15000;
+    t.mock.method(performance,'now',()=>now);
+    const companion=makeProfile('companion','远帆','ice',3);
+    const actions=[];
+    const social={team:[companion],actors:[],playPairedAction:(id,kind)=>actions.push([id,kind])};
+    const state=watchCampRing(303,{target:'en',native:'ja'},social);
+    social.actors.push({profile:companion,position:{...state.save.position},inParty:true});
+    const tick=ms=>{now=ms;state.ctrl.tick(ms,.01);};
+    tick(now);
+    const invite=()=>state.ctrl.worldBubbles.find(b=>b.partnerId===companion.id);
+    return {...state,actions,tick,invite,social};
+}
+
+test('随行伙伴在观战时署名约喝彩，换语言不改变邀请人和读完时限，点按后一起鼓掌',t=>{
+    const {ctrl,ring,save,tick,actions,invite}=watchWithCompanion(t);
+    const first=invite();
+    assert.equal(first.text,'Cheer with me?');
+    assert.equal(first.hint,'一緒に応援しない？');
+    assert.equal(first.speakerName,'远帆');
+    assert.equal(first.until,19400);
+    for(const [target,native,text,hint] of [
+        ['ko','ja','같이 응원할까?','一緒に応援しない？'],
+        ['ko','en','같이 응원할까?','Cheer with me?'],
+        ['zh-CN','ko','一起喝彩吗？','같이 응원할까?'],
+    ]){
+        save.languageLearning={target,native};
+        tick(performance.now()+300);
+        assert.equal(invite().text,text);
+        assert.equal(invite().hint,hint);
+        assert.equal(invite().until,first.until);
+        assert.equal(invite().speakerName,first.speakerName);
+    }
+    const before=structuredClone(save);
+    assert.deepEqual(actions,[]);
+    assert.ok(ctrl.cheerNearRing());
+    assert.equal(invite(),undefined);
+    assert.deepEqual(actions,[['companion','clap']]);
+    t.mock.timers.tick(650);
+    assert.ok(ring.bubbles.some(b=>b.cheerReply));
+    assert.deepEqual(save,before);
+});
+
+test('独自喝彩后立即接受邀请，首次双人喝彩会并肩鼓掌且本场不再邀约',t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    let now=1100;
+    t.mock.method(performance,'now',()=>now);
+    const actions=[];
+    // Fill both rings so the new arrival is free to invite us.
+    const fighters=['青芽','赤羽','小枫','莉莉'].map((name,i)=>makeProfile('npc'+i,name,i%2?'fire':'life',3));
+    const social={actors:[],extraCompanions:()=>fighters,playPairedAction:(id,kind,opts)=>actions.push([id,kind,opts])};
+    const {ctrl,ring,save}=watchCampRing(303,{native:'zh-CN',target:'en'},social);
+    const profile=makeProfile('buddy','海生','ice',3);
+    social.actors.push({profile,position:{...save.position}});
+    const tick=ms=>{
+        const elapsed=ms-now;
+        now=ms;
+        t.mock.timers.tick(elapsed);
+        ctrl.tick(now,.01);
+    };
+    tick(3600);
+    assert.ok(ctrl.cheerNearRing());
+    tick(4500);
+    assert.ok(ctrl.acceptWelcomeInvite());
+    tick(5500);
+    assert.ok(ctrl.cheerNearRing());
+    const claps=()=>actions.filter(([,kind])=>kind==='clap');
+    assert.deepEqual(claps(),[['buddy','clap',{beside:true}]]);
+    assert.ok(!ctrl.worldBubbles.some(b=>b.companionCue==='welcome'));
+    tick(5700);
+    assert.ok(ctrl.cheerNearRing());
+    tick(6350);
+    assert.equal(claps().length,1);
+    assert.deepEqual(ring.bubbles.filter(b=>b.cheerReply).map(b=>b.text),["Thanks! Let's do this!"]);
+    for(const ms of [15200,21200]){
+        tick(ms);
+        assert.equal(ctrl.spectatedRing(),ring);
+        assert.ok(!ctrl.worldBubbles.some(b=>b.companionCue==='cheerTogether'));
+    }
+});
+
+test('喝彩只对同一伙伴的当前动作去重，换人和气泡到期后可以再鼓掌',t=>{
+    const {ctrl,save,social,actions,tick}=watchWithCompanion(t);
+    assert.ok(ctrl.cheerNearRing());
+    const profile=makeProfile('new','晴岚','fire',3);
+    social.team=[profile];
+    social.actors.push({profile,position:{...save.position},inParty:true});
+    tick(15300);
+    assert.ok(ctrl.cheerNearRing());
+    assert.deepEqual(actions,[['companion','clap'],['new','clap']]);
+    tick(18699);
+    assert.ok(ctrl.cheerNearRing());
+    assert.equal(actions.length,2);
+    tick(22099);
+    assert.ok(ctrl.cheerNearRing());
+    assert.deepEqual(actions.at(-1),['new','clap']);
+    assert.equal(actions.length,3);
+});
+
+test('伙伴鼓掌不因连点重复迈步，现场换语言后两句仍是同一个来回',t=>{
+    const {ctrl,ring,save,tick,actions}=watchWithCompanion(t);
+    const messages=ctrl.companionUiModel().messages.slice();
+    const question=()=>ctrl.worldBubbles.find(b=>b.spectatorCheer);
+    const answer=()=>ring.bubbles.find(b=>b.cheerReply);
+    ctrl.cheerNearRing();
+    tick(15200);
+    ctrl.cheerNearRing();
+    t.mock.timers.tick(650);
+    assert.deepEqual(actions,[['companion','clap']]);
+    const times=[question().until,answer().until];
+    assert.equal(question().text,'Go team!');
+    assert.equal(answer().text,"Thanks! Let's do this!");
+    save.languageLearning={target:'ko',native:'en'};
+    tick(16400);
+    assert.deepEqual([question().text,question().hint],['힘내!','Go team!']);
+    assert.deepEqual([answer().text,answer().hint],['고마워! 같이 힘내자!',"Thanks! Let's do this!"]);
+    assert.deepEqual([question().until,answer().until],times);
+    assert.deepEqual(ctrl.companionUiModel().messages,messages);
+});
+
+for(const reason of ['走远','帮忙','聊天','到期','离队']){
+    test('随行喝彩邀请遇到'+reason+'及时收起，不代玩家回应',t=>{
+        const {ctrl,save,tick,actions,invite,social}=watchWithCompanion(t);
+        assert.ok(invite());
+        if(reason==='走远') save.position={x:0,y:0};
+        if(reason==='帮忙') ctrl.helpSpectated(ctrl.spectateUiModel(),'ask');
+        if(reason==='聊天') ctrl.toggleCompanionChat(true);
+        if(reason==='离队') social.team=[];
+        tick(reason==='到期'?19401:15100);
+        assert.equal(invite(),undefined);
+        assert.deepEqual(actions,[]);
+        if(reason==='离队'){
+            assert.ok(ctrl.cheerNearRing());
+            assert.deepEqual(actions,[]);
+        }
+        if(reason==='帮忙'){
+            const end=ctrl.spectateUiModel().ring.picking.resolveAt;
+            tick(end-1);
+            assert.ok(ctrl.spectateUiModel().options.length);
+            assert.equal(invite(),undefined);
+            tick(end);
+            assert.equal(ctrl.spectateUiModel().helping,false);
+            tick(31000);
+            assert.equal(invite(),undefined);
+            assert.deepEqual(actions,[]);
+        }
+    });
+}
+
+test('同一场切磋只邀一次，不回应或走开再折返都能主动喝彩',t=>{
+    const {ctrl,ring,save,tick,actions,invite}=watchWithCompanion(t);
+    assert.ok(invite());
+    const here=save.position;
+    tick(19900);
+    save.position={x:0,y:0};
+    tick(22000);
+    save.position=here;
+    tick(31000);
+    assert.equal(ctrl.spectatedRing(),ring);
+    assert.equal(invite(),undefined);
+    assert.deepEqual(actions,[]);
+    assert.ok(ctrl.cheerNearRing());
+    assert.deepEqual(actions,[['companion','clap']]);
+    tick(48000);
+    assert.equal(invite(),undefined);
+});
+
+test('转入剧情对话时，场边和法阵气泡不从窗口后露出，切磋本身仍保留',()=>{
+    const {ctrl,ring,ctx}=watchCampRing();
+    const line=ring.bubbles[0];
+    assert.ok(line);
+    const neighbor={actorId:'nearby',speakerName:'夜语',text:'Nice hit!',hint:'打得好！',until:4000};
+    ctrl.worldBubbles.push(neighbor);
+    for (const field of ['panel','dialog']) {
+        ctx[field]=field==='panel'?'opening-journey':{};
+        assert.deepEqual(ctrl.worldBubbles,[]);
+        const shown=ctrl.renderRingsForFrame().find(r=>r.id===ring.id);
+        assert.equal(shown.battle,ring.battle);
+        assert.deepEqual(shown.bubbles,[]);
+        ctx[field]=null;
+    }
+    assert.ok(ctrl.worldBubbles.includes(neighbor));
+    assert.ok(ctrl.renderRingsForFrame().find(r=>r===ring).bubbles.includes(line));
+    ctrl.tick(7000,.05);
+    assert.ok(!ctrl.worldBubbles.includes(neighbor));
+    assert.ok(!ring.bubbles.includes(line));
+});
+
+test('观战施法按实际卡牌说话，生命系的攻击、盾和治疗不会混用', async () => {
+    const {ambientCastTag} = await import('../js/open_ring_ai_core.js');
+    const {ring} = watchCampRing();
+    const cards = {
+        Life_SingleAttack_Level2: 'attack', Ice_GlobalShield: 'shield',
+        Life_SingleHealWithHOT_Level1: 'heal', Fire_FireDamageBlade: 'boost',
+        Fire_FireDamageTrap: 'magic', Life_HealBlade: 'magic', unknown: 'magic',
+    };
+    for (const [key,tag] of Object.entries(cards)) {
+        assert.equal(ambientCastTag(ring.battle,key),tag,key);
+        for (const lang of ['zh','en','ja','ko']) {
+            const recentIds = [];
+            for (let i=0; i<2; i++) {
+                const line=pickRingLine(dialogueBank,{slot:'ambient_cast',school:'life',tag,lang,recentIds});
+                assert.equal(dialogueBank[lang].ambient_cast.find(row=>row.id===line.id).tag,tag);
+            }
+            assert.notEqual(recentIds[0],recentIds[1]);
+        }
+    }
+});
+
+test('旧版未标注动作的施法语料不拿其他卡牌的台词顶替', () => {
+    const old={en:{ambient_cast:[{id:'en_ac_3',school:'life',text:'here, quick heal!',hint:'快治疗！'}]}};
+    const recentIds=[];
+    assert.equal(pickRingLine(old,{slot:'ambient_cast',school:'life',tag:'attack',lang:'en',native:'zh',recentIds}),null);
+    assert.deepEqual(recentIds,[]);
+});
+
+test('施法途中更换目标语和母语，保留说话人、动作、寿命与随机序列', async t=>{
+    t.mock.method(globalThis,'fetch',async()=>({ok:true,json:()=>dialogueBank}));
+    const {ctrl,ring,save}=watchCampRing(303,{target:'en',native:'zh-CN'});
+    await new Promise(resolve=>setImmediate(resolve));
+    let now=2100;
+    while(now<16000 && !ring.bubbles.some(b=>b.ambientCast)) {
+        ctrl.tick(now,.04);
+        now+=40;
+    }
+    const original=structuredClone(ring.bubbles.find(b=>b.ambientCast));
+    assert.ok(original);
+    const row=dialogueBank.en.ambient_cast.find(r=>r.text===original.text);
+    const rng=ring.rng.state();
+    const turn=ring.battle.turn;
+    for(const [target,native] of [['ko','zh'],['ko','ja'],['ja','ko'],['zh','en'],['en','zh']]){
+        save.languageLearning={target,native};
+        ctrl.tick(now++,.001);
+        const [bubble]=ring.bubbles;
+        const expected=dialogueBank[target].ambient_cast.find(r=>r.cue===row.cue);
+        assert.equal(bubble.text,expected.text);
+        assert.equal(bubble.hint,expected.hints[native]??expected.hint);
+        assert.equal(bubble.until,original.until);
+        assert.equal(bubble.unitId,original.unitId);
+        assert.equal(ring.rng.state(),rng);
+        assert.equal(ring.battle.turn,turn);
+    }
+});
+
+test('施法语料四语按相同动作逐句对应，不依赖数组顺序',()=>{
+    const ids=new Set();
+    const cues=dialogueBank.en.ambient_cast.map(r=>r.cue).sort();
+    assert.ok(cues.every(Boolean));
+    assert.equal(new Set(cues).size,cues.length);
+    for (const lang of ['en','ja','ko','zh']) {
+        const pool=dialogueBank[lang].ambient_cast;
+        assert.deepEqual(pool.map(r=>r.cue).sort(),cues);
+        for (const r of pool) {
+            assert.ok(!ids.has(r.id));
+            ids.add(r.id);
+            for (const native of ['en','ja','ko','zh']) {
+                if(native===lang)continue;
+                const translation=dialogueBank[native].ambient_cast.find(other=>other.cue===r.cue);
+                assert.equal(translation.tag,r.tag);
+                assert.equal(translation.school,r.school);
+                assert.equal((r.hints[native]??r.hint).split(' · ').at(-1),translation.text);
+            }
+        }
+    }
+});
+
+test('普通施法使用当前语言对和实际出牌，旧版与加载失败仍能观战', async t => {
+    let bank;
+    t.mock.method(globalThis,'fetch',async()=>({ok:!!bank,json:()=>bank}));
+    for (bank of [dialogueBank,{en:dialogueBank.en},null]) {
+        const {ctrl,ring,save}=watchCampRing(303,{target:'ko-KR',native:'ja-JP'});
+        await new Promise(resolve=>setImmediate(resolve));
+        const before=structuredClone(save);
+        assert.match(ring.bubbles[0].text,/[가-힣]/);
+        assert.match(ring.bubbles[0].hint,/[ぁ-んァ-ン]/);
+        const casts=new Set();
+        for (let now=2100; now<65000 && !ring.finishedAt; now+=80) {
+            ctrl.tick(now,.08);
+            const event=ring.presentation?.event;
+            if (event?.type!=='cast' || ring.battle.unitsById[event.caster]?.side!=='near') continue;
+            // Presentation copies the event every frame. Count each fresh
+            // utterance just once, even when it remains visible for seconds.
+            const [bubble]=ring.bubbles;
+            if (casts.has(bubble)) continue;
+            casts.add(bubble);
+            assert.equal(bubble.unitId,event.caster);
+            assert.match(bubble.text,/[가-힣]/);
+            assert.match(bubble.hint,/[ぁ-んァ-ン]/);
+            if (bank===dialogueBank) {
+                const row=bank.ko.ambient_cast.find(r=>r.text===bubble.text);
+                assert.equal(row.hints.ja,bubble.hint);
+                const type=ring.battle.resolved.cards[event.card].type;
+                if (/Attack/.test(type)) assert.equal(row.tag,'attack');
+                if (/^SingleHeal|^AreaHeal/.test(type)) assert.equal(row.tag,'heal');
+            }
+        }
+        assert.ok(casts.size>=2);
+        if (bank===dialogueBank) {
+            const tags=[...casts].map(b=>bank.ko.ambient_cast.find(r=>r.cue===b.cue).tag);
+            for (const tag of ['attack','shield','boost','heal']) assert.ok(tags.includes(tag),tag);
+        }
+        assert.deepEqual(save,before);
+    }
+});
+
+test('场边观众、散步搭话和双人闲聊的每句都能按十二个方向搭配', () => {
+    const scripts={zh:/[\p{Script=Han}]/u,en:/[a-z]/i,ja:/[ぁ-んァ-ン]/,ko:/[가-힣]/};
+    const voices={zh:'zh-CN',en:'en-US',ja:'ja-JP',ko:'ko-KR'};
+    for (const lang of Object.keys(scripts)) for (const native of Object.keys(scripts)) {
+        if (lang===native) continue;
+        const check=line=>{
+            assert.match(line.text,scripts[lang],line.text);
+            assert.match(line.hint,scripts[native],line.hint);
+            assert.equal(line.voiceLocale,voices[lang]);
+        };
+        const pair={lang,native};
+        for (const pace of ['behind','same','ahead']) check(plazaQuestReply(pace,lang,native));
+        for (const school of ['fire','ice','life','storm','death']) {
+            check(buildPlazaWelcomeInvite({...pair,partner:{school}}));
+            const recentIds=[];
+            for(let i=0;i<6;i++) check(pickPlazaSoloLine({...pair,school,recentIds}));
+        }
+        const crowd=[],duos=[];
+        for(let i=0;i<4;i++) check(pickPlazaSoloLine({...pair,crowd:true,recentIds:crowd}));
+        for(let i=0;i<8;i++){
+            const duo=pickPlazaDuoBanter({...pair,recentIds:duos});
+            check(duo.first);
+            check(duo.second);
+        }
+        assert.equal(new Set(crowd).size,4);
+        assert.equal(new Set(duos).size,8);
+        for (const slot of ['early_ring','plaza','boss_invite','welcome_quest','late_join']) {
+            for (const pace of ['ahead','behind','same']) for (const vibe of ['hyped','shy','joker','chill']) {
+                for(const roll of [0,.49,.99]) check(buildQuestAwarePeerLine({...pair,slot,pace,vibe,
+                    questCtx:{targetNpc:{name:'青龙'}},rng:{float:()=>roll}}));
+            }
+        }
+    }
+});
+
+test('观战邀请用词典里对应的怪名，无译名也不借用第三种语言',()=>{
+    const questCtx={currentMonsterName:'烈火侦察兵',currentMonsterEn:'Fire Scout'};
+    const options={slot:'early_ring',lang:'ko',native:'ja',questCtx};
+    const local=buildQuestAwarePeerLine({...options,translate:(name,lang)=>{
+        assert.equal(name,questCtx.currentMonsterName);
+        return {ja:'ファイスカウト',ko:'파이어 스카우트'}[lang];
+    }});
+    assert.match(local.text,/파이어 스카우트/);
+    assert.match(local.hint,/ファイスカウト/);
+    const missing=buildQuestAwarePeerLine({...options,translate:name=>name});
+    assert.doesNotMatch(missing.text+missing.hint,/烈火侦察兵|Fire Scout|undefined/);
+});
+
+test('观战施法、喝彩和领队答话的十二种语言对逐句匹配，切换母语不改变抽句和语音',()=>{
+    const scripts={zh:/\p{Script=Han}/u,en:/[a-z]/i,ja:/[ぁ-んァ-ン]/,ko:/[가-힣]/};
+    const voices={zh:'zh-CN',en:'en-US',ja:'ja-JP',ko:'ko-KR'};
+    for(const lang of Object.keys(scripts)) for(const slot of ['ambient_cast','spectator_cheer','spectator_reply']){
+        const rows=dialogueBank[lang][slot];
+        assert.ok(rows?.length>=2,lang+' '+slot);
+        for(const native of Object.keys(scripts)){
+            if(native===lang)continue;
+            const recentIds=[];
+            for(let i=0;i<rows.length;i++){
+                const line=pickRingLine(dialogueBank,{slot,lang,native,recentIds});
+                const row=rows.find(r=>r.id===line.id);
+                assert.equal(line.text,row.text);
+                assert.match(line.text,scripts[lang]);
+                assert.match(line.hint,scripts[native],line.id+' / '+native);
+                assert.equal(line.hint,row.hints[native]??row.hint);
+                assert.equal(line.voiceLocale,voices[lang]);
+                assert.deepEqual(line.words,row.words||[]);
+                assert.equal(pickRingLine(dialogueBank,{slot,lang,recentIds:recentIds.slice(0,-1)}).id,line.id);
+            }
+            assert.equal(new Set(recentIds).size,rows.length);
+        }
+    }
+});
+
+async function narrowSpectatorLines(text,hint) {
+    const {drawBilingualWorldBubble}=await import('../js/adventure/renderer/open_ring_pass.js');
+    const lines=[];
+    const ctx=new Proxy({
+        measureText:s=>({width:Array.from(s).reduce((w,c)=>w+(/[\p{Script=Hangul}\p{Script=Han}ぁ-ん！]/u.test(c)?13:5),0)}),
+        createLinearGradient:()=>({addColorStop(){}}),fillText:s=>lines.push(s),
+    },{get:(obj,k)=>obj[k]??(()=>{})});
+    drawBilingualWorldBubble(ctx,{x:60,y:180,text,hint,screenScale:1,compactWidth:96});
+    return lines;
+}
+
+test('短横屏日韩语领队答话保留完整词组，句尾不单剩一个音节',async()=>{
+    for (const [lang,native] of [['ja','ko'],['ko','ja']]) {
+        const line=pickRingLine(dialogueBank,{slot:'spectator_reply',school:'fire',lang,native});
+        const text='晴川: '+line.text;
+        const lines=await narrowSpectatorLines(text,line.hint);
+        assert.equal(lines.join('').replaceAll(' ',''),(text+line.hint).replaceAll(' ',''));
+        for(const s of lines)assert.doesNotMatch(s,/^.?[！!？?]$/u,lines.join(' / '));
+        for(const word of (lang==='ko'?line.text:line.hint).split(' ')){
+            assert.ok(lines.some(s=>s.includes(word)),lines.join(' / '));
+        }
+    }
+});
+
+test('学中文时观战喝彩的短句和拼音在窄栏中保持完整',async()=>{
+    const row=dialogueBank.zh.spectator_cheer.find(r=>r.id==='zh_sc_2');
+    const lines=await narrowSpectatorLines(row.text,row.hints.ja);
+    assert.deepEqual(lines.slice(0,2),['太强了！','加油！']);
+    assert.ok(lines.some(s=>s.includes('jiāyóu')));
+    assert.equal(lines.slice(2).join('').replaceAll(' ',''),row.hints.ja.replaceAll(' ',''));
+});
+
+test('日语界面学韩语，先喝彩再开手牌，收到带日语释义的同一领队答话',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    t.mock.method(globalThis,'fetch',async()=>({ok:true,json:()=>dialogueBank}));
+    const {ctrl,ring,save}=watchCampRing();
+    await new Promise(resolve=>setImmediate(resolve));
+    save.languageLearning={native:'ja-JP',target:'ko-KR'};
+    const before=structuredClone(save);
+    assert.ok(ctrl.cheerNearRing());
+    ctrl.helpSpectated(ctrl.spectateUiModel(),'ask');
+    t.mock.timers.tick(650);
+    const cheer=ctrl.worldBubbles.find(b=>b.spectatorCheer);
+    const reply=ring.bubbles.find(b=>b.cheerReply);
+    assert.equal(reply.unitId,ring.battle.sides.near[0].id);
+    for(const [bubble,slot] of [[cheer,'spectator_cheer'],[reply,'spectator_reply']]){
+        assert.match(bubble.text,/[가-힣]/);
+        assert.match(bubble.hint,/[ぁ-んァ-ン]/);
+        assert.ok(dialogueBank.ko[slot].some(row=>row.text===bubble.text && row.hints.ja===bubble.hint));
+    }
+    assert.deepEqual(save,before);
+});
+
+test('观战语料加载失败时仍用当前语言对，切换母语后不补发旧答话',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    t.mock.method(globalThis,'fetch',async()=>({ok:false}));
+    const {ctrl,ring,save}=watchCampRing();
+    await new Promise(resolve=>setImmediate(resolve));
+    save.languageLearning={native:'ko',target:'ja'};
+    const answer=()=>ring.bubbles.find(b=>b.cheerReply);
+    ctrl.cheerNearRing();
+    save.languageLearning.native='en';
+    t.mock.timers.tick(650);
+    assert.equal(answer(),undefined);
+    ctrl.cheerNearRing();
+    const cheer=ctrl.worldBubbles.find(b=>b.spectatorCheer);
+    t.mock.timers.tick(650);
+    for(const b of [cheer,answer()]){
+        assert.match(b.text,/[ぁ-んァ-ン]/);
+        assert.match(b.hint,/[a-z]/i);
+    }
+});
+
+test('观战语料是旧版时，明确请求的语言对不会收到其他语言',()=>{
+    const old={en:{spectator_cheer:[{id:'en_sc_1',text:'whoa cool spell!',hint:'哇这招好帅！'}]}};
+    const recentIds=[];
+    for(const lang of ['ko','en']){
+        assert.equal(pickRingLine(old,{lang,native:'ja',slot:'spectator_cheer',recentIds}),null);
+    }
+    assert.deepEqual(recentIds,[]);
+});
+
+test('喝彩后保留伙伴的答谢，不让普通出牌闲聊提前覆盖',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    t.mock.method(globalThis,'fetch',async()=>({ok:true,json:()=>dialogueBank}));
+    let now=1100;
+    t.mock.method(performance,'now',()=>now);
+    const {ctrl,ring,save}=watchCampRing();
+    await new Promise(resolve=>setImmediate(resolve));
+    ctrl.tick(2100,.02);
+    now=ring.picking.resolveAt-700;
+    const before=structuredClone(save);
+    assert.equal(ctrl.cheerNearRing(),true);
+    t.mock.timers.tick(649);
+    assert.ok(!ring.bubbles.some(b=>dialogueBank.en.spectator_reply.some(r=>r.text===b.text)));
+    now+=650;
+    t.mock.timers.tick(1);
+    const reply=ring.bubbles.at(-1);
+    assert.ok(dialogueBank.en.spectator_reply.some(r=>r.text===reply.text));
+    for(;now<reply.until;now+=50){
+        ctrl.tick(now,.05);
+        assert.ok(ring.bubbles.includes(reply),'答谢被覆盖 '+now);
+    }
+    assert.ok(ring.battle.completedDecisions>0);
+    ctrl.tick(now,.05);
+    assert.ok(!ring.bubbles.includes(reply));
+    assert.deepEqual(save,before);
+});
+
+test('短时间连点喝彩只保留最后一问一答，打开和收起手牌不打断',async t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    t.mock.method(globalThis,'fetch',async()=>({ok:true,json:()=>dialogueBank}));
+    let now=1100;
+    t.mock.method(performance,'now',()=>now);
+    const {ctrl,ring,save}=watchCampRing();
+    await new Promise(resolve=>setImmediate(resolve));
+    const advance=ms=>{now+=ms;t.mock.timers.tick(ms);};
+    const replies=()=>ring.bubbles.filter(b=>b.cheerReply);
+    const before=structuredClone(save);
+    const neighbor={actorId:'watcher',text:'Hi!',until:10000};
+    ctrl.worldBubbles.push(neighbor);
+    for (let i=0;i<3;i++) {
+        if (i) advance(480);
+        assert.equal(ctrl.cheerNearRing(),true);
+    }
+    const last=ctrl.worldBubbles.at(-1);
+    assert.ok(dialogueBank.en.spectator_cheer.some(r=>r.text===last.text));
+    assert.deepEqual(ctrl.worldBubbles,[neighbor,last]);
+    advance(480);
+    ctrl.helpSpectated(ctrl.spectateUiModel(),'ask');
+    assert.ok(ctrl.spectateUiModel().options.length);
+    advance(169);
+    assert.deepEqual(replies(),[],'先前的答谢不能抢答');
+    advance(1);
+    assert.equal(replies().length,1);
+    const reply=replies()[0];
+    assert.equal(reply.until,now+3800);
+    ctrl.helpSpectated(ctrl.spectateUiModel(),'leave');
+    assert.deepEqual(replies(),[reply]);
+    advance(200);
+    ctrl.cheerNearRing();
+    assert.deepEqual(replies(),[],'再问时移去已经显示的旧答谢');
+    advance(650);
+    assert.equal(replies().length,1);
+    assert.notEqual(replies()[0],reply);
+    assert.deepEqual(save,before);
+});
+
+test('喝彩后走远又折返，不补发上一趟的答谢',t=>{
+    t.mock.timers.enable({apis:['setTimeout']});
+    const {ctrl,ring,save}=watchCampRing();
+    const here=save.position;
+    assert.ok(ctrl.cheerNearRing());
+    save.position={x:0,y:0};
+    ctrl.tick(1200,.05);
+    assert.equal(ctrl.spectateUiModel(),null);
+    save.position=here;
+    ctrl.tick(1400,.05);
+    assert.equal(ctrl.spectateUiModel().ring,ring);
+    t.mock.timers.tick(650);
+    assert.ok(!ring.bubbles.some(b=>b.cheerReply));
+    assert.ok(ctrl.cheerNearRing());
+    t.mock.timers.tick(650);
+    assert.equal(ring.bubbles.filter(b=>b.cheerReply).length,1);
+});
+
+test('帮忙选牌后的感谢保留到自然结束，另一名队友仍可施法',async t=>{
+    t.mock.method(globalThis,'fetch',async()=>({ok:true,json:()=>dialogueBank}));
+    const {ctrl,ring}=watchCampRing();
+    await new Promise(resolve=>setImmediate(resolve));
+    ctrl.helpSpectated(ctrl.spectateUiModel(),'ask');
+    ctrl.helpSpectated(ctrl.spectateUiModel(),1);
+    let reply,secondCast=false;
+    for(let now=2100;now<26200;now+=40){
+        ctrl.tick(now,.04);
+        reply??=ring.bubbles.find(b=>b.text==='Good call!'||b.text==='Almost!');
+        if(!reply)continue;
+        if(now>=reply.until){
+            assert.ok(!ring.bubbles.includes(reply));
+            break;
+        }
+        const e=ring.presentation?.event;
+        if(e?.type==='cast'&&e.caster===ring.battle.sides.near[1].id)secondCast=true;
+        assert.ok(ring.bubbles.includes(reply),'感谢被打断，剩余毫秒 '+(reply.until-now));
+    }
+    assert.ok(reply);
+    assert.ok(secondCast);
+});
+
+async function quickCampAssist(t,{seed,turn=3,last=false,pickDelay=260}={}) {
+    t.mock.timers.enable({apis:['setTimeout']});
+    t.mock.method(globalThis,'fetch',async()=>({ok:true,json:()=>dialogueBank}));
+    let now=1100;
+    t.mock.method(performance,'now',()=>now);
+    const {ctrl,ring,save}=watchCampRing(seed);
+    await new Promise(resolve=>setImmediate(resolve));
+    function advance(ms) {
+        const end=now+ms;
+        while (now<end) {
+            const step=Math.min(10,end-now);
+            now+=step;
+            t.mock.timers.tick(step);
+            ctrl.tick(now,step/1000);
+        }
+    }
+    while (now<60000 && !(ring.picking && ring.battle.turn===turn)) advance(10);
+    assert.equal(ring.battle.turn,turn);
+    assert.ok(ring.picking);
+    const before=structuredClone(save);
+    assert.ok(ctrl.cheerNearRing());
+    advance(110);
+    ctrl.helpSpectated(ctrl.spectateUiModel(),'ask');
+    advance(pickDelay);
+    const hand=ctrl.spectateUiModel();
+    ctrl.helpSpectated(hand,last ? hand.options.length : 1);
+    const choice=ring.help.choice;
+    const untilCheer=650-110-pickDelay;
+    advance(untilCheer);
+    const cheer=ring.bubbles.find(b=>b.cheerReply);
+    assert.ok(cheer);
+    advance(750-untilCheer);
+    assert.equal(ring.battle.lastDecision.key,choice.key,'选牌后仍按原来的 750 毫秒结算');
+    const leadCast=()=>ring.presentation?.event?.caster===cheer.unitId
+        && ['cast','fizzle'].includes(ring.presentation.event.type);
+    while (now<cheer.until && !leadCast()) advance(10);
+    assert.ok(now<cheer.until);
+    assert.ok(leadCast());
+    return {ctrl,ring,save,before,cheer,advance,remaining:cheer.until-now};
+}
+
+test('第三回合快速选牌，领队按时施法，两句答谢先后显示完整时长',async t=>{
+    const {ring,save,before,cheer,advance,remaining}=await quickCampAssist(t);
+    assert.deepEqual(ring.bubbles.filter(b=>b.cheerReply||b.helpReply),[cheer]);
+    advance(remaining-10);
+    assert.ok(ring.bubbles.includes(cheer));
+    assert.ok(!ring.bubbles.some(b=>b.helpReply));
+    advance(10);
+    const [thanks]=ring.bubbles;
+    assert.ok(thanks.helpReply);
+    assert.equal(thanks.until,cheer.until+3200);
+    assert.ok(!ring.bubbles.includes(cheer));
+    advance(3190);
+    assert.ok(ring.bubbles.includes(thanks));
+    advance(10);
+    assert.ok(!ring.bubbles.includes(thanks));
+    assert.deepEqual(save,before);
+});
+
+for (const [seed,pickDelay] of [[359,260],[371,150]]) {
+    test('第四回合末张火攻7结束切磋后，留在原地可读完感谢 '+seed,async t=>{
+        const {ctrl,ring,save,before,cheer,advance,remaining}=await quickCampAssist(t,{seed,turn:4,last:true,pickDelay});
+        assert.ok(ring.battle.finished);
+        const {key,targetId}=ring.battle.lastDecision;
+        assert.equal(key,'Fire_AreaSingleAttackWithDOT_Level7');
+        assert.equal(targetId,ring.battle.sides.far[0].id);
+        const decisions=ring.battle.completedDecisions;
+        advance(remaining-10);
+        assert.ok(ring.bubbles.includes(cheer));
+        advance(10);
+        const thanks=ring.bubbles.find(b=>b.helpReply);
+        assert.equal(thanks?.text,'Good call!');
+        assert.equal(thanks.until,cheer.until+3200);
+        advance(3190);
+        assert.ok(ring.finishedAt && !ring.animation);
+        assert.ok(ctrl.renderRingsForFrame().includes(ring));
+        assert.ok(ring.bubbles.includes(thanks));
+        assert.equal(ctrl.spectatedRing(),ring);
+        assert.ok(ctrl.cameraFocusForFrame());
+        assert.equal(ctrl.spectateUiModel().joinable,false);
+        ctrl.joinSpectated(ring.id);
+        advance(10);
+        assert.equal(ctrl.spectateUiModel(),null);
+        assert.equal(ctrl.cameraFocusForFrame(),null);
+        assert.ok(!ctrl.renderRingsForFrame().includes(ring));
+        assert.ok(!ring.bubbles.includes(thanks));
+        assert.equal(ring.battle.completedDecisions,decisions);
+        assert.deepEqual(save,before);
+    });
+}
+
+test('同一批伙伴只参加一场切磋，不会又去岛外侧占住席位',()=>{
+    const {ctrl}=watchCampRing(359);
+    const ids=ctrl.renderRingsForFrame().flatMap(r=>r.socialIds);
+    assert.deepEqual(ids.sort(),['a','b']);
+});
+
+test('最后的感谢不推迟营地下一场切磋，新的伙伴还能接受帮忙',async t=>{
+    const {ctrl,ring,advance,remaining}=await quickCampAssist(t,{seed:371,turn:4,last:true,pickDelay:150});
+    advance(remaining+3200);
+    const nextAt=ring.finishedAt+OPEN_RING_DEFAULTS.ambientFinishFadeMs+OPEN_RING_DEFAULTS.ambientRespawnMs;
+    ctrl.tick(nextAt-1,.01);
+    assert.equal(ctrl.spectateUiModel(),null);
+    ctrl.tick(nextAt,.001);
+    const next=ctrl.spectateUiModel();
+    assert.ok(next?.joinable);
+    assert.notEqual(next.ring,ring);
+    assert.notEqual(next.encounterId,ring.encounterId);
+    assert.ok(!next.ring.bubbles.some(b=>b.cheerReply||b.helpReply));
+    ctrl.helpSpectated(next,'ask');
+    assert.ok(ctrl.spectateUiModel().options.length);
+});
+
+test('在空场等候时法阵重新出现，不会把站在中间的玩家直接拉入战斗',async t=>{
+    const {ctrl,ring,save,advance,remaining}=await quickCampAssist(t,{seed:359,turn:4,last:true});
+    advance(remaining+3200);
+    const here=save.position;
+    save.position={x:ring.x,y:ring.y};
+    advance(OPEN_RING_DEFAULTS.ambientRespawnMs);
+    const next=ctrl.renderRingsForFrame().find(r=>r.joinable && r.x===ring.x && r.y===ring.y);
+    assert.ok(next);
+    assert.equal(ctrl.spectateUiModel(),null);
+    save.position=here;
+    advance(10);
+    assert.equal(ctrl.spectateUiModel()?.ring,next);
+});
+
+for (const action of ['结束帮忙','走远','走进已结束的法阵']) {
+    test('终局感谢显示时'+action+'，立即离开且不重新开战',async t=>{
+        const {ctrl,ring,save,advance,remaining}=await quickCampAssist(t,{seed:359,turn:4,last:true});
+        advance(remaining+500);
+        assert.ok(ring.finishedAt && ring.bubbles.some(b=>b.helpReply));
+        const here=save.position;
+        if (action==='结束帮忙') ctrl.helpSpectated(ctrl.spectateUiModel(),'leave');
+        else save.position=action==='走远'?{x:0,y:0}:{x:ring.x,y:ring.y};
+        advance(10);
+        assert.equal(ctrl.spectateUiModel(),null);
+        assert.equal(ctrl.cameraFocusForFrame(),null);
+        assert.ok(!ring.bubbles.some(b=>b.helpReply));
+        save.position=here;
+        advance(30);
+        assert.equal(ctrl.spectateUiModel(),null);
+        advance(1400);
+        assert.ok(!ctrl.renderRingsForFrame().includes(ring));
+    });
+}
+
+for (const action of ['走远再回来','切换目标语','切换母语','重新喝彩','后台超时']) {
+    test('选牌感谢等待喝彩回复读完时，'+action+'不补发旧感谢',async t=>{
+        const {ctrl,ring,save,cheer,advance,remaining}=await quickCampAssist(t);
+        assert.ok(ring.bubbles.includes(cheer));
+        if (action==='走远再回来') {
+            const here=save.position;
+            save.position={x:0,y:0};
+            advance(20);
+            assert.equal(ctrl.spectateUiModel(),null);
+            assert.ok(!ring.bubbles.includes(cheer),'离开时收起答谢，避免在画面边缘残留');
+            assert.ok(!ctrl.worldBubbles.some(b=>b.spectatorCheer));
+            save.position=here;
+            advance(20);
+            assert.equal(ctrl.spectateUiModel().ring,ring);
+        } else if (action==='切换目标语') {
+            save.languageLearning={...save.languageLearning,target:'zh-CN'};
+        } else if (action==='切换母语') {
+            save.languageLearning={...save.languageLearning,native:'ko'};
+        } else if (action==='重新喝彩') {
+            ctrl.helpSpectated(ctrl.spectateUiModel(),'leave');
+            assert.ok(ctrl.cheerNearRing());
+        } else {
+            ctrl.tick(cheer.until+3300,.02);
+            assert.ok(!ring.bubbles.some(b=>b.helpReply));
+            return;
+        }
+        advance(remaining+50);
+        assert.ok(!ring.bubbles.some(b=>b.helpReply));
+        if (action==='重新喝彩') assert.ok(ring.bubbles.some(b=>b.cheerReply && b!==cheer));
+    });
+}
+
+test('领队施法后收起帮忙再选下一回合，前一段动画结束不清掉新选择',async t=>{
+    const {ctrl,ring,advance}=await quickCampAssist(t);
+    const model=()=>ctrl.spectateUiModel();
+    ctrl.helpSpectated(model(),'leave');
+    ctrl.helpSpectated(model(),'ask');
+    const menu=model();
+    assert.equal(menu.turn,4);
+    assert.ok(menu.options.length);
+    ctrl.helpSpectated(menu,menu.options.length);
+    const next=ring.help.choice;
+    assert.equal(model().hint,menu.options.at(-1)+'（已选）','确认施法目标，区分同一张牌的不同队友');
+    for(let i=0;i<300 && !ring.picking;i++) advance(100);
+    assert.ok(ring.picking);
+    assert.equal(ring.help?.choice,next);
+    assert.equal(ring.picking.leadPick,next);
+    advance(750);
+    assert.equal(ring.battle.lastDecision.key,next.key);
+    assert.equal(ring.battle.lastDecision.targetId,next.targetId);
+});
+
+test('帮一回合沿用场内切磋，点牌没有新遭遇、奖励或练习计数',()=>{
+    const {ctrl,ring,save}=watchCampRing();
     const before=structuredClone(save),battle=ring.battle;
     const model=ctrl.spectateUiModel();
     assert.equal(model.ringId,ring.id);
@@ -1191,7 +2043,7 @@ test('帮一回合沿用场内切磋，点牌没有新遭遇、奖励或练习�
     assert.deepEqual(before,save);
 });
 
-test('四语战术口令可按原句指挥，AI 应答同语种，缺少的闲聊沿用原配音',()=>{
+test('四语战术口令可按原句指挥，AI 应答与观战施法都用目标语，旧语料保留默认配音',()=>{
     for(const [target,lang,voiceLocale] of [['JA-jp','ja','ja-JP'],['ko-KR','ko','ko-KR'],['ZH-cn','zh','zh-CN'],['en','en','en-US'],['fr','en','en-US']]){
         assert.deepEqual(resolveOpenRingLanguage({languageLearning:{target}}),{lang,voiceLocale});
         for(const cmd of OPEN_RING_COMMANDS){
@@ -1202,7 +2054,9 @@ test('四语战术口令可按原句指挥，AI 应答同语种，缺少的闲�
             assert.ok(reply.text && reply.hint);
         }
         const ambient=pickRingLine(dialogueBank,{lang,slot:'ambient_cast'});
-        assert.equal(ambient.voiceLocale,lang==='zh'?'zh-CN':'en-US');
+        assert.equal(ambient.voiceLocale,voiceLocale);
+        const legacy=pickRingLine({en:dialogueBank.en},{lang,slot:'ambient_cast'});
+        assert.equal(legacy.voiceLocale,'en-US');
     }
 });
 
@@ -1347,3 +2201,141 @@ test('回合结束或同一场战斗重新入场，不补说已经过期的指�
     t.mock.timers.tick(900);
     assert.deepEqual(replies(), opening);
 });
+
+test('钓鱼同伴让出抛竿位置，离岸后继续跟随，岸边受阻时不穿墙', () => {
+    const world = {zone:'camp',w:2000,h:2000,buildings:[],trees:[],npcs:[],paths:[]};
+    const leader = {x:500,y:500,facing:0};
+    const actor = {profile:{id:'leaf'},position:{...leader},path:[],facing:0};
+    const actors = [actor];
+    const step = (now,fishing) => stepSocialActors(actors,world,.05,{leader,team:['leaf'],seedTrail:true,now,fishing});
+    step(10,false);
+    const behind = {...actor.position};
+    step(100,true);
+    step(190,true);
+    const midway = actor.position.x;
+    step(1000,true);
+    assert.ok(midway>leader.x && midway<actor.position.x);
+    assert.ok(actor.position.x-leader.x>socialTrailGap()*2);
+    assert.ok(actor.position.y<leader.y);
+    const slot = {...actor.position};
+    assert.equal(actor.facing,1);
+    step(1100,false);
+    step(2100,false);
+    assert.deepEqual(actor.position,behind);
+    world.movementExclusions=[1,-1].map(sign=>({x:leader.x+sign*(slot.x-leader.x),y:slot.y,radius:30}));
+    step(2200,true);
+    step(3200,true);
+    assert.deepEqual(actor.position,behind);
+});
+
+test('护盾求助只认单体减伤盾，排除陷阱、眩晕吸收和普通攻击',()=>{
+    const {ring}=watchCampRing();
+    assert.ok(isSingleTargetShield(ring.battle,'Ice_GlobalShield'));
+    for(const key of ['Fire_FireDamageTrap','Ice_StunAbsorb','Fire_SingleAttackWithDOT_Level2']){
+        assert.ok(ring.battle.resolved.cards[key]);
+        assert.equal(isSingleTargetShield(ring.battle,key),false);
+    }
+});
+
+function campShieldHand(t,seed=303) {
+    t.mock.timers.enable({apis:['setTimeout']});
+    let now=1100;
+    t.mock.method(performance,'now',()=>now);
+    const {ctrl,ring,save}=watchCampRing(seed);
+    function advance(ms) {
+        const end=now+ms;
+        while(now<end){
+            const step=Math.min(20,end-now);
+            now+=step;
+            t.mock.timers.tick(step);
+            ctrl.tick(now,step/1000);
+        }
+    }
+    while(now<50000 && !(ring.picking && ring.battle.turn===2)) advance(20);
+    assert.equal(ring.battle.turn,2);
+    const ask=()=>{
+        ctrl.helpSpectated(ctrl.spectateUiModel(),'ask');
+        return ctrl.spectateUiModel();
+    };
+    return {ctrl,ring,save,advance,ask};
+}
+
+test('场外帮忙只请人给能选到的无盾队友加盾，换语言不换牌，收起不出牌',t=>{
+    const {ctrl,ring,save,ask}=campShieldHand(t);
+    const hand=ask();
+    assert.equal(hand.shieldRequest?.index,6);
+    assert.equal(hand.shieldRequest.name,'赤羽');
+    assert.equal(hand.shieldRequest.text,'Shield me!');
+    assert.equal(hand.shieldRequest.hint,'用盾保护我！');
+    assert.match(hand.options[5],/ → 赤羽$/);
+    assert.equal(ring.help.choice,undefined);
+    save.languageLearning={native:'en',target:'ko'};
+    const changed=ctrl.spectateUiModel();
+    assert.equal(changed.shieldRequest.text,'지켜 줘!');
+    assert.equal(changed.shieldRequest.hint,'Shield me!');
+    assert.deepEqual(changed.options,hand.options);
+    ctrl.helpSpectated(changed,'leave');
+    assert.ok(!ctrl.spectateUiModel().shieldRequest);
+    assert.equal(ring.help,null);
+    ring.battle.sides.near[1].wards.push({id:ring.battle.resolved.cards.Ice_GlobalShield.params.wards});
+    assert.ok(!ask().shieldRequest);
+});
+
+test('有盾牌但六个选项内只有领队自己可选，不向玩家求助',t=>{
+    const {ask,ring}=campShieldHand(t,359);
+    const hand=ask();
+    assert.ok(ring.help.options.some(o=>o.key==='Ice_GlobalShield'));
+    assert.equal(hand.options.length,6);
+    assert.ok(!hand.shieldRequest);
+    assert.match(hand.hint,/替我挑一张牌/);
+});
+
+for (const [pick,miss,expected] of [[6,false,'Thanks for the shield!'],[3,false,'Thanks for the shield!'],[6,true,'Almost!']]) {
+    test('第 2 回合选盾第 '+pick+' 项，'+(miss?'失误由领队回应':'实际收到盾的人道谢'),t=>{
+        const {ctrl,ring,save,advance,ask}=campShieldHand(t);
+        const before=structuredClone(save);
+        const [lead,ally]=ring.battle.sides.near;
+        if(miss)ring.battle.resolved={...ring.battle.resolved,fairPlay:{forceAccuracy:0}};
+        ctrl.cheerNearRing();
+        const hand=ask();
+        ctrl.helpSpectated(hand,pick);
+        const selected=ctrl.spectateUiModel();
+        assert.ok(!selected.shieldRequest);
+        assert.ok(selected.hint.includes(hand.options[pick-1]));
+        advance(650);
+        const cheer=ring.bubbles.find(b=>b.cheerReply);
+        assert.equal(cheer.unitId,lead.id);
+        advance(3780);
+        assert.ok(ring.bubbles.includes(cheer));
+        advance(20);
+        const reply=ring.bubbles.find(b=>b.helpReply);
+        assert.equal(reply?.text,expected);
+        const speaker=miss||pick===3?lead:ally;
+        assert.equal(reply.unitId,speaker.id);
+        assert.equal(reply.school,speaker.school);
+        if(!miss){
+            assert.equal(reply.hint,'谢谢你给我加盾！');
+            assert.ok(ring.battle.events.some(e=>e.turn===2&&e.type==='ward'&&e.caster===lead.id&&e.target===speaker.id));
+        }
+        assert.equal(reply.until,cheer.until+3200);
+        advance(3200);
+        assert.ok(!ring.bubbles.includes(reply));
+        assert.deepEqual(save,before);
+    });
+}
+
+for (const fail of [false,true]) {
+    test('英语学日语，放弃加盾后领队用所选语言回应'+(fail?'失误':'出牌'),t=>{
+        const {ctrl,ring,save,advance,ask}=campShieldHand(t);
+        save.languageLearning={native:'en',target:'ja'};
+        ring.battle.resolved={...ring.battle.resolved,fairPlay:{forceAccuracy:fail?0:100}};
+        const hand=ask();
+        assert.equal(hand.shieldRequest.text,'守って！');
+        ctrl.helpSpectated(hand,2);
+        advance(2800);
+        const reply=ring.bubbles.find(b=>b.helpReply);
+        assert.equal(reply?.unitId,ring.battle.sides.near[0].id);
+        assert.equal(reply.text,fail?'惜しい！':'いいね！');
+        assert.equal(reply.hint,fail?'Almost!':'Good call!');
+    });
+}

@@ -1,5 +1,6 @@
 import * as A from '../adventure_core.js';
 import * as P from '../combat_pve_core.js';
+import {captureCompanionGuide} from '../views/adventure/view_companion_guide.js';
 import { showCompanionPlayReply } from '../views/adventure/view_hud.js';
 import * as W from '../adventure_world_core.js';
 import {catalogQuestsForNpc,catalogTalksForNpc} from '../adventure_catalog_quests_core.js';
@@ -439,7 +440,7 @@ export function createSceneNavigationController({
         return true;
     }
 
-    async function startFishing(water){
+    async function startFishing(water,withCompanion){
         const ctx=getContext();
         if(!ctx.world||dungeonFor(ctx.assets.content,ctx.world.zone)||!isOcean(ctx.world,water.x,water.y))return;
         const epoch=ctx.bumpFishingLoadEpoch();
@@ -450,7 +451,7 @@ export function createSceneNavigationController({
         const owner=ctx.roleStore?.owner,roleId=ctx.roleStore?.catalog?.activeId;
         const live=()=>{
             const c=getContext();
-            return epoch===c.fishingLoadEpoch&&c.save===currentSave&&c.world===currentWorld
+            return (!withCompanion||withCompanion())&&epoch===c.fishingLoadEpoch&&c.save===currentSave&&c.world===currentWorld
                 &&c.roleStorage===storage&&c.roleEpoch===roleEpoch
                 &&c.roleStore?.owner===owner&&c.roleStore?.catalog?.activeId===roleId
                 &&c.stage==='world'&&!c.panel&&!c.dialog&&!document.hidden
@@ -484,7 +485,9 @@ export function createSceneNavigationController({
         const companion=!lp.active&&openingJourneyScene(save,world.npcs.find(n=>n.id===36201));
         if(companion)targets.push({...companion,id:36201,kind:'npc',name:'咕噜噜'});
         const follower=!lp.active&&renderer.companionTarget();
-        if(follower)targets.push({...follower,kind:'companion-guide',name:'同行伙伴'});
+        // The introductory HUD shows the pet but has no guide to open.
+        // Its invisible hit area must not steal a tap on the plaza ring.
+        if(follower&&captureCompanionGuide(nodes.hud))targets.push({...follower,kind:'companion-guide',name:'同行伙伴'});
         const portal=targets.find(n=>n.cityDungeon&&!n.hidden&&Math.abs(n.x-p.x)<35&&Math.abs(n.y-p.y)<24);
         const target=
             portal
@@ -508,6 +511,10 @@ export function createSceneNavigationController({
         }
         heroNavigation.cancel();
         ctx.bumpFishingLoadEpoch();
+        if(ctx.fishingApproach){
+            ctx.setFishingApproach(null);
+            ctx.clearMovementPath();
+        }
         if(target?.kind==='companion-guide'){
             ctx.clearMovementPath();
             nodes.hud.guideOpen=true;

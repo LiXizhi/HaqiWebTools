@@ -5,7 +5,7 @@ export const fishingTuning=resolveParams({version:'kids'},defaultParams('kids'))
 // The six catches (including the boot) in exported ExtendedCost bundles, not arbitrary items.
 export const fishingSpecies=[17106,17107,17108,17109,17110,17111];
 const order=(a,b)=>b.grams-a.grams||a.serial-b.serial;
-export const fishWeight=grams=>`${(grams/1000).toFixed(3)} 千克`;
+export const fishWeight=(grams,unit='千克')=>`${(grams/1000).toFixed(3)} ${unit}`;
 export function fishingQuality(performance){
     if(performance===undefined)return null; // Older clients retain their original weight distribution.
     const {hits,rounds,mistakes}=performance||{};

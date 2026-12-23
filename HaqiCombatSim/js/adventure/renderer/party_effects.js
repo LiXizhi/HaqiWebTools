@@ -1,7 +1,6 @@
 import {PARTY_AMOUNT_MS} from '../../battle_party_presentation_core.js';
 import {impactSource, signedImpact} from '../presenters/party_hits.js';
 import {
-    TAU,
     clamp,
     easeOutCubic,
     resolveGroundAspect,
@@ -16,6 +15,11 @@ import {
     drawFlightWakeParticles,
     drawImpactShockwave,
     drawSchoolBurstParticles,
+    drawGroundCracks,
+    drawImpactDebris,
+    drawSparkleField,
+    drawGroundElementalTrail,
+    drawCastLightPillar,
 } from '../../spell_vfx_primitives.js';
 
 // The arc follows projected actor positions as the world camera moves.
@@ -39,9 +43,11 @@ export function drawPartyArc(c,{from,to,progress:p,targets,visualScale=1,reduced
     c.lineCap='round';
     if(p<windup){
         const w=clamp(p/windup);
-        drawSoftGlow(c,from.x,from.y,36*scale*(.5+w*.5),color,.32*w,aspect);
-        drawSoftGlow(c,origin.x,origin.y,26*scale*(.4+w*.6),light,.55*w,1);
+        if(!reducedMotion)drawCastLightPillar(c,from.x,from.y,38*scale,w,spec.palette,{school:elem,scale,aspect,alpha:.58,height:165,ribbons:2});
+        drawSoftGlow(c,from.x,from.y,40*scale*(.5+w*.5),color,.38*w,aspect);
+        drawSoftGlow(c,origin.x,origin.y,28*scale*(.4+w*.6),light,.62*w,1);
         if(!reducedMotion){
+            drawSparkleField(c,origin.x,origin.y,38*scale,p*5,spec.palette,{school:elem,scale:scale*.9,seed:19,count:12,alpha:w*.9,rise:22});
             drawSchoolProjectileHead(c,origin.x,origin.y,Math.atan2((ends[0]?.y??from.y)-from.y,(ends[0]?.x??from.x)-from.x),11*scale*w,{school:elem,palette:spec.palette,phase:p*14,alpha:w});
         }
         c.restore();
@@ -58,36 +64,39 @@ export function drawPartyArc(c,{from,to,progress:p,targets,visualScale=1,reduced
             const tangent=Math.atan2(head.y-prev.y,head.x-prev.x);
             if(!reducedMotion){
                 if(idx===0&&rawQ<.36){
-                    drawLaunchMuzzleFlash(c,origin.x,origin.y,Math.atan2(bodyEnd.y-origin.y,bodyEnd.x-origin.x),rawQ/.36,{palette:spec.palette,school:elem,radius:36*scale,scale});
+                    drawLaunchMuzzleFlash(c,origin.x,origin.y,Math.atan2(bodyEnd.y-origin.y,bodyEnd.x-origin.x),rawQ/.36,{palette:spec.palette,school:elem,radius:40*scale,scale,seed:idx*23+5});
                 }
-                // Soft dark ground shadow & colored floor reflection racing across the sunlit stone disk
-                drawGroundShadow(c,head.groundX,head.groundY,18*scale*head.groundScale,18*scale*aspect*head.groundScale,head.altitudeFactor,.44);
-                drawSoftGlow(c,head.groundX,head.groundY,32*scale*head.groundScale,color,.32,aspect);
-                drawHelicalFlightStrands(c,pointAt,q,{palette:spec.palette,school:elem,radius:14*scale,scale,alpha:.76,pass:'back'});
+                // Glowing elemental floor wake + dark contact shadow racing across the 3D stone disk
+                drawGroundElementalTrail(c,pointAt,q,spec.palette,{school:elem,scale,aspect,seed:idx*37+9,alpha:.76});
+                drawGroundShadow(c,head.groundX,head.groundY,19*scale*head.groundScale,19*scale*aspect*head.groundScale,head.altitudeFactor,.48);
+                drawSoftGlow(c,head.groundX,head.groundY,34*scale*head.groundScale,color,.36,aspect);
+                drawHelicalFlightStrands(c,pointAt,q,{palette:spec.palette,school:elem,radius:15*scale,scale,alpha:.8,pass:'back'});
                 const pts=[];
                 for(let k=11;k>=0;k--){const sv=q-k*.044;if(sv>=0)pts.push(pointAt(sv));}
                 if(pts.length>=2){
-                    drawEnergyRibbon(c,pts,{primary:color,light,dark:shade,school:elem,headWidth:11*scale,alpha:.82,coreRatio:.38});
+                    drawEnergyRibbon(c,pts,{primary:color,light,dark:shade,school:elem,headWidth:12*scale,alpha:.86,coreRatio:.42});
                 }
-                drawFlightWakeParticles(c,pointAt,q,{school:elem,palette:spec.palette,scale,seed:idx*31+7,count:12,spread:13});
+                drawFlightWakeParticles(c,pointAt,q,{school:elem,palette:spec.palette,scale,seed:idx*31+7,count:18,spread:15});
             }else{
                 drawGroundShadow(c,head.groundX,head.groundY,14*scale*head.groundScale,14*scale*aspect*head.groundScale,head.altitudeFactor,.28);
             }
             if(art?.image&&art?.row?.release){
-                // Actual curved, undulating hand-painted fireball/ice-lance/lightning-spear/leaf/ghost!
                 const rect=art.row.release,ratio=rect[2]/rect[3];
                 const len=104*scale,thick=len/Math.max(.9,ratio);
                 drawCurvedSpriteAlongArc(c,art.image,rect,pointAt,q,{length:len,thickness:thick,trailSpan:reducedMotion?.18:.36,phase:reducedMotion?0:p*8+idx,alpha:1,waveAmp:reducedMotion?0:4.5*scale,maxWidth:220*scale});
             }else{
                 drawSchoolProjectileHead(c,head.x,head.y,tangent,14.5*scale*(head.scale||1),{school:elem,palette:spec.palette,phase:reducedMotion?0:p*12+idx});
             }
-            if(!reducedMotion)drawHelicalFlightStrands(c,pointAt,q,{palette:spec.palette,school:elem,radius:14*scale,scale,alpha:.86,pass:'front'});
+            if(!reducedMotion)drawHelicalFlightStrands(c,pointAt,q,{palette:spec.palette,school:elem,radius:15*scale,scale,alpha:.9,pass:'front'});
         }else{
             const bloom=clamp((p-impact)/Math.max(.01,1-impact));
             const bx=pointAt(1).x,by=pointAt(1).y;
             if(!reducedMotion&&bloom>0){
-                drawImpactShockwave(c,{x:bx,y:by,groundY:end.y,radius:44*scale,hit:bloom,palette:spec.palette,scale,aspect,school:elem,seed:idx*19+3,camera,worldTarget:wEnd});
-                drawSchoolBurstParticles(c,{x:bx,y:by,groundY:end.y,radius:54*scale,hit:bloom,school:elem,palette:spec.palette,scale,seed:idx*19+3,count:16,aspect});
+                drawGroundCracks(c,bx,end.y,52*scale,bloom,spec.palette,{school:elem,scale,aspect,seed:idx*29+11,alpha:.96,fissures:7,camera,worldTarget:wEnd});
+                drawImpactShockwave(c,{x:bx,y:by,groundY:end.y,radius:50*scale,hit:bloom,palette:spec.palette,scale,aspect,school:elem,seed:idx*19+3,camera,worldTarget:wEnd});
+                drawImpactDebris(c,bx,by,end.y,52*scale,bloom,spec.palette,{school:elem,scale,aspect,seed:idx*41+7,count:10,alpha:.95});
+                drawSchoolBurstParticles(c,{x:bx,y:by,groundY:end.y,radius:62*scale,hit:bloom,school:elem,palette:spec.palette,scale,seed:idx*19+3,count:22,aspect});
+                drawSparkleField(c,bx,by,56*scale,p*5,spec.palette,{school:elem,scale,seed:idx*53+3,count:14,alpha:(1-bloom*.8)*.92,rise:30});
             }
             const pop=easeOutCubic(bloom);
             if(art?.image&&art?.row?.impact){

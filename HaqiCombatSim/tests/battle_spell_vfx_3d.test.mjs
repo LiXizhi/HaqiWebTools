@@ -16,6 +16,12 @@ import {
     drawFlightWakeParticles,
     drawOrbiting3DRings,
     drawUnitHitFlash,
+    drawScatteredLightRays,
+    drawGroundCracks,
+    drawImpactDebris,
+    drawSparkleField,
+    drawGroundElementalTrail,
+    drawCastLightPillar,
 } from '../js/spell_vfx_primitives.js';
 
 const read = p => JSON.parse(fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
@@ -340,4 +346,40 @@ test('0-pip bullets and support spells enforce wind-up -> mid-arena travel -> ta
     assert.ok(rWindup.every(x => x < 340), 'reducedMotion painterly wind-up must stay near caster');
     const rFlight = collectX(c => drawPainterlySpell(c, {}, row, { spec: { base: 'Fire_SingleAttack_Level1' }, p: 0.46, a: { x: 200, y: 260 }, b: { x: 820, y: 240 }, caster: { x: 200, y: 260 }, from: { x: 200, y: 310 }, to: { x: 820, y: 290 }, radius: 65, scale: 1, timeline: effects.timeline, width: 1000, height: 600, reducedMotion: true }));
     assert.ok(rFlight.some(x => x > 360 && x < 680), 'reducedMotion painterly projectile must glide across mid-arena');
+});
+
+test('ground cracks, scattered light rays, debris, sparkle field, ground trail and cast pillar stay deterministic and stroke-free where required', () => {
+    const origRandom = Math.random;
+    Math.random = () => { throw new Error('spectacle VFX primitives must never call Math.random'); };
+    try {
+        const camera = {
+            active: true, blend: 0.9, center: { x: 500, y: 320 }, focus: { x: 740, y: 270 },
+            yaw: 0.3, pitch: 0.38, focusHeight: 48, distance: 2400, zoom: 1.4,
+            screenX: 500, screenY: 320, width: 1000, height: 640,
+        };
+        const worldFrom = { x: 240, y: 340 }, worldTo = { x: 740, y: 270 };
+        const from = projectBattlePoint(camera, worldFrom), to = projectBattlePoint(camera, worldTo);
+        const bodyFrom = projectBattlePoint(camera, worldFrom, 52), bodyTo = projectBattlePoint(camera, worldTo, 52);
+        const pointAt = t => sampleArcPoint({ t, from, to, bodyFrom, bodyTo, arcHeight: 70, camera, worldFrom, worldTo });
+
+        const runAll = () => {
+            const spy = spyContext();
+            for (const school of ['fire', 'ice', 'storm', 'life', 'death', 'balance']) {
+                const pal = effects.palettes[school];
+                drawScatteredLightRays(spy.ctx, bodyTo.x, bodyTo.y, 90, 0.25, pal, { school, seed: 19, count: 12 });
+                drawGroundCracks(spy.ctx, to.x, to.y, 95, 0.35, pal, { school, seed: 23, fissures: 8, camera, worldTarget: worldTo });
+                drawImpactDebris(spy.ctx, bodyTo.x, bodyTo.y, to.y, 88, 0.35, pal, { school, seed: 29, count: 12 });
+                drawSparkleField(spy.ctx, bodyTo.x, bodyTo.y, 85, 0.55, pal, { school, seed: 31, count: 16 });
+                drawGroundElementalTrail(spy.ctx, pointAt, 0.65, pal, { school, seed: 37 });
+                drawCastLightPillar(spy.ctx, from.x, from.y, 70, 0.45, pal, { school, height: 220, ribbons: 2 });
+            }
+            assert.equal(spy.depth(), 0);
+            assert.ok(spy.ops.every(([k]) => !['drawImage', 'fillRect', 'stroke'].includes(k)), 'new spectacle primitives must be pure filled/arc geometry');
+            assert.ok(spy.ops.filter(([k]) => k === 'fill').length > 40);
+            return JSON.stringify(spy.ops);
+        };
+        assert.equal(runAll(), runAll(), 'spectacle VFX primitives must be strictly deterministic');
+    } finally {
+        Math.random = origRandom;
+    }
 });

@@ -424,12 +424,13 @@ export function drawHelicalFlightStrands(c, pointAt, flight, {
     }
 }
 
-// Painterly foreshortened launch pulse ring + subtle wand flare as a spell fires.
+// Painterly foreshortened double sonic-boom launch ring + scattered light flare as a spell fires.
 export function drawLaunchMuzzleFlash(c, x, y, angle, progress, {
     palette,
     school = 'balance',
     radius = 40,
     scale = 1,
+    seed = 7,
 } = {}) {
     const t = clamp(progress);
     if (t <= 0 || t >= 1) return;
@@ -438,24 +439,63 @@ export function drawLaunchMuzzleFlash(c, x, y, angle, progress, {
     const pop = easeOutCubic(t);
     const fade = 1 - t;
     c.save();
-    drawSoftGlow(c, x, y, radius * (0.45 + pop * 0.45), primary, fade * 0.55, 1);
-    drawSoftGlow(c, x, y, radius * 0.38, light, fade * 0.72, 1);
+    // Soft bloom + scattered launch light rays shooting outward from the wand/hand
+    drawSoftGlow(c, x, y, radius * (0.52 + pop * 0.65), primary, fade * 0.62, 1);
+    drawSoftGlow(c, x, y, radius * 0.44, light, fade * 0.85, 1);
+    drawScatteredLightRays(c, x, y, radius * (0.85 + pop * 0.55), t, palette, {
+        school,
+        scale: scale * 0.88,
+        seed: seed + 13,
+        count: 10,
+        alpha: fade * 0.92,
+        anamorphic: true,
+    });
     c.translate(x, y);
     c.rotate(angle);
-    // Perspective ring perpendicular to flight axis
-    c.beginPath();
-    c.ellipse(radius * 0.14 * pop, 0, radius * (0.12 + pop * 0.16), radius * (0.24 + pop * 0.52), 0, 0, TAU);
-    c.globalAlpha = fade * 0.38;
-    c.strokeStyle = deep;
-    c.lineWidth = Math.max(1.5, 5.5 * fade * scale);
-    c.stroke();
-    c.globalAlpha = fade * 0.88;
-    c.strokeStyle = primary;
-    c.lineWidth = Math.max(1, 2.8 * fade * scale);
-    c.stroke();
-    c.strokeStyle = light;
-    c.lineWidth = Math.max(0.7, 1.3 * fade * scale);
-    c.stroke();
+    // Double foreshortened sonic-boom pressure rings perpendicular to the flight axis
+    for (let ring = 0; ring < 2; ring++) {
+        const rt = clamp(t * 1.18 - ring * 0.16);
+        if (rt <= 0 || rt >= 1) continue;
+        const rp = easeOutCubic(rt);
+        const rf = 1 - rt;
+        const rx = radius * (0.1 + rp * (0.2 - ring * 0.05));
+        const ry = radius * (0.28 + rp * (0.68 - ring * 0.16));
+        c.beginPath();
+        c.ellipse(radius * (0.16 + ring * 0.16) * rp, 0, rx, ry, 0, 0, TAU);
+        c.globalAlpha = rf * (ring === 0 ? 0.42 : 0.28);
+        c.strokeStyle = deep;
+        c.lineWidth = Math.max(1.4, (ring === 0 ? 6.2 : 4.2) * rf * scale);
+        c.stroke();
+        c.globalAlpha = rf * (ring === 0 ? 0.92 : 0.72);
+        c.strokeStyle = ring === 0 ? primary : light;
+        c.lineWidth = Math.max(1, (ring === 0 ? 3.0 : 1.9) * rf * scale);
+        c.stroke();
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = Math.max(0.7, 1.3 * rf * scale);
+        c.stroke();
+    }
+    // Forward directional cone flash along launch vector
+    if (t < 0.65) {
+        const cf = 1 - t / 0.65;
+        const coneLen = radius * (0.8 + pop * 1.05);
+        const coneHalf = radius * (0.26 * cf);
+        c.globalAlpha = cf * 0.55;
+        c.fillStyle = primary;
+        c.beginPath();
+        c.moveTo(0, -coneHalf);
+        c.lineTo(coneLen, 0);
+        c.lineTo(0, coneHalf);
+        c.closePath();
+        c.fill();
+        c.globalAlpha = cf * 0.85;
+        c.fillStyle = light;
+        c.beginPath();
+        c.moveTo(0, -coneHalf * 0.45);
+        c.lineTo(coneLen * 0.78, 0);
+        c.lineTo(0, coneHalf * 0.45);
+        c.closePath();
+        c.fill();
+    }
     c.restore();
 }
 
@@ -560,7 +600,7 @@ export function drawBranchingLightning(c, ax, ay, bx, by, {
     c.restore();
 }
 
-// Painterly 3D perspective floor shockwave + soft impact flash + refined speed rays.
+// High-impact 3D perspective floor shockwave + scattered volumetric light rays + anamorphic flare + speed rays.
 export function drawImpactShockwave(c, {
     x,
     y,
@@ -586,13 +626,13 @@ export function drawImpactShockwave(c, {
     const fade = 1 - h;
     c.save();
     // 1. Soft watercolor ground crater/light pool on the 3D battle floor
-    drawSoftGlow(c, x, groundY, radius * (0.65 + expand * 0.9), deep, fade * 0.30, aspect);
-    drawSoftGlow(c, x, groundY, radius * (0.55 + expand * 0.78), ringColor, fade * 0.42, aspect);
-    // 2. Smooth 3D floor-projected double shockwave rings (soft aura + bright luminous rim)
-    for (let ring = 0; ring < 2; ring++) {
-        const rh = clamp(h * 1.15 - ring * 0.14);
+    drawSoftGlow(c, x, groundY, radius * (0.76 + expand * 1.08), deep, fade * 0.36, aspect);
+    drawSoftGlow(c, x, groundY, radius * (0.62 + expand * 0.92), ringColor, fade * 0.52, aspect);
+    // 2. Smooth 3D floor-projected triple shockwave rings (outer blast, primary wave, bright inner ripple)
+    for (let ring = 0; ring < 3; ring++) {
+        const rh = clamp(h * 1.24 - ring * 0.13);
         if (rh <= 0 || rh >= 1) continue;
-        const rr = radius * (0.28 + easeOutCubic(rh) * (1.42 - ring * 0.28));
+        const rr = radius * (0.24 + easeOutCubic(rh) * (1.68 - ring * 0.28));
         const worldR = camera?.active && worldTarget ? rr / Math.max(0.5, camera.zoom || 1) : rr;
         const pts = floorRingPoints(x, groundY, worldR, 36, aspect, camera, worldTarget);
         if (!pts) continue;
@@ -600,43 +640,54 @@ export function drawImpactShockwave(c, {
         c.lineJoin = 'round';
         c.beginPath();
         pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
-        c.globalAlpha = (1 - rh) * (ring === 0 ? 0.36 : 0.26);
+        c.globalAlpha = (1 - rh) * (ring === 0 ? 0.42 : ring === 1 ? 0.30 : 0.22);
         c.strokeStyle = deep;
-        c.lineWidth = Math.max(1.8, (1 - rh) * (ring === 0 ? 9 : 6) * scale);
+        c.lineWidth = Math.max(1.8, (1 - rh) * (10.5 - ring * 2.5) * scale);
         c.stroke();
-        c.globalAlpha = (1 - rh) * (ring === 0 ? 0.92 : 0.72);
+        c.globalAlpha = (1 - rh) * (ring === 0 ? 0.96 : ring === 1 ? 0.8 : 0.65);
         c.strokeStyle = ring === 0 ? ringColor : coreColor;
-        c.lineWidth = Math.max(1, (1 - rh) * (ring === 0 ? 3.8 : 2.2) * scale);
+        c.lineWidth = Math.max(1, (1 - rh) * (4.4 - ring * 1.0) * scale);
         c.stroke();
-        if (ring === 0) {
-            c.globalAlpha = (1 - rh) * 0.95;
+        if (ring < 2) {
+            c.globalAlpha = (1 - rh) * (ring === 0 ? 0.98 : 0.72);
             c.strokeStyle = '#ffffff';
-            c.lineWidth = Math.max(0.8, (1 - rh) * 1.4 * scale);
+            c.lineWidth = Math.max(0.8, (1 - rh) * (1.7 - ring * 0.5) * scale);
             c.stroke();
         }
         c.restore();
     }
-    // 3. Soft incandescent contact flash at hit 0..0.30
-    if (h < 0.32) {
-        const f = 1 - h / 0.32;
-        drawSoftGlow(c, x, y, radius * (0.58 + expand * 0.78), ringColor, f * 0.65, 1);
-        drawSoftGlow(c, x, y, radius * (0.38 + expand * 0.52), '#ffffff', f * 0.85, 1);
+    // 3. Dramatic scattered volumetric light rays + anamorphic cinema lens flare on impact!
+    if (h < 0.72) {
+        drawScatteredLightRays(c, x, y, radius * (1.35 + expand * 0.65), h / 0.72, [ringColor, coreColor, deep], {
+            school,
+            scale: scale * 1.08,
+            seed: seed + 53,
+            count: 14,
+            alpha: (1 - h / 0.72) * 0.96,
+            anamorphic: true,
+        });
     }
-    // 4. Delicate tapered luminous impact streaks (no black borders)
-    if (h < 0.56) {
-        const rayT = h / 0.56;
-        const rayAlpha = (1 - rayT) * 0.88;
-        const rayCount = 10;
+    // 4. Incandescent contact flash bloom at hit 0..0.38
+    if (h < 0.38) {
+        const f = 1 - h / 0.38;
+        drawSoftGlow(c, x, y, radius * (0.72 + expand * 0.96), ringColor, f * 0.74, 1);
+        drawSoftGlow(c, x, y, radius * (0.46 + expand * 0.62), '#ffffff', f * 0.94, 1);
+    }
+    // 5. Crisp tapered luminous impact speed streaks
+    if (h < 0.64) {
+        const rayT = h / 0.64;
+        const rayAlpha = (1 - rayT) * 0.94;
+        const rayCount = 14;
         c.save();
         c.globalAlpha *= rayAlpha;
         c.beginPath();
         for (let i = 0; i < rayCount; i++) {
             const ang = (i * TAU) / rayCount + hash01(seed + i * 13) * 0.28;
-            const lenMul = 0.72 + hash01(seed + i * 29) * 0.5;
-            const inner = radius * (0.22 + rayT * 0.58) * lenMul;
-            const outer = inner + radius * (0.48 * (1 - rayT * 0.62)) * lenMul;
+            const lenMul = 0.74 + hash01(seed + i * 29) * 0.58;
+            const inner = radius * (0.2 + rayT * 0.66) * lenMul;
+            const outer = inner + radius * (0.6 * (1 - rayT * 0.56)) * lenMul;
             const cs = Math.cos(ang), sn = Math.sin(ang);
-            const halfW = (2.6 * (1 - rayT * 0.55)) * scale;
+            const halfW = (3.2 * (1 - rayT * 0.5)) * scale;
             const mx = x + cs * (inner + (outer - inner) * 0.3);
             const my = y + sn * (inner + (outer - inner) * 0.3) * 0.78;
             c.moveTo(x + cs * inner, y + sn * inner * 0.78);
@@ -728,26 +779,39 @@ export function drawSchoolBurstParticles(c, {
     };
     c.save();
     // Soft deep aura halo + saturated pigment + bright highlight core
-    c.globalAlpha = (1 - h) * 0.36;
+    c.globalAlpha = (1 - h) * 0.4;
     c.fillStyle = deep;
-    traceShapes(1.5);
-    c.globalAlpha = (1 - h) * 0.92;
+    traceShapes(1.62);
+    c.globalAlpha = (1 - h) * 0.94;
     c.fillStyle = primary;
-    traceShapes(1.0);
+    traceShapes(1.08);
     c.globalAlpha = (1 - h);
     c.fillStyle = light;
-    traceShapes(0.56, it => (it.i & 1) === 0);
+    traceShapes(0.6, it => (it.i & 1) === 0);
+    // Twinkling razor-sharp 4-point star glints (✦) bursting outward through the particle cloud!
+    c.fillStyle = '#ffffff';
+    c.globalAlpha = (1 - h) * 0.94;
+    c.beginPath();
+    for (let i = 0; i < items.length; i += 2) {
+        const it = items[i];
+        const twinkle = 0.42 + 0.58 * Math.abs(Math.sin(h * 15 + it.i * 1.9));
+        const arm = it.sz * 2.4 * twinkle;
+        const w = Math.max(0.55, arm * 0.17);
+        c.moveTo(it.px - arm, it.py); c.lineTo(it.px, it.py - w); c.lineTo(it.px + arm, it.py); c.lineTo(it.px, it.py + w); c.closePath();
+        c.moveTo(it.px, it.py - arm); c.lineTo(it.px + w, it.py); c.lineTo(it.px, it.py + arm); c.lineTo(it.px - w, it.py); c.closePath();
+    }
+    c.fill();
     c.restore();
 }
 
-// Painterly trailing elemental wake particles shed behind a moving projectile curve pointAt(t).
+// Painterly trailing elemental wake particles + sparkling 4-point star glints shed behind a moving projectile.
 export function drawFlightWakeParticles(c, pointAt, flight, {
     school = 'balance',
     palette,
     scale = 1,
     seed = 0,
-    count = 18,
-    spread = 16,
+    count = 24,
+    spread = 18,
 } = {}) {
     if (flight <= 0.02) return;
     const [primary, light] = palette;
@@ -755,17 +819,17 @@ export function drawFlightWakeParticles(c, pointAt, flight, {
     const pts = [];
     for (let i = 0; i < count; i++) {
         const lag = (i + 0.5) / count;
-        const t = flight - lag * 0.36;
+        const t = flight - lag * 0.42;
         if (t <= 0) continue;
         const pt = pointAt(t);
         const r1 = hash01(seed * 13 + i * 29 + 5);
         const r2 = hash01(seed * 23 + i * 41 + 9);
-        const ang = r1 * TAU + flight * (school === 'storm' ? 14 : 6);
-        const rad = spread * scale * (0.28 + lag * 0.95) * (0.4 + r2 * 0.7) * (pt.scale ?? 1);
+        const ang = r1 * TAU + flight * (school === 'storm' ? 14 : 6.5);
+        const rad = spread * scale * (0.25 + lag * 1.05) * (0.42 + r2 * 0.78) * (pt.scale ?? 1);
         const px = pt.x + Math.cos(ang) * rad;
-        const py = pt.y + Math.sin(ang) * rad * 0.75 - lag * 12 * scale * (school === 'fire' ? 1.4 : 0.6);
-        const sz = Math.max(1.0, (1.7 + r2 * 2.5) * scale * (1 - lag * 0.68) * (pt.scale ?? 1));
-        pts.push({ i, px, py, sz, ang });
+        const py = pt.y + Math.sin(ang) * rad * 0.76 - lag * 14 * scale * (school === 'fire' ? 1.5 : 0.7);
+        const sz = Math.max(1.1, (1.8 + r2 * 2.9) * scale * (1 - lag * 0.62) * (pt.scale ?? 1));
+        pts.push({ i, px, py, sz, ang, lag });
     }
     if (!pts.length) return;
     const renderLayer = (mul, color, op, oddOnly = false) => {
@@ -777,10 +841,10 @@ export function drawFlightWakeParticles(c, pointAt, flight, {
             const s = p.sz * mul;
             if (school === 'ice' || school === 'storm' || school === 'life') {
                 const cs = Math.cos(p.ang), sn = Math.sin(p.ang);
-                c.moveTo(p.px + cs * s * 2.1, p.py + sn * s * 2.1);
-                c.lineTo(p.px - sn * s * 0.7, p.py + cs * s * 0.7);
-                c.lineTo(p.px - cs * s * 1.4, p.py - sn * s * 1.4);
-                c.lineTo(p.px + sn * s * 0.7, p.py - cs * s * 0.7);
+                c.moveTo(p.px + cs * s * 2.2, p.py + sn * s * 2.2);
+                c.lineTo(p.px - sn * s * 0.75, p.py + cs * s * 0.75);
+                c.lineTo(p.px - cs * s * 1.45, p.py - sn * s * 1.45);
+                c.lineTo(p.px + sn * s * 0.75, p.py - cs * s * 0.75);
                 c.closePath();
             } else {
                 c.moveTo(p.px + s, p.py);
@@ -790,9 +854,22 @@ export function drawFlightWakeParticles(c, pointAt, flight, {
         c.fill();
     };
     c.save();
-    renderLayer(1.5, deep, 0.34);
-    renderLayer(1.0, primary, 0.9);
-    renderLayer(0.55, light, 0.98, true);
+    renderLayer(1.55, deep, 0.36);
+    renderLayer(1.05, primary, 0.92);
+    renderLayer(0.58, light, 0.98, true);
+    // Glittering 4-point star glints sparkling in the wake
+    c.fillStyle = '#ffffff';
+    c.globalAlpha = 0.92;
+    c.beginPath();
+    for (let i = 0; i < pts.length; i += 3) {
+        const p = pts[i];
+        const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(flight * 20 + i * 2.3));
+        const arm = p.sz * 2.7 * twinkle;
+        const w = Math.max(0.65, arm * 0.24);
+        c.moveTo(p.px - arm, p.py); c.lineTo(p.px, p.py - w); c.lineTo(p.px + arm, p.py); c.lineTo(p.px, p.py + w); c.closePath();
+        c.moveTo(p.px, p.py - arm); c.lineTo(p.px + w, p.py); c.lineTo(p.px, p.py + arm); c.lineTo(p.px - w, p.py); c.closePath();
+    }
+    c.fill();
     c.restore();
 }
 
@@ -849,51 +926,555 @@ export function drawOrbiting3DRings(c, x, y, radius, p, palette, {
     c.restore();
 }
 
-// Painterly hit-impact flash cross + soft shockwave ring + sparks on damaged units.
+// High-impact hit flash: scattered slash light rays, anamorphic lens flare, shockwave ring & sparks on damaged units.
 export function drawUnitHitFlash(c, x, y, progress, { scale = 1, color = '#ffe5a0', accent = '#ff873e', ink = '#8a3418' } = {}) {
     const q = clamp(progress);
     if (q >= 1) return;
     const ease = easeOutCubic(q);
-    const size = (18 + ease * 36) * scale;
+    const size = (22 + ease * 42) * scale;
     c.save();
-    // Soft glowing flash core
-    if (q < 0.35) {
-        const f = 1 - q / 0.35;
-        drawSoftGlow(c, x, y, size * 1.1, accent, f * 0.55, 1);
-        drawSoftGlow(c, x, y, size * 0.65, '#ffffff', f * 0.8, 1);
+    if (q < 0.42) {
+        const f = 1 - q / 0.42;
+        drawSoftGlow(c, x, y, size * 1.32, accent, f * 0.65, 1);
+        drawSoftGlow(c, x, y, size * 0.75, '#ffffff', f * 0.88, 1);
+    }
+    if (q < 0.68) {
+        drawScatteredLightRays(c, x, y, size * 1.45, q / 0.68, [accent, color, ink], {
+            scale: scale * 0.82,
+            seed: Math.floor(x + y) & 1023,
+            count: 8,
+            alpha: (1 - q / 0.68) * 0.92,
+            anamorphic: true,
+        });
     }
     // Expanding painterly ring
     c.beginPath();
     c.ellipse(x, y, size, size * 0.65, 0, 0, TAU);
-    c.globalAlpha = (1 - q) * 0.34;
+    c.globalAlpha = (1 - q) * 0.38;
     c.strokeStyle = ink;
-    c.lineWidth = Math.max(1.5, (1 - q) * 6.2 * scale);
+    c.lineWidth = Math.max(1.5, (1 - q) * 6.8 * scale);
     c.stroke();
-    c.globalAlpha = (1 - q) * 0.92;
+    c.globalAlpha = (1 - q) * 0.94;
     c.strokeStyle = color;
-    c.lineWidth = Math.max(1, (1 - q) * 2.8 * scale);
+    c.lineWidth = Math.max(1, (1 - q) * 3.0 * scale);
     c.stroke();
-    // Crisp luminous 4-point cross flare + outward sparks
-    if (q < 0.62) {
-        const f = 1 - q / 0.62;
-        c.globalAlpha = f * 0.95;
-        const arm = size * (0.68 + ease * 0.34);
-        const thick = 3.2 * scale * f;
+    // Crisp luminous 4-point cross flare + flying hit sparks
+    if (q < 0.68) {
+        const f = 1 - q / 0.68;
+        c.globalAlpha = f * 0.98;
+        const arm = size * (0.78 + ease * 0.44);
+        const thick = 3.6 * scale * f;
         c.beginPath();
         c.moveTo(x - arm, y); c.lineTo(x, y - thick); c.lineTo(x + arm, y); c.lineTo(x, y + thick); c.closePath();
-        c.moveTo(x, y - arm * 0.72); c.lineTo(x + thick, y); c.lineTo(x, y + arm * 0.72); c.lineTo(x - thick, y); c.closePath();
+        c.moveTo(x, y - arm * 0.78); c.lineTo(x + thick, y); c.lineTo(x, y + arm * 0.78); c.lineTo(x - thick, y); c.closePath();
         c.fillStyle = '#fffef4';
         c.fill();
         c.fillStyle = accent;
         c.beginPath();
-        for (let i = 0; i < 6; i++) {
-            const ang = (i * TAU) / 6 + 0.35;
-            const d = size * (0.48 + ease * 0.88);
-            const sx = x + Math.cos(ang) * d, sy = y + Math.sin(ang) * d * 0.72;
-            const sr = Math.max(1, 2.6 * scale * f);
+        for (let i = 0; i < 10; i++) {
+            const ang = (i * TAU) / 10 + 0.35;
+            const d = size * (0.46 + ease * (0.85 + (i % 3) * 0.22));
+            const sx = x + Math.cos(ang) * d, sy = y + Math.sin(ang) * d * 0.74;
+            const sr = Math.max(1, (2.2 + (i % 2) * 1.4) * scale * f);
             c.moveTo(sx + sr, sy); c.arc(sx, sy, sr, 0, TAU);
         }
         c.fill();
+    }
+    c.restore();
+}
+
+// Volumetric scattered radial light beams (散射光线) + anamorphic cinema lens flare.
+// Uses pure filled polygons (zero stroke/fillRect/drawImage) so it also works inside 0-pip quickAttack!
+export function drawScatteredLightRays(c, x, y, radius, progress, palette, {
+    school = 'balance',
+    scale = 1,
+    seed = 0,
+    count = 14,
+    alpha = 0.9,
+    anamorphic = true,
+} = {}) {
+    const t = clamp(progress);
+    if (!(radius > 2) || alpha <= 0.005 || t >= 1) return;
+    const [primary, light] = palette;
+    const deep = schoolDeep(school, palette);
+    const pop = easeOutCubic(clamp(t * 2.4));
+    const fade = (1 - t) * clamp(alpha);
+    const rays = [];
+    for (let i = 0; i < count; i++) {
+        const r1 = hash01(seed * 19 + i * 31 + 3);
+        const r2 = hash01(seed * 37 + i * 17 + 7);
+        const ang = (i / count) * TAU + (r1 - 0.5) * (TAU / count) * 0.62 + t * 0.14;
+        const len = radius * (0.72 + r2 * 1.15) * (0.45 + pop * 0.65);
+        const halfSpread = (0.04 + r1 * 0.06) * (1 - t * 0.35);
+        rays.push({ ang, len, halfSpread, major: (i & 1) === 0 });
+    }
+    const drawCones = (lenMul, spreadMul, color, op, majorOnly = false) => {
+        if (op <= 0.005) return;
+        c.fillStyle = color;
+        c.globalAlpha = clamp(op);
+        c.beginPath();
+        for (const r of rays) {
+            if (majorOnly && !r.major) continue;
+            const len = r.len * lenMul;
+            const a1 = r.ang - r.halfSpread * spreadMul;
+            const a2 = r.ang + r.halfSpread * spreadMul;
+            const tipX = x + Math.cos(r.ang) * len;
+            const tipY = y + Math.sin(r.ang) * len * 0.86;
+            const midR = len * 0.24;
+            c.moveTo(x, y);
+            c.lineTo(x + Math.cos(a1) * midR, y + Math.sin(a1) * midR * 0.86);
+            c.lineTo(tipX, tipY);
+            c.lineTo(x + Math.cos(a2) * midR, y + Math.sin(a2) * midR * 0.86);
+            c.closePath();
+        }
+        c.fill();
+    };
+    c.save();
+    // 1. Rich elemental outer glow shafts (reads vibrantly even over sunlit cream stone)
+    drawCones(1.12, 1.85, deep, fade * 0.22);
+    drawCones(1.0, 1.25, primary, fade * 0.52);
+    // 2. Razor-sharp gleaming core shafts
+    drawCones(0.84, 0.52, light, fade * 0.88);
+    drawCones(0.68, 0.28, '#ffffff', fade * 0.94, true);
+    // 3. Sleek horizontal anamorphic lens flare + 4-point centerpiece star
+    if (anamorphic) {
+        const span = radius * (1.2 + pop * 0.85);
+        const thick = Math.max(1.5, (5.8 * (1 - t * 0.5)) * scale);
+        c.globalAlpha = fade * 0.55;
+        c.fillStyle = primary;
+        c.beginPath();
+        c.moveTo(x - span, y); c.lineTo(x, y - thick * 1.9); c.lineTo(x + span, y); c.lineTo(x, y + thick * 1.9); c.closePath();
+        c.fill();
+        c.globalAlpha = fade * 0.96;
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.moveTo(x - span * 0.82, y); c.lineTo(x, y - thick * 0.65); c.lineTo(x + span * 0.82, y); c.lineTo(x, y + thick * 0.65); c.closePath();
+        c.moveTo(x, y - radius * 0.68 * (0.5 + pop * 0.5)); c.lineTo(x + thick * 0.72, y); c.lineTo(x, y + radius * 0.68 * (0.5 + pop * 0.5)); c.lineTo(x - thick * 0.72, y); c.closePath();
+        c.fill();
+    }
+    c.restore();
+}
+
+// 3D floor-projected jagged branching ground cracks / fissures (地裂特效).
+// Renders charred stone crevices with incandescent elemental magma/frost/plasma veins using pure filled polygons
+// (works inside both painterly/procedural impacts AND 0-pip quickAttack without stroke/fillRect/drawImage!).
+export function drawGroundCracks(c, x, y, radius, progress, palette, {
+    school = 'balance',
+    scale = 1,
+    aspect = 0.46,
+    seed = 0,
+    alpha = 1,
+    fissures = 8,
+    camera = null,
+    worldTarget = null,
+} = {}) {
+    const h = clamp(progress);
+    if (!(radius > 4) || h <= 0 || h >= 1 || alpha <= 0.005) return;
+    const [primary, light] = palette;
+    const deep = schoolDeep(school, palette);
+    const crackGrow = easeOutCubic(clamp(h / 0.22));
+    const fade = (1 - smoothstep((h - 0.56) / 0.44)) * clamp(alpha);
+    const heat = 1 - smoothstep(h / 0.75);
+    const stoneDark = school === 'ice' ? '#0e2845' : school === 'death' ? '#170c26' : school === 'life' ? '#132a1b' : '#241510';
+    const worldScale = camera?.active && worldTarget ? 1 / Math.max(0.45, camera.zoom || 1) : 1;
+
+    const toFloor = (dx, dy) => {
+        if (camera?.active && worldTarget) {
+            const p = projectBattlePoint(camera, {
+                x: worldTarget.x + dx * worldScale,
+                y: worldTarget.y + dy * worldScale * GROUND_ASPECT,
+            }, 0);
+            if (p.visible !== false && Number.isFinite(p.x) && Number.isFinite(p.y)) return [p.x, p.y];
+        }
+        return [x + dx, y + dy * aspect];
+    };
+
+    // Build deterministic organic zigzag fracture chains with cumulative kinks & sharp forked veins
+    const chains = [];
+    for (let i = 0; i < fissures; i++) {
+        const rAng = hash01(seed * 29 + i * 13 + 5);
+        const rLen = hash01(seed * 41 + i * 23 + 9);
+        const baseAng = (i / fissures) * TAU + (rAng - 0.5) * (TAU / fissures) * 0.72;
+        const maxLen = radius * (0.58 + rLen * 0.96) * crackGrow;
+        const segs = 7;
+        const pts = [];
+        let ang = baseAng;
+        let curX = Math.cos(baseAng) * radius * (0.04 + rAng * 0.08);
+        let curY = Math.sin(baseAng) * radius * (0.04 + rAng * 0.08);
+        pts.push(toFloor(curX, curY));
+        for (let s = 1; s <= segs; s++) {
+            const zigSign = ((s + i) & 1) === 0 ? 1 : -1;
+            const kink = zigSign * (0.24 + hash01(seed * 17 + i * 47 + s * 11) * 0.44);
+            ang = baseAng + kink * (s < 6 ? 1 : 0.6);
+            const stepLen = (maxLen / segs) * (0.72 + hash01(seed * 31 + i * 19 + s * 7) * 0.56);
+            curX += Math.cos(ang) * stepLen;
+            curY += Math.sin(ang) * stepLen;
+            pts.push(toFloor(curX, curY));
+            // Organic forked hairline cracks splitting off at segments 2 & 4
+            if ((s === 2 || s === 4) && hash01(seed * 13 + i * 31 + s * 7) > 0.3) {
+                const bSign = ((i + s) & 1) === 0 ? 1 : -1;
+                const bAng = ang + bSign * (0.52 + hash01(seed + i * 19 + s * 3) * 0.46);
+                const bLen = maxLen * (s === 2 ? 0.44 : 0.28);
+                const b1 = toFloor(curX + Math.cos(bAng) * bLen * 0.48, curY + Math.sin(bAng) * bLen * 0.48);
+                const b2 = toFloor(curX + Math.cos(bAng - bSign * 0.28) * bLen, curY + Math.sin(bAng - bSign * 0.28) * bLen);
+                chains.push({ pts: [pts[s], b1, b2], width: Math.max(0.9, (s === 2 ? 2.3 : 1.5) * scale) });
+            }
+        }
+        chains.push({ pts, width: Math.max(1.4, (3.2 + hash01(seed + i * 7) * 2.0) * scale) });
+    }
+
+    const fillCracks = (widthMul, color, op, trimEnd = 1) => {
+        if (op <= 0.005) return;
+        c.fillStyle = color;
+        c.globalAlpha = clamp(op);
+        c.beginPath();
+        for (const ch of chains) {
+            const pts = ch.pts;
+            const lastIdx = Math.max(1, Math.min(pts.length - 1, Math.ceil((pts.length - 1) * trimEnd)));
+            const left = [], right = [];
+            for (let k = 0; k <= lastIdx; k++) {
+                const frac = k / lastIdx;
+                const p0 = pts[Math.max(0, k - 1)], p1 = pts[Math.min(lastIdx, k + 1)];
+                const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+                const len = Math.max(0.01, Math.hypot(dx, dy));
+                const nx = -dy / len, ny = dx / len;
+                const w = ch.width * widthMul * Math.pow(1 - frac * 0.94, 0.85);
+                left.push([pts[k][0] + nx * w, pts[k][1] + ny * w]);
+                right.push([pts[k][0] - nx * w, pts[k][1] - ny * w]);
+            }
+            c.moveTo(left[0][0], left[0][1]);
+            for (let k = 1; k < left.length; k++) c.lineTo(left[k][0], left[k][1]);
+            for (let k = right.length - 1; k >= 0; k--) c.lineTo(right[k][0], right[k][1]);
+            c.closePath();
+        }
+        c.fill();
+    };
+
+    c.save();
+    // 1. Soft charred/frosted impact scorch + recessed central fissure pit
+    drawSoftGlow(c, x, y, radius * 0.62 * crackGrow, stoneDark, fade * 0.42, aspect);
+    c.globalAlpha = fade * 0.48;
+    c.fillStyle = stoneDark;
+    c.beginPath();
+    c.ellipse(x, y, radius * 0.24 * crackGrow, radius * 0.24 * aspect * crackGrow, 0, 0, TAU);
+    c.fill();
+    // 2. Deep dark fractured stone crevices carved into the sunlit disk
+    fillCracks(1.32, stoneDark, fade * 0.85, 1);
+    // 3. Outer elemental glow bleeding from the fissures
+    fillCracks(0.96, deep, fade * 0.58, 0.94);
+    // 4. Vivid molten / glacial / storm / emerald fissure veins
+    fillCracks(0.58, primary, fade * (0.76 + heat * 0.24), 0.88);
+    // 5. Incandescent white-hot inner core during peak impact
+    if (heat > 0.04) {
+        fillCracks(0.28, light, fade * heat * 0.98, 0.7);
+        c.globalAlpha = fade * heat * 0.82;
+        c.fillStyle = light;
+        c.beginPath();
+        c.ellipse(x, y, radius * 0.14 * crackGrow, radius * 0.14 * aspect * crackGrow, 0, 0, TAU);
+        c.fill();
+    }
+    c.restore();
+}
+
+// Spinning 3D-ballistic shattered stone / crystal / ember debris chunks erupting from ground cracks (地裂碎石飞溅).
+export function drawImpactDebris(c, x, y, groundY, radius, hit, palette, {
+    school = 'balance',
+    scale = 1,
+    aspect = 0.46,
+    seed = 0,
+    count = 14,
+    alpha = 1,
+} = {}) {
+    const h = clamp(hit);
+    if (h <= 0 || h >= 1 || alpha <= 0.005) return;
+    const [primary, light] = palette;
+    const rockDark = school === 'ice' ? '#246fb8' : school === 'death' ? '#2d1a47' : school === 'life' ? '#2c5c3b' : '#4a382c';
+    const rockLit = school === 'ice' ? '#a6ecff' : school === 'death' ? '#7a52a8' : school === 'life' ? '#7cd16f' : '#9c8068';
+    const chunks = [];
+    for (let i = 0; i < count; i++) {
+        const r1 = hash01(seed * 23 + i * 31 + 7);
+        const r2 = hash01(seed * 41 + i * 19 + 11);
+        const r3 = hash01(seed * 53 + i * 13 + 3);
+        const t = clamp(h * (1.02 + r3 * 0.22));
+        if (t >= 1) continue;
+        const ang = (i / count) * TAU + (r1 - 0.5) * 0.55;
+        const dist = radius * (0.28 + r2 * 1.18) * easeOutCubic(t);
+        const gx = x + Math.cos(ang) * dist;
+        const gy = groundY + Math.sin(ang) * dist * aspect;
+        // Parabolic launch + small second bounce on the stone floor!
+        const peak = radius * (0.45 + r1 * 0.95);
+        const rawArc = t < 0.72
+            ? Math.sin((t / 0.72) * Math.PI) * peak
+            : Math.sin(((t - 0.72) / 0.28) * Math.PI) * peak * 0.24;
+        const py = gy - rawArc;
+        const sz = (2.1 + r3 * 3.3) * scale * (1 - Math.max(0, t - 0.65) * 1.6);
+        const rot = r1 * TAU + t * (5 + r2 * 7) * ((i & 1) === 0 ? 1 : -1);
+        chunks.push({ gx, gy, px: gx, py, sz, rot, alt: clamp(rawArc / Math.max(1, peak)), litEdge: r2 > 0.35 });
+    }
+    if (!chunks.length) return;
+    const fade = (1 - smoothstep((h - 0.68) / 0.32)) * clamp(alpha);
+    c.save();
+    // 1. Batched soft ground shadows beneath airborne debris
+    c.fillStyle = 'rgba(18, 22, 30, 0.5)';
+    c.globalAlpha = fade * 0.45;
+    c.beginPath();
+    for (const ch of chunks) {
+        const sr = ch.sz * (1.05 - ch.alt * 0.38);
+        c.moveTo(ch.gx + sr, ch.gy);
+        c.ellipse(ch.gx, ch.gy, sr, sr * aspect, 0, 0, TAU);
+    }
+    c.fill();
+    // 2. Batched dark stone / crystal chunk silhouettes (irregular 5-vertex shards)
+    const tracePolys = (sizeMul, offX, offY, filterFn) => {
+        c.beginPath();
+        for (let idx = 0; idx < chunks.length; idx++) {
+            const ch = chunks[idx];
+            if (filterFn && !filterFn(ch, idx)) continue;
+            const s = ch.sz * sizeMul;
+            for (let v = 0; v < 5; v++) {
+                const a = ch.rot + (v * TAU) / 5;
+                const rad = s * (v % 2 === 0 ? 1.12 : 0.74);
+                const vx = ch.px + offX + Math.cos(a) * rad;
+                const vy = ch.py + offY + Math.sin(a) * rad * 0.85;
+                if (v === 0) c.moveTo(vx, vy); else c.lineTo(vx, vy);
+            }
+            c.closePath();
+        }
+        c.fill();
+    };
+    c.globalAlpha = fade * 0.94;
+    c.fillStyle = rockDark;
+    tracePolys(1.0, 0, 0);
+    // 3. Lit upper-left bevel facet for 3D solidity
+    c.globalAlpha = fade * 0.86;
+    c.fillStyle = rockLit;
+    tracePolys(0.62, -1.1 * scale, -1.2 * scale);
+    // 4. Glowing hot elemental highlight edge on energized fragments
+    c.globalAlpha = fade * (1 - h * 0.5) * 0.9;
+    c.fillStyle = primary;
+    tracePolys(0.45, 0.6 * scale, 0.5 * scale, ch => ch.litEdge);
+    c.globalAlpha = fade * (1 - h * 0.65) * 0.88;
+    c.fillStyle = light;
+    tracePolys(0.24, 0, 0, (ch, idx) => ch.litEdge && (idx & 1) === 0);
+    c.restore();
+}
+
+// Batched twinkling 4-point star glints (✦) & shimmering light motes around a cast, aura, or impact.
+export function drawSparkleField(c, x, y, radius, phase, palette, {
+    school = 'balance',
+    scale = 1,
+    aspect = 0.72,
+    seed = 0,
+    count = 18,
+    alpha = 0.9,
+    rise = 28,
+} = {}) {
+    if (!(radius > 2) || alpha <= 0.005) return;
+    const [primary, light] = palette;
+    const items = [];
+    for (let i = 0; i < count; i++) {
+        const r1 = hash01(seed * 17 + i * 29 + 3);
+        const r2 = hash01(seed * 31 + i * 43 + 7);
+        const r3 = hash01(seed * 53 + i * 19 + 11);
+        const cycle = (phase * (0.9 + r3 * 0.7) + r1) % 1;
+        const twinkle = Math.sin(cycle * Math.PI);
+        if (twinkle <= 0.06) continue;
+        const ang = r2 * TAU + phase * (school === 'storm' ? 4.2 : 1.6);
+        const dist = radius * (0.22 + r3 * 0.95);
+        const px = x + Math.cos(ang) * dist;
+        const py = y + Math.sin(ang) * dist * aspect - cycle * rise * scale;
+        const arm = (2.8 + r1 * 5.6) * scale * twinkle;
+        items.push({ px, py, arm, bright: (i & 1) === 0 });
+    }
+    if (!items.length) return;
+    const traceStars = (mul, filterFn) => {
+        c.beginPath();
+        for (const it of items) {
+            if (filterFn && !filterFn(it)) continue;
+            const a = it.arm * mul;
+            const w = Math.max(0.55, a * 0.17);
+            c.moveTo(it.px - a, it.py); c.lineTo(it.px, it.py - w); c.lineTo(it.px + a, it.py); c.lineTo(it.px, it.py + w); c.closePath();
+            c.moveTo(it.px, it.py - a); c.lineTo(it.px + w, it.py); c.lineTo(it.px, it.py + a); c.lineTo(it.px - w, it.py); c.closePath();
+        }
+        c.fill();
+    };
+    c.save();
+    c.globalAlpha = clamp(alpha * 0.56);
+    c.fillStyle = primary;
+    traceStars(1.45);
+    c.globalAlpha = clamp(alpha * 0.96);
+    c.fillStyle = light;
+    traceStars(0.95);
+    c.globalAlpha = clamp(alpha);
+    c.fillStyle = '#ffffff';
+    traceStars(0.58, it => it.bright);
+    c.restore();
+}
+
+// Glowing elemental ground wake (地面炽痕/冰霜径/电弧焦痕/花瓣径) racing across the 3D battle disk beneath a flying spell.
+export function drawGroundElementalTrail(c, pointAt, flight, palette, {
+    school = 'balance',
+    scale = 1,
+    aspect = 0.46,
+    seed = 0,
+    alpha = 0.85,
+} = {}) {
+    if (flight <= 0.04 || alpha <= 0.005) return;
+    const [primary, light] = palette;
+    const deep = schoolDeep(school, palette);
+    const groundPts = [];
+    for (let k = 10; k >= 0; k--) {
+        const t = flight - k * 0.046;
+        if (t < 0) continue;
+        const pt = pointAt(t);
+        groundPts.push({ x: pt.groundX, y: pt.groundY, scale: pt.groundScale || 1 });
+    }
+    if (groundPts.length < 2) return;
+    c.save();
+    // 1. Soft scorched/frosted/energized ground ribbon along the 3D stone disk
+    drawEnergyRibbon(c, groundPts, {
+        primary,
+        light,
+        dark: deep,
+        school,
+        headWidth: 16 * scale,
+        alpha: alpha * 0.44,
+        coreRatio: 0.3,
+    });
+    // 2. School-distinct glowing floor marks (scorched embers / ice shards / lightning sparks / blooming petals)
+    c.fillStyle = primary;
+    c.globalAlpha = clamp(alpha * 0.72);
+    c.beginPath();
+    for (let i = 1; i < groundPts.length; i++) {
+        const pt = groundPts[i];
+        const frac = i / groundPts.length;
+        const r1 = hash01(seed * 19 + i * 23);
+        const ox = (r1 - 0.5) * 26 * scale * pt.scale;
+        const oy = (hash01(seed * 31 + i * 17) - 0.5) * 18 * scale * aspect * pt.scale;
+        const px = pt.x + ox, py = pt.y + oy;
+        const s = (2.4 + r1 * 3.8) * scale * frac * pt.scale;
+        if (school === 'ice' || school === 'storm') {
+            c.moveTo(px - s * 1.9, py); c.lineTo(px, py - s * 0.85); c.lineTo(px + s * 1.9, py); c.lineTo(px, py + s * 0.85); c.closePath();
+        } else {
+            c.moveTo(px + s, py); c.ellipse(px, py, s * 1.3, s * aspect * 1.3, r1 * 2, 0, TAU);
+        }
+    }
+    c.fill();
+    c.fillStyle = light;
+    c.globalAlpha = clamp(alpha * 0.88);
+    c.beginPath();
+    for (let i = 2; i < groundPts.length; i += 2) {
+        const pt = groundPts[i];
+        const s = 3.2 * scale * (i / groundPts.length) * pt.scale;
+        c.moveTo(pt.x - s * 1.8, pt.y); c.lineTo(pt.x, pt.y - s * 0.45); c.lineTo(pt.x + s * 1.8, pt.y); c.lineTo(pt.x, pt.y + s * 0.45); c.closePath();
+    }
+    c.fill();
+    c.restore();
+}
+
+// Volumetric sky-pillar / ascending god-rays column (冲天光柱 / 聚能光柱 / 圣光降临) with ascending spiral light ribbons.
+export function drawCastLightPillar(c, x, groundY, radius, progress, palette, {
+    school = 'balance',
+    scale = 1,
+    aspect = 0.46,
+    alpha = 0.78,
+    height = 240,
+    ribbons = 2,
+} = {}) {
+    const p = clamp(progress);
+    if (!(radius > 2) || alpha <= 0.005 || p <= 0 || p >= 1) return;
+    const [primary, light] = palette;
+    const deep = schoolDeep(school, palette);
+    const env = Math.sin(p * Math.PI);
+    const colH = height * scale * (0.7 + env * 0.4);
+    const halfW = radius * (0.58 + (1 - env) * 0.16);
+    c.save();
+    // 1. Wide outer elemental light shaft + bright inner core beam
+    const gradOuter = c.createLinearGradient?.(x, groundY, x, groundY - colH);
+    if (gradOuter?.addColorStop) {
+        gradOuter.addColorStop(0, primary + 'aa');
+        gradOuter.addColorStop(0.45, primary + '44');
+        gradOuter.addColorStop(1, primary + '00');
+        c.fillStyle = gradOuter;
+    } else {
+        c.fillStyle = primary;
+    }
+    c.globalAlpha = clamp(alpha * env * 0.55);
+    c.beginPath();
+    c.moveTo(x - halfW, groundY);
+    c.lineTo(x - halfW * 1.38, groundY - colH);
+    c.lineTo(x + halfW * 1.38, groundY - colH);
+    c.lineTo(x + halfW, groundY);
+    c.closePath();
+    c.fill();
+
+    const gradCore = c.createLinearGradient?.(x, groundY, x, groundY - colH * 0.92);
+    if (gradCore?.addColorStop) {
+        gradCore.addColorStop(0, light + 'ee');
+        gradCore.addColorStop(0.55, light + '66');
+        gradCore.addColorStop(1, light + '00');
+        c.fillStyle = gradCore;
+    } else {
+        c.fillStyle = light;
+    }
+    c.globalAlpha = clamp(alpha * env * 0.72);
+    c.beginPath();
+    c.moveTo(x - halfW * 0.46, groundY);
+    c.lineTo(x - halfW * 0.65, groundY - colH * 0.92);
+    c.lineTo(x + halfW * 0.65, groundY - colH * 0.92);
+    c.lineTo(x + halfW * 0.46, groundY);
+    c.closePath();
+    c.fill();
+
+    // 2. Diagonal scattered god-ray streaks fanning upward with smooth feathered top fade (zero hard cutoff!)
+    const gradRays = c.createLinearGradient?.(x, groundY, x, groundY - colH);
+    if (gradRays?.addColorStop) {
+        gradRays.addColorStop(0, light + 'cc');
+        gradRays.addColorStop(0.38, primary + '72');
+        gradRays.addColorStop(0.76, light + '1e');
+        gradRays.addColorStop(1, light + '00');
+        c.fillStyle = gradRays;
+    } else {
+        c.fillStyle = light;
+    }
+    c.globalAlpha = clamp(alpha * env * 0.62);
+    c.beginPath();
+    for (let i = -2; i <= 2; i++) {
+        if (i === 0) continue;
+        const bx = x + i * halfW * 0.34;
+        const tx = x + i * halfW * 1.04;
+        const rayH = colH * (0.78 + (Math.abs(i) === 1 ? 0.22 : 0));
+        const bw = (3.2 + (Math.abs(i) === 1 ? 1.8 : 0)) * scale;
+        c.moveTo(bx - bw, groundY);
+        c.lineTo(tx - bw * 2.4, groundY - rayH);
+        c.lineTo(tx + bw * 2.4, groundY - rayH);
+        c.lineTo(bx + bw, groundY);
+        c.closePath();
+    }
+    c.fill();
+
+    // 3. Ascending translucent spiral energy ribbons climbing the pillar
+    for (let b = 0; b < ribbons; b++) {
+        const pts = [];
+        for (let k = 0; k <= 14; k++) {
+            const frac = k / 14;
+            const ang = frac * TAU * 1.35 + p * 9 + (b * TAU) / ribbons;
+            const rr = radius * (0.76 - frac * 0.16);
+            pts.push({
+                x: x + Math.cos(ang) * rr,
+                y: groundY - frac * colH * 0.82 + Math.sin(ang) * rr * aspect * 0.45,
+                scale: 0.7 + (Math.sin(ang) + 1) * 0.25,
+            });
+        }
+        drawEnergyRibbon(c, pts, {
+            primary,
+            light,
+            dark: deep,
+            school,
+            headWidth: 5.5 * scale,
+            alpha: alpha * env * 0.74,
+            coreRatio: 0.42,
+        });
     }
     c.restore();
 }

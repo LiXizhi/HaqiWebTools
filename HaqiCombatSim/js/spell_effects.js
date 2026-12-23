@@ -22,6 +22,12 @@ import {
     drawSchoolBurstParticles,
     drawFlightWakeParticles,
     drawOrbiting3DRings,
+    drawScatteredLightRays,
+    drawGroundCracks,
+    drawImpactDebris,
+    drawSparkleField,
+    drawGroundElementalTrail,
+    drawCastLightPillar,
 } from './spell_vfx_primitives.js';
 
 function disc(c,x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,Math.max(.1,r),0,TAU);c.fill();}
@@ -205,9 +211,9 @@ function elementalParticles(c,school,{a,b,radius:r,scale,p,hit,particles,palette
     }
     c.restore();
 }
-// Zero-pip quick attack: crisp 3-stage 2.5D bullet (前摇蓄力 -> 子弹跨阵飞行 -> 命中爆发与后摇).
-// Uses ONLY arc/ellipse/filled paths (zero drawImage/fillRect/stroke).
-function drawQuickAttack(c,{caster,from,to,b,radius,scale,p,impact,palette,school,particles,failed,reducedMotion,enchanted,aspect,camera,worldFrom,worldTo}){
+// Zero-pip quick attack: dazzling 3-stage 2.5D bullet (前摇聚能散射光 -> 子弹带地痕跨阵飞行 -> 地裂碎石与星芒爆发).
+// Uses ONLY arc/ellipse/filled paths & radial gradients (zero drawImage/fillRect/stroke).
+function drawQuickAttack(c,{caster,from,to,b,radius,scale,p,impact,palette,school,particles,failed,reducedMotion,enchanted,aspect,camera,worldFrom,worldTo,seed=0}){
     const [primary,light,dark]=palette;
     const windup=.18,dir=b.x>=caster.x?1:-1;
     const launchOrigin={x:caster.x+dir*18*scale,y:caster.y};
@@ -217,65 +223,69 @@ function drawQuickAttack(c,{caster,from,to,b,radius,scale,p,impact,palette,schoo
     const coreColor=enchanted?'#fff8c8':light;
     const auraColor=enchanted?'#ffcf48':primary;
     const rimColor=enchanted?'#8a520a':(dark||schoolDeep(school,palette));
+    const activePal=[auraColor,coreColor,rimColor];
     const eq=clamp(rawFlight*.85+easeOutCubic(rawFlight)*.15);
-    const pointAt=t=>sampleArcPoint({t,from:launchGround,to,bodyFrom:launchOrigin,bodyTo:b,arcHeight:reducedMotion?28*scale:54*scale,lateral:reducedMotion?0:10*scale,camera,worldFrom,worldTo});
+    const pointAt=t=>sampleArcPoint({t,from:launchGround,to,bodyFrom:launchOrigin,bodyTo:b,arcHeight:reducedMotion?28*scale:58*scale,lateral:reducedMotion?0:12*scale,camera,worldFrom,worldTo});
     c.globalAlpha=Math.min(1,p*12,(1-p)*8);c.shadowBlur=0;
     if(!failed&&p<windup){
-        // Stage 1 (前摇 0.00..0.18): energy gathers inward into a luminous caster charge orb!
+        // Stage 1 (前摇 0.00..0.18): luminous radial aura + scattered wand light rays + converging sparks!
         const w=clamp(p/windup);
-        const orbR=(4.5+8.5*easeOutCubic(w))*scale;
+        const orbR=(4.5+9*easeOutCubic(w))*scale;
         if(!reducedMotion){
-            c.save();c.globalAlpha*=.34*w;c.fillStyle=auraColor;
-            c.beginPath();c.ellipse(from.x,from.y,26*scale*(.5+w*.5),26*scale*(.5+w*.5)*aspect,0,0,TAU);c.fill();c.restore();
-            c.save();c.globalAlpha*=.28*w;disc(c,launchOrigin.x,launchOrigin.y,orbR*2.1,rimColor);c.restore();
-            c.save();c.globalAlpha*=.48*w;disc(c,launchOrigin.x,launchOrigin.y,orbR*1.45,auraColor);c.restore();
+            c.save();c.globalAlpha*=.38*w;c.fillStyle=auraColor;
+            c.beginPath();c.ellipse(from.x,from.y,30*scale*(.5+w*.55),30*scale*(.5+w*.55)*aspect,0,0,TAU);c.fill();c.restore();
+            drawSoftGlow(c,launchOrigin.x,launchOrigin.y,orbR*2.8,auraColor,.52*w,1);
+            if(w>.35){
+                drawScatteredLightRays(c,launchOrigin.x,launchOrigin.y,34*scale*w,1-w,activePal,{school,scale:scale*.75,seed:seed+3,count:8,alpha:w*.78,anamorphic:false});
+            }
+            drawSparkleField(c,launchOrigin.x,launchOrigin.y,32*scale,p*5,activePal,{school,scale:scale*.85,seed:seed+11,count:10,alpha:w*.88,rise:16});
         }
-        disc(c,launchOrigin.x,launchOrigin.y,orbR*.92,auraColor);
+        disc(c,launchOrigin.x,launchOrigin.y,orbR*.95,auraColor);
         disc(c,launchOrigin.x,launchOrigin.y,orbR*.55,coreColor);
     }else if(!failed&&p<impact){
-        // Stage 2 (子弹飞行 0.18..0.70): crisp launch flash + 2.5D arcing bullet & ground shadow!
+        // Stage 2 (子弹飞行 0.18..0.70): scattered launch flare + glowing floor trail + 2.5D comet & star glints!
         const head=pointAt(eq);
         const hs=head.scale||1;
         if(!reducedMotion){
-            if(rawFlight<.24){
-                const mf=1-rawFlight/.24;
-                c.save();c.globalAlpha*=mf*.75;
-                disc(c,launchOrigin.x,launchOrigin.y,(14+20*(1-mf))*scale,auraColor);
-                disc(c,launchOrigin.x,launchOrigin.y,(7+11*(1-mf))*scale,coreColor);
-                c.restore();
+            if(rawFlight<.28){
+                const mf=rawFlight/.28;
+                drawScatteredLightRays(c,launchOrigin.x,launchOrigin.y,44*scale,mf,activePal,{school,scale:scale*.85,seed:seed+17,count:10,alpha:(1-mf)*.92,anamorphic:true});
+                drawSoftGlow(c,launchOrigin.x,launchOrigin.y,(18+24*mf)*scale,coreColor,(1-mf)*.75,1);
             }
-            // 3D ground contact shadow racing across the stone floor
-            c.save();c.globalAlpha*=.46*(1-head.altitudeFactor*.34);c.fillStyle='rgba(14,20,30,0.86)';
-            c.beginPath();c.ellipse(head.groundX,head.groundY,15*scale*head.groundScale,15*scale*aspect*head.groundScale,0,0,TAU);c.fill();c.restore();
+            // Glowing elemental ground wake + dark contact shadow racing across the 3D stone disk!
+            drawGroundElementalTrail(c,pointAt,eq,activePal,{school,scale,aspect,seed:seed+29,alpha:.78});
+            c.save();c.globalAlpha*=.48*(1-head.altitudeFactor*.34);c.fillStyle='rgba(14,20,30,0.86)';
+            c.beginPath();c.ellipse(head.groundX,head.groundY,16*scale*head.groundScale,16*scale*aspect*head.groundScale,0,0,TAU);c.fill();c.restore();
             // High-contrast 3-layer tapered comet ribbon (purely filled polygons, zero stroke!)
-            const pts=[];for(let k=10;k>=0;k--){const sv=eq-k*.046;if(sv>=0)pts.push(pointAt(sv));}
+            const pts=[];for(let k=11;k>=0;k--){const sv=eq-k*.046;if(sv>=0)pts.push(pointAt(sv));}
             if(pts.length>=2){
-                drawEnergyRibbon(c,pts,{primary:auraColor,light:coreColor,dark:rimColor,school,headWidth:13*scale,alpha:.96,coreRatio:.44});
+                drawEnergyRibbon(c,pts,{primary:auraColor,light:coreColor,dark:rimColor,school,headWidth:15*scale,alpha:.96,coreRatio:.46});
             }
+            drawFlightWakeParticles(c,pointAt,eq,{school,palette:activePal,scale,seed:seed+41,count:18,spread:16});
+            drawSoftGlow(c,head.x,head.y,26*scale*hs,auraColor,.55,1);
         }
         // High-contrast 3-layer bullet head gliding from caster to target (even in reducedMotion!)
-        disc(c,head.x,head.y,13.5*scale*hs,rimColor);
-        disc(c,head.x,head.y,10*scale*hs,auraColor);
-        disc(c,head.x,head.y,5.4*scale*hs,coreColor);
+        disc(c,head.x,head.y,14*scale*hs,rimColor);
+        disc(c,head.x,head.y,10.5*scale*hs,auraColor);
+        disc(c,head.x,head.y,5.6*scale*hs,coreColor);
     }
     const rimPts=[],primaryPts=[],lightPts=[];
     for(const particle of particles.groups[20]){
         let point;
         if(failed)point={x:caster.x+Math.cos(particle.angle)*16*scale*p,y:caster.y+Math.sin(particle.angle)*16*scale*p};
         else if(p<windup){
-            // Converging wind-up sparks spiral inward into the launch orb
-            const w=clamp(p/windup),dist=(1-easeOutCubic(w))*32*scale*(.45+particle.speed*.55);
+            const w=clamp(p/windup),dist=(1-easeOutCubic(w))*36*scale*(.45+particle.speed*.55);
             const ang=particle.angle+w*2.6;
             point={x:launchOrigin.x+Math.cos(ang)*dist,y:launchOrigin.y+Math.sin(ang)*dist*.72};
         }else if(p<impact){
-            const travel=clamp(eq-particle.phase*(reducedMotion?.12:.20)),spread=(reducedMotion?5:10)*scale*Math.sin(travel*Math.PI);
+            const travel=clamp(eq-particle.phase*(reducedMotion?.12:.22)),spread=(reducedMotion?5:12)*scale*Math.sin(travel*Math.PI);
             const pt=pointAt(travel);
             point={x:pt.x+Math.cos(particle.angle)*spread,y:pt.y+Math.sin(particle.angle)*spread*.75};
         }else{
-            const spread=(reducedMotion?22:44)*scale*easeOutCubic(hit)*particle.speed;
-            point={x:b.x+Math.cos(particle.angle)*spread,y:b.y+Math.sin(particle.angle)*spread*.82-(reducedMotion?0:Math.sin(hit*Math.PI)*14*scale)};
+            const spread=(reducedMotion?22:56)*scale*easeOutCubic(hit)*particle.speed;
+            point={x:b.x+Math.cos(particle.angle)*spread,y:b.y+Math.sin(particle.angle)*spread*.82-(reducedMotion?0:Math.sin(hit*Math.PI)*18*scale)};
         }
-        const sz=Math.max(.8,(particle.size+.6)*scale*(1-hit*.6));
+        const sz=Math.max(.8,(particle.size+.7)*scale*(1-hit*.55));
         if(!failed)rimPts.push([point.x,point.y,sz*1.35]);
         (particle.phase>.5?primaryPts:lightPts).push([point.x,point.y,sz]);
     }
@@ -284,27 +294,28 @@ function drawQuickAttack(c,{caster,from,to,b,radius,scale,p,impact,palette,schoo
     discs(c,failed?'#dbe2ee':coreColor,lightPts);
     if(!failed&&hit>0){
         const ease=easeOutCubic(hit);
-        c.save();c.globalAlpha*=(1-hit);
+        c.save();
         if(!reducedMotion){
-            c.fillStyle=rimColor+'55';c.beginPath();c.ellipse(b.x,to.y,radius*(.26+ease*.62),radius*(.26+ease*.62)*aspect,0,0,TAU);c.fill();
-            c.fillStyle=auraColor+'88';c.beginPath();c.ellipse(b.x,to.y,radius*(.2+ease*.48),radius*(.2+ease*.48)*aspect,0,0,TAU);c.fill();
-            const arm=radius*(.24+ease*.58),thick=Math.max(1.8,5.6*scale*(1-hit));
-            c.fillStyle=rimColor;c.beginPath();
-            c.moveTo(b.x-arm*1.12,b.y);c.lineTo(b.x,b.y-thick*1.35);c.lineTo(b.x+arm*1.12,b.y);c.lineTo(b.x,b.y+thick*1.35);c.closePath();
-            c.moveTo(b.x,b.y-arm*.92);c.lineTo(b.x+thick*1.35,b.y);c.lineTo(b.x,b.y+arm*.92);c.lineTo(b.x-thick*1.35,b.y);c.closePath();
-            c.fill();
-            c.fillStyle=coreColor;c.beginPath();
-            c.moveTo(b.x-arm,b.y);c.lineTo(b.x,b.y-thick);c.lineTo(b.x+arm,b.y);c.lineTo(b.x,b.y+thick);c.closePath();
-            c.moveTo(b.x,b.y-arm*.82);c.lineTo(b.x+thick,b.y);c.lineTo(b.x,b.y+arm*.82);c.lineTo(b.x-thick,b.y);c.closePath();
-            c.fill();
+            // Ground cracks (地裂!) + shattered flying debris + scattered volumetric light rays + star glints (zero stroke/fillRect/drawImage!)
+            drawGroundCracks(c,b.x,to.y,radius*1.12,hit,activePal,{school,scale,aspect,seed:seed+59,alpha:1,fissures:7,camera,worldTarget:worldTo});
+            drawImpactDebris(c,b.x,b.y,to.y,radius*.98,hit,activePal,{school,scale,aspect,seed:seed+71,count:10,alpha:1});
+            if(hit<.72){
+                drawScatteredLightRays(c,b.x,b.y,radius*(1.15+ease*.55),hit/.72,activePal,{school,scale,seed:seed+83,count:12,alpha:(1-hit/.72)*.96,anamorphic:true});
+            }
+            drawSparkleField(c,b.x,b.y,radius*1.25,p*5.5,activePal,{school,scale,seed:seed+97,count:16,alpha:(1-hit*.8)*.95,rise:36});
+            c.globalAlpha*=(1-hit);
+            c.fillStyle=rimColor+'55';c.beginPath();c.ellipse(b.x,to.y,radius*(.28+ease*.72),radius*(.28+ease*.72)*aspect,0,0,TAU);c.fill();
+            c.fillStyle=auraColor+'88';c.beginPath();c.ellipse(b.x,to.y,radius*(.22+ease*.55),radius*(.22+ease*.55)*aspect,0,0,TAU);c.fill();
+        }else{
+            c.globalAlpha*=(1-hit);
         }
-        disc(c,b.x,b.y,radius*(.14+ease*.28)*(1-hit*.35),coreColor);
+        disc(c,b.x,b.y,radius*(.16+ease*.32)*(1-hit*.35),coreColor);
         c.restore();
     }
 }
 const SUPPORT_KINDS=new Set(['shield','blade','trap','heal','absorb','reflect','aura','cleanse','steal','stun','freeze','stealth','enrage','pips','capture','pet','dissolve','pass']);
 // Shared 3-stage choreography for support/buff/shield/blade/trap/heal spells:
-// 1) 前摇蓄力 (0.00..0.24) at caster -> 2) 能量传递/升腾 (0.24..0.46) -> 3) 目标生效与后摇 (0.46..1.00).
+// 1) 前摇蓄力与聚能光柱 (0.00..0.24) -> 2) 能量弹道传递/升腾 (0.24..0.46) -> 3) 目标散射光效、地裂符阵与后摇 (0.46..1.00).
 function drawSupportCastSequence(c,{p,caster,from,b,to,radius,scale,palette,school,aspect,camera,worldFrom,worldTo,schoolArt,echo,seed,kind}){
     const [primary,light,dark]=palette;
     const windup=.24,arrive=.46;
@@ -312,10 +323,12 @@ function drawSupportCastSequence(c,{p,caster,from,b,to,radius,scale,palette,scho
         const w=clamp(p/windup);
         if(!echo){
             const gatherY=caster.y+(1-easeOutCubic(w))*16*scale;
-            drawSoftGlow(c,caster.x,from.y,radius*(.52+w*.45),primary,.36*w,aspect);
-            drawSoftGlow(c,caster.x,gatherY,radius*(.28+w*.34),primary,.46*w,1);
-            drawSoftGlow(c,caster.x,gatherY,radius*(.14+w*.18),light,.76*w,1);
-            drawOrbiting3DRings(c,caster.x,gatherY,radius*(.9-w*.38),p*2.2,palette,{aspect:aspect*.9,scale,rings:1,nodesPerRing:6,alpha:w*.88,school});
+            drawCastLightPillar(c,caster.x,from.y,radius*.85,w,palette,{school,scale,aspect,alpha:.62,height:210,ribbons:2});
+            drawSoftGlow(c,caster.x,from.y,radius*(.56+w*.48),primary,.42*w,aspect);
+            drawSoftGlow(c,caster.x,gatherY,radius*(.3+w*.38),primary,.52*w,1);
+            drawSoftGlow(c,caster.x,gatherY,radius*(.16+w*.2),light,.84*w,1);
+            drawOrbiting3DRings(c,caster.x,gatherY,radius*(.92-w*.38),p*2.2,palette,{aspect:aspect*.9,scale,rings:1,nodesPerRing:6,alpha:w*.9,school});
+            drawSparkleField(c,caster.x,caster.y,radius*1.05,p*3.5,palette,{school,scale,seed:seed+13,count:14,alpha:w*.9,rise:30});
         }
         return {ready:false,effectP:0};
     }
@@ -324,33 +337,41 @@ function drawSupportCastSequence(c,{p,caster,from,b,to,radius,scale,palette,scho
         const eq=clamp(tr*.82+easeOutCubic(tr)*.18);
         const dist=Math.hypot(b.x-caster.x,b.y-caster.y);
         if(dist>28){
-            const pointAt=v=>sampleArcPoint({t:v,from,to,bodyFrom:caster,bodyTo:b,arcHeight:62*scale,lateral:14*scale,camera,worldFrom,worldTo});
+            const pointAt=v=>sampleArcPoint({t:v,from,to,bodyFrom:caster,bodyTo:b,arcHeight:64*scale,lateral:14*scale,camera,worldFrom,worldTo});
             const head=pointAt(eq),prev=pointAt(Math.max(0,eq-.06));
-            if(!echo&&tr<.42)drawLaunchMuzzleFlash(c,caster.x,caster.y,Math.atan2(b.y-caster.y,b.x-caster.x),tr/.42,{palette,school,radius:radius*.72,scale});
-            drawGroundShadow(c,head.groundX,head.groundY,radius*.3*head.groundScale,radius*.3*aspect*head.groundScale,head.altitudeFactor,.38);
+            if(!echo&&tr<.42)drawLaunchMuzzleFlash(c,caster.x,caster.y,Math.atan2(b.y-caster.y,b.x-caster.x),tr/.42,{palette,school,radius:radius*.76,scale,seed});
+            drawGroundElementalTrail(c,pointAt,eq,palette,{school,scale,aspect,seed:seed+19,alpha:.74});
+            drawGroundShadow(c,head.groundX,head.groundY,radius*.32*head.groundScale,radius*.32*aspect*head.groundScale,head.altitudeFactor,.42);
             const pts=[];for(let k=9;k>=0;k--){const sv=eq-k*.05;if(sv>=0)pts.push(pointAt(sv));}
-            if(pts.length>=2)drawEnergyRibbon(c,pts,{primary,light,dark,school,headWidth:12*scale,alpha:.88,coreRatio:.42});
-            drawFlightWakeParticles(c,pointAt,eq,{school,palette,scale,seed,count:12,spread:12});
+            if(pts.length>=2)drawEnergyRibbon(c,pts,{primary,light,dark,school,headWidth:13*scale,alpha:.92,coreRatio:.44});
+            drawFlightWakeParticles(c,pointAt,eq,{school,palette,scale,seed,count:18,spread:15});
             if(schoolArt?.image&&schoolArt?.row?.release&&['trap','stun','freeze','steal','dissolve'].includes(kind)){
                 const rect=schoolArt.row.release,ratio=rect[2]/rect[3],len=Math.min(radius*1.9,180*scale);
                 drawCurvedSpriteAlongArc(c,schoolArt.image,rect,pointAt,eq,{length:len,thickness:len/Math.max(.9,ratio),trailSpan:.3,phase:p*8,alpha:.95,waveAmp:4*scale,maxWidth:210*scale});
             }else{
-                drawSchoolProjectileHead(c,head.x,head.y,Math.atan2(head.y-prev.y,head.x-prev.x),15*scale*(head.scale||1),{school,palette,phase:p*10});
+                drawSchoolProjectileHead(c,head.x,head.y,Math.atan2(head.y-prev.y,head.x-prev.x),16*scale*(head.scale||1),{school,palette,phase:p*10});
             }
         }else if(!echo){
-            // Self-cast release surge: crisp ascending spiral burst before the buff/shield locks on!
-            if(tr<.45)drawLaunchMuzzleFlash(c,caster.x,caster.y,-Math.PI/2,tr/.45,{palette,school,radius:radius*.7,scale});
-            drawSoftGlow(c,caster.x,from.y,radius*(.65+eq*.55),primary,.44*(1-tr*.2),aspect);
-            drawOrbiting3DRings(c,caster.x,from.y-radius*1.2*eq,radius*(.52+eq*.45),p*2.4,palette,{aspect,scale,rings:2,nodesPerRing:6,alpha:Math.sin(tr*Math.PI)*.95,school});
-            drawSoftGlow(c,caster.x,caster.y-radius*.35*eq,radius*(.36+eq*.25),light,Math.sin(tr*Math.PI)*.68,1);
+            if(tr<.45)drawLaunchMuzzleFlash(c,caster.x,caster.y,-Math.PI/2,tr/.45,{palette,school,radius:radius*.76,scale,seed});
+            drawCastLightPillar(c,caster.x,from.y,radius*.96,tr,palette,{school,scale,aspect,alpha:.82,height:245,ribbons:3});
+            drawSoftGlow(c,caster.x,from.y,radius*(.68+eq*.58),primary,.48*(1-tr*.2),aspect);
+            drawOrbiting3DRings(c,caster.x,from.y-radius*1.2*eq,radius*(.54+eq*.46),p*2.4,palette,{aspect,scale,rings:2,nodesPerRing:6,alpha:Math.sin(tr*Math.PI)*.95,school});
+            drawSparkleField(c,caster.x,caster.y,radius*1.1,p*4,palette,{school,scale,seed:seed+29,count:16,alpha:Math.sin(tr*Math.PI)*.95,rise:38});
         }
         return {ready:false,effectP:0};
     }
     const effectP=kind==='pass'?clamp((p-windup)/(1-windup)):clamp((p-arrive)/(1-arrive));
-    if(effectP<.26){
-        const pop=1-effectP/.26;
-        drawSoftGlow(c,b.x,to.y,radius*(.5+easeOutCubic(1-pop)*.85),light,pop*.56,aspect);
+    if(effectP<.48){
+        const ft=effectP/.48;
+        drawScatteredLightRays(c,b.x,b.y,radius*(1.05+easeOutCubic(ft)*.5),ft,palette,{school,scale,seed:seed+43,count:12,alpha:(1-ft)*.9,anamorphic:true});
+        drawSoftGlow(c,b.x,to.y,radius*(.55+easeOutCubic(ft)*.9),light,(1-ft)*.6,aspect);
     }
+    if(kind==='trap'||kind==='stun'||kind==='freeze'){
+        drawGroundCracks(c,b.x,to.y,radius*1.18,effectP,palette,{school,scale,aspect,seed:seed+51,alpha:.95,fissures:8,camera,worldTarget:worldTo});
+    }else if(['heal','shield','blade','absorb','reflect','aura','pips'].includes(kind)){
+        drawCastLightPillar(c,b.x,to.y,radius*(kind==='heal'?1.15:.92),effectP,palette,{school,scale,aspect,alpha:kind==='heal'?.84:.56,height:kind==='heal'?275:225,ribbons:kind==='heal'?3:2});
+    }
+    drawSparkleField(c,b.x,b.y,radius*1.2,p*4,palette,{school,scale,seed:seed+67,count:18,alpha:(1-effectP*.75)*.94,rise:40});
     return {ready:true,effectP};
 }
 export function createSpellEffects(assets) {
@@ -418,7 +439,7 @@ export function createSpellEffects(assets) {
         const numSeed=seedInt(seed)+seedInt(spec.base);
         c.save();c.lineCap='round';
         if(spec.quickAttack){
-            drawQuickAttack(c,{caster,from,to,b,radius,scale,p,impact:config.timeline.impact,palette:col,school,particles,failed,reducedMotion,enchanted,aspect,camera,worldFrom,worldTo});
+            drawQuickAttack(c,{caster,from,to,b,radius,scale,p,impact:config.timeline.impact,palette:col,school,particles,failed,reducedMotion,enchanted,aspect,camera,worldFrom,worldTo,seed:numSeed});
             c.restore();return;
         }
         if(reducedMotion){
@@ -636,13 +657,14 @@ export function createSpellEffects(assets) {
                     const pointAt=v=>sampleArcPoint({t:v,from:centered?origin:from,to,bodyFrom:a,bodyTo:b,arcHeight:76*scale,lateral:14*scale,camera,worldFrom:centered?null:worldFrom,worldTo:centered?null:worldTo});
                     const head=pointAt(eq),prev=pointAt(Math.max(0,eq-.05));
                     const tangent=Math.atan2(head.y-prev.y,head.x-prev.x);
-                    if(!echo&&flight<.30)drawLaunchMuzzleFlash(c,a.x,a.y,Math.atan2(b.y-a.y,b.x-a.x),flight/.30,{palette:activePal,school,radius:radius*.82,scale});
-                    drawGroundShadow(c,head.groundX,head.groundY,radius*.4*head.groundScale,radius*.4*aspect*head.groundScale,head.altitudeFactor,.44);
-                    drawSoftGlow(c,head.groundX,head.groundY,radius*.68*head.groundScale,activePal[0],.32,aspect);
-                    drawHelicalFlightStrands(c,pointAt,eq,{palette:activePal,school,radius:radius*.3,scale,alpha:.76,pass:'back'});
+                    if(!echo&&flight<.30)drawLaunchMuzzleFlash(c,a.x,a.y,Math.atan2(b.y-a.y,b.x-a.x),flight/.30,{palette:activePal,school,radius:radius*.84,scale,seed:numSeed});
+                    drawGroundElementalTrail(c,pointAt,eq,activePal,{school,scale,aspect,seed:numSeed,alpha:.8});
+                    drawGroundShadow(c,head.groundX,head.groundY,radius*.42*head.groundScale,radius*.42*aspect*head.groundScale,head.altitudeFactor,.48);
+                    drawSoftGlow(c,head.groundX,head.groundY,radius*.74*head.groundScale,activePal[0],.36,aspect);
+                    drawHelicalFlightStrands(c,pointAt,eq,{palette:activePal,school,radius:radius*.32,scale,alpha:.82,pass:'back'});
                     const ribbonPts=[];for(let k=12;k>=0;k--){const sv=eq-k*.036;if(sv>=0)ribbonPts.push(pointAt(sv));}
-                    if(ribbonPts.length>=2)drawEnergyRibbon(c,ribbonPts,{primary:activePal[0],light:activePal[1],dark:activePal[2],school,headWidth:16*scale,alpha:.84,coreRatio:.38});
-                    drawFlightWakeParticles(c,pointAt,eq,{school,palette:activePal,scale,seed:numSeed,count:echo?10:18,spread:16});
+                    if(ribbonPts.length>=2)drawEnergyRibbon(c,ribbonPts,{primary:activePal[0],light:activePal[1],dark:activePal[2],school,headWidth:17*scale,alpha:.9,coreRatio:.42});
+                    drawFlightWakeParticles(c,pointAt,eq,{school,palette:activePal,scale,seed:numSeed,count:echo?14:24,spread:18});
                     if(schoolArt?.image&&schoolArt?.row?.release){
                         const rect=schoolArt.row.release,ratio=rect[2]/rect[3],len=Math.min(radius*2.5,width*.45);
                         drawCurvedSpriteAlongArc(c,schoolArt.image,rect,pointAt,eq,{length:len,thickness:len/Math.max(.9,ratio),trailSpan:.34,phase:p*6,alpha:1,slices:9,waveAmp:6*scale,maxWidth:width*.52});
@@ -661,9 +683,14 @@ export function createSpellEffects(assets) {
                 }
             }
             if(hit>0) {
+                const heavy=['meteor','lightning','vortex','vines','burst'].includes(kind);
+                // 3D Floor Ground Cracks (地裂!) + shattered stone/crystal debris + volumetric sky-pillar!
+                drawGroundCracks(c,b.x,to.y,radius*(heavy?1.48:1.22),hit,col,{school,scale,aspect,seed:numSeed+17,alpha:1,fissures:heavy?9:7,camera,worldTarget:worldTo});
+                if(heavy)drawCastLightPillar(c,b.x,to.y,radius*1.04,hit,col,{school,scale,aspect,alpha:.62,height:245,ribbons:2});
                 c.globalAlpha=1-hit;
-                // Layered high-contrast 3D floor shockwaves + anime jagged starburst + speed lines
-                drawImpactShockwave(c,{x:b.x,y:b.y,groundY:to.y,radius:radius*1.12,hit,palette:col,scale,aspect,school,seed:numSeed,enchanted,camera,worldTarget:worldTo});
+                // Layered high-contrast 3D triple floor shockwaves + 14-ray scattered volumetric light rays + anamorphic flare!
+                drawImpactShockwave(c,{x:b.x,y:b.y,groundY:to.y,radius:radius*1.2,hit,palette:col,scale,aspect,school,seed:numSeed,enchanted,camera,worldTarget:worldTo});
+                drawImpactDebris(c,b.x,b.y,to.y,radius*(heavy?1.32:1.08),hit,col,{school,scale,aspect,seed:numSeed+37,count:echo?7:(heavy?14:10),alpha:1});
                 // Preserve exact target-body ellipse ring at (b.x, b.y) for impact framing
                 c.strokeStyle=enchanted?'#fff0a8':light;c.lineWidth=(1-hit)*6*scale;c.beginPath();c.ellipse(b.x,b.y,radius*hit*1.55,radius*hit*1.05,0,0,TAU);c.stroke();
                 if(enchanted){
@@ -678,7 +705,8 @@ export function createSpellEffects(assets) {
                     }
                     for(let i=0;i<7;i++)mist(c,b.x+Math.cos(i*2.4)*spread*.7,to.y+Math.sin(i*2.4)*spread*aspect,26*scale*(1+hit),primary,(1-hit)*.24);
                 }
-                drawSchoolBurstParticles(c,{x:b.x,y:b.y,groundY:to.y,radius:radius*1.4,hit,school,palette:col,scale,seed:numSeed,count:echo?14:24,aspect});
+                drawSchoolBurstParticles(c,{x:b.x,y:b.y,groundY:to.y,radius:radius*1.5,hit,school,palette:col,scale,seed:numSeed,count:echo?16:28,aspect});
+                drawSparkleField(c,b.x,b.y,radius*1.38,p*4.4,col,{school,scale,seed:numSeed+61,count:echo?8:16,alpha:(1-hit*.8)*.92,rise:40});
                 const burstA=[],burstB=[];
                 for(const v of particles.groups[echo?20:32]){
                     const travel=radius*(.2+easeOutCubic(hit)*1.55)*v.speed,px=b.x+Math.cos(v.angle)*travel,py=b.y+Math.sin(v.angle)*travel*.82+hit*hit*36*scale;

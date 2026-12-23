@@ -14,7 +14,7 @@ import quota
 
 class SupervisorTests(unittest.TestCase):
     def setUp(self):
-        self.extension = self.enterContext(patch.object(quota, "can_extend", return_value=False))
+        self.limits = self.enterContext(patch.object(quota, "read_limits", return_value={}))
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
         self.folder = Path(t.name)/'2026-12-19'
@@ -70,16 +70,16 @@ o.write_text('PASS')
                 self.assertEqual(quota.abundant(dict(rateLimits=limits)),expected)
 
     def test_extend_only_after_approved_minimum(self):
-        self.extension.return_value = True
+        extension = self.enterContext(patch.object(quota, 'abundant', return_value=True))
         d = self.folder
         s = self.approved_cycle()
         def step():
-            return daily.update_target(d,s,daily.next_step(d,s))
+            return daily.update_target(d,s,daily.next_step(d,s),{})
         s.update(seconds=5399)
         self.assertEqual(step(),"check")
         s.update(seconds=5400,rework=True)
         self.assertEqual(step(),"develop")
-        self.extension.assert_not_called()
+        extension.assert_not_called()
         s.update(rework=False)
         self.assertEqual(step(),"develop")
         self.assertEqual(daily.target(daily.ledger(d)),10800)
@@ -87,22 +87,72 @@ o.write_text('PASS')
         self.assertEqual(step(),"check")
         s.update(seconds=10800)
         self.assertEqual(step(),"report")
-        self.assertEqual(self.extension.call_count,2)
+        self.assertEqual(extension.call_count,2)
 
     def test_extension_stops_if_quota_drops(self):
+        extension = self.enterContext(patch.object(quota, "abundant", return_value=False))
         d = self.folder
         s = self.approved_cycle()
         s.update(seconds=7200,extend=True)
-        self.assertEqual(daily.update_target(d,s,daily.next_step(d,s)),"report")
+        self.assertEqual(daily.update_target(d,s,daily.next_step(d,s),{}),"report")
         s = daily.ledger(d)
-        self.extension.return_value = True
-        self.assertEqual(daily.update_target(d,s,daily.next_step(d,s)),"report")
-        self.extension.assert_called_once()
+        extension.return_value = True
+        self.assertEqual(daily.update_target(d,s,daily.next_step(d,s),{}),"report")
+        extension.assert_called_once()
 
     def test_slot(self):
         self.assertEqual(daily.slot(datetime(2026,12,31,21),True),'2027-01-01')
         self.assertEqual(daily.slot(datetime(2027,1,1,1,59),True),'2027-01-01')
         self.assertEqual(daily.slot(datetime(2027,1,1,2)),'2027-01-01')
+
+    def test_quota_skip_persists_for_one_slot_only(self):
+        d = self.folder
+        self.limits.return_value = dict(ordinaryUsageAllowed=False, rateLimits=dict(
+            limitId="codex", rateLimitReachedType="rate_limit_reached",
+            credits=dict(balance="0.00", hasCredits=False, unlimited=False)))
+        with patch.object(daily, "worker") as worker, patch.object(group_report, "deliver") as send:
+            self.assertEqual(daily.run(d, self.runner), 0)
+            self.limits.return_value = {}
+            self.assertEqual(daily.run(d, self.runner), 0)
+            worker.assert_not_called()
+            send.assert_not_called()
+        self.limits.assert_called_once()
+        state = daily.ledger(d)
+        self.assertEqual(daily.next_step(d, state), "quota-skip")
+        self.assertIn("已跳过", (d/"progress.md").read_text())
+        self.assertFalse((d/"finished").exists())
+        tomorrow = d.parent/"2026-12-20"
+        self.assertEqual(daily.next_step(tomorrow, daily.ledger(tomorrow)), "develop")
+
+    def test_quota_runs_out_before_report(self):
+        d = self.folder
+        self.approved_cycle()
+        self.limits.return_value = dict(rateLimits=dict(
+            limitId="codex", rateLimitReachedType="workspace_member_credits_depleted"))
+        with patch.object(daily, "worker") as worker, patch.object(group_report, "deliver") as send:
+            self.assertEqual(daily.run(d, self.runner), 0)
+            worker.assert_not_called()
+            send.assert_not_called()
+        self.assertEqual(daily.ledger(d)["seconds"], daily.BUDGET)
+        self.assertFalse(daily.complete(d, daily.ledger(d)))
+
+    def test_cli_quota_error_does_not_retry(self):
+        d = self.folder
+        self.runner.write_text("#!/bin/sh\necho \"ERROR: You've hit your usage limit.\" >&2\nexit 1\n")
+        self.assertEqual(daily.run(d, self.runner), 0)
+        self.limits.assert_called_once()
+        state = daily.ledger(d)
+        self.assertTrue(state["quota_skipped"])
+        self.assertEqual(len(state["rounds"]), 1)
+        self.assertEqual(state["seconds"], 0)
+
+    def test_depleted_during_failed_worker(self):
+        self.limits.side_effect = [{}, dict(rateLimits=dict(limitId="codex",
+            primary=dict(usedPercent=100, windowDurationMins=300, resetsAt=time.time()+100)))]
+        with patch.object(daily, "worker", return_value=(1, 15)) as worker:
+            self.assertEqual(daily.run(self.folder, self.runner), 0)
+            worker.assert_called_once()
+        self.assertTrue(daily.ledger(self.folder)["quota_skipped"])
 
     def test_original_early_finish(self):
         d=self.folder
@@ -302,13 +352,30 @@ o.write_text('PASS')
 
 
 class QuotaFallbackTests(unittest.TestCase):
+    def test_only_exhausted_codex_usage_skips(self):
+        full = dict(usedPercent=100, windowDurationMins=10080, resetsAt=time.time()+100)
+        limits = dict(limitId="codex", secondary=full)
+        for data, expected in [
+            ({}, False),
+            (dict(rateLimits=limits), True),
+            (dict(rateLimits=dict(limits, limitId="other")), False),
+            (dict(rateLimits=dict(limits, secondary=dict(full, resetsAt=1))), False),
+            (dict(rateLimits=dict(limits, secondary=dict(full, usedPercent=99))), False),
+            (dict(rateLimits=dict(limits, credits=dict(unlimited=True))), False),
+            (dict(rateLimits=dict(limits, credits=dict(balance="12.5")), ordinaryUsageAllowed=False), False),
+            (dict(rateLimits=dict(limits, credits=dict(balance="0")), ordinaryUsageAllowed=True), False),
+            (dict(rateLimits=dict(limitId="codex", credits=dict(balance="0"))), False),
+        ]:
+            with self.subTest(data=data):
+                self.assertEqual(quota.exhausted(data), expected)
+
     def test_missing_cli_and_invalid_responses(self):
         with patch.object(quota.subprocess,"Popen",side_effect=FileNotFoundError):
-            self.assertFalse(quota.can_extend())
+            self.assertFalse(quota.read_limits())
         for line in ('invalid', '{"id":2,"error":{}}', '{"id":2,"result":{"rateLimits":null}}'):
             with patch.object(quota.subprocess,"Popen") as proc:
                 proc.return_value.__enter__.return_value.stdout = [line]
-                self.assertFalse(quota.can_extend())
+                self.assertFalse(quota.read_limits())
 
 
 if __name__=='__main__':

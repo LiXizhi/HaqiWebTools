@@ -14,6 +14,7 @@ import time
 from zoneinfo import ZoneInfo
 
 import group_report
+import git_sync
 import quota
 
 BEIJING = ZoneInfo("Asia/Shanghai")
@@ -27,7 +28,7 @@ DELIVERY = "report"
 STEPS = {
     "develop": "沿用户方向选择一个可玩的改进，实机复现、实现，改完立即更新 changed，接着执行 haqi-player-qa。完成后更新开发日志和 qa。若有上轮审查意见优先解决。保留新的实机证据。",
     "qa": "上轮有未验收的改动。按 haqi-player-qa 实机复现、直接修复和复测，改动后更新 changed。保留新证据、写开发日志，再更新 qa。失败不标通过。",
-    "review": "你是独立验收智能体。只读审查上一轮实际代码差异、交接、测试和录屏，核实能否玩、用户原方向、覆盖范围和失败项。不要改代码或标记。可以只读运行针对性的验证。最后一行只写 PASS 或 REWORK。证据不足或阻塞性问题写 REWORK，具体给出复现和应补的工作。通过时提供下轮最值得改善的具体问题。",
+    "review": "你是独立验收智能体。只读审查自拉取基线以来的本轮全部改动、新增文件、交接、测试和录屏，排除无关文件、凭据及个人数据，核实能否玩、用户原方向、覆盖范围和失败项。不要改代码或标记。可以只读运行针对性的验证。最后一行只写 PASS 或 REWORK。证据不足或阻塞性问题写 REWORK，具体给出复现和应补的工作。通过时提供下轮最值得改善的具体问题。",
     "check": "余量较短，在不改玩法的前提下选上一轮一个尚未覆盖的边界实测，例如手机旋转、重进、换人或中途掉线。保留新证据，追加开发日志。若发现问题，说明复现并在最后一行写 REWORK。不要空等或重复已通过的用例。",
     DELIVERY: "本轮已达到时长目标并通过验收。通读 D/progress.md 和全天交接，对比不同轮次的实机画面，选最精彩的一段互动。按技能制作并核验 D/final-report/highlight.mp4 和 summary.txt，交接说明选片理由及覆盖范围。由监督器发群，你只准备文件。",
 }
@@ -81,20 +82,21 @@ def target(state):
     return EXTENDED if state.get("extend") else BUDGET
 
 
-def update_target(folder, state, step):
+def update_target(folder, state, step, limits):
     # Decide at an approved stopping point. A stopped extension stays stopped on restart.
     if (state.get("extend") is False or not BUDGET <= state["seconds"] < EXTENDED
             or state.get("rework") or step not in (DELIVERY, "develop", "check")
             or not stamp(folder / "changed") or (folder / "reported").exists()
             or (folder / "report-started").exists()):
         return step
-    state["extend"] = quota.can_extend()
+    state["extend"] = quota.abundant(limits)
     save(folder, state)
     return next_step(folder, state)
 
 
 def complete(folder, state):
-    return (state["seconds"] >= target(state) and not state.get("rework") and stamp(folder / "changed") > 0
+    return (not state.get("quota_skipped") and state["seconds"] >= target(state)
+            and not state.get("rework") and stamp(folder / "changed") > 0
             and not pending(folder) and state["approved"] == stamp(folder / "qa"))
 
 
@@ -103,6 +105,8 @@ def delivered(folder):
 
 
 def next_step(folder, state):
+    if state.get("quota_skipped"):
+        return "quota-skip"
     if pending(folder):
         return "qa"
     if state.get("rework"):
@@ -137,6 +141,8 @@ def now():
 
 
 def summary(folder, state, running):
+    if state.get("quota_skipped"):
+        return f"已跳过 · Codex 可用额度已耗尽 · 已核计 {duration(state['seconds'])} · 下个迭代日重新检查"
     active = state.get("active") if running else None
     step = active["step"] if active else next_step(folder, state)
     elapsed = active["elapsed"] if active and step != DELIVERY else 0
@@ -160,6 +166,11 @@ def save(folder, state):
         lines.extend(["","当前子轮 "+state["active"]["name"]])
     if state.get("error"):
         lines.extend(["","待处理 · "+state["error"]])
+    sync = state.get("git", {})
+    if sync:
+        lines.extend(["", "拉取基线 · " + sync["base"]])
+        if sync.get("commit"):
+            lines.append(("远端 main 已核对" if sync.get("pushed") else "本地提交，待推送") + " · " + sync["commit"])
     atomic(folder / "progress.md", "\n".join(lines)+"\n")
 
 
@@ -283,8 +294,43 @@ def reconcile(folder, active):
     return True
 
 
-def run(folder, runner):
+def skip_quota(folder, state):
+    state["quota_skipped"] = now().isoformat()
+    state.pop("error", None)
+    (folder/"finished").unlink(missing_ok=True)
+    save(folder, state)
+    print(summary(folder, state, False), flush=True)
+    return 0
+
+
+def usage_error(path):
+    # Only match a CLI error, never arbitrary game text or an agent's own summary.
+    if not path.is_file():
+        return False
+    with path.open("rb") as stream:
+        stream.seek(max(0, path.stat().st_size - 8192))
+        lines = stream.read().decode(errors="replace").lower().splitlines()
+    return any(line.startswith("error:") and any(token in line for token in (
+        "usage_limit_reached", "insufficient_quota", "you've hit your usage limit",
+        "you have exhausted your credits", "you have run out of credits",
+    )) for line in lines)
+
+
+def run(folder, runner, repository=None):
     state = ledger(folder)
+    try:
+        return supervise(folder, runner, state, repository)
+    except git_sync.SyncError as error:
+        state["error"] = "Git 同步暂停 · " + str(error)
+        save(folder, state)
+        print(state["error"], flush=True)
+        return 78
+
+
+def supervise(folder, runner, state, repository):
+    if state.get("quota_skipped"):
+        print(summary(folder, state, False), flush=True)
+        return 0
     interrupted=state.pop("active",None)
     if interrupted:
         reconcile(folder,interrupted)
@@ -295,7 +341,7 @@ def run(folder, runner):
     # A manual restart after a diagnosed failure can retry the same unfinished cycle.
     state["failures"] = 0
     while True:
-        step = update_target(folder, state, next_step(folder, state))
+        step = next_step(folder, state)
         if step == "skip":
             (folder/"finished").touch(exist_ok=True)
             save(folder, state)
@@ -305,6 +351,19 @@ def run(folder, runner):
             state["error"]="已有投递尝试，核对原消息后再处理。禁止自动重发。"
             save(folder, state)
             return 78
+        limits = quota.read_limits()
+        if quota.exhausted(limits):
+            return skip_quota(folder, state)
+        if repository and "git" not in state:
+            state["git"] = repository.start()
+            save(folder, state)
+        step = update_target(folder, state, step, limits)
+        if repository:
+            sync = state["git"]
+            if step == DELIVERY and not sync.get("pushed"):
+                repository.publish(sync, folder.name, lambda: save(folder, state))
+            if step in ("review", "check"):
+                candidate = repository.snapshot(sync)
         name = now().strftime("%H%M%S-%f")+"-"+step
         before = stamp(folder/"changed"), stamp(folder/"qa"), time.time_ns()
         if step == DELIVERY:
@@ -335,7 +394,15 @@ def run(folder, runner):
                     result="审查期间代码变动，转复测"
             elif step == "develop" and game_revision() == active["revision"]:
                 result="没有可核对的游戏或测试改动"
-        ok = result in ("通过", "需改进")
+        if repository and step in ("review", "check") and result == "通过":
+            current = repository.snapshot(sync)
+            if step == "review" and candidate == current:
+                sync["reviewed"] = current
+            elif current != sync.get("reviewed") or step == "review":
+                # A check can add evidence to the devlog. Review the final delta too.
+                state["approved"] = 0
+                result = "变更待复审"
+        ok = result in ("通过", "需改进", "变更待复审")
         credit = elapsed if ok and step != DELIVERY else 0
         state["seconds"] += credit
         state["rounds"].append(dict(name=name, credit=credit, elapsed=elapsed, result=result))
@@ -345,6 +412,8 @@ def run(folder, runner):
             # A failed validation cannot certify a new build.
             invalidate_qa(folder)
         if not ok:
+            if code and (usage_error(folder / (name+".log")) or quota.exhausted(quota.read_limits())):
+                return skip_quota(folder, state)
             state["error"]=name+" · "+result
         save(folder, state)
         if not ok:
@@ -394,7 +463,7 @@ def main():
             if args.direction:
                 with (folder/"direction.md").open("a") as f:
                     print(now().isoformat(), args.direction, file=f)
-        if next_step(folder, ledger(folder)) != "skip":
+        if next_step(folder, ledger(folder)) not in ("skip", "quota-skip"):
             # Day and night target the exact same unit. systemd coalesces concurrent starts.
             subprocess.run(["systemctl","--user","start",f"haqi-rsi@{folder.name}.service"],check=True)
         print(folder)
@@ -406,7 +475,7 @@ def main():
             print("Already supervised.")
             return 0
         fcntl.flock(writer, fcntl.LOCK_EX)
-        return run(folder,args.runner)
+        return run(folder, args.runner, git_sync.Repository(GAME.parent))
 
 
 if __name__ == "__main__":

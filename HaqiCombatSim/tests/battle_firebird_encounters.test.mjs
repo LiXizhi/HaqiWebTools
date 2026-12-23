@@ -10,6 +10,11 @@ import {installExpansion} from '../js/adventure_expansion_core.js';
 import {installIslandEncounters} from '../js/adventure_island_encounters_core.js';
 import {installCatalogQuests,catalogQuestReady,catalogGoalRows} from '../js/adventure_catalog_quests_core.js';
 import {fieldMentorOffer,fieldMentorResult,checkedFieldSpell,fieldSpellTitle} from '../js/field_mentor_core.js';
+import {showTrapComparison,fieldMentorPrompt} from '../js/views/adventure/view_field_mentor.js';
+import {puppetMoveEffect,puppetReceipts,puppetTrap,puppetTriggerText,fireTrapInHand,trapChoiceCue,trapMatchLabels} from '../js/adventure/presenters/puppet_tactics.js';
+import {isRingShield,avoidBlockedAttack} from '../js/open_ring_ai_core.js';
+import {recordTacticalStatus} from '../js/tactical_encounter_core.js';
+import {processDamageAgainstWards} from '../js/combat_unit_core.js';
 import {restorePveBattle,playPveRound} from '../js/combat_pve_core.js';
 
 const read=file=>JSON.parse(fs.readFileSync(new URL('../data/'+file+'.json',import.meta.url)));
@@ -462,6 +467,9 @@ test('The shared trap is a real one-hit ward and a second one cannot be stacked'
  play(find('借火助攻'));
  assert.ok(changes.some(e=>e.type==='effect_used'&&e.kind==='ward'&&e.id===42));
  assert.ok(!enemy.wards.some(w=>w.id===42));
+ assert.deepEqual(puppetReceipts(b),['第2回合 · 你触发合力设陷 +20%']);
+ assert.deepEqual(puppetReceipts(b,1),[]);
+ assert.deepEqual(puppetReceipts(b,2),puppetReceipts(b));
 });
 
 test('Stone spends two pips with the real affordability, cooldown and replay checks',()=>{
@@ -509,4 +517,255 @@ test('Resting a spark never forces a paid action or a pass when the shared trap 
  enemy.wards.pop();
  assert.equal(fieldMentorOffer(b).key,trap.key);
  assert.throws(()=>checkedFieldSpell(b,again));
+});
+
+test('Puppet comparisons show costs separately from base damage and use the resolved ward school',()=>{
+ const {b,find}=emptyAttackHands();
+ b.tacticalEncounter.intents=[];
+ const before=JSON.stringify(b);
+ assert.equal(puppetMoveEffect(b,find('借火助攻').card),'基础45');
+ assert.equal(puppetMoveEffect(b,find('借力掷石').card),'基础120');
+ assert.equal(puppetMoveEffect(b,find('合力设陷').card),'全系+20%');
+ assert.equal(puppetMoveEffect(b,b.resolved.cards.Ice_GlobalShield),'减伤50%');
+ assert.equal(puppetTrap(b,b.resolved.cards.Fire_FireDamageTrap.params.wards).label,'火系+40%');
+ assert.equal(JSON.stringify(b),before);
+ b.angusHelpVersion=1;
+ assert.equal(puppetTrap(b,42),null);
+});
+
+test('Only an actual matching hit credits the trigger, including a different ally’s delayed hit',()=>{
+ const {b,hero,enemy}=emptyAttackHands();
+ const ally={id:'test-life',side:'near',name:'青芽'};
+ b.sides.near.push(ally);
+ b.unitsById[ally.id]=ally;
+ b.events.push({type:'cast',caster:hero.id});
+ b.onStatusEffect=event=>recordTacticalStatus(b,event);
+ enemy.wards=[{id:21},{id:42}];
+ const hit=(caster,school,segment)=>{
+  const buffs=[];
+  processDamageAgainstWards(enemy,b.resolved,buffs,school,{caster:caster.id,segment});
+  return buffs;
+ };
+ assert.deepEqual(puppetReceipts(b),[]);
+ assert.deepEqual(hit(ally,'life','dot'),[20]);
+ assert.deepEqual(hit(ally,'life','immediate'),[]);
+ assert.deepEqual(puppetReceipts(b),['第1回合 · 青芽触发合力设陷 +20%']);
+ assert.deepEqual(hit(hero,'fire','immediate'),[40]);
+ assert.deepEqual(puppetReceipts(b),['第1回合 · 青芽触发合力设陷 +20%','第1回合 · 你触发烈火陷阱 +40%']);
+ const prior=puppetReceipts(b);
+ const row={kind:'ward',target:enemy.id,id:42};
+ for(const event of [{...row,type:'remove_ward',caster:hero.id},{...row,type:'effect_used'},{...row,type:'effect_used',caster:enemy.id}]){
+  recordTacticalStatus(b,event);
+ }
+ assert.deepEqual(puppetReceipts(b),prior);
+ assert.equal(puppetTriggerText(b,row),'');
+ b.sides.near.push({...ally,id:'second'});
+ assert.match(puppetReceipts(b)[0],/青芽 · 1/);
+ b.islandScene='other';
+ assert.deepEqual(puppetReceipts(b),[]);
+});
+
+test('A friendly shield may trigger the shield cheer, but offensive traps never do',()=>{
+ const {b}=emptyAttackHands();
+ const {Ice_GlobalShield,Fire_FireDamageTrap,Death_GlobalDamageTrap}=b.resolved.cards;
+ assert.equal(isRingShield(b,Fire_FireDamageTrap),false);
+ assert.equal(isRingShield(b,Death_GlobalDamageTrap),false);
+ assert.equal(isRingShield(b,Ice_GlobalShield),true);
+ assert.equal(isRingShield(b,{type:'AreaWard',params:{wards:'27,42'}}),false);
+ assert.equal(isRingShield(b,{type:'SingleStealth'}),false);
+ assert.equal(isRingShield(b,{type:'Absorb'}),true);
+});
+
+function mockMentorDom(t){
+ class Element {
+  dataset={};style={};classList={add(){},remove(){}};childNodes=[];isConnected=true;
+  focus(){}
+  append(...nodes){this.childNodes.push(...nodes)}
+  replaceChildren(...nodes){this.childNodes=nodes}
+  setAttribute(name,value){this[name]=value}
+  removeAttribute(name){delete this[name]}
+  getContext(){return {}}
+  querySelector(sel){return this.childNodes.find(n=>n.className===sel.slice(1))}
+ }
+ const previous={Node:globalThis.Node,document:globalThis.document};
+ t.after(()=>{
+  for(const [k,v] of Object.entries(previous)){
+   if(v===undefined)delete globalThis[k];else globalThis[k]=v;
+  }
+ });
+ globalThis.Node=Element;
+ globalThis.document={createElement:()=>new Element(),createTextNode:text=>({text})};
+}
+
+test('Trap choices are adjacent, use the real hand slot and never confirm a discarded preview',t=>{
+ mockMentorDom(t);
+ const {b,hero,enemy,find}=emptyAttackHands();
+ b.tacticalEncounter.intents=[];
+ const ally={id:'ice-peer',side:'near',school:'ice',name:'伊芙',hp:80};
+ b.sides.near.push(ally);
+ b.unitsById[ally.id]=ally;
+ b.events.push({turn:b.turn-1,type:'damage',caster:ally.id,target:enemy.id,amount:103,school:'ice'});
+ const shared=find('合力设陷');
+ const card=cardsInHand(hero).find(h=>h.key==='Fire_FireDamageTrap');
+ assert.ok(card);
+ const model={assets:{content:{npcs:{[shared.id]:{name:'安格斯'}}},draw(){}},battle:b};
+ const selected=[],borrowed=[],cb={select:h=>selected.push(h),borrow:(...args)=>borrowed.push(args)};
+ const snapshot=JSON.stringify(b);
+ const menu=fieldMentorPrompt(model,cb,card);
+ const options=menu.querySelector('.field-actions').childNodes;
+ const purple=options.findIndex(n=>n.dataset.move===shared.key);
+ const fire=options[purple-1];
+ assert.equal(fire.childNodes[0].childNodes[0].text,'烈火陷阱');
+ assert.match(fire.childNodes[1].childNodes[0].text,/火系\+40%/);
+ const detail=menu.querySelector('.field-tip').childNodes[1];
+ assert.equal(detail.childNodes[1].childNodes[0].text,'伊芙·寒冰 → 合力');
+ options[purple].onclick();
+ const pending=menu.querySelector('.puppet-confirm').childNodes[0];
+ fire.onclick();
+ pending.onclick();
+ assert.deepEqual(selected,[card]);
+ assert.deepEqual(borrowed,[]);
+ assert.equal(JSON.stringify(b),snapshot);
+ fire.isConnected=false;
+ fire.onclick();
+ fire.isConnected=true;
+ b.turn++;
+ fire.onclick();
+ assert.equal(selected.length,1);
+});
+
+test('The red hand card can open Angus’s shared trap directly without spending a turn or retaining a stale confirmation',t=>{
+ const {b,find}=emptyAttackHands();
+ b.tacticalEncounter.intents=[];
+ const fire=puppetTrap(b,b.resolved.cards.Fire_FireDamageTrap.params.wards);
+ const shared=find('合力设陷'), snapshot=JSON.stringify(b);
+ mockMentorDom(t);
+ const npcs={[shared.id]:{name:'安格斯'}};
+ const model={assets:{content:{npcs},draw(){}},battle:b};
+ const inputs=[],cb={borrow:(...args)=>inputs.push(args)};
+ const render=()=>fieldMentorPrompt(model,cb);
+ let switches=0;
+ const open=()=>{
+  const tip=document.createElement('span');
+  showTrapComparison(tip,fire,shared,b,()=>switches++);
+  const [red,purple]=tip.childNodes;
+  assert.equal(red.childNodes[1].childNodes[0].text,'只等火伤 +40%');
+  assert.equal(purple.childNodes[1].childNodes[0].text,'下次任意伤害 +20%');
+  return purple;
+ };
+ const first=open();
+ first.onclick();
+ assert.equal(switches,1);
+ const prompt=render();
+ const choice=prompt.querySelector('.field-actions').childNodes.find(n=>n['aria-pressed']==='true');
+ assert.equal(choice.dataset.move,shared.key);
+ const stale=prompt.querySelector('.puppet-confirm').childNodes[0];
+ assert.equal(fieldMentorPrompt({...model,selected:{seq:4}},cb),null);
+ stale.onclick();
+ assert.deepEqual(inputs,[]);
+ assert.equal(JSON.stringify(b),snapshot);
+ open().onclick();
+ const confirm=render().querySelector('.puppet-confirm').childNodes[0];
+ confirm.onclick();
+ confirm.onclick();
+ assert.deepEqual(inputs,[[shared.id,b.turn,shared.target.id,shared.key]]);
+ const detached=open();
+ detached.isConnected=false;
+ detached.onclick();
+ const expired=open();
+ b.turn++;
+ expired.onclick();
+ assert.equal(switches,2);
+});
+
+test('A player can learn fire traps before Angus appears, without granting a borrowed card',()=>{
+ const {b,find}=emptyAttackHands();
+ const id=b.resolved.cards.Fire_FireDamageTrap.params.wards;
+ const ordinary={...b,islandScene:'chase',angusHelpVersion:undefined};
+ assert.equal(puppetTrap(ordinary,id),null);
+ const fire=fireTrapInHand(ordinary);
+ assert.equal(fire.trigger,'只等火伤 +40%');
+ assert.match(fire.lesson,/队友也算。其他系不消耗/);
+ assert.equal(fieldMentorOffer(ordinary),null);
+ b.tacticalEncounter.intents=[];
+ const mark=find('合力设陷');
+ assert.equal(puppetTrap(b,mark.card.params.wards).trigger,'下次任意伤害 +20%');
+ const changed={...ordinary,resolved:{...b.resolved,wards:{...b.resolved.wards,[id]:{...b.resolved.wards[id],boost_damage:35}}}};
+ assert.match(fireTrapInHand(changed).lesson,/35%/);
+});
+test('Trap advice follows the previous teammate hit on this foe and does not predict a private action',()=>{
+ const {b,hero,enemy}=emptyAttackHands();
+ const ally={id:'life-friend',side:'near',name:'青芽',school:'life',hp:100};
+ b.sides.near.push(ally);
+ b.unitsById[ally.id]=ally;
+ const hit={turn:b.turn-1,type:'damage',caster:ally.id,target:enemy.id,amount:86,school:'life'};
+ const generic=trapChoiceCue({...b,events:[]},enemy);
+ for(const extra of [{caster:hero.id},{target:hero.id},{turn:b.turn-2},{amount:0},{label:'reflection'},{school:null}]){
+    assert.equal(trapChoiceCue({...b,events:[{...hit,...extra}]},enemy),generic);
+ }
+ b.events.push(hit);
+ const before=JSON.stringify(b);
+ assert.match(trapChoiceCue(b,enemy),/若青芽再用生命攻击，选合力/);
+ assert.equal(JSON.stringify(b),before);
+ b.events.push({...hit,school:'fire'});
+ assert.match(trapChoiceCue(b,enemy),/若青芽再打火伤，烈火加得多/);
+ ally.hp=0;
+ assert.equal(trapChoiceCue(b,enemy),generic);
+});
+
+test('Two legal traps show one actual hit per living teammate, including namesakes and off-school damage',()=>{
+ const {b,hero,enemy}=emptyAttackHands();
+ const [one,two]=['first','next'].map(id=>({id,side:'near',name:'青芽',school:'life',hp:100}));
+ b.sides.near.push(one,two);
+ Object.assign(b.unitsById,{[one.id]:one,[two.id]:two});
+ const hit={turn:b.turn-1,type:'damage',caster:one.id,target:enemy.id,amount:86,school:'life'};
+ b.events=[hit,{...hit,caster:two.id,school:'ice'},{...hit,school:'fire'}];
+ for(const extra of [{type:'heal'},{caster:hero.id},{target:hero.id},{turn:b.turn},{amount:0},
+    {sourceType:'reflection'},{label:'reflection'},{school:'unknown'}])b.events.push({...hit,...extra});
+ const snapshot=JSON.stringify(b);
+ assert.deepEqual(trapMatchLabels(b,enemy),[
+    {fire:false,text:'青芽 · 2·寒冰 → 合力'},
+    {fire:true,text:'青芽 · 1·烈火 → 两种'},
+ ]);
+ assert.equal(JSON.stringify(b),snapshot);
+ one.hp=0;
+ assert.deepEqual(trapMatchLabels(b,enemy),[{fire:false,text:'青芽 · 2·寒冰 → 合力'}]);
+ two.hp=0;
+ assert.deepEqual(trapMatchLabels(b,enemy),[]);
+});
+
+test('an autonomous single hit reads the medic ward without spending it, then respects the exposed target',()=>{
+ const {b}=arrive(23,62106);
+ const [crab,medic]=b.sides.far,hero=b.sides.near[0];
+ const unit={...hero,id:'ally',school:'life'};
+ const pick=Object.freeze({key:'Life_SingleAttack_Level1',seq:9,targetId:medic.id});
+ const snapshot=JSON.stringify([medic.wards,crab.wards,b.events]);
+ assert.deepEqual(avoidBlockedAttack(b,unit,pick),{...pick,targetId:crab.id,reason:'avoid_barrier'});
+ assert.equal(JSON.stringify([medic.wards,crab.wards,b.events]),snapshot);
+ assert.equal(avoidBlockedAttack(b,unit,{pass:true}).pass,true);
+ for(const islandScene of ['chief','spell'])assert.equal(avoidBlockedAttack({...b,islandScene},unit,pick),pick);
+ const old=crab.wards;
+ crab.wards=[{id:45}];
+ assert.equal(avoidBlockedAttack(b,unit,pick),pick);
+ crab.wards=old;
+ crab.hp=0;
+ assert.equal(avoidBlockedAttack(b,unit,pick),pick);
+ crab.hp=1;
+ medic.wards.find(w=>w.id===45).id=0;
+ assert.equal(avoidBlockedAttack(b,unit,pick),pick);
+});
+
+test('only a full applicable ward blocks a single shot, including prism order',()=>{
+ const {b}=arrive(23,62106);
+ const [crab,medic]=b.sides.far,unit={...b.sides.near[0],id:'ally',school:'life'};
+ b.resolved={...b.resolved,wards:{...b.resolved.wards,
+    951:{school:'ice',boost_damage:-100},952:{prism_from:'life',prism_to:'ice'},953:{school:'life',boost_damage:-80}}};
+ const pick={key:'Life_SingleAttack_Level1',targetId:medic.id};
+ for(const stack of [[{id:951}],[{id:953}],[{id:45,absorb:45}],[{id:952},{id:951}]]){
+    medic.wards=stack;
+    assert.equal(avoidBlockedAttack(b,unit,pick),pick);
+ }
+ medic.wards=[{id:951},{id:952}];
+ assert.equal(avoidBlockedAttack(b,unit,pick).targetId,crab.id);
+ assert.deepEqual(medic.wards,[{id:951},{id:952}]);
 });

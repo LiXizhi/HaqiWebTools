@@ -219,6 +219,14 @@ export function recordTacticalStatus(a,event){
  if(event.type==='effect_used'){
   const boost=Number(a.resolved[event.kind==='charm'?'charms':'wards']?.[event.id]?.boost_damage)||0;
   if(!boost)return;
+  // Like intent history, rebuild this from the same decisions on restore.
+  // A multi-hit spell, a DoT and a reflected hit can have different owners.
+  // Only the damage pipeline can tell which one actually consumed the ward.
+  if(a.islandScene==='puppet'&&a.angusHelpVersion===2&&event.kind==='ward'&&boost>0&&
+     a.unitsById[event.target]?.side==='far'&&a.unitsById[event.caster]?.side==='near'){
+   const {id,caster,target}=event;
+   (a.tacticalEncounter.trapTriggers??=[]).push({turn:a.turn,id,caster,target});
+  }
   const friendly=a.unitsById[event.target]?.side==='near';
   const type=event.kind==='ward'&&boost<0?(friendly?'tactic_block':'tactic_shield_break'):event.kind==='charm'&&boost>0?'tactic_charge':null;
   if(type)emit(a,{type,caster:event.caster??cast?.caster,key:event.card??cast?.card,segment:event.segment||(event.kind==='charm'?'cast':'unknown'),targetId:event.target,statusId:event.id,kind:event.kind,boost,action:'consumed'});

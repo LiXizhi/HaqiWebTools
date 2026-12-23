@@ -1,10 +1,11 @@
 // open_ring_ai_core.js — Pure human-IQ complementary ally selection, proactive mid-battle drop-in, and smart tactical card picking.
-import { selectableCards, canCast, isAlive, countWards } from './combat_unit_core.js';
+import { selectableCards, canCast, isAlive, countWards, processDamageAgainstWards } from './combat_unit_core.js';
 import { isAttackCard as dealsDamage, splitCardList } from './combat_card_targeting_core.js';
 import { validTargets } from './combat_arena_core.js';
 import { isHealCard, isAreaCard, cardTargetKind } from './combat_cards_core.js';
 import { ReasoningBot } from './battle_ai/policy_core.js';
 import { chatSupportPick } from './battle_chat_core.js';
+import { crabFollowUp } from './crab_finish_core.js';
 import { OPEN_RING_DEFAULTS } from './open_ring_core.js';
 
 // Complementary 5-school pairing weights so solo players organically attract supportive squadmates.
@@ -67,8 +68,13 @@ export function shouldTriggerMidBattleJoin(battle, params = OPEN_RING_DEFAULTS, 
 }
 
 function isProtectionCard(arena, card) {
+    return card?.type === 'SingleStealth' || isRingShield(arena, card);
+}
+
+// Hostile traps use the same Wards card type as allied shields.
+export function isRingShield(arena, card) {
     if (!card) return false;
-    if (/^(Absorb|AreaAbsorb|SingleStealth)$/.test(card.type)) return true;
+    if (/^(Absorb|AreaAbsorb)$/.test(card.type)) return true;
     if (card.type === 'Wards' || card.type === 'AreaWard') {
         const ids = String(card.params?.wards || '').split(',').filter(Boolean);
         return ids.length > 0 && ids.every(id => arena.resolved.wards[id]?.positive === true);
@@ -171,6 +177,31 @@ function wouldWasteHeroTrap(arena, unit, card, target, hero) {
     });
 }
 
+// Preview only the ward stack. Reuse the combat order (prisms, school,
+// consumed slots) on detached rows, without spending a shield or rolling RNG.
+function fullyWarded(arena, target, school) {
+    if (!target.wards?.some(w => w.id && !w.absorb)) return false;
+    const buffs = [];
+    processDamageAgainstWards({wards: target.wards.map(w => ({...w}))}, arena.resolved, buffs, school);
+    return buffs.some(value => value <= -100);
+}
+
+// Recheck after the preceding actor. Even a one-HP medic is not a
+// finisher while the crab's ward still covers the incoming spell.
+export function avoidBlockedAttack(arena, unit, pick) {
+    if (!pick?.key || arena.sides.far.length < 2 || arena.islandScene === 'chief' || arena.islandScene === 'spell') return pick;
+    const card = arena.resolved.cards[pick.key];
+    if (!card || !dealsDamage(card) || isAreaCard(card) || cardTargetKind(card) !== 'hostile') return pick;
+    const chosen = arena.sides.far.find(u => u.id === pick.targetId);
+    const school = card.spellSchool || card.school || unit.school;
+    if (!chosen || !fullyWarded(arena, chosen, school)) return pick;
+    const alternatives = validTargets(arena, unit, card).filter(t => t !== chosen && !fullyWarded(arena, t, school));
+    if (!alternatives.length) return pick; // Breaking the last shield is useful.
+    const hero = arena.sides.near[0];
+    const alternative = alternatives.find(t => !wouldWasteHeroTrap(arena, unit, card, t, hero)) || alternatives[0];
+    return { ...pick, targetId: alternative.id, reason: 'avoid_barrier' };
+}
+
 /**
  * Human-IQ tactical AI card picker for open-ring squadmates.
  * 1. Honors explicit player commands ('heal' | 'shield' | 'focus' | 'combo').
@@ -181,7 +212,13 @@ function wouldWasteHeroTrap(arena, unit, card, target, hero) {
  *    - Trap etiquette: refuses to pop the hero's school trap with a tiny 0-pip hit
  *    - Proactive blade/charm setup when hero has pips ready for a big spell
  */
-export function pickOpenRingAllyAction(arena, unit, squadIntent = null, { supportOnly = false, commandOnly = false, singleOnly = false } = {}) {
+export function pickOpenRingAllyAction(arena, unit, squadIntent = null, options = {}) {
+    const pick = chooseRingMove(arena, unit, squadIntent, options);
+    if (options.supportOnly || options.commandOnly) return pick;
+    return avoidBlockedAttack(arena, unit, pick);
+}
+
+function chooseRingMove(arena, unit, squadIntent, { supportOnly = false, commandOnly = false, singleOnly = false }) {
     if (!arena || !unit || !isAlive(unit)) return { pass: true };
     const hero = arena.sides.near[0];
     const castable = selectableCards(unit).filter(h => {
@@ -195,6 +232,11 @@ export function pickOpenRingAllyAction(arena, unit, squadIntent = null, { suppor
     if (squadIntent?.allyId && squadIntent.allyId!==unit.id) squadIntent=null;
     const intent = typeof squadIntent === 'string' ? squadIntent : squadIntent?.intent;
     const focusTargetId = typeof squadIntent === 'object' ? squadIntent?.targetId : null;
+
+    if (!supportOnly && !commandOnly) {
+        const finish = crabFollowUp(arena, unit, castable, squadIntent);
+        if (finish) return finish;
+    }
 
     // --- 1. Explicit player tactical commands ---
     if (intent === 'heal' && hero && isAlive(hero)) {

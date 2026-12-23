@@ -35,9 +35,31 @@ flowchart TB
     FieldClock -->|多人 PvE| PartyClock["battle_party_presentation_core · 选出跟进施法，单独记录飘字寿命"]
     PartyClock -->|火鸟岛同一手有至少三位实际施法者| IslandChain["partyChain · 熟悉的攻击与跟进法术共用全景，保留逐个命中和状态变动"]
     IslandChain --> PartyDraw
+    PartyClock -->|单人铁壳怪第二手起，玩家主动对敌出牌且我方以伤害获胜| ShellEnd["shell · 保留首手破盾和最后命中，新队友入阵不算施法"]
+    ShellEnd -->|两名以上角色真实施法时共用镜头| IslandSequence
+    ShellEnd --> PartyDraw
+    IslandChain -->|蟹战三人接力或第三人失手，也包括两名施法者打赢的回合| IslandSequence
+    PartyClock -->|单人蟹战最后一击，有伤害且我方胜利| CrabEnd["crabFinish · 玩家独自收尾时保留击倒镜头"]
+    CrabEnd --> PartyDraw
+    MentorTurn -->|仅将真实手牌和有效目标送入比较| CrabHit["crab_finish_core · 只读牌面直伤区间，排除后续灼烧"]
+    CrabHit -->|敌人半血以下或直伤上限可覆盖，展示目标、费用和区间| CrabPrompt["view_field_mentor · 占用空闲借招栏，选择其他牌时收起"]
+    CrabPrompt -->|battle_controller 重验回合、牌序、费用和目标后正常出牌| MentorTurn
+    CrabHit -->|求援已收到有效治疗，主角至少半血，队友安全，直伤下限可收掉无盾独敌| CrabAid["open_ring_ai_core · 保留指名求援、托管限制及 aiPicks 回放"]
+    CrabAid --> MentorTurn
+    MentorTurn -->|只重新检查伙伴自主单攻| GuardCheck["open_ring_ai_core · 按克制与棱镜顺序试算护盾，绕开完全免伤的目标"]
+    GuardCheck -->|只在护盾副本上计算，不改旧指令与双人选择| MentorTurn
+    PartyClock -->|新手单人协作训练 V1| ScoutBeat["createJourneyPlayback · 风暴至少两名施法者，生命需三名且玩家用普通攻击指向敌人"]
+    ScoutBeat -->|仅改演出副本，保留借招示范、逐个命中与治疗| IslandPointer
     PartyClock -->|营地考核或已交付 62109 的单人火鸟岛| JourneyBeat["createJourneyPlayback · 给演出副本标记首秀、熟招与收尾"]
     JourneyBeat -->|跟进动作复用全景，保留召唤、伤害和回复| PartyDraw
+    JourneyBeat -->|后段单人旅程至少两名实际施法者，排除救首领和凤凰之影| IslandSequence["islandSequence · 区别玩家首招、熟招、伙伴补刀和实际终击"]
+    IslandSequence -->|cast 携带 pointerFrom| IslandPointer["battle_pointer_core 与 battle_controller · 指针在起手时转向，末尾复位仍单独执行"]
+    IslandPointer -->|接力时最多沿用上一拍多走的 32 毫秒，每条事件仍单独绘制| BeatClock["nextPartyBeat · 限制长帧与后台恢复的影响"]
+    BeatClock -->|飘字保留 1350 毫秒，伤害依序入账| PartyDraw
     PartyClock --> PartyDraw["renderer/party_effects · 开放法阵和独立战场共用法术轨迹与数值"]
+    PartyClock -->|根据同一条命中事件取值| HitLog["presenters/party_hits · 来源、目标、招式与实际治疗"]
+    HitLog -->|同目标数字按行排列，避开气泡| PartyDraw
+    HitLog -->|蟹战默认列出末手有效治疗和最后一击，仍可展开完整明细| BattleSummary["view_battle_layer · 保持收奖可用"]
     Loop -->|火鸟岛的自动寻路| Chick["firebird_trail_core · 路程、已到过的目标和小鸟的三段请求"]
     Chick -->|只调整当前路径的步行预算| Loop
     Chick -->|完成一组后，下一段无选择的长路可带顺风| TrailView["view_firebird_trail · 随角色投影的拾取物和旅途进度"]
@@ -59,6 +81,16 @@ flowchart TB
     Angus -->|出招时复核卡号和目标| AngusSpell["field_mentor_core · 小火球、拦重击或设陷、两点魔力掷石。按实际卡牌结算"]
     Angus -->|恢复旧战斗| AngusV1["angusHelpVersion · V1 保留原借火，无标记则不补发"]
     Angus --> FieldMentors
+    Angus -->|同屏比较基础效果与费用，确认才出招| PuppetView["adventure/presenters/puppet_tactics · 按实际卡牌与 ward 区分火系和全系"]
+    IslandPlan -->|岛上人物手牌的实际火系伤害陷阱| FirstWard["fireTrapInHand · 下一次火伤与队友触发条件"]
+    FirstWard -->|单牌预览| MentorUI
+    FirstWard -->|同一目标可用两种陷阱| TrapHint["trapExamples · 每名在场队友上一回合对当前目标的最后一次有效伤害，排除反伤与零伤害"]
+    TrapHint -->|按实际命中系别标出合力或两种，后续行动仍未知| PuppetView
+    PuppetView -->|同屏列出两种陷阱，烈火走原手牌选择，合力走借招确认| MentorUI
+    TrapHint -->|没有命中依据时给通用建议| PuppetView
+    PuppetView -->|人物选中烈火陷阱且当回合可借合力设陷| TrapSwitch["view_field_mentor · 核对回合、卡牌与目标，按战斗对象暂存预览"]
+    TrapSwitch -->|直接改看借招，点击红牌按原手牌序号选回| MentorUI
+    PuppetTrigger["tactical_encounter_core · 仅二号 V2 从 effect_used 记下回合、触发者、目标和消耗的陷阱，随战斗重放重建"] -->|施法中、下一手和结算署名| PuppetView
     FieldHand["adventure_hand_core · 无可用人物攻击时展示一张可出的宠物牌或未重复的零费效果"] -->|用原序号选牌、撤回或施放| MentorTurn
     FieldHand --> CanAttack["readyFieldAttack · 检查魔力、控制、冷却与敌方目标"]
     Angus --> CanAttack

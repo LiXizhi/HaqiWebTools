@@ -21,6 +21,9 @@ export function withBattlePointer(events,initial='hero',resetTo=null) {
         if(!actions.has(event.type)||!event.caster)return [event];
         const move={type:'movearrow',from:previous,caster:event.caster,round:event.round};
         previous=event.caster;
+        // In a party sequence the first frames of the wind-up also turn
+        // the arrow. Keep the separate reset before the next planning phase.
+        if((event.islandSequence||event.journeyStage==='scout')&&event.type==='cast')return [{...event,pointerFrom:move.from}];
         return [move,event];
     });
     if(resetTo&&previous!==resetTo)queue.push({type:'movearrow',from:previous,caster:resetTo});

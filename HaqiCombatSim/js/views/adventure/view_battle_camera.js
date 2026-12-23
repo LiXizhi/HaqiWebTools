@@ -7,12 +7,20 @@ export function ringBubbleHeader(canvas,scale) {
     const root=canvas.closest?.('.battle-layer');
     const header=root?.querySelector('.battle-heading');
     if(!header || !canvas.getBoundingClientRect)return {};
+    const panel=root.classList?.contains('island-duel') && header.querySelector('.tactical-intent-panel');
+    const expanded=!!panel && !!panel.querySelector('details[open]');
     const cached=canvas.ringHeader;
-    if(cached?.header===header && cached.width===canvas.clientWidth && cached.height===canvas.clientHeight)return cached;
+    if(cached?.header===header && cached.expanded===expanded && cached.width===canvas.clientWidth && cached.height===canvas.clientHeight)return cached;
     const box=canvas.getBoundingClientRect();
     const bars=Array.from(header.querySelectorAll('.roster-far .combatant-status'),n=>n.getBoundingClientRect());
     const controls=header.querySelector('.battle-heading-actions')?.getBoundingClientRect();
-    canvas.ringHeader={header,width:canvas.clientWidth,height:canvas.clientHeight,
+    const intent=panel && panel.getBoundingClientRect();
+    if(intent)for(const node of header.querySelectorAll('.roster-far, .battle-active-buffs')){
+        bars.push(node.getBoundingClientRect());
+    }
+    canvas.ringHeader={header,expanded,width:canvas.clientWidth,height:canvas.clientHeight,
+        intent:intent?.width?{left:(intent.left-box.left)/scale,right:(intent.right-box.left)/scale,
+            bottom:(intent.bottom-box.top)/scale}:null,
         right:Math.max(0,...bars.map(r=>r.right-box.left))/scale,
         bottom:Math.max(0,...bars.map(r=>r.bottom-box.top))/scale,
         controls:controls?(controls.bottom-box.top)/scale:0};

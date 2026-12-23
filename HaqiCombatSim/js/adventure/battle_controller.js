@@ -1,5 +1,6 @@
 // adventure/battle_controller.js — 战斗回合、入场/计时与结算控制器（AI 提示桥接由 battle_advisor_bridge 管理）。
 import { BATTLE_CHAT } from '../battle_chat_core.js';
+import { crabStrike } from '../crab_finish_core.js';
 import { fieldMentorOffer } from '../field_mentor_core.js';
 import { firstJourneyPresentation } from '../first_journey_core.js';
 import { HUNT_ID } from '../adventure_hunt_core.js';
@@ -9,7 +10,7 @@ import { captureBattlePresentation, battleStatusChanges, isTacticalPreparation }
 import { resolveRecordedBattleRound } from '../battle_round_transaction.js';
 import { castHitReactions } from '../actor_animation_core.js';
 import { withBattlePointer, nextBattlePointer } from '../battle_pointer_core.js';
-import {partyPresentation,relayCast,partyEventDuration,partyAmounts,createJourneyPlayback} from '../battle_party_presentation_core.js';
+import {partyPresentation,relayCast,partyEventDuration,partyAmounts,createJourneyPlayback,nextPartyBeat} from '../battle_party_presentation_core.js';
 import {
     markRepeatedTacticalCasts,
     presentationEventDurationMs,
@@ -32,6 +33,7 @@ import * as A from '../adventure_core.js';
 import {islandReturnQuest} from '../firebird_encounter_core.js';
 import {catalogQuestReady} from '../adventure_catalog_quests_core.js';
 import * as P from '../combat_pve_core.js';
+import { puppetTriggerText } from './presenters/puppet_tactics.js';
 import { battleSpeechController, eventLabel, renderBattle, setCastAnnouncement } from '../views/adventure/view_battle_layer.js';
 import { createBattleAdvisorBridge } from './battle_advisor_bridge.js';
 import { createTacticalClueHandler } from './tactical_clue_controller.js';
@@ -446,6 +448,16 @@ export function createBattleController({
                     nowCtx.setSelected(null);
                     paintBattle();
                 },
+                strikeCrab: (turn, handCard, targetId) => {
+                    const live = getContext();
+                    if (live.battle !== currentBattle || live.stage !== 'battle' || live.animation || live.selected ||
+                        live.petCardsOpen || live.runeCardsOpen || currentBattle.turn !== turn || localPlay().active ||
+                        getWordLearning().wordPractice.active || getOpenRing()?.battleUiModel?.(currentBattle)?.humanPilot) return;
+                    // A late join or redraw must never substitute a different card or target.
+                    const hit = crabStrike(currentBattle, cardsInHand(hero).filter(h => !live.discarded.includes(h.seq)));
+                    if (!hit || hit.hand.seq !== handCard.seq || hit.hand.key !== handCard.key || hit.target.id !== targetId) return;
+                    playRound({ ...hit.hand, targetId, discardSeqs:live.discarded });
+                },
                 borrow: (id, turn, targetId, key) => {
                     const live = getContext();
                     if (live.battle !== currentBattle || live.stage !== 'battle' || live.animation ||
@@ -642,7 +654,8 @@ export function createBattleController({
             }
             const pilot = currentBattle.openWorldRing ? getOpenRing()?.live?.pilot : null;
             const text = e.type === 'speak' ? '' : companionText || eventLabel(e, currentBattle, ctx.assets, pilot);
-            if (text || e.type === 'speak') setCastAnnouncement(nodes.battle, text);
+            const trigger = e.sourceType === 'effect_used' && e.kind === 'ward' && puppetTriggerText(currentBattle, e);
+            if (text || trigger || e.type === 'speak') setCastAnnouncement(nodes.battle, text, trigger);
         }
         a.statusFeedback = a.statusFeedback.filter(change => now - change.start < 700);
         const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -692,11 +705,13 @@ export function createBattleController({
         } else {
             spellSound.stopCast();
         }
-        const pointer = e.type === 'movearrow' ? { from: e.from, to: e.caster, progress } : { from: a.pointer, to: a.pointer, progress: 1 };
+        const pointer = e.pointerFrom !== undefined
+            ? { from: e.pointerFrom, to: e.caster, progress: Math.min(1, linear * duration / 75) }
+            : e.type === 'movearrow' ? { from: e.from, to: e.caster, progress } : { from: a.pointer, to: a.pointer, progress: 1 };
         if (progress === 1) {
-            if (e.type === 'movearrow') a.pointer = e.caster;
+            if (e.type === 'movearrow' || e.pointerFrom !== undefined) a.pointer = e.caster;
             a.index++;
-            a.start = now;
+            a.start = nextPartyBeat(e, a.start, now, duration, speed);
         }
         return {
             event: { ...e, relay, recoilPlayed, school: e.school || currentBattle.resolved.cards[e.card]?.spellSchool },

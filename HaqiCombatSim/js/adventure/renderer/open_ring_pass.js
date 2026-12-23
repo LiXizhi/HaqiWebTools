@@ -897,9 +897,7 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                 }
             }
 
-            if (pres?.amounts && !backgroundDuringBattle) {
-                drawPartyAmounts(ctx,pres.amounts,worldPositions,time,text,reducedMotion.matches);
-            } else if (['damage', 'dot', 'heal', 'hot'].includes(ev?.type) && !backgroundDuringBattle) {
+            if (!pres?.amounts && ['damage', 'dot', 'heal', 'hot'].includes(ev?.type) && !backgroundDuringBattle) {
                 const at = worldPositions[ev.target];
                 if (at) {
                     const isHeal = ['heal', 'hot'].includes(ev.type);
@@ -999,6 +997,11 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                     placedBubbles.push(box);
                     layout?.reserve(box);
                 }
+            }
+            if (pres?.amounts?.length) {
+                drawPartyAmounts(ctx,pres.amounts,worldPositions,time,battle,reducedMotion.matches,{
+                    x:cam?.x,y:cam?.y,scale,width:ctx.canvas.clientWidth,height:ctx.canvas.clientHeight,
+                },placedBubbles);
             }
         }
 

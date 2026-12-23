@@ -138,9 +138,7 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             effects.draw(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],center:sceneCenter,width:w,height:h,visualScale:camera.active?Math.min(3,positions[ev.target]?.scale||positions[ev.caster]?.scale||1):1,targets:affectedIds.map(id=>positions[id]),seed:`${ev.round}:${ev.caster}:${ev.card}`,reducedMotion:reducedMotion.matches,failed:ev.type==='fizzle',reflection:ev.label==='reflection',environmentManaged:true,enchanted:!!ev.enchanted});
         }
         if(ev?.type==='cast'&&ev.caster==='hero')assets.hanziPresentation?.spell(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],reducedMotion:reducedMotion.matches});
-        if(presentation?.amounts) {
-            drawPartyAmounts(c,presentation.amounts,positions,time,text,reducedMotion.matches);
-        } else if(['damage','dot','heal','hot'].includes(ev?.type)) {
+        if(!presentation?.amounts&&['damage','dot','heal','hot'].includes(ev?.type)) {
             const at=positions[ev.target];if(at){c.save();c.globalAlpha=1-p*.65;text(c,`${['heal','hot'].includes(ev.type)?'+':'−'}${ev.amount}${ev.mark==='c'?' 暴击':''}`,at.x,at.y-100-p*40,26,['heal','hot'].includes(ev.type)?'#adf8a0':'#fff0b4');c.restore();}
         }
         for(const u of Object.values(battle.unitsById))drawStatusFeedback(c,(presentation?.statusFeedback||[]).filter(change=>change.id===u.id),positions[u.id],time,reducedMotion.matches,w);
@@ -214,6 +212,9 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             }
             c.restore();
         }
+        target.battleImpactRects=presentation?.amounts?.length
+            ? drawPartyAmounts(c,presentation.amounts,positions,time,battle,reducedMotion.matches,{scale,width:pixelWidth,height:pixelHeight})
+            : null;
         target.battleTargetRects=battleTargetRects(positions,actorBounds,scale).map(rect=>({...rect,x:rect.x+feedback.shakeX,y:rect.y+feedback.shakeY}));
         target.battleSpeechAnchors=speechAnchors;
         target.battleStatusRects=statusTargets.map(hit=>({...hit,x:hit.x*scale+feedback.shakeX,y:hit.y*scale+feedback.shakeY,width:hit.width*scale,height:hit.height*scale}));

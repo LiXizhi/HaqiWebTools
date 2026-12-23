@@ -49,3 +49,20 @@ test('双语战斗气泡分开站位，避开竖屏叠放的血条和横屏左�
         }
     }
 });
+
+test('island dialogue clears the intent, previous trigger and synergy row on short phones',async()=>{
+    const {ringBubbleLanes}=await import('../js/battle_viewport_core.js');
+    for(const [width,left,right,bottom] of [[568,263,560,134],[844,274,570,180],[1024,389,635,198],[320,10,310,216]]){
+        const header={right:190,bottom:86,controls:41,intent:{left,right,bottom}};
+        for(const anchors of [[296],[width-8],[122,124],[240,240],[282,128]]){
+            const lanes=ringBubbleLanes(width,anchors,header);
+            for(const lane of lanes){
+                assert.ok(lane.minY>header.bottom);
+                assert.ok(lane.minX>right||lane.maxX<left||lane.minY>bottom);
+                assert.ok(lane.minX>=8&&lane.maxX<=width-8&&lane.maxX-lane.minX>=146);
+            }
+            if(lanes.length===2)assert.ok(lanes[0].maxX<lanes[1].minX||lanes[1].maxX<lanes[0].minX);
+            if(width===568&&lanes.length===1)assert.ok(lanes[0].maxX<left&&lanes[0].minY<100);
+        }
+    }
+});

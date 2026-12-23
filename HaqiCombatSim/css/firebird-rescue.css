@@ -101,13 +101,14 @@
     .battle-layer.open-ring-mode.spark-battle .battle-heading-actions{gap:3px;max-width:none}
     .battle-layer.open-ring-mode.spark-battle .battle-heading>.chief-order{top:calc(100% + 4px);left:auto;right:0;transform:none;padding:2px 4px;font-size:12px}
     .battle-layer.spark-battle:has(.chief-order) .cast-announcement.island-cue{left:10px;transform:none;max-width:52%;font-size:12px;padding-inline:8px}
-    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel) .battle-controls.battle-roster-controls{left:5px;right:5px;bottom:5px;grid-template-columns:minmax(0,1fr) auto auto;gap:4px}
-    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel) .battle-controls .battle-party-controls{grid-column:2}
-    .battle-layer:is(.spark-battle,.island-duel) .battle-controls>.companion-guide.in-battle{grid-column:3}
-    .battle-layer:is(.spark-battle,.island-duel) .companion-guide-toggle .companion-guide-preview{display:none}
-    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel) .roster-near .combatant-status.is-self{width:116px;flex-basis:116px;padding:3px 5px}
-    .battle-layer:is(.spark-battle,.island-duel) .battle-hand-actions{gap:3px}
-    .battle-layer:is(.spark-battle,.island-duel) .battle-hand-actions :is(button,summary){min-width:44px;padding-inline:6px;font-size:12px}
+    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel,.crab-ring) .battle-controls.battle-roster-controls{left:5px;right:5px;grid-template-columns:minmax(0,1fr) auto auto;gap:4px}
+    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel,.crab-ring):not(:has(> .round-plan)) .battle-controls.battle-roster-controls{bottom:5px}
+    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel,.crab-ring) .battle-controls .battle-party-controls{grid-column:2}
+    .battle-layer:is(.spark-battle,.island-duel,.crab-ring) .battle-controls>.companion-guide.in-battle{grid-column:3}
+    .battle-layer:is(.spark-battle,.island-duel,.crab-ring) .companion-guide-toggle .companion-guide-preview{display:none}
+    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel,.crab-ring) .roster-near .combatant-status.is-self{width:116px;flex-basis:116px;padding:3px 5px}
+    .battle-layer:is(.spark-battle,.island-duel,.crab-ring) .battle-hand-actions{gap:3px}
+    .battle-layer:is(.spark-battle,.island-duel,.crab-ring) .battle-hand-actions :is(button,summary){min-width:44px;padding-inline:6px;font-size:12px}
     .battle-layer.open-ring-mode.island-duel .battle-heading{top:5px;left:8px;right:8px;min-height:0;flex-direction:row}
     .battle-layer.open-ring-mode.island-duel .tactical-intent-panel{top:100%;max-width:57vw}
     .battle-layer.open-ring-mode.island-duel .combatant-school{width:23px;height:23px;flex-basis:23px}
@@ -117,6 +118,11 @@
 @media(min-width:481px) and (max-width:650px) and (max-height:450px){
     .battle-layer.open-ring-mode.island-duel .tactical-intent-panel{top:42px;left:auto;right:0;transform:none;max-width:55vw}
     .battle-layer.open-ring-mode.island-duel.has-selected-card .tactical-intent-panel{max-width:36vw}
+    /* Reserve the 55vw intent column, including before choosing a trap. */
+    .battle-layer.open-ring-mode.island-duel.angus-offer .battle-buff-chip.is-synergy{
+        box-sizing:border-box;max-width:calc(45vw - 20px);padding:1px 7px;
+        white-space:normal;text-wrap:balance;overflow-wrap:anywhere;line-height:1.1;
+    }
     .battle-layer.open-ring-mode.island-duel .battle-hand-actions{flex-wrap:nowrap}
     .battle-layer.open-ring-mode.island-duel .battle-hand-actions button{font-size:12px;padding-inline:4px;white-space:normal}
     .battle-layer.open-ring-mode.island-duel .battle-hand:not(.hand-focused){--hand-width:clamp(62px,20dvh,72px)}
@@ -135,6 +141,7 @@
 @media(max-width:540px) and (max-height:680px) and (orientation:portrait){
     .battle-layer.open-ring-mode.island-duel .battle-heading{top:6px;left:8px;right:8px;gap:3px}
     .battle-layer.open-ring-mode.island-duel .tactical-intent-panel{font-size:12px;margin-top:2px;padding:3px 8px}
+    .battle-layer.open-ring-mode.island-duel.angus-offer .puppet-tactics{padding-block:3px;row-gap:2px}
     .battle-layer.open-ring-mode.island-duel .roster-far .combatant-status{padding:3px 5px}
     .battle-layer.open-ring-mode.island-duel:not(.has-selected-card) .battle-controls{
         left:5px;right:5px;bottom:5px;grid-template-columns:1fr auto;gap:4px;
@@ -177,34 +184,62 @@
     }
 }
 
+/* Keep every offer under the same finger while switching previews.
+   Only the confirmation changes. Costs and effects stay on the board. */
 .battle-layer.angus-offer .field-mentor.puppet-tactics{
-    display:grid;grid-template-columns:auto minmax(0,1fr) auto;max-width:min(610px,95%);
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 9px;
+    width:min(432px,95%);box-sizing:border-box;
+}
+.puppet-tactics .field-tip{font-size:13px;line-height:1.23}
+.puppet-tactics .puppet-confirm{display:flex;gap:4px}
+.puppet-tactics .puppet-confirm:empty{display:none}
+.puppet-tactics .puppet-confirm button{font-size:13px;min-height:40px;padding:6px 9px;white-space:nowrap}
+.battle-layer.angus-offer .puppet-tactics .field-actions{
+    grid-column:1/-1;align-items:stretch;justify-self:stretch;margin:0;gap:5px;
 }
 .battle-layer.angus-offer .puppet-tactics .field-actions button[data-move]{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-    min-width:0;text-align:center;white-space:normal;line-height:1.12;overflow-wrap:anywhere;
+    display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-width:0;max-width:none;text-align:center;white-space:normal;line-height:1.12;overflow-wrap:anywhere;
 }
-.puppet-tactics .field-actions [data-move] small{font-size:11px;color:#fff5ca;font-weight:500;line-height:1.15}
+.puppet-tactics .field-actions [data-move] small{font-size:12px;color:#fff5ca;font-weight:500;line-height:1.15}
 .battle-layer.angus-offer .puppet-tactics .field-actions button[data-school=ice]{background:#255d89}
 .battle-layer.angus-offer .puppet-tactics .field-actions button[data-school=death]{background:#794581}
 .battle-layer.angus-offer .puppet-tactics .field-actions button[data-move=Fire_SingleAttack_Level6_low_level]{background:#914022}
+.puppet-tactics .field-actions [aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffdb75,0 0 0 1px #714626}
+.puppet-tactics .field-actions [aria-pressed=true] span::before{content:"✓ "}
+.battle-layer .battle-hand:not(.hand-focused) :is(.puppet-fire,.puppet-cost) .card-select .tactical-hand-role{
+    display:block;position:absolute;z-index:2;top:24%;left:50%;transform:translateX(-50%);
+    width:max-content;background:#80350e;color:#fff9dc;border-radius:5px;font-size:12px;
+    line-height:1.3;font-weight:700;padding:2px 5px;pointer-events:none;
+}
+.battle-layer .battle-hand:not(.hand-focused) .puppet-cost .card-select .tactical-hand-role{background:#2e3733}
+.battle-layer .trap-receipt{display:block;color:#662876;font-weight:700;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
 @media(max-width:740px), (max-height:450px) {
-    .battle-layer.angus-offer .field-mentor.puppet-tactics{
-        grid-template-columns:auto minmax(0,1fr);gap:4px 6px;max-width:min(348px,96%);padding:5px 7px;
-    }
-    .puppet-tactics .field-tip{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline}
-    .battle-layer.angus-offer .puppet-tactics .field-actions{
-        grid-column:1/-1;align-self:stretch;justify-self:stretch;margin:0;gap:4px;flex-direction:row;
-    }
-    .battle-layer.angus-offer .puppet-tactics .field-actions button{flex:1;min-width:0;max-width:none;padding:4px;font-size:12px;min-height:40px}
+    .battle-layer.angus-offer .field-mentor.puppet-tactics{gap:4px 6px;width:min(348px,96%);padding:5px 7px}
+    .puppet-tactics .field-tip{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline;font-size:12px}
+    .puppet-tactics .puppet-confirm button{padding:4px 7px;font-size:12px}
+    .battle-layer.angus-offer .puppet-tactics .field-actions{gap:4px}
+    .battle-layer.angus-offer .puppet-tactics .field-actions button[data-move]{padding:4px 2px;font-size:12px;min-height:40px}
+    .puppet-tactics .field-actions [data-move] small{font-size:11px}
+    .battle-layer .battle-hand:not(.hand-focused) :is(.puppet-fire,.puppet-cost) .card-select .tactical-hand-role{font-size:11px;padding:1px 2px}
+    .battle-layer .trap-receipt{font-size:12px}
 }
 @media(min-width:481px) and (max-height:450px){
     .battle-layer.open-ring-mode.angus-offer .field-mentor.puppet-tactics{width:42%;max-width:326px}
 }
+@media(min-width:481px) and (max-width:740px) and (max-height:450px), (max-width:350px) {
+    /* The comparison needs two full lines, even with a teammate's name. */
+    .puppet-tactics.has-trap-choice:not(.choosing-target) :is(.art,.field-tip strong){display:none}
+    .puppet-tactics.has-trap-choice:not(.choosing-target) .field-tip{grid-column:1/-1;overflow-wrap:anywhere}
+    .puppet-tactics.choosing-target .art{display:none}
+    .puppet-tactics.choosing-target .field-tip{grid-column:1/3}
+    .puppet-tactics.choosing-target .field-tip strong{display:none}
+    .puppet-tactics .puppet-confirm button{padding-inline:5px}
+}
 
 /* Long translations can take three lines. Keep the counter and its
    disclosure together, and use the free side opposite the intent. */
-@media (max-width:650px) and (max-height:450px), (max-width:375px) and (max-height:645px) {
+@media (max-height:450px), (max-width:375px) and (max-height:645px) {
     .battle-layer.open-ring-mode.island-duel .tactical-counter-ready{margin:2px 0;line-height:1.2}
     .battle-layer.open-ring-mode.island-duel .tactical-intent-details summary{line-height:1.2;padding-block:2px}
 }
@@ -213,4 +248,189 @@
         left:auto;right:calc(100% + 10px);
     }
     .battle-layer.open-ring-mode.angus-offer .battle-hand:not(.hand-focused){--hand-width:clamp(54px,18dvh,72px);padding-top:4px}
+    /* Long confirm labels can leave room for just two characters beside them. */
+    .battle-layer.open-ring-mode.angus-offer .puppet-tactics.choosing-target{
+        padding-block:3px;row-gap:3px;
+    }
+    .puppet-tactics.choosing-target :is(.field-tip,.puppet-confirm){grid-column:1/-1}
+    .puppet-tactics.choosing-target .puppet-confirm button{flex:1}
+}
+
+/* A playable card also offers a chant. Keep it out of the measured
+   card width, otherwise the trap explanation is pushed off screen. */
+@media (orientation:landscape) and (min-width:481px) and (max-height:540px) {
+    .battle-layer.open-ring-mode.island-duel:has(.open-ring-chant-box) .tactical-intent-panel{
+        top:42px;left:auto;right:0;transform:none;max-width:36vw;
+    }
+    .battle-layer.open-ring-mode.island-duel .hand-focused .hand-card.selected .open-ring-chant-box{
+        position:absolute;right:calc(100% + 10px);bottom:5px;box-sizing:border-box;
+        max-width:min(300px,calc(50vw - 90px));flex-wrap:wrap;gap:4px 7px;padding:5px 7px;border-radius:14px;
+    }
+    .battle-layer.open-ring-mode.island-duel .open-ring-chant-phrase{white-space:normal;text-align:center}
+    .battle-layer.open-ring-mode.island-duel .hand-focused .hand-card.selected .open-ring-chant-box ~ .battle-target-instruction[data-alternative]{
+        left:calc(100% + 10px);right:auto;top:auto;bottom:5px;transform:none;box-sizing:border-box;
+    }
+}
+
+/* Only pair a legal mentor move with the real hand card. Switching the
+   preview must remain distinct from the cast controls below. */
+.battle-layer.open-ring-mode .hand-focused .hand-card.selected .trap-comparison[data-alternative]{
+    display:grid!important;grid-template-columns:1fr 1fr;gap:5px;padding:4px 5px;
+    width:min(286px,94vw);border-radius:13px;box-sizing:border-box;pointer-events:auto;
+}
+.trap-comparison .trap-current,.battle-layer .trap-comparison button.trap-switch{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-width:0;min-height:42px;padding:3px 5px;font-size:13px;line-height:1.18;white-space:normal;
+}
+.trap-comparison .trap-current{color:#87320b}
+.battle-layer.open-ring-mode .hand-focused .trap-comparison button.trap-switch{
+    background:#794581;color:#fff8dc;pointer-events:auto;white-space:normal;
+    padding:3px;font-size:12px;line-height:1.2;min-height:42px;
+}
+.battle-layer .trap-switch :is(strong,span){font:inherit;white-space:normal;max-width:100%}
+.battle-layer.angus-offer:has([data-move=Death_GlobalDamageTrap][aria-pressed=true]) [data-compare-trap=fire]{
+    outline:2px solid #ffcc57;outline-offset:2px;
+}
+@media (orientation:landscape) and (min-width:481px) and (max-height:540px) {
+    .battle-layer.open-ring-mode.island-duel .hand-focused .hand-card.selected .trap-comparison[data-alternative]{
+        right:auto;left:calc(100% + 10px);bottom:5px;top:auto;transform:none;
+    }
+}
+@media (orientation:landscape) and (min-width:481px) and (max-width:660px) and (max-height:540px) {
+    .battle-layer.open-ring-mode.island-duel .hand-focused .hand-card.selected .trap-comparison[data-alternative]{
+        grid-template-columns:1fr;gap:3px;
+    }
+    .trap-comparison .trap-current{flex-direction:row;gap:5px;padding:2px;font-size:12px}
+    .trap-comparison .trap-current{min-height:22px}
+}
+
+/* Before loot and the scrollable tactics ledger, even on short phones. */
+.battle-layer .battle-result-content>.trap-receipt{
+    background:#fbefd7;border-inline-start:3px solid #8b508d;padding:4px 8px;
+    margin:3px auto;max-width:100%;width:fit-content;text-align:start;
+}
+
+/* The finishing hit remains readable without holding the reward button. */
+.battle-result-content>.party-hits{
+    margin:5px auto;max-width:100%;width:fit-content;box-sizing:border-box;
+    background:#fff6df;border:1px solid #d2b076;border-radius:10px;
+    text-align:start;color:#513c25;font-size:13px;line-height:1.45;overflow-wrap:anywhere;
+}
+.party-hits summary{cursor:pointer;padding:9px 10px}
+.party-hits summary span{font-weight:700;color:#853819;margin-inline-start:8px}
+.party-hits[open]{width:100%;padding-bottom:6px}
+.party-hits .hit-turn{display:block;padding:3px 10px;background:#ebd7af66}
+.party-hits .hit-line{display:flex;padding:3px 10px;gap:10px;justify-content:space-between}
+.party-hits .hit-line b{color:#982d1b;font-variant-numeric:tabular-nums}
+.party-hits .hit-line .heal{color:#126440}
+
+/* The medic and the two small crabs are real targets. Keep the complete
+   row clear above the chant and hand on short landscape screens. */
+@media (min-width:481px) and (max-height:450px) {
+    .battle-layer.open-ring-mode.crab-ring .battle-heading{top:4px;left:5px;right:5px;flex-direction:row;gap:4px;min-height:0}
+    .battle-layer.open-ring-mode.crab-ring .battle-heading>div:first-child{min-width:0;flex:1}
+    .battle-layer.open-ring-mode.crab-ring .battle-heading-actions{gap:3px;max-width:none;align-self:flex-start}
+    .battle-layer.open-ring-mode.crab-ring .roster-far{display:flex;flex-wrap:nowrap;gap:3px}
+    .battle-layer.open-ring-mode.crab-ring .roster-far .combatant-status{flex:1 1 0;min-width:0;max-width:160px;min-height:44px;padding:2px 4px}
+    .battle-layer.open-ring-mode.crab-ring .roster-far .combatant-heading small{display:none!important}
+    .battle-layer.open-ring-mode.crab-ring .combatant-heading{margin-bottom:2px;gap:2px}
+    .battle-layer.open-ring-mode.crab-ring .combatant-school{width:20px;height:20px;flex-basis:20px}
+    .battle-layer.open-ring-mode.crab-ring .battle-hand:not(.hand-focused){--hand-width:clamp(48px,16dvh,72px);padding-block:2px;gap:5px}
+    .battle-layer.open-ring-mode.crab-ring .battle-active-buffs{margin-top:3px}
+    .battle-layer.open-ring-mode.crab-ring .tactical-intent-panel{top:42px;left:auto;right:0;transform:none;max-width:48vw;font-size:11px;line-height:1.14;padding:2px 5px}
+    .battle-layer.open-ring-mode.crab-ring .tactical-intent-details summary{padding:2px 0;line-height:1.15}
+    .battle-layer.open-ring-mode.crab-ring.has-selected-card .tactical-intent-panel{max-width:36vw}
+    .battle-layer.open-ring-mode.crab-ring .hand-focused .hand-card.selected .open-ring-chant-box{
+        position:absolute;right:calc(100% + 10px);bottom:6px;max-width:calc(50vw - 84px);
+        box-sizing:border-box;flex-wrap:wrap;gap:4px;padding:5px 7px;border-radius:14px;
+    }
+    .battle-layer.open-ring-mode.crab-ring .open-ring-chant-phrase{white-space:normal;text-align:center}
+    .battle-layer.open-ring-mode.crab-ring .cast-announcement.island-cue{
+        left:6px;right:auto;transform:none;max-width:47vw;padding:4px 8px;box-sizing:border-box;
+        border-radius:12px;white-space:normal;line-height:1.3;
+    }
+    .battle-layer.open-ring-mode.crab-ring .field-mentor{left:6px;transform:none;max-width:47vw;gap:4px;box-sizing:border-box;padding:4px 6px}
+    .battle-layer.crab-ring .field-tip,.battle-layer.crab-ring .field-tip strong{font-size:12px}
+    .battle-layer.crab-ring .field-mentor .field-actions button{font-size:12px;padding:4px 6px;min-height:40px}
+    .battle-layer.crab-ring .field-mentor .art{width:28px!important;height:28px!important}
+}
+
+@media (min-height:451px){
+    .battle-layer.open-ring-mode.crab-ring .tactical-intent-panel{margin-top:var(--crab-cue-space,4px)}
+}
+@media (orientation:portrait) and (max-width:540px){
+    .battle-layer.open-ring-mode.crab-ring .roster-far{display:flex;gap:3px;flex-wrap:nowrap}
+    .battle-layer.open-ring-mode.crab-ring .roster-far .combatant-status{min-width:0;flex:1 1 0;min-height:48px;padding:4px}
+    .battle-layer.open-ring-mode.crab-ring .roster-far .combatant-heading small{display:none!important}
+    .battle-layer.open-ring-mode.crab-ring .roster-far .combatant-school{width:20px;height:20px;flex-basis:20px}
+    .battle-layer.open-ring-mode.crab-ring .tactical-intent-panel{font-size:12px;padding:4px 7px}
+}
+
+/* In a short viewport the two rows above the cards already belong to
+   forecasts and buffs. Share the call row with the optional direct cast. */
+.battle-layer .field-mentor.crab-strike .field-actions button{white-space:normal;overflow-wrap:anywhere}
+@media (min-width:481px) and (max-height:450px){
+    .battle-layer.open-ring-mode.crab-ring:has(> .round-plan) .crab-strike{
+        bottom:calc(5px + env(safe-area-inset-bottom))!important;
+        max-width:49vw;padding:3px 5px;
+    }
+    .battle-layer.open-ring-mode.crab-ring:has(> .crab-strike) .round-plan{
+        left:auto;right:6px;transform:none;max-width:48vw;box-sizing:border-box;
+    }
+    .battle-layer.crab-ring .crab-strike .field-tip{font-size:11px;line-height:1.1}
+    .battle-layer.crab-ring .crab-strike .field-actions button{max-width:9em}
+}
+
+/* The counter bonus adds two lines to a chief's forecast. Use the same
+   cropped art and name/pip strip as the portrait hand on very low screens. */
+@media (min-width:481px) and (max-height:359px){
+    .battle-layer.crab-ring:has(> .round-plan) .opening-hand:not(.hand-focused){
+        --hand-width:clamp(60px,11vw,86px);gap:3px;padding:0 3px;
+    }
+    .crab-ring:has(> .round-plan) .opening-hand:not(.hand-focused) .card-select{
+        position:relative;height:48px;overflow:hidden;border:1px solid #c7ae72;border-radius:6px;
+    }
+    .crab-ring:has(> .round-plan) .opening-hand:not(.hand-focused) .spell-face{
+        position:absolute;left:0;top:50%;width:100%;transform:translateY(-37%);pointer-events:none;
+    }
+    .crab-ring:has(> .round-plan) .opening-hand:not(.hand-focused) .tactical-hand-caption{
+        display:flex;align-items:center;justify-content:space-between;position:absolute;inset:auto 0 0;
+        background:#173a37f5;color:#fff6da;font-size:11px;line-height:1.12;padding:2px;
+    }
+    .crab-ring .tactical-hand-caption>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .crab-ring .tactical-hand-caption b{color:#ffdf93;padding-inline:2px}
+}
+
+/* Compare the two legal traps before opening either preview. */
+.battle-layer.angus-offer .puppet-tactics.has-trap-choice .field-actions button.fire-option{
+    display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;
+    min-width:0;min-height:40px;max-width:none;gap:2px;padding-inline:4px;
+    white-space:normal;line-height:1.12;overflow-wrap:anywhere;background:#923711
+}
+.puppet-tactics .fire-option small{font-size:12px;font-weight:500;line-height:1.15;color:#fff5ca}
+.puppet-tactics.has-trap-choice:not(.choosing-target) :is(.art,.field-tip strong){display:none}
+.puppet-tactics.has-trap-choice:not(.choosing-target) .field-tip{grid-column:1/-1}
+.puppet-tactics .field-tip>span:has(.trap-example){
+    display:flex;align-items:center;justify-content:center;gap:3px 6px;flex-wrap:wrap;
+    width:100%;color:#59462b;line-height:1.3
+}
+.puppet-tactics .trap-example{
+    display:inline-block;padding:2px 6px;border-radius:6px;font-weight:700;
+    color:#642768;background:#f0def1;overflow-wrap:anywhere
+}
+.puppet-tactics .trap-example.fire-hit{color:#812c0c;background:#ffe0bd}
+@media(max-width:740px),(max-height:450px){
+    .battle-layer.angus-offer .puppet-tactics.has-trap-choice .field-actions button.fire-option{padding:4px 2px;font-size:12px}
+    .puppet-tactics .fire-option small{font-size:11px}
+    .puppet-tactics .trap-example{padding:1px 3px}
+}
+
+@media (min-width:481px) and (max-height:350px){
+    /* Leave the previous trigger visible above the cards when a counter wraps. */
+    .battle-layer.open-ring-mode.island-duel.angus-offer .tactical-intent-panel:has(.trap-receipt){
+        font-size:11px;line-height:1.15;padding:2px 6px;margin-top:0
+    }
+    .battle-layer.angus-offer .tactical-intent-panel:has(.trap-receipt) .tactical-counter-ready{
+        margin:1px 0;font-size:inherit
+    }
 }

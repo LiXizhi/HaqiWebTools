@@ -39,7 +39,7 @@ import {
     resolvePlayerQuestContext,
     selectQuestAlignedRingAnchors,
 } from '../open_ring_quest_core.js';
-import { ambientCastTag, selectComplementaryAlly, shouldTriggerMidBattleJoin, diagnoseAllyPlay, isSingleTargetShield, requestedShieldIndex } from '../open_ring_ai_core.js';
+import { ambientCastTag, selectComplementaryAlly, shouldTriggerMidBattleJoin, diagnoseAllyPlay, isRingShield, isSingleTargetShield, requestedShieldIndex } from '../open_ring_ai_core.js';
 import { wordLanguage } from '../word_lexicon_core.js';
 import { textFor } from '../locale.js';
 import { fill, tr } from '../locale_runtime.js';
@@ -2212,7 +2212,7 @@ export function createOpenRingController({
                 }
             }
             const card = battle.resolved.cards[event.card];
-            if (card && /^(Absorb|AreaAbsorb|Wards|AreaWard)$/.test(card.type) && caster?.side === 'near') {
+            if (caster?.side === 'near' && isRingShield(battle, card)) {
                 tag = 'shield';
                 speaker = caster?.arenaProfile ? caster : allies[0];
             }

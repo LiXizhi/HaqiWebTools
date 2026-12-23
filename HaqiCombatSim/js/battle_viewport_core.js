@@ -12,7 +12,24 @@ export function battleViewport(pixelWidth,pixelHeight){
 
 // Commands and replies can arrive on the same frame. Give each speaker a
 // separate horizontal range so clamping at the top never stacks their text.
-export function ringBubbleLanes(width,anchors,{right=0,bottom=0,controls=0}={}) {
+export function ringBubbleLanes(width,anchors,{right=0,bottom=0,controls=0,intent}={}) {
+    // Bilingual lines are painted on the canvas underneath the intent HUD.
+    // Wrap in the free space beside it, or start below on a narrow portrait.
+    if(intent){
+        const minY=Math.max(bottom,controls)+6;
+        const split=anchors.length>1;
+        const left={minX:8,maxX:Math.min(intent.left-6,split?width/2-5:width-8),minY};
+        const rightLane={minX:Math.max(intent.right+6,split?width/2+5:8),maxX:width-8,minY};
+        return anchors.map((x,i)=>{
+            const onLeft=split?x<anchors[1-i]||(x===anchors[1-i]&&i===0):x<=(intent.left+intent.right)/2;
+            const lane=onLeft?left:rightLane;
+            if(lane.maxX-lane.minX>=150)return lane;
+            const other=onLeft?rightLane:left;
+            if(!split && other.maxX-other.minX>=150)return other;
+            return {minX:split&&!onLeft?width/2+5:8,maxX:split&&onLeft?width/2-5:width-8,
+                minY:Math.max(minY,intent.bottom+6)};
+        });
+    }
     const beside=width-right>=448;
     const minX=beside?right+8:8, maxX=width-8;
     const minY=Math.max(controls,beside?0:bottom)+6;

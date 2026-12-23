@@ -18574,7 +18574,7 @@ AI 切磋||AI duel
 魔力点不足，需 {required} 点，现有 {available} 点。可改用「{move}」。||Not enough pips. Need {required}, have {available}. Try “{move}”.
 
 挡下重击||Guard
-合力设陷||Set trap
+合力设陷||Team Trap
 借力掷石||Boulder
 重击将至，护住{ally}？||Heavy hit! Guard {ally}?
 刚用过小火球，换一招吧。||Try a different move this turn.
@@ -18619,3 +18619,34 @@ AI 切磋||AI duel
 恢复极简界面||Simple view
 当前已隐藏次级入口与旁支栏，点击可展开全部界面||Show all menus and side panels
 隐藏次级入口，保持清爽体验||Hide extra menus and side panels
+
+火系+{value}%||Fire +{value}%
+全系+{value}%||Any +{value}%
+下次火系伤害加 {value}%，队友也能触发。||Next Fire hit +{value}%, including allies.
+下次任意系伤害加 {value}%，队友也能触发。||Next hit of any school +{value}%, including allies.
+基础{value}||Base {value}
+减伤{value}%||Block {value}%
+{who}触发{trap} +{value}%||{who} triggered {trap} +{value}%
+第{turn}回合 · {text}||Turn {turn} · {text}
+点招式看详情，可直接换招。||Tap to preview or switch.
+{cost}魔·{effect}||{cost} MP · {effect}
+缺{cost}魔||Need +{cost}
+改看{name}||Preview {name}
+只等火伤 +{value}%||Fire only +{value}%
+下次任意伤害 +{value}%||Next hit +{value}%
+下次火伤 +{value}%，队友也算。其他系不消耗。||Next Fire hit +{value}%, even an ally’s. Other hits leave it armed.
+若{who}再打火伤，烈火加得多。拿不准就选合力。||Fire Trap if {who} hits with Fire again. Unsure? Pick Team Trap.
+若{who}再用{school}攻击，选合力。等火伤选烈火。||Team Trap if {who} hits with {school} again. Fire Trap can wait.
+等火伤选烈火，下一击属性不确定就选合力。||Waiting for Fire? Fire Trap. Unsure? Team Trap.
+
+命中明细||Hit details
+反弹伤害||Reflected damage
+
+{foe}剩{hp}血||{foe} · {hp} HP
+牌面直伤 {range} · {cost}魔||Base hit {range} · {cost} pips
+施放{spell}||Cast {spell}
+小火蟹会护住首领。趁它们出手前群攻！||The little crabs will guard their leader. Hit all three first!
+
+若再用上手招式||If they repeat
+{who}·{school} → 两种||{who} · {school} → Both
+{who}·{school} → 合力||{who} · {school} → Team

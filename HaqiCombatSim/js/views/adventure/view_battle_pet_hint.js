@@ -174,6 +174,11 @@ export function updateBattleSpeech(root,battle,canvas,now,event=null,squadLine=n
         return [id,{x:canvas.offsetLeft+head.x,y:canvas.offsetTop+head.y,aboveOthers:id===heroId}];
     }));
     const obstacles=(canvas.battleStatusRects||[]).map(rect=>({...rect,x:rect.x+canvas.offsetLeft,y:rect.y+canvas.offsetTop}));
+    // Floating figures use the same canvas origin as the status icons but
+    // are transient, non-interactive obstacles, never status hit targets.
+    for(const rect of canvas.battleImpactRects||[]){
+        obstacles.push({...rect,x:rect.x+canvas.offsetLeft,y:rect.y+canvas.offsetTop});
+    }
     if(root.battleSpeechObstacles?.length){
         const bounds=root.getBoundingClientRect();
         for(const node of root.battleSpeechObstacles){

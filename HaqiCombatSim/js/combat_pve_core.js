@@ -11,7 +11,7 @@ import {applyHanziSealToHero} from './hanzi_seal_core.js';
 import {applyCampfireBuffToParty} from './campfire_cooking_core.js';
 import {applyPetSynergiesToParty} from './pet_synergy_core.js';
 import { SimpleBot } from './combat_policy_core.js';
-import { pickOpenRingAllyAction } from './open_ring_ai_core.js';
+import { avoidBlockedAttack, pickOpenRingAllyAction } from './open_ring_ai_core.js';
 import { openRingBonusCards, applyGoldenEnchantToCard } from './open_ring_cards_core.js';
 import {dungeonTacticsMonsters,dungeonTacticPick} from './dungeon_tactics_core.js';
 import {openingTrainingMonsters} from './opening_training_core.js';
@@ -540,9 +540,14 @@ function playPveRoundInternal(a,decision,assist=null) {
                 pick=chatSupportPick(a,unit,request,decision.targetId)
                     ||pickOpenRingAllyAction(a,unit,decision.squadIntent,{supportOnly:true});
             }
-            if(!pick)pick=decision.aiVersion!==1 ? new SimpleBot().pick(a,unit)
-                : useRingAi ? pickOpenRingAllyAction(a,unit,decision.squadIntent)
-                : chatSupportPick(a,unit,decision.chatRequest,decision.targetId)||new ReasoningBot().pick(a,unit,{periodicsApplied:true});
+            if(!pick){
+                if(decision.aiVersion!==1)pick=new SimpleBot().pick(a,unit);
+                else if(useRingAi)pick=pickOpenRingAllyAction(a,unit,decision.squadIntent);
+                else {
+                    pick=chatSupportPick(a,unit,decision.chatRequest,decision.targetId)||new ReasoningBot().pick(a,unit,{periodicsApplied:true});
+                    if(a.openWorldRing||a.islandScene==='claw')pick=avoidBlockedAttack(a,unit,pick);
+                }
+            }
             if(decision.aiVersion===1){
                 if(!pick||typeof pick!=='object'||(pick.discardSeqs!==undefined&&(!Array.isArray(pick.discardSeqs)||pick.discardSeqs.some(seq=>!Number.isInteger(seq)||unit.deckMap[seq]!==1||seq===pick.seq))))throw Error('伙伴弃牌无效');
                 if(!pick.pass&&!U.selectableCards(unit).some(h=>h.seq===pick.seq&&h.key===pick.key&&U.canCast(unit,a.resolved.cards[h.key],a.resolved)&&validTargets(a,unit,a.resolved.cards[h.key]).some(t=>t.id===pick.targetId)))throw Error('伙伴 AI 决定无效');

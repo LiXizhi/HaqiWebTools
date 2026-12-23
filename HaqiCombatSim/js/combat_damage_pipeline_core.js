@@ -159,6 +159,7 @@ export function buildDotSequence(arena, caster, target, card, dotsStr, buffsList
         outputWeight: U.getOutputDamageFinalWeight(caster, arena, R),
         ticks: [],
     };
+    if (card.fieldCastTurn != null) seq.fieldCastTurn = card.fieldCastTurn;
     const crit = U.getCriticalStrike(caster, school, R, arena);
     const resil = U.getResilience(target, school, R, arena);
     let round = 0;
@@ -203,7 +204,9 @@ export function tickDots(arena, unit) {
         breakFreeze(arena, victim, dot.cardKey);
         const caster = arena.unitsById[dot.casterId];
         if (caster) caster.totals.damageDealt += dmg;
-        emit(arena, { type: 'dot', caster: dot.casterId, target: victim.id, card: dot.cardKey, school, amount: dmg, mark: dot.critical ? 'c' : '', label });
+        const event = { type: 'dot', caster: dot.casterId, target: victim.id, card: dot.cardKey, school, amount: dmg, mark: dot.critical ? 'c' : '', label };
+        if (dot.fieldCastTurn != null) event.fieldCastTurn = dot.fieldCastTurn;
+        emit(arena, event);
     };
     for (const dot of U.popDoT(unit)) {
         if (dot.damage === 0) continue;

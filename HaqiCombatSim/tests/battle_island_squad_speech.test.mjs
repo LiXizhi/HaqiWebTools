@@ -169,3 +169,34 @@ test('Camp exam announces a seated ally once even with the room request dialogue
     ctrl.onBattleAnimationEvent(b,{type:'ally_join',unit:ally.id},1100);
     assert.deepEqual(ctrl.battleCanvasOverlay().bubbles,[]);
 });
+
+test('The counterattack comes after a real guard, in both languages of the player',()=>{
+    const {b,ally}=scene();
+    b.islandScene='nest';
+    b.islandGuardVersion=1;
+    b.turn=2;
+    const languages={lang:'en',native:'ja'};
+    assert.equal(islandTurnSpeech(b,ally,languages),null);
+    b.islandResult='伙伴举盾护巢，食蚁兽撞晕了！';
+    assert.deepEqual(islandTurnSpeech(b,ally,languages),{text:"Let's hit back!",hint:'一緒に反撃しよう！'});
+    assert.deepEqual(orderSpeech('shield',null,{lang:'ja',native:'ko'}),{text:'まずは守ろう！',hint:'일단 방어부터!'});
+    b.turn++;
+    assert.equal(islandTurnSpeech(b,ally,languages),null);
+    const hit={type:'heal',amount:35,caster:ally.id,target:'hero'};
+    assert.deepEqual(islandImpactSpeech(b,hit,{hero:90},ally,languages),{text:'You got 35 HP back!',hint:'HPを35回復したよ！'});
+});
+
+test('a tide ally calls for the bird before the wave and thanks the player only after escape',()=>{
+    const {b,ally}=scene();
+    b.islandScene='tide';
+    const ask=()=>islandTurnSpeech(b,ally,{lang:'en',native:'ja'});
+    assert.equal(ask(),null);
+    b.firebirdSupport='tracks:rope';
+    assert.deepEqual(ask(),{text:'Follow the bird!',hint:'小鳥についていこう！'});
+    b.turn=2;
+    assert.equal(ask(),null);
+    b.tideEscaped=true;
+    assert.deepEqual(ask(),{text:'Thanks! We made it!',hint:'ありがとう！助かったよ！'});
+    b.turn=3;
+    assert.equal(ask(),null);
+});

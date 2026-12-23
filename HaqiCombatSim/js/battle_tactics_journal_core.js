@@ -49,15 +49,16 @@ export function settleTacticsRecord(save,pending,battle){
  save.tacticsRecord=next;
  return TACTICS_MILESTONES.filter(row=>!old[row.id]&&next[row.id]).map(row=>row.id);
 }
-export function tacticsReportLines(report){
+export function tacticsReportLines(report,translate=source=>source){
  if(!report)return [];
  const lines=[];
- if(report.combo)lines.push('强化与陷阱共同增强了 '+report.combo+' 次攻击');
- if(report.guardCombo)lines.push('虚弱与护盾共同削弱了 '+report.guardCombo+' 次攻击');
- if(report.boost)lines.push('强化生效 '+report.boost+' 次');
- if(report.trap)lines.push('陷阱生效 '+report.trap+' 次');
- if(report.shield)lines.push('护盾生效 '+report.shield+' 次');
- if(report.weaken)lines.push('虚弱生效 '+report.weaken+' 次');
+ const add=(count,source)=>{if(count)lines.push(translate(source).replace('{count}',String(count)));};
+ add(report.combo,'强化与陷阱共同增强了 {count} 次攻击');
+ add(report.guardCombo,'虚弱与护盾共同削弱了 {count} 次攻击');
+ add(report.boost,'强化生效 {count} 次');
+ add(report.trap,'陷阱生效 {count} 次');
+ add(report.shield,'护盾生效 {count} 次');
+ add(report.weaken,'虚弱生效 {count} 次');
  return lines;
 }
 export function validateTacticsRecords(save){

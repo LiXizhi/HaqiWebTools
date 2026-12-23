@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { assignedKeyboardAction, normalizePlayerInputs } from '../js/player_input_core.js';
+import { localKeyAction, normalizeLocalKeys } from '../js/local_controls_core.js';
 import { createIslandHeroNavigation } from '../js/island_hero_navigation.js';
 
 const source = await readFile(new URL('../js/social/local_play_controller.js', import.meta.url), 'utf8');
@@ -134,4 +136,28 @@ test('actual app leader callback clears landed movement and rejects late worker 
             assert.deepEqual(state.path, [destination]);
         }
     }
+});
+
+test('Enter activates the focused solo battle button but remains mapped to the second player in a shared session', () => {
+    const calls = [];
+    const current = { stage:'battle', settings:{} };
+    const context = {
+        session:null, state:()=>current, control:(...args)=>{ calls.push(args); return true; },
+        assignedKeyboardAction, normalizePlayerInputs, localKeyAction, normalizeLocalKeys,
+    };
+    const keyStart = source.indexOf('    function key(event, down) {');
+    assert.ok(keyStart >= 0 && keyStart < start);
+    const key = vm.runInNewContext(source.slice(keyStart, start)+'\nkey', context);
+    const enter = { key:'Enter', code:'Enter', repeat:false, target:{matches:()=>true} };
+    assert.equal(key(enter, true), false);
+    assert.equal(key({...enter, repeat:true}, true), true);
+    assert.equal(key({...enter, target:{}}, true), true);
+    assert.deepEqual(calls, []);
+    context.session = {controller:'human'};
+    assert.equal(key(enter, true), true);
+    assert.deepEqual(calls, [[1,'confirm',true,false]]);
+    context.session = null;
+    current.settings.playerInputs = [{type:'keyboard-mouse'}, {type:'none'}];
+    assert.equal(key(enter, true), true);
+    assert.deepEqual(calls.at(-1), [0,'confirm',true,false]);
 });

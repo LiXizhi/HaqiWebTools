@@ -101,14 +101,14 @@
     .battle-layer.open-ring-mode.spark-battle .battle-heading-actions{gap:3px;max-width:none}
     .battle-layer.open-ring-mode.spark-battle .battle-heading>.chief-order{top:calc(100% + 4px);left:auto;right:0;transform:none;padding:2px 4px;font-size:12px}
     .battle-layer.spark-battle:has(.chief-order) .cast-announcement.island-cue{left:10px;transform:none;max-width:52%;font-size:12px;padding-inline:8px}
-    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel,.crab-ring) .battle-controls.battle-roster-controls{left:5px;right:5px;grid-template-columns:minmax(0,1fr) auto auto;gap:4px}
-    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel,.crab-ring):not(:has(> .round-plan)) .battle-controls.battle-roster-controls{bottom:5px}
-    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel,.crab-ring) .battle-controls .battle-party-controls{grid-column:2}
-    .battle-layer:is(.spark-battle,.island-duel,.crab-ring) .battle-controls>.companion-guide.in-battle{grid-column:3}
-    .battle-layer:is(.spark-battle,.island-duel,.crab-ring) .companion-guide-toggle .companion-guide-preview{display:none}
-    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel,.crab-ring) .roster-near .combatant-status.is-self{width:116px;flex-basis:116px;padding:3px 5px}
-    .battle-layer:is(.spark-battle,.island-duel,.crab-ring) .battle-hand-actions{gap:3px}
-    .battle-layer:is(.spark-battle,.island-duel,.crab-ring) .battle-hand-actions :is(button,summary){min-width:44px;padding-inline:6px;font-size:12px}
+    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel,.island-formation) .battle-controls.battle-roster-controls{left:5px;right:5px;grid-template-columns:minmax(0,1fr) auto auto;gap:4px}
+    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel,.island-formation):not(:has(> .round-plan)) .battle-controls.battle-roster-controls{bottom:5px}
+    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel,.island-formation) .battle-controls .battle-party-controls{grid-column:2}
+    .battle-layer:is(.spark-battle,.island-duel,.island-formation) .battle-controls>.companion-guide.in-battle{grid-column:3}
+    .battle-layer:is(.spark-battle,.island-duel,.island-formation) .companion-guide-toggle .companion-guide-preview{display:none}
+    .battle-layer.open-ring-mode:is(.spark-battle,.island-duel,.island-formation) .roster-near .combatant-status.is-self{width:116px;flex-basis:116px;padding:3px 5px}
+    .battle-layer:is(.spark-battle,.island-duel,.island-formation) .battle-hand-actions{gap:3px}
+    .battle-layer:is(.spark-battle,.island-duel,.island-formation) .battle-hand-actions :is(button,summary){min-width:44px;padding-inline:6px;font-size:12px}
     .battle-layer.open-ring-mode.island-duel .battle-heading{top:5px;left:8px;right:8px;min-height:0;flex-direction:row}
     .battle-layer.open-ring-mode.island-duel .tactical-intent-panel{top:100%;max-width:57vw}
     .battle-layer.open-ring-mode.island-duel .combatant-school{width:23px;height:23px;flex-basis:23px}
@@ -139,19 +139,20 @@
 
 /* Leave space for all three rows of cards and the enemy's next move. */
 @media(max-width:540px) and (max-height:680px) and (orientation:portrait){
-    .battle-layer.open-ring-mode.island-duel .battle-heading{top:6px;left:8px;right:8px;gap:3px}
+    .battle-layer.open-ring-mode:is(.island-duel,.rescue-battle,.spark-battle:has(> .round-plan)) .battle-heading{top:6px;left:8px;right:8px;gap:3px}
     .battle-layer.open-ring-mode.island-duel .tactical-intent-panel{font-size:12px;margin-top:2px;padding:3px 8px}
     .battle-layer.open-ring-mode.island-duel.angus-offer .puppet-tactics{padding-block:3px;row-gap:2px}
-    .battle-layer.open-ring-mode.island-duel .roster-far .combatant-status{padding:3px 5px}
-    .battle-layer.open-ring-mode.island-duel:not(.has-selected-card) .battle-controls{
-        left:5px;right:5px;bottom:5px;grid-template-columns:1fr auto;gap:4px;
+    .battle-layer.open-ring-mode:is(.island-duel,.rescue-battle,.spark-battle:has(> .round-plan)) .roster-far .combatant-status{padding:3px 5px}
+    .battle-layer.open-ring-mode:is(.island-duel,.rescue-battle,.spark-battle:has(> .round-plan)):not(.has-selected-card) .battle-controls{
+        left:5px;right:5px;grid-template-columns:1fr auto;gap:4px;
     }
-    .battle-layer.island-duel .battle-actions{grid-column:1/-1}
-    .battle-layer.island-duel .tactical-hand:not(.hand-focused):has(> :nth-child(7)) .card-select{height:clamp(44px,7.6dvh,49px)}
-    .battle-layer.island-duel .battle-hand-actions{flex-wrap:wrap;gap:3px;max-width:calc(100vw - 14px)}
-    .battle-layer.island-duel .battle-hand-actions :is(button,summary){min-width:44px;font-size:12px;white-space:normal;padding-inline:4px}
-    .battle-layer.island-duel .battle-controls>.companion-guide.in-battle{grid-column:2}
-    .battle-layer.island-duel .companion-guide-toggle .companion-guide-preview{display:none}
+    .battle-layer.open-ring-mode:is(.island-duel,.rescue-battle:not(:has(> .round-plan))):not(.has-selected-card) .battle-controls{bottom:5px}
+    .battle-layer:is(.island-duel,.rescue-battle,.spark-battle:has(> .round-plan)) .battle-actions{grid-column:1/-1}
+    .battle-layer:is(.island-duel,.rescue-battle,.spark-battle:has(> .round-plan)) .tactical-hand:not(.hand-focused):has(> :nth-child(7)) .card-select{height:clamp(44px,7.6dvh,49px)}
+    .battle-layer:is(.island-duel,.rescue-battle,.spark-battle:has(> .round-plan)) .battle-hand-actions{flex-wrap:wrap;gap:3px;max-width:calc(100vw - 14px)}
+    .battle-layer:is(.island-duel,.rescue-battle,.spark-battle:has(> .round-plan)) .battle-hand-actions :is(button,summary){min-width:44px;font-size:12px;white-space:normal;padding-inline:4px}
+    .battle-layer:is(.island-duel,.rescue-battle,.spark-battle:has(> .round-plan)) .battle-controls>.companion-guide.in-battle{grid-column:2}
+    .battle-layer:is(.island-duel,.rescue-battle,.spark-battle:has(> .round-plan)) .companion-guide-toggle .companion-guide-preview{display:none}
 }
 
 @media(min-width:481px) and (max-height:450px){
@@ -324,28 +325,28 @@
 .party-hits .hit-line b{color:#982d1b;font-variant-numeric:tabular-nums}
 .party-hits .hit-line .heal{color:#126440}
 
-/* The medic and the two small crabs are real targets. Keep the complete
+/* The medic, small crabs and tentacle are real targets. Keep the complete
    row clear above the chant and hand on short landscape screens. */
 @media (min-width:481px) and (max-height:450px) {
-    .battle-layer.open-ring-mode.crab-ring .battle-heading{top:4px;left:5px;right:5px;flex-direction:row;gap:4px;min-height:0}
-    .battle-layer.open-ring-mode.crab-ring .battle-heading>div:first-child{min-width:0;flex:1}
-    .battle-layer.open-ring-mode.crab-ring .battle-heading-actions{gap:3px;max-width:none;align-self:flex-start}
-    .battle-layer.open-ring-mode.crab-ring .roster-far{display:flex;flex-wrap:nowrap;gap:3px}
-    .battle-layer.open-ring-mode.crab-ring .roster-far .combatant-status{flex:1 1 0;min-width:0;max-width:160px;min-height:44px;padding:2px 4px}
+    .battle-layer.open-ring-mode.island-formation .battle-heading{top:4px;left:5px;right:5px;flex-direction:row;gap:4px;min-height:0}
+    .battle-layer.open-ring-mode.island-formation .battle-heading>div:first-child{min-width:0;flex:1}
+    .battle-layer.open-ring-mode.island-formation .battle-heading-actions{gap:3px;max-width:none;align-self:flex-start}
+    .battle-layer.open-ring-mode.island-formation .roster-far{display:flex;flex-wrap:nowrap;gap:3px}
+    .battle-layer.open-ring-mode.island-formation .roster-far .combatant-status{flex:1 1 0;min-width:0;max-width:160px;min-height:44px;padding:2px 4px}
     .battle-layer.open-ring-mode.crab-ring .roster-far .combatant-heading small{display:none!important}
-    .battle-layer.open-ring-mode.crab-ring .combatant-heading{margin-bottom:2px;gap:2px}
-    .battle-layer.open-ring-mode.crab-ring .combatant-school{width:20px;height:20px;flex-basis:20px}
-    .battle-layer.open-ring-mode.crab-ring .battle-hand:not(.hand-focused){--hand-width:clamp(48px,16dvh,72px);padding-block:2px;gap:5px}
-    .battle-layer.open-ring-mode.crab-ring .battle-active-buffs{margin-top:3px}
-    .battle-layer.open-ring-mode.crab-ring .tactical-intent-panel{top:42px;left:auto;right:0;transform:none;max-width:48vw;font-size:11px;line-height:1.14;padding:2px 5px}
-    .battle-layer.open-ring-mode.crab-ring .tactical-intent-details summary{padding:2px 0;line-height:1.15}
-    .battle-layer.open-ring-mode.crab-ring.has-selected-card .tactical-intent-panel{max-width:36vw}
-    .battle-layer.open-ring-mode.crab-ring .hand-focused .hand-card.selected .open-ring-chant-box{
+    .battle-layer.open-ring-mode.island-formation .combatant-heading{margin-bottom:2px;gap:2px}
+    .battle-layer.open-ring-mode.island-formation .combatant-school{width:20px;height:20px;flex-basis:20px}
+    .battle-layer.open-ring-mode.island-formation .battle-hand:not(.hand-focused){--hand-width:clamp(48px,16dvh,72px);padding-block:2px;gap:5px}
+    .battle-layer.open-ring-mode.island-formation .battle-active-buffs{margin-top:3px}
+    .battle-layer.open-ring-mode.island-formation .tactical-intent-panel{top:42px;left:auto;right:0;transform:none;max-width:48vw;font-size:11px;line-height:1.14;padding:2px 5px}
+    .battle-layer.open-ring-mode.island-formation .tactical-intent-details summary{padding:2px 0;line-height:1.15}
+    .battle-layer.open-ring-mode.island-formation.has-selected-card .tactical-intent-panel{max-width:36vw}
+    .battle-layer.open-ring-mode:is(.island-formation,.spark-battle) .hand-focused .hand-card.selected .open-ring-chant-box{
         position:absolute;right:calc(100% + 10px);bottom:6px;max-width:calc(50vw - 84px);
         box-sizing:border-box;flex-wrap:wrap;gap:4px;padding:5px 7px;border-radius:14px;
     }
-    .battle-layer.open-ring-mode.crab-ring .open-ring-chant-phrase{white-space:normal;text-align:center}
-    .battle-layer.open-ring-mode.crab-ring .cast-announcement.island-cue{
+    .battle-layer.open-ring-mode:is(.island-formation,.spark-battle) .open-ring-chant-phrase{white-space:normal;text-align:center}
+    .battle-layer.open-ring-mode.island-formation .cast-announcement.island-cue{
         left:6px;right:auto;transform:none;max-width:47vw;padding:4px 8px;box-sizing:border-box;
         border-radius:12px;white-space:normal;line-height:1.3;
     }
@@ -356,14 +357,14 @@
 }
 
 @media (min-height:451px){
-    .battle-layer.open-ring-mode.crab-ring .tactical-intent-panel{margin-top:var(--crab-cue-space,4px)}
+    .battle-layer.open-ring-mode.island-formation .tactical-intent-panel{margin-top:var(--formation-cue-space,4px)}
 }
 @media (orientation:portrait) and (max-width:540px){
-    .battle-layer.open-ring-mode.crab-ring .roster-far{display:flex;gap:3px;flex-wrap:nowrap}
-    .battle-layer.open-ring-mode.crab-ring .roster-far .combatant-status{min-width:0;flex:1 1 0;min-height:48px;padding:4px}
+    .battle-layer.open-ring-mode.island-formation .roster-far{display:flex;gap:3px;flex-wrap:nowrap}
+    .battle-layer.open-ring-mode.island-formation .roster-far .combatant-status{min-width:0;flex:1 1 0;min-height:48px;padding:4px}
     .battle-layer.open-ring-mode.crab-ring .roster-far .combatant-heading small{display:none!important}
-    .battle-layer.open-ring-mode.crab-ring .roster-far .combatant-school{width:20px;height:20px;flex-basis:20px}
-    .battle-layer.open-ring-mode.crab-ring .tactical-intent-panel{font-size:12px;padding:4px 7px}
+    .battle-layer.open-ring-mode.island-formation .roster-far .combatant-school{width:20px;height:20px;flex-basis:20px}
+    .battle-layer.open-ring-mode.island-formation .tactical-intent-panel{font-size:12px;padding:4px 7px}
 }
 
 /* In a short viewport the two rows above the cards already belong to
@@ -433,4 +434,189 @@
     .battle-layer.angus-offer .tactical-intent-panel:has(.trap-receipt) .tactical-counter-ready{
         margin:1px 0;font-size:inherit
     }
+}
+
+/* Leave room for reselect and the pet's translated advice, including a second line. */
+.battle-layer.open-ring-mode:is(.spark-battle,.rescue-battle) .battle-hand.hand-focused{
+    bottom:var(--rescue-footer,66px)!important;
+}
+@media(max-width:480px) and (max-height:680px){
+    .battle-layer.open-ring-mode:is(.spark-battle,.rescue-battle) .battle-hand.hand-focused .hand-card.selected .card-select{
+        width:clamp(72px,13dvh,92px);
+    }
+}
+/* Keep the two legal targets distinct even when the spoken hint is muted. */
+.battle-layer .combatant-status[data-rescue-aim]{
+    --aim-ink:#88451d;
+    border-color:var(--aim-ink);
+    outline-color:#ffdf9d;
+}
+.battle-layer .combatant-status[data-rescue-aim="strike"]{
+    --aim-ink:#145743;
+    background:linear-gradient(#f5ffda,#b9e0a8);
+    outline:3px solid #ffdc74;
+}
+.battle-layer .combatant-status[data-rescue-aim="risk"]{
+    --aim-ink:#963a2d;
+    background:linear-gradient(#fff4d6,#ffc495);
+}
+.battle-layer .combatant-status[data-rescue-aim] .combatant-heading strong{
+    white-space:normal;line-height:1.1;overflow-wrap:anywhere;
+}
+.battle-layer .combatant-status[data-rescue-aim] .combatant-heading small{
+    display:block;
+    background:var(--aim-ink);
+    color:#fff9e4;
+    border-radius:6px;
+    font-size:12px;
+    line-height:1.5;
+    font-weight:700;
+    padding:1px 5px;
+}
+.battle-layer .combatant-status[data-rescue-aim] .combatant-school{display:none}
+.battle-layer .combatant-status[data-rescue-aim] .combatant-heading{min-height:28px}
+.battle-layer .combatant-status[data-rescue-aim]:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-height:450px) and (min-width:481px){
+    .battle-layer .combatant-status[data-rescue-aim] .combatant-heading{min-height:23px;gap:2px}
+    .battle-layer.open-ring-mode.spark-battle .cast-announcement.rescue-warning{
+        left:6px;transform:none;max-width:calc(50vw - 68px);box-sizing:border-box;
+        border-radius:12px;white-space:normal;line-height:1.3;padding:4px 8px;
+    }
+    .battle-layer .combatant-status[data-rescue-aim] .combatant-heading strong{font-size:11px}
+    .battle-layer .combatant-status[data-rescue-aim] .combatant-heading small{font-size:11px;padding:1px 3px}
+}
+/* In portrait the completed call leaves a free column beside the HP buttons. */
+@media(min-width:320px) and (max-width:480px) and (min-height:451px){
+    .battle-layer.open-ring-mode.spark-battle .cast-announcement.rescue-warning{
+        top:62px!important;left:auto;right:10px;transform:none;
+        max-width:calc(100% - 222px);box-sizing:border-box;border-radius:12px;
+        white-space:normal;line-height:1.4;letter-spacing:0;padding:6px;
+    }
+}
+
+/* Keep the rescue call in the forecast on tall screens and beside it on
+   short ones. The hand stays below both, even with a two-line translation. */
+.tentacle-battle .roster-far .combatant-status:not([data-rescue-aim]) .combatant-heading small{display:none!important}
+.battle-layer.rescue-battle .field-mentor .field-actions button.primary{
+    max-width:10em;padding:5px 8px;white-space:normal;overflow-wrap:anywhere;
+}
+.rescue-battle .rescue-order>span{max-width:15em;min-width:0;overflow-wrap:anywhere}
+.rescue-battle .rescue-order button{flex:none}
+@media(min-height:451px){
+    .battle-layer.tentacle-battle .tactical-intent-panel .rescue-order{
+        position:static;transform:none;margin:3px auto 0;max-width:100%;box-sizing:border-box;
+    }
+}
+@media(min-width:481px) and (max-height:450px){
+    .battle-layer.open-ring-mode.tentacle-battle .tactical-intent-panel{top:calc(100% + 5px)}
+    .battle-layer.tentacle-battle .tactical-intent-panel .rescue-order{
+        top:0;left:auto;right:calc(100% + 10px);transform:none;max-width:47vw;
+        padding:3px 5px;box-sizing:border-box;font-size:12px;
+    }
+    .battle-layer.open-ring-mode.tentacle-battle .field-mentor{padding-block:3px}
+    .tentacle-battle .tactical-intent-sheet{left:auto;right:0;transform:none}
+    .rescue-battle .roster-far .combatant-effects{display:none}
+    .rescue-battle .roster-far .combatant-heading strong{white-space:normal;line-height:1.1}
+}
+
+@media(max-width:540px) and (max-height:680px) and (orientation:portrait){
+    .battle-layer.tentacle-battle .tactical-hand:not(.hand-focused):has(> .hand-card:nth-child(4)):not(:has(> .hand-card:nth-child(5))){
+        grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    }
+    .battle-layer.open-ring-mode.rescue-battle .battle-hand-actions{flex-wrap:nowrap}
+    .battle-layer.open-ring-mode.rescue-battle .battle-hand-actions button.secondary{
+        min-width:44px;padding:4px;font-size:12px;white-space:normal;
+    }
+    .tentacle-battle .tactical-hand-caption{padding-inline:2px;gap:2px;font-size:11px}
+    .tentacle-battle .tactical-hand-caption span{overflow-wrap:anywhere;white-space:normal}
+    .tentacle-battle .tactical-hand-caption b{flex:none}
+}
+
+@media(max-height:450px),(max-width:540px){
+    .spark-battle:has(> .round-plan) .roster-far .combatant-heading strong{white-space:normal;line-height:1.1}
+}
+
+/* During the second turn the same calls may already be available for
+   confirmation below. Keep the clue, and leave the cancellable row in place. */
+@media(max-height:450px),(max-width:540px) and (max-height:680px){
+    .spark-battle:has(> .round-plan) .roster-far .combatant-status:not([data-rescue-aim]) .combatant-heading small{display:none!important}
+    .tentacle-battle .planned-orders button{display:none}
+    .tentacle-battle .planned-orders>span{max-width:none}
+    .tentacle-battle .tactical-counter-ready{font-size:11px;line-height:1.15;margin:2px 0}
+    .battle-layer.open-ring-mode.rescue-battle .cast-announcement.island-cue{font-size:11px;line-height:1.25;padding:4px 7px}
+    .tentacle-battle .tactical-intent-row{line-height:1.18}
+}
+@media(min-width:481px) and (max-height:450px){
+    .battle-layer.open-ring-mode.spark-battle:has(> .round-plan) .battle-hand:not(.hand-focused){
+        --hand-width:clamp(44px,15dvh,72px);padding-block:2px;gap:5px;
+    }
+    .battle-layer.open-ring-mode.tentacle-battle:has(> .round-plan) .battle-hand:not(.hand-focused){
+        left:5px;right:auto;transform:none;width:48vw;padding-inline:0;
+        --hand-width:clamp(44px,15dvh,72px);
+    }
+    .battle-layer.open-ring-mode:is(.spark-battle,.rescue-battle):has(> .round-plan) .hand-focused .hand-card.selected .card-select{
+        width:clamp(60px,21dvh,98px);
+    }
+    /* A later break leaves a round plan at the bottom. Put the echo
+       preview beside the hand instead of covering the next enemy move. */
+    .battle-layer.open-ring-mode.tentacle-battle:has(> .round-plan):has(> .field-mentor) .battle-hand:not(.hand-focused){
+        left:auto;right:5px;
+    }
+    .battle-layer.open-ring-mode.tentacle-battle:has(> .round-plan) .field-mentor{
+        left:5px;transform:none;max-width:48vw;box-sizing:border-box;
+        flex-wrap:wrap;gap:4px;justify-content:center;
+    }
+    .tentacle-battle:has(> .round-plan) .field-tip{flex:1 0 calc(100% - 48px);font-size:12px;line-height:1.2}
+}
+
+/* In compact layouts the closed guide is just one grid cell. Its expanded
+   card needs the full footer until Close or Show me restores the controls. */
+@media(max-height:450px),(max-width:540px) and (max-height:680px){
+    .battle-layer.open-ring-mode:is(.rescue-battle,.spark-battle) .battle-controls>.companion-guide.in-battle.guide-expanded{
+        grid-column:1/-1;min-width:0;
+    }
+    .battle-layer.open-ring-mode:is(.rescue-battle,.spark-battle) .battle-controls:has(> .guide-expanded)>:not(.companion-guide){
+        display:none;
+    }
+}
+@media(min-width:481px) and (max-height:450px){
+    .battle-layer.open-ring-mode.spark-battle:has(> .round-plan):has(.guide-expanded) .hand-focused .hand-card.selected .card-select{
+        width:clamp(52px,18dvh,80px);
+    }
+    .battle-layer:is(.rescue-battle,.spark-battle) .battle-controls .companion-guide.in-battle .companion-guide-card{
+        grid-template-columns:28px minmax(0,1fr) auto;
+    }
+    .battle-layer:is(.rescue-battle,.spark-battle) .companion-guide.in-battle .companion-guide-card>button:not(.close-button){
+        grid-column:3;grid-row:1;
+    }
+}
+
+/* The nest has no forecast panel. Anchor its calls below the full HP row,
+   including when the header wraps underneath speed and retreat. */
+.battle-layer.guard-battle .battle-heading > .rescue-order{
+    top:calc(100% + 5px);max-width:100%;box-sizing:border-box;
+}
+.guard-battle .rescue-order>span{max-width:11em}
+:is(.guard-battle,.tide-battle) .field-actions button{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:481px) and (max-height:450px){
+    .battle-layer.open-ring-mode:is(.guard-battle,.tide-battle):has(> .field-mentor) .battle-hand:not(.hand-focused){
+        left:auto;right:5px;transform:none;width:48vw;padding-inline:0;
+    }
+    .battle-layer.open-ring-mode:is(.guard-battle,.tide-battle) .field-mentor{
+        left:5px;transform:none;max-width:48vw;box-sizing:border-box;gap:4px;padding:4px 6px;
+    }
+    :is(.guard-battle,.tide-battle) .field-mentor .field-actions{flex-wrap:wrap;max-width:38%}
+    :is(.guard-battle,.tide-battle) .field-mentor .field-actions button{min-height:36px;font-size:12px;padding:4px 6px}
+    .battle-layer.open-ring-mode:is(.guard-battle,.tide-battle):has(> .round-plan) .battle-hand:not(.hand-focused){
+        --hand-width:clamp(44px,15dvh,72px);
+    }
+}
+
+@media(max-height:450px){
+    .forest-ui .tide-battle .battle-result-content>.eyebrow{padding:3px 14px}
+    .forest-ui .tide-battle .battle-result-content>h2{margin:3px auto;font-size:18px}
+    .forest-ui .tide-battle .battle-result-content>p:not(.eyebrow){margin:2px 0;padding:3px 8px;line-height:1.3}
+    .forest-ui .tide-battle .battle-result-content>.field-note{color:#185844}
+    .tide-battle .party-hits summary{padding:6px 9px}
+    .tide-battle .party-hits[open] .hit-line b{flex:none}
 }

@@ -70,7 +70,11 @@ export function fieldMentorOffer(battle,targetId,key) {
         return target?{...help,target,card}:null;
     }
     if(bird){
-        const cue=bird.id==='call:rope'&&hero.hp>=hero.maxHp?
+        // Mark the borrowed sequence only. A normal copy can burn the same
+        // target on the same turn, even before or after the borrowed spell.
+        if(card.params?.dots)card.fieldCastTurn=battle.turn;
+        const escaping=battle.islandScene==='tide'&&battle.turn===1;
+        const cue=bird.id==='call:rope'&&hero.hp>=hero.maxHp&&!escaping?
             '这根绳能吸血。你满血了，可以等受伤再拉。':bird.cue;
         return targets[0]?{...bird,cue,target:targets[0],card}:null;
     }
@@ -110,30 +114,47 @@ function castBird(mentorId) {
     return mentorId === echoStrike.id ? echoStrike : birdTrick(mentorId);
 }
 
+function fromFieldCast(battle, event) {
+    const cast = battle.fieldCast;
+    const turn = event.type === 'dot' ? event.fieldCastTurn : event.turn;
+    return turn === cast.turn && event.card === cast.key && event.caster === battle.sides.near[0].id &&
+        event.label !== 'reflection' && event.sourceType !== 'reflection';
+}
+
 // The same card can be in the player's deck or cast by another actor.
 // Match the recorded loan even after the next decision or a replay.
 export function fieldSpellTitle(battle, event) {
     if (event?.wordCardText) return event.wordCardText;
     const cast = battle?.fieldCast;
-    if (!cast || !event || event.turn !== cast.turn || event.card !== cast.key ||
-        event.caster !== battle.sides.near[0].id || event.label === 'reflection' || event.sourceType === 'reflection') return null;
+    if (!cast || !event || !fromFieldCast(battle, event)) return null;
     const bird = castBird(cast.mentorId);
     if(battle.islandScene==='puppet')return puppetSpellTitle(cast);
     return bird?.key === cast.key ? bird.action : phoenixReplyTitle(cast);
 }
 
-export function fieldMentorResult(battle) {
+export function fieldMentorResult(battle, translate = source => source) {
     const cast = battle.fieldCast;
     if (!cast || battle.islandScene==='shadow') return null;
     const bird = castBird(cast.mentorId);
-    if (!cast.ok) return bird?'和'+bird.name+'的合击没打中。':'这次借招没能命中。下次也可以用自己的牌。';
-    const hero = battle.sides.near[0].id;
-    const events = battle.events.filter(e=>e.turn===cast.turn && e.caster===hero && e.card===cast.key);
+    if (!cast.ok) return bird?translate('和{bird}的合击没打中。').replace('{bird}',translate(bird.name)):'这次借招没能命中。下次也可以用自己的牌。';
+    const events = battle.events.filter(e=>fromFieldCast(battle,e));
     const hits = events.filter(e=>e.type==='damage' && e.amount>0);
     if(bird){
         const damage=hits.filter(e=>e.target===cast.targetId).reduce((sum,e)=>sum+e.amount,0);
-        return bird.name+'和你使出「'+bird.action+'」'+(damage?'，命中造成 '+damage+' 点伤害':'')+
-            (cast.healed>0?'，恢复 '+cast.healed+' 点生命':'')+'。';
+        const burns=events.filter(e=>e.type==='dot' && e.target===cast.targetId && e.amount>0);
+        if(burns.length){
+            const burned=burns.reduce((sum,e)=>sum+e.amount,0);
+            return translate('{bird}和你使出「{spell}」，直击 {damage}，灼烧 {count} 次共 {burn}，合计 {total} 点伤害。')
+                .replace('{bird}',translate(bird.name)).replace('{spell}',translate(bird.action))
+                .replace('{damage}',String(damage)).replace('{count}',String(burns.length))
+                .replace('{burn}',String(burned)).replace('{total}',String(damage+burned));
+        }
+        const line = damage
+            ? cast.healed>0 ? '{bird}和你使出「{spell}」，命中造成 {damage} 点伤害，恢复 {hp} 点生命。'
+                : '{bird}和你使出「{spell}」，命中造成 {damage} 点伤害。'
+            : cast.healed>0 ? '{bird}和你使出「{spell}」，恢复 {hp} 点生命。' : '{bird}和你使出「{spell}」。';
+        return translate(line).replace('{bird}',translate(bird.name)).replace('{spell}',translate(bird.action))
+            .replace('{damage}',String(damage)).replace('{hp}',String(cast.healed));
     }
     const healed = cast.healed>0 && events.some(e=>e.type==='heal');
     switch (battle.fieldEncounter) {

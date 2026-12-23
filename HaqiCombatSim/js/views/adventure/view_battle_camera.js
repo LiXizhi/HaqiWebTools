@@ -1,4 +1,5 @@
 import {projectBattlePoint,GROUND_ASPECT} from '../../battle_camera_core.js';
+import {compactReplyRect} from '../../battle_viewport_core.js';
 import {battlePointerAngle} from '../../battle_pointer_core.js';
 
 // The enemy HP bar moves below the controls on narrow screens. Read its
@@ -24,6 +25,21 @@ export function ringBubbleHeader(canvas,scale) {
         right:Math.max(0,...bars.map(r=>r.right-box.left))/scale,
         bottom:Math.max(0,...bars.map(r=>r.bottom-box.top))/scale,
         controls:controls?(controls.bottom-box.top)/scale:0};
+    // The forecast and rescue call may fill the space below the HP bars
+    // even before selecting a card. The HUD observer invalidates this snapshot.
+    const avoidForecast = root.classList?.contains('rescue-battle') && !root.classList.contains('battle-playing');
+    const avoidWarning = root.classList?.contains('spark-battle') && root.classList.contains('has-selected-card');
+    if(avoidForecast || avoidWarning){
+        const blocked=root.battleSpeechObstacles.map(node=>node.getBoundingClientRect())
+            .filter(r=>r.width&&r.height).map(r=>({x:(r.left-box.left)/scale,y:(r.top-box.top)/scale,
+                width:r.width/scale,height:r.height/scale}));
+        const bounds={width:box.width/scale,height:box.height/scale};
+        canvas.ringHeader.place=({x,y,w,h,below})=>{
+            if(!blocked.some(r=>x+w+4>r.x&&x<r.x+r.width+4&&y+h+4>r.y&&y<r.y+r.height+4))return {left:x,top:y,below};
+            const fit=compactReplyRect({x:x+w/2,y:y+h},{width:w,height:h},bounds,blocked);
+            return fit&&{left:fit.x,top:fit.y,below};
+        };
+    }
     return canvas.ringHeader;
 }
 

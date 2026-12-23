@@ -1,6 +1,6 @@
 import { SCHOOL_NAMES } from '../../adventure_core.js';
 import { firstJourneyPresentation } from '../../first_journey_core.js';
-import {rescueOrderBar} from './view_firebird_orders.js';
+import {rescueOrderBar,rescueTargetPicker} from './view_firebird_orders.js';
 import { isTacticalPreparation } from './view_battle_presentation.js';
 import { COLORS } from '../../adventure/renderer/primitives.js';
 import { describeCard } from '../../card_description_core.js';
@@ -36,7 +36,7 @@ import { createOpenRingCommandPopover } from './view_open_ring.js';
 import {mountRoundPlan} from './view_round_plan.js';
 import {crabStrikePrompt, fieldMentorPrompt, showTrapComparison} from './view_field_mentor.js';
 import {birdCourier} from '../../firebird_story_core.js';
-import {islandCue,islandReturnQuest} from '../../firebird_encounter_core.js';
+import {islandCue,islandReturnQuest,isIslandGuard} from '../../firebird_encounter_core.js';
 import {fieldMentorOffer,fieldMentorResult,fieldSpellTitle} from '../../field_mentor_core.js';
 import { el, button, icon, badge, spellFace } from './primitives.js';
 
@@ -90,8 +90,18 @@ function renderBattleContent(root, model, cb) {
     root.className = `battle-layer visible${animating ? ' battle-playing' : ''}${battle.openWorldRing ? ' open-ring-mode' : ''}`;
     root.classList.toggle('shadow-trial',battle.islandScene==='shadow');
     const crabRing=battle.islandScene==='claw'||battle.islandScene==='swarm';
+    const tentacle = battle.islandScene === 'tentacle';
+    const guard = isIslandGuard(battle.islandScene);
+    const tide = battle.islandScene === 'tide';
+    const rescueBattle = guard || tentacle || tide;
+    root.classList.toggle('tide-battle',tide);
+    root.classList.toggle('guard-battle',guard);
+    root.classList.toggle('rescue-battle',rescueBattle);
     root.classList.toggle('crab-ring',crabRing);
-    root.classList.toggle('spark-battle',battle.islandScene==='chief'||battle.islandScene==='spell');
+    root.classList.toggle('tentacle-battle',tentacle);
+    root.classList.toggle('island-formation',crabRing || rescueBattle);
+    const sparkBattle = battle.islandScene === 'chief' || battle.islandScene === 'spell';
+    root.classList.toggle('spark-battle', sparkBattle);
     root.classList.toggle('island-duel', save.zone === 'fire' && battle.tacticalEncounter?.id === 'elite' && battle.sides.far.length === 1);
     const soundIcon = icon('sound');
     // The storybook atlas has no sound frame; keep the small speaker SVG.
@@ -197,7 +207,6 @@ function renderBattleContent(root, model, cb) {
     const canvas = retainedCanvas || el('canvas', 'battle-canvas');
     canvas.id = 'battle-canvas';
     canvas.setAttribute('aria-label', tr('战斗法阵，点击敌人或自己选择目标'));
-    bindBattleTargeting(canvas, cb.target);
 
     const handVm = buildBattleHandViewModel({ battle, hero, selected, discarded, assets });
     const blockedMessage = handVm.blockedFeedback ? fill(handVm.blockedFeedback.key, handVm.blockedFeedback.vars).text : '';
@@ -258,8 +267,13 @@ function renderBattleContent(root, model, cb) {
         setText(status, (turnGuidance || huntGuidance).text);
         status.classList.add('opening-turn-guidance');
     }
-    const clue=!animating&&!selected&&!model.localDuo&&(!mentor||battle.islandScene==='tide')&&islandCue(battle);
-    if(clue){
+    const clue=!animating&&!selected&&!model.localDuo&&(!mentor||tide)&&islandCue(battle);
+    // Use the call bar itself for the clue when a companion can respond.
+    const rescueOrders = !animating && !selected && !battle.finished && !model.localDuo && !model.localBattlePane && model.openRingUi?.rescue;
+    const plannedOrders = rescueBattle && plan && rescueOrders && rescueOrders.orders.every(id => model.openRingUi.plans.includes(id));
+    const showOrders = rescueOrders && !(guard && plannedOrders);
+    const orderClue = rescueBattle && showOrders && clue;
+    if (clue && !orderClue) {
         setText(status,clue);
         status.classList.add('opening-turn-guidance','island-cue');
     }
@@ -422,8 +436,8 @@ function renderBattleContent(root, model, cb) {
                     `open-ring-chant-box${isGolden ? ' is-enchanted' : ''}`,
                     el('span', 'open-ring-chant-phrase', chant.text),
                     isGolden
-                        ? el('span', 'open-ring-chant-done', `闪金 +${boostPct}%`)
-                        : button(`念咒 +${boostPct}%`, () => cb.openRingEnchant?.(h.seq, h.key), 'primary small open-ring-chant-btn'),
+                        ? el('span', 'open-ring-chant-done', fill('闪金 +{boost}%',{boost:boostPct}).text)
+                        : button(fill('念咒 +{boost}%',{boost:boostPct}).text, () => cb.openRingEnchant?.(h.seq, h.key), 'primary small open-ring-chant-btn'),
                 );
                 if (chant.hint) chantBox.title = chant.hint;
             }
@@ -531,13 +545,15 @@ function renderBattleContent(root, model, cb) {
         targetHint,
         heroId: hero.id,
         canTarget: unit => !animating && !battle.finished && canPlay && legalTargets.includes(unit),
-        target: cb.target,
+        target: id => pickTarget(id),
         el,
         button,
         schoolNames: SCHOOL_NAMES,
         colors: COLORS,
     };
     const foes = createBattleRoster(battle, 'far', rosterOptions);
+    const pickTarget = rescueTargetPicker(model, handVm, foes.entries, status, cb.target);
+    bindBattleTargeting(canvas, pickTarget);
     if (battle.fieldEncounter && battle.sides.far.length>1) foes.roster.classList.add('field-formation');
     const allies = createBattleRoster(battle, 'near', rosterOptions);
     root.battleStatusEntries = [...foes.entries, ...allies.entries];
@@ -671,9 +687,13 @@ function renderBattleContent(root, model, cb) {
         notice.setAttribute('aria-label', [intentText.label, intentGuide && tr(intentGuide.text), intentText.next].filter(Boolean).join(' '));
         top.append(notice);
     }
-    if(!animating&&!selected&&!battle.finished&&!model.localDuo&&!model.localBattlePane&&model.openRingUi?.rescue){
-        const anchor=top.querySelector('.tactical-intent-panel')||top;
-        anchor.append(rescueOrderBar(model.openRingUi,cb));
+    if (showOrders) {
+        const anchor = top.querySelector('.tactical-intent-panel') || top;
+        const bar = rescueOrderBar(model.openRingUi, cb, orderClue);
+        if (plannedOrders) {
+            bar.classList.add('planned-orders');
+        }
+        anchor.append(bar);
     }
     // Speech must leave the round controls and targeting surface usable.
     // Intent panels extend below the heading. Reserve their actual rectangles
@@ -682,10 +702,19 @@ function renderBattleContent(root, model, cb) {
     if (plan) intentPanels.push(plan);
     root.battleHintObstacles.push(...intentPanels);
     root.squadReply = null;
-    root.squadObstacles = [...root.battleStatusEntries.map(entry=>entry.node),activeBuffBar,top.querySelector('.battle-heading-actions'),hand,bottom,mentor,status];
+    // A short landscape hand can span the whole viewport with empty
+    // space on both sides. Keep those corners available for a reply.
+    const handObstacles = rescueBattle && !selected ? Array.from(hand.querySelectorAll('.card-select')) : [hand];
+    root.squadObstacles = [...root.battleStatusEntries.map(entry=>entry.node),activeBuffBar,top.querySelector('.battle-heading-actions'),...handObstacles,bottom,mentor,status];
     root.battleSpeechObstacles = training
         ? [foes.roster, top.querySelector('.battle-heading-actions'), ...intentPanels, hand, bottom, mentor].filter(Boolean)
         : intentPanels;
+    if ((sparkBattle || rescueBattle) && !animating) {
+        const chant = hand.querySelector('.open-ring-chant-box');
+        root.battleSpeechObstacles.push(...foes.entries.map(row => row.node), top.querySelector('.battle-heading-actions'), status, ...handObstacles, bottom);
+        if (mentor) root.battleSpeechObstacles.push(mentor);
+        if (chant) root.battleSpeechObstacles.push(chant);
+    }
     if (!battle.tacticsField && !model.aiHintsMuted && !mentor) renderCompanionGuide(root, model, cb, { battle: true, state: guideState });
     attachStatusTooltips(root, canvas);
     root.oncontextmenu = e => {
@@ -707,14 +736,16 @@ function renderBattleContent(root, model, cb) {
                   play: seq => cb.swipePlay(visibleHand.find(h => h.seq === seq)),
                   discard: petCardsOpen || runeCardsOpen || animating || battle.finished ? null : cb.discard,
               });
-    const crabIntent = crabRing && clue && top.querySelector('.tactical-intent-panel');
+    const formationIntent = (crabRing || tentacle) && clue && !orderClue && top.querySelector('.tactical-intent-panel');
     const layout = () => {
-        if (crabIntent) crabIntent.style.setProperty('--crab-cue-space', (status.offsetHeight+12)+'px');
+        if (formationIntent) formationIntent.style.setProperty('--formation-cue-space', (status.offsetHeight+12)+'px');
         if (plan) root.style.setProperty('--plan-height', (plan.offsetHeight+12)+'px');
         const footer = bottom.offsetHeight + (parseFloat(getComputedStyle(bottom).bottom) || 0) + 12;
         if (!selected) hand.style.bottom = `${footer}px`;
+        else if (sparkBattle || rescueBattle) hand.style.setProperty('--rescue-footer', `${footer}px`);
+        if (rescueBattle || (sparkBattle && selected)) canvas.ringHeader = null;
         if (mentor) {
-            const besideHand = root.classList.contains('angus-offer') && matchMedia('(min-width:481px) and (max-height:450px)').matches;
+            const besideHand = (root.classList.contains('angus-offer') || guard || tide || (tentacle && plan)) && matchMedia('(min-width:481px) and (max-height:450px)').matches;
             mentor.style.bottom = (besideHand ? footer : footer + hand.offsetHeight + 3) + 'px';
         }
         // The hand is hidden during open-ring playback. Use that space for
@@ -824,9 +855,13 @@ function renderBattleContent(root, model, cb) {
             actions,
         );
         root.append(result);
-        const fieldNote = fieldMentorResult(battle);
+        const fieldNote = fieldMentorResult(battle, tr);
         if(battle.islandResult)result.insertBefore(el('p','team-receipt island-receipt',battle.islandResult),result.lastChild);
-        if (fieldNote) result.insertBefore(el('p','team-receipt field-note',fieldNote), result.lastChild);
+        if (fieldNote) {
+            // Keep the combo visible above the expandable hit list on short screens.
+            const before = tide && result.querySelector('.party-hits');
+            result.insertBefore(el('p','team-receipt field-note',fieldNote), before || result.lastChild);
+        }
         if(resultVm.huntFeedback){
             const {title,body,steps,footnote}=resultVm.huntFeedback;
             result.insertBefore(guidanceCard({eyebrow:'余烬讨伐',title,body,steps,footnote}),result.lastChild);
@@ -907,7 +942,7 @@ function renderBattleContent(root, model, cb) {
         if (model.aiReview) {
             const review = model.aiReview;
             // The rescue has a specific outcome even when an ally landed the final hit.
-            if (!battle.chiefFreed) result.querySelector('h2').textContent = review.presentation.headline;
+            if (!battle.chiefFreed) setText(result.querySelector('h2'), review.presentation.headline);
             const notes = defeatReviewNotes(review, battle.winner);
             if (notes.length) {
                 const details = el('details', '', el('summary', '', '查看复盘'), ...notes.map(note => el('p', '', note)));

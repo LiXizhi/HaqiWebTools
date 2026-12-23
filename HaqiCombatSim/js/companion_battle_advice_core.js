@@ -8,7 +8,7 @@ import {dungeonEnemyIntentInfo} from './dungeon_tactics_core.js';
 import {tacticalEnemyIntents} from './tactical_encounter_core.js';
 import {canCast,isAlive,selectableCards} from './combat_unit_core.js';
 import {runeCardsInHand} from './combat_pve_core.js';
-import {castBlockedMessage} from './adventure_cast_feedback_core.js';
+import {castBlockedFeedback} from './adventure_cast_feedback_core.js';
 import {attackTacticEffects,cardTacticAdvice} from './battle_tactics_core.js';
 
 function currentIntent(battle){
@@ -19,24 +19,39 @@ function currentIntent(battle){
  return row?{...row,kind:({buff:'charge',shield:'guard'})[row.kind]||row.kind}:openingEnemyIntentInfo(battle)||dungeonEnemyIntentInfo(battle);
 }
 
+// The guide and the two HP buttons must point at the same legal target.
+export function rescueAttackAdvice(battle,card,targets){
+ if(battle.finished||!['chief','spell','tentacle'].includes(battle.islandScene)||!card||!isAttackCard(card))return null;
+ if(battle.islandScene==='tentacle'){
+  const [,tentacle]=battle.sides.far;
+  if(!tentacle||!isAlive(tentacle)||!targets.includes(tentacle))return null;
+  const area=isAreaCard(card);
+  const text=area?'群攻也能打到触手。点触手出招。':'先打「缠人的触手」，再和小啾引雷！';
+  return {text,suggestedTargetId:tentacle.id,area,blocked:false,practice:false};
+ }
+ const [bird,spark]=battle.sides.far;
+ if(!spark?.template?.controlSpark||!targets.includes(bird)||!targets.includes(spark))return null;
+ if(isAreaCard(card))return {text:'群攻也会打到火鸟。想救它，可以换单攻。',blocked:false,practice:false,reconsider:true};
+ const shielded=sparkShielded(spark);
+ const text=shielded?'点「控心火种」破盾，留大招救首领。':battle.islandScene==='chief'
+  ?'点「控心火种」，让首领醒过来！':'点左上角的「控心火种」，先打掉它！';
+ return {text,shielded,suggestedTargetId:spark.id,blocked:false,practice:false};
+}
+
 const handRows=battle=>[...selectableCards(battle.sides.near[0]),...runeCardsInHand(battle)];
 export function companionSelectedAdvice(battle,selected,discarded=[]){
  const hero=battle.sides.near[0],card=battle.resolved.cards[selected?.key];
  if(hero.stunned||!isAlive(hero))return {text:hero.stunned?'被眩晕了，先跳过这回合。':'先跳过，让伙伴继续战斗。',blocked:true,practice:false,wait:true};
  const unavailable=!selected||discarded.includes(selected.seq)||!handRows(battle).some(h=>h.seq===selected.seq&&h.key===selected.key);
- const blocked=unavailable?'这张牌已经不在手里，重新选一张吧。':castBlockedMessage(hero,card,battle.resolved);
- if(blocked)return {text:blocked,blocked:true,practice:false};
+ if(unavailable)return {text:'这张牌已经不在手里，重新选一张吧。',blocked:true,practice:false};
+ const blocked=castBlockedFeedback(hero,card,battle.resolved);
+ if(blocked)return {text:blocked.message,textKey:blocked.key,vars:blocked.vars,blocked:true,practice:false};
  const targets=validTargets(battle,hero,card);
  if(!targets.length)return {text:'这张牌暂时没有可选目标，换一张吧。',blocked:true,practice:false};
  if(battle.islandScene&&isAttackCard(card)){
-  const helper=battle.sides.far[1];
   const scene=battle.islandScene;
-  if(chiefSpark(battle)&&targets.includes(helper)){
-   if(isAreaCard(card))return {text:'群攻也会打到首领。想救它，可以换单攻。',blocked:false,practice:false,reconsider:true};
-   return {text:sparkShielded(helper)?'点「控心火种」破盾，留大招救首领。':'点「控心火种」，让首领醒过来！',targetId:helper.id,blocked:false,practice:false};
-  }
-  if((scene==='spell'||scene==='tentacle')&&helper&&isAlive(helper)&&targets.includes(helper))
-   return {text:'点左上角的「'+helper.name+'」，先打掉它！',targetId:helper.id,blocked:false,practice:false};
+  const rescue=rescueAttackAdvice(battle,card,targets);
+  if(rescue)return rescue;
   if(scene==='shell'&&battle.turn===1&&Number(card.pipcost)>1)
    return {text:'这张会被挡住。低费攻击能敲出裂缝。',blocked:false,practice:false};
  }
@@ -93,7 +108,11 @@ export function companionBattleAdvice(battle,visibleSeqs,names={}){
     suggest('也能在宠物卡里找找低费攻击。');
   }
   if(scene==='chase'&&battle.turn===1)return trap?suggest('用「'+name(trap)+'」拦住它。',[trap]):suggest('先让伙伴打破它的保护。');
-  if((scene==='spell'||scene==='tentacle')&&helper&&isAlive(helper))return suggest('选攻击牌，再点左上角的「'+helper.name+'」。',attacks,helper);
+  if(scene==='tentacle'&&helper&&isAlive(helper)){
+   const hits=attacks.filter(h=>validTargets(battle,hero,h.card).includes(helper));
+   if(hits.length)return suggest('选攻击牌，先打「缠人的触手」。',hits,helper);
+  }
+  if(scene==='spell'&&helper&&isAlive(helper))return suggest('选攻击牌，再点左上角的「'+helper.name+'」。',attacks,helper);
   if(crabProtectsMedic(battle))return suggest('先瞄准前排烈火蟹，别浪费攻击打医师的盾。',attacks);
   if(battle.turn===1&&['swarm','nest','ice','tide'].includes(scene))return suggest(
    scene==='swarm'?'借群攻，一次打中三只。':scene==='tide'?'跟小鸟合击，躲开潮水。':'先借护盾，再打弱点。');

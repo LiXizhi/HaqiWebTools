@@ -2,7 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as A from '../js/adventure_core.js';
+import {makeSocialSnapshot} from '../js/adventure_social_core.js';
+import {buildRingAllySpec} from '../js/open_ring_core.js';
+import {rescueOrders} from '../js/firebird_orders_core.js';
 import {addPet} from '../js/adventure_pets_core.js';
+import {parseLocaleFile} from '../js/locale_core.js';
+import {tacticsReportLines} from '../js/battle_tactics_journal_core.js';
 import {firebirdLines} from '../js/firebird_story_core.js';
 import {sparkProtected} from '../js/adventure/renderer/control_spark.js';
 import {noteCatalogKills,catalogObjectiveLabel} from '../js/adventure_catalog_quests_core.js';
@@ -25,9 +30,10 @@ const q=c.catalogQuests.byId;
 const arena=i=>'island:fire:arena:FlamingPhoenixIsland.Arenas_Mobs:'+i;
 import {cardsInHand} from '../js/combat_unit_deck_core.js';
 import {afterIslandSpell,islandReturnQuest,islandCue,islandObjective} from '../js/firebird_encounter_core.js';
-import {companionBattleAdvice} from '../js/companion_battle_advice_core.js';
-function arrive(ring,id,progress={},route,traits){
- const s=A.createAdventure(c,{seed:21,school:'fire',starter:'dragon_green'});
+import {rescueTargetPicker} from '../js/views/adventure/view_firebird_orders.js';
+import {companionBattleAdvice,companionSelectedAdvice} from '../js/companion_battle_advice_core.js';
+function arrive(ring,id,progress={},route,traits,{seed=21,access}={}){
+ const s=A.createAdventure(c,{seed,school:'fire',starter:'dragon_green'});
  Object.assign(s,{zone:'fire',xp:c.progression.xpThresholds[13],graduated:true,openingJourney:{version:1,phase:'done'}});
  A.syncProgression(s,c);
  for(const chapter of c.quests){
@@ -41,7 +47,7 @@ function arrive(ring,id,progress={},route,traits){
   const mob=c.encounters.find(e=>e.id===arena(ring)).monsterIds[0];
   s.petTraitEncounters={[arena(ring)]:{seed:35,byMonster:{[mob+':0']:traits}}};
  }
- const {checkpoint}=A.beginEncounter(s,c,arena(ring));
+ const {checkpoint}=A.beginEncounter(s,c,arena(ring),access);
  return {s,p:checkpoint,b:restorePveBattle(dataset,c,checkpoint)};
 }
 const scenes=[[31,62102,'shell'],[0,62103,'chase'],[19,62105,'spell'],[23,62106,'claw'],[16,62107,'swarm'],[3,62108,'ice'],[8,62112,'nest',{first:'tracks',phase:'guard',safe:0,methods:[]}],[21,62112,'tentacle',{first:'call',phase:'guard',safe:0,methods:[]}],[20,62113,'tide',{first:'tracks',phase:'done',safe:2,methods:['rope','guide']}],[28,62126,'chief'],[12,62119,'snow'],[7,62122,'wings'],[10,62124,'puppet']];
@@ -71,6 +77,7 @@ test('only an active story ring gets extra seats, the same save replays, and leg
   }
   const older=structuredClone(s);
   delete older.pendingEncounter.islandScene;
+  delete older.pendingEncounter.islandGuardVersion;
   const before=restorePveBattle(dataset,c,A.parseSave(JSON.stringify(older),c).pendingEncounter);
   assert.equal(before.sides.far.length,1);
   assert.equal(before.islandScene,undefined);
@@ -768,4 +775,268 @@ test('only a full applicable ward blocks a single shot, including prism order',(
  medic.wards=[{id:951},{id:952}];
  assert.equal(avoidBlockedAttack(b,unit,pick).targetId,crab.id);
  assert.deepEqual(medic.wards,[{id:951},{id:952}]);
+});
+
+for(const [ring,id] of [[28,62126],[19,62105]])test('rescue '+id+' points at the spark and lets a mistaken tap be corrected without casting',()=>{
+ const game=arrive(ring,id),{b}=game;
+ const [leader,spark]=b.sides.far,selected=cardsInHand(b.sides.near[0])[0];
+ const advice=companionSelectedAdvice(b,selected);
+ assert.equal(advice.suggestedTargetId,spark.id);
+ const labels=[{},{}],calls=[];
+ const rows=b.sides.far.map((unit,i)=>({unit,node:{dataset:{},querySelector:()=>labels[i]}}));
+ const status={isConnected:true,classList:{add(){}}};
+ const model={battle:b,selected};
+ const hand={canPlay:true,legalTargets:[leader,spark]};
+ const send=id=>calls.push(id);
+ const bind=()=>rescueTargetPicker(model,hand,rows,status,send);
+ const before=JSON.stringify(b.events);
+ const pick=bind();
+ assert.deepEqual(labels.map(l=>l.textContent),['别误伤',ring===28?'先破盾':'打火种']);
+ pick(leader.id);
+ assert.deepEqual(calls,[]);
+ assert.equal(labels[0].textContent,'再点攻击');
+ assert.match(status.textContent,/火种/);
+ pick(spark.id);
+ assert.deepEqual(calls,[spark.id]);
+ const again=bind();
+ again(leader.id);
+ assert.deepEqual(calls,[spark.id]);
+ again(leader.id);
+ assert.deepEqual(calls,[spark.id,leader.id]);
+ status.isConnected=false;
+ again(leader.id);
+ assert.equal(calls.length,2);
+ assert.equal(JSON.stringify(b.events),before);
+ if(ring===28){
+  oneRound(game,0,1);
+  model.selected=cardsInHand(b.sides.near[0])[0];
+  bind();
+  assert.equal(labels[1].textContent,'打火种');
+ }
+});
+
+test('rescue hints require two live legal choices, warn about area damage and never redirect it',()=>{
+ const {b}=arrive(28,62126),selected=cardsInHand(b.sides.near[0])[0];
+ const [leader,spark]=b.sides.far;
+ const model={battle:b,selected},hand={canPlay:true,legalTargets:[leader,spark]};
+ const rows=b.sides.far.map(unit=>({unit,node:{dataset:{},querySelector:()=>({})}}));
+ const calls=[],send=id=>calls.push(id);
+ const bind=(m=model,h=hand)=>rescueTargetPicker(m,h,rows,{isConnected:true},send);
+ for(const patch of [{animating:true},{selected:null},{localDuo:true},{openRingUi:{humanPilot:true}},
+   {battle:{...b,finished:true}},{battle:{...b,islandScene:'claw'}},{selected:{key:'Ice_GlobalShield'}}])
+   assert.equal(bind({...model,...patch}),send);
+ for(const patch of [{canPlay:false},{legalTargets:[spark]},{legalTargets:[leader]}])
+   assert.equal(bind(model,{...hand,...patch}),send);
+ const area=bind({...model,selected:{key:'Fire_AreaAttackWithDOT_Level4'}});
+ assert.deepEqual(rows.map(r=>r.hint),['群攻误伤','群攻误伤']);
+ area(spark.id);
+ assert.deepEqual(calls,[spark.id]);
+});
+
+test('the tentacle call, selected attack and HP badge agree without redirecting a player tap',()=>{
+ const game=arrive(21,62112,{},scenes.find(row=>row[2]==='tentacle')[3]);
+ const {b}=game,[guard,tentacle]=b.sides.far,hero=b.sides.near[0],hand=cardsInHand(hero);
+ const selected=hand[1],calls=[],send=id=>calls.push(id);
+ const rows=b.sides.far.map(unit=>({unit,node:{dataset:{},querySelector:()=>({})}}));
+ const bind=(card,legalTargets=b.sides.far,canPlay=true)=>rescueTargetPicker(
+  {battle:b,selected:card},{canPlay,legalTargets},rows,{},send);
+ const guide=companionBattleAdvice(b,hand.map(h=>h.seq));
+ assert.equal(guide.targetId,tentacle.id);
+ assert.ok(guide.seqs.includes(selected.seq));
+ assert.equal(companionSelectedAdvice(b,selected).suggestedTargetId,tentacle.id);
+ assert.equal(companionSelectedAdvice(b,selected,[selected.seq]).blocked,true);
+ for(const pick of [bind(selected,[guard]),bind(selected,b.sides.far,false),
+   bind({key:'Ice_GlobalShield'}),bind({key:'Fire_AreaAttackWithDOT_Level4'})])assert.equal(pick,send);
+ assert.ok(rows.every(row=>!row.hint));
+ const pick=bind(selected);
+ assert.equal(rows[1].hint,'先打它');
+ assert.equal(rows[1].node.dataset.rescueAim,'strike');
+ assert.equal(rows[0].hint,undefined);
+ pick(guard.id);
+ assert.deepEqual(calls,[guard.id]);
+ oneRound(game,1,1);
+ assert.equal(fieldMentorOffer(b)?.target,guard);
+ const next=cardsInHand(hero)[0];
+ assert.notEqual(companionSelectedAdvice(b,next).suggestedTargetId,tentacle.id);
+ delete rows[1].hint;
+ bind(next,[guard]);
+ assert.equal(rows[1].hint,undefined);
+});
+
+test('the translated echo reports only this cast, never turns a miss into a hit and keeps the trap count',()=>{
+ const {b}=arrive(21,62112,{},scenes.find(row=>row[2]==='tentacle')[3]);
+ const [guard,tentacle]=b.sides.far;
+ const key='Storm_SingleAttack_Level3';
+ b.fieldCast={mentorId:'rescue:echo',turn:2,targetId:guard.id,key,ok:true};
+ const hit={type:'damage',caster:b.sides.near[0].id,card:key,turn:2,target:guard.id,amount:398};
+ b.events=[hit,{...hit,turn:1},{...hit,target:tentacle.id},{...hit,caster:'ally'}];
+ assert.equal(fieldMentorResult(b),'小啾和你使出「回声引雷」，命中造成 398 点伤害。');
+ for(const lang of ['en','ja','ko']){
+  const table=parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+lang+'.txt',import.meta.url),'utf8'));
+  const tr=key=>table[key]||key;
+  const note=fieldMentorResult(b,tr);
+  assert.ok(note.includes(table['小啾'])&&note.includes(table['回声引雷'])&&note.includes('398'));
+  assert.doesNotMatch(note,/[{}]|命中造成/);
+  assert.equal(fieldMentorResult({...b,fieldCast:{...b.fieldCast,ok:false}},tr),
+   table['和{bird}的合击没打中。'].replace('{bird}',table['小啾']));
+  assert.deepEqual(tacticsReportLines({trap:2},tr),[table['陷阱生效 {count} 次'].replace('{count}','2')]);
+ }
+});
+
+function guardParty(ring=8){
+ const route=ring===8?{first:'call',phase:'guard',safe:1,methods:['guide']}:undefined;
+ const unit={id:'comp:green',name:'青芽',school:'ice',level:12,isBot:true,stats:{},
+  deck:[{key:'Ice_GlobalShield',count:2},{key:'Ice_SingleAttack_Level0_70',count:2}]};
+ const ally=buildRingAllySpec({...unit,snapshot:makeSocialSnapshot(unit,dataset)},dataset,{id:'ring_ambient_1',slot:2});
+ const encounterId=arena(ring);
+ const access={openRingAllies:[ally],openRingAnchor:{x:100,y:100,encounterId}};
+ return arrive(ring,ring===8?62112:62108,{},route,undefined,{seed:8,access});
+}
+
+test('A teammate can guard the nest or the ice pop while the hero attacks, including after reload',()=>{
+ for(const ring of [8,3]){
+  const {s,b}=guardParty(ring);
+  const [hero,ally]=b.sides.near,[foe]=b.sides.far;
+  const {seq,key}=cardsInHand(hero)[0];
+  if(ring===8){
+   const prompt=rescueOrders(s,b);
+   assert.ok(prompt.orders.includes('shield'));
+   assert.equal(prompt.canGuard,true);
+  }
+  playPveRound(b,{seq,key,targetId:foe.id,aiVersion:1,squadIntent:{intent:'shield'}});
+  assert.equal(b.lastDecision.aiPicks[ally.id].key,'Ice_GlobalShield');
+  assert.ok(b.events.some(e=>e.type==='ward'&&e.caster===ally.id&&e.target===hero.id));
+  assert.ok(b.events.some(e=>e.type==='pass'&&e.caster===foe.id&&e.reason==='stunned'));
+  assert.equal(hero.hp,hero.maxHp);
+  assert.match(islandCue(b),ring===8?/伙伴.*撞晕/:/伙伴.*冻住/);
+  A.recordDecision(s,b.lastDecision,b);
+  const replay=restorePveBattle(dataset,c,A.parseSave(JSON.stringify(s),c).pendingEncounter);
+  assert.deepEqual(replay.events,b.events);
+  assert.equal(replay.islandResult,b.islandResult);
+  assert.deepEqual(replay.sides.far[0].wards,foe.wards);
+ }
+});
+
+test('A second shield does not grant another opening, and the first guard keeps credit',()=>{
+ const {b}=guardParty();
+ const [hero,ally]=b.sides.near,[foe]=b.sides.far;
+ const loan=fieldMentorOffer(b);
+ const {key,seq}=cardsInHand(ally).find(h=>h.key==='Ice_GlobalShield');
+ playPveRound(b,{mentorId:loan.id,key:loan.key,targetId:loan.target.id,aiVersion:1,
+  aiPicks:{[ally.id]:{key,seq,targetId:hero.id}}});
+ assert.equal(b.events.filter(e=>e.type==='ward'&&e.target===hero.id).length,2);
+ assert.doesNotMatch(b.islandResult,/伙伴/);
+ assert.equal(foe.wards.filter(w=>w.id===38).length,1);
+});
+
+test('Legacy guard replays still take the attack and invalid guard rules are rejected',()=>{
+ const {s,p}=guardParty();
+ assert.equal(p.islandGuardVersion,1);
+ p.islandGuardVersion=2;
+ assert.throws(()=>A.parseSave(JSON.stringify(s),c),/护盾/);
+ delete p.islandGuardVersion;
+ const b=restorePveBattle(dataset,c,p),[hero,ally]=b.sides.near;
+ assert.ok(!rescueOrders(s,b).canGuard);
+ const {seq,key}=cardsInHand(hero)[0];
+ playPveRound(b,{seq,key,targetId:b.sides.far[0].id,aiVersion:1,squadIntent:{intent:'shield'}});
+ assert.equal(b.lastDecision.aiPicks[ally.id].key,'Ice_GlobalShield');
+ assert.equal(hero.maxHp-hero.hp,17);
+ assert.equal(b.islandResult,undefined);
+ A.recordDecision(s,b.lastDecision,b);
+ assert.deepEqual(restorePveBattle(dataset,c,A.parseSave(JSON.stringify(s),c).pendingEncounter).events,b.events);
+ const other=arrive(31,62102);
+ other.p.islandGuardVersion=1;
+ assert.throws(()=>A.parseSave(JSON.stringify(other.s),c),/护盾/);
+});
+
+test('An ally protecting itself does not guard the nest, even with a shield request',()=>{
+ const {b}=guardParty();
+ const [,ally]=b.sides.near;
+ const {key,seq}=cardsInHand(ally).find(h=>h.key==='Ice_GlobalShield');
+ playPveRound(b,{pass:true,aiVersion:1,squadIntent:{intent:'shield'},
+  aiPicks:{[ally.id]:{key,seq,targetId:ally.id}}});
+ assert.ok(b.events.some(e=>e.type==='ward'&&e.target===ally.id));
+ assert.equal(b.islandResult,undefined);
+ assert.ok(b.events.some(e=>e.type==='cast'&&e.caster===b.sides.far[0].id));
+});
+
+test('A failed ward or a late shield never earns an opening from a request alone',()=>{
+ for(const late of [false,true]){
+  const {b}=guardParty();
+  const [hero,ally]=b.sides.near,[foe]=b.sides.far;
+  if(late)playPveRound(b,{pass:true,aiVersion:1,aiPicks:{[ally.id]:{pass:true}}});
+  else b.resolved={...b.resolved,fairPlay:{forceAccuracy:-1}};
+  playPveRound(b,{pass:true,aiVersion:1,squadIntent:{intent:'shield'}});
+  assert.ok(b.events.some(e=>e.type===(late?'ward':'fizzle')&&e.caster===ally.id&&e.target===hero.id));
+  assert.equal(b.islandResult,undefined);
+  assert.ok(!b.events.some(e=>e.type==='pass'&&e.caster===foe.id&&e.reason==='stunned'));
+ }
+});
+
+test('Only a friendly damage ward or positive absorption from the current cast guards the nest',()=>{
+ const {b}=guardParty();
+ const [hero,ally]=b.sides.near,[foe]=b.sides.far;
+ const check=event=>{
+  const start=b.events.length;
+  b.events.push({turn:1,caster:ally.id,target:hero.id,...event});
+  afterIslandSpell(b,b.resolved.cards.Ice_GlobalShield,hero,start,true);
+ };
+ for(const event of [
+  {type:'ward',target:foe.id,ids:['27']},{type:'ward',ids:['38']},
+  {type:'absorb',label:'reflection',amount:50},{type:'absorb',amount:0},{type:'cast'}
+ ]){
+  check(event);
+  assert.equal(b.islandResult,undefined);
+ }
+ check({type:'absorb',amount:50});
+ assert.match(b.islandResult,/伙伴.*撞晕/);
+});
+
+test('Flame Rope counts only resolved burns from this loan, including ticks on later turns and replay',()=>{
+ const route={first:'call',phase:'done',safe:2,methods:['guide','rope'],scout:'tracks'};
+ const game=arrive(20,62113,{},route,undefined,{seed:8});
+ const {b,s}=game;
+ oneRound(game,0,0,true);
+ assert.equal(b.tideEscaped,true);
+ for(const count of [1,2,3]){
+  if(count>1){
+   playPveRound(b,{pass:true,aiVersion:1});
+   A.recordDecision(s,b.lastDecision,b);
+  }
+  const tick=b.events.find(e=>e.type==='dot');
+  assert.equal(tick.fieldCastTurn,1);
+  assert.equal(fieldSpellTitle(b,b.events.findLast(e=>e.type==='dot')),'火绳缠身');
+  const total=44+count*44;
+  assert.equal(b.sides.far[0].maxHp-b.sides.far[0].hp,total);
+  const note='小栗和你使出「火绳缠身」，直击 44，灼烧 '+count+' 次共 '+count*44+'，合计 '+total+' 点伤害。';
+  const replay=restorePveBattle(dataset,c,A.parseSave(JSON.stringify(s),c).pendingEncounter);
+  assert.deepEqual(replay.events,b.events);
+  assert.equal(fieldMentorResult(replay),note);
+  for(const change of [{fieldCastTurn:undefined},{fieldCastTurn:2},{target:'other'},{caster:'ally'},{card:'other'},{label:'reflection'},{amount:0}]){
+   const other={...tick,...change};
+   assert.equal(fieldMentorResult({...b,events:[...b.events,other]}),note);
+  }
+  assert.equal(fieldSpellTitle(b,{...tick,fieldCastTurn:undefined}),null);
+ }
+ for(const lang of ['en','ja','ko']){
+  const table=parseLocaleFile(fs.readFileSync(new URL('../data/adventure/locale/'+lang+'.txt',import.meta.url),'utf8'));
+  const note=fieldMentorResult(b,key=>table[key]||key);
+  assert.ok(note.includes(table['火绳缠身'])&&note.includes(table['小栗']));
+  assert.match(note,/44.*132.*176/);
+  assert.doesNotMatch(note,/[{}]|灼烧/);
+  assert.ok(table[b.islandResult]);
+ }
+});
+
+test('the full-health Echo Pull hint does not suggest missing the tide escape window',()=>{
+ const route={first:'call',phase:'done',safe:2,methods:['rope','guide'],scout:'call'};
+ const game=arrive(20,62113,{},route,undefined,{seed:8});
+ const {b}=game;
+ assert.equal(fieldMentorOffer(b).id,'call:rope');
+ assert.doesNotMatch(fieldMentorOffer(b).cue,/等受伤/);
+ assert.match(islandCue(b),/这回合/);
+ playPveRound(b,{pass:true,aiVersion:1});
+ assert.ok(!b.tideEscaped);
+ assert.equal(islandCue(b),'');
+ assert.equal(fieldMentorOffer(b).id,'call:rope');
 });

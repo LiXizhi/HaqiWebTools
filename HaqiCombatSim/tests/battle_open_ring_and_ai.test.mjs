@@ -2339,3 +2339,32 @@ for (const fail of [false,true]) {
         assert.equal(reply.hint,fail?'Almost!':'Good call!');
     });
 }
+
+test('landing inside a newly spawned encounter ring waits for a fresh walk-in, including outside the plaza',()=>{
+    const content={...chapter,worldMaps:Object.fromEntries(Object.entries(chapter.worldMapIndex.islands)
+        .map(([id,row])=>[id,readJson('../'+row.file)]))};
+    const save=A.createAdventure(content,{name:'小澄',school:'fire',starter:'dragon_green',seed:303});
+    const world=createWorld('camp',content,save);
+    const scout=world.encounters.find(e=>e.id==='life-scout');
+    world.encounters=[scout];
+    save.position={x:scout.x+120,y:scout.y};
+    const profiles=[makeProfile('a','青芽','life',3),makeProfile('b','赤羽','fire',3)];
+    const entered=[];
+    const ctrl=createOpenRingController({
+        getContext:()=>({stage:'world',world,save,assets:{dataset,content}}),
+        islandSocial:()=>({actors:[],team:[],extraCompanions:()=>profiles}),
+        localPlay:()=>({active:false}),
+        onEnterAmbientRing:ring=>entered.push(ring.id),
+    });
+    ctrl.tick(1000,.01);
+    const ring=ctrl.renderRingsForFrame().find(r=>r.joinable);
+    assert.equal(ring.encounterId,scout.id);
+    assert.equal(openRingProximity(ring,save.position),'inside');
+    ctrl.tick(1020,.02);
+    assert.deepEqual(entered,[]);
+    save.position={x:ring.x+340,y:ring.y};
+    ctrl.tick(1040,.02);
+    save.position={x:ring.x,y:ring.y};
+    ctrl.tick(1060,.02);
+    assert.deepEqual(entered,[ring.id]);
+});

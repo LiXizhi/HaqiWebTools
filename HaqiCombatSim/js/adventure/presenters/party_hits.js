@@ -1,3 +1,4 @@
+import {fieldSpellTitle} from '../../field_mentor_core.js';
 import {partyImpact} from '../../battle_party_presentation_core.js';
 import {battleUnitDisplayName} from '../../battle_unit_labels.js';
 import {tr} from '../../locale_runtime.js';
@@ -23,12 +24,15 @@ export function impactSource(battle,hit) {
 export function partyHitReport(battle,cards) {
     if(!battle.finished||!battle.islandScene||battle.localHumans)return null;
     const rows=[];
+    const bird=battle.firebirdSupport || battle.fieldCast?.mentorId==='rescue:echo';
     for(const event of battle.events){
         const hit=partyImpact(event);
         if(!hit||!battle.unitsById[hit.target])continue;
         const labels=[nameOf(battle,hit.caster)];
+        const spell=bird && !event.wordCardText && fieldSpellTitle(battle,event);
+        if(spell)labels.push(tr(spell));
         if(hit.periodic||hit.reflected)labels.push(impactSource(battle,hit));
-        else if(cards[hit.card]?.name)labels.push(tr(cards[hit.card].name));
+        else if(!spell&&cards[hit.card]?.name)labels.push(tr(cards[hit.card].name));
         if(hit.critical)labels.push(tr('暴击'));
         rows.push({...hit,source:labels.filter(Boolean).join(' · '),name:nameOf(battle,hit.target),value:signedImpact(hit)});
     }

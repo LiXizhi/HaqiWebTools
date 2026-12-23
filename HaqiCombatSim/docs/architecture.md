@@ -75,6 +75,10 @@ flowchart TB
     RescueWin --> Rescue
     Ctrl -->|有对应任务且进入指定法阵| IslandPlan["firebird_encounter_core · 只给新战斗写 islandScene"]
     IslandPlan -->|阵型、破壳、火种、护巢、触手和潮水| MentorTurn
+    IslandPlan -->|新护巢和守冰糕战| IslandGuard["islandGuardVersion · 旧战斗沿用原有的玩家举盾规则"]
+    MentorTurn -->|首回合玩家施法或伙伴按 aiPicks 施法| IslandGuard
+    IslandGuard -->|玩家举盾或伙伴实际保护他人，只触发一次| GuardResult["firebird_encounter_core · 眩晕、一次弱点和护盾战果"]
+    GuardResult -->|下一回合按目标语和母语邀约反击| SquadSpeech
     IslandPlan -->|确认领取并返回| BirdStory
     IslandPlan -->|新战斗的参数快照| EnemyHp["combat_pve_core · 只给剧情敌人的生命天赋加成设上限，保留原抽取与捕捉属性"]
     IslandPlan -->|62124 单人新战斗 V2| Angus["puppet_tactics_core · 人物与宠物均无可出攻击时，按预告、魔力与前一手列出可借招式"]
@@ -128,6 +132,10 @@ flowchart TB
     BirdStory -->|62127 到场道别后停下，尊重手动追踪| Journey
     Birds -->|只在对应法阵写入 firebirdSupport| BirdCast["field_mentor_core · 预览一次合击、校验出牌，重放原快照"]
     BirdCast -->|按 fieldCast 回合、主角和卡牌识别借招，排除反射| BirdTitle["fieldSpellTitle · 战斗记录与画布特写共用小鸟合击名，普通出牌沿用原名"]
+    BirdCast -->|火绳借招的 fieldCastTurn 随持续伤害序列传递| BirdTicks["combat_damage_pipeline_core / combat_unit_core · 每次实际灼烧保留施放回合"]
+    BirdTicks -->|匹配施法者、卡牌、借招回合和目标| BirdDamage["fieldMentorResult · 分列直击、灼烧次数与总伤害"]
+    BirdTicks --> BirdTitle
+    BirdTitle --> BirdHits["party_hits · 在命中明细中区分合击与普通牌"]
     Birds -->|途中找火羽或绿叶| Chick
     Nest -->|正文遇见| Exposure["WordTree · 不增加有效输入次数"]
     Ctrl --> DuoGoal["opening_journey_core · 按队长救援进度和同屏阵位选目标"]
@@ -191,6 +199,7 @@ flowchart TB
     Field --> Sites["star_courier_core · 落点和屏幕投影"]
     Field --> Paths["scene_navigation_controller · 现有角色寻路"]
     Loop -->|散步、送件、前往钓点和钓鱼时暂缓自动入场| Plaza["open_ring_controller · 广场战圈"]
+    Plaza -->|新法阵生成时已站在阵内，离阵后再次走入才自动参战| Field
     Plaza -->|避开活动中的战圈| Field
     Plaza -->|按实际牌型判断攻击、治疗、护盾或增强攻击| CastTag["open_ring_ai_core · ambientCastTag"]
     Plaza -->|按动作和语言对选句，切换语言时按 cue 重取同一句| RingDialog

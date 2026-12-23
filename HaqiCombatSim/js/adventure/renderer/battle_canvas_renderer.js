@@ -167,6 +167,7 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             const alpha=Math.min(1,p/.15,(1-p)/.2);
             c.save();c.globalAlpha*=alpha;text(c,`${ev.name||'伙伴'} 踏入法阵助阵！`,at.x,at.y-120-p*18,18,'#fff6cf');c.restore();
         }
+        target.battleCommandRects=null;
         if(isOpenWorld&&!camera.active&&openRing?.bubbles?.length){
             const latestBySpeaker=new Map();
             for(const b of openRing.bubbles)if(time<b.until)latestBySpeaker.set(b.unitId||'hero',b);
@@ -176,10 +177,17 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
                 const below=b.unitId!=='hero'&&hero&&Math.abs(at.x-hero.x)<115&&at.y>hero.y+25;
                 return {x:at.x+(below?124:0),y:Math.max(106,at.y-(below?96:118))};
             });
-            const lanes=ringBubbleLanes(w,anchors.map(a=>a.x),ringBubbleHeader(target,scale));
+            const header=ringBubbleHeader(target,scale);
+            const lanes=ringBubbleLanes(w,anchors.map(a=>a.x),header);
             activeBubbles.forEach((b,i)=>{
-                drawBilingualWorldBubble(c,{...anchors[i],bounds:lanes[i],text:b.text,hint:b.hint,
+                const box=drawBilingualWorldBubble(c,{...anchors[i],bounds:lanes[i],place:header.place,text:b.text,hint:b.hint,
                     accent:COLORS[b.school]||'#b6893e',alpha:Math.min(1,(b.until-time)/380)});
+                // The partner reply is a DOM bubble. Reserve the actual canvas
+                // command in CSS pixels until it fades, without adding hit targets.
+                if(box&&(battle.islandScene==='chief'||battle.islandScene==='spell'||battle.islandScene==='tentacle'||battle.islandScene==='nest'||battle.islandScene==='ice'||battle.islandScene==='tide')){
+                    (target.battleCommandRects??=[]).push({x:box.x*scale+feedback.shakeX,y:box.y*scale+feedback.shakeY,
+                        width:box.w*scale,height:box.h*scale});
+                }
             });
         }
         c.restore();

@@ -18,9 +18,12 @@ const phrases = {
     switchFocus: ['好，改成一起打！','Okay, let’s attack!','攻撃に変更だね！','공격으로 변경!'],
     swarm: ['两只小蟹也来了！','Two little crabs, too!','子ガニも二匹いるよ！','작은 게도 두 마리야!'],
     lastCrab: ['只剩首领了！','Just the boss left!','あとはボスだけ！','이제 보스만 남았어!'],
+    followBird: ['跟着小鸟！','Follow the bird!','小鳥についていこう！','아기 새를 따라가자!'],
+    ashore: ['谢谢！我们上岸了！','Thanks! We made it!','ありがとう！助かったよ！','고마워! 무사히 도착했어!'],
     spark: ['先找控心火种！','Find the spark first!','火種を探そう！','불씨부터 찾자!'],
     shadow: ['影子盯上我了！',"It's aiming at me!",'私が狙われた！','날 노리고 있어!'],
     marked: ['影子盯上了 @！',"It's aiming at @!",'@が狙われた！','@ 조심해!'],
+    strikeBack: ['一起反击！',"Let's hit back!",'一緒に反撃しよう！','같이 반격하자!'],
     counter: ['挡住了！一起引雷！',"Blocked it! Let's strike!",'防げた！反撃だ！','막았어! 반격하자!'],
     danger: ['你的血量不多了！','Your health is low!','HPが少ないよ！','체력이 얼마 안 남았어!'],
     watch: ['它要打你，小心！',"Watch out! It's after you!",'狙われてるよ！','널 노리고 있어!'],
@@ -34,12 +37,16 @@ const phrases = {
     ouch: ['小心，你掉了 @ 点血！','Ouch! You lost @ HP!','HPが@減ったよ！','체력이 @ 줄었어!'],
 };
 
-export function squadSpeech(key,lang,arg) {
+export function squadSpeech(key,languages,arg) {
     const row=Object.hasOwn(phrases,key)&&phrases[key];
     if(!row)return null;
     const [zh,en,ja,ko]=row;
+    const lines={zh,en,ja,ko};
+    const lang=typeof languages==='string'?languages:languages?.lang;
+    const native=languages?.native;
     const fill=s=>s.replace('@',()=>String(arg));
-    return {text:fill(({zh,en,ja,ko})[lang]||en),hint:fill(lang==='zh'?en:zh)};
+    const hint=native!==lang&&Object.hasOwn(lines,native)?lines[native]:lang==='zh'?en:zh;
+    return {text:fill(Object.hasOwn(lines,lang)?lines[lang]:en),hint:fill(hint)};
 }
 
 export function orderSpeech(order,previous,lang,battle,hp) {
@@ -66,6 +73,11 @@ export function islandTurnSpeech(battle,speaker,lang) {
     }
     if((scene==='chief'||scene==='spell')&&far.slice(1).some(u=>u.hp>0))return squadSpeech('spark',lang);
     if(scene==='swarm'&&far.filter(u=>u.hp>0).length===3&&turn===1)return squadSpeech('swarm',lang);
+    if(scene==='tide'&&battle.firebirdSupport){
+        if(turn===1)return squadSpeech('followBird',lang);
+        if(turn===2&&battle.tideEscaped)return squadSpeech('ashore',lang);
+    }
+    if(turn===2&&battle.islandGuardVersion===1&&battle.islandResult)return squadSpeech('strikeBack',lang);
     if(hero.hp<hero.maxHp*.4)return squadSpeech('danger',lang);
     const first=battle.tacticalEncounter?.intents?.find(e=>e.turn===turn&&e.caster===far[0]?.id);
     if(first?.kind==='attack'&&first.scope==='single'&&first.targetId===hero.id)return squadSpeech('watch',lang);

@@ -1,7 +1,7 @@
 import {economySnapshot,recordEconomyChange} from './adventure_economy_ledger_core.js';
 import {recordForgeCommissionVictory} from './forge_commission_core.js';
 import {rescueVictory} from './firebird_rescue_core.js';
-import {islandEncounter} from './firebird_encounter_core.js';
+import {islandEncounter,isIslandGuard} from './firebird_encounter_core.js';
 import {firebirdSupport} from './firebird_allies_core.js';
 import {dungeonTacticsProfile,dungeonTacticsVersion,towerFloorTactic,towerFloorNumber} from './dungeon_tactics_core.js';
 import {describeDrop,grantMonsterDrops,waterBubbleDrop} from './monster_loot_core.js';
@@ -191,6 +191,7 @@ export function beginEncounter(save,content,encounterId,access={}) {
     if(bird)save.pendingEncounter.firebirdSupport=bird;
     const scene=islandEncounter(save,content,encounterId);
     if(scene)save.pendingEncounter.islandScene=scene;
+    if(isIslandGuard(scene))save.pendingEncounter.islandGuardVersion=1;
     if(scene==='puppet')save.pendingEncounter.angusHelpVersion=2;
     if(save.openingJourney?.version===1&&save.zone==='camp'&&OPENING_TRAINING_IDS.includes(encounterId)){
         save.pendingEncounter.openingTrainingVersion=openingTrainingVersion(encounterId,initialParty);

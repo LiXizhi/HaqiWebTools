@@ -204,6 +204,7 @@ export function createLocalBattleController({
         delete checkpoint.examOpening;
         delete checkpoint.examPlan;
         delete checkpoint.islandScene;
+        delete checkpoint.islandGuardVersion;
         delete checkpoint.firebirdSupport;
         const record = getRecord();
         record.pending = {

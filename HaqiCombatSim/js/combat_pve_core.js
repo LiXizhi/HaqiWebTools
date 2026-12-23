@@ -556,7 +556,11 @@ function playPveRoundInternal(a,decision,assist=null) {
             }
             unit.turnsPlayed++;
             if(pick.pass)emit(a,{type:'pass',caster:unit.id,reason:'pass'});
-            else useCard(a,unit,a.resolved.cards[pick.key],a.unitsById[pick.targetId],pick.seq);
+            else {
+                const card=a.resolved.cards[pick.key],target=a.unitsById[pick.targetId],start=a.events.length;
+                const outcome=useCard(a,unit,card,target,pick.seq);
+                if(a.islandGuardVersion===1)afterIslandSpell(a,card,target,start,outcome.ok);
+            }
         }
     };
     if(a.firstActingSide==='far') {monstersAct(a,'normal');partyAct();}
@@ -591,7 +595,7 @@ export function restorePveBattle(dataset,content,checkpoint) {
         monsterVitalityCap:checkpoint.islandScene&&!checkpoint.localHumans?checkpoint.adventureParams?.islandVitalityCap:null,
         monsterStatsVersion:checkpoint.equipmentStatsVersion>=2?1:0,languageBuff:checkpoint.languageBuff,languageBuffLimits:checkpoint.dailyLanguageVersion===1?dailyBuffParams(content):dungeonLanguageParams(content)});
     if(checkpoint.fieldMentorVersion===1&&!checkpoint.localHumans)a.fieldEncounter=checkpoint.encounterId;
-    startIslandScene(a,checkpoint.islandScene);
+    startIslandScene(a,checkpoint.islandScene,checkpoint.islandGuardVersion);
     if(a.islandScene==='puppet'&&[1,2].includes(checkpoint.angusHelpVersion))a.angusHelpVersion=checkpoint.angusHelpVersion;
     if(checkpoint.examOpening===1&&a.fieldEncounter==='death-scout'){
         a.examOpening=true;

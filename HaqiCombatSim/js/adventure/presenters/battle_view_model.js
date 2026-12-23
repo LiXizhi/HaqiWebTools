@@ -108,7 +108,7 @@ export function buildBattleResultViewModel({ save, battle, assets, now = Date.no
             firstRewardExhausted = rewardExhausted;
         }
         const report = save.pendingEncounter?.tactics;
-        tacticsReport = tacticsReportLines(report);
+        tacticsReport = tacticsReportLines(report, tr);
         firstMilestones = won ? TACTICS_MILESTONES.filter(row => report?.[row.id] && !save.tacticsRecord?.[row.id]) : [];
         if (won && activeDungeon?.kind === 'tower' && !save.coopRun && battle.sides.near.some(u => u.hp > 0)) {
             const currentFloor = towerFloorNumber(save.pendingEncounter?.encounterId);

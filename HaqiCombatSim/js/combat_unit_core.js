@@ -471,6 +471,7 @@ export function popDoT(unit) {
                     damage: last.dmg,
                     critical: last.critical,
                     cardKey: seq.cardKey,
+                    ...(seq.fieldCastTurn != null ? {fieldCastTurn:seq.fieldCastTurn} : {}),
                 });
             }
         }

@@ -18650,3 +18650,84 @@ AI 切磋||AI duel
 若再用上手招式||If they repeat
 {who}·{school} → 两种||{who} · {school} → Both
 {who}·{school} → 合力||{who} · {school} → Team
+控心火种||Mind Spark
+别误伤||Spare
+先破盾||Break shield
+打火种||Hit spark
+再点攻击||Tap to hit
+群攻误伤||Hits both
+打火种救它。再点火鸟就会攻击它。||Hit the spark to save it. Tap the bird again to attack.
+你破盾，我接招？||You break it, I follow?
+一起打火种？||Hit the spark together?
+一起打火种，选牌吧||Pick a card to hit the spark!
+点「控心火种」破盾，留大招救首领。||Hit the Mind Spark to break its shield. Save your big spell.
+点「控心火种」，让首领醒过来！||Hit the Mind Spark to wake the chief!
+点左上角的「控心火种」，先打掉它！||Hit the Mind Spark at the top left first!
+群攻也会打到火鸟。想救它，可以换单攻。||Area spells hit the bird too. Switch to a single hit to save it.
+还记得控心火种吗？用小招破它的盾，别伤首领！||Break the spark’s shield with a light hit. Spare the chief!
+火种的盾破了！再打火种，救下首领！||Shield down! Hit the spark again to save the chief!
+火鸟被控制了！打掉后排的控心火种就能救它。||Hit the Mind Spark in the back to free the bird.
+再打火种！别打首领。||Hit the spark again. Spare the chief.
+缠人的触手||Tentacle
+小啾||Chirp
+先打它||Hit first
+选攻击牌，先打「缠人的触手」。||Pick an attack and hit the Tentacle first.
+先打「缠人的触手」，再和小啾引雷！||Hit the Tentacle first, then call lightning with Chirp!
+群攻也能打到触手。点触手出招。||Area spells hit the Tentacle too. Tap it to cast.
+小啾啄了两下。先打触手，守卫会露出弱点！||Chirp taps twice. Hit the tentacle to expose the guard’s weak spot!
+小啾在等，怎么打？||Chirp is waiting. Ready?
+已喊话，选你的牌||Called! Pick a card.
+触手松开了！跟着第二声啾引雷反击。威力大，有失手的风险。||Tentacle down! Call lightning on Chirp’s second note. It hits hard but can miss.
+触手松开了！小啾找到了守卫的弱点。||The tentacle let go! Chirp found the guard’s weak spot.
+合击 · {spell}||Team up · {spell}
+一起上！||Let’s go!
+群攻也会打到火鸟。||Area spells hit the bird too.
+我们赢了！继续下一场冒险吧。||We won! On to the next adventure!
+小栗||Chestnut
+火绳缠身||Flame Rope
+绿叶突袭||Leaf Rush
+回声牵引||Echo Pull
+踏石引雷||Thunder Step
+和{bird}的合击没打中。||Your team attack with {bird} missed.
+{bird}和你使出「{spell}」，命中造成 {damage} 点伤害，恢复 {hp} 点生命。||You and {bird} cast {spell} for {damage} damage and restored {hp} HP.
+{bird}和你使出「{spell}」，命中造成 {damage} 点伤害。||You and {bird} cast {spell} for {damage} damage!
+{bird}和你使出「{spell}」，恢复 {hp} 点生命。||You and {bird} cast {spell} and restored {hp} HP.
+{bird}和你使出「{spell}」。||You and {bird} cast {spell}.
+强化与陷阱共同增强了 {count} 次攻击||Attacks boosted by a charm and a trap: {count}
+虚弱与护盾共同削弱了 {count} 次攻击||Attacks weakened by a debuff and a shield: {count}
+强化生效 {count} 次||Boosts triggered: {count}
+陷阱生效 {count} 次||Traps triggered: {count}
+护盾生效 {count} 次||Shields triggered: {count}
+虚弱生效 {count} 次||Debuffs triggered: {count}
+伙伴举盾护巢，食蚁兽撞晕了！||Your ally shielded the nest! The anteater is stunned!
+护盾保住了鸟巢，食蚁兽撞晕了！||The shield saved the nest! The anteater is stunned!
+伙伴护住了冰糕，小偷冻住了！||Your ally saved the ice pop! The thief froze!
+护盾保住了冰糕，小偷冻住了！||The shield saved the ice pop! The thief froze!
+举盾护巢||Shield nest
+冰封冰糕||Guard ice pop
+小栗在巢里！先用护盾护住鸟巢，食蚁兽会撞晕。||Chestnut is inside! Shield the nest to stun the anteater.
+守住冰糕！先给队友加盾，能冻住偷吃的老鼠。||Save the ice pop! Shield an ally to freeze the mouse.
+小栗在等，怎么打？||Chestnut needs us!
+魔力点不足：需要 {required} 点，当前可用 {available} 点。||Need {required} pips. You have {available}.
+卡牌冷却中：还需 {cooldown} 回合。||Cooldown: {cooldown} turns left.
+出牌前可喊话||Call a play
+再点一次取消||Tap again to cancel
+选攻击牌，再点对手。||Pick an attack, then a foe.
+打中后，还会持续伤害。||A hit keeps dealing damage.
+你进攻，伙伴护巢？||Let your ally guard while you attack?
+{bird}和你使出「{spell}」，直击 {damage}，灼烧 {count} 次共 {burn}，合计 {total} 点伤害。||You and {bird} used {spell}! Hit for {damage}. Burn ×{count} added {burn}. Total damage {total}.
+这回合和小鸟合击，躲开潮水！||Team up with the bird this turn to dodge the wave!
+小鸟带大家跳上了岸，避开第一波潮水！||The bird led us ashore. We dodged the first wave!
+跟小鸟合击，躲开潮水。||Team up with the bird to dodge the wave.
+潮水来了！||Here comes the wave!
+小栗叼来你拉过的绳子。点燃它，连续灼烧！||Chestnut brought your rope. Light it to keep burning the foe!
+小栗还认得过河的绿叶。跟它从草里突袭！||Chestnut remembers the leaves. Jump out of the grass together!
+小啾咬住救它的绳子。一起拉，打中还能回血！||Chirp has the rescue rope. Pull together to hit and heal!
+小啾照着你过河的步子跳。跟着节拍引雷！||Chirp hops like you did at the river. Follow the beat to call lightning!
+这根绳能吸血。你满血了，可以等受伤再拉。||This rope heals you. Your HP is full. You can save it for later.
+渺小的人就该..死吧！||You little things are going down!
+不想死也要死啊！没办法的嘛！||You can’t escape me!
+我不是那些一般打酱油的角色！||I’m no ordinary foe!
+小看我？你就错了！||Don’t underestimate me!
+念咒 +{boost}%||Chant +{boost}%
+闪金 +{boost}%||Gold +{boost}%

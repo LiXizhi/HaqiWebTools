@@ -69,9 +69,13 @@ export function islandFormation(base,checkpoint){
 // 45 is the native single-hit barrier. 38 is the all-school trap. The
 // engine consumes them, including on a hit from a pet or a damage tick.
 const barrier=45,weakness=38;
-export function startIslandScene(a,key){
+export function isIslandGuard(scene){
+    return scene==='ice'||scene==='nest';
+}
+export function startIslandScene(a,key,guardVersion){
     if(!key||a.localHumans)return;
     a.islandScene=key;
+    if(isIslandGuard(key)&&guardVersion===1)a.islandGuardVersion=1;
     if(key==='shadow')lockPhoenixTarget(a);
     const [enemy,helper]=a.sides.far;
     if(['shell','chase','spell','tentacle'].includes(key))appendWard(enemy,barrier);
@@ -89,7 +93,7 @@ const plans={
     ice:'守住冰糕！先给队友加盾，能冻住偷吃的老鼠。',
     nest:'小栗在巢里！先用护盾护住鸟巢，食蚁兽会撞晕。',
     tentacle:'小啾啄了两下。先打触手，守卫会露出弱点！',
-    tide:'潮水要来了！跟着小鸟合击，带大家撤上岸。',
+    tide:'这回合和小鸟合击，躲开潮水！',
 };
 // The medic can fall or spend its single-use ward before the crab falls.
 export function crabProtectsMedic(battle){
@@ -148,11 +152,26 @@ export function prepareIslandAction(a,decision){
     }
 }
 
+// The order is only a request. Look at this cast's applied effects, so a
+// fizzled spell, an enemy trap, stealth or a shield from a prior turn cannot count.
+function appliedShield(a,event){
+    if(a.unitsById[event.target]?.side!=='near')return false;
+    // The hero may take the mentor's self-shield. A companion must
+    // protect someone else, not solve the encounter by defending itself.
+    if(event.caster===event.target&&event.caster!==a.sides.near[0].id)return false;
+    if(event.type==='absorb')return !event.label&&event.amount>0;
+    return event.type==='ward'&&event.ids?.some(id=>{
+        const ward=a.resolved.wards[id];
+        return ward?.positive===true&&ward.boost_damage<0;
+    });
+}
+
 export function afterIslandSpell(a,card,target,start,ok){
     if(a.islandScene==='shadow'&&ok)notePhoenixShield(a,card,target);
     if(!a.islandScene||!ok||a.turn!==1)return;
     const [leader]=a.sides.far;
-    const hit=a.events.slice(start).some(e=>e.type==='damage'&&e.target===leader.id);
+    const events=a.events.slice(start);
+    const hit=events.some(e=>e.type==='damage'&&e.target===leader.id);
     const ward=card.type==='Wards'&&a.resolved.wards[card.params?.wards];
     switch(a.islandScene){
     case 'shell':
@@ -167,13 +186,20 @@ export function afterIslandSpell(a,card,target,start,ok){
             a.islandResult='陷阱绊住了噬灵鼠，追上它了！';
         }else if(!a.islandResult&&hit)a.islandResult='它躲开了第一击！下次先喊集火或放陷阱。';
         break;
-    case 'ice': case 'nest':
-        if(ward?.boost_damage<0&&target.side==='near'){
-            leader.stunned=true;
-            appendWard(leader,weakness);
-            a.islandResult=a.islandScene==='nest'?'护盾保住了鸟巢，食蚁兽撞晕了！':'护盾保住了冰糕，小偷冻住了！';
-        }
+    case 'ice': case 'nest': {
+        // The first shield earns one opening, even if a follow-up attack
+        // already consumed the weakness before a second ally casts.
+        if(a.islandResult)break;
+        const shield=a.islandGuardVersion===1 && events.find(e=>appliedShield(a,e));
+        const legacy=a.islandGuardVersion===undefined && ward?.boost_damage<0 && target.side==='near';
+        if(!shield&&!legacy)break;
+        leader.stunned=true;
+        appendWard(leader,weakness);
+        const partner=shield&&shield.caster!==a.sides.near[0].id;
+        if(a.islandScene==='nest')a.islandResult=partner?'伙伴举盾护巢，食蚁兽撞晕了！':'护盾保住了鸟巢，食蚁兽撞晕了！';
+        else a.islandResult=partner?'伙伴护住了冰糕，小偷冻住了！':'护盾保住了冰糕，小偷冻住了！';
         break;
+    }
     case 'tide':
         if(a.fieldCast?.ok&&a.fieldCast.turn===a.turn&&a.firebirdSupport){
             a.tideEscaped=true;

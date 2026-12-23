@@ -72,7 +72,7 @@ import { validateTreeClaims } from './language_tree_rewards_core.js';
 import { normalizeLocaleSave } from './locale_core.js';
 import { validateOpeningJourney } from './opening_journey_core.js';
 import {validRescue} from './firebird_rescue_core.js';
-import {islandEncounter} from './firebird_encounter_core.js';
+import {islandEncounter,isIslandGuard} from './firebird_encounter_core.js';
 import {firebirdSupport} from './firebird_allies_core.js';
 import { OPENING_TRAINING_IDS, OPENING_TRAINING_VERSIONS } from './opening_training_core.js';
 import { canMeetFieldMentor } from './field_mentor_core.js';
@@ -321,6 +321,8 @@ export function parseSave(raw, content) {
         assert(s.pendingEncounter.fieldMentorVersion === undefined || (s.pendingEncounter.fieldMentorVersion === 1 && canMeetFieldMentor(s, s.pendingEncounter.encounterId) && !s.pendingEncounter.localHumans), '导师同行记录无效');
         assert(s.pendingEncounter.islandScene===undefined||(!s.pendingEncounter.localHumans &&
             s.pendingEncounter.islandScene===islandEncounter(s,content,s.pendingEncounter.encounterId)), '火鸟岛战况无效');
+        assert(s.pendingEncounter.islandGuardVersion===undefined ||
+            (s.pendingEncounter.islandGuardVersion===1 && isIslandGuard(s.pendingEncounter.islandScene)), '火鸟岛护盾规则无效');
         assert(s.pendingEncounter.examPlan===undefined || (s.pendingEncounter.examOpening===1 &&
             ['trap','shield'].includes(s.pendingEncounter.examPlan) && s.pendingEncounter.examPlan===s.quests[63012]?.examPlan), '考核开场选择无效');
         assert(s.pendingEncounter.examOpening===undefined || (s.pendingEncounter.examOpening===1 &&

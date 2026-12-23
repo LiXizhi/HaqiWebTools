@@ -11,6 +11,8 @@ import {installCatalogQuests,catalogQuestReady,catalogGoalRows} from '../js/adve
 import {firebirdSupport,birdPlans,birdForQuest,validRescue} from '../js/firebird_allies_core.js';
 import {firebirdLines,nextFirebirdQuest,birdCourier} from '../js/firebird_story_core.js';
 import {fieldMentorOffer,fieldMentorResult,checkedFieldSpell,fieldSpellTitle} from '../js/field_mentor_core.js';
+import {partyHitReport} from '../js/adventure/presenters/party_hits.js';
+import {cardsInHand} from '../js/combat_unit_deck_core.js';
 import {restorePveBattle,playPveRound} from '../js/combat_pve_core.js';
 import {journeyHudPresentation} from '../js/first_journey_core.js';
 import {createFirebirdTrail} from '../js/firebird_trail_core.js';
@@ -46,8 +48,8 @@ test('generated allies cannot draw a level-35 10000 damage card at level 15, eve
 });
 const arena=i=>'island:fire:arena:FlamingPhoenixIsland.Arenas_Mobs:'+i;
 const progress=claimed=>({accepted:true,claimed,progress:{}});
-function player(quest=62112,first='tracks',methods=['rope','guide']){
-    const save=A.createAdventure(c,{seed:21,school:'fire',starter:'dragon_green'});
+function player(quest=62112,first='tracks',methods=['rope','guide'],seed=21){
+    const save=A.createAdventure(c,{seed,school:'fire',starter:'dragon_green'});
     Object.assign(save,{zone:'fire',xp:c.progression.xpThresholds[15],graduated:true,openingJourney:{version:1,phase:'done'},
         firebirdRescue:{phase:'done',safe:2,methods,first}});
     A.syncProgression(save,c);
@@ -318,4 +320,34 @@ test('the investigation appoints a new bird for the iron wings, without changing
         before.quests[62120].claimed=false;
         assert.throws(()=>A.parseSave(before,c),/火鸟调查选择/);
     }
+});
+
+test('overlapping Flame Rope and a paid copy keep separate tick sources in the hit list after reload',()=>{
+    const s=player(62113,'call',['guide','rope'],8);
+    const key='Fire_SingleAttackWithDOT_Level2';
+    s.deck=[{key,count:2},{key:'Fire_SingleAttack_Level0_120_adv',count:2}];
+    s.deckLayouts[0].deck=structuredClone(s.deck);
+    const {checkpoint}=A.beginEncounter(s,c,arena(20));
+    const b=restorePveBattle(dataset,c,checkpoint);
+    const offer=fieldMentorOffer(b);
+    assert.equal(offer.key,key);
+    const cast=decision=>{
+        playPveRound(b,{...decision,aiVersion:1});
+        A.recordDecision(s,b.lastDecision,b);
+    };
+    cast({mentorId:offer.id,key,targetId:offer.target.id});
+    const own=cardsInHand(b.sides.near[0]).find(row=>row.key===key);
+    cast({seq:own.seq,key,targetId:offer.target.id});
+    cast({pass:true});
+    const replay=restorePveBattle(dataset,c,A.parseSave(JSON.stringify(s),c).pendingEncounter);
+    assert.deepEqual(replay.events,b.events);
+    const ticks=replay.events.filter(e=>e.type==='dot'&&e.card===key);
+    assert.equal(ticks.length,5);
+    assert.equal(ticks.filter(e=>fieldSpellTitle(replay,e)==='火绳缠身').length,3);
+    assert.match(fieldMentorResult(replay),/灼烧 3 次共 132，合计 176/);
+    const {rows}=partyHitReport({...replay,finished:true},dataset.cards);
+    const hits=rows.filter(row=>row.card===key&&row.caster===b.sides.near[0].id);
+    assert.equal(hits.filter(row=>row.source.includes('火绳缠身')).length,4);
+    assert.equal(hits.filter(row=>row.source.includes(dataset.cards[key].name)).length,1);
+    assert.equal(hits.filter(row=>row.periodic&&!row.source.includes('火绳缠身')).length,2);
 });

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {castBlockedFeedback} from '../js/adventure_cast_feedback_core.js';
 import {tr,fill,setTranslator} from '../js/locale_runtime.js';
 import {lookup,parseLocaleFile} from '../js/locale_core.js';
 
@@ -160,6 +161,15 @@ for(const lang of ['zh','en','ja','ko'])test('battle guide targets controls inde
  const help=()=>context.battleGuide(root,model).help();
  selectedAdvice={wait:true,text:'Wait.'};help();assert.equal(active,pass,'selected wait finds skip');
  selectedAdvice={blocked:true,text:'Blocked.'};help();assert.equal(active,reselect,'blocked card finds reselect');
+ const hero={hp:100,school:'fire',pips:{normal:1,power:0},cooldowns:{blast:2}};
+ for(const cost of [4,1]){
+  const feedback=castBlockedFeedback(hero,{spellName:'blast',spellSchool:'fire',pipcost:cost},{version:'kids'});
+  selectedAdvice={blocked:true,text:feedback.message,textKey:feedback.key,vars:feedback.vars};
+  const guide=context.battleGuide(root,model);
+  assert.equal(guide.vars,feedback.vars);
+  if(lang!=='zh')assert.notEqual(translate(guide.textKey),guide.textKey);
+  assert.match(translate(guide.textKey),cost===4?/\{required\}.*\{available\}/:/\{cooldown\}/);
+ }
  selectedAdvice={text:'Cast.'};help();assert.equal(active,cast,'cast shortcut works after translation');
  cast.textContent=translate('捕捉怪物');active=null;help();assert.equal(active,cast,'capture uses the same cast control');
  model.selected=null;help();assert.equal(clicks,1,'empty player hand opens available pet cards');

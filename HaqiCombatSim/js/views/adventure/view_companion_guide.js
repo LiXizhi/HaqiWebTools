@@ -27,7 +27,8 @@ export function renderCompanionGuide(root,model,cb,{battle=false,state=captureCo
   moreOpen=dock.querySelector('.companion-guide-more')?.open??moreOpen;
   dock.replaceChildren();
   const guide=battle?battleGuide(root,model):companionWorldGuide(model.save,model.assets.content,{languageTasks:model.languageTasks?.rows});
-  const caption=battle?el('span','companion-guide-preview',el('small','',tr('抱抱龙 · 战术提示')),el('span','',tr(guide.text))):el('span','',tr('抱抱龙 · 带我玩'));
+  const message=()=>guide.textKey?fill(guide.textKey,guide.vars).text:tr(guide.text);
+  const caption=battle?el('span','companion-guide-preview',el('small','',tr('抱抱龙 · 战术提示')),el('span','',message())):el('span','',tr('抱抱龙 · 带我玩'));
   const toggle=button([petPortrait(model.assets,id,0,56),caption],()=>{
    if(!root.contains(dock))return;
    root.guideOpen=!root.guideOpen;paint();focusControl(root.guideOpen?'close':'toggle');
@@ -40,7 +41,7 @@ export function renderCompanionGuide(root,model,cb,{battle=false,state=captureCo
   const box=el('section','companion-guide-card',el('div','companion-guide-speaker',petPortrait(model.assets,id,0,battle?36:56),el('strong','',tr('抱抱龙'))));
   const dismiss=createCloseButton(()=>{if(root.contains(dock))close();},tr('收起抱抱龙引导'));
   dismiss.dataset.guideControl='close';box.append(dismiss);
-  const text=el('p','',guide.textKey?fill(guide.textKey,guide.vars).text:tr(guide.text));text.setAttribute('role','status');box.append(text);
+  const text=el('p','',message());text.setAttribute('role','status');box.append(text);
   if(guide.label){const primary=button(tr(guide.label),()=>navigate(()=>{
    if(battle){guide.help?.();return;}
    if(guide.panel){if(guide.options)cb.panel(guide.panel,guide.options);else cb.panel(guide.panel);}else cb.track(guide.track);
@@ -83,7 +84,11 @@ function battleGuide(root,model){
  if(model.selected){
   const advice=companionSelectedAdvice(b,model.selected,model.discarded);
   if(advice.wait)return {text:advice.text,label:'找到跳过按钮',help:()=>focus(battleControl(root,'pass'))};
-  if(advice.blocked||advice.reconsider)return {text:advice.text.split('。')[0]+'。',label:'换一张牌',help:()=>focus(battleControl(root,'reselect'))};
+  if(advice.blocked||advice.reconsider){
+   // Translate the short prompt before substituting the current pip count.
+   const textKey=(advice.textKey||advice.text).split('。')[0]+'。';
+   return {textKey,vars:advice.vars,label:'换一张牌',help:()=>focus(battleControl(root,'reselect'))};
+  }
   return {text:advice.text,label:advice.suggestedTargetId?'指给我看':advice.practice?'先选目标':'目标在哪里？',help:()=>focus(root.battleStatusEntries?.find(entry=>entry.unit.id===advice.suggestedTargetId)?.node||battleControl(root,'cast')||root.querySelector('.battle-roster button:not(:disabled)'))};
  }
  const cards=[...root.querySelectorAll('.hand-card:not(.unavailable) .card-select:not(:disabled)')];

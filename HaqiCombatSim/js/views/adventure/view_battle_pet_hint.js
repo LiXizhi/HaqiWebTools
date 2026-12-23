@@ -1,7 +1,7 @@
 import {selectableCards,canCast,PET_CARD_SEQ_BASE} from '../../combat_unit_core.js';
 import {validTargets} from '../../combat_arena_core.js';
 import {createActorSpeech,placeActorSpeech} from './view_actor_speech.js';
-import {fill,setText} from '../../locale_runtime.js';
+import {fill,setText,tr} from '../../locale_runtime.js';
 import {trainingSpeechVisible} from '../../opening_training_core.js';
 import {battleViewport,compactReplyRect} from '../../battle_viewport_core.js';
 // DOM speech balloon anchored to the same screen positions as battle actors.
@@ -96,14 +96,14 @@ export function battleSpeech(battle,now,event=null){
             for(const text of new Set(lines.map(row=>row.speak)))queue.push({caster:unit.id,text});
         }
         state={speech:createActorSpeech(),seen:new WeakSet(),opening:new Set(queue.map(row=>`${row.caster}:${row.text}`))};
-        for(const row of queue)state.speech.say(row.caster,row.text);
+        for(const row of queue)state.speech.say(row.caster,tr(row.text));
         battleSpeechStates.set(battle,state);
     }
     if(event?.type==='speak'&&!state.seen.has(event)){
         state.seen.add(event);
         const key=`${event.caster}:${event.text}`;
         if(state.opening.has(key))state.opening.delete(key);
-        else state.speech.say(event.caster,event.text);
+        else state.speech.say(event.caster,battle.unitsById?.[event.caster]?.side==='far'?tr(event.text):event.text);
     }
     const current=now===null?null:state.speech.messages(now)[0];
     return current?{caster:current.actorId,text:current.text}:null;
@@ -174,10 +174,9 @@ export function updateBattleSpeech(root,battle,canvas,now,event=null,squadLine=n
         return [id,{x:canvas.offsetLeft+head.x,y:canvas.offsetTop+head.y,aboveOthers:id===heroId}];
     }));
     const obstacles=(canvas.battleStatusRects||[]).map(rect=>({...rect,x:rect.x+canvas.offsetLeft,y:rect.y+canvas.offsetTop}));
-    // Floating figures use the same canvas origin as the status icons but
-    // are transient, non-interactive obstacles, never status hit targets.
-    for(const rect of canvas.battleImpactRects||[]){
-        obstacles.push({...rect,x:rect.x+canvas.offsetLeft,y:rect.y+canvas.offsetTop});
+    // Numbers and shouted commands share the canvas origin, but are never hit targets.
+    for(const boxes of [canvas.battleImpactRects,canvas.battleCommandRects]){
+        for(const rect of boxes||[])obstacles.push({...rect,x:rect.x+canvas.offsetLeft,y:rect.y+canvas.offsetTop});
     }
     if(root.battleSpeechObstacles?.length){
         const bounds=root.getBoundingClientRect();

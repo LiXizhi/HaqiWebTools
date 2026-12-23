@@ -168,6 +168,10 @@ export function createOpenRingController({
         return wordLanguage(String(getContext().save?.languageLearning?.native || '').toLowerCase());
     }
 
+    function islandLanguages() {
+        return {lang:langInfo().lang,native:nativeLanguage()};
+    }
+
     function questLine(options) {
         return buildQuestAwarePeerLine({...options, native:nativeLanguage(), translate:textFor});
     }
@@ -559,6 +563,9 @@ export function createOpenRingController({
         // Several rings can spawn in one tick. A second ring must not draft
         // the same pair and keep them busy after the plaza match finishes.
         function addAmbientRing(ring) {
+            // Spawning under a player (including a battle exit) isn't a walk-in.
+            // Keep explicit joins available and require a fresh crossing for auto-join.
+            if (openRingProximity(ring, save.position, p) === 'inside') crossedDuringActivity.add(ring);
             ambientRings.push(ring);
             pool = pool.filter(profile => !ring.socialIds.includes(profile.id));
         }
@@ -597,8 +604,6 @@ export function createOpenRingController({
                     const plazaRing = buildAmbientRing(world, save, plazaEnc, pool, now, ambientRings.length, { questCtx, role });
                     if (plazaRing) {
                         plazaRing.plaza = true;
-                        // A ring appearing under a stationary player isn't a walk-in.
-                        if (openRingProximity(plazaRing, save.position, p) === 'inside') crossedDuringActivity.add(plazaRing);
                         addAmbientRing(plazaRing);
                     }
                 }
@@ -1883,7 +1888,7 @@ export function createOpenRingController({
             // Let the last impact finish speaking. A new phoenix tell has
             // priority because it changes whom the player must protect.
             if(battle.islandScene!=='shadow'&&playerRingBubbles.some(b=>b.islandLine&&b.until>now))return;
-            showIslandLine(ally,islandTurnSpeech(battle,ally,langInfo().lang),now);
+            showIslandLine(ally,islandTurnSpeech(battle,ally,islandLanguages()),now);
             return;
         }
         if(!dialogueBank)return;
@@ -1970,7 +1975,7 @@ export function createOpenRingController({
                 const unit = battle.unitsById[ally.id];
                 if (unit ? unit.hp <= 0 : !ally.seat) return;
                 if(islandSquad(battle)&&cmd.intent!=='cheer'){
-                    showIslandLine(unit,orderSpeech(cmd.intent,null,lang,battle),performance.now());
+                    showIslandLine(unit,orderSpeech(cmd.intent,null,islandLanguages(),battle),performance.now());
                     return;
                 }
                 const reply = pickRingLine(dialogueBank, {
@@ -2146,7 +2151,7 @@ export function createOpenRingController({
             if(!a?.hp||islandReactionTurn===turn||pendingSquadIntent)return;
             const ally=islandSpeaker(battle,event.type==='heal'&&event.caster==='hero'?event.target:event.caster);
             if(!ally)return;
-            const line=islandImpactSpeech(battle,event,a.hp,ally,langInfo().lang);
+            const line=islandImpactSpeech(battle,event,a.hp,ally,islandLanguages());
             if(line){
                 islandReactionTurn=turn;
                 showIslandLine(ally,line,now);
@@ -2946,7 +2951,7 @@ export function createOpenRingController({
             }
             if ((ctx.animation && ctx.animation.turn !== playingTurn) || !openingRoundPlans(battle,playingTurn).includes(order)) return false;
             if(islandSquad(battle)){
-                const line=orderSpeech(order,pendingSquadIntent?.id,langInfo().lang,battle,ctx.animation?.hp);
+                const line=orderSpeech(order,pendingSquadIntent?.id,islandLanguages(),battle,ctx.animation?.hp);
                 clearCommandDialogue();
                 showIslandLine(islandSpeaker(battle),line,performance.now());
             }

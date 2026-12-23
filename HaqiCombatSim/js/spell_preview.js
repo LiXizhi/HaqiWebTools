@@ -6,6 +6,7 @@ import { drawAnimatedActor } from './actor_animation.js';
 import { PREVIEW_HIT_DURATION_MS, previewTargetAction } from './actor_animation_core.js';
 import { loadSpellArt } from './spell_art.js';
 import { createSpellSound } from './audio/spell_sound.js';
+import { isBattleReducedMotion } from './battle_motion_pref.js';
 import { effectDuration,spellEffect,validateSpellEffects } from './spell_effects_core.js';
 const $=id=>document.getElementById(id),canvas=$('preview'),ctx=canvas.getContext('2d');
 const names={ice:'寒冰',fire:'烈火',storm:'风暴',life:'生命',death:'死亡',balance:'通用'};
@@ -20,7 +21,7 @@ document.addEventListener('visibilitychange',()=>{sound.stop();last=0;});window.
 let assets,fx,card,cards,families,playing=true,elapsed=0,last=0;
 $('reduced').onchange=()=>{elapsed=0;};
 $('actor-action').onchange=()=>{elapsed=0;playing=true;$('play').textContent='暂停';};
-$('reduced').checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('reduced').checked=isBattleReducedMotion();
 function previewDuration(){return $('actor-action').value==='auto'?effectDuration(assets.effects,card,$('reduced').checked):$('actor-action').value==='hit'?PREVIEW_HIT_DURATION_MS:900;}
 function option(select,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
 function select(){

@@ -21,6 +21,7 @@ import {battleCameraViewport,drawCameraGround,ringBubbleHeader} from '../../view
 import {drawBattlePips} from '../../views/adventure/view_battle_pips.js';
 import {drawPetTraitHalo} from '../../views/adventure/view_pet_traits.js';
 import {drawBilingualWorldBubble,openRingDiskId} from './open_ring_pass.js';
+import {drawUnitHitFlash} from '../../spell_vfx_primitives.js';
 import {BATTLE_HERO_SCALE,COLORS,PLATE,ellipse,text,plate,circleRune} from './primitives.js';
 
 export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolution,avatar,monster,creature}){
@@ -44,10 +45,6 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
         const scenery=battleScenery.get(battle,save,assets.content);
         const openDisk=isOpenWorld?(battleScenery.getDisk(openRingDiskId(save?.zone||'camp'))||scenery?.disk):scenery?.disk;
         if(target.dataset)target.dataset.battleScene=isOpenWorld?'open-world':(scenery?.id||'loading');
-        if(!isOpenWorld){
-            if(scenery)drawBattleBackground(c,scenery.background,w,h);
-            else {c.fillStyle=target.haze;c.fillRect(0,0,w,h);}
-        }
         const slotPoint=(side,slot)=>{const a=([-155,-110,155,110][slot%4])*Math.PI/180;return{x:cx+Math.cos(a)*r*.67*(side==='near'?1:-1),y:cy+Math.sin(a)*r*.34};};
         const ev=presentation?.event,p=presentation?.progress||0,worldPositions={};
         for(const side of ['near','far'])for(const [i,unit] of battle.sides[side].entries())worldPositions[unit.id]=slotPoint(side,unit.slot??i);
@@ -57,6 +54,10 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
         const affectedIds=ev?.type==='cast'&&ev.label!=='reflection'&&ev.sourceType!=='reflection'&&spec?.area?Object.values(battle.unitsById).filter(u=>u.side===(battle.unitsById[ev.target]?.side||battle.unitsById[ev.caster]?.side)&&(presentation?.hp?.[u.id]??u.hp)>0).map(u=>u.id):[];
         const camera=sampleBattleCamera({event:ev,card,spec:spec||{},progress:p,positions:worldPositions,targets:affectedIds.map(id=>worldPositions[id]),bounds:target.cameraActorBounds,
             center:{x:cx,y:cy},width:w,height:h,safeRect,reducedMotion:reducedMotion.matches,timeline:assets.effects.timeline});
+        if(!isOpenWorld){
+            if(scenery)drawBattleBackground(c,scenery.background,w,h,camera);
+            else {c.fillStyle=target.haze;c.fillRect(0,0,w,h);}
+        }
         const feedback=battleDamageFeedback(ev,p,presentation?.reactions||[],reducedMotion.matches);
         target.battleDamageFeedback=feedback;
         const shakeX=feedback.shakeX/scale,shakeY=feedback.shakeY/scale;
@@ -95,7 +96,7 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             const at=positions[id],actorScale=at.scale||1;
             const facing=cameraActorFacing(camera,id,worldPositions[id],id==='hero'||unit.side!=='far'?2:1);
             c.save();c.translate(at.x,at.y);c.scale(actorScale,actorScale);c.translate(-at.x,-at.y);
-            if(camera.active&&camera.focusId&&id!==camera.focusId)c.globalAlpha*=1-camera.blend*.94;
+            if(camera.active&&camera.focusId&&id!==camera.focusId)c.globalAlpha*=camera.otherActorAlpha??(1-camera.blend*.94);
             if(ev?.type==='ally_join'&&ev.unit===id){
                 const beamAlpha=Math.sin(p*Math.PI);
                 const grad=c.createLinearGradient(at.x,at.y-190,at.x,at.y+12);
@@ -103,7 +104,7 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
                 c.fillStyle=grad;c.fillRect(at.x-32,at.y-190,64,202);
             }
             if(hp>0)drawPetTraitHalo(c,unit.passiveTraits,positions[id].x,positions[id].y,38);
-            drawAnimatedActor(c,positions[id],pose.action,pose.progress,id==='hero'?1:-1,reducedMotion.matches,()=>{
+            drawAnimatedActor(c,positions[id],pose.action,pose.progress,unit.side==='near'?1:-1,reducedMotion.matches,()=>{
                 if(id==='hero'){avatar(c,{...save,facing},0,0,t,false,BATTLE_HERO_SCALE,false,camera.active?{facing,head:[0,4,12,8][facing]}:updateHeroActor(battleHero,{time:t,facing,reducedMotion:reducedMotion.matches}),bounds);const supportId=save.formation?.[save.heroSlot],support=save.pets?.[supportId];if((!battle.redMushroom||presentation?.showSupportPet)&&support&&assets.content.pets[support.speciesId]?.art)(()=>{c.save();c.translate(36,0);drawPetMood(c,petBattleMood(hp,unit.maxHp,assets.content),time,reducedMotion.matches,48,column=>assets.drawPet(c,support.speciesId,petAppearanceStage(support,assets.content),-24,-48,48,48,column));c.restore();})();}
                 else if(unit.arenaProfile){avatar(c,{...(pilot?.id===id?pilot.profile:unit.arenaProfile),facing},0,0,t,false,BATTLE_HERO_SCALE,false,null,bounds);}
                 else if(save.coopRun?.members.some(m=>m.unit.id===id)){const p=save.coopRun.members.find(m=>m.unit.id===id).profile;avatar(c,{...p,mountId:null,facing},0,0,t,false,BATTLE_HERO_SCALE,false,null,bounds);}
@@ -132,10 +133,11 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
         }
         if(ev?.relay && spec) {
             drawPartyArc(c,{from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],progress:p,
-                targets:affectedIds.map(id=>positions[id]),reducedMotion:reducedMotion.matches},spec,
+                targets:affectedIds.map(id=>positions[id]),worldFrom:worldPositions[ev.caster],worldTo:worldPositions[ev.target]||worldPositions[ev.caster],
+                worldTargets:affectedIds.map(id=>worldPositions[id]),camera,school:card?.spellSchool,painterly:assets.skillArt?.painterly,reducedMotion:reducedMotion.matches},spec,
             spec.kind==='summon'?assets.effects.timeline.summonImpact:assets.effects.timeline.impact);
         } else if(ev?.type==='cast'||ev?.type==='fizzle') {
-            effects.draw(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],center:sceneCenter,width:w,height:h,visualScale:camera.active?Math.min(3,positions[ev.target]?.scale||positions[ev.caster]?.scale||1):1,targets:affectedIds.map(id=>positions[id]),seed:`${ev.round}:${ev.caster}:${ev.card}`,reducedMotion:reducedMotion.matches,failed:ev.type==='fizzle',reflection:ev.label==='reflection',environmentManaged:true,enchanted:!!ev.enchanted});
+            effects.draw(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],center:sceneCenter,width:w,height:h,visualScale:camera.active?Math.min(3,positions[ev.target]?.scale||positions[ev.caster]?.scale||1):1,targets:affectedIds.map(id=>positions[id]),worldFrom:worldPositions[ev.caster],worldTo:worldPositions[ev.target]||worldPositions[ev.caster],worldTargets:affectedIds.map(id=>worldPositions[id]),camera,seed:`${ev.round}:${ev.caster}:${ev.card}`,reducedMotion:reducedMotion.matches,failed:ev.type==='fizzle',reflection:ev.label==='reflection',environmentManaged:true,enchanted:!!ev.enchanted});
         }
         if(ev?.type==='cast'&&ev.caster==='hero')assets.hanziPresentation?.spell(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],reducedMotion:reducedMotion.matches});
         if(!presentation?.amounts&&['damage','dot','heal','hot'].includes(ev?.type)) {
@@ -145,9 +147,7 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
         for(const u of Object.values(battle.unitsById).filter(u=>!camera.active||!camera.focusId||camera.focusId===u.id))drawBattlePips(c,positions[u.id],presentation?.pips?.[u.id]??u.pips,{hp:presentation?.hp?.[u.id]??u.hp});
         for(const hit of feedback.hits){
             const at=positions[hit.target];if(!at)continue;
-            const q=Math.max(0,Math.min(1,hit.progress)),size=(18+q*32)*(at.scale||1);
-            c.save();c.globalAlpha=(1-q)*.8;c.strokeStyle='#ffe5a0';c.lineWidth=3;
-            c.beginPath();c.ellipse(at.x,at.y-46*(at.scale||1),size,size*.65,0,0,Math.PI*2);c.stroke();c.restore();
+            drawUnitHitFlash(c,at.x,at.y-46*(at.scale||1),hit.progress,{scale:at.scale||1,color:spec?.palette?.[1]||'#ffe5a0',accent:spec?.palette?.[0]||'#ffae52'});
         }
         if(isOpenWorld&&!camera.active&&openRing?.incomingAlly){
             const inc=openRing.incomingAlly;

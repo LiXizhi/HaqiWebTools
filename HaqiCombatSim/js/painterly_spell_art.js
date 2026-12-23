@@ -1,9 +1,40 @@
 import {assetUrl} from './adventure_media_core.js';
+import {
+    TAU,
+    clamp,
+    smoothstep,
+    easeOutCubic,
+    mix,
+    schoolDeep,
+    resolveGroundAspect,
+    sampleArcPoint,
+    drawSoftGlow,
+    drawGroundShadow,
+    drawCurvedSpriteAlongArc,
+    drawPerspectiveMagicCircle,
+    drawEnergyRibbon,
+    drawHelicalFlightStrands,
+    drawLaunchMuzzleFlash,
+    drawSchoolProjectileHead,
+    drawBranchingLightning,
+    drawImpactShockwave,
+    drawSchoolBurstParticles,
+    drawFlightWakeParticles,
+    drawOrbiting3DRings,
+} from './spell_vfx_primitives.js';
 
-const TAU=Math.PI*2;
-const clamp=x=>Math.max(0,Math.min(1,x));
-const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
-const mix=(a,b,t)=>a+(b-a)*t;
+const smooth=smoothstep;
+// Canonical horizontal (left->right, rot=0) hand-painted projectile & impact entry per school.
+// Used for curved sprite-ribbon flight on seeker bolts, party relay arcs, and non-painterly spells.
+const SCHOOL_CANONICAL_BASE={
+    fire:'Fire_SingleAttack_Level1',
+    ice:'Ice_SingleAttack_Level2',
+    storm:'Storm_SingleAttack_Level1',
+    life:'Life_SingleAttack_Level1',
+    death:'Death_SingleAttackWithDOT_Level4',
+    balance:'Fire_SingleAttack_Level1',
+};
+
 function visualSeed(value){
     if(typeof value==='number'&&Number.isFinite(value))return Math.abs(value)%10000;
     let hash=2166136261;for(const char of String(value))hash=Math.imul(hash^char.charCodeAt(0),16777619);
@@ -34,9 +65,9 @@ export function painterlySpellPhase(p,timeline={attack:.24,impact:.7}){
 export async function loadPainterlySpellArt(mode,read){
     const manifest=await read('data/adventure/painterly-spells.json');validatePainterlySpells(manifest);
     const images=new Map(),pending=new Map(),reported=new Set();
-    function ensure(base){
-        const row=manifest.bases[base];if(!row)return Promise.resolve(null);
-        const id=row.sheet;if(images.has(id))return Promise.resolve(images.get(id));
+    function ensureSheet(id){
+        if(!id||!manifest.sheets[id])return Promise.resolve(null);
+        if(images.has(id))return Promise.resolve(images.get(id));
         if(!pending.has(id))pending.set(id,new Promise((resolve,reject)=>{
             const image=new Image();image.crossOrigin='anonymous';
             const done=()=>{clearTimeout(timer);image.onload=image.onerror=null;};
@@ -47,109 +78,395 @@ export async function loadPainterlySpellArt(mode,read){
         }));
         return pending.get(id);
     }
+    function ensure(base){
+        const row=manifest.bases[base];if(!row)return Promise.resolve(null);
+        // Also warm the school's canonical horizontal projectile sheet when a spell uses a secondary sheet (e.g. fire-a/ice-a).
+        const schoolBase=SCHOOL_CANONICAL_BASE[row.school];
+        const schoolSheet=schoolBase&&manifest.bases[schoolBase]?.sheet;
+        if(schoolSheet&&schoolSheet!==row.sheet)void ensureSheet(schoolSheet).catch(()=>{});
+        return ensureSheet(row.sheet);
+    }
+    function schoolArt(school){
+        const base=SCHOOL_CANONICAL_BASE[school]||SCHOOL_CANONICAL_BASE.fire;
+        const row=manifest.bases[base];if(!row)return null;
+        const image=images.get(row.sheet);if(!image)return null;
+        return {image,row};
+    }
     function draw(c,options){
         const row=manifest.bases[options.spec.base];if(!row)return false;
         const image=images.get(row.sheet);if(!image)return false;
-        drawPainterlySpell(c,image,row,options);return true;
+        drawPainterlySpell(c,image,row,{...options,schoolArt:schoolArt(row.school)});return true;
     }
     async function warm(base){try{return await ensure(base);}catch(error){const id=manifest.bases[base]?.sheet;if(!reported.has(id)){reported.add(id);console.warn('手绘法术暂不可用，保留原特效：',error);}return null;}}
-    return {manifest,images,ensure:warm,draw};
+    async function warmSchool(school){const base=SCHOOL_CANONICAL_BASE[school];return base?warm(base):null;}
+    return {manifest,images,ensure:warm,ensureSchool:warmSchool,schoolArt,draw};
 }
 
 function sprite(c,image,rect,x,y,size,angle=0,alpha=1,sx=1,sy=1){
     if(size<=0||alpha<=0)return;
     const ratio=rect[2]/rect[3],w=ratio>=1?size:size*ratio,h=ratio>=1?size/ratio:size;
-    c.save();c.globalAlpha*=clamp(alpha);c.translate(x,y);c.rotate(angle);c.scale(sx,sy);c.drawImage(image,...rect,-w/2,-h/2,w,h);c.restore();
+    c.save();
+    c.globalAlpha*=clamp(alpha);
+    c.translate(x,y);
+    if(angle)c.rotate(angle);
+    if(sx!==1||sy!==1)c.scale(sx,sy);
+    c.drawImage(image,...rect,-w/2,-h/2,w,h);
+    c.restore();
 }
-function bloom(c,x,y,r,color,alpha,aspect=.5){
-    if(r<=0||alpha<=0)return;
-    c.save();c.globalAlpha*=alpha;c.translate(x,y);c.scale(1,aspect);
-    const glow=c.createRadialGradient(0,0,0,0,0,r);glow.addColorStop(0,color);glow.addColorStop(.35,color+'70');glow.addColorStop(1,color+'00');
-    c.fillStyle=glow;c.fillRect(-r,-r,r*2,r*2);c.restore();
+
+function chargeStreams(c,row,x,y,r,charge,seed,scale,aspect){
+    const [primary,light]=row.palette;
+    const deep=schoolDeep(row.school,row.palette);
+    c.save();
+    for(let i=0;i<16;i++){
+        const v=(i*.61803398875+seed*.017)%1;
+        const t=clamp(charge*1.45-v*.45);
+        if(t<=0||t>=1)continue;
+        const ang=i*2.399963+seed*.19+t*3.2;
+        const dist=r*(1.35-easeOutCubic(t)*1.12)*(.55+v*.65);
+        const px=x+Math.cos(ang)*dist;
+        const py=y+Math.sin(ang)*dist*aspect-(1-t)*r*.22;
+        const prevDist=dist+r*.24*(1-t);
+        const tx=x+Math.cos(ang-.35)*prevDist;
+        const ty=y+Math.sin(ang-.35)*prevDist*aspect-(1-t)*r*.22;
+        const w=Math.max(1.2,(1.6+v*1.8)*scale*(1-t*.25));
+        c.globalAlpha=Math.sin(t*Math.PI)*.36;
+        c.strokeStyle=deep;c.lineWidth=w*2.2;
+        c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.stroke();
+        c.globalAlpha=Math.sin(t*Math.PI)*.92;
+        c.strokeStyle=i%2?light:primary;c.lineWidth=w;
+        c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.stroke();
+    }
+    c.restore();
 }
-function flecks(c,row,x,y,r,q,seed,scale,inward=false){
-    const count=row.style==='vines'||row.style==='heal'?14:18;
-    for(let i=0;i<count;i++){
-        const v=(i*.61803398875+seed*.013)%1,angle=i*2.399963+seed*.17;
-        const t=clamp(q*1.5-v*.42),distance=r*(inward?1-t:t)*(.4+v*.8);
-        const px=x+Math.cos(angle)*distance,py=y+Math.sin(angle)*distance*.65-t*t*r*.15;
-        c.save();c.globalAlpha*=Math.sin(t*Math.PI)*(1-q)*.85;c.fillStyle=row.palette[i%3];c.translate(px,py);c.rotate(angle+t*2);
-        const s=(1.4+v*2.1)*scale;
-        c.beginPath();c.ellipse(0,0,s*(row.school==='life'?2.5:1),s*.65,0,0,TAU);c.fill();c.restore();
+
+function drawTargetReticle(c,x,y,r,t,palette,school,aspect,scale){
+    const [primary,light]=palette;
+    const deep=schoolDeep(school,palette);
+    const shrink=1.24-easeOutCubic(t)*.42;
+    c.save();
+    c.translate(x,y);c.scale(1,aspect);
+    c.beginPath();c.arc(0,0,r*shrink,0,TAU);
+    c.globalAlpha=Math.min(1,t*2.4)*.32;
+    c.strokeStyle=deep;c.lineWidth=5.4*scale;c.stroke();
+    c.globalAlpha=Math.min(1,t*2.4)*.82;
+    c.strokeStyle=primary;c.lineWidth=2.2*scale;c.stroke();
+    c.rotate(t*TAU*.65);
+    c.strokeStyle=light;c.lineWidth=1.4*scale;
+    c.beginPath();c.arc(0,0,r*(.45+t*.32),0,TAU);c.stroke();
+    for(let i=0;i<4;i++){
+        const ang=i*Math.PI/2;
+        c.beginPath();c.moveTo(Math.cos(ang)*r*shrink*.76,Math.sin(ang)*r*shrink*.76);
+        c.lineTo(Math.cos(ang)*r*shrink*1.12,Math.sin(ang)*r*shrink*1.12);c.stroke();
+    }
+    c.restore();
+}
+
+// Painterly 2.5D curved-sprite seeker missile launched from caster to target (reuses canonical
+// hand-painted school comet/lance/lightning/leaf/wisp sprite with 9-slice arc deformation!).
+function drawPainterlySeeker(c,{q,from,to,caster,target,arcHeight,lateral,palette,school,scale,aspect,seed,r,width,camera,worldFrom,worldTo,enchanted,schoolArt,phase}){
+    if(q<=0||q>=1)return;
+    const activePalette=enchanted?['#ffcf48','#fff7be','#8a520a']:palette;
+    const [primary,light,dark]=activePalette;
+    const pointAt=t=>sampleArcPoint({t,from,to,bodyFrom:caster,bodyTo:target,arcHeight,lateral,camera,worldFrom,worldTo});
+    const head=pointAt(q),prev=pointAt(Math.max(0,q-.05));
+    const tangent=Math.atan2(head.y-prev.y,head.x-prev.x);
+    if(q<.34){
+        drawLaunchMuzzleFlash(c,caster.x,caster.y,Math.atan2(target.y-caster.y,target.x-caster.x),q/.34,{palette:activePalette,school,radius:r*.72,scale});
+    }
+    drawGroundShadow(c,head.groundX,head.groundY,r*.46*head.groundScale,r*.46*aspect*head.groundScale,head.altitudeFactor,.52);
+    drawSoftGlow(c,head.groundX,head.groundY,r*.72*head.groundScale,primary,.32,aspect);
+    drawHelicalFlightStrands(c,pointAt,q,{palette:activePalette,school,radius:r*.26,scale,alpha:.76,pass:'back'});
+    const pts=[];for(let k=10;k>=0;k--){const sv=q-k*.042;if(sv>=0)pts.push(pointAt(sv));}
+    if(pts.length>=2)drawEnergyRibbon(c,pts,{primary,light,dark,school,headWidth:r*.22,alpha:.82,coreRatio:.38});
+    drawFlightWakeParticles(c,pointAt,q,{school,palette:activePalette,scale,seed,count:14,spread:15});
+    if(schoolArt?.image&&schoolArt?.row?.release){
+        const rect=schoolArt.row.release,ratio=rect[2]/rect[3];
+        const len=Math.min(r*2.4,width*.44),thick=len/Math.max(.8,ratio);
+        drawSoftGlow(c,head.x,head.y,r*.52*(head.scale||1),primary,.42,1);
+        drawCurvedSpriteAlongArc(c,schoolArt.image,rect,pointAt,q,{length:len,thickness:thick,trailSpan:.34,phase,alpha:1,slices:9,waveAmp:6*scale,maxWidth:width*.52});
+    }else{
+        drawSchoolProjectileHead(c,head.x,head.y,tangent,r*.3*(head.scale||1),{school,palette:activePalette,phase});
+    }
+    drawHelicalFlightStrands(c,pointAt,q,{palette:activePalette,school,radius:r*.26,scale,alpha:.86,pass:'front'});
+    return head;
+}
+
+// Boiling dual-layer living impact burst using the hand-painted impact sprite (feels hand-animated, not a frozen sticker).
+function drawLivingImpactSprite(c,image,rect,x,y,impactSize,hit,style,fade,maxWidth){
+    const capped=Math.min(impactSize,maxWidth);
+    const punch=Math.sin(clamp(hit/.2)*Math.PI)*.18;
+    const sx=1+punch*.5+hit*.08,sy=1+punch*.36-hit*.04;
+    const baseAngle=style==='seal'?hit*.48:0;
+    // Secondary swirling under-layer: horizontally mirrored & phase-shifted so flames/crystals visibly churn and billow!
+    const churnAngle=style==='seal'?-hit*.35:Math.sin(hit*14)*.08;
+    sprite(c,image,rect,x,y-hit*capped*.04,capped*(.92+hit*.14),churnAngle,fade*.58,-sx*.96,sy*1.04);
+    // Primary elastic impact burst
+    sprite(c,image,rect,x,y,capped,baseAngle,fade,sx,sy);
+    // Quick radiant peak-frame expansion pulse right on impact (hit 0..0.28)
+    if(hit<.28){
+        const flash=(1-hit/.28)*.46;
+        sprite(c,image,rect,x,y,capped*(1.04+hit*.32),baseAngle,flash,sx,sy);
     }
 }
 
-export function drawPainterlySpell(c,image,row,{spec,p,a,b,caster,from,to,radius,scale,timeline,width,height,echo=false,reflection=false,failed=false,reducedMotion=false,seed=0}){
+export function drawPainterlySpell(c,image,row,{spec,p,a,b,caster,from,to,radius,scale,timeline,width,height,echo=false,reflection=false,failed=false,reducedMotion=false,seed=0,camera=null,worldFrom=null,worldTo=null,enchanted=false,schoolArt=null}){
     seed=visualSeed(seed);
     // Cinematic cameras already enlarge actors. Keep painted impacts inside the shot.
     const r=Math.min(radius,width*.12,height*.15);
-    const {charge,flight,hit,impacted,alpha}=painterlySpellPhase(p,timeline);
-    const [primary,light]=row.palette,dir=b.x>=a.x?1:-1,angle=Math.atan2(b.y-a.y,b.x-a.x);
-    const size=r*3.4,style=row.style;
-    // Creature silhouettes stay upright when the enemy casts from the other side.
-    const flightAngle=row.upright?0:angle,flightScaleX=row.upright?dir:1;
-    const release=(x,y,size,angle=0,alpha=1,sx=1,sy=1)=>sprite(c,image,row.release,x,y,size,angle+(row.releaseRotation??0),alpha,sx,sy);
+    const {charge,hit,impacted,alpha}=painterlySpellPhase(p,timeline);
+    const rawFlight=clamp((p-timeline.attack)/Math.max(.01,timeline.impact-timeline.attack));
+    // Immediate, crisp flight progression across the entire travel window (no sluggish double-easing!).
+    const flight=clamp(rawFlight*.85+easeOutCubic(rawFlight)*.15);
+    const palette=row.palette,[primary,light,dark]=palette;
+    const activePalette=enchanted?['#ffcf48','#fff7be','#8a520a']:palette;
+    const dir=b.x>=caster.x?1:-1;
+    const size=r*3.4,style=row.style,aspect=resolveGroundAspect(camera,.46);
+    const groundFrom={x:from?.x??caster.x,y:from?.y??caster.y+45*scale,scale:from?.scale??1};
+    const groundTo={x:to?.x??b.x,y:to?.y??b.y+45*scale,scale:to?.scale??1};
+    const upright=!!row.upright;
+    // Horizontal sprites without custom rotation bend smoothly along the 3D arc via multi-slice deformation!
+    const canSliceCurve=!upright&&!(row.releaseRotation)&&row.release[2]>=row.release[3]*1.15;
+    const release=(x,y,sz,ang=0,al=1,sx=1,sy=1)=>{
+        const capped=Math.min(sz,width*.56);
+        sprite(c,image,row.release,x,y,capped,upright?0:ang+(row.releaseRotation??0),al,upright?dir:sx,upright?1:sy);
+    };
     c.save();c.globalAlpha*=alpha;c.shadowBlur=0;
     if(failed){
-        if(!echo){release(caster.x,caster.y-p*r*.6,r*(.7+charge*.5),-.25*p,(1-p)*.38,dir,1);flecks(c,row,caster.x,caster.y,r*.5,p,seed,scale);}
+        if(!echo){
+            release(caster.x,caster.y-p*r*.65,r*(.7+charge*.45),-.25*p,(1-p)*.42,dir,1);
+            drawSchoolBurstParticles(c,{x:caster.x,y:caster.y,groundY:groundFrom.y,radius:r*.55,hit:p,school:row.school,palette:['#9aa1af','#dbe2ee','#5a616d'],scale,seed,count:12,aspect});
+        }
         c.restore();return;
     }
     if(reducedMotion){
-        if(!echo)bloom(c,caster.x,from.y,r,primary,.16);
-        sprite(c,image,impacted?row.impact:row.release,b.x,b.y,size*.72,0,.68);
+        // Calm, low-flash accessibility choreography: still preserves readable caster wind-up -> smooth glide -> gentle impact fade.
+        if(p<timeline.attack){
+            if(!echo){
+                drawSoftGlow(c,caster.x,groundFrom.y,r*.92,primary,.24+.18*charge,aspect);
+                release(caster.x,caster.y,r*(.45+charge*.42),0,charge*.75,upright?dir:1,1);
+            }
+        }else if(!impacted){
+            const gx=mix(caster.x,b.x,flight),gy=mix(caster.y,b.y,flight)-Math.sin(flight*Math.PI)*r*.42;
+            const ang=Math.atan2(b.y-caster.y,b.x-caster.x);
+            drawGroundShadow(c,mix(groundFrom.x,groundTo.x,flight),mix(groundFrom.y,groundTo.y,flight),r*.34,r*.34*aspect,Math.sin(flight*Math.PI),.34);
+            release(gx,gy,Math.min(size*.68,width*.48),upright?0:ang,.88,upright?dir:1,1);
+        }else{
+            const fade=1-smooth((hit-.45)/.55);
+            drawSoftGlow(c,b.x,groundTo.y,r*(.6+hit*.45),primary,.28*fade,aspect);
+            sprite(c,image,row.impact,b.x,b.y,Math.min(size*(.68+hit*.16),width*.52),0,.82*fade,upright?dir:1,1);
+        }
         c.restore();return;
     }
+    // Theatrical atmospheric contrast veil lets sunlit-arena spells glow richly.
     if(!echo){
-        c.fillStyle=`rgba(14,15,35,${Math.sin(p*Math.PI)*.12})`;c.fillRect(0,0,width,height);
-        bloom(c,caster.x,from.y,r*(.5+charge*.5),primary,(1-flight)*.24,.35);
-        // The charge uses the painted material itself, with a small rising orbit.
-        if(p<timeline.attack)release(caster.x,caster.y+mix(14,-7,charge)*scale,r*(.5+charge*.7),Math.sin(p*8)*.06,charge*.8,dir,1);
+        c.fillStyle=`rgba(10,16,32,${Math.sin(p*Math.PI)*.22})`;c.fillRect(0,0,width,height);
+        const circleAlpha=p<timeline.attack?(.34+charge*.64):(1-rawFlight*.55)*.56;
+        drawPerspectiveMagicCircle(c,caster.x,groundFrom.y,r*(.74+charge*.28),p,activePalette,{aspect,alpha:circleAlpha,scale,school:row.school,camera,worldCenter:worldFrom});
+        const rings=spec?.variantAura?.rings||0;
+        if(rings>0||enchanted){
+            drawOrbiting3DRings(c,caster.x,caster.y,r*.8,p,enchanted?['#ffcf48','#fff7be','#8a520a']:[spec.variantAura.color||primary,light,dark],{aspect:aspect*.9,scale,rings:enchanted?2:1,nodesPerRing:5,alpha:(1-rawFlight*.65)*.78,school:row.school});
+        }
+        if(p<timeline.attack){
+            // Crisp 2-beat wind-up (前摇): energy gathers inward first, then projectile coils back ready to fire.
+            const coil=smooth((charge-.32)/.68);
+            const gatherX=caster.x-dir*10*scale*coil;
+            const gatherY=caster.y+mix(14,-12,easeOutCubic(charge))*scale;
+            const breath=1+Math.sin(charge*Math.PI*3)*.06;
+            drawGroundShadow(c,caster.x,groundFrom.y,r*.48*charge,r*.48*aspect*charge,.18,.4);
+            chargeStreams(c,row,gatherX,gatherY,r*1.2,charge,seed,scale,aspect);
+            drawSoftGlow(c,gatherX,gatherY,r*(.38+charge*.58),primary,charge*.48,1);
+            drawSoftGlow(c,gatherX,gatherY,r*(.18+coil*.26),light,coil*.72,1);
+            if(coil>.04){
+                release(gatherX,gatherY,r*(.26+coil*.98)*breath,Math.sin(p*10)*.05,coil*.96,dir,1);
+            }
+        }
     }
     if(p>=timeline.attack&&!impacted){
-        const swell=.72+Math.sin(flight*Math.PI)*.28;
+        const swell=.82+Math.sin(rawFlight*Math.PI)*.24;
         if(['comet','orb','leaf','ghost','drain'].includes(style)){
-            const x=mix(a.x,b.x,flight),y=mix(a.y,b.y,flight)-Math.sin(flight*Math.PI)*r*.3;
-            for(let i=2;i>=1;i--){const f=clamp(flight-i*.035);release(mix(a.x,b.x,f),mix(a.y,b.y,f)-Math.sin(f*Math.PI)*r*.3,size*.62*swell,flightAngle,.11/i,flightScaleX);}
-            release(x,y,size*.76*swell,flightAngle,1,flightScaleX);
-            bloom(c,x,y,r*.4,light,.13,1);
+            const arcH=r*(style==='leaf'?.95:style==='ghost'?.72:.86);
+            const curveAmp=style==='leaf'?r*.36:style==='ghost'?-r*.26:r*.14;
+            const pointAt=t=>sampleArcPoint({t,from:groundFrom,to:groundTo,bodyFrom:caster,bodyTo:b,arcHeight:arcH,lateral:curveAmp,camera,worldFrom,worldTo});
+            const head=pointAt(flight),prev=pointAt(Math.max(0,flight-.045));
+            const tangent=Math.atan2(head.y-prev.y,head.x-prev.x);
+            const depthMul=Math.max(.72,Math.min(1.32,head.scale||1));
+            if(!echo&&rawFlight<.30){
+                drawLaunchMuzzleFlash(c,caster.x,caster.y,Math.atan2(b.y-caster.y,b.x-caster.x),rawFlight/.30,{palette:activePalette,school:row.school,radius:r*.8,scale});
+            }
+            drawGroundShadow(c,head.groundX,head.groundY,r*.5*head.groundScale,r*.5*aspect*head.groundScale,head.altitudeFactor,.54);
+            drawSoftGlow(c,head.groundX,head.groundY,r*.82*head.groundScale,primary,.32*(1-head.altitudeFactor*.3),aspect);
+            drawHelicalFlightStrands(c,pointAt,flight,{palette:activePalette,school:row.school,radius:r*.32,scale,alpha:.78,pass:'back'});
+            const ribbonPts=[];
+            for(let k=11;k>=0;k--){const sampleT=flight-k*.036;if(sampleT>=0)ribbonPts.push(pointAt(sampleT));}
+            if(ribbonPts.length>=2){
+                drawEnergyRibbon(c,ribbonPts,{primary:activePalette[0],light:activePalette[1],dark:activePalette[2],school:row.school,headWidth:r*.26,alpha:.82,coreRatio:.38});
+            }
+            drawFlightWakeParticles(c,pointAt,flight,{school:row.school,palette:activePalette,scale,seed,count:echo?12:20,spread:18});
+            drawSoftGlow(c,head.x,head.y,r*.62*depthMul,primary,.4,1);
+            if(canSliceCurve){
+                // Bend the actual hand-painted fireball/orb/leaf/ghost smoothly along the 3D arc with live wave motion!
+                const ratio=row.release[2]/row.release[3];
+                const len=Math.min(size*.96*swell,width*.54),thick=len/Math.max(.9,ratio);
+                drawCurvedSpriteAlongArc(c,image,row.release,pointAt,flight,{length:len,thickness:thick,trailSpan:.34,phase:p*5,alpha:1,slices:9,waveAmp:6.5*scale,maxWidth:width*.54});
+            }else{
+                const speedStretch=upright?1:1+Math.sin(rawFlight*Math.PI)*.14;
+                const speedSquash=upright?1:1-Math.sin(rawFlight*Math.PI)*.08;
+                for(let i=2;i>=1;i--){
+                    const f=clamp(flight-i*.045),ghost=pointAt(f);
+                    release(ghost.x,ghost.y,size*.66*swell*(ghost.scale||1),tangent,.2/i,speedStretch,speedSquash);
+                }
+                release(head.x,head.y,size*.88*swell*depthMul,tangent,1,speedStretch,speedSquash);
+            }
+            drawHelicalFlightStrands(c,pointAt,flight,{palette:activePalette,school:row.school,radius:r*.32,scale,alpha:.88,pass:'front'});
         }else if(['meteor','icefall'].includes(style)){
-            const start={x:b.x-dir*r*2.1,y:b.y-r*3.5},t=flight*flight;
-            const theta=Math.atan2(b.y-start.y,b.x-start.x);
-            release(mix(start.x,b.x,t),mix(start.y,b.y,t),size*.9,theta,Math.min(1,flight*5));
+            // Stage A (0..0.38): Curved hand-painted flare shoots up from caster into the sky rift!
+            const skyStart={x:b.x-dir*r*2.2,y:b.y-r*3.6};
+            const flareT=clamp(rawFlight/.36);
+            if(flareT>0&&flareT<1){
+                const flareAt=t=>({x:mix(caster.x,skyStart.x,t),y:mix(caster.y,skyStart.y,t)-Math.sin(t*Math.PI)*r*.4,scale:1});
+                if(!echo&&flareT<.4)drawLaunchMuzzleFlash(c,caster.x,caster.y,Math.atan2(skyStart.y-caster.y,skyStart.x-caster.x),flareT/.4,{palette:activePalette,school:row.school,radius:r*.72,scale});
+                const fPts=[];for(let k=8;k>=0;k--){const sv=flareT-k*.05;if(sv>=0)fPts.push(flareAt(sv));}
+                if(fPts.length>=2)drawEnergyRibbon(c,fPts,{primary:activePalette[0],light:activePalette[1],dark:activePalette[2],school:row.school,headWidth:r*.2,alpha:.85,coreRatio:.4});
+                if(schoolArt?.image&&schoolArt?.row?.release){
+                    const rect=schoolArt.row.release,ratio=rect[2]/rect[3];
+                    const len=Math.min(r*1.9,width*.36),thick=len/Math.max(.9,ratio);
+                    drawCurvedSpriteAlongArc(c,schoolArt.image,rect,flareAt,flareT,{length:len,thickness:thick,trailSpan:.36,phase:p*6,alpha:.95,slices:7,waveAmp:4*scale,maxWidth:width*.42});
+                }else{
+                    const fh=flareAt(flareT),fp=flareAt(Math.max(0,flareT-.06));
+                    drawSchoolProjectileHead(c,fh.x,fh.y,Math.atan2(fh.y-fp.y,fh.x-fp.x),r*.26,{school:row.school,palette:activePalette,phase:p*8});
+                }
+            }
+            // Stage B (0.18..1.0): Giant hand-painted meteor/glacier plunges diagonally onto target with growing shadow!
+            const dropT=clamp((rawFlight-.18)/.82);
+            const dropQ=dropT*.55+dropT*dropT*.45;
+            drawTargetReticle(c,b.x,groundTo.y,r*.95,rawFlight,activePalette,row.school,aspect,scale);
+            drawGroundShadow(c,b.x,groundTo.y,r*(.26+dropQ*.58),r*(.26+dropQ*.58)*aspect,1-dropQ,.5);
+            drawSoftGlow(c,b.x,groundTo.y,r*(.45+dropQ*.72),primary,.28+dropQ*.28,aspect);
+            if(dropT>0){
+                const head={x:mix(skyStart.x,b.x,dropQ),y:mix(skyStart.y,b.y,dropQ)};
+                const theta=Math.atan2(b.y-skyStart.y,b.x-skyStart.x);
+                const pointAt=v=>({x:mix(skyStart.x,b.x,v),y:mix(skyStart.y,b.y,v),scale:.76+v*.36});
+                const ribbonPts=[];for(let k=10;k>=0;k--){const sv=dropQ-k*.042;if(sv>=0)ribbonPts.push(pointAt(sv));}
+                if(ribbonPts.length>=2){
+                    drawEnergyRibbon(c,ribbonPts,{primary:activePalette[0],light:activePalette[1],dark:activePalette[2],school:row.school,headWidth:r*.34,alpha:.85,coreRatio:.42});
+                }
+                drawFlightWakeParticles(c,pointAt,dropQ,{school:row.school,palette:activePalette,scale,seed,count:echo?14:24,spread:22});
+                const reentrySize=size*(.84+dropQ*.3);
+                drawSoftGlow(c,head.x,head.y,r*.68,primary,.42,1);
+                if(canSliceCurve){
+                    const ratio=row.release[2]/row.release[3];
+                    drawCurvedSpriteAlongArc(c,image,row.release,pointAt,dropQ,{length:Math.min(reentrySize,width*.54),thickness:Math.min(reentrySize,width*.54)/Math.max(.9,ratio),trailSpan:.34,phase:p*6,alpha:Math.min(1,dropT*5),slices:8,waveAmp:5*scale,maxWidth:width*.54});
+                }else{
+                    release(head.x,head.y,reentrySize,theta,Math.min(1,dropT*5),upright?dir:1.12,upright?1:.9);
+                }
+            }
         }else if(style==='lightning'){
-            const flash=smooth((flight-.25)/.2)*(1-smooth((flight-.85)/.15));
-            release(b.x,b.y-r*.9,size*1.2,Math.PI/2,flash,.95,1.1);
-            bloom(c,b.x,to.y,r*1.2,primary,flash*.2,.35);
+            // Stage A (0..0.44): Hand-painted crackling storm spear rockets from caster to target with tethered plasma bolt!
+            const boltQ=clamp(rawFlight/.44);
+            if(boltQ<1){
+                const boltHead=drawPainterlySeeker(c,{q:boltQ,from:groundFrom,to:groundTo,caster,target:b,arcHeight:r*.82,lateral:-r*.14,palette:activePalette,school:row.school,scale,aspect,seed,r,width,camera,worldFrom,worldTo,enchanted,schoolArt:{image,row},phase:p*7});
+                if(boltHead)drawBranchingLightning(c,caster.x,caster.y,boltHead.x,boltHead.y,{palette:activePalette,school:row.school,scale:scale*.78,seed:seed+19,phase:p,alpha:.88,branches:2});
+            }
+            // Stage B (0.32..1.0): Sky storm-flash & crisp electric multi-fork lightning strikes down onto target!
+            const skyX=b.x-dir*r*.24,skyY=Math.max(12,b.y-r*3.3);
+            const strike=smooth((rawFlight-.32)/.16);
+            drawTargetReticle(c,b.x,groundTo.y,r*.88,rawFlight,activePalette,row.school,aspect,scale);
+            if(strike>.02){
+                drawSoftGlow(c,skyX,skyY+r*.35,r*1.15,dark||primary,strike*.46,.48);
+                drawBranchingLightning(c,skyX,skyY,b.x,b.y,{palette:activePalette,school:row.school,scale:scale*1.18,seed,phase:p,alpha:strike,branches:4});
+                drawBranchingLightning(c,caster.x,caster.y,b.x,b.y,{palette:activePalette,school:row.school,scale:scale*.65,seed:seed+71,phase:p+.17,alpha:strike*(1-rawFlight*.5)*.7,branches:2});
+                release(b.x,b.y-r*.82,size*1.24,Math.PI/2,strike*.95,.96,1.12);
+                drawSoftGlow(c,b.x,groundTo.y,r*1.2,primary,strike*.46,aspect);
+            }
         }else if(style==='nova'){
+            if(!echo&&rawFlight<.30){
+                drawLaunchMuzzleFlash(c,caster.x,caster.y,Math.atan2(b.y-caster.y,b.x-caster.x),rawFlight/.30,{palette:activePalette,school:row.school,radius:r*.82,scale});
+            }
             for(let i=0;i<3;i++){
-                const t=clamp(flight-i*.11),x=mix(a.x,b.x+(i-1)*r*.3,t),y=mix(a.y,b.y,t)-Math.sin(t*Math.PI)*r*(.5+i*.25);
-                release(x,y,size*(.42+i*.06),angle,Math.min(1,t*5));
+                const lt=clamp((rawFlight-i*.08)/.84);
+                if(lt<=0)continue;
+                const eq=lt*.82+easeOutCubic(lt)*.18;
+                const lat=(i-1)*r*.68;
+                const arcH=r*(.78+(i===1?.34:.08));
+                const pointAt=v=>sampleArcPoint({t:v,from:groundFrom,to:groundTo,bodyFrom:caster,bodyTo:b,arcHeight:arcH,lateral:lat,camera,worldFrom,worldTo});
+                const head=pointAt(eq),prev=pointAt(Math.max(0,eq-.045));
+                const tangent=Math.atan2(head.y-prev.y,head.x-prev.x);
+                drawGroundShadow(c,head.groundX,head.groundY,r*.32*head.groundScale,r*.32*aspect*head.groundScale,head.altitudeFactor,.38);
+                const pts=[];for(let k=9;k>=0;k--){const sv=eq-k*.042;if(sv>=0)pts.push(pointAt(sv));}
+                if(pts.length>=2)drawEnergyRibbon(c,pts,{primary:activePalette[0],light:activePalette[1],dark:activePalette[2],school:row.school,headWidth:r*.18,alpha:.82,coreRatio:.4});
+                drawSoftGlow(c,head.x,head.y,r*.4,primary,.36,1);
+                if(canSliceCurve){
+                    const ratio=row.release[2]/row.release[3];
+                    const len=Math.min(size*(.58+i*.06),width*.42);
+                    drawCurvedSpriteAlongArc(c,image,row.release,pointAt,eq,{length:len,thickness:len/Math.max(.9,ratio),trailSpan:.34,phase:p*5+i,alpha:Math.min(1,lt*5),slices:7,waveAmp:4.5*scale,maxWidth:width*.48});
+                }else{
+                    release(head.x,head.y,size*(.52+i*.05)*(head.scale||1),tangent,Math.min(1,lt*5),upright?dir:1.12,upright?1:.9);
+                }
             }
         }else{
-            const grow=smooth(flight),lift=(1-grow)*r*.65;
-            bloom(c,b.x,to.y,r*1.1,primary,grow*.22,.32);
-            release(b.x,b.y+lift,size*(.35+.5*grow),style==='seal'?flight*.4:Math.sin(flight*5)*.045,grow,1,.5+.5*grow);
-            flecks(c,row,b.x,b.y,r,flight,seed,scale,true);
+            // Ground-emergent & aura styles (vines, icecrown, cyclone, heal, seal):
+            // Stage A (0..0.48): Curved hand-painted school projectile rockets from caster across the 3D arena to target,
+            // or for self-cast heals/seals rises in a clear release light pillar!
+            const dist=Math.hypot(b.x-caster.x,b.y-caster.y);
+            const seekQ=clamp(rawFlight/.48);
+            if(dist>28&&seekQ<1){
+                drawPainterlySeeker(c,{q:seekQ,from:groundFrom,to:groundTo,caster,target:b,arcHeight:r*(style==='heal'?.92:.62),lateral:r*.16,palette:activePalette,school:row.school,scale,aspect,seed,r,width,camera,worldFrom,worldTo,enchanted,schoolArt,phase:p*6});
+            }else if(dist<=28&&seekQ<1){
+                if(!echo&&seekQ<.45)drawLaunchMuzzleFlash(c,caster.x,caster.y,-Math.PI/2,seekQ/.45,{palette:activePalette,school:row.school,radius:r*.78,scale});
+                drawOrbiting3DRings(c,caster.x,caster.y-r*.45*seekQ,r*(.46+seekQ*.46),p*1.5,activePalette,{aspect,scale,rings:2,nodesPerRing:6,alpha:Math.sin(seekQ*Math.PI)*.92,school:row.school});
+                drawSoftGlow(c,caster.x,caster.y-r*.38*seekQ,r*(.42+seekQ*.35),light,Math.sin(seekQ*Math.PI)*.55,1);
+            }
+            // Stage B (0.36..1.0): Target magic circle opens & painted eruption surges upward!
+            const eruptT=clamp((rawFlight-.36)/.64);
+            if(eruptT>0){
+                const grow=easeOutCubic(eruptT),lift=(1-grow)*r*.68;
+                const elastic=grow<.45?mix(.45,1.14,grow/.45):mix(1.14,1,(grow-.45)/.55);
+                drawPerspectiveMagicCircle(c,b.x,groundTo.y,r*(.68+grow*.56),p,activePalette,{aspect,alpha:grow*.92,scale,school:row.school,camera,worldCenter:worldTo});
+                drawGroundShadow(c,b.x,groundTo.y,r*.58*grow,r*.58*aspect*grow,0,.38);
+                drawOrbiting3DRings(c,b.x,b.y,r*(.72+grow*.3),p,activePalette,{aspect:aspect*.95,scale,rings:style==='cyclone'?3:2,nodesPerRing:style==='heal'?8:6,alpha:grow*.86,school:row.school});
+                release(b.x,b.y+lift,size*(.4+.56*grow),style==='seal'?eruptT*.65:Math.sin(eruptT*6)*.05,grow,upright?dir:elastic,upright?1:(.45+.55*grow));
+                drawSchoolBurstParticles(c,{x:b.x,y:b.y,groundY:groundTo.y,radius:r*.95,hit:1-eruptT*.82,school:row.school,palette:activePalette,scale,seed,count:14,aspect});
+            }
         }
     }
     if(impacted){
-        const kick=Math.sin(clamp(hit/.18)*Math.PI)*.12;
-        const impactSize=size*(.68+.3*smooth(hit/.28)+kick),fade=1-smooth((hit-.55)/.45);
+        const punch=Math.sin(clamp(hit/.2)*Math.PI)*.2;
+        const impactSize=size*(.74+.34*easeOutCubic(clamp(hit/.3))+punch),fade=1-smooth((hit-.54)/.46);
         const ground=['icecrown','vines','cyclone','heal'].includes(style);
-        const iy=ground?to.y-impactSize*.29:b.y;
-        bloom(c,b.x,to.y,r*(1+hit*.8),primary,(1-hit)*.26,.32);
-        sprite(c,image,row.impact,b.x,iy,impactSize,style==='seal'?hit*.3:0,fade,1+hit*.08,1);
-        if(hit<.25)sprite(c,image,row.impact,b.x,iy,impactSize*(1+hit*.6),0,(1-hit/.25)*.2);
-        flecks(c,row,b.x,b.y,r*1.8,hit,seed,scale);
+        const iy=ground?groundTo.y-impactSize*.27:b.y;
+        // 1. Painterly 3D floor-projected shockwaves + soft contact flash + tapered rays
+        drawImpactShockwave(c,{x:b.x,y:b.y,groundY:groundTo.y,radius:r*1.2,hit,palette:activePalette,scale,aspect,school:row.school,seed,enchanted,camera,worldTarget:worldTo});
+        if(ground)drawGroundShadow(c,b.x,groundTo.y,r*.7*(1-hit*.35),r*.7*aspect*(1-hit*.35),0,.38*fade);
+        // 2. Living boiling dual-layer painted impact burst!
+        drawLivingImpactSprite(c,image,row.impact,b.x,iy,impactSize,hit,style,fade,width*.56);
+        // 3. Painterly ballistic school burst particles
+        drawSchoolBurstParticles(c,{x:b.x,y:b.y,groundY:groundTo.y,radius:r*1.6,hit,school:row.school,palette:activePalette,scale,seed,count:echo?14:26,aspect});
+        if(style==='lightning'&&hit<.48){
+            drawBranchingLightning(c,b.x,b.y-r*1.85,b.x,groundTo.y,{palette:activePalette,school:row.school,scale:scale*.95,seed:seed+199,phase:p,alpha:(1-hit/.48)*.86,branches:3});
+        }
         if(style==='heal'){
-            release(b.x,b.y-r*.4-hit*r*.6,size*.66,Math.sin(hit*3)*.06,(1-hit)*.7);
+            drawOrbiting3DRings(c,b.x,b.y,r*(.68+hit*.46),p,activePalette,{aspect,scale,rings:2,nodesPerRing:8,alpha:(1-hit)*.9,school:row.school});
+            release(b.x,b.y-r*.35-hit*r*.75,size*.68,Math.sin(hit*4)*.07,(1-hit)*.82,upright?dir:1,1);
         }
         if(style==='drain'&&!reflection){
-            for(let i=0;i<3;i++){
-                const q=smooth((hit-i*.075)/.68);if(q<=0||q>=1)continue;
-                release(mix(b.x,caster.x,q),mix(b.y,caster.y,q)-Math.sin(q*Math.PI)*r*.55,r*(.62-i*.1),row.upright?0:Math.atan2(caster.y-b.y,caster.x-b.x),Math.sin(q*Math.PI)*.85,row.upright?(caster.x>=b.x?1:-1):1);
+            const siphonAt=v=>sampleArcPoint({t:v,from:groundTo,to:groundFrom,bodyFrom:b,bodyTo:caster,arcHeight:r*.92,lateral:r*.24,camera,worldFrom:worldTo,worldTo:worldFrom});
+            const headQ=clamp(hit/.76);
+            if(headQ>.04&&headQ<.98){
+                const pts=[];for(let k=9;k>=0;k--){const sv=headQ-k*.05;if(sv>=0)pts.push(siphonAt(sv));}
+                if(pts.length>=2)drawEnergyRibbon(c,pts,{primary:activePalette[0],light:activePalette[1],dark:activePalette[2],school:row.school,headWidth:r*.2,alpha:Math.sin(headQ*Math.PI)*.86,coreRatio:.42});
             }
-            if(!echo)bloom(c,caster.x,from.y,r,light,smooth((hit-.5)/.2)*(1-hit)*.6);
+            for(let i=0;i<3;i++){
+                const q=clamp((hit-i*.07)/.68);if(q<=0||q>=1)continue;
+                const pt=siphonAt(q),prev=siphonAt(Math.max(0,q-.045));
+                const ang=Math.atan2(pt.y-prev.y,pt.x-prev.x);
+                release(pt.x,pt.y,r*(.66-i*.1)*(pt.scale||1),upright?0:ang,Math.sin(q*Math.PI)*.92,upright?(caster.x>=b.x?1:-1):1,1);
+            }
+            if(!echo){
+                const healPop=smooth((hit-.46)/.22)*(1-hit);
+                drawSoftGlow(c,caster.x,groundFrom.y,r*1.1,primary,healPop*.48,aspect);
+                drawOrbiting3DRings(c,caster.x,caster.y,r*.78,p,activePalette,{aspect,scale,rings:1,nodesPerRing:6,alpha:healPop*.88,school:row.school});
+            }
         }
     }
     c.restore();

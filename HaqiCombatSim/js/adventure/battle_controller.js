@@ -8,6 +8,7 @@ import { createBattleIntro } from '../adventure_battle_intro.js';
 import { createArenaClock } from '../adventure_arena_clock.js';
 import { captureBattlePresentation, battleStatusChanges, isTacticalPreparation } from '../views/adventure/view_battle_presentation.js';
 import { resolveRecordedBattleRound } from '../battle_round_transaction.js';
+import { isBattleReducedMotion } from '../battle_motion_pref.js';
 import { castHitReactions } from '../actor_animation_core.js';
 import { withBattlePointer, nextBattlePointer } from '../battle_pointer_core.js';
 import {partyPresentation,relayCast,partyEventDuration,partyAmounts,createJourneyPlayback,nextPartyBeat} from '../battle_party_presentation_core.js';
@@ -658,7 +659,7 @@ export function createBattleController({
             if (text || trigger || e.type === 'speak') setCastAnnouncement(nodes.battle, text, trigger);
         }
         a.statusFeedback = a.statusFeedback.filter(change => now - change.start < 700);
-        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const reducedMotion = isBattleReducedMotion();
         const team = partyPresentation(currentBattle);
         const field = team || (currentBattle.mode === 'pve' && !currentBattle.localHumans && !currentBattle.redMushroom &&
             !currentBattle.tacticsField && !currentBattle.tacticalEncounter);

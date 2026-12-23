@@ -1,44 +1,106 @@
 import {PARTY_AMOUNT_MS} from '../../battle_party_presentation_core.js';
 import {impactSource, signedImpact} from '../presenters/party_hits.js';
+import {
+    TAU,
+    clamp,
+    easeOutCubic,
+    resolveGroundAspect,
+    sampleArcPoint,
+    drawSoftGlow,
+    drawGroundShadow,
+    drawCurvedSpriteAlongArc,
+    drawEnergyRibbon,
+    drawHelicalFlightStrands,
+    drawLaunchMuzzleFlash,
+    drawSchoolProjectileHead,
+    drawFlightWakeParticles,
+    drawImpactShockwave,
+    drawSchoolBurstParticles,
+} from '../../spell_vfx_primitives.js';
 
 // The arc follows projected actor positions as the world camera moves.
-export function drawPartyArc(c,{from,to,progress:p,targets,visualScale=1,reducedMotion},spec,impact){
+export function drawPartyArc(c,{from,to,progress:p,targets,visualScale=1,reducedMotion,camera=null,worldFrom=null,worldTo=null,worldTargets=null,school=null,painterly=null},spec,impact){
     if(!from||!to)return;
     const ends=spec.area&&targets?.length?targets:[to];
+    const wEnds=spec.area&&worldTargets?.length?worldTargets:[worldTo];
     const [color,light,shade]=spec.palette;
     const scale=visualScale;
+    const aspect=resolveGroundAspect(camera,.46);
+    const elem=school||spec.school||'balance';
+    const art=painterly?.schoolArt?.(elem)||null;
+    if(!art&&painterly?.ensureSchool)void painterly.ensureSchool(elem);
     const origin={x:from.x,y:from.y-48*scale};
-    const q=Math.min(1,p/impact);
-    const fade=Math.min(1,p*8,(1-p)*4);
+    const windup=.18;
+    const rawQ=clamp((p-windup)/Math.max(.01,impact-windup));
+    const q=clamp(rawQ*.86+easeOutCubic(rawQ)*.14);
+    const fade=Math.min(1,p*10,(1-p)*4.5);
     c.save();
     c.globalAlpha*=fade;
     c.lineCap='round';
-    for(const end of ends){
+    if(p<windup){
+        const w=clamp(p/windup);
+        drawSoftGlow(c,from.x,from.y,36*scale*(.5+w*.5),color,.32*w,aspect);
+        drawSoftGlow(c,origin.x,origin.y,26*scale*(.4+w*.6),light,.55*w,1);
+        if(!reducedMotion){
+            drawSchoolProjectileHead(c,origin.x,origin.y,Math.atan2((ends[0]?.y??from.y)-from.y,(ends[0]?.x??from.x)-from.x),11*scale*w,{school:elem,palette:spec.palette,phase:p*14,alpha:w});
+        }
+        c.restore();
+        return;
+    }
+    for(let idx=0;idx<ends.length;idx++){
+        const end=ends[idx];
         if(!end)continue;
-        const x=end.x,y=end.y-45*scale;
-        const at=t=>[origin.x+(x-origin.x)*t,origin.y+(y-origin.y)*t-35*scale*Math.sin(t*Math.PI)];
-        if(!reducedMotion&&p<impact){
-            for(const [size,ink] of [[9,shade],[6,color],[2,light]]){
-                c.beginPath();c.lineWidth=size*scale;c.strokeStyle=ink;
-                for(let k=0;k<=10;k++){
-                    const [ax,ay]=at(Math.max(0,q-(10-k)*.026));
-                    if(k===0)c.moveTo(ax,ay);else c.lineTo(ax,ay);
+        const bodyEnd={x:end.x,y:end.y-45*scale};
+        const wEnd=wEnds[idx]??worldTo;
+        const pointAt=t=>sampleArcPoint({t,from,to:end,bodyFrom:origin,bodyTo:bodyEnd,arcHeight:58*scale,lateral:(idx-(ends.length-1)/2)*18*scale,camera,worldFrom,worldTo:wEnd});
+        if(p<impact){
+            const head=pointAt(q),prev=pointAt(Math.max(0,q-.06));
+            const tangent=Math.atan2(head.y-prev.y,head.x-prev.x);
+            if(!reducedMotion){
+                if(idx===0&&rawQ<.36){
+                    drawLaunchMuzzleFlash(c,origin.x,origin.y,Math.atan2(bodyEnd.y-origin.y,bodyEnd.x-origin.x),rawQ/.36,{palette:spec.palette,school:elem,radius:36*scale,scale});
                 }
-                c.stroke();
+                // Soft dark ground shadow & colored floor reflection racing across the sunlit stone disk
+                drawGroundShadow(c,head.groundX,head.groundY,18*scale*head.groundScale,18*scale*aspect*head.groundScale,head.altitudeFactor,.44);
+                drawSoftGlow(c,head.groundX,head.groundY,32*scale*head.groundScale,color,.32,aspect);
+                drawHelicalFlightStrands(c,pointAt,q,{palette:spec.palette,school:elem,radius:14*scale,scale,alpha:.76,pass:'back'});
+                const pts=[];
+                for(let k=11;k>=0;k--){const sv=q-k*.044;if(sv>=0)pts.push(pointAt(sv));}
+                if(pts.length>=2){
+                    drawEnergyRibbon(c,pts,{primary:color,light,dark:shade,school:elem,headWidth:11*scale,alpha:.82,coreRatio:.38});
+                }
+                drawFlightWakeParticles(c,pointAt,q,{school:elem,palette:spec.palette,scale,seed:idx*31+7,count:12,spread:13});
+            }else{
+                drawGroundShadow(c,head.groundX,head.groundY,14*scale*head.groundScale,14*scale*aspect*head.groundScale,head.altitudeFactor,.28);
+            }
+            if(art?.image&&art?.row?.release){
+                // Actual curved, undulating hand-painted fireball/ice-lance/lightning-spear/leaf/ghost!
+                const rect=art.row.release,ratio=rect[2]/rect[3];
+                const len=104*scale,thick=len/Math.max(.9,ratio);
+                drawCurvedSpriteAlongArc(c,art.image,rect,pointAt,q,{length:len,thickness:thick,trailSpan:reducedMotion?.18:.36,phase:reducedMotion?0:p*8+idx,alpha:1,waveAmp:reducedMotion?0:4.5*scale,maxWidth:220*scale});
+            }else{
+                drawSchoolProjectileHead(c,head.x,head.y,tangent,14.5*scale*(head.scale||1),{school:elem,palette:spec.palette,phase:reducedMotion?0:p*12+idx});
+            }
+            if(!reducedMotion)drawHelicalFlightStrands(c,pointAt,q,{palette:spec.palette,school:elem,radius:14*scale,scale,alpha:.86,pass:'front'});
+        }else{
+            const bloom=clamp((p-impact)/Math.max(.01,1-impact));
+            const bx=pointAt(1).x,by=pointAt(1).y;
+            if(!reducedMotion&&bloom>0){
+                drawImpactShockwave(c,{x:bx,y:by,groundY:end.y,radius:44*scale,hit:bloom,palette:spec.palette,scale,aspect,school:elem,seed:idx*19+3,camera,worldTarget:wEnd});
+                drawSchoolBurstParticles(c,{x:bx,y:by,groundY:end.y,radius:54*scale,hit:bloom,school:elem,palette:spec.palette,scale,seed:idx*19+3,count:16,aspect});
+            }
+            const pop=easeOutCubic(bloom);
+            if(art?.image&&art?.row?.impact){
+                const rect=art.row.impact,ratio=rect[2]/rect[3];
+                const sz=(64+42*pop)*scale,w=ratio>=1?sz:sz*ratio,h=ratio>=1?sz/ratio:sz;
+                c.save();c.globalAlpha*=1-bloom*.75;c.translate(bx,by);
+                c.drawImage(art.image,...rect,-w/2,-h/2,w,h);
+                c.restore();
+            }else{
+                drawSoftGlow(c,bx,by,(24+28*pop)*scale,color,1-bloom*.75,1);
+                drawSoftGlow(c,bx,by,(14+14*pop)*scale,light,1-bloom*.65,1);
             }
         }
-        const [bx,by]=reducedMotion?[x,y]:at(q);
-        const bloom=reducedMotion?0:Math.max(0,(p-impact)/(1-impact));
-        c.save();c.translate(bx,by);c.scale(scale,scale);
-        c.beginPath();c.arc(0,0,12+27*bloom,0,2*Math.PI);
-        c.strokeStyle=color;c.lineWidth=3;c.stroke();
-        c.fillStyle=light;c.strokeStyle=shade;c.lineWidth=1.5;
-        c.beginPath();
-        for(let i=0;i<8;i++){
-            const a=i*Math.PI/4,r=i%2?4:14+10*bloom;
-            c.lineTo(Math.cos(a)*r,Math.sin(a)*r);
-        }
-        c.closePath();c.fill();c.stroke();c.restore();
     }
     c.restore();
 }

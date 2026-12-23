@@ -19,6 +19,7 @@ import { speechPlacement } from '../../views/adventure/view_actor_speech.js';
 import { drawOverheadStatus, drawStatusFeedback } from '../../views/adventure/view_adventure_overhead_status.js';
 import { drawPetMood } from '../../views/adventure/view_adventure_pet_mood.js';
 import { drawBattlePips } from '../../views/adventure/view_battle_pips.js';
+import { drawUnitHitFlash } from '../../spell_vfx_primitives.js';
 import { COLORS, PLATE, TAU, circleRune, ellipse, plate, text } from './primitives.js';
 
 export function openRingDiskId(zone = 'camp') {
@@ -831,7 +832,7 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                 const to = worldPositions[ev.target] || from;
                 if (ev.relay && spec) {
                     drawPartyArc(ctx,{from,to,progress:p,targets:affectedIds.map(id=>worldPositions[id]),
-                        reducedMotion:reducedMotion.matches},spec,spec.kind==='summon'?assets.effects.timeline.summonImpact:assets.effects.timeline.impact);
+                        school:card?.spellSchool,painterly:assets.skillArt?.painterly,reducedMotion:reducedMotion.matches},spec,spec.kind==='summon'?assets.effects.timeline.summonImpact:assets.effects.timeline.impact);
                 } else effects.draw(ctx, {
                     card,
                     progress: p,
@@ -925,16 +926,7 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                 if (backgroundDuringBattle) continue;
                 const at = worldPositions[hit.target];
                 if (!at) continue;
-                const q = Math.max(0, Math.min(1, hit.progress));
-                const size = 16 + q * 28;
-                ctx.save();
-                ctx.globalAlpha = (1 - q) * 0.8;
-                ctx.strokeStyle = '#ffe5a0';
-                ctx.lineWidth = 2.6;
-                ctx.beginPath();
-                ctx.ellipse(at.x, at.y - 42, size, size * 0.62, 0, 0, TAU);
-                ctx.stroke();
-                ctx.restore();
+                drawUnitHitFlash(ctx, at.x, at.y - 42, hit.progress, { scale: 0.9 });
             }
 
             // World-space storybook bilingual speech bubbles (suppress on background ambient rings during player battle)

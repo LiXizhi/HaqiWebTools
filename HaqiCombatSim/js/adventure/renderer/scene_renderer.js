@@ -12,6 +12,7 @@ import { createIdleWorldGuide } from '../../idle_world_guide.js';
 import { createInteractionFeedback } from '../../interaction_feedback.js';
 import { performanceDiagnostics as perf } from '../../performance_diagnostics.js';
 import { sceneResolution } from '../../scene_resolution_core.js';
+import { createBattleReducedMotionMedia } from '../../battle_motion_pref.js';
 import { createSpellEffects } from '../../spell_effects.js';
 import { createActorPass } from './actor_pass.js';
 import { createBattleCanvasRenderer } from './battle_canvas_renderer.js';
@@ -31,6 +32,7 @@ export function createRenderer(canvas, assets) {
     const markerCache = createQuestMarkerCache(questMarker, catalogStatSnapshot);
     const effects = createSpellEffects(assets);
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const battleReducedMotion = createBattleReducedMotionMedia();
     const coarsePointer = matchMedia('(pointer: coarse)');
     const resolution = (low = false) => sceneResolution(globalThis.devicePixelRatio || 1, { coarse: coarsePointer.matches, low });
     const ctx = canvas.getContext('2d', { alpha: false });
@@ -114,11 +116,11 @@ export function createRenderer(canvas, assets) {
 
     const frameBuilder = createFrameContextBuilder({ canvas, ctx, cam, cameraZoom, resolution, reducedMotion, perf, markerCache, assets });
     const terrainPass = createTerrainPass({ canvas, ctx, cam, cameraZoom, resolution, reducedMotion, perf, assets });
-    const openRingPass = createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, avatar, monster, creature });
+    const openRingPass = createOpenRingPass({ assets, ctx, cam, effects, reducedMotion: battleReducedMotion, avatar, monster, creature });
     const actorPass = createActorPass({ assets, ctx, cam, reducedMotion, shadow, avatar, monster, creature, starAnchor, campToys, interactionFeedback, terrain: terrainPass, openRingPass });
     const overlayPass = createOverlayPass({ assets, ctx, cam, reducedMotion, interactionFeedback, earthEnvironment, frameMeter, openRingPass });
     const minimap = createMinimapRenderer({ assets, markerCache, ground: terrainPass.ground });
-    const renderBattle = createBattleCanvasRenderer({ assets, effects, reducedMotion, resolution, avatar, monster, creature });
+    const renderBattle = createBattleCanvasRenderer({ assets, effects, reducedMotion: battleReducedMotion, resolution, avatar, monster, creature });
 
     function render(world, save, time, options = {}) {
         const {

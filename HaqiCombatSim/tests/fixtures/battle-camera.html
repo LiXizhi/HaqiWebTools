@@ -8,6 +8,11 @@ import {renderBattle} from '../../js/views/adventure/view_battle_layer.js';
 import {createRenderer} from '../../js/adventure/renderer/scene_renderer.js';
 import {spellEffect} from '../../js/spell_effects_core.js';
 import {battleCameraTemplate} from '../../js/battle_camera_core.js';
+const query=new URLSearchParams(location.search);
+if(query.get('fullMotion')==='1'){
+ const origMatchMedia=window.matchMedia.bind(window);
+ window.matchMedia=q=>/prefers-reduced-motion/.test(q)?{matches:false,media:q,addEventListener(){},removeEventListener(){}}:origMatchMedia(q);
+}
 const base=document.createElement('base');base.href=new URL('../../',location.href).href;document.head.append(base);
 const assets=await loadResources(),save=createAdventure(assets.content,{name:'镜头验收'});
 const monsters=Array.from({length:3},(_,i)=>({...assets.content.monsters['fire-scout'],id:'camera-foe-'+i,name:'施法怪物'+(i+1)}));
@@ -19,6 +24,8 @@ const canvas=root.querySelector('#battle-canvas'),cards={};
 for(const card of Object.values(battle.resolved.cards))if(card.pipcost>2){const spec=spellEffect(assets.effects,card),kind=battleCameraTemplate(card,spec);cards[kind]??=card;}
 cards.one=Object.values(battle.resolved.cards).find(c=>c.pipcost===1);
 cards.two=Object.values(battle.resolved.cards).find(c=>c.pipcost===2);
+if(query.get('card')&&battle.resolved.cards[query.get('card')])cards.custom=battle.resolved.cards[query.get('card')];
+for(const c of Object.values(cards)){const b=assets.effects.cards[c.key]?.base;if(b)await assets.skillArt.ensure(b).catch(()=>{});}
 let current=null,clock=0;
 const snapshot=JSON.stringify(battle.events);
 window.cameraPreview={cards:Object.fromEntries(Object.entries(cards).map(([k,c])=>[k,c.key])),
@@ -35,7 +42,9 @@ window.cameraPreview={cards:Object.fromEntries(Object.entries(cards).map(([k,c])
  },
  draw(){const start=performance.now();canvas.battlePositions=renderer.renderBattle(canvas,battle,save,clock+=16,current);return {camera:canvas.battleCamera,feedback:canvas.battleDamageFeedback,positions:canvas.battlePositions,rects:canvas.battleTargetRects,ms:performance.now()-start,eventsUnchanged:snapshot===JSON.stringify(battle.events),handHidden:getComputedStyle(root.querySelector('.battle-hand')).visibility==='hidden'};},
 };
-window.cameraPreview.sample('idle');
+const initialSample=query.get('sample'),initialP=Number(query.get('p')||0.45);
+if(initialSample&&cards[initialSample])window.cameraPreview.sample(initialSample,initialP,query.get('enemy')==='1');
+else window.cameraPreview.sample('idle');
 window.cameraReady=true;
 // Repaint loading atlases without advancing the sampled shot.
 function tick(){window.cameraPreview.draw();requestAnimationFrame(tick);}requestAnimationFrame(tick);

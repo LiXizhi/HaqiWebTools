@@ -1,5 +1,6 @@
 import {GAME_SERVER_URL} from '../../adventure_game_server.js';
 import { languageSettings } from '../../learning/view_language_learning.js';
+import { getBattleMotionMode, setBattleMotionMode } from '../../battle_motion_pref.js';
 import { createSettingsControls } from './view_settings_controls.js';
 import { tr } from '../../locale_runtime.js';
 import {assignPlayerInput,normalizePlayerInputs} from '../../player_input_core.js';
@@ -102,6 +103,23 @@ export function renderSettings(body, model, cb, { el, button }) {
             const control=button(text,()=>{chosen=value;const effective=cb.gameSetting?.(key,value);if(effective)model.effectiveGraphics=effective;else if(value==='auto'&&model.effectiveGraphics)model.effectiveGraphics[key]=true;for(const update of graphicUpdates)update();},'secondary small');controls.push([value,control]);choices.append(control);
         }
         graphicUpdates.push(update);update();graphics.append(ui.field(label,choices,status));
+    }
+    {
+        const choices=el('div','locale-choices'),status=el('small','muted');
+        let chosen=getBattleMotionMode();
+        const controls=[];
+        const update=()=>{
+            for(const [value,node] of controls){
+                node.setAttribute('aria-pressed',String(value===chosen));
+                node.className=value===chosen?'primary small':'secondary small';
+            }
+            status.textContent=tr(chosen==='full'?'已开启：完整前摇、弹道飞行、粒子与 2.5D 镜头':'已开启简化动画：保留平稳弹道，关闭镜头缩放与震动');
+        };
+        for(const [value,text] of [['full','完整 2.5D'],['reduced','简化动画']]){
+            const control=button(text,()=>{chosen=setBattleMotionMode(value);update();},'secondary small');
+            controls.push([value,control]);choices.append(control);
+        }
+        update();graphics.append(ui.field('战斗镜头与特效',choices,status));
     }
     panes.game.append(graphics);
     const environment=ui.section('现实世界光照与天气');

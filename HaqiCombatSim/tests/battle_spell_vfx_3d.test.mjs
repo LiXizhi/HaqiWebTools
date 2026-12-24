@@ -22,6 +22,16 @@ import {
     drawSparkleField,
     drawGroundElementalTrail,
     drawCastLightPillar,
+    SCHOOL_RAMPS,
+    SMOKE_RAMP,
+    DUST_RAMP,
+    schoolRamp,
+    drawCrescentShockFronts,
+    drawVolumetricSmokePlume,
+    drawBouncingSparks,
+    drawFacetedCrystals,
+    drawVoidSphere,
+    drawSunIrisPillar,
 } from '../js/spell_vfx_primitives.js';
 
 const read = p => JSON.parse(fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
@@ -379,6 +389,81 @@ test('ground cracks, scattered light rays, debris, sparkle field, ground trail a
             return JSON.stringify(spy.ops);
         };
         assert.equal(runAll(), runAll(), 'spectacle VFX primitives must be strictly deterministic');
+    } finally {
+        Math.random = origRandom;
+    }
+});
+
+test('pixelfx-inspired volumetric smoke, bouncing sparks, crescents, crystals, void sphere, sun iris and depth passes are deterministic and cleanly split', async () => {
+    const manifest = read('data/adventure/painterly-spells.json');
+    const { drawPainterlySpell } = await import('../js/painterly_spell_art.js');
+    const origRandom = Math.random;
+    Math.random = () => { throw new Error('pixelfx primitives must never call Math.random'); };
+    try {
+        for (const school of ['fire', 'ice', 'storm', 'life', 'death', 'balance']) {
+            assert.equal(SCHOOL_RAMPS[school].length, 7);
+            assert.equal(schoolRamp(school).length, 7);
+        }
+        assert.equal(schoolRamp('fire', true), SCHOOL_RAMPS.enchanted);
+        assert.ok(SMOKE_RAMP.rim && DUST_RAMP.rim);
+
+        const runPrimitives = () => {
+            const spy = spyContext();
+            for (const school of ['fire', 'ice', 'storm', 'life', 'death', 'balance']) {
+                const pal = effects.palettes[school];
+                drawCrescentShockFronts(spy.ctx, 500, 320, 88, 0.32, pal, { school });
+                drawVolumetricSmokePlume(spy.ctx, 500, 320, 82, 0.38, pal, { school, seed: 11, mode: 'plume' });
+                drawVolumetricSmokePlume(spy.ctx, 500, 320, 82, 0.38, pal, { school, seed: 17, mode: 'dust' });
+                drawBouncingSparks(spy.ctx, 500, 270, 320, 86, 0.42, pal, { school, seed: 23 });
+                drawFacetedCrystals(spy.ctx, 500, 320, 84, 0.44, pal, { school, seed: 29, pass: 'back' });
+                drawFacetedCrystals(spy.ctx, 500, 320, 84, 0.44, pal, { school, seed: 29, pass: 'front' });
+                drawVoidSphere(spy.ctx, 500, 268, 76, 0.36, pal, { school, seed: 31 });
+                drawSunIrisPillar(spy.ctx, 500, 320, 82, 0.42, pal, { school, seed: 37, pass: 'back' });
+                drawSunIrisPillar(spy.ctx, 500, 320, 82, 0.42, pal, { school, seed: 37, pass: 'front' });
+            }
+            assert.equal(spy.depth(), 0);
+            assert.ok(spy.ops.every(([k]) => !['drawImage', 'fillRect', 'stroke'].includes(k)), 'new pixelfx primitives must be pure filled/arc geometry');
+            return JSON.stringify(spy.ops);
+        };
+        assert.equal(runPrimitives(), runPrimitives(), 'new pixelfx primitives must be strictly deterministic');
+
+        // Verify progressive self-drawing magic circle & shockwave split cleanly into back and front passes
+        for (const pass of ['back', 'front', 'both']) {
+            const spy = spyContext();
+            drawPerspectiveMagicCircle(spy.ctx, 260, 310, 74, 0.22, ['#ff6420', '#ffe97a', '#7c1816'], { school: 'fire', pass, reveal: 0.42 });
+            drawImpactShockwave(spy.ctx, { x: 740, y: 260, groundY: 310, radius: 78, hit: 0.08, palette: ['#ff6420', '#ffe97a', '#7c1816'], school: 'fire', seed: 9, pass });
+            assert.equal(spy.depth(), 0);
+            assert.ok(spy.ops.length > 6, `pass=${pass} must emit geometry`);
+        }
+
+        // Verify painterly spell back pass stays strictly behind actors (floor cracks + veil, zero sprites)
+        // while front pass renders sprites & foreground sparks without redrawing the background veil.
+        const fireRow = manifest.bases.Fire_SingleAttack_Level1;
+        const backSpy = spyContext();
+        const frontSpy = spyContext();
+        const opts = {
+            spec: { base: 'Fire_SingleAttack_Level1', variantAura: { rings: 0 } },
+            p: 0.78,
+            a: { x: 200, y: 260 },
+            b: { x: 820, y: 240 },
+            caster: { x: 200, y: 260 },
+            from: { x: 200, y: 310 },
+            to: { x: 820, y: 290 },
+            radius: 68,
+            scale: 1,
+            timeline: effects.timeline,
+            width: 1000,
+            height: 600,
+            seed: 19,
+        };
+        drawPainterlySpell(backSpy.ctx, {}, fireRow, { ...opts, layer: 'back' });
+        drawPainterlySpell(frontSpy.ctx, {}, fireRow, { ...opts, layer: 'front' });
+        assert.equal(backSpy.depth(), 0);
+        assert.equal(frontSpy.depth(), 0);
+        assert.equal(backSpy.ops.filter(([k]) => k === 'drawImage').length, 0, 'back layer must not draw foreground impact sprites');
+        assert.ok(backSpy.ops.some(([k]) => k === 'fillRect'), 'back layer owns atmospheric contrast veil');
+        assert.ok(frontSpy.ops.filter(([k]) => k === 'drawImage').length >= 2, 'front layer draws living painted impact sprites');
+        assert.equal(frontSpy.ops.filter(([k]) => k === 'fillRect').length, 0, 'front layer must not darken actors with background veil');
     } finally {
         Math.random = origRandom;
     }

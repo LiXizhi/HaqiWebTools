@@ -82,6 +82,18 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
         }
         const aura=presentation&&Object.hasOwn(presentation,'aura')?presentation.aura:battle.aura;
         if(aura?.cardKey)effects.drawEnvironment(c,{card:battle.resolved.cards[aura.cardKey],center:sceneCenter,radius:r*(sceneCenter.scale||1),time:t,reducedMotion:reducedMotion.matches});
+        const renderSpellLayer=layer=>{
+            if(ev?.relay && spec) {
+                drawPartyArc(c,{from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],progress:p,
+                    targets:affectedIds.map(id=>positions[id]),worldFrom:worldPositions[ev.caster],worldTo:worldPositions[ev.target]||worldPositions[ev.caster],
+                    worldTargets:affectedIds.map(id=>worldPositions[id]),camera,school:card?.spellSchool,painterly:assets.skillArt?.painterly,reducedMotion:reducedMotion.matches,layer},spec,
+                spec.kind==='summon'?assets.effects.timeline.summonImpact:assets.effects.timeline.impact);
+            } else if(ev?.type==='cast'||ev?.type==='fizzle') {
+                effects.draw(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],center:sceneCenter,width:w,height:h,visualScale:camera.active?Math.min(3,positions[ev.target]?.scale||positions[ev.caster]?.scale||1):1,targets:affectedIds.map(id=>positions[id]),worldFrom:worldPositions[ev.caster],worldTo:worldPositions[ev.target]||worldPositions[ev.caster],worldTargets:affectedIds.map(id=>worldPositions[id]),camera,seed:`${ev.round}:${ev.caster}:${ev.card}`,reducedMotion:reducedMotion.matches,failed:ev.type==='fizzle',reflection:ev.label==='reflection',environmentManaged:true,enchanted:!!ev.enchanted,layer});
+            }
+        };
+        // True 2.5D depth sandwich (back pass): floor cracks, trails, far circle/shockwave arcs, back crystal/smoke rows behind actors.
+        renderSpellLayer('back');
         const actorBounds={},rawActorBounds={},speechAnchors={};
         const pilot=openRing?.pilot;
         const displayName=u=>pilot?.id===u.id ? String(pilot.profile.name||'队友').slice(0,8) : u.name;
@@ -131,14 +143,8 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
             plate(c,w<650?displayName(u).slice(0,6):displayName(u),at.x,at.y+25,u.id==='hero'?PLATE.hero:u.isMob?PLATE.mob:save.coopRun?.members.some(m=>m.unit.id===u.id)?PLATE.social:PLATE.npc,u.school||'balance');c.fillStyle='#173843';c.beginPath();c.roundRect(at.x-bw/2,at.y+38,bw,10,5);c.fill();
             c.fillStyle=u.isMob?'#d39a7a':'#8ccc8a';c.beginPath();c.roundRect(at.x-bw/2+2,at.y+40,Math.max(0,(bw-4)*hp/u.maxHp),6,3);c.fill();
         }
-        if(ev?.relay && spec) {
-            drawPartyArc(c,{from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],progress:p,
-                targets:affectedIds.map(id=>positions[id]),worldFrom:worldPositions[ev.caster],worldTo:worldPositions[ev.target]||worldPositions[ev.caster],
-                worldTargets:affectedIds.map(id=>worldPositions[id]),camera,school:card?.spellSchool,painterly:assets.skillArt?.painterly,reducedMotion:reducedMotion.matches},spec,
-            spec.kind==='summon'?assets.effects.timeline.summonImpact:assets.effects.timeline.impact);
-        } else if(ev?.type==='cast'||ev?.type==='fizzle') {
-            effects.draw(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],center:sceneCenter,width:w,height:h,visualScale:camera.active?Math.min(3,positions[ev.target]?.scale||positions[ev.caster]?.scale||1):1,targets:affectedIds.map(id=>positions[id]),worldFrom:worldPositions[ev.caster],worldTo:worldPositions[ev.target]||worldPositions[ev.caster],worldTargets:affectedIds.map(id=>worldPositions[id]),camera,seed:`${ev.round}:${ev.caster}:${ev.card}`,reducedMotion:reducedMotion.matches,failed:ev.type==='fizzle',reflection:ev.label==='reflection',environmentManaged:true,enchanted:!!ev.enchanted});
-        }
+        // True 2.5D depth sandwich (front pass): near ring arcs, floating runes, projectiles, hero flash, crescent fronts, bouncing sparks.
+        renderSpellLayer('front');
         if(ev?.type==='cast'&&ev.caster==='hero')assets.hanziPresentation?.spell(c,{card:battle.resolved.cards[ev.card],progress:p,from:positions[ev.caster],to:positions[ev.target]||positions[ev.caster],reducedMotion:reducedMotion.matches});
         if(!presentation?.amounts&&['damage','dot','heal','hot'].includes(ev?.type)) {
             const at=positions[ev.target];if(at){c.save();c.globalAlpha=1-p*.65;text(c,`${['heal','hot'].includes(ev.type)?'+':'−'}${ev.amount}${ev.mark==='c'?' 暴击':''}`,at.x,at.y-100-p*40,26,['heal','hot'].includes(ev.type)?'#adf8a0':'#fff0b4');c.restore();}
@@ -147,7 +153,7 @@ export function createBattleCanvasRenderer({assets,effects,reducedMotion,resolut
         for(const u of Object.values(battle.unitsById).filter(u=>!camera.active||!camera.focusId||camera.focusId===u.id))drawBattlePips(c,positions[u.id],presentation?.pips?.[u.id]??u.pips,{hp:presentation?.hp?.[u.id]??u.hp});
         for(const hit of feedback.hits){
             const at=positions[hit.target];if(!at)continue;
-            drawUnitHitFlash(c,at.x,at.y-46*(at.scale||1),hit.progress,{scale:at.scale||1,color:spec?.palette?.[1]||'#ffe5a0',accent:spec?.palette?.[0]||'#ffae52'});
+            drawUnitHitFlash(c,at.x,at.y-46*(at.scale||1),hit.progress,{scale:at.scale||1,school:card?.spellSchool||'balance',color:spec?.palette?.[1],accent:spec?.palette?.[0],ink:spec?.palette?.[2]});
         }
         if(isOpenWorld&&!camera.active&&openRing?.incomingAlly){
             const inc=openRing.incomingAlly;

@@ -69,6 +69,7 @@ function frame(now){
         if(mode==='auto'&&environment&&p>=assets.effects.timeline.impact)fx.drawEnvironment(ctx,{card,center:{x:w*.5,y:h*.62},radius:w*.4,aspect:h*.22/(w*.4),time:elapsed/1000,reducedMotion:reduced,strength:Math.min(1,(p-assets.effects.timeline.impact)/.1)});
         const reaction=previewTargetAction(spec,assets.effects.timeline,elapsed,duration,mode);
         const drawActor=(at,atlas,index,action,progress,direction)=>drawAnimatedActor(ctx,at,action,progress,direction,reduced,()=>{if(atlas==='sprites'){const pose=updateHeroActor(heroActor,{time:now/1000,facing:index%4,reducedMotion:reduced});assets.hero.drawTile(ctx,index,-size/2,-size,size,size,{time:now/1000,head:pose.head,breath:pose.breath});}else assets.tile(ctx,atlas,index,-size/2,-size,size,size);});
+        if(mode==='auto')fx.draw(ctx,{card,progress:p,from,to:targets[0],targets,center:{x:w*.5,y:h*.62},width:w,height:h,seed:7,reducedMotion:reduced,environmentManaged:true,layer:'back'});
         drawActor(from,'sprites',10,mode==='auto'?'cast':'idle',Math.min(1,p/.45),1);
         const drawTargets=()=>{for(const at of spec.area?targets:[to]) {
             const friendly=spec.area&&spec.friendly;
@@ -76,7 +77,7 @@ function frame(now){
         }};
         // Recoil changes the pose, never the actor's layer relative to spell effects.
         drawTargets();
-        if(mode==='auto')fx.draw(ctx,{card,progress:p,from,to:targets[0],targets,center:{x:w*.5,y:h*.62},width:w,height:h,seed:7,reducedMotion:reduced,environmentManaged:true});
+        if(mode==='auto')fx.draw(ctx,{card,progress:p,from,to:targets[0],targets,center:{x:w*.5,y:h*.62},width:w,height:h,seed:7,reducedMotion:reduced,environmentManaged:true,layer:'front'});
         sound.track(assets.effects,card,p,{active:mode==='auto'&&playing&&!document.hidden,reducedMotion:reduced});
         $('seek').value=Math.round(p*1000);const timing=assets.effects.timeline,summon=spec.kind==='summon';
         $('phase').textContent=p<.18?'凝聚魔力':p<(summon?timing.summonAttack:timing.attack)?'法术成形':p<(summon?timing.summonImpact:timing.impact)?(spec.friendly?'祝福与守护':'释放法术'):p<1?'命中与消散':'演出结束';

@@ -14,6 +14,36 @@ export const easeInQuad = v => { const x = clamp(v); return x * x; };
 export const easeOutBack = v => { const x = clamp(v) - 1; return 1 + 2.7 * x * x * x + 1.7 * x * x; };
 export const mix = (a, b, t) => a + (b - a) * t;
 
+export const SCHOOL_RAMPS = {
+    fire: ['#360b0e', '#7c1816', '#c63218', '#ff6420', '#ffaa28', '#ffe97a', '#fffef4'],
+    ice: ['#0d2044', '#16458a', '#2679d4', '#4db8ff', '#8be3ff', '#ccf5ff', '#f7feff'],
+    storm: ['#180d3d', '#3a1a8c', '#6934d4', '#9c68ff', '#c9a6ff', '#fff09c', '#ffffff'],
+    life: ['#0d2c1b', '#1a5e38', '#2f9856', '#5ad474', '#a4f08a', '#e6ffc2', '#fbfff2'],
+    death: ['#0a0516', '#210e3d', '#481b78', '#7a35b8', '#b064e8', '#e4b8ff', '#faf0ff'],
+    balance: ['#2d1d0c', '#694318', '#a67126', '#dfa43b', '#f8d26b', '#fff0b2', '#fffdf4'],
+    enchanted: ['#3d2105', '#7c4709', '#bd7612', '#f2b128', '#ffda5c', '#fff3a8', '#fffef4'],
+};
+
+export const SMOKE_RAMP = {
+    shadow: '#2b2432',
+    body: '#5b5266',
+    mid: '#867d90',
+    rim: '#d4cbd6',
+    hotRim: '#ffd49e',
+};
+
+export const DUST_RAMP = {
+    shadow: '#5d4a34',
+    body: '#9b825d',
+    mid: '#c7b087',
+    rim: '#f1e4c6',
+};
+
+export function schoolRamp(school, enchanted = false) {
+    if (enchanted) return SCHOOL_RAMPS.enchanted;
+    return SCHOOL_RAMPS[school] || SCHOOL_RAMPS.balance;
+}
+
 const SCHOOL_DEEP = {
     fire: '#9e2618',
     ice: '#1663b8',
@@ -49,9 +79,11 @@ export function resolveGroundAspect(camera, fallback = 0.46) {
     return fallback;
 }
 
-function floorRingPoints(cx, cy, r, segments, aspect, camera, worldCenter) {
+function floorRingSamples(cx, cy, r, segments, aspect, camera, worldCenter) {
     const pts = [];
     if (camera?.active && worldCenter) {
+        const centerProj = projectBattlePoint(camera, worldCenter, 0);
+        const centerDepth = Number.isFinite(centerProj.depth) ? centerProj.depth : 0;
         for (let i = 0; i <= segments; i++) {
             const a = (i / segments) * TAU;
             const proj = projectBattlePoint(camera, {
@@ -59,15 +91,56 @@ function floorRingPoints(cx, cy, r, segments, aspect, camera, worldCenter) {
                 y: worldCenter.y + Math.sin(a) * r * GROUND_ASPECT,
             }, 0);
             if (proj.visible === false || !Number.isFinite(proj.x) || !Number.isFinite(proj.y)) return null;
-            pts.push([proj.x, proj.y]);
+            pts.push({ x: proj.x, y: proj.y, back: (proj.depth ?? 0) >= centerDepth, a });
         }
         return pts;
     }
     for (let i = 0; i <= segments; i++) {
         const a = (i / segments) * TAU;
-        pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * aspect]);
+        pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * aspect, back: Math.sin(a) <= 0, a });
     }
     return pts;
+}
+
+function projectFloorOffset(cx, cy, dx, dy, aspect, camera, worldCenter) {
+    if (camera?.active && worldCenter) {
+        const ws = 1 / Math.max(0.45, camera.zoom || 1);
+        const centerProj = projectBattlePoint(camera, worldCenter, 0);
+        const proj = projectBattlePoint(camera, {
+            x: worldCenter.x + dx * ws,
+            y: worldCenter.y + dy * ws * GROUND_ASPECT,
+        }, 0);
+        if (proj.visible !== false && Number.isFinite(proj.x) && Number.isFinite(proj.y)) {
+            return { x: proj.x, y: proj.y, back: (proj.depth ?? 0) >= (centerProj.depth ?? 0) };
+        }
+    }
+    return { x: cx + dx, y: cy + dy * aspect, back: dy <= 0 };
+}
+
+function traceRingPass(c, samples, pass = 'both', maxRevealAngle = Math.PI) {
+    if (!samples || samples.length < 2) return false;
+    let drew = false;
+    c.beginPath();
+    let penDown = false;
+    for (let i = 0; i < samples.length; i++) {
+        const pt = samples[i];
+        // Progressive sweep starts at front-center (PI/2) and traces symmetrically toward back (-PI/2)
+        const distFromFront = Math.abs(Math.atan2(Math.sin(pt.a - Math.PI * 0.5), Math.cos(pt.a - Math.PI * 0.5)));
+        const revealed = maxRevealAngle >= Math.PI - 1e-4 || distFromFront <= maxRevealAngle;
+        const inPass = pass === 'both' || (pass === 'back' ? pt.back : !pt.back);
+        if (revealed && inPass) {
+            if (!penDown) {
+                c.moveTo(pt.x, pt.y);
+                penDown = true;
+            } else {
+                c.lineTo(pt.x, pt.y);
+                drew = true;
+            }
+        } else {
+            penDown = false;
+        }
+    }
+    return drew;
 }
 
 // Computes an airborne point along a crisp 2.5D parabolic arc from caster to target,
@@ -234,7 +307,9 @@ export function drawCurvedSpriteAlongArc(c, image, rect, pointAt, flight, {
     c.restore();
 }
 
-// Painterly 3D perspective magic circle resting flush on the battle floor (delicate, glowing, no chunky outline).
+// Painterly 3D perspective magic circle resting flush on the battle floor.
+// Supports true back/front depth splitting ('back' behind caster, 'front' wrapping in front of feet),
+// progressive self-drawing rings with leading sparks, 8 sequential igniting floating runes, and twin accelerating chase sparks!
 export function drawPerspectiveMagicCircle(c, x, y, r, t, palette, {
     aspect = 0.46,
     alpha = 0.88,
@@ -242,80 +317,181 @@ export function drawPerspectiveMagicCircle(c, x, y, r, t, palette, {
     school = 'balance',
     camera = null,
     worldCenter = null,
+    pass = 'both',
+    reveal = 1,
 } = {}) {
     if (!(r > 1) || alpha <= 0.005) return;
     const [primary, light] = palette;
+    const ramp = schoolRamp(school);
     const deep = schoolDeep(school, palette);
+    const rev = clamp(reveal);
+    const drawBack = pass === 'both' || pass === 'back';
+    const drawFront = pass === 'both' || pass === 'front';
     const path = cachedRunePath();
     c.save();
     c.globalAlpha *= clamp(alpha);
-    // Soft rich watercolor pigment pool grounds the circle on sunlit stone without cartoon borders
-    drawSoftGlow(c, x, y, r * 1.24, deep, 0.24, aspect);
-    drawSoftGlow(c, x, y, r * 0.92, primary, 0.28, aspect);
+    // 1. Soft watercolor ground pigment pool always sits on the floor behind the actor
+    if (drawBack) {
+        drawSoftGlow(c, x, y, r * 1.24 * (0.6 + 0.4 * rev), deep, 0.26, aspect);
+        drawSoftGlow(c, x, y, r * 0.92 * (0.6 + 0.4 * rev), primary, 0.30, aspect);
+    }
     const worldRadius = camera?.active && worldCenter ? r / Math.max(0.5, camera.zoom || 1) : r;
-    const outerPts = floorRingPoints(x, y, worldRadius, 36, aspect, camera, worldCenter);
-    if (outerPts) {
+    const outerSamples = floorRingSamples(x, y, worldRadius, 40, aspect, camera, worldCenter);
+    const outerRevealAng = Math.PI * clamp(rev / 0.58);
+    if (outerSamples && outerRevealAng > 0.04) {
+        c.save();
         c.lineJoin = 'round';
-        c.beginPath();
-        outerPts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
-        c.strokeStyle = deep;
-        c.globalAlpha = clamp(alpha * 0.55);
-        c.lineWidth = Math.max(1.6, 4.2 * scale);
-        c.stroke();
-        c.strokeStyle = primary;
-        c.globalAlpha = clamp(alpha * 0.9);
-        c.lineWidth = Math.max(1.2, 2.0 * scale);
-        c.stroke();
+        c.lineCap = 'round';
+        if (traceRingPass(c, outerSamples, pass, outerRevealAng)) {
+            c.strokeStyle = deep;
+            c.globalAlpha = clamp(alpha * 0.55);
+            c.lineWidth = Math.max(1.6, 4.4 * scale);
+            c.stroke();
+            c.strokeStyle = primary;
+            c.globalAlpha = clamp(alpha * 0.92);
+            c.lineWidth = Math.max(1.2, 2.2 * scale);
+            c.stroke();
+            c.strokeStyle = light;
+            c.globalAlpha = clamp(alpha * 0.78);
+            c.lineWidth = Math.max(0.8, 1.05 * scale);
+            c.stroke();
+        }
+        // White-hot leading scribe sparks racing along both self-drawing tips during wind-up!
+        if (rev > 0.02 && rev < 0.62) {
+            for (const dirSign of [-1, 1]) {
+                const tipA = Math.PI * 0.5 + dirSign * outerRevealAng;
+                const tip = projectFloorOffset(x, y, Math.cos(tipA) * r, Math.sin(tipA) * r, aspect, camera, worldCenter);
+                if (pass === 'both' || (pass === 'back' ? tip.back : !tip.back)) {
+                    drawSoftGlow(c, tip.x, tip.y, 11 * scale, primary, 0.85, 1);
+                    c.fillStyle = '#ffffff';
+                    c.globalAlpha = clamp(alpha * 0.98);
+                    c.beginPath();
+                    c.arc(tip.x, tip.y, Math.max(1.4, 2.8 * scale), 0, TAU);
+                    c.fill();
+                }
+            }
+        }
+        c.restore();
+    }
+    // 2. Inner rune floor glyph & counter-rotating hexagram lie flat on the stone floor behind feet
+    const innerRev = clamp((rev - 0.14) / 0.54);
+    if (drawBack && innerRev > 0.02) {
+        c.save();
+        c.translate(x, y);
+        c.scale(1, aspect);
+        c.save();
+        c.rotate(t * TAU * 0.34);
+        if (path) {
+            c.scale(r, r);
+            c.strokeStyle = deep;
+            c.globalAlpha = clamp(alpha * innerRev * 0.42);
+            c.lineWidth = (3.2 * scale) / r;
+            c.stroke(path);
+            c.strokeStyle = primary;
+            c.globalAlpha = clamp(alpha * innerRev * 0.84);
+            c.lineWidth = (1.7 * scale) / r;
+            c.stroke(path);
+        } else {
+            c.strokeStyle = primary;
+            c.lineWidth = 1.8 * scale;
+            c.beginPath(); c.arc(0, 0, r * 0.8 * innerRev, 0, TAU); c.stroke();
+        }
+        c.restore();
+        // Progressive edge-by-edge counter-rotating 6-point star
+        c.save();
+        c.rotate(-t * TAU * 0.52);
+        const edgesTotal = 6;
+        const drawnEdges = edgesTotal * innerRev;
         c.strokeStyle = light;
-        c.globalAlpha = clamp(alpha * 0.72);
-        c.lineWidth = Math.max(0.8, 1.0 * scale);
+        c.globalAlpha = clamp(alpha * innerRev * 0.85);
+        c.lineWidth = 1.35 * scale;
+        c.beginPath();
+        for (let i = 0; i < edgesTotal; i++) {
+            const ef = clamp(drawnEdges - i);
+            if (ef <= 0) break;
+            const a0 = (i * TAU) / 6;
+            const a1 = ((i + 1) * TAU) / 6;
+            const x0 = Math.cos(a0) * r * 0.64, y0 = Math.sin(a0) * r * 0.64;
+            const x1 = mix(x0, Math.cos(a1) * r * 0.64, ef), y1 = mix(y0, Math.sin(a1) * r * 0.64, ef);
+            c.moveTo(x0, y0);
+            c.lineTo(x1, y1);
+        }
         c.stroke();
+        c.restore();
+        c.restore();
     }
-    c.save();
-    c.translate(x, y);
-    c.scale(1, aspect);
-    c.save();
-    c.rotate(t * TAU * 0.34);
-    if (path) {
-        c.scale(r, r);
-        c.strokeStyle = deep;
-        c.globalAlpha = clamp(alpha * 0.45);
-        c.lineWidth = (3.4 * scale) / r;
-        c.stroke(path);
-        c.strokeStyle = primary;
-        c.globalAlpha = clamp(alpha * 0.88);
-        c.lineWidth = (1.8 * scale) / r;
-        c.stroke(path);
-    } else {
-        c.strokeStyle = primary;
-        c.lineWidth = 1.8 * scale;
-        c.beginPath(); c.arc(0, 0, r * 0.8, 0, TAU); c.stroke();
+    // 3. Eight sequential igniting floating runes rising off the ring perimeter (depth-split back vs front!)
+    const runeCount = 8;
+    const runeOrbit = t * TAU * 0.24;
+    for (let i = 0; i < runeCount; i++) {
+        const igniteStart = 0.16 + (i / runeCount) * 0.52;
+        const runeLife = clamp((rev - igniteStart) / 0.28);
+        if (runeLife <= 0.01) continue;
+        const a = (i / runeCount) * TAU + runeOrbit;
+        const pos = projectFloorOffset(x, y, Math.cos(a) * r * 0.94, Math.sin(a) * r * 0.94, aspect, camera, worldCenter);
+        if (pass !== 'both' && (pass === 'back' ? !pos.back : pos.back)) continue;
+        const lift = (easeOutCubic(runeLife) * 18 + Math.sin(t * 9 + i * 1.4) * 2.5) * scale;
+        const rx = pos.x;
+        const ry = pos.y - lift;
+        const sz = (3.4 + (pos.back ? 0 : 1.0)) * scale * (0.65 + 0.35 * easeOutCubic(runeLife));
+        const flash = runeLife < 0.28 ? (1 - runeLife / 0.28) : 0;
+        const depthAlpha = pos.back ? 0.68 : 0.98;
+        c.save();
+        c.globalAlpha = clamp(alpha * depthAlpha * Math.min(1, runeLife * 3));
+        // Diamond + vertical arcane stroke glyph
+        c.fillStyle = flash > 0.25 ? '#ffffff' : (pos.back ? primary : light);
+        c.beginPath();
+        c.moveTo(rx, ry - sz * 1.55);
+        c.lineTo(rx + sz * 0.78, ry);
+        c.lineTo(rx, ry + sz * 1.25);
+        c.lineTo(rx - sz * 0.78, ry);
+        c.closePath();
+        c.fill();
+        if (!pos.back || flash > 0.15) {
+            c.fillStyle = '#ffffff';
+            c.beginPath();
+            c.moveTo(rx, ry - sz * 0.9);
+            c.lineTo(rx + sz * 0.34, ry);
+            c.lineTo(rx, ry + sz * 0.72);
+            c.lineTo(rx - sz * 0.34, ry);
+            c.closePath();
+            c.fill();
+        }
+        // Subtle vertical floor reflection thread connecting floating rune to the ring
+        c.globalAlpha = clamp(alpha * depthAlpha * 0.32 * runeLife);
+        c.fillStyle = ramp[4];
+        c.beginPath();
+        c.moveTo(rx - 0.8 * scale, ry + sz);
+        c.lineTo(rx + 0.8 * scale, ry + sz);
+        c.lineTo(pos.x + 0.5 * scale, pos.y);
+        c.lineTo(pos.x - 0.5 * scale, pos.y);
+        c.closePath();
+        c.fill();
+        c.restore();
     }
-    c.restore();
-    // Fine counter-rotating inner star & glowing perimeter sparks
-    c.save();
-    c.rotate(-t * TAU * 0.52);
-    c.strokeStyle = light;
-    c.globalAlpha = clamp(alpha * 0.82);
-    c.lineWidth = 1.3 * scale;
-    c.beginPath();
-    for (let i = 0; i <= 6; i++) {
-        const a = (i * TAU) / 6;
-        const px = Math.cos(a) * r * 0.62, py = Math.sin(a) * r * 0.62;
-        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    // 4. Twin accelerating bright white chase sparks racing around the circle perimeter (depth-split!)
+    if (rev > 0.24 && (drawBack || drawFront)) {
+        const chaseSpeed = (2.2 + t * 4.5) * TAU;
+        for (let s = 0; s < 2; s++) {
+            const baseA = chaseSpeed * 0.35 + s * Math.PI;
+            const head = projectFloorOffset(x, y, Math.cos(baseA) * r * 1.02, Math.sin(baseA) * r * 1.02, aspect, camera, worldCenter);
+            if (pass !== 'both' && (pass === 'back' ? !head.back : head.back)) continue;
+            const tail = projectFloorOffset(x, y, Math.cos(baseA - 0.34) * r * 1.02, Math.sin(baseA - 0.34) * r * 1.02, aspect, camera, worldCenter);
+            const sparkR = (head.back ? 2.1 : 3.1) * scale;
+            c.save();
+            c.globalAlpha = clamp(alpha * (head.back ? 0.65 : 0.98));
+            c.strokeStyle = primary;
+            c.lineWidth = sparkR * 1.35;
+            c.lineCap = 'round';
+            c.beginPath(); c.moveTo(tail.x, tail.y); c.lineTo(head.x, head.y); c.stroke();
+            c.strokeStyle = '#ffffff';
+            c.lineWidth = sparkR * 0.65;
+            c.beginPath(); c.moveTo(mix(tail.x, head.x, 0.45), mix(tail.y, head.y, 0.45)); c.lineTo(head.x, head.y); c.stroke();
+            c.fillStyle = '#ffffff';
+            c.beginPath(); c.arc(head.x, head.y, sparkR, 0, TAU); c.fill();
+            c.restore();
+        }
     }
-    c.stroke();
-    c.fillStyle = light;
-    c.beginPath();
-    for (let i = 0; i < 6; i++) {
-        const a = (i * TAU) / 6;
-        const gx = Math.cos(a) * r * 1.05, gy = Math.sin(a) * r * 1.05;
-        const pr = Math.max(1.2, 2.6 * scale);
-        c.moveTo(gx + pr, gy); c.arc(gx, gy, pr, 0, TAU);
-    }
-    c.fill();
-    c.restore();
-    c.restore();
     c.restore();
 }
 
@@ -600,7 +776,7 @@ export function drawBranchingLightning(c, ax, ay, bx, by, {
     c.restore();
 }
 
-// High-impact 3D perspective floor shockwave + scattered volumetric light rays + anamorphic flare + speed rays.
+// High-impact 3D perspective floor shockwave + white-hot Hero Flash dome + twin ground crescent shock fronts + scattered rays.
 export function drawImpactShockwave(c, {
     x,
     y,
@@ -615,48 +791,85 @@ export function drawImpactShockwave(c, {
     enchanted = false,
     camera = null,
     worldTarget = null,
+    pass = 'both',
 }) {
     const h = clamp(hit);
     if (h <= 0 || h >= 1) return;
     const [primary, light] = palette;
+    const ramp = schoolRamp(school, enchanted);
     const deep = enchanted ? '#8a520a' : schoolDeep(school, palette);
     const coreColor = enchanted ? '#fff7be' : light;
     const ringColor = enchanted ? '#ffcf48' : primary;
     const expand = easeOutCubic(h);
     const fade = 1 - h;
+    const drawBack = pass === 'both' || pass === 'back';
+    const drawFront = pass === 'both' || pass === 'front';
     c.save();
-    // 1. Soft watercolor ground crater/light pool on the 3D battle floor
-    drawSoftGlow(c, x, groundY, radius * (0.76 + expand * 1.08), deep, fade * 0.36, aspect);
-    drawSoftGlow(c, x, groundY, radius * (0.62 + expand * 0.92), ringColor, fade * 0.52, aspect);
-    // 2. Smooth 3D floor-projected triple shockwave rings (outer blast, primary wave, bright inner ripple)
+    // 1. Soft watercolor ground crater/light pool on the 3D battle floor (back pass)
+    if (drawBack) {
+        drawSoftGlow(c, x, groundY, radius * (0.76 + expand * 1.08), deep, fade * 0.36, aspect);
+        drawSoftGlow(c, x, groundY, radius * (0.62 + expand * 0.92), ringColor, fade * 0.52, aspect);
+    }
+    // 2. Smooth 3D floor-projected triple shockwave rings (split cleanly across back/front passes!)
     for (let ring = 0; ring < 3; ring++) {
         const rh = clamp(h * 1.24 - ring * 0.13);
         if (rh <= 0 || rh >= 1) continue;
         const rr = radius * (0.24 + easeOutCubic(rh) * (1.68 - ring * 0.28));
         const worldR = camera?.active && worldTarget ? rr / Math.max(0.5, camera.zoom || 1) : rr;
-        const pts = floorRingPoints(x, groundY, worldR, 36, aspect, camera, worldTarget);
-        if (!pts) continue;
+        const samples = floorRingSamples(x, groundY, worldR, 38, aspect, camera, worldTarget);
+        if (!samples) continue;
         c.save();
         c.lineJoin = 'round';
-        c.beginPath();
-        pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
-        c.globalAlpha = (1 - rh) * (ring === 0 ? 0.42 : ring === 1 ? 0.30 : 0.22);
-        c.strokeStyle = deep;
-        c.lineWidth = Math.max(1.8, (1 - rh) * (10.5 - ring * 2.5) * scale);
-        c.stroke();
-        c.globalAlpha = (1 - rh) * (ring === 0 ? 0.96 : ring === 1 ? 0.8 : 0.65);
-        c.strokeStyle = ring === 0 ? ringColor : coreColor;
-        c.lineWidth = Math.max(1, (1 - rh) * (4.4 - ring * 1.0) * scale);
-        c.stroke();
-        if (ring < 2) {
-            c.globalAlpha = (1 - rh) * (ring === 0 ? 0.98 : 0.72);
-            c.strokeStyle = '#ffffff';
-            c.lineWidth = Math.max(0.8, (1 - rh) * (1.7 - ring * 0.5) * scale);
+        c.lineCap = 'round';
+        if (traceRingPass(c, samples, pass, Math.PI)) {
+            c.globalAlpha = (1 - rh) * (ring === 0 ? 0.42 : ring === 1 ? 0.30 : 0.22);
+            c.strokeStyle = deep;
+            c.lineWidth = Math.max(1.8, (1 - rh) * (10.5 - ring * 2.5) * scale);
             c.stroke();
+            c.globalAlpha = (1 - rh) * (ring === 0 ? 0.96 : ring === 1 ? 0.8 : 0.65);
+            c.strokeStyle = ring === 0 ? ringColor : coreColor;
+            c.lineWidth = Math.max(1, (1 - rh) * (4.4 - ring * 1.0) * scale);
+            c.stroke();
+            if (ring < 2) {
+                c.globalAlpha = (1 - rh) * (ring === 0 ? 0.98 : 0.72);
+                c.strokeStyle = '#ffffff';
+                c.lineWidth = Math.max(0.8, (1 - rh) * (1.7 - ring * 0.5) * scale);
+                c.stroke();
+            }
         }
         c.restore();
     }
-    // 3. Dramatic scattered volumetric light rays + anamorphic cinema lens flare on impact!
+    if (!drawFront) {
+        c.restore();
+        return;
+    }
+    // 3. Twin outward-racing ground crescent shock fronts (pixelfx ground-slam frontCrescent!)
+    if (h < 0.62) {
+        drawCrescentShockFronts(c, x, groundY, radius * 1.24, h / 0.62, [ringColor, coreColor, deep], {
+            school,
+            scale,
+            aspect,
+            alpha: 0.92,
+        });
+    }
+    // 4. 2-Frame Incandescent White-Hot "Hero Impact" Dome (pixelfx big-explosion contact punch: hit 0..0.16)
+    if (h < 0.16) {
+        const hf = 1 - h / 0.16;
+        const domeR = radius * (0.58 + easeOutCubic(h / 0.16) * 0.66);
+        c.save();
+        c.globalAlpha = hf * 0.78;
+        c.fillStyle = ramp[4];
+        c.beginPath();
+        c.ellipse(x, y, domeR * 1.04, domeR * 0.84, 0, 0, TAU);
+        c.fill();
+        c.globalAlpha = hf * 0.96;
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.ellipse(x, y - domeR * 0.04, domeR * 0.78, domeR * 0.62, 0, 0, TAU);
+        c.fill();
+        c.restore();
+    }
+    // 5. Dramatic scattered volumetric light rays + anamorphic cinema lens flare on impact!
     if (h < 0.72) {
         drawScatteredLightRays(c, x, y, radius * (1.35 + expand * 0.65), h / 0.72, [ringColor, coreColor, deep], {
             school,
@@ -667,13 +880,13 @@ export function drawImpactShockwave(c, {
             anamorphic: true,
         });
     }
-    // 4. Incandescent contact flash bloom at hit 0..0.38
+    // 6. Incandescent contact flash bloom at hit 0..0.38
     if (h < 0.38) {
         const f = 1 - h / 0.38;
         drawSoftGlow(c, x, y, radius * (0.72 + expand * 0.96), ringColor, f * 0.74, 1);
         drawSoftGlow(c, x, y, radius * (0.46 + expand * 0.62), '#ffffff', f * 0.94, 1);
     }
-    // 5. Crisp tapered luminous impact speed streaks
+    // 7. Crisp tapered luminous impact speed streaks
     if (h < 0.64) {
         const rayT = h / 0.64;
         const rayAlpha = (1 - rayT) * 0.94;
@@ -926,20 +1139,26 @@ export function drawOrbiting3DRings(c, x, y, radius, p, palette, {
     c.restore();
 }
 
-// High-impact hit flash: scattered slash light rays, anamorphic lens flare, shockwave ring & sparks on damaged units.
-export function drawUnitHitFlash(c, x, y, progress, { scale = 1, color = '#ffe5a0', accent = '#ff873e', ink = '#8a3418' } = {}) {
+// High-impact hit flash: school-reactive elemental hit-skin halo + scattered slash light rays + anamorphic flare + stretched hit sparks.
+export function drawUnitHitFlash(c, x, y, progress, { scale = 1, color = null, accent = null, ink = null, school = 'balance' } = {}) {
     const q = clamp(progress);
     if (q >= 1) return;
+    const ramp = schoolRamp(school);
+    const hitColor = color || ramp[5];
+    const hitAccent = accent || ramp[3];
+    const hitInk = ink || ramp[1];
     const ease = easeOutCubic(q);
     const size = (22 + ease * 42) * scale;
     c.save();
-    if (q < 0.42) {
-        const f = 1 - q / 0.42;
-        drawSoftGlow(c, x, y, size * 1.32, accent, f * 0.65, 1);
-        drawSoftGlow(c, x, y, size * 0.75, '#ffffff', f * 0.88, 1);
+    // 1. Brief school-reactive body rim tint (pixelfx act.js elemental hit skin)
+    if (q < 0.36) {
+        const f = 1 - q / 0.36;
+        drawSoftGlow(c, x, y, size * 1.4, hitAccent, f * 0.68, 1.15);
+        drawSoftGlow(c, x, y, size * 0.78, '#ffffff', f * 0.9, 1);
     }
     if (q < 0.68) {
-        drawScatteredLightRays(c, x, y, size * 1.45, q / 0.68, [accent, color, ink], {
+        drawScatteredLightRays(c, x, y, size * 1.45, q / 0.68, [hitAccent, hitColor, hitInk], {
+            school,
             scale: scale * 0.82,
             seed: Math.floor(x + y) & 1023,
             count: 8,
@@ -947,20 +1166,20 @@ export function drawUnitHitFlash(c, x, y, progress, { scale = 1, color = '#ffe5a
             anamorphic: true,
         });
     }
-    // Expanding painterly ring
+    // 2. Expanding painterly ring
     c.beginPath();
     c.ellipse(x, y, size, size * 0.65, 0, 0, TAU);
     c.globalAlpha = (1 - q) * 0.38;
-    c.strokeStyle = ink;
+    c.strokeStyle = hitInk;
     c.lineWidth = Math.max(1.5, (1 - q) * 6.8 * scale);
     c.stroke();
     c.globalAlpha = (1 - q) * 0.94;
-    c.strokeStyle = color;
+    c.strokeStyle = hitColor;
     c.lineWidth = Math.max(1, (1 - q) * 3.0 * scale);
     c.stroke();
-    // Crisp luminous 4-point cross flare + flying hit sparks
-    if (q < 0.68) {
-        const f = 1 - q / 0.68;
+    // 3. Crisp luminous 4-point cross flare + velocity-stretched directional hit sparks
+    if (q < 0.72) {
+        const f = 1 - q / 0.72;
         c.globalAlpha = f * 0.98;
         const arm = size * (0.78 + ease * 0.44);
         const thick = 3.6 * scale * f;
@@ -969,14 +1188,20 @@ export function drawUnitHitFlash(c, x, y, progress, { scale = 1, color = '#ffe5a
         c.moveTo(x, y - arm * 0.78); c.lineTo(x + thick, y); c.lineTo(x, y + arm * 0.78); c.lineTo(x - thick, y); c.closePath();
         c.fillStyle = '#fffef4';
         c.fill();
-        c.fillStyle = accent;
+        c.fillStyle = hitAccent;
         c.beginPath();
         for (let i = 0; i < 10; i++) {
             const ang = (i * TAU) / 10 + 0.35;
-            const d = size * (0.46 + ease * (0.85 + (i % 3) * 0.22));
-            const sx = x + Math.cos(ang) * d, sy = y + Math.sin(ang) * d * 0.74;
-            const sr = Math.max(1, (2.2 + (i % 2) * 1.4) * scale * f);
-            c.moveTo(sx + sr, sy); c.arc(sx, sy, sr, 0, TAU);
+            const cs = Math.cos(ang), sn = Math.sin(ang);
+            const d0 = size * (0.38 + ease * (0.78 + (i % 3) * 0.22));
+            const len = (7 + (i % 3) * 4) * scale * f;
+            const w = Math.max(0.9, 1.8 * scale * f);
+            const sx = x + cs * d0, sy = y + sn * d0 * 0.74;
+            const ex = sx + cs * len, ey = sy + sn * len * 0.74;
+            c.moveTo(sx - sn * w, sy + cs * w);
+            c.lineTo(ex, ey);
+            c.lineTo(sx + sn * w, sy - cs * w);
+            c.closePath();
         }
         c.fill();
     }
@@ -1151,12 +1376,38 @@ export function drawGroundCracks(c, x, y, radius, progress, palette, {
     };
 
     c.save();
-    // 1. Soft charred/frosted impact scorch + recessed central fissure pit
-    drawSoftGlow(c, x, y, radius * 0.62 * crackGrow, stoneDark, fade * 0.42, aspect);
-    c.globalAlpha = fade * 0.48;
+    // 1. Soft charred/frosted impact scorch + recessed central fissure pit + raised broken-stone crater rim lip
+    drawSoftGlow(c, x, y, radius * 0.64 * crackGrow, stoneDark, fade * 0.42, aspect);
+    c.globalAlpha = fade * 0.52;
     c.fillStyle = stoneDark;
     c.beginPath();
-    c.ellipse(x, y, radius * 0.24 * crackGrow, radius * 0.24 * aspect * crackGrow, 0, 0, TAU);
+    c.ellipse(x, y, radius * 0.25 * crackGrow, radius * 0.25 * aspect * crackGrow, 0, 0, TAU);
+    c.fill();
+    // Raised crater rim rubble chunks lit from inside (pixelfx ground-slam crater lip!)
+    const rimLit = school === 'ice' ? '#a6ebff' : school === 'death' ? '#9163c4' : school === 'life' ? '#8de07a' : '#d1b58b';
+    c.globalAlpha = fade * 0.78;
+    c.fillStyle = stoneDark;
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * TAU + hash01(seed + i * 11) * 0.25;
+        const rr = radius * (0.26 + hash01(seed + i * 19) * 0.08) * crackGrow;
+        const [rx, ry] = toFloor(Math.cos(a) * rr, Math.sin(a) * rr);
+        const rw = (3.4 + hash01(seed + i * 7) * 3.2) * scale;
+        c.moveTo(rx + rw, ry);
+        c.ellipse(rx, ry, rw, rw * aspect * 1.15, a, 0, TAU);
+    }
+    c.fill();
+    c.globalAlpha = fade * (0.42 + heat * 0.45);
+    c.fillStyle = heat > 0.35 ? light : rimLit;
+    c.beginPath();
+    for (let i = 0; i < 10; i += 2) {
+        const a = (i / 10) * TAU + hash01(seed + i * 11) * 0.25;
+        const rr = radius * (0.24 + hash01(seed + i * 19) * 0.06) * crackGrow;
+        const [rx, ry] = toFloor(Math.cos(a) * rr, Math.sin(a) * rr);
+        const rw = (1.9 + hash01(seed + i * 7) * 1.8) * scale;
+        c.moveTo(rx + rw, ry - 0.8 * scale);
+        c.ellipse(rx, ry - 0.8 * scale, rw, rw * aspect, a, 0, TAU);
+    }
     c.fill();
     // 2. Deep dark fractured stone crevices carved into the sunlit disk
     fillCracks(1.32, stoneDark, fade * 0.85, 1);
@@ -1164,13 +1415,30 @@ export function drawGroundCracks(c, x, y, radius, progress, palette, {
     fillCracks(0.96, deep, fade * 0.58, 0.94);
     // 4. Vivid molten / glacial / storm / emerald fissure veins
     fillCracks(0.58, primary, fade * (0.76 + heat * 0.24), 0.88);
-    // 5. Incandescent white-hot inner core during peak impact
+    // 5. Incandescent white-hot inner core + flickering hot crack embers trapped along fracture vertices!
     if (heat > 0.04) {
         fillCracks(0.28, light, fade * heat * 0.98, 0.7);
         c.globalAlpha = fade * heat * 0.82;
         c.fillStyle = light;
         c.beginPath();
         c.ellipse(x, y, radius * 0.14 * crackGrow, radius * 0.14 * aspect * crackGrow, 0, 0, TAU);
+        c.fill();
+    }
+    if (h < 0.86) {
+        c.fillStyle = '#ffffff';
+        c.globalAlpha = fade * (1 - h * 0.65) * 0.92;
+        c.beginPath();
+        for (let ci = 0; ci < chains.length; ci++) {
+            const pts = chains[ci].pts;
+            if (pts.length < 4) continue;
+            const k = 1 + ((ci + Math.floor(h * 14)) % (pts.length - 2));
+            const pulse = Math.sin(h * 26 + ci * 2.7);
+            if (pulse <= 0.1) continue;
+            const er = Math.max(0.9, (1.2 + pulse * 1.4) * scale);
+            const [ex, ey] = pts[k];
+            c.moveTo(ex + er, ey);
+            c.arc(ex, ey, er, 0, TAU);
+        }
         c.fill();
     }
     c.restore();
@@ -1475,6 +1743,494 @@ export function drawCastLightPillar(c, x, groundY, radius, progress, palette, {
             alpha: alpha * env * 0.74,
             coreRatio: 0.42,
         });
+    }
+    c.restore();
+}
+
+// Twin outward-racing ground crescent shock fronts (pixelfx ground-slam frontCrescent).
+// Pure filled curved blades (zero stroke/fillRect/drawImage) that lean outward as they race left & right!
+export function drawCrescentShockFronts(c, x, groundY, radius, progress, palette, {
+    school = 'balance',
+    scale = 1,
+    aspect = 0.46,
+    alpha = 0.9,
+} = {}) {
+    const t = clamp(progress);
+    if (!(radius > 3) || t <= 0 || t >= 1 || alpha <= 0.005) return;
+    const [primary, light] = palette;
+    const deep = schoolDeep(school, palette);
+    const travel = easeOutCubic(t);
+    const fade = (1 - smoothstep((t - 0.38) / 0.62)) * clamp(alpha);
+    const h = radius * (0.34 + (1 - t) * 0.36);
+    const dist = radius * (0.24 + travel * 1.18);
+    const thick = radius * (0.14 + (1 - t) * 0.14);
+    const drawPair = (thickMul, color, op, xShift = 0) => {
+        if (op <= 0.005) return;
+        c.fillStyle = color;
+        c.globalAlpha = clamp(op);
+        c.beginPath();
+        for (const side of [-1, 1]) {
+            const baseX = x + side * (dist + xShift * scale);
+            const tipX = baseX + side * (thick * 0.62 * thickMul);
+            const backX = baseX - side * (thick * thickMul);
+            const topY = groundY - h * 0.92;
+            const midY = groundY - h * 0.44;
+            const botY = groundY + radius * 0.08 * aspect;
+            // Forward-leaning crescent silhouette hugging the floor
+            c.moveTo(baseX - side * thick * 0.15, botY);
+            c.quadraticCurveTo(tipX, midY, baseX - side * thick * 0.25, topY);
+            c.quadraticCurveTo(backX, midY, baseX - side * thick * 0.42, botY);
+            c.closePath();
+        }
+        c.fill();
+    };
+    c.save();
+    drawPair(1.38, deep, fade * 0.36, -2);
+    drawPair(1.0, primary, fade * 0.78, 0);
+    drawPair(0.54, light, fade * 0.92, 2.2);
+    drawPair(0.28, '#ffffff', fade * 0.96, 3.6);
+    c.restore();
+}
+
+// Volumetric 3-disc rim-lit smoke plumes & rolling ground dust waves (pixelfx sim.js P.SMOKE + big-explosion/ground-slam).
+// Pure batched arc() geometry (only 3 fill() calls total!) — adds crisp 3D solidity over bright arenas!
+export function drawVolumetricSmokePlume(c, x, groundY, radius, progress, palette, {
+    school = 'balance',
+    scale = 1,
+    aspect = 0.46,
+    seed = 0,
+    count = 12,
+    alpha = 0.82,
+    mode = 'plume',
+} = {}) {
+    const h = clamp(progress);
+    if (!(radius > 3) || h <= 0 || h >= 1 || alpha <= 0.005) return;
+    const ramp = schoolRamp(school);
+    const isDust = mode === 'dust';
+    const colors = isDust ? DUST_RAMP : SMOKE_RAMP;
+    const warmEdge = !isDust && (school === 'fire' || school === 'balance') && h < 0.46;
+    const rimColor = isDust
+        ? colors.rim
+        : (warmEdge ? (palette?.[1] || colors.hotRim) : (school === 'ice' ? '#ddf8ff' : school === 'death' ? '#d8b4fe' : colors.rim));
+    const bodyColor = isDust ? colors.body : (school === 'ice' ? '#7aa4c8' : school === 'death' ? '#3a2452' : colors.body);
+    const shadowColor = isDust ? colors.shadow : (school === 'ice' ? '#2c4c70' : school === 'death' ? '#1a0c2e' : colors.shadow);
+    const puffs = [];
+    for (let i = 0; i < count; i++) {
+        const r1 = hash01(seed * 19 + i * 29 + 5);
+        const r2 = hash01(seed * 37 + i * 17 + 11);
+        const r3 = hash01(seed * 53 + i * 13 + 3);
+        const life = clamp((h - r3 * 0.14) / 0.86);
+        if (life <= 0 || life >= 1) continue;
+        const grow = easeOutCubic(clamp(life / 0.28));
+        const fadeOut = 1 - smoothstep((life - 0.46) / 0.54);
+        const rad = Math.max(2 * scale, radius * (isDust ? 0.18 + r2 * 0.16 : 0.22 + r2 * 0.2) * (0.55 + grow * 0.72) * (0.7 + fadeOut * 0.3));
+        let px, py;
+        if (isDust) {
+            const side = (i & 1) === 0 ? 1 : -1;
+            const spread = radius * (0.3 + easeOutCubic(life) * (0.72 + r1 * 0.68));
+            px = x + side * spread;
+            const curlUp = Math.pow(life, 1.35) * radius * (0.28 + r2 * 0.26);
+            py = groundY + (r3 - 0.5) * radius * aspect * 0.48 - curlUp - rad * 0.32;
+        } else {
+            const ang = (i / count) * TAU + (r1 - 0.5) * 0.5;
+            const spread = radius * (0.16 + easeOutCubic(life) * (0.58 + r2 * 0.54));
+            px = x + Math.cos(ang) * spread;
+            const rise = easeOutCubic(life) * radius * (0.76 + r1 * 0.72);
+            py = groundY + Math.sin(ang) * spread * aspect * 0.5 - rise - rad * 0.2;
+        }
+        puffs.push({ px, py, rad, op: fadeOut });
+    }
+    if (!puffs.length) return;
+    const env = (1 - smoothstep((h - 0.58) / 0.42)) * clamp(alpha);
+    c.save();
+    // Layer 1: Soft translucent smoke/dust body
+    c.fillStyle = bodyColor;
+    c.globalAlpha = clamp(env * (isDust ? 0.52 : 0.48));
+    c.beginPath();
+    for (const p of puffs) {
+        c.moveTo(p.px + p.rad, p.py);
+        c.arc(p.px, p.py, p.rad, 0, TAU);
+    }
+    c.fill();
+    // Layer 2: Denser bottom-right shadow core for 3D volumetric form
+    c.fillStyle = shadowColor;
+    c.globalAlpha = clamp(env * (isDust ? 0.44 : 0.5));
+    c.beginPath();
+    for (const p of puffs) {
+        const sr = p.rad * 0.76;
+        const sx = p.px + p.rad * 0.16, sy = p.py + p.rad * 0.2;
+        c.moveTo(sx + sr, sy);
+        c.arc(sx, sy, sr, 0, TAU);
+    }
+    c.fill();
+    // Layer 3: Bright top-left sunlit/fire-lit rim cap (pixelfx 3-disc signature!)
+    c.fillStyle = warmEdge ? ramp[4] : rimColor;
+    c.globalAlpha = clamp(env * (warmEdge ? 0.64 : 0.56));
+    c.beginPath();
+    for (const p of puffs) {
+        const rr = p.rad * 0.56;
+        const rx = p.px - p.rad * 0.22, ry = p.py - p.rad * 0.24;
+        c.moveTo(rx + rr, ry);
+        c.arc(rx, ry, rr, 0, TAU);
+    }
+    c.fill();
+    c.restore();
+}
+
+// Velocity-stretched two-tone sparks that obey gravity and physically bounce off the battle floor (pixelfx sim.js P.SPARK).
+// Pure filled tapered polygons (zero stroke/fillRect/drawImage, 2 batched fill() calls!).
+export function drawBouncingSparks(c, x, y, groundY, radius, hit, palette, {
+    school = 'balance',
+    scale = 1,
+    aspect = 0.46,
+    seed = 0,
+    count = 16,
+    alpha = 0.96,
+} = {}) {
+    const h = clamp(hit);
+    if (h <= 0 || h >= 1 || alpha <= 0.005) return;
+    const [primary, light] = palette;
+    const g = radius * 3.8;
+    const sparks = [];
+    for (let i = 0; i < count; i++) {
+        const r1 = hash01(seed * 23 + i * 37 + 7);
+        const r2 = hash01(seed * 41 + i * 19 + 13);
+        const r3 = hash01(seed * 61 + i * 11 + 3);
+        const t = clamp(h * (1.0 + r3 * 0.28));
+        if (t >= 1) continue;
+        const floorY = groundY + (r3 - 0.5) * radius * aspect * 0.65;
+        const vx0 = (r1 - 0.5) * 2 * radius * (1.35 + r2 * 1.45);
+        const vy0 = -radius * (1.1 + r2 * 1.55);
+        // Solve time to first ground impact: y + vy0 * tb + 0.5 * g * tb^2 = floorY
+        const startH = Math.max(4, floorY - y);
+        const disc = vy0 * vy0 + 2 * g * startH;
+        const tb = (-vy0 + Math.sqrt(Math.max(0, disc))) / Math.max(1, g);
+        let px, py, vx, vy;
+        if (t <= tb) {
+            px = x + vx0 * t;
+            py = y + vy0 * t + 0.5 * g * t * t;
+            vx = vx0;
+            vy = vy0 + g * t;
+        } else {
+            const dt1 = t - tb;
+            const bx = x + vx0 * tb;
+            const vyImpact = vy0 + g * tb;
+            const vx1 = vx0 * 0.72;
+            const vy1 = -vyImpact * 0.48;
+            const tb2 = Math.max(0.05, (-2 * vy1) / Math.max(1, g));
+            if (dt1 <= tb2) {
+                px = bx + vx1 * dt1;
+                py = floorY + vy1 * dt1 + 0.5 * g * dt1 * dt1;
+                vx = vx1;
+                vy = vy1 + g * dt1;
+            } else {
+                const dt2 = dt1 - tb2;
+                px = bx + vx1 * tb2 + vx1 * 0.55 * dt2;
+                py = floorY;
+                vx = vx1 * 0.55;
+                vy = 0;
+            }
+        }
+        const speed = Math.hypot(vx, vy);
+        const len = Math.max(3.2 * scale, Math.min(20 * scale, speed * 0.055)) * (1 - t * 0.55);
+        const ux = speed > 1 ? vx / speed : (vx0 >= 0 ? 1 : -1);
+        const uy = speed > 1 ? vy / speed : 0;
+        const w = Math.max(0.85, (1.4 + r1 * 1.1) * scale * (1 - t * 0.55));
+        sparks.push({ px, py, ux, uy, len, w });
+    }
+    if (!sparks.length) return;
+    const fade = (1 - smoothstep((h - 0.55) / 0.45)) * clamp(alpha);
+    c.save();
+    // Pass 1: Vivid school-colored stretched tails
+    c.fillStyle = school === 'ice' ? light : primary;
+    c.globalAlpha = clamp(fade * 0.92);
+    c.beginPath();
+    for (const s of sparks) {
+        const tx = s.px - s.ux * s.len, ty = s.py - s.uy * s.len;
+        const nx = -s.uy * s.w, ny = s.ux * s.w;
+        c.moveTo(s.px + s.ux * s.w, s.py + s.uy * s.w);
+        c.lineTo(s.px + nx, s.py + ny);
+        c.lineTo(tx, ty);
+        c.lineTo(s.px - nx, s.py - ny);
+        c.closePath();
+    }
+    c.fill();
+    // Pass 2: Incandescent white-hot leading tip
+    c.fillStyle = '#ffffff';
+    c.globalAlpha = clamp(fade);
+    c.beginPath();
+    for (const s of sparks) {
+        const tipLen = s.len * 0.44;
+        const tx = s.px - s.ux * tipLen, ty = s.py - s.uy * tipLen;
+        const nx = -s.uy * s.w * 0.62, ny = s.ux * s.w * 0.62;
+        c.moveTo(s.px + s.ux * s.w * 0.9, s.py + s.uy * s.w * 0.9);
+        c.lineTo(s.px + nx, s.py + ny);
+        c.lineTo(tx, ty);
+        c.lineTo(s.px - nx, s.py - ny);
+        c.closePath();
+    }
+    c.fill();
+    c.restore();
+}
+
+// 3D Multi-Faceted Shaded Crystal Spikes with bright left bevel, deep right shadow, center ridge & sweeping vertical glint (pixelfx frost-nova).
+// Pure filled polygons (zero stroke/fillRect/drawImage) supporting true back/front depth split!
+export function drawFacetedCrystals(c, x, groundY, radius, progress, palette, {
+    school = 'ice',
+    scale = 1,
+    aspect = 0.46,
+    seed = 0,
+    count = 9,
+    alpha = 0.94,
+    pass = 'both',
+} = {}) {
+    const t = clamp(progress);
+    if (!(radius > 4) || t <= 0 || t >= 1 || alpha <= 0.005) return;
+    const ramp = schoolRamp(school);
+    const litFace = school === 'ice' ? ramp[5] : (palette?.[1] || ramp[5]);
+    const midFace = school === 'ice' ? ramp[2] : (palette?.[0] || ramp[2]);
+    const fade = (1 - smoothstep((t - 0.68) / 0.32)) * clamp(alpha);
+    const drawBack = pass === 'both' || pass === 'back';
+    // Creeping frosted crystalline floor crust in the back pass
+    if (drawBack) {
+        const crustGrow = easeOutCubic(clamp(t / 0.32));
+        c.save();
+        c.globalAlpha = clamp(fade * 0.44);
+        c.fillStyle = ramp[3];
+        c.beginPath();
+        for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * TAU + hash01(seed + i * 7) * 0.25;
+            const rOut = radius * (0.76 + hash01(seed + i * 17) * 0.42) * crustGrow;
+            const px = x + Math.cos(a) * rOut;
+            const py = groundY + Math.sin(a) * rOut * aspect;
+            if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.closePath();
+        c.fill();
+        c.restore();
+    }
+    const spikes = [];
+    for (let i = 0; i < count; i++) {
+        const isBack = i < Math.ceil(count * 0.45);
+        if (pass !== 'both' && (pass === 'back' ? !isBack : isBack)) continue;
+        const r1 = hash01(seed * 17 + i * 29 + 3);
+        const r2 = hash01(seed * 31 + i * 43 + 9);
+        const ang = isBack
+            ? Math.PI + ((i + 0.5) / Math.max(1, Math.ceil(count * 0.45))) * Math.PI
+            : ((i - Math.ceil(count * 0.45) + 0.5) / Math.max(1, count - Math.ceil(count * 0.45))) * Math.PI;
+        const delay = r1 * 0.16;
+        const grow = easeOutBack(clamp((t - delay) / 0.22));
+        if (grow <= 0.02) continue;
+        const dist = radius * (isBack ? 0.46 + r2 * 0.45 : 0.42 + r2 * 0.52);
+        const bx = x + Math.cos(ang) * dist;
+        const by = groundY + Math.sin(ang) * dist * aspect;
+        const h = radius * (isBack ? 0.72 + r1 * 0.52 : 0.88 + r2 * 0.68) * grow;
+        const w = (7.5 + r2 * 6.5) * scale * (isBack ? 0.85 : 1.05);
+        const lean = Math.cos(ang) * (0.18 + r1 * 0.24) * h;
+        spikes.push({ bx, by, tx: bx + lean, ty: by - h, w, h, isBack, glintY: mix(by, by - h, clamp((t - 0.2 - r1 * 0.18) / 0.35)) });
+    }
+    if (!spikes.length) return;
+    c.save();
+    // 1. Dark base rim shadow silhouette for bright-arena pop
+    c.fillStyle = ramp[1];
+    c.globalAlpha = clamp(fade * 0.86);
+    c.beginPath();
+    for (const s of spikes) {
+        c.moveTo(s.bx - s.w * 1.08, s.by + 1.5 * scale);
+        c.lineTo(s.tx, s.ty - 1.5 * scale);
+        c.lineTo(s.bx + s.w * 1.08, s.by + 1.5 * scale);
+        c.closePath();
+    }
+    c.fill();
+    // 2. Left sunlit crystal bevel facet (bright)
+    c.fillStyle = litFace;
+    c.globalAlpha = clamp(fade * 0.94);
+    c.beginPath();
+    for (const s of spikes) {
+        c.moveTo(s.bx - s.w * 0.94, s.by);
+        c.lineTo(s.tx, s.ty);
+        c.lineTo(s.bx + s.w * 0.08, s.by + 1.2 * scale);
+        c.closePath();
+    }
+    c.fill();
+    // 3. Right shaded crystal bevel facet (deep cobalt / mid)
+    c.fillStyle = midFace;
+    c.globalAlpha = clamp(fade * 0.92);
+    c.beginPath();
+    for (const s of spikes) {
+        c.moveTo(s.bx + s.w * 0.08, s.by + 1.2 * scale);
+        c.lineTo(s.tx, s.ty);
+        c.lineTo(s.bx + s.w * 0.94, s.by);
+        c.closePath();
+    }
+    c.fill();
+    // 4. Crisp specular center ridge + sweeping vertical glint diamond (pixelfx frost-nova!)
+    c.fillStyle = '#ffffff';
+    c.globalAlpha = clamp(fade * 0.96);
+    c.beginPath();
+    for (const s of spikes) {
+        const rw = Math.max(0.8, s.w * 0.14);
+        c.moveTo(s.tx, s.ty);
+        c.lineTo(s.bx + rw, s.by);
+        c.lineTo(s.bx - rw, s.by);
+        c.closePath();
+        // Sweeping glint flash along the ridge
+        const gFrac = clamp((t - 0.18) / 0.45);
+        if (gFrac > 0.05 && gFrac < 0.95) {
+            const gx = mix(s.bx, s.tx, gFrac);
+            const gy = mix(s.by, s.ty, gFrac);
+            const gl = s.w * 0.95 * Math.sin(gFrac * Math.PI);
+            c.moveTo(gx - gl, gy); c.lineTo(gx, gy - gl * 0.35); c.lineTo(gx + gl, gy); c.lineTo(gx, gy + gl * 0.35); c.closePath();
+            c.moveTo(gx, gy - gl * 1.1); c.lineTo(gx + gl * 0.3, gy); c.lineTo(gx, gy + gl * 1.1); c.lineTo(gx - gl * 0.3, gy); c.closePath();
+        }
+    }
+    c.fill();
+    c.restore();
+}
+
+// High-contrast abyssal void black-core sphere with crisp white rim & upward-licking violet flames (pixelfx dark-explosion).
+// Reads with unforgettable punch on Magic Haqi's bright sunlit stone arena! Pure filled geometry.
+export function drawVoidSphere(c, x, y, radius, progress, palette, {
+    school = 'death',
+    scale = 1,
+    seed = 0,
+    alpha = 0.96,
+} = {}) {
+    const t = clamp(progress);
+    if (!(radius > 3) || t <= 0 || t >= 1 || alpha <= 0.005) return;
+    const ramp = schoolRamp(school);
+    const flameColor = school === 'death' ? ramp[3] : (palette?.[0] || ramp[3]);
+    const fade = (1 - smoothstep((t - 0.62) / 0.38)) * clamp(alpha);
+    // Quick implosion pull (0..0.14) -> explosive expansion -> collapse fade
+    const env = t < 0.14
+        ? mix(0.28, 0.54, t / 0.14)
+        : (0.54 + easeOutCubic(clamp((t - 0.14) / 0.28)) * 0.56) * (1 - smoothstep((t - 0.65) / 0.35) * 0.45);
+    const r = radius * env;
+    c.save();
+    // 1. Deep violet outer aura glow
+    drawSoftGlow(c, x, y, r * 1.75, ramp[2], fade * 0.56, 1);
+    // 2. Upward-licking violet/lilac shadow flames curling off the sphere rim
+    c.fillStyle = flameColor;
+    c.globalAlpha = clamp(fade * 0.88);
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * TAU + t * 1.8;
+        const r1 = hash01(seed * 17 + i * 29);
+        const bx = x + Math.cos(a) * r * 0.88;
+        const by = y + Math.sin(a) * r * 0.88;
+        const flameH = r * (0.38 + r1 * 0.45) * (0.7 + 0.3 * Math.sin(t * 16 + i * 2.1));
+        const sway = Math.sin(t * 14 + i * 1.7) * 7 * scale;
+        const fw = (4.2 + r1 * 3.8) * scale;
+        c.moveTo(bx - fw, by);
+        c.quadraticCurveTo(bx + sway * 0.5, by - flameH * 0.55, bx + sway, by - flameH);
+        c.quadraticCurveTo(bx + fw * 0.9, by - flameH * 0.42, bx + fw, by);
+        c.closePath();
+    }
+    c.fill();
+    // 3. Crisp incandescent white-lilac outer ring
+    c.fillStyle = '#ffffff';
+    c.globalAlpha = clamp(fade * 0.96);
+    c.beginPath();
+    c.arc(x, y, r * 1.07, 0, TAU);
+    c.fill();
+    // 4. Deep violet mid-rim
+    c.fillStyle = ramp[4];
+    c.globalAlpha = clamp(fade * 0.94);
+    c.beginPath();
+    c.arc(x, y, r * 1.01, 0, TAU);
+    c.fill();
+    // 5. True obsidian void black core (maximum silhouette contrast!)
+    c.fillStyle = ramp[0];
+    c.globalAlpha = clamp(fade * 0.96);
+    c.beginPath();
+    c.arc(x, y, r * 0.86, 0, TAU);
+    c.fill();
+    // 6. Inner swirling magenta crescent highlight inside the void
+    c.fillStyle = ramp[5];
+    c.globalAlpha = clamp(fade * 0.65);
+    c.beginPath();
+    c.arc(x - r * 0.24, y - r * 0.24, r * 0.16, 0, TAU);
+    c.fill();
+    c.restore();
+}
+
+// Overhead opening solar iris + unfolding fan of golden-emerald light shafts + illuminated drifting motes (pixelfx holy-pillar).
+// Pure filled polygons & gradients (zero stroke/fillRect/drawImage) supporting back/front depth split!
+export function drawSunIrisPillar(c, x, groundY, radius, progress, palette, {
+    school = 'life',
+    scale = 1,
+    aspect = 0.46,
+    seed = 0,
+    alpha = 0.86,
+    height = 250,
+    pass = 'both',
+} = {}) {
+    const t = clamp(progress);
+    if (!(radius > 3) || t <= 0 || t >= 1 || alpha <= 0.005) return;
+    const [primary, light] = palette;
+    const ramp = schoolRamp(school);
+    const env = Math.sin(t * Math.PI);
+    const irisOpen = easeOutCubic(clamp(t / 0.28));
+    const colH = height * scale;
+    const irisY = groundY - colH * 0.86;
+    const drawBack = pass === 'both' || pass === 'back';
+    const drawFront = pass === 'both' || pass === 'front';
+    c.save();
+    // 1. Unfolding fan of diagonal sunbeams (renders cleanly in back pass behind target!)
+    if (drawBack) {
+        const fanGrow = easeOutCubic(clamp((t - 0.06) / 0.34));
+        const bottomY = mix(irisY, groundY, fanGrow);
+        const grad = c.createLinearGradient?.(x, irisY, x, groundY);
+        if (grad?.addColorStop) {
+            grad.addColorStop(0, '#ffffffdd');
+            grad.addColorStop(0.28, light + 'aa');
+            grad.addColorStop(0.75, (primary || ramp[3]) + '55');
+            grad.addColorStop(1, (primary || ramp[3]) + '00');
+            c.fillStyle = grad;
+        } else {
+            c.fillStyle = light || ramp[5];
+        }
+        c.globalAlpha = clamp(alpha * env * 0.72);
+        c.beginPath();
+        for (let i = -2; i <= 2; i++) {
+            const spreadTop = i * radius * 0.12 * irisOpen;
+            const spreadBot = i * radius * 0.44 * fanGrow;
+            const topW = (3.5 + (i === 0 ? 4.5 : 0)) * scale * irisOpen;
+            const botW = (10 + (i === 0 ? 12 : 0)) * scale * fanGrow;
+            c.moveTo(x + spreadTop - topW, irisY);
+            c.lineTo(x + spreadTop + topW, irisY);
+            c.lineTo(x + spreadBot + botW, bottomY);
+            c.lineTo(x + spreadBot - botW, bottomY);
+            c.closePath();
+        }
+        c.fill();
+        drawSoftGlow(c, x, groundY, radius * 1.18 * fanGrow, light, alpha * env * 0.48, aspect);
+    }
+    // 2. Overhead glowing solar iris halo + rising illuminated dust motes (front pass)
+    if (drawFront) {
+        const irisR = radius * (0.28 + irisOpen * 0.36);
+        drawSoftGlow(c, x, irisY, irisR * 1.9, primary, alpha * env * 0.56, 0.55);
+        drawSoftGlow(c, x, irisY, irisR * 1.1, '#ffffff', alpha * env * 0.92, 0.52);
+        c.fillStyle = '#ffffff';
+        c.globalAlpha = clamp(alpha * env * 0.95);
+        c.beginPath();
+        c.ellipse(x, irisY, irisR * 0.62, irisR * 0.22, 0, 0, TAU);
+        c.fill();
+        // Illuminated drifting golden-white dust motes floating inside the beam
+        c.fillStyle = light;
+        c.globalAlpha = clamp(alpha * env * 0.92);
+        c.beginPath();
+        for (let i = 0; i < 14; i++) {
+            const r1 = hash01(seed * 19 + i * 29 + 5);
+            const r2 = hash01(seed * 37 + i * 17 + 9);
+            const frac = (r2 + t * 0.65) % 1;
+            const mx = x + (r1 - 0.5) * radius * (0.55 + (1 - frac) * 0.9);
+            const my = groundY - frac * colH * 0.82;
+            const mr = Math.max(0.9, (1.4 + r1 * 2.0) * scale * Math.sin(frac * Math.PI));
+            c.moveTo(mx + mr, my);
+            c.arc(mx, my, mr, 0, TAU);
+        }
+        c.fill();
     }
     c.restore();
 }

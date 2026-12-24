@@ -667,6 +667,45 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                 });
             }
 
+            // True 2.5D depth sandwich (back pass): floor cracks, trails & back ring arcs behind standing ring fighters.
+            if (ev?.type === 'cast' || ev?.type === 'fizzle') {
+                const card = battle.resolved.cards[ev.card];
+                const spec = card ? spellEffect(assets.effects, card) : null;
+                const affectedIds = ev.type === 'cast' && ev.label !== 'reflection' && ev.sourceType !== 'reflection' && spec?.area
+                    ? Object.values(battle.unitsById)
+                        .filter(u => u.side === (battle.unitsById[ev.target]?.side || battle.unitsById[ev.caster]?.side) && (pres?.hp?.[u.id] ?? u.hp) > 0)
+                        .map(u => u.id)
+                    : [];
+                const center = { x: ring.x, y: ring.y };
+                const from = worldPositions[ev.caster] || center;
+                const to = worldPositions[ev.target] || from;
+                if (ev.relay && spec) {
+                    drawPartyArc(ctx, {
+                        from, to, progress: p, targets: affectedIds.map(id => worldPositions[id]),
+                        school: card?.spellSchool, painterly: assets.skillArt?.painterly,
+                        reducedMotion: reducedMotion.matches, layer: 'back',
+                    }, spec, spec.kind === 'summon' ? assets.effects.timeline.summonImpact : assets.effects.timeline.impact);
+                } else {
+                    effects.draw(ctx, {
+                        card,
+                        progress: p,
+                        from,
+                        to,
+                        center,
+                        width: (ring.rx || 204) * 2.5,
+                        height: (ring.ry || 110) * 2.9,
+                        visualScale: ring.isPlayerRing ? 0.96 : 0.72,
+                        targets: affectedIds.map(id => worldPositions[id]).filter(Boolean),
+                        seed: `${ev.round || battle.turn}:${ev.caster}:${ev.card}`,
+                        reducedMotion: reducedMotion.matches,
+                        failed: ev.type === 'fizzle',
+                        reflection: ev.label === 'reflection',
+                        environmentManaged: true,
+                        layer: 'back',
+                    });
+                }
+            }
+
             ctx.restore();
         }
     }
@@ -832,7 +871,7 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                 const to = worldPositions[ev.target] || from;
                 if (ev.relay && spec) {
                     drawPartyArc(ctx,{from,to,progress:p,targets:affectedIds.map(id=>worldPositions[id]),
-                        school:card?.spellSchool,painterly:assets.skillArt?.painterly,reducedMotion:reducedMotion.matches},spec,spec.kind==='summon'?assets.effects.timeline.summonImpact:assets.effects.timeline.impact);
+                        school:card?.spellSchool,painterly:assets.skillArt?.painterly,reducedMotion:reducedMotion.matches,layer:'front'},spec,spec.kind==='summon'?assets.effects.timeline.summonImpact:assets.effects.timeline.impact);
                 } else effects.draw(ctx, {
                     card,
                     progress: p,
@@ -848,6 +887,7 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                     failed: ev.type === 'fizzle',
                     reflection: ev.label === 'reflection',
                     environmentManaged: true,
+                    layer: 'front',
                 });
                 // Mini card-cast banner (skip on dimmed background rings while player is actively battling)
                 if (!backgroundDuringBattle) {
@@ -922,11 +962,19 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                 }
             }
 
+            const hitCard = ev?.card ? battle.resolved.cards[ev.card] : null;
+            const hitSpec = hitCard ? spellEffect(assets.effects, hitCard) : null;
             for (const hit of feedback.hits) {
                 if (backgroundDuringBattle) continue;
                 const at = worldPositions[hit.target];
                 if (!at) continue;
-                drawUnitHitFlash(ctx, at.x, at.y - 42, hit.progress, { scale: 0.9 });
+                drawUnitHitFlash(ctx, at.x, at.y - 42, hit.progress, {
+                    scale: 0.9,
+                    school: hitCard?.spellSchool || 'balance',
+                    color: hitSpec?.palette?.[1],
+                    accent: hitSpec?.palette?.[0],
+                    ink: hitSpec?.palette?.[2],
+                });
             }
 
             // World-space storybook bilingual speech bubbles (suppress on background ambient rings during player battle)

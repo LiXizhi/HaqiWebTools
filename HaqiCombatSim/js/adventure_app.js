@@ -320,6 +320,8 @@ const islandSocial=createIslandSocial({
 });
 
 const localPlay=createLocalPlay({
+    echoControl:(...args)=>worldInteraction.echoSpring.control(...args),
+    echoPlaying:()=>worldInteraction.echoSpring.playing,
     state:()=>({save:state.save,world:state.world,battle:state.battle,stage:state.stage,assets:state.assets,store:state.roleStore,settings:gameSettings.value,renderer:state.renderer,animating:!!state.animation,battleRoot:nodes.battle,globalPaused:!!state.panel||!!state.dialog||document.hidden||characterChat.active||getSecondCharacterChat()?.active||languageAdventure.active}),
     onLeaderMovementIntent:()=>{heroNavigation.cancel();questDialogue.cancelRewardFollow();state.path=[];state.destination=null;state.heldPointer=null;},
     control:(...args)=>controllerAction(...args),model:()=>model(),replaceSave:value=>{state.save=value;},activate:activateRole,toast,paintHud:()=>paintHud(),track:(...args)=>track(...args),travel,interact:(...args)=>interact(...args),sound:()=>toggleSound(),login:()=>void loginRoles(),mapDialogue,

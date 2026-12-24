@@ -247,7 +247,10 @@ export function createActorPass({
             return;
         }
         if (o.kind === 'camp-toy') {
-            campToys.draw(ctx, o, time, { reduced: reducedMotion.matches, near: Math.hypot(o.x - save.position.x, o.y - save.position.y) < 120 });
+            const peer = options.localSecond?.position;
+            const near = Math.hypot(o.x - save.position.x, o.y - save.position.y) < 120 ||
+                !!peer && Math.hypot(o.x - peer.x, o.y - peer.y) < 120;
+            campToys.draw(ctx, o, time, { reduced: reducedMotion.matches, near });
             return;
         }
         if (o.kind === 'npc') {
@@ -491,6 +494,11 @@ export function createActorPass({
             const partner = socialActors.find(a => a.inParty && a.profile.id === step.id);
             if (partner) turnableSocial.push({id:step.id, ...partner.position});
         }
+        // Idle gaze follows a public interaction, never a hidden clue. The
+        // normal pose update still gives movement and mutual looks priority.
+        const echo = options.echoSpring;
+        const landmark = echo?.focus && (echo.phase === 'sign' ? 'fireflies' : echo.landmark);
+        const gazeTargets = landmark ? campToys.rows.filter(row => row.id === landmark) : world.npcs;
         const heroPose = updateHeroActor(heroActor, {
             id: 'hero',
             dx: save.position.x - heroPrevious.x,
@@ -500,7 +508,7 @@ export function createActorPass({
             time: t,
             facing: save.facing || 0,
             lookPeers: turnableSocial,
-            npcs: world.npcs,
+            npcs: gazeTargets,
             reducedMotion: reducedMotion.matches,
         });
         heroPrevious = { ...save.position, time };
@@ -526,7 +534,7 @@ export function createActorPass({
                 time: t,
                 facing: localSecond.facing || 0,
                 lookPeers: peers,
-                npcs: world.npcs,
+                npcs: gazeTargets,
                 reducedMotion: reducedMotion.matches,
             });
             localPrevious = { ...localSecond.position, time };
@@ -587,7 +595,7 @@ export function createActorPass({
                 }
             }
         }
-        if (!title && !localSecond) objects.push(...campToys.rows);
+        if (!title && (!localSecond || options.echoSpring)) objects.push(...campToys.rows);
         if (!save.observer && !openRingScene?.hideHeroInWorld) objects.push({ ...save.position, kind: 'hero' });
         if (openRingScene?.ringObjects?.length) objects.push(...openRingScene.ringObjects);
         const openingActor = !title && !localSecond && openingJourneyScene(save, world.npcs.find(n => n.id === 36201));

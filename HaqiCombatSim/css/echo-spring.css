@@ -1,0 +1,300 @@
+.echo-spring{position:absolute;inset:0;pointer-events:none;z-index:12;--echo-ink:#20493f;--echo-gold:#ffdc88}
+.echo-spring[hidden],.echo-spring [hidden],.echo-spring:not(.playing) .echo-paper{display:none}
+.echo-spring.playing{pointer-events:auto;z-index:28;background:radial-gradient(ellipse at 35% 48%,transparent 18%,#08292918 50%,#09232c9e 110%)}
+.echo-spring.playing~#hud{visibility:hidden}
+.echo-launch,.echo-mark{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;padding:7px 13px;min-height:38px;pointer-events:auto;color:#fff5d0;background:linear-gradient(#28645c,#113e3d);border:1.5px solid var(--echo-gold);border-radius:24px;box-shadow:0 2px 6px #14352e73,inset 0 0 0 2px #11403f8a;font-size:13px}
+.echo-launch.distant{left:auto;top:auto;right:14px;bottom:max(14px,env(safe-area-inset-bottom))}
+.echo-spark{width:19px;height:21px;background:#fff8ad;clip-path:polygon(50% 0,63% 38%,100% 50%,63% 62%,50% 100%,37% 62%,0 50%,37% 38%)}
+.echo-launch.due{background:linear-gradient(#fbe59c,#efb750);color:#512e13;border-color:#fff6c9;box-shadow:0 0 14px #fff298bd,inset 0 0 0 2px #99521038}
+.echo-launch.due .echo-spark{background:#804113}
+.echo-album{display:grid;gap:4px;font-size:13px;border-block:1px solid #e6c887;color:#684821;padding:8px 0;line-height:1.45}
+.echo-album b{color:#285644}
+.echo-spring .echo-paper .echo-actions button[data-echo=roam]{background:linear-gradient(#267b82,#125154);color:#fff9df}
+.echo-spring .echo-paper[data-phase=invite] .echo-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.echo-spring .echo-paper[data-phase=invite] .echo-actions button{padding-inline:4px;font-size:13px;min-height:37px;max-width:none}
+.echo-spring .echo-paper[data-phase=invite] .echo-actions button[data-echo=meet]{grid-column:1/-1}
+.echo-launch small{max-width:135px;white-space:normal}
+.echo-paper{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;max-height:calc(100dvh - 24px);width:min(322px,43vw);color:var(--echo-ink);border:2px solid #c78b45;border-radius:20px;background:linear-gradient(149deg,#fffbeb,#ffedc6);box-shadow:0 9px 28px #0a291d61,inset 0 0 0 3px #fffbe8,inset 0 0 0 4px #dcb579}
+.echo-paper header,.echo-paper footer{display:flex;align-items:center;gap:8px;padding:0 10px 0 16px}
+.echo-paper header{font-size:14px;border-bottom:1px solid #cda96a70}
+.echo-paper header>span{flex:1;font-weight:bold}
+.echo-seat{display:inline-block;color:#fff7d5;background:#205847;padding:4px 10px;border-radius:24px;max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.echo-body{padding:13px 16px 4px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.echo-body h2{font-size:21px;line-height:1.4;color:#583c23}
+.echo-body p{margin:5px 0 8px;font-size:14px;line-height:1.55}
+.echo-from{display:block;color:#836032;padding:4px 0 0}
+.echo-line{display:flex;align-items:center;flex-wrap:wrap;border-radius:13px;background:#fffaf0;border:1px solid #cfa761;margin-top:6px;font-size:14px;overflow:hidden}
+.echo-send,.echo-heard{display:flex;align-items:center;gap:6px;flex:1 1 110px;padding:7px;min-height:42px;text-align:left;color:#1b504a;background:transparent;border-radius:10px}
+.echo-send small{margin-left:auto;border-radius:6px;color:#805320;white-space:nowrap;background:#ffedc5;padding:3px}
+.echo-send[aria-pressed=true],.echo-heard{background:#dcebdc}
+.echo-glyph{display:inline-flex;color:#29715d}
+.echo-mini{padding:0;width:38px;min-height:40px;background:transparent;color:#285c4b;display:grid;place-items:center;border-left:1px solid #d8bc8880}
+.echo-gloss{flex-basis:100%;padding:6px 10px;color:#66462c}
+.echo-actions{margin:8px 13px 0;display:flex;flex-wrap:wrap;gap:7px}
+.echo-actions button:is(.primary,.secondary){flex:auto;min-height:42px;padding:7px 10px;font-size:14px}
+.echo-paper footer{padding:2px 13px;justify-content:space-between;color:#775937;font-size:14px}
+.echo-quit{white-space:nowrap;color:#775937;background:none;padding:9px 5px;font-size:12px}
+.echo-spring button:is(:focus-visible,.echo-focus){outline:3px solid #d88618;outline-offset:-3px}
+.echo-spring.passing{background:#123940e8}
+.passing .echo-paper{width:min(350px,93vw);top:50%;bottom:auto;left:50%;right:auto;transform:translate(-50%,-50%);max-height:92dvh}
+.echo-spring.observing .echo-body{padding-bottom:8px}
+.echo-spring.observing .echo-actions{margin:0}
+.echo-mark{font-weight:bold;font-size:14px;min-width:65px;min-height:42px}
+.echo-mark.echo-side{min-width:56px;min-height:48px;border:0;background:transparent;box-shadow:none;color:transparent}
+.echo-mark.echo-side:is(:hover,:focus-visible){background:#fef5af40;outline:2px solid #fff4b0}
+.echo-spring.bank .echo-seat{background:#95511e}
+.echo-spring.paired .echo-paper[data-seat="1"] .echo-seat{background:#286276}
+.echo-spring.paired .echo-paper[data-seat="0"] .echo-seat{background:#945116}
+.echo-spring.paired .echo-paper[data-seat="1"] .echo-actions{justify-content:flex-end}
+.echo-spring.paired .echo-actions button:only-child{max-width:74%}
+.echo-spring.sideways .echo-paper{width:min(880px,calc(100% - 16px));max-height:min(312px,53dvh);top:auto;bottom:max(6px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%)}
+.sideways .echo-paper header{gap:12px}
+.sideways .echo-paper header strong{font-size:16px;color:#6c4020}
+.sideways .echo-paper header span{font-size:13px;font-weight:400}
+.echo-lanes{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:4px 9px 0;overflow:auto;overscroll-behavior:contain}
+.echo-lane{min-width:0;color:#884412;padding:5px 7px 7px;border-radius:12px;background:linear-gradient(135deg,#ffe0a3,#fff0c7);box-shadow:inset 0 0 0 1px #c8975a}
+.echo-lane[data-seat="1"]{background:linear-gradient(135deg,#e2f1df,#b4e5e7);color:#1f5260;box-shadow:inset 0 0 0 1px #689f97}
+.echo-lane>b{display:block;font-size:13px;text-align:center;line-height:1.4}
+.echo-trace{margin-inline-start:.45em;padding:1px 5px;font-weight:800;color:#144959;border-radius:12px;background:#fff9dc;white-space:nowrap}
+.echo-lane .echo-actions button[aria-pressed=true]{background:#ffe595;color:#5a3412;box-shadow:inset 0 0 0 2px #ac5b2d}
+.echo-lane .echo-actions button[aria-pressed=true]::before{content:"✓ "}
+.echo-lane .echo-actions:has(>button:nth-child(3)){display:grid;grid-template-columns:1fr 1fr}
+.echo-lane .echo-actions:has(>button:nth-child(3))>button:last-child{grid-column:1/-1}
+@media(max-height:510px) and (orientation:landscape){
+    .sideways .echo-paper[data-phase^="trail"] .echo-lane .echo-actions button:is(.primary,.secondary){padding:2px 1px;font-size:12px;line-height:1.16;min-height:32px}
+    .sideways .echo-paper[data-phase^="trail"] .echo-actions{gap:3px}
+    .sideways .echo-paper[data-phase^="trail"] .echo-lane .echo-send{min-height:30px;padding:2px 3px;font-size:12px}
+    .sideways .echo-paper[data-phase^="trail"] .echo-lane>b{font-size:12px}
+    .sideways .echo-paper[data-phase^="trail"] .echo-lane .echo-mini{min-height:29px}
+    .sideways .echo-paper[data-phase^="trail"] .echo-lane .echo-line{margin-top:2px}
+}
+.echo-lane .echo-actions{margin:4px 0 0}
+.echo-lane .echo-actions:empty{display:none}
+.echo-lane .echo-line{margin-top:4px;font-size:14px;border-color:#a0a778}
+.echo-lane .echo-send{flex:1 1 0;min-width:0;overflow-wrap:anywhere;line-height:1.23;padding:5px 7px;min-height:40px}
+.echo-lane .echo-send small{display:none}
+.echo-lane .echo-mini{width:34px;min-height:38px}
+.echo-lane .echo-actions button:is(.primary,.secondary){padding:5px 6px;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.sideways .echo-bubble:after{display:none}
+.sideways .echo-paper footer small{overflow-wrap:anywhere}
+@media(max-width:560px){
+    .echo-lanes{gap:5px;padding-inline:5px}
+    .echo-lane{padding-inline:4px}
+    .echo-lane .echo-send{font-size:13px;padding:4px}
+    .echo-lane .echo-glyph{display:none}
+    .echo-lane .echo-actions button:is(.primary,.secondary){font-size:13px}
+    .sideways .echo-paper header{gap:6px;padding-left:10px}
+    .sideways .echo-paper header strong{font-size:14px}
+    .sideways .echo-paper header span{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:510px){
+    .echo-spring.sideways .echo-paper{width:min(335px,49vw);max-height:calc(100dvh - 8px);top:50%;bottom:auto;left:auto;right:4px;transform:translateY(-50%)}
+    .echo-lanes{gap:4px;padding:4px}
+    .echo-lane{padding:4px}
+    .echo-lane .echo-send{flex:1 1 100%;justify-content:center;text-align:center}
+    .echo-lane .echo-mini{flex:1;min-height:32px}
+    .echo-lane .echo-glyph{display:none}
+}
+.echo-spring.bank .echo-actions button[data-echo=take]{background:#fff6e0;color:#704327}
+.echo-bubble{position:absolute;top:0;left:0;padding:7px 12px;font-size:15px;font-weight:700;line-height:1.35;background:#fffce7;border:2px solid #ba8239;border-radius:15px;box-shadow:0 3px 8px #3335;color:#194b42;white-space:nowrap;pointer-events:none}
+.echo-bubble::after{content:"";position:absolute;bottom:-7px;left:50%;width:10px;height:10px;background:#fffce7;border-right:2px solid #ba8239;border-bottom:2px solid #ba8239;transform:rotate(45deg)}
+@media(max-width:739px) and (orientation:portrait){
+    .echo-paper{width:min(440px,calc(100vw - 18px));bottom:max(8px,env(safe-area-inset-bottom));left:50%;top:auto;transform:translateX(-50%);max-height:min(370px,56dvh)}
+    .echo-body{padding:8px 13px 2px}
+    .echo-body h2{font-size:19px}
+    .echo-actions{margin-top:8px}
+    .echo-launch.distant{right:8px;bottom:62px}
+    .echo-spring.playing:not(.passing){background:linear-gradient(transparent 28%,#13343238 60%,#113e40a8)}
+}
+@media(max-height:480px){
+    .echo-paper{right:6px;max-height:calc(100dvh - 10px)}
+    .echo-body{padding:6px 9px 0}
+    .echo-body h2{font-size:17px}
+    .echo-body p{line-height:1.4;margin:3px 0 5px}
+    .echo-actions{margin:6px 8px 0;gap:5px}
+    .echo-actions button:is(.primary,.secondary){padding:5px 7px;min-height:38px;font-size:13px}
+    .echo-send,.echo-heard{font-size:13px;padding:4px}
+    .echo-quit{padding:6px}
+}
+@media(max-width:739px) and (orientation:portrait){
+    .paired .echo-paper[data-phase="proposal"]{max-height:min(434px,57dvh)}
+}
+@media(max-height:380px) and (orientation:landscape){
+    .paired .echo-paper:not([data-phase=handoff]){width:min(318px,48vw)}
+    .paired .echo-paper .echo-body h2{font-size:15px}
+    .paired .echo-body p{font-size:12px;line-height:1.2;margin:2px 0}
+    .paired .echo-body:has(.echo-from) p{display:none}
+    .paired .echo-line{margin-top:3px}
+    .paired .echo-body .echo-from{display:none}
+    .paired .echo-actions button:is(.primary,.secondary){padding-inline:5px}
+    .paired .echo-paper .echo-actions{margin-top:4px}
+    .paired .echo-quit{padding:3px}
+    .paired .echo-paper[data-phase="proposal"]{width:min(322px,54vw)}
+    .paired .echo-paper[data-phase="proposal"] .echo-actions{flex-wrap:nowrap}
+    .paired .echo-paper[data-phase="proposal"] .echo-actions button{min-width:0;flex:1;padding-inline:2px}
+    .paired .echo-paper[data-phase="proposal"] .echo-line{margin-top:2px}
+    .paired .echo-paper[data-phase="proposal"] :is(.echo-send,.echo-heard,.echo-mini){min-height:35px}
+    .paired .echo-paper[data-phase="proposal"] .echo-body{padding-block:3px}
+    .echo-lane .echo-line{margin-top:3px}
+    .echo-lane .echo-send{min-height:32px}
+    .echo-lane .echo-actions button:is(.primary,.secondary){min-height:35px;padding:4px}
+}
+@media(max-height:510px) and (orientation:landscape) and (max-width:740px){
+    .sideways .echo-paper header span{display:none}
+    .sideways .echo-paper header strong{flex:1;font-size:14px}
+}
+@media(max-width:366px) and (orientation:portrait){
+    .echo-lane .echo-send{flex-basis:100%;min-height:36px;justify-content:center;text-align:center;overflow-wrap:normal}
+    .echo-lane .echo-mini{flex:1;min-height:32px;border-top:1px solid #deb87480}
+    .echo-lane .echo-actions button:is(.primary,.secondary){font-size:12px}
+    .sideways .echo-paper header strong{flex:1}
+    .sideways .echo-paper header span{display:none}
+    .echo-spring.sideways .echo-paper{max-height:min(340px,58dvh)}
+}
+@media(max-width:739px) and (orientation:portrait){
+    .echo-paper:is([data-phase=invite],[data-phase=tourOffer]){max-height:min(468px,69dvh)}
+    .echo-spring.sideways .echo-paper[data-phase=scout]{max-height:min(382px,60dvh)}
+}
+@media(max-height:380px) and (orientation:landscape){
+    .echo-spring .echo-paper[data-phase=invite]{width:min(320px,55vw)}
+    .echo-paper[data-phase=invite] :is(.echo-send,.echo-mini){min-height:33px}
+    .echo-paper[data-phase=invite] .echo-body{padding-block:3px}
+    .echo-paper[data-phase=invite] .echo-body :is(h2,p){font-size:13px}
+    .echo-paper[data-phase=invite] .echo-line{margin-top:2px}
+    .echo-spring .echo-paper[data-phase=invite] .echo-actions{gap:3px;margin-top:4px}
+    .echo-spring .echo-paper[data-phase=invite] .echo-actions button{min-height:32px;padding-block:3px}
+    .echo-paper[data-phase=invite] .echo-quit{padding-block:4px}
+    .echo-paper[data-phase=invite] .echo-actions:has([data-echo=manageDay]){grid-template-columns:repeat(3,1fr)}
+    .echo-spring .echo-paper[data-phase=invite] .echo-actions:has([data-echo=manageDay]) button{font-size:12px;white-space:normal;line-height:1.1}
+    .echo-paper[data-phase=scout] .echo-actions{display:grid;grid-auto-flow:column;gap:3px}
+    .echo-paper:is([data-phase=surprise],[data-phase=present]) .echo-lane .echo-actions:not(:has(>button:nth-child(3))){display:grid;grid-auto-flow:column;gap:3px}
+    .echo-paper:is([data-phase=surprise],[data-phase=present]) .echo-lane .echo-actions button:is(.primary,.secondary){font-size:12px;padding:2px}
+    .paired .echo-paper:is([data-phase=savedDay],[data-phase=saveDay]) .echo-body p{display:block;font-size:12px;line-height:1.25}
+    .echo-paper:is([data-phase=savedDay],[data-phase=saveDay]) :is(.echo-send,.echo-heard,.echo-mini){padding-block:3px;min-height:34px}
+    .echo-paper:is([data-phase=scout],[data-phase=surprise],[data-phase=present]) .echo-lane .echo-send{font-size:13px;padding:2px 4px}
+}
+.echo-paper:is([data-phase=answerPin],[data-phase=answerWrite],[data-phase=noteStamp],[data-phase=memoryShelf],[data-phase=noteFold],[data-phase=noteSign]) .echo-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;overflow-y:auto;overscroll-behavior:contain}
+.echo-paper:is([data-phase=answerPin],[data-phase=answerWrite],[data-phase=noteStamp],[data-phase=memoryShelf],[data-phase=noteFold],[data-phase=noteSign]) .echo-actions button{white-space:normal;line-height:1.25;max-width:none;min-width:0;padding:6px;font-size:13px}
+.echo-spring.paired .echo-paper[data-phase=noteSign] .echo-actions button[data-echo^=wish-]{height:auto;white-space:normal;min-width:0;line-height:1.25;padding:6px 4px}
+.echo-wish{white-space:normal;line-height:1.25;display:block;width:100%;overflow-wrap:anywhere;text-wrap:balance}
+.echo-spring.paired .echo-paper[data-phase=noteSign] .echo-actions button[aria-pressed=true]{background:#ffe594;box-shadow:inset 0 0 0 2px #a26123;color:#683807}
+.echo-paper[data-phase=noteSign] button[aria-pressed=true] .echo-wish:before{content:"✓ ";font-weight:800}
+.echo-paper button:is([data-echo=sealNote],[data-echo=followPaper],[data-echo=tearPaper],[data-echo=findNote]){grid-column:1/-1}
+.echo-paper .echo-actions button:is([data-echo=followPaper],[data-echo=tearPaper],[data-echo=findNote],[data-echo=checkNotes]){background:linear-gradient(#287989,#154d60);color:#fffbe5}
+.echo-paper:is([data-phase=pocketGuess],[data-phase=noteGuess],[data-phase=trailBloom]) .echo-lane .echo-actions:has(>button:nth-child(4))>button:last-child:not([data-echo=tearPaper]){grid-column:auto}
+.echo-paper:is([data-phase=pocketGuess],[data-phase=noteGuess],[data-phase=trailBloom],[data-phase=noteDesk]) .echo-lane .echo-actions button:is(.primary,.secondary){min-height:34px;padding:3px 4px;font-size:13px;line-height:1.15}
+.echo-paper:is([data-phase=pocketGuess],[data-phase=noteGuess]) .echo-lane .echo-actions:has(>button:nth-child(4))>button:nth-child(3){grid-column:1/-1}
+@media(max-height:410px){
+    .echo-paper:is([data-phase=answerPin],[data-phase=answerWrite],[data-phase=noteStamp],[data-phase=memoryShelf],[data-phase=noteFold],[data-phase=noteSign]) .echo-actions button{min-height:32px;padding-block:3px}
+    .echo-paper:is([data-phase=answerPin],[data-phase=answerWrite],[data-phase=noteStamp],[data-phase=memoryShelf],[data-phase=noteFold],[data-phase=noteSign]) .echo-body{flex-shrink:0;padding-block:3px}
+    .paired .echo-paper:is([data-phase=answerPin],[data-phase=answerWrite],[data-phase=noteStamp],[data-phase=memoryShelf],[data-phase=noteFold],[data-phase=noteSign]) .echo-body p{display:block;font-size:12px;line-height:1.2}
+    .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=present]:has([data-echo=bringAlong]),[data-phase^=pocket],[data-phase^=note]) .echo-lane .echo-send{font-size:12px}
+}
+.echo-paper:is([data-phase=pocketGuess],[data-phase=noteGuess]) .echo-lane .echo-actions:has([data-echo=holdLight])>button:nth-child(3){grid-column:auto}
+.echo-paper .echo-actions button[data-echo=holdLight]{background:#fff2be;color:#74431b;box-shadow:inset 0 0 0 1px #bc8335}
+@media(orientation:portrait){
+    .echo-spring.sideways .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=present]:has([data-echo=bringAlong]),[data-phase^=pocket],[data-phase^=note],[data-phase=trailBloom]){max-height:min(405px,54dvh)}
+    .echo-spring .echo-paper:is([data-phase=answerPin],[data-phase=answerWrite],[data-phase=noteStamp],[data-phase=memoryShelf],[data-phase=noteFold],[data-phase=noteSign]){max-height:min(530px,79dvh)}
+}
+@media(min-height:511px) and (orientation:landscape){
+    .echo-spring.sideways .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=present]:has([data-echo=bringAlong]),[data-phase^=pocket],[data-phase^=note],[data-phase=trailBloom]){max-height:min(355px,55dvh)}
+    .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=present]:has([data-echo=bringAlong]),[data-phase^=pocket],[data-phase^=note],[data-phase=trailBloom]) .echo-lane .echo-line button{min-height:34px}
+}
+@media(orientation:landscape) and (max-height:380px){
+    .echo-spring.sideways .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=present]:has([data-echo=bringAlong]),[data-phase^=pocket],[data-phase^=note],[data-phase=trailBloom]){width:min(340px,51vw)}
+    .echo-spring .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=present]:has([data-echo=bringAlong]),[data-phase^=pocket],[data-phase^=note],[data-phase=trailBloom]) .echo-lane>b{font-size:12px;line-height:1.25}
+    .echo-paper:is([data-phase=pocketGuess],[data-phase=noteGuess],[data-phase=trailBloom]) .echo-lane .echo-actions:has(>button:nth-child(4))>button:is(:nth-child(3),:last-child){grid-column:auto}
+    .echo-spring .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=present]:has([data-echo=bringAlong]),[data-phase^=pocket],[data-phase^=note],[data-phase=trailBloom]) .echo-lane .echo-actions{gap:3px}
+    .echo-spring .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=present]:has([data-echo=bringAlong]),[data-phase^=pocket],[data-phase^=note],[data-phase=trailBloom]) .echo-lane .echo-actions button{min-height:31px;padding:3px 1px;font-size:12px}
+    .echo-spring .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=present]:has([data-echo=bringAlong]),[data-phase^=pocket],[data-phase^=note],[data-phase=trailBloom]) .echo-lane .echo-send{min-height:27px;padding:2px;font-size:12px;line-height:1.15}
+    .echo-spring .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=present]:has([data-echo=bringAlong]),[data-phase^=pocket],[data-phase^=note],[data-phase=trailBloom]) .echo-lane .echo-mini{min-height:28px;padding:2px}
+    .echo-spring .echo-paper[data-phase=noteSign] .echo-actions button[data-echo^=wish-] .echo-wish{font-size:12px;line-height:1.15}
+}
+.echo-paper[data-phase=noteSign] .echo-actions:has([data-echo=addMemory]) [data-echo=sealNote]{grid-column:auto}
+.echo-paper:is([data-phase=noteOpen],[data-phase=memoryFind],[data-phase=present]) .echo-lane .echo-actions:has(>button:nth-child(4))>button:last-child{grid-column:auto}
+.echo-paper:is([data-phase=memoryFind],[data-phase=memorySky]) .echo-lane .echo-actions button[aria-pressed=true]{background:#ffe594;box-shadow:inset 0 0 0 2px #a26123;color:#683807}
+.echo-spring .echo-paper .echo-actions button:is([data-echo=bringAlong],[data-echo=addMemory],[data-echo=memories],[data-echo=seeMemory]){color:#754813;background:#fff0be;border:1px solid #be8032}
+.echo-paper[data-phase=memoryShelf] .echo-actions button[data-echo^=album-],.echo-paper[data-phase=noteStamp] .echo-actions button[data-echo^=stamp-]{text-wrap:balance;white-space:normal;font-size:13px;line-height:1.2}
+@media(max-width:366px) and (orientation:portrait){
+    .echo-spring.sideways .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=noteOpen],[data-phase=present]:has([data-echo=bringAlong])){max-height:min(402px,61dvh)}
+    .echo-spring.sideways .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=noteOpen],[data-phase=present]:has([data-echo=bringAlong])) .echo-actions{gap:3px}
+    .echo-spring.sideways .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=noteOpen],[data-phase=present]:has([data-echo=bringAlong])) .echo-actions button{font-size:12px;min-height:33px;padding:3px 1px;white-space:normal;line-height:1.1}
+    .echo-spring.sideways .echo-paper:is([data-phase^=answer],[data-phase^=memory],[data-phase=noteOpen],[data-phase=present]:has([data-echo=bringAlong])) .echo-lane .echo-send{min-height:32px;font-size:13px;line-height:1.1;padding:2px}
+}
+@media(orientation:landscape) and (max-height:380px){
+    .echo-paper[data-phase=invite] .echo-actions:has([data-echo=memories]){grid-template-columns:repeat(3,1fr)}
+    .echo-spring .echo-paper[data-phase=invite] .echo-actions:has([data-echo=memories]) button{grid-column:auto;font-size:12px;line-height:1.1}
+}
+
+.echo-spring .echo-paper button:is([data-echo=answers],[data-echo=writeAnswer],[data-echo=readAnswer],[data-echo=launchAnswer]){color:#623409;background:linear-gradient(#fff3bc,#f4c465);border:1px solid #a7611d}
+.echo-paper .echo-answer-letter{display:flex;align-items:center;gap:8px;padding:3px 10px;background:#f7e5b780;color:#73480e}
+.echo-answer-letter small{white-space:nowrap}
+@media(max-width:366px),(orientation:landscape) and (max-width:740px) and (max-height:510px){
+    .sideways .echo-paper[data-phase=answerRead] header{display:grid;grid-template-columns:1fr auto;gap:1px 5px;padding-block:3px}
+    .sideways .echo-paper[data-phase=answerRead] header span{display:block;grid-area:2/1;font-size:12px;line-height:1.2}
+    .sideways .echo-paper[data-phase=answerRead] header button{grid-area:1/2/3/3}
+}
+.echo-spring .echo-answer-letter .echo-line{flex:1;min-width:0;margin:0;background:#fff8e6;border-color:#c4964c}
+.echo-spring .echo-answer-letter .echo-heard{background:none;padding:2px 6px;min-height:33px;font-size:13px}
+.echo-answer-letter .echo-mini{min-height:33px}
+.echo-paper[data-phase=answerWrite] .echo-actions>button:nth-child(5){grid-column:1/-1}
+.echo-spring.paired .echo-paper[data-phase=answerWrite] .echo-actions button[data-echo^=ink-]{height:auto;min-width:0;white-space:normal;padding:4px 3px}
+.echo-paper[data-phase=answerWrite] button[aria-pressed=true] .echo-wish:before{content:"✓ ";font-weight:800}
+.echo-spring .echo-paper:is([data-phase=answerWrite],[data-phase^=answer]) .echo-actions button[aria-pressed=true]{background:#ffdd83;color:#6c3f0f;box-shadow:inset 0 0 0 2px #ac712b}
+.echo-paper[data-phase=answerWrite] .echo-actions button:is([data-echo=feather],[data-echo=shell]){border:1px solid #348671;background:#deefe0;color:#214f40}
+.echo-spring .echo-paper[data-phase=answerWrite] .echo-actions button[data-echo=cancelAnswer]{grid-column:1/-1}
+.echo-paper[data-phase=noteOpen] .echo-lane .echo-actions:has(>button:nth-child(5))>button:first-child{grid-column:1/-1}
+@media(orientation:portrait){
+    .echo-spring.sideways .echo-paper:is([data-phase=noteOpen],[data-phase=answerRead]){max-height:min(450px,66dvh)}
+}
+@media(max-width:366px),(orientation:landscape) and (max-height:410px){
+    .echo-answer-letter small,.echo-answer-letter .echo-glyph{display:none}
+    .echo-spring .echo-paper[data-phase=answerRead] .echo-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}
+    .echo-spring .echo-paper[data-phase=answerRead] .echo-actions button{min-height:30px;padding:2px;font-size:12px}
+    .echo-spring .echo-paper[data-phase=answerWrite] .echo-actions{gap:3px}
+    .echo-spring .echo-paper[data-phase=answerWrite] .echo-actions button{min-height:31px;padding:3px;font-size:12px}
+    .echo-spring .echo-paper[data-phase=answerWrite] .echo-body h2{font-size:15px}
+    .echo-spring .echo-paper[data-phase=answerWrite] .echo-body p{font-size:12px;margin:1px 0}
+}
+@media(max-width:366px),(orientation:landscape) and (max-height:380px){
+    .echo-spring .echo-paper[data-phase=answerRead] .echo-actions:has([data-echo=starPath]){grid-template-columns:repeat(3,minmax(0,1fr))}
+    .echo-spring .echo-paper[data-phase=answerRead] .echo-actions:has([data-echo=starPath]) button{grid-column:auto;padding-inline:0;line-height:1.15}
+    .echo-spring .echo-paper[data-phase=answerRead] .echo-lane .echo-line{display:grid;grid-template-columns:minmax(0,1fr) 26px 26px}
+    .echo-spring .echo-paper[data-phase=answerRead] .echo-lane .echo-mini{width:100%;height:100%;border-top:0}
+    .echo-spring .echo-paper[data-phase=answerRead] .echo-lane .echo-send{min-width:0;overflow-wrap:anywhere;font-size:12px;letter-spacing:-.12px;padding:2px 1px}
+    .echo-spring .echo-paper[data-phase=answerRead] .echo-lane .echo-gloss{grid-column:1/-1}
+}
+@media(orientation:landscape) and (max-height:380px){
+    .echo-spring .echo-paper[data-phase=answerRead] .echo-gloss{padding:2px 6px;line-height:1.2;font-size:12px}
+}
+@media(max-width:366px) and (orientation:portrait){
+    .echo-spring.sideways .echo-paper[data-phase=answerRead]:has(.echo-gloss:not([hidden])){max-height:min(450px,73dvh)}
+}
+
+.echo-paper[data-phase=answerPin] button[data-echo^=part-],.echo-paper[data-phase=answerWrite] button[data-echo=pinDetail]{background:#d2eddf;border:1px solid #388573;color:#214c3b}
+.echo-paper[data-phase=answerPin] button[data-echo^=why-]{background:#ffedca;border:1px solid #c28733;color:#66330f}
+.echo-paper[data-phase=answerPin] button[data-echo=keepPin],.echo-paper button:is([data-echo=tracks],[data-echo=unveil],[data-echo=revealDetail]){color:#613409;background:linear-gradient(#fff4be,#f4c465);border:1px solid #a7611d}
+.echo-paper[data-phase=answerWrite]:has([data-echo=pinDetail]) .echo-actions>button:nth-child(5),.echo-spring .echo-paper[data-phase=answerWrite]:has([data-echo=pinDetail]) button[data-echo=cancelAnswer]{grid-column:auto}
+.echo-spring .echo-paper[data-phase=answerWrite]:has([data-echo=sendAnswer]) button[data-echo=cancelAnswer]{grid-column:1/-1}
+.echo-spring .echo-paper[data-phase=answerPin] button[aria-pressed=true]::before{content:"✓ "}
+.echo-spring .echo-paper[data-phase=answerGuess] .echo-actions:has(>button:nth-child(5)) button:nth-child(3){grid-column:1/-1}
+.echo-spring .echo-paper[data-phase=answerGuess] .echo-actions:has(>button:nth-child(5)) button:last-child{grid-column:auto}
+.echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerNest]) .echo-lane .echo-actions button{white-space:normal;min-width:0;line-height:1.15;padding-inline:2px}
+@media(max-height:420px),(max-width:370px){
+    .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerSearch],[data-phase=answerNest],[data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerRise]) .echo-lane .echo-line{display:grid;grid-template-columns:minmax(0,1fr) 26px 26px}
+    .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerSearch],[data-phase=answerNest],[data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerRise]) .echo-lane .echo-mini{width:100%;height:100%;border-top:0}
+    .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerSearch],[data-phase=answerNest],[data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerRise]) .echo-lane .echo-send{min-width:0;overflow-wrap:anywhere;letter-spacing:-.12px;font-size:12px;padding:2px 1px}
+    .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerSearch],[data-phase=answerNest],[data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerRise]) .echo-lane .echo-gloss{grid-column:1/-1}
+}
+.echo-spring .echo-paper:is([data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerFind],[data-phase=answerDesk]) .echo-lane .echo-actions:has(>button:nth-child(4))>button:last-child{grid-column:auto}
+.echo-spring .echo-paper:is([data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerDesk]) .echo-lane .echo-actions button{min-width:0;white-space:pre-line;line-height:1.16;padding-inline:2px}
+@media(max-width:370px){
+    /* Together renders with .sideways, before the single-seat .paired branch. */
+    .echo-spring.sideways .echo-paper[data-phase=answerWho] .echo-lane .echo-actions button[data-echo^=predict-]{
+        display:block;white-space:pre-line;overflow-wrap:normal;line-height:1.2;letter-spacing:0;padding:3px 1px;font-size:12px;
+    }
+}
+.echo-spring.sideways .echo-paper[data-phase=answerBuild] .echo-lane .echo-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.echo-spring.sideways .echo-paper[data-phase=answerBuild] button[data-echo=cancelHelp]:nth-child(3){grid-column:1/-1}
+.echo-spring.sideways .echo-paper button:is([data-echo=welcome],[data-echo=discussWish],[data-echo=commitHelp],[data-echo=visitChild],[data-echo=bringChild],[data-echo=callChild]){color:#613409;background:linear-gradient(#fff4be,#f4c465);border:1px solid #a7611d}
+.echo-spring.sideways .echo-paper[data-phase=answerBuild] .echo-actions button[data-echo=waitHelp]{background:#fee6c8;color:#7c4317;border-color:#b57541}

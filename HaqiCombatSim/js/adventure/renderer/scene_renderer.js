@@ -7,6 +7,7 @@ import { createQuestMarkerCache } from '../../adventure_quest_marker_cache_core.
 import { paintSoftShadow } from '../../adventure_shadows.js';
 import { OCEAN_COLOR } from '../../adventure_terrain.js';
 import { createCampToys } from '../../camp_toys.js';
+import { drawEchoSpring } from './echo_spring_art.js';
 import { createFrameMeter } from '../../frame_meter_core.js';
 import { createIdleWorldGuide } from '../../idle_world_guide.js';
 import { createInteractionFeedback } from '../../interaction_feedback.js';
@@ -159,6 +160,7 @@ export function createRenderer(canvas, assets) {
             if (openRingScene?.visibleRings.length) openRingPass.drawGround(openRingScene.visibleRings, { time, save, activePlayerRing: openRingScene.activePlayerRing });
             const actorResult = actorPass.draw({ world, save, time, frame, options, coldTiles, openRingScene });
             const targets = overlayPass.drawWorldOverlays({ world, save, time, frame, options, actorResult, starAnchor, openRingScene });
+            if (options.echoSpring) drawEchoSpring(ctx, campToys.rows, options.echoSpring, time, reducedMotion.matches);
             bubbleTarget = targets.bubbleTarget;
             greetingTarget = targets.greetingTarget;
         } finally {

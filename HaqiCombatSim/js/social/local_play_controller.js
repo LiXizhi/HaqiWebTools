@@ -110,6 +110,44 @@ export function createLocalPlay(api) {
         return !!session && !!api.socialTeam?.().length;
     }
 
+    function echoKeys(owner) {
+        const {playerInputs, localKeys} = state().settings;
+        const device = normalizePlayerInputs(playerInputs)[owner];
+        if (!device || device.type === 'none') return '请先在游戏设置里分配设备';
+        if (device.type === 'gamepad') return `手柄 ${device.index + 1} 左右选择 · A 确认`;
+        const keys = normalizeLocalKeys(localKeys)[device.type === 'keyboard-right' ? 1 : 0];
+        const label = code => ({ArrowLeft:'←', ArrowRight:'→', ArrowUp:'↑', ArrowDown:'↓'}[code] || code.replace(/^(Key|Digit)/, ''));
+        const pointer = mouseOwner() === owner ? ' · 可点按' : '';
+        return `${label(keys.left)}/${label(keys.right)} 选择 · ${label(keys.confirm)} 确认${pointer}`;
+    }
+
+    function echoWalk(owner, point) {
+        const {stage, world} = state();
+        if (session?.controller !== 'human' || ![0, 1].includes(owner) || stage !== 'world' ||
+            world?.zone !== 'camp' || busy || aiPaused() || teamFollowing() ||
+            !Number.isFinite(point?.x) || !Number.isFinite(point?.y)) return false;
+        // Keep only coordinates. A walk must never carry an NPC, encounter
+        // or toy interaction into the arrival frame.
+        const destination = {x:point.x, y:point.y};
+        // An opted-in follower will move with the leader. Its old position
+        // can be a whole step behind the spawn on an 800 × 480 display.
+        if (!following[1 - owner] &&
+            !constrainLocalPosition(destination, saves()[1 - owner].position, innerWidth, innerHeight)) return false;
+        if (owner === 0) {
+            api.onLeaderMovementIntent?.();
+            paths[0] = [];
+            api.walkTo(destination);
+        } else {
+            const path = W.findPath(world, session.second.position, destination);
+            if (!path.length && W.distance(session.second.position, destination) > 1) return false;
+            paths[1] = path;
+        }
+        pressed[owner].clear();
+        following[owner] = false;
+        mouseTargets[owner] = null;
+        return true;
+    }
+
     let aiCtrl = null;
     let battle = null;
     let gathering = null;
@@ -149,7 +187,7 @@ export function createLocalPlay(api) {
         queueWrite,
         isBusy: () => busy,
         safe,
-        aiPaused,
+        aiPaused: () => aiPaused() || !!api.echoPlaying?.(),
         api,
         pressed,
         paths,
@@ -432,6 +470,11 @@ export function createLocalPlay(api) {
             }
             return true;
         }
+        if (session.controller === 'human' && !panels[1 - owner] && !dialogs[1 - owner] &&
+            api.echoControl?.(owner, action, repeat)) {
+            pressed[owner].delete(action);
+            return true;
+        }
         if (['up', 'down', 'left', 'right'].includes(action)) {
             if (owner === 0) api.onLeaderMovementIntent?.();
             pressed[owner].add(action);
@@ -486,6 +529,7 @@ export function createLocalPlay(api) {
         const showPeers =
             !!session &&
             stage === 'world' &&
+            !api.echoPlaying?.() &&
             !state().globalPaused &&
             wideEnough(innerWidth, innerHeight) &&
             W.distance(save.position, session.second.position) <= 180;
@@ -544,7 +588,10 @@ export function createLocalPlay(api) {
                 },
             });
         }
-        gathering.tickGathering(now, dt, ensure);
+        // Do not harvest under the players or draw a gathering ring over
+        // a private reflection. Normal gathering resumes after the handoff game.
+        if (api.echoPlaying?.()) gatherCanvas.hidden = true;
+        else gathering.tickGathering(now, dt, ensure);
     }
 
     return {
@@ -576,7 +623,7 @@ export function createLocalPlay(api) {
         pollInput: now => input.poll(now),
         navigateGlobal: (root, action) => navigate(0, action, root),
         get gatheringPets() {
-            return gathering.gatheringPets;
+            return api.echoPlaying?.() ? [] : gathering.gatheringPets;
         },
         get active() {
             return !!session;
@@ -626,6 +673,17 @@ export function createLocalPlay(api) {
         get mouseOwner() {
             return mouseOwner();
         },
+        get echoHuman() {
+            return session?.controller === 'human';
+        },
+        get echoTeam() {
+            return teamFollowing();
+        },
+        echoFollowing(owner) {
+            return !!session && (owner === 1 && teamFollowing() || !!localFollowing()[owner]);
+        },
+        echoKeys,
+        echoWalk,
         get secondFollowing() {
             return !!session && (teamFollowing() || !!localFollowing()[1]);
         },

@@ -58,7 +58,7 @@ export function createFrameContextBuilder({
         return { scale: actualScale, x: origin.x, y: origin.y };
     }
 
-    function build(world, save, time, { localSecond = null, localSecondFollowing = false, graphics = { particles: true, trails: true }, title = false, openRingFocus = null } = {}) {
+    function build(world, save, time, { localSecond = null, localSecondFollowing = false, graphics = { particles: true, trails: true }, title = false, openRingFocus = null, echoSpring = null } = {}) {
         let phaseTime = perf.enabled ? performance.now() : 0;
         const mark = name => {
             if (phaseTime) {
@@ -76,6 +76,17 @@ export function createFrameContextBuilder({
         const gestureAt = Date.now();
         cameraZoom.tick(time, reducedMotion.matches);
         const camera = computeCameraOrigin(world, save, { w, h, dpr, t, localSecond, localSecondFollowing, title, openRingFocus });
+        // Frame the actual toys together, leaving space for the hand-off strip.
+        // The normal camera and the player's zoom are untouched after closing.
+        const focus = echoSpring?.focus;
+        if (focus && w && h) {
+            const column = focus.together ? w > h && h <= 510 : w >= 740 || w > h;
+            const width = column ? w - Math.min(338, w * (focus.together ? .5 : .45)) : w;
+            const height = column ? h : h - (focus.together?Math.min(318,h*.54):Math.min(300, h * .48));
+            camera.scale = Math.min(1.62, width / focus.width, height / focus.height);
+            camera.x = focus.x - width / (2 * camera.scale);
+            camera.y = focus.y - height / (2 * camera.scale);
+        }
         cam.scale = camera.scale;
         cam.x = camera.x;
         cam.y = camera.y;

@@ -122,6 +122,7 @@ export function createFrameLoopController({
     starCourier,
     starStroll,
     gardenCompanion,
+    echoSpring,
 }){
     const duet=createCampDuet(getContext,toast,()=>{
         persist();
@@ -185,6 +186,7 @@ export function createFrameLoopController({
         const pets=petScene();
         const lp=localPlay();
         if(document.hidden||hanziAnimationActive()||wordLearning.wordPractice.active){
+            if(echoSpring?.playing) echoSpring.pause();
             // Freeze all background frame work, including local play and battle.
             // Advance clocks so closing the player never replays the suspended interval.
             pacer?.reset();
@@ -214,9 +216,11 @@ export function createFrameLoopController({
             return;
         }
         const ringCtrl=typeof openRing==='function'?openRing():openRing;
-        const blocked=ctx.stage!=='world'||lp.active||lp.paused||ctx.panel||ctx.dialog||ctx.encounterStarting||sceneFishing.active
+        const occupied=ctx.stage!=='world'||lp.paused||ctx.panel||ctx.dialog||ctx.encounterStarting||sceneFishing.active
             ||ctx.characterChat.active||ctx.secondCharacterChat?.active||languageAdventure.active||ctx.teleportEffect
             ||starCourier?.playing||starStroll?.playing||ringCtrl?.live?.focused;
+        echoSpring?.tick(now,occupied||duet.active||duetView.reading);
+        const blocked=occupied||lp.active||echoSpring?.playing;
         const island=ctx.save.zone==='fire' && !ctx.save.coopRun && !lp.active && ctx.stage!=='title';
         const owner=island ? ctx.save.seed+':'+ctx.save.name : null;
         if(owner!==trailOwner){
@@ -261,6 +265,7 @@ export function createFrameLoopController({
                   &&!document.hidden
                   &&Boolean(
                       openRingActive
+                          ||echoSpring?.playing
                           ||ctx.moving
                           ||ctx.keys.size
                           ||ctx.joystick.x
@@ -529,13 +534,14 @@ export function createFrameLoopController({
         // cannot remain frozen behind the lower edge of the conversation.
         const hideSpeech=!!ringCtrl?.dialogueCoversPlaza;
         if(!scenePaused||((nodes.world.sceneViewportDirty||hideSpeech!==plazaSpeechHidden)&&!document.hidden)){
-            socialActors=social.actors;
+            socialActors=echoSpring?.playing?[]:social.actors;
             remotePlayers=fCtx.gameServerSession?.remoteActors(`haqi:${String(fCtx.save?.zone||'camp').slice(0,48)}`)||[];
             const openRings=(ringCtrl?.renderRingsForFrame?.(openRingPresentation)||[]).map(r =>
                 guidingLamp && fCtx.stage==='world' && !r.isPlayerRing && r.bubbles?.length && r !== ringCtrl?.live?.ring ? {...r,bubbles:[]} : r);
             const spectatedRing=ringCtrl?.spectatedRing?.() || null;
             const openRingBubbles=onErrand||sceneFishing.active?[]:ringCtrl?.worldBubbles||[];
             fCtx.renderer.render(fCtx.world,fCtx.save,now,{
+                echoSpring:echoSpring?.scene,
                 remotePlayers,
                 localSecond:lp.second,
                 localSecondMoving:lp.moving[1],
@@ -561,7 +567,7 @@ export function createFrameLoopController({
                 learningGreeting:languageAdventure.greeting,
                 openRings,
                 openRingFocus:ringCtrl?.cameraFocusForFrame?.()||null,
-                openRingBubbles,
+                openRingBubbles:echoSpring?.playing?[]:openRingBubbles,
                 spectatedRing,
                 speechHud:fCtx.stage==='world'&&!sceneFishing.active?measureWorldSpeechHud(nodes.hud,openRingBubbles,openRings,spectatedRing):null,
                 hideFps:ringCtrl?.cleanHud===true,
@@ -570,6 +576,7 @@ export function createFrameLoopController({
                         ?languageAdventure.bubble&&languageAdventure.invitation
                         :null,
             });
+            echoSpring?.position();
             plazaSpeechHidden=hideSpeech;
             nodes.world.sceneViewportDirty=false;
         }

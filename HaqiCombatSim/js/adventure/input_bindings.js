@@ -37,6 +37,7 @@ export function createInputBindings({
     clickWorld,
     starCourier,
     starStroll,
+    echoSpring,
     heroNavigation,
     onMovementIntent=()=>{},
 }){
@@ -54,6 +55,10 @@ export function createInputBindings({
         }
         framePacer.wake();
         if(ctx.stage!=='world'&&ctx.stage!=='battle')return;
+        if(ctx.stage==='world'&&echoSpring?.playing){
+            echoSpring.control(0,action,repeat);
+            return;
+        }
         if(action==='settings'){
             if(!repeat){
                 if(ctx.panel||ctx.dialog)close();
@@ -117,6 +122,13 @@ export function createInputBindings({
             if(typeof e.key!=='string')return;
             if(sceneLoading.active)return;
             framePacer.wake();
+            if(echoSpring?.playing){
+                if(e.key==='Escape'){e.preventDefault();echoSpring.pause();return;}
+                if(localPlay().active){
+                    if(localPlay().key(e,true)||e.key!=='Tab')e.preventDefault();
+                }else if(!['Enter',' ','Tab'].includes(e.key)||e.repeat)e.preventDefault();
+                return;
+            }
             // Arrow keys belong to the second keyboard map and would be swallowed before fishing.
             if(sceneFishing.key(e)){
                 e.preventDefault();
@@ -182,6 +194,7 @@ export function createInputBindings({
         });
         window.addEventListener('pagehide',()=>{
             const ctx=getContext();
+            if(echoSpring?.playing)echoSpring.pause();
             persist();
             void ctx.roleStore?.flushRuntime();
             dungeon.dungeonStory.suspend();
@@ -192,6 +205,8 @@ export function createInputBindings({
         document.addEventListener('visibilitychange',()=>{
             const ctx=getContext();
             if(document.hidden){
+                // Browsers can suspend animation frames before the next world tick.
+                if(echoSpring?.playing)echoSpring.pause();
                 if(ctx.animation)ctx.animation.silentThrough=ctx.animation.index;
                 languageAdventure.suspend();
                 ctx.characterChat.suspend();

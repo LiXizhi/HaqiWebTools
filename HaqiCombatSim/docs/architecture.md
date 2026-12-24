@@ -12,6 +12,60 @@ flowchart TB
     App --> BusSvc["共享总线与服务 (adventure/app_bus · app_services · session_state 切片)"]
     App --> Ctrl["领域控制器与独立域 (adventure/* · membership_controller · home/* · social/* · earth/* · pets/* · learning/* · hanzi/* · photo_head/* · prologue/* · promo/* · audio/*)"]
     Ctrl --> Trail["星愿寻宝 (learning/star_trail)"]
+    Ctrl --> Spring["social/echo_spring · 并肩、轮流与双角色输入、身份与距离核对、营地相约与跨日回访"]
+    Spring --> EchoRules["echo_spring_core · 交接、双向线索、暗号同意"]
+    EchoRules --> EchoLetter["echo_letter_core · 藏信、追问、回信、换位，仅当次保留"]
+    EchoRules --> EchoSide["echo_side_core · 两侧动作、私有遮罩、独立等候、改约与点亮"]
+    EchoSide --> EchoDiscovery["echo_discovery_core · 两片线索、对方选路、唤醒与回礼"]
+    EchoDiscovery --> EchoDay["echo_day_core · 设备日历、已完成路线、六位访客轮换"]
+    EchoSide --> EchoGift["echo_gift_core · 读取约定、交换方向和次数、双人猜测与再约"]
+    EchoSide --> EchoPaper["echo_pocket_core · 第二层纸包、两条线索、两侧各寄给对方的小秘密"]
+    EchoPaper --> EchoGift
+    Spring --> EchoPaper
+    Spring --> EchoMemories["echo_memory_core · 取出已完成的经历、核对地点和动作、换人选天气"]
+    EchoRules --> EchoMemories
+    EchoSide --> EchoMemories
+    EchoPaper --> EchoMemories
+    Spring --> EchoAnswers["echo_answer_core · 收件座位、信物与心愿、合力解困、重走结局"]
+    EchoRules --> EchoAnswers
+    EchoSide --> EchoAnswers
+    EchoPaper -->|校验回信、结局与脚印| EchoAnswers
+    EchoAnswers --> EchoMemories
+    EchoAnswers --> EchoDay
+    EchoAnswers --> EchoDetails["echo_detail_core · 选细节和理由、猜想、结局后轮流寻迹"]
+    EchoDetails --> EchoMemories
+    EchoDetails --> EchoClues["echo_clue_core · 两种线索交叉核对来客和来意"]
+    EchoDetails --> EchoTeam["echo_team_core · 借力、守护、同意、重逢"]
+    EchoAnswers --> EchoTeam
+    EchoTeam --> EchoClues
+    EchoRules --> EchoWish["echo_wish_core · 天气、两人分选先后、追问理由"]
+    EchoDetails --> EchoWish
+    EchoTeam --> EchoWish
+    EchoMemories --> EchoDay
+    EchoMemories --> EchoGift
+    EchoDay -->|同屏角色隔离| EchoMoments["本机 echo-moments · 四种经历各留最近一次"]
+    EchoDay -->|同屏角色隔离| EchoMail["本机 echo-paper · 已拆玩具、定日纸包、回忆礼物、两侧回信、结局、脚印和六位伙伴各自最近的约定"]
+    Spring --> EchoGift
+    EchoGift --> EchoDay
+    EchoGift -->|按本机角色| EchoTrail["echo-trails · 最近一次未揭晓的赴约礼物、下次分工、每种礼物上次结局"]
+    Spring --> EchoDay
+    EchoDay -->|同屏角色隔离| EchoShelf["本机 echo-day · 一条双方确认的约定与当时的礼物 / echo-book · 足迹与每位访客的上次礼物"]
+    Spring --> EchoPanel["view_echo_spring · 座位、两侧操作区、双指触点、私密交接与短句"]
+    Spring -->|营地玩具实时位置| EchoPass["frame_context / echo_spring_art · 倒影、叶船、叶信与星桥"]
+    EchoPass --> EchoVisitor["echo_discovery_art · 线索、六种访客、回礼与到期星桥"]
+    EchoPanel --> EchoGiftView["echo_gift_view · 分工、问答、改猜和揭晓"]
+    EchoPass --> EchoGiftArt["echo_gift_art · 足迹、光点与水滴、花与轮子"]
+    EchoPass --> EchoPaperArt["echo_pocket_art · 双扣封套、八种纸玩具、收件人颜色"]
+    EchoPanel --> EchoPaperView["echo_pocket_view · 转头遮挡、留言预览、两人猜测和收件"]
+    EchoPanel --> EchoMemoryView["echo_memory_view · 选回忆、重提往事、分别提示两边的选择"]
+    EchoPass --> EchoMemoryArt["echo_memory_art · 原地标上的四种奇景、天气、旧纸玩具与同行访客"]
+    EchoPanel --> EchoAnswerView["echo_answer_view · 写信、读信、两侧分工和再约"]
+    EchoAnswerView --> EchoDetailView["echo_detail_view · 回忆选项、提示、猜想与寻迹分工"]
+    EchoPass --> EchoAnswerArt["echo_answer_art · 旧礼物、信物、两人解困与四种结局"]
+    EchoPass --> EchoDetailArt["echo_detail_art · 封印、叶丛线索与六位伙伴"]
+    EchoLetter -->|只传当前可见的藏点与尝试| EchoPass
+    Spring -->|双方同意后| EchoSign["本机角色或排序角色对 · 光纹、次数、共同完成"]
+    EchoPanel -->|单角色可见正文，仅遇见| EchoTree["WordTree"]
     Ctrl --> CampLamp["camp_lantern_core · 读取营地任务、开场战绩与角色留灯记录"]
     CampLamp --> CampView["hud_view_model / view_camp_lantern · 当前目标、场景邀约和纪念品"]
     Loop -->|按当前视野定位| CampView
@@ -372,6 +426,22 @@ flowchart TB
 - **渲染分层（`js/adventure/renderer/`）**：`scene_renderer.js` 编排 `frame_context.js`（每帧相机与视口）、`terrain_pass.js`（地形/地面/路径/传送门）、`actor_pass.js`（角色/怪物/伙伴/社交角色与排序绘制）、`overlay_pass.js`（世界气泡/雾效/天气/暗角/地球地标）与 `minimap.js`。
 - **独立功能域目录**：序章（`prologue/`）、宣传片（`promo/`）、音频语音（`audio/`）、战斗模拟工具（`combat/`）、家园（`home/`）、本地双人与社交（`social/`）、地球世界（`earth/`）、宠物系统（`pets/`）、语言学习/词库/对话（`learning/`）、汉字学习与动画（`hanzi/`）、大头贴（`photo_head/`）均已迁出 `js/` 根目录并完成入口、测试、脚本与 Vite/扫描配置同步；`js/` 根目录仍保留若干共享基础适配器（资源/云同步/游戏服/全局渲染辅助等非 `view_*.js` 模块）。
 - **Presenter 与纯视图（`js/adventure/presenters/`、`js/views/adventure/`、`js/ui/`）**：全部 `view_*.js` 已从 `js/` 根目录迁至对应领域目录（`js/` 根目录无任何 `view_*.js` 残留），由 `tests/architecture_boundaries.test.mjs` 守卫。
+
+### 回声泉的共同回忆
+
+两人共用一个本机角色时，控制器在送萤火虫回家、揭晓访客、打开花苞、拆开探秘纸包后，向 `haqi.echo-moments.v1.<角色编号>` 写入相应片段。只记地标、结果和必要的动作、次数或猜测，不存聊天、语音和未封的草稿。
+
+封好时把选中的片段复制进 `haqi.echo-paper.v1.<角色编号>` 的收件位。信桌只接收日期、地点和是否到期。拆开时在同一次写入中清掉该收件位，并将带回忆的礼物、片段与收件座位存进 `keepsakes`。后续访客只从这里带回纸玩具。两项记录都留在同一来源的本地存储中，不随云存档同步。遮挡与日期检查只约束游戏界面。
+
+### 回声泉的回信
+
+[回信规则](../js/echo_answer_core.js)复用同一份 `echo-paper`，与仅本趟有效的叶信分开。`readPaper` 经 `readAnswers` 校验回信、结局和脚印，兼容没有这些字段的记录。按**收回信的座位**索引，0 是一号，1 是二号。每人各留一封待完成的 `answers` 和一份最近完成的 `endings`。信中保存开放日、原礼物、地点、信物、预设句编号和可选的回忆、细节与访客。结局另记心愿。约定保存在 `echo-day`，两者独立。
+
+- **封信**　`canAnswer` 限定谁能回。`basis` 从纸包、回忆礼物或已完成的回信取材。写信前和暂停恢复时先遮住画面，草稿只在内存。信桌由 `answerMail` 提供各座位是否到期、等候、可重走，不下发正文或信物给地图。
+- **同行**　`answerPlace` 与 `endingLine` 根据两人的选择确定地标和结局，`aidFor` 根据旧玩具和信物决定解困动作。[分支表](story/drafts/echo-spring-answers.md)与四语短句须同步维护。`stepEchoTouches` 在这段只合并两侧合法的扶稳和解困动作。同意同行和最后揭晓各自单独操作。
+- **细节**　[细节与寻迹规则](../js/echo_detail_core.js)只在有效回忆上接受 `pin`。其中 `part` 指向该经历的两个真实细节之一，`why` 指向三种理由之一。缺失或无效时照常读信。继续回信沿用经历，重新选择细节。读信人的猜想、提示和叶丛前的预测只在本趟有效。
+- **脚印**　`nextSecret` 结合两人的选择、旧经历和同一角色共用的 `tracks`，计算地点、办法和伙伴。双方轮换揭晓，`stepEchoTouches` 可合并照亮和帮忙。每轮只存至多六个不重复的伙伴编号，下一轮首位避开上轮首尾。详见[我记得那一下](story/drafts/echo-spring-details.md)。
+- **保存**　[控制器](../js/social/echo_spring.js)核对存档和本机日期。跨日的草稿需重新写。封信、从新信第一次点「放它自由」、点「掀开叶子」时调用 `afterAnswer`，经 `readPaper` 整理后一次写回。保存失败留在原步骤。放手只清本侧待完成的信并更新本侧结局。掀叶只更新脚印，重走旧结局也能推进。重播、换心愿或退出本身都不改档。
 
 ### Family Pad 启动（2026-10-20）
 

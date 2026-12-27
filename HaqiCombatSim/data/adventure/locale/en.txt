@@ -18731,3 +18731,26 @@ AI 切磋||AI duel
 小看我？你就错了！||Don’t underestimate me!
 念咒 +{boost}%||Chant +{boost}%
 闪金 +{boost}%||Gold +{boost}%
+晨雾里，水上浮着一群黑石。||Dark stones hover over water in the morning mist.
+横看成岭侧成峰，远近高低各不同。||From the front, a range; from the side, peaks. Near, far, high, low: no two views alike.
+石头里藏着一个字。换个角度，找到它。||A character is hidden in the stones. Change your angle and find it.
+站对了地方，它就在眼前。||Stand in the right place, and there it is.
+水还在动。按住别放，静静地看。||The water is still moving. Press, hold, and watch quietly.
+水静了，星星也落进了水里。||The water is still, and the stars have settled into it.
+繁体写作「觀」。右边的「見」就是看。||In the traditional form, the part on the right means “to see”.
+左边的「雚」是一种水鸟，在这里提示读音。||The part on the left is a kind of water bird. Here it hints at the sound.
+今天写作「观」。又加见，一共六笔。||Today guan is written with two simple parts, six strokes in all.
+用笔，把看见的字写下来。||Take the brush and write the character you saw.
+观，仔细地看。||Guan: to look with care.
+旁观：站在旁边，只见群峰。||Pangguan, to look on: from the side, you see only peaks.
+远观：退到远处，字是一幅画。||Yuanguan, to view from afar: step back, and the character becomes a painting.
+观点：站的地方，决定看见什么。||Guandian, point of view: where you stand decides what you see.
+不识庐山真面目，只缘身在此山中。||I cannot see the true face of Mount Lu, only because I stand within it.
+拖动画面，再找一次||Drag to find it again
+拖动画面，换个角度||Drag to change your angle
+按住画面，静静地看||Press, hold, and watch quietly
+转一转||Turn
+静观||Be still
+站对了地方，才看得见||Seen only from the right place
+一群散落的石头，只在一个角度里成为一个字。||Scattered stones that become a character from one angle only.
+黑石拼字是艺术想象，不是字源。诗句出自苏轼《题西林壁》。||The stones are an artistic image, not the origin of the character. The lines are from Su Shi, “Written on the Wall of West Forest Temple”.

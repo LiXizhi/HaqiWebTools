@@ -325,6 +325,8 @@ export const islandStoryAnimations = {
     'https://cdn.keepwork.com/keepwork/cdn/hanzi/hanzi_you_from.html': new URL('../../hanzi/hanzi_you_from.html', import.meta.url).href,
     'hanzi/hanzi_wen_ask.html': new URL('../../hanzi/hanzi_wen_ask.html', import.meta.url).href,
     'https://cdn.keepwork.com/keepwork/cdn/hanzi/hanzi_wen_ask.html': new URL('../../hanzi/hanzi_wen_ask.html', import.meta.url).href,
+    'hanzi/hanzi_guan_view.html': new URL('../../hanzi/hanzi_guan_view.html', import.meta.url).href,
+    'https://cdn.keepwork.com/keepwork/cdn/hanzi/hanzi_guan_view.html': new URL('../../hanzi/hanzi_guan_view.html', import.meta.url).href,
     'hanzi/hanzi_hen.html': new URL('../../hanzi/hanzi_hen.html', import.meta.url).href,
     'https://cdn.keepwork.com/keepwork/cdn/hanzi/hanzi_hen.html': new URL('../../hanzi/hanzi_hen.html', import.meta.url).href,
     'hanzi/hanzi_zui.html': new URL('../../hanzi/hanzi_zui.html', import.meta.url).href,

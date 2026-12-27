@@ -19026,3 +19026,42 @@ AI 切磋||AI duel
 下剪||Cutting
 分花||Sharing
 愈多||Ever more
+和 · 五只碗||He · Five bowls
+五只碗||Five bowls
+屋顶漏了五处，叮咚响了一夜。||The roof leaks in five places, and rings all night.
+故事是虚构的。没有找到可靠的甲骨文“和”，所以没有放。古文字为公版摹本。||The story is fictional. No reliable oracle-bone form was found, so none is shown. Ancient forms are public-domain tracings.
+雨下了三天，屋顶漏了五处。||It has rained for three days, and the roof leaks in five places.
+家里有五口人，每人拿出自己的碗来接水。五只碗，没有两只一样。||Five people live here. Each brings out a bowl to catch the water. No two bowls are alike.
+叮，咚，嗒。你响你的，我响我的。一家人谁也睡不着。||Ding, dong, tak. Each rings its own way. No one in the house can sleep.
+弟弟说：“让它们都一样，就不吵了。”||Little brother says, “Make them all the same, and it won’t be noisy.”
+水一样高了。五只碗，只剩一个声音：叮，叮，叮，叮。||The water is level now. Five bowls, and only one sound: ding, ding, ding, ding.
+更睡不着了。《国语》里早就说过：“声一无听。”只有一个声音，就没有什么好听的。||Sleep is further away than ever. An ancient book said it long ago: “One sound alone is nothing to hear.”
+孩子蹲下来，一只一只重新调。不用一样，只要合得来。||The child kneels and tunes them again, one by one. They need not match, only get along.
+听，雨在唱歌。||Listen. The rain is singing.
+爷爷先睡着了，然后是弟弟。雨还在下，没有人嫌它吵。||Grandpa falls asleep first, then little brother. It is still raining, and no one minds.
+后来雨停了。漏过雨的五个地方，漏下了五片月光。||Later the rain stops. Where the rain came in, five patches of moonlight fall.
+五只碗，还是五个样子。每一只里，都有一个月亮。||The five bowls are as unlike as ever. In each of them there is a moon.
+“和”有个更古老的写法：“龢”。左边的“龠”，画的是编在一起的竹管，一种能吹的乐器。右边的“禾”，标出读音。||He has an older form. Its left side draws bamboo pipes bound together, an instrument to blow. The grain on the right gives the sound.
+古时候还有一种小笙，名字就叫“和”。《尔雅》说：“大笙谓之巢，小者谓之和。”||A small mouth organ was itself called he. The oldest Chinese dictionary says: “The large sheng is called chao; the small one, he.”
+小篆的“和”，从“口”，“禾”声。《说文解字》说：“和，相应也。”一个声音响起，另一个声音回答它。||Seal script joins a mouth with the sound he. An ancient dictionary says: “He means to respond.” One voice sounds, and another answers.
+今天的“和”，“禾”在左，“口”在右。||Today the grain stands on the left and the mouth on the right.
+先写左边的“禾”，最后一笔写成点，给“口”让出地方。||Write the grain on the left first. Its last stroke is a dot, leaving room for the mouth.
+和，各有各的声音，合成一首歌。||He: each with its own voice, together one song.
+和声：两圈水波碰到一起，谁也没有挡住谁。||Harmony: two rings of ripples meet, and neither blocks the other.
+和好：碗裂了，锔上铜钉，还能盛水。||To make up: the bowl cracked. Mended with brass staples, it holds water again.
+温和：不烫，也不凉，刚刚好。||Gentle: not hot, not cold, just right.
+《论语》说：“君子和而不同。”||The Analects says: “The noble person seeks harmony, not sameness.”
+和，不是变得一样。是不一样，也能在一起。||Harmony is not becoming the same. It is being different, together.
+点一点每只碗，听听它的声音||Tap each bowl to hear its voice
+按住不放，把五只碗添成一样高||Press and hold to fill all five to the same height
+在碗上拖动：往上添水，往下舀水，让水面碰到金线||Drag on a bowl: up to add water, down to take it out, until it meets the gold line
+点一点碗，奏你自己的雨夜||Tap the bowls and play a rainy night of your own
+听一只||Hear one
+添成一样||Fill the same
+调好一只||Tune one
+漏雨||Leaks
+各响||All at odds
+一样||The same
+调音||Tuning
+月光||Moonlight
+不同||Not the same

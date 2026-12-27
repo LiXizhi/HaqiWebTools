@@ -492,7 +492,7 @@ test('Top 600 frequency catalog, GB override (必), and Top 1–160 V2 stories e
     ['men_pl', '们', ['sOpen', 'sKnock', 'sGather', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['lai', '来', ['sOpen', 'sBreeze', 'sGold', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['wei', '为', ['sOpen', 'sLead', 'sBridge', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
-    ['he', '和', ['sOpen', 'sFlute', 'sEcho', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['he', '和', ['sOpen', 'sNoise', 'sSame', 'sTune', 'sMoon', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['di', '地', ['sOpen', 'sGreen', 'sBloom', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['dao', '到', ['sOpen', 'sBeacon', 'sArrive', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['yi_by', '以', ['sOpen', 'sGate', 'sFlow', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],

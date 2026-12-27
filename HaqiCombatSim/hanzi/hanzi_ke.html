@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@abed6a21a7fe). Edit hanzi/stories/story_ke.mjs. -->
+<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@3e57f20718be). Edit hanzi/stories/story_ke.mjs. -->
 <!-- Stroke data: Make Me a Hanzi / Arphic Technology (可).
 Source: https://github.com/skishore/makemeahanzi
 ARPHIC PUBLIC LICENSE
@@ -1226,7 +1226,7 @@ d=0,A=()=>({...z1,dye:1,begun:!1,songs:[],pen:null,hand:null,rub:0,a:{x:-1,pose:
 l=e.state,C=e.portrait;return{sw:c,sh:o,tall:C,mid:C?.42:.46,G:C?.34:1,y:l.y,u:Math.min(o/2.75,c/(C?2.5:4.2))*l.zoom}},v=(e,c,o)=>[e.sw/2+c*e.u,e.sh*e.mid+(o-e.y)*e.u],O=(e,c)=>[(c.
 x-e.sw/2)/e.u,(c.y-e.sh*e.mid)/e.u+e.y],w=(e,c,o,l,C=e.state,a=U)=>{let z={};for(let t in l)z[t]=C[t];return e.tween(e.flags.reduceMotion?Math.min(o,600):o,t=>{for(let s in l)C[s]=
 H(z[s],l[s],t)},c,a)},S=async(e,c,o,l,C=600)=>{await e.caption(o,l,c,C),await e.captionDone(c)},I=(e,c,o,l)=>{e.flags.AUTO||(e.mode("interact"),e.hint(c),o&&e.action(o,l))},x=e=>{e.
-action(null),e.hint(null),e.mode(null),e.state.hand=null},y=async(e,c)=>(await e.frame(c)??50)*(e.flags.FAST?6:1),G=(e,c,o=.045)=>{for(let l of c)e.sound.bell(l,o)},R=(e,c)=>{let o=e.
+action(null),e.hint(null),e.mode(null),e.state.hand=null},y=async(e,c)=>(await e.frame(c)??50)*(e.flags.FAST<1?6:1),G=(e,c,o=.045)=>{for(let l of c)e.sound.bell(l,o)},R=(e,c)=>{let o=e.
 state,l=c.screen;c.type==="down"&&l?o.hand={x:l.x,y:l.y,x0:l.x,y0:l.y}:c.type==="move"&&l&&o.hand?Object.assign(o.hand,{x:l.x,y:l.y}):(c.type==="up"||c.type==="cancel")&&(o.hand=null)},
 P=(e,c={},o={},l={})=>{let C=e.state;return Object.assign(C,z1,{begun:!0,pen:null,hand:null},c),C.a={x:-1,pose:"stand",on:1,...o},C.b={x:1,pose:"stand",on:1,...l},C.cloth={on:0,x:0,
 y:0,s:.5,f:0},C},k=(e,c,o)=>{let l=M(e).G+.28;return Array.from({length:41},(C,a)=>{let z=a/40,t=-.52+.3*Math.sin(z*7.3+c*2.1)*Math.sin(z*Math.PI)-.16*Math.sin(z*Math.PI)+.1*Math.sin(

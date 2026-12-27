@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@2b801648da4f). Edit hanzi/stories/story_di.mjs. -->
+<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@85ebf73b7d0f). Edit hanzi/stories/story_di.mjs. -->
 <!-- Stroke data: Make Me a Hanzi / Arphic Technology (地).
 Source: https://github.com/skishore/makemeahanzi
 ARPHIC PUBLIC LICENSE
@@ -1344,7 +1344,7 @@ L=o.strokes||[],T=L.length>0,x=T?L.map(e=>new Path2D(e)):[],k=T?N(o.medians).den
 min(l*1.5,c*(t?1.72:1.5)),mid:t?.43:.44}},t1=(e,c)=>h.pick(w(e),e.state,c.x,c.y),v=(e,c,l,t,n=g1)=>{let a=e.state,C={};for(let s in t)C[s]=a[s];return e.tween(e.flags.reduceMotion?
 Math.min(l,600):l,s=>{for(let r in t)a[r]=Z(C[r],t[r],s)},c,n)},I=async(e,c,l,t,n=600)=>{await e.caption(l,t,c,n),await e.captionDone(c)},Y=(e,c,l,t)=>{e.flags.AUTO||(e.mode("inter\
 act"),e.hint(c),e.action(l,t))},J=e=>{e.action(null),e.hint(null),e.mode(null),Object.assign(e.state,{hand:null,hold:!1,touch:null})},X=(e,c,l=.045)=>{for(let t of c)e.sound.bell(t,
-l)},D=async(e,c)=>(await e.frame(c)??50)*(e.flags.FAST?6:1),_=(e,c)=>{let l=e.state,t=c.screen;if(c.type==="down"&&t)l.hand={x:t.x,y:t.y},l.hold=!0,l.tapped=t1(e,t);else if(c.type===
+l)},D=async(e,c)=>(await e.frame(c)??50)*(e.flags.FAST<1?6:1),_=(e,c)=>{let l=e.state,t=c.screen;if(c.type==="down"&&t)l.hand={x:t.x,y:t.y},l.hold=!0,l.tapped=t1(e,t);else if(c.type===
 "move"&&t&&l.hand){let{sw:n,sh:a}=e.camera,C=Math.atan2(l.hand.y-a/2,l.hand.x-n/2),s=Math.atan2(t.y-a/2,t.x-n/2);l.spun+=Math.atan2(Math.sin(s-C),Math.cos(s-C)),l.hand={x:t.x,y:t.y}}else
 (c.type==="up"||c.type==="cancel")&&(l.hand=null,l.hold=!1)},a1=(e,[c,l])=>{let t=e.state,n=D1(Math.round(c*97+l*31)),a=[];for(let C=0;C<90&&a.length<11;C++){let s=n()*n2,r=.06+n()*
 .52,i=c+Math.cos(s)*r,p=l+Math.sin(s)*r*.8;h.wet(i,p)>.2||a.some(f=>Math.hypot(f.x-i,f.z-p)<.17)||a.push({x:i,z:p,s:.105+n()*.035,a:(n()-.5)*.5+(n()>.7?1.57:0),tall:n()>.75?1.7:1})}

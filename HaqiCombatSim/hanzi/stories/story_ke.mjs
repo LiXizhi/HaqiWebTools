@@ -78,7 +78,7 @@ export default function createStory(RT, DATA) {
   const say = async (ctx, tk, label, text, ms = 600) => { await ctx.caption(label, text, tk, ms); await ctx.captionDone(tk); };
   const ask = (ctx, hint, label, fn) => { if (ctx.flags.AUTO) return; ctx.mode('interact'); ctx.hint(hint); if (label) ctx.action(label, fn); };
   const rest = ctx => { ctx.action(null); ctx.hint(null); ctx.mode(null); ctx.state.hand = null; };
-  const wait = async (ctx, tk) => ((await ctx.frame(tk)) ?? 50) * (ctx.flags.FAST ? 6 : 1);
+  const wait = async (ctx, tk) => ((await ctx.frame(tk)) ?? 50) * (ctx.flags.FAST < 1 ? 6 : 1);
   const chord = (ctx, notes, vol = .045) => { for (const n of notes) ctx.sound.bell(n, vol); };
   const hand = (ctx, ev) => { const w = ctx.state, p = ev.screen; if (ev.type === 'down' && p) w.hand = { x: p.x, y: p.y, x0: p.x, y0: p.y }; else if (ev.type === 'move' && p && w.hand) Object.assign(w.hand, { x: p.x, y: p.y }); else if (ev.type === 'up' || ev.type === 'cancel') w.hand = null; };
   const enter = (ctx, look = {}, a = {}, b = {}) => { const w = ctx.state; Object.assign(w, BASE, { begun: true, pen: null, hand: null }, look); w.a = { x: -1, pose: 'stand', on: 1, ...a }; w.b = { x: 1, pose: 'stand', on: 1, ...b }; w.cloth = { on: 0, x: 0, y: 0, s: .5, f: 0 }; return w; };

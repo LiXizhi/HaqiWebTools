@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@a5d3140342b4). Edit hanzi/stories/story_dao.mjs. -->
+<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@71b7d1b2c676). Edit hanzi/stories/story_dao.mjs. -->
 <!-- Stroke data: Make Me a Hanzi / Arphic Technology (到).
 Source: https://github.com/skishore/makemeahanzi
 ARPHIC PUBLIC LICENSE
@@ -1306,7 +1306,7 @@ mid:s?.43:.465,u:Math.min(c*(s?.62:.72)/5,l*.9/4)*a.zoom,x:a.x,y:a.y}},n=e=>B(e,
 Math.max(1e-6,a1[l]-a1[l-1])),a=C1[l-1],s=C1[l];return[Q(a[0],s[0],c),Q(a[1],s[1],c),c>.5?s[2]:a[2],s[0]-a[0]]},r=(e,l,c,a,s=I1)=>{let z=e.state,h={};for(let p in a)h[p]=z[p];return e.
 tween(e.flags.reduceMotion?Math.min(c,600):c,p=>{for(let b in a)z[b]=Q(h[b],a[b],p)},l,s)},t=([e,l],c=1)=>({x:e,y:l,zoom:c}),w=async(e,l,c,a,s=600)=>{await e.caption(c,a,l,s),await e.
 captionDone(l)},H=(e,l,c,a)=>{e.flags.AUTO||(e.mode("interact"),e.hint(l),e.action(c,a))},X=e=>{e.action(null),e.hint(null),e.mode(null),Object.assign(e.state,{hand:null,from:null,
-tapped:null})},n1=(e,l,c=.045)=>{for(let a of l)e.sound.bell(a,c)},k=async(e,l)=>(await e.frame(l)??50)*(e.flags.FAST?6:1),Y=(e,l)=>{let c=e.state,a=l.screen;l.type==="down"&&a?(c.
+tapped:null})},n1=(e,l,c=.045)=>{for(let a of l)e.sound.bell(a,c)},k=async(e,l)=>(await e.frame(l)??50)*(e.flags.FAST<1?6:1),Y=(e,l)=>{let c=e.state,a=l.screen;l.type==="down"&&a?(c.
 hand={x:a.x,y:a.y},c.from={...c.hand},c.tapped=y.from(e1(e),a.x,a.y)):l.type==="move"&&a&&c.hand?c.hand={x:a.x,y:a.y}:l.type==="up"?(c.from&&(c.flung=[c.from.x-c.hand.x,c.from.y-c.
 hand.y]),c.hand=c.from=null):l.type==="cancel"&&(c.hand=c.from=null)},C=(e,l,c={})=>{let a=e.state;return a.begun=!0,Object.assign(a,D1,{hand:null,from:null,flung:null,tapped:null,
 word:null,wordA:0},c),y.ink=J.map((s,z)=>z<l?1:0),a},d=(e,l,c)=>(e.sound.wind(1.4,.04,420),e.sound.pluck(S1[c]/2,.07,1.4),e.tween(e.flags.reduceMotion?300:1700,a=>{y.ink[c]=Math.max(

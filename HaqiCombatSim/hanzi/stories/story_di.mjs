@@ -82,7 +82,7 @@ export default function createStory(RT, DATA) {
   const ask = (ctx, hint, label, fn) => { if (ctx.flags.AUTO) return; ctx.mode('interact'); ctx.hint(hint); ctx.action(label, fn); };
   const rest = ctx => { ctx.action(null); ctx.hint(null); ctx.mode(null); Object.assign(ctx.state, { hand: null, hold: false, touch: null }); };
   const chord = (ctx, notes, vol = .045) => { for (const n of notes) ctx.sound.bell(n, vol); };
-  const wait = async (ctx, tk) => ((await ctx.frame(tk)) ?? 50) * (ctx.flags.FAST ? 6 : 1);
+  const wait = async (ctx, tk) => ((await ctx.frame(tk)) ?? 50) * (ctx.flags.FAST < 1 ? 6 : 1);
   const hand = (ctx, ev) => {
     const w = ctx.state, p = ev.screen; if (ev.type === 'down' && p) { w.hand = { x: p.x, y: p.y }; w.hold = true; w.tapped = ground(ctx, p); }
     else if (ev.type === 'move' && p && w.hand) { const { sw, sh } = ctx.camera, a = Math.atan2(w.hand.y - sh / 2, w.hand.x - sw / 2), b = Math.atan2(p.y - sh / 2, p.x - sw / 2); w.spun += Math.atan2(Math.sin(b - a), Math.cos(b - a)); w.hand = { x: p.x, y: p.y }; }

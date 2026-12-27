@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@14c676a3b050). Edit hanzi/stories/story_li_inside.mjs. -->
+<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@ece4978a48b8). Edit hanzi/stories/story_li_inside.mjs. -->
 <!-- Stroke data: Make Me a Hanzi / Arphic Technology (里).
 Source: https://github.com/skishore/makemeahanzi
 ARPHIC PUBLIC LICENSE
@@ -1279,7 +1279,7 @@ round(c*255)},${Math.round(l*255)},0)`;if(s){for(let l of["bronze","seal"]){let 
 .92,0))}let m=null,p=()=>({...i1,begun:!1,hand:null,sun:[-.5,-.6],t:0}),h=c=>{let{sw:l,sh:o}=c.camera,C=c.portrait,v=C?.42:.46,w=Math.min(o/2.45,l/(C?1.75:3));return{sw:l,sh:o,tall:C,
 mid:v,u:w,hx:l/2/w,hy:o*(1-v)/w}},z=(c,l={})=>Object.assign(c.state,i1,{begun:!0,hand:null},l),r=(c,l,o,C,v=O1)=>{let w=c.state,Q={};for(let T in C)Q[T]=w[T];return c.tween(c.flags.
 reduceMotion?Math.min(o,700):o,T=>{for(let P in C)w[P]=B(Q[P],C[P],T)},l,v)},i=async(c,l,o,C,v=600)=>{await c.caption(o,C,l,v),await c.captionDone(l)},b=(c,l,o,C)=>{c.flags.AUTO||(c.
-mode("interact"),c.hint(l),o&&c.action(o,C))},S=c=>{c.action(null),c.hint(null),c.mode(null)},u=async(c,l)=>(await c.frame(l)??50)*(c.flags.FAST?6:1),A=(c,l,o=.045)=>{for(let C of l)
+mode("interact"),c.hint(l),o&&c.action(o,C))},S=c=>{c.action(null),c.hint(null),c.mode(null)},u=async(c,l)=>(await c.frame(l)??50)*(c.flags.FAST<1?6:1),A=(c,l,o=.045)=>{for(let C of l)
 c.sound.bell(C,o)},k=(c,l)=>{let o=c.state,C=l.screen;l.type==="down"&&C?o.hand={x:C.x,y:C.y,lx:C.x,ly:C.y}:l.type==="move"&&C&&o.hand?Object.assign(o.hand,{x:C.x,y:C.y}):(l.type===
 "up"||l.type==="cancel")&&(o.hand=null)},N=c=>{let l=c.state,o=l.hand;if(!o)return 0;let C=(o.ly-o.y)/(c.camera.sh*.42);return o.ly=o.y,o.lx=o.x,C},H=async(c,l,o)=>{let C=c.state,v=o-
 1,w=c.flags.AUTO,Q=null;for(b(c,x.goHint,x.goOne,()=>{w=!0});C.z<o;){let T=await u(c,l);if(w){await r(c,l,2300*(o-C.z)+300,{z:o});break}if(C.hand)Q=C.hand,C.z=X(C.z+N(c),v-.25,o),C.

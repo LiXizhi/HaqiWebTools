@@ -18941,3 +18941,43 @@ AI 切磋||AI duel
 春分||Spring equinox
 立夏||Start of summer
 夏至||Summer solstice
+方 · 七片远方||Fang · Seven pieces of far away
+七片远方||Seven pieces of far away
+一块方拆开自己，去看东南西北。||A square takes itself apart to see the four directions.
+故事是虚构的。七巧板到清代才流行，和“方”字的来历无关。古文字为公版摹本。||The story is fictional. The tangram became popular only in the Qing dynasty and has no link to the origin of this character. Ancient forms are public-domain tracings.
+一块方，住在黑漆盒里。四条边一样长，四个角一样直。||A square lives in a black lacquer box. Its four sides are equal, its four corners true.
+它听说，盒子外面有东方、西方、南方、北方。||It has heard that outside the box lie east, west, south and north.
+它想去看看。可是方，不会走路。||It longs to go and see. But a square cannot walk.
+于是，它把自己拆成了七片。||So it takes itself apart, into seven pieces.
+先遇到一条河。还差两片，就是一只船。||First comes a river. Two more pieces, and it will be a boat.
+船过了河。最亮的那一片挂在船头，给它照路。||The boat crosses. The brightest piece hangs at the prow and lights the way.
+前面是山。船过不去，鸟可以。||Mountains ahead. A boat cannot pass, but a bird can.
+它从山顶飞过，第一次看见，大地没有边。||Over the summits it sees, for the first time, that the land has no edge.
+夜里下了霜。它把自己拼成一间屋子，留赶路的人住一晚。||Frost falls at night. It becomes a house, so that a traveller may stay until morning.
+屋里没有灯。它就把最亮的那一片，留在了窗上。||There is no lamp inside. So it leaves its brightest piece in the window.
+天亮了，它该回家了。||Morning comes. It is time to go home.
+拼来拼去，总是缺一块。缺的那一块，也是方的。||However it is put together, one piece is missing. The gap is a square too.
+有人沿着它来的路，把那片光送了回来。||Someone follows the road it came by, and brings the light back.
+走过四方，它还是方。||It has been to all four directions, and it is still a square.
+三千年前的“方”。它画的是什么，学者还没有说定：有人看像翻土的农具，有人看像并排的船。||Fang, three thousand years ago. Scholars still disagree on what it shows: some see a digging tool, others boats side by side.
+小篆的“方”。《说文解字》说：“方，并船也。”两只船并在一起，就叫“方”。||Fang in seal script. An ancient dictionary says: “Fang means boats joined.” Two boats side by side were called fang.
+商代人把远处的部族也叫“方”，比如“鬼方”。有一片甲骨，还给四方各起了名字：东方叫“析”，东风叫“协”。||The Shang also called distant peoples fang, such as the Guifang. One oracle bone even names the directions: the east is Xi, and its wind is Xie.
+今天的“方”，只有四笔。||Today’s fang needs only four strokes.
+点在最上面，横要写得长。最后一笔是撇。||The dot sits on top, and the horizontal is long. The last stroke sweeps down to the left.
+方，走得再远，也认得自己的样子。||Fang: however far it goes, it knows its own shape.
+方舟：两只船并在一起，浪来了也稳。||Joined boats: side by side, they stay steady in the waves.
+方向：同样七片，屋子转个身，就成了箭头。||Direction: the same seven pieces. Turn the house on its side, and it is an arrow.
+大方：肯把自己最亮的一片，留给别人。||Generous: willing to leave your brightest piece for someone else.
+《老子》说：“大方无隅。”隅，就是角。||Laozi wrote: “The greatest square has no corners.”
+最大的方没有角。走到哪里，都不会碰到它的边。||The greatest square is so wide that, wherever you walk, you never reach its edge.
+拖动漆片放进金线里，点一下可以转动||Drag a piece into the gold outline. Tap to turn it
+位置对了，点一下转一转||Right place. Tap to turn it
+把那片光拖回家||Drag the light back home
+七片都归你了，拼一个自己的远方||All seven are yours. Build a far away of your own
+拼上一片||Place a piece
+出门||Setting out
+渡河||The river
+过山||The mountains
+借宿||A night’s shelter
+归方||Whole again
+无隅||No corners

@@ -411,7 +411,8 @@ test('Phase 3/4 proof: built v2 pilot story runs all 5 scenes cleanly with balan
   const progItems = Array.from({ length: 5 }, (_, i) => node('p' + i));
   const context = {
     console, Math, URL, URLSearchParams, Map, Set,
-    Path2D: class { constructor(d) { this.d = d; } },
+    Path2D: class { constructor(d) { this.d = d; } addPath() {} },
+    DOMMatrix: class {},
     location: { search: '?auto=1&fast=1', pathname: '/hanzi/stories/built/hanzi_pilot_shan.html' },
     matchMedia: () => ({ matches: false }),
     performance: { now: () => now },
@@ -496,7 +497,7 @@ test('Top 600 frequency catalog, GB override (必), and Top 1–160 V2 stories e
     ['dao', '到', ['sOpen', 'sBeacon', 'sArrive', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['yi_by', '以', ['sOpen', 'sGate', 'sFlow', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['shuo', '说', ['sOpen', 'sTell', 'sWarm', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
-    ['shi_time', '时', ['sOpen', 'sFlip', 'sCycle', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['shi_time', '时', ['sOpen', 'sDay', 'sSeasons', 'sHome', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['yao', '要', ['sOpen', 'sSash', 'sDance', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['jiu', '就', ['sOpen', 'sClimb', 'sSummit', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['chu', '出', ['sOpen', 'sStep', 'sMeadow', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
@@ -533,7 +534,7 @@ test('Top 600 frequency catalog, GB override (必), and Top 1–160 V2 stories e
     ['fang', '方', ['sOpen', 'sLash', 'sCompass', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['duo', '多', ['sOpen', 'sShower', 'sPlenty', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['jin', '金', ['sOpen', 'sSmelt', 'sChime', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
-    ['qi', '气', ['sOpen', 'sBreathe', 'sFlow', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['qi', '气', ['sOpen', 'sBreath', 'sLines', 'sMeet', 'sRain', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['mai', '脉', ['sOpen', 'sFlow', 'sPulse', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['yao_herb', '药', ['sOpen', 'sGather', 'sSteep', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['yi_med', '医', ['sOpen', 'sLight', 'sCare', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
@@ -590,7 +591,8 @@ test('Top 600 frequency catalog, GB override (必), and Top 1–160 V2 stories e
     const progItems = Array.from({ length: expectedScenes.length }, (_, i) => node('p' + i));
     const context = {
       console, Math, URL, URLSearchParams, Map, Set,
-      Path2D: class { constructor(d) { this.d = d; } },
+      Path2D: class { constructor(d) { this.d = d; } addPath() {} },
+      DOMMatrix: class {},
       location: { search: '?auto=1&fast=1', pathname: `/hanzi/${fileName}` },
       matchMedia: () => ({ matches: false }),
       performance: { now: () => now },

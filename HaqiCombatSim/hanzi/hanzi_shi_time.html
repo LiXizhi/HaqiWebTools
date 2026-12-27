@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@58fdc14d1526). Edit hanzi/stories/story_shi_time.mjs. -->
+<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@604b3aeeb28d). Edit hanzi/stories/story_shi_time.mjs. -->
 <!-- Stroke data: Make Me a Hanzi / Arphic Technology (时).
 Source: https://github.com/skishore/makemeahanzi
 ARPHIC PUBLIC LICENSE
@@ -65,11 +65,11 @@ Legal Terms
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1224">
-<title>时 shí · 沙漏流金，四季流转</title>
+<meta name="theme-color" content="#1a1f33">
+<title>时 shí · 等影子变短</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--bg:#0b1224;--paper:#eef4fa;--accent:#f4c158;--accent-hi:#ffebb3;--cinnabar:#c2402c;--ink:#1b1a20;--kai:"Kaiti SC","STKaiti","KaiTi","BiauKai","Songti SC","SimSun",serif;--serif:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
+:root{--bg:#1a1f33;--paper:#fbf3e4;--accent:#e0b27a;--accent-hi:#fbf3e4;--cinnabar:#e0603f;--ink:#1f2233;--kai:"Kaiti SC","STKaiti","KaiTi","BiauKai","Songti SC","SimSun",serif;--serif:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--paper);font-family:var(--serif);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
@@ -306,6 +306,23 @@ body.embed #topbar { right: calc(var(--edge) + 44px); }
 #soundMenu input { margin: 0; width: 17px; height: 17px; accent-color: #b35826; }
 
 
+#intro{background:none;text-shadow:none}#intro canvas{display:none}
+#intro .tag{color:#e0b27a}#intro .pinyin{color:#fbf3e4;font-style:normal;letter-spacing:.2em}#intro .mean{color:#fbf3e4;font-weight:400;letter-spacing:.16em}
+.introBottom .sub{color:#e8dcc8}.introBottom .meta,body #note{color:#cdbfa9}
+body.started:not(.writing)::before{display:none}
+body:not(.writing) #caption{background:none}#caption #capTitle{display:none}
+#caption #capText,body.autoplay #caption:not(:has(.haqi-sub-trans)) #capText{color:#fffaf0;font-size:clamp(18px,min(2vw,3.1vh),27px);letter-spacing:.12em;line-height:1.75;text-shadow:0 0 2px #1a1f33,0 0 5px #1a1f33,0 0 16px #1a1f33,0 0 34px #1a1f33}
+.haqi-sub-trans{color:#efe6d6;text-shadow:0 0 6px #1a1f33}
+body.writing #caption{background:#1a1f33cc;border:0;border-radius:0}
+.startRow #start,#caption #action{color:#fffaf0;background:#1a1f3355;border:1px solid #fbf3e499;border-radius:99px;box-shadow:none;font-weight:400;padding:10px 34px;letter-spacing:.3em}
+.startRow #start:hover,#caption #action:hover{filter:none;background:#e0b27a44}
+#playMode,#controls :is(button,summary){background:none;border:1px solid transparent;color:#fbf3e4;border-radius:0}
+.startRow #playMode{border-color:#fbf3e455}#playMode option{color:#1f2233;background:#fbf3e4}
+#controls button:hover,#controls button[aria-pressed=true]{border-color:#fbf3e488}
+#progress li,#progress li.on,#progress li:hover,#brand{color:#fbf3e4;text-shadow:0 0 3px #1a1f33,0 0 8px #1a1f33}#progress li{opacity:.7}#progress li.on{opacity:1}
+#progress::before{background:#fbf3e4;opacity:.2}#progress li::before,#progress li.done::before{background:#fbf3e4;width:5px;height:5px;margin-left:-2.5px;top:5px}
+#progress li.on::before{background:#e0603f;box-shadow:none;transform:scale(1.5)}
+#hint{background:none;border:0;color:#fffaf0;text-shadow:0 0 10px #1a1f33,0 0 3px #1a1f33}#hint span{letter-spacing:.2em}
 </style>
 <script data-haqi-runtime="runtime@2.0.0" data-haqi-sha256="8fb6d96b53bb">
 // Haqi H5 protocol v1 + hanzi-runtime@2.0.0 unified bridge (standalone-safe, zero external deps).
@@ -762,11 +779,11 @@ window.__hanzi={
 </script>
 </head>
 <body>
-<canvas id="stage" tabindex="0" role="img" aria-label="时：沙漏流金，四季流转"></canvas>
+<canvas id="stage" tabindex="0" role="img" aria-label="时：等影子变短"></canvas>
 <div id="boardArea" aria-hidden="true"></div>
 <header id="topbar">
 <div id="brand"><span class="seal">时</span>一字一画卷</div>
-<ol id="progress" aria-label="故事进度"><li role="button" tabindex="0">初见</li><li role="button" tabindex="0">翻转</li><li role="button" tabindex="0">流转</li><li role="button" tabindex="0">成字</li><li role="button" tabindex="0">写字</li><li role="button" tabindex="0">词意</li><li role="button" tabindex="0">余韵</li></ol>
+<ol id="progress" aria-label="故事进度"><li role="button" tabindex="0">离家</li><li role="button" tabindex="0">一天</li><li role="button" tabindex="0">四时</li><li role="button" tabindex="0">归来</li><li role="button" tabindex="0">成字</li><li role="button" tabindex="0">写字</li><li role="button" tabindex="0">词意</li><li role="button" tabindex="0">光阴</li></ol>
 <div id="controls">
   <button id="pause" type="button" aria-pressed="false">暂停</button>
   <button id="mute" type="button" aria-pressed="false">静音</button>
@@ -792,13 +809,13 @@ window.__hanzi={
     <button id="retry" type="button" hidden>重新练习</button>
   </div>
 </section>
-<div id="note">繁体从日寺声，简体作日寸喻一寸光阴；星穹沙漏为教学意境，书写依规范楷书。</div>
+<div id="note">父子的故事是虚构的。影子按北纬三十四度的太阳计算，古文字为公版摹本。</div>
 <div id="intro">
-  <div class="introTop"><div class="tag"><i></i>汉字互动故事 · 常用第 25 字<i></i></div></div>
+  <div class="introTop"><div class="tag"><i></i>汉字互动故事<i></i></div></div>
   <div class="introBottom">
     <div class="pinyin">shí</div>
-    <div class="mean">时 · 沙漏流金，四季流转</div>
-    <p class="sub">翻转星穹沙漏，看金沙细细流淌，每一寸光阴都闪闪发光。</p>
+    <div class="mean">时 · 等影子变短</div>
+    <p class="sub">父亲说，影子最短的那天，他就回来。</p>
     <div class="startRow">
       <select id="playMode" aria-label="播放方式">
         <option value="story">完整故事</option>
@@ -809,7 +826,7 @@ window.__hanzi={
       </select>
       <button id="start" class="btn-main" type="button">开始</button>
     </div>
-    <p class="meta">七笔规范描红 · 青砖拓片 · 建议开启声音</p>
+    <p class="meta">规范笔顺描红 · 建议开启声音</p>
   </div>
 </div>
 <script data-haqi-runtime="core@2.0.0" data-haqi-sha256="f337b0995150">
@@ -1088,113 +1105,285 @@ values(e.texts).flat()),_e(),a.addEventListener("resize",_e),h.markInteractive()
 (() => {
 'use strict';
 const CHAR_DATA = {"strokes":["M 196 672 Q 178 690 156 696 Q 146 700 134 697 Q 127 691 133 679 Q 151 601 153 597 Q 153 593 154 585 Q 166 378 135 256 Q 120 201 157 154 Q 167 141 179 153 Q 189 169 191 187 L 195 221 Q 196 243 196 275 Q 197 357 198 419 L 199 450 Q 202 618 204 632 Q 205 639 205 645 C 206 663 206 663 196 672 Z","M 308 198 Q 318 182 330 165 Q 346 141 353 144 Q 365 147 379 180 Q 389 208 385 326 Q 370 617 392 654 Q 402 672 394 683 Q 387 693 338 708 Q 316 717 298 707 Q 243 682 196 672 C 167 665 176 639 205 645 Q 308 666 311 666 Q 314 666 318 662 Q 331 649 332 594 Q 336 371 327 248 Q 330 229 315 227 C 300 210 300 210 308 198 Z","M 198 419 Q 252 432 294 440 Q 315 446 306 457 Q 294 470 270 471 Q 224 474 199 450 C 177 430 169 412 198 419 Z","M 191 187 Q 198 196 308 198 C 338 199 338 207 315 227 Q 311 231 304 235 Q 288 244 195 221 C 166 214 165 172 191 187 Z","M 749 536 Q 833 548 918 561 Q 921 564 924 567 Q 925 580 901 592 Q 859 616 772 590 Q 760 587 750 584 L 700 573 Q 699 574 697 573 Q 661 567 425 535 Q 394 532 418 512 Q 454 482 485 490 Q 579 509 700 529 L 749 536 Z","M 700 529 Q 701 381 702 118 Q 701 93 688 84 Q 682 80 601 93 Q 568 103 571 93 Q 572 86 594 72 Q 664 24 683 -5 Q 705 -39 721 -38 Q 736 -39 749 -4 Q 765 42 761 114 Q 746 325 749 536 L 750 584 Q 750 701 767 757 Q 783 788 728 809 Q 694 828 675 820 Q 657 813 674 791 Q 696 764 697 730 Q 698 712 700 573 L 700 529 Z","M 483 348 Q 513 318 543 283 Q 556 270 572 268 Q 582 268 589 281 Q 595 296 588 326 Q 582 360 482 396 Q 466 400 460 399 Q 454 395 455 382 Q 458 372 483 348 Z"],"medians":[[[141,689],[170,652],[178,600],[180,464],[163,228],[168,160]],[[204,667],[221,662],[318,689],[357,664],[360,338],[355,225],[348,201],[352,155]],[[204,427],[216,441],[235,449],[297,451]],[[196,194],[212,211],[303,222]],[[419,524],[475,515],[835,576],[888,577],[916,569]],[[681,805],[710,787],[730,762],[723,587],[731,104],[726,73],[710,40],[578,91]],[[464,392],[552,324],[571,286]]],"strokeNames":["竖","横折","横","横","横","竖钩","点"],"pinyin":"shí","polyphones":[],"audio":""};
-var storyExports=(()=>{var H=Object.defineProperty;var J=Object.getOwnPropertyDescriptor;var V=Object.getOwnPropertyNames;var x=Object.prototype.hasOwnProperty;var ee=(o,f)=>{for(var l in f)H(o,l,{get:f[l],enumerable:!0})},ae=(o,f,l,t)=>{if(f&&typeof f=="object"||typeof f=="function")for(let s of V(f))!x.call(o,s)&&s!==l&&H(o,s,{get:()=>f[s],
-enumerable:!(t=J(f,s))||t.enumerable});return o};var oe=o=>ae(H({},"__esModule",{value:!0}),o);var le={};ee(le,{default:()=>Z,meta:()=>$});function N(o,f){let l=typeof OffscreenCanvas=="function"?new OffscreenCanvas(o,f):globalThis.document?.createElement?.("canvas");if(!l)return;l.width=o,l.height=f;let t=l.getContext(
-"2d");if(t?.canvas===l)return t}function E(o,f,l,t,s,...r){let h=o.createLinearGradient(f,l,t,s);return r.forEach((p,d)=>h.addColorStop(d/(r.length-1),p)),h}var D=new Map;function te(o){
-if(typeof o!="string"||!/^#[a-f\d]{6}$/i.test(o))return;if(D.has(o))return D.get(o);let f=parseInt(o.slice(1),16),l=[f>>16,f>>8&255,f&255];if(l[0]>240&&l[1]>208)return;let t=(r,h)=>"\
-rgb("+l.map((p,d)=>Math.round(Math.max(0,Math.min(255,p*r+h[d])))).join(",")+")",s=[t(1.12,[19,12,5]),o,t(.61,[1,3,9])];return D.size>320&&D.clear(),D.set(o,s),s}function R(o,f,l,t,s,r,h){
-if(Math.min(s,r)<14)return f;let p=te(f);if(!p)return f;if(h){let d=Math.max(s,r)*.65,w=o.createRadialGradient(l-s*.17,t-r*.21,0,l,t,d);return w.addColorStop(0,p[0]),w.addColorStop(
-.45,p[1]),w.addColorStop(.86,p[2]),w.addColorStop(1,p[1]),w}return s>940||r>820?E(o,l,t,l+s*.14,t+r,...p):s>=2*r?E(o,l,t,l,t+r,p[0],f,f,p[2]):r>=s*2?E(o,l,t,l+s,t,f,p[0],f,p[2]):E(
-o,l,t,l+s*.63,t+r,...p)}function ne(o,f){let l=N(384,384);if(!l)return;let t=l.createImageData(384,384),s=Array.from({length:2304},()=>f()-.5),r=(p,d)=>s[p%48+48*(d%48)],h=0;for(let p=0;p<
-384;++p)for(let d=0;d<384;++d){let w=d>>3,u=p>>3,b=d%8/8,i=p%8/8,y=((1-b)*r(w,u)+b*r(w+1,u))*(1-i)+((1-b)*r(w,u+1)+b*r(w+1,u+1))*i,a=(f()+f()-1)*12+y*7,c=a>0;t.data[h++]=c?250:7,t.
-data[h++]=c?222:4,t.data[h++]=c?181:19,t.data[h++]=Math.abs(a)*(c?.88:1.28)}return l.putImageData(t,0,0),o.createPattern(l.canvas,"repeat")}function q(o,f,l){let t,s,r,h,p=f.rank%3===
-0?1:-1;function d(u,b,i,y,a={}){let{portrait:c,sw:e,sh:m,dpr:n}=b,v=[i,c,e,m,n].join("/"),F=c?1320:2400,g=c?2500:2e3,M=Math.min(.94,Math.max(.48,(c?m/1800:e/1730)*n));if(s!==v&&(t=
-N(Math.ceil(F*M),Math.ceil(g*M)),s=v,t&&(t.setTransform(M,0,0,M,F*M/2,g*M/2),t.lineJoin=t.lineCap="round",y({g:t,...l(t)}),a.defocus>0&&"filter"in t))){let A=N(t.canvas.width,t.canvas.
-height);A.filter="blur("+M*a.defocus+"px)",A.drawImage(t.canvas,0,0),t=A}if(t){let A=a.distance||0,S=A*(b.cv.x-1200),C=A*(b.cv.y-(c?540:528));u.drawImage(t.canvas,-F/2+S,-g/2+C,F,g)}else
-u.save(),y({g:u,...l(u)}),u.restore()}function w(u,b){let{sw:i,sh:y}=b;u.save(),b.resetTransform(u);let a=i+"/"+y;if(!r||h!==a){h=a;let c=Math.min(1,Math.sqrt(24e5/(i*y)));r=N(Math.
-ceil(i*c),Math.ceil(y*c));let e=r||u;r&&e.scale(e.canvas.width/i,e.canvas.height/y);let m=Math.hypot(i,y),n=e.createRadialGradient(i*(.5+.04*p),y*.44,m*.095,i*.5,y*.52,m*.54);if(n.
-addColorStop(0,"#0b081300"),n.addColorStop(.46,"#0a0a170d"),n.addColorStop(.81,"#09061947"),n.addColorStop(1,"#050415a3"),e.fillStyle=n,e.fillRect(0,0,i,y),r){let v=ne(e,o.mulberry32(
-f.rank*31337));v&&(e.fillStyle=v,e.fillRect(0,0,i,y))}}r&&u.drawImage(r.canvas,0,0,i,y),u.restore()}return{still:d,expose:w}}function L(o,f){function l(t,s,r,h){t&&(o.fillStyle=t,h?o.fill(h):o.fill()),s&&(o.strokeStyle=s,o.lineWidth=r,h?o.stroke(h):o.stroke())}return{wash:(...t)=>E(o,...t),line(t,s,r=3){
-o.beginPath(),o.moveTo(t[0],t[1]);for(let h=2;h<t.length;h+=2)o.lineTo(t[h],t[h+1]);l(null,s,r)},oval(t,s,r,h,p,d=0,w=null,u=2){o.beginPath(),o.ellipse(t,s,r,h,d,0,Math.PI*2),l(R(o,
-p,t,s,r*2,h*2,!0),w,u)},box(t,s,r,h,p,d=0,w=null,u=2){o.beginPath(),d&&o.roundRect?o.roundRect(t,s,r,h,d):o.rect(t,s,r,h),l(R(o,p,t,s,r,h,!1),w,u)},path(t,s,r=null,h=3){let p=f.get(
-t);p||(p=new Path2D(t),f.size<128&&f.set(t,p)),l(s,r,h,p)},glow(t,s,r,h,p=1){let d=o.createRadialGradient(t,s,0,t,s,r);d.addColorStop(0,h),d.addColorStop(1,h+"00"),o.save(),o.globalAlpha*=
-p,o.fillStyle=d,o.fillRect(t-r,s-r,2*r,2*r),o.restore()}}}function k(o){let f=o;return()=>(f=Math.imul(f,1664525)+1013904223>>>0)/4294967296}function Y({g:o},f,l,t,s,r,h,p=!1){let d=k(h);o.save(),o.translate(f,l),p&&(o.transform(0,1,1,0,0,
-0),[t,s]=[s,t]),o.beginPath(),o.rect(0,0,t,s),o.clip();for(let w of["#19091630","#ffde9e26","#230c153a"]){o.beginPath();for(let u=0;u<r;u++){let b=t*(d()-.22),i=s*d(),y=b+t*(.06+.6*
-d());o.moveTo(b,i),o.bezierCurveTo(b+t*.06,i+d()*4,y-t*.04,i-d()*6,y,i+3*d())}o.lineWidth=.55+d()*.7,o.strokeStyle=w,o.stroke()}o.restore()}function I({g:o,wash:f},l,t,s,r,h,p,d=0){
-let w=k(l),u=w()*7+l,b=i=>t-s*(.51+.24*Math.sin(i*.009+u)+.23*Math.sin(i*.0057-u*.13)+.068*Math.sin(i*.031-u)+.04*Math.sin(i*.075+u)+.018*Math.cos(i*.17-4*u));o.beginPath(),o.moveTo(
--1280,p);for(let i=-1280;i<=1280;i+=2)o.lineTo(i,b(i)-w()*3);if(o.lineTo(1280,p),o.closePath(),o.fillStyle=f(0,t-s,0,p,r,h),o.fill(),d){o.beginPath();for(let i=-1200;i<1200;i+=2+w()*
-5){let y=d*(.1+.9*w())*(1+.55*Math.sin(i*.082)),a=b(i)-y;o.moveTo(i-y*.24,a+y*1.35),o.lineTo(i,a),o.lineTo(i+y*.24,a+y*1.35)}o.fillStyle=r,o.fill()}}function j({g:o,glow:f},l,t,s,r){
-let h=k(l);o.save(),o.translate(0,t),o.scale(1,.125);for(let p=0;p<36;p++)f(h()*2400-1200,h()*330-170,50+h()*420,r,s*h());o.restore()}function B(o,f,l,t,s,r,h){let{g:p,box:d,line:w,
-path:u,wash:b}=o,[i,y,a]=s,c=k(r);p.save(),p.translate(f,l),p.scale(t,t),d(-106,-94,212,93,y);for(let e=-5;e<=5;e++)d(e*18-7,-77,14,51,c()<h?"#ffb358":i),w([e*18,-77,e*18,-26],y,1.6);
-for(let e=-3;e<=3;e++)d(e*33-3,-96,6,99,y,0,a,1);for(let e=0;e<3;e++)d(-115-4*e,-17+6*e,230+8*e,5,i);d(-123,-100,246,15,i,1,a,2),u("M-159-121 Q-107-105-86-159 H86 Q107-105 159-121 \
-L130-99 H-130Z",b(0,-159,0,-99,a,i,i),i,3);for(let e=-13;e<=13;e++)w([e*6.5,-153,e*9.7,-106],a,1.15);w([-99,-166,-89,-157,89,-157,99,-166],i,6),w([-149,-112,-126,-106,126,-106,149,
--112],a,3);for(let e of[-1,1])u("M"+e*159+" -121l"+e*6+" -15 -2 14 -12 6Z",i);p.restore()}function _({g:o},f,l,t,s,r,h,p,d){let w=k(f);for(let u=1;u<=3;u++){o.beginPath();for(let b=0;b<
-p;b++){let i=w(),y=d*(.65+w())+b*8.3,a=l+s*(w()+w()-1)*(.32+i)+Math.cos(y)*6,c=t+r*i+Math.sin(y)*i*2,e=(.3+i)*(1+18*w())*(1+.36*Math.sin(y+.64));o.moveTo(a-e,c),o.lineTo(a+e,c+.28*
-Math.sin(y))}o.strokeStyle=h,o.lineWidth=u*.76,o.stroke()}}var Q={sun:["#fae1ae","#c99769","#486575","#19394b"],bay:["#f4c49a","#7f9eca","#486782","#163047"],ridge:["#ffdeb4","#759697","#426068","#142939"],harvest:["#ffde8e","#bc984a","#78\
-743c","#313f34"],snow:["#dbedff","#8e9fca","#485575","#1f2544"],garden:["#a6e3cf","#437a83","#284258","#131f31"],night:["#acbbee","#485985","#283454","#131b34"],studio:["#e6bcbc","\
-#73546a","#3c3047","#180f20"]};function se(o,f,l){let{g:t,box:s,line:r,glow:h,wash:p}=o,d="#d39657";for(let w of[-1,1]){t.save(),t.scale(w,1),s(l-150,-650,870,930,p(0,-620,0,230,"#\
-18142c","#415168","#a55d39")),h(l+56,44,300,"#ffa546",.45);for(let u=-1;u<6;u++){let b=l+116*u;s(b-7,-680,15,935,"#422124",0,"#200f1b",3);for(let i=-600;i<218;i+=116)r([b,i,b+58,i-
-58,b+116,i,b+58,i+58,b,i],"#301c26",7),r([b+32,i,b+58,i-26,b+84,i,b+58,i+26,b+32,i],"#533035",4),s(b+52,i-6,12,12,d)}s(l-167,-680,55,935,"#632f26",0,"#261319",7),Y(o,l-165,-680,48,
-930,120,f,!0);for(let u of[-340,120,150])s(l-173,u,68,12,d,2);t.restore()}s(-1200,210,2400,930,p(0,210,0,590,"#be7852","#542626","#251325")),Y(o,-1200,210,2400,480,800,f);for(let w of[
-210,218,295,420])r([-1200,w,1200,w],"#321724",5)}function ie(o,f,l,t){let{g:s,line:r,oval:h,glow:p,wash:d}=o,[w,u,b,i]=Q[l],y=k(f),a=l==="sun",c=l==="bay",e=l==="harvest",m=l==="ni\
-ght"||l==="garden",n=a?-58:c?44:-14;if(s.fillStyle=d(0,n-520,0,n+180,w+"00",u+"4d",w+"ce",b),s.fillRect(-1200,n-520,2400,820),m)for(let g=0;g<188;g++){let M=.35+y()*1.4;h(y()*2300-
-1150,n-y()*680,M,M,"#fff3cfa0")}let v=f%2?1:-1;p(a?0:v*t*.83,n-140,a?550:310,w,a?.7:.32);let F=1040;if(I(o,f+1,n,c?105:209,u,w,n+50),j(o,f,n-80,.27,w),I(o,f+2,n+10,c?74:146,b,u,F,c?
-0:9),!c){let g=a?[[-t*.84,-22,.69],[t*.9,13,.49],[t+181,10,.34]]:[[t*v,n+30,.37],[(t+173)*v,n+23,.27]];for(let[M,A,S]of g){s.save(),s.translate(M,A),s.scale(S,S),o.path("M-400 134Q\
--210 83-167 14L-126-1H125Q197 49 211 62L418 185V672H-400Z",d(0,-4,0,322,i,b));for(let C=0;C<24;C++){let W=C%2?1:-1,G=y()*76,z=y()*40+22,P=(134+G)*W,T=G*.86+16;r([P-10,T,P,T-z,P+10,
-T],i,9)}s.restore(),B(o,M,A,S,[i,b,w],f,m?.72:.16)}if(I(o,f+3,n+108,116,i,b,F,22),e)for(let M=0;M<6;M++){let A=75+M*52;I(o,f+4+M,A,54,M%2?u:"#e6b54b",i,A+105,7);for(let S=0;S<150;S++){
-let C=y()*2070-1035;r([C,A,C-4,A-y()*19],"#ffe28969",2)}}}j(o,f+4,n+13,.26,w),a&&j(o,f+5,68,.32,"#fff5e1")}function X(o,f,l){let t=f.glyph.codePointAt(0),s=new Map,r=q(o,{rank:t},d=>L(
-d,s)),[h]=Q[l];function p(d,w){let{ctx:u,camera:b,state:i,flags:y}=d,a=b.portrait?318:504,c=o.clamp(i.morphFade??i.sealAlpha??0),e=y.reduceMotion?0:w/1e3,m=L(u,s);if(u.save(),b.setCam(
-u,1),u.translate(1200,500),u.globalAlpha*=(1-.78*c)*(l==="sun"?1:l==="studio"?.76:.56),r.still(u,b,l,n=>{l==="studio"?se(n,t,a):ie(n,t,l,a)},{distance:.53}),l==="snow")for(let n=0;n<
-44;n++){let v=(n*331+t)%1811-905,F=(n*259+e*(19+n%9))%1070-620,g=1+n%3;m.oval(v+Math.sin(e+n)*15,F,g,g,"#fffdfa")}else if(l!=="studio"){u.scale(1,.085);for(let n=0;n<7;n++){let v=-1050+
-330*n+Math.sin(.14*e+n)*148;m.glow(v,-640+438*Math.sin(n*t),260+69*(n%3),h,.25)}}return u.restore(),m}return p.finish=({ctx:d,camera:w})=>r.expose(d,w),p.water=({ctx:d,flags:w},u,b,i)=>{
-let y=w.reduceMotion?0:u/1e3,a={g:d,...L(d,s)};d.save(),d.translate(i,b),d.fillStyle=a.wash(0,0,0,350,h+"57",h+"0c","#06142a4a","#05152691"),d.fillRect(-1800,0,3600,1100),a.line([-1800,
-1,1800,1],h+"8f",2),d.save(),d.scale(1,.32),a.glow(0,92,331,h,.2),d.restore(),_(a,t,0,2,1320,327,h+"39",76,y),_(a,t+1,0,3,288,180,h+"8b",27,y),d.restore()},p}var $={id:"shi_time",glyph:"时",pinyin:"shí",title:"沙漏流金，四季流转",subtitle:"翻转星穹沙漏，看金沙细细流淌，每一寸光阴都闪闪发光。",tag:"汉字\
-互动故事 · 常用第 25 字",meta:"七笔规范描红 · 青砖拓片 · 建议开启声音",note:"繁体从日寺声，简体作日寸喻一寸光阴；星穹沙漏为教学意境，书写依规范楷书。",
-output:"hanzi/hanzi_shi_time.html",theme:{bg:"#0b1224",paper:"#eef4fa",accent:"#f4c158",accentHi:"#ffebb3",cinnabar:"#c2402c",ink:"#1b1a20"},scenes:[{id:"sOpen",label:"初见"},{id:"\
-sFlip",label:"翻转"},{id:"sCycle",label:"流转"},{id:"sGlyph",label:"成字"},{id:"sWrite",label:"写字"},{id:"sWords",label:"词意"},{id:"sFinale",label:"余韵"}],writing:{scene:"\
-sWrite",board:"stone",strokeNames:["竖","横折","横","横","横","竖钩","点"],introCaption:"时一共七笔：先写左边的日字旁，再写右边的寸字。",doneCaption:"\
-写好了！时，时间的时，按时的时。"},texts:["沙漏流金，四季流转","翻转星穹沙漏，看金沙细细流淌，每一寸光阴都闪闪发光。","汉字互动故事 · 常\
-用第 25 字","七笔规范描红 · 青砖拓片 · 建议开启声音","繁体从日寺声，简体作日寸喻一寸光阴；星穹沙漏为教学意境，书写依规范楷书。",
-"初见","翻转","流转","成字","写字","词意","余韵","翻转金色沙漏","星穹塔里静静立着一座青铜沙漏，细金沙停在上层等待出发。","轻轻翻转沙漏，看金色细\
-沙一粒粒落下，启动时光的齿轮。","日月轮转，星轨轻移，一寸光阴一寸金，每刻都在悄悄成长。","左边明亮的日，右边一寸的寸，合起来就是珍贵的“时”。",
-"时一共七笔：先写左边的日字旁，再写右边的寸字。","写好了！时，时间的时，按时的时。","时间：一分一秒往前走的宝贵河流。","小时：滴答\
-走满一圈的一段时光。","按时：守好约定、准时到达。","珍惜眼前闪闪发亮的每一刻，时光会送你最好的礼物。","轻点星穹，播撒金色光阴星沙"]};
-function Z(o,f){let l=X(o,$,"night"),{TAU:t,lerp:s,clamp:r,ease:h,mixCol:p,mulberry32:d,prepareMedians:w,drawMmahGlyph:u}=o,b=(f?.strokes||[]).map(a=>typeof Path2D=="function"?new Path2D(
-a):{d:a}),i=w(f?.medians||[]);function y(a){let c=d(a);return Array.from({length:48},()=>({x:340+c()*1720,y:60+c()*780,rad:1+c()*2.2,ph:c()*t}))}return{...$,seed:20261225,layout:{wide:{
-glass:{cx:1200,cy:470,h:290,w:150},gl:{cx:1200,cy:465,s:3.35},wordPos:{x:1200,y:455}},tall:{glass:{cx:1200,cy:525,h:270,w:140},gl:{cx:1200,cy:525,s:4.1},wordPos:{x:1200,y:495}},viewsWide:{
-intro:{x:1200,y:495,z:1},flip:{x:1200,y:475,z:1.06},cycle:{x:1200,y:470,z:1.02},glyph:{x:1200,y:465,z:1.08},words:{x:1200,y:475,z:1.02},finale:{x:1200,y:485,z:.98}},viewsTall:{intro:{
-x:1200,y:530,z:1},flip:{x:1200,y:525,z:1.05},cycle:{x:1200,y:525,z:1},glyph:{x:1200,y:525,z:1.06},words:{x:1200,y:520,z:1},finale:{x:1200,y:530,z:.96}}},createState(){return{flipRot:0,
-sandFlow:0,orbitGlow:.2,morphFade:0,veil:0,sealAlpha:0,kaiAlpha:0,kaiProg:new Array(Math.max(1,b.length)).fill(0),wordIdx:-1,wordFade:0,stars:y(2501),grains:[]}},reset(a){Object.assign(
-a.state,{flipRot:0,sandFlow:0,orbitGlow:.2,morphFade:0,veil:0,sealAlpha:0,kaiAlpha:0,kaiProg:new Array(Math.max(1,b.length)).fill(0),wordIdx:-1,wordFade:0,stars:y(2501),grains:[]})},
-update(a,c){let e=a.state;for(let m=e.grains.length-1;m>=0;m--){let n=e.grains[m];n.x+=n.vx*c,n.y+=n.vy*c,n.life-=c/1500,n.life<=0&&e.grains.splice(m,1)}},drawSketch(a,c,e=1){a.save(),
-a.globalAlpha=c.sealAlpha*e,a.strokeStyle="#ffebb3",a.lineWidth=3.5,a.lineCap="round",a.beginPath(),a.roundRect?a.roundRect(14,24,24,48,6):a.rect(14,24,24,48),a.moveTo(16,48),a.lineTo(
-36,48),a.moveTo(46,42),a.lineTo(88,42),a.moveTo(72,16),a.lineTo(72,84),a.lineTo(60,78),a.moveTo(50,56),a.lineTo(58,66),a.stroke(),a.restore()},draw(a,c){let{ctx:e,camera:m,state:n,
-layout:v,portrait:F}=a,g=v.glass,M=e.createLinearGradient(0,0,0,m.sh);M.addColorStop(0,"#070c1a"),M.addColorStop(.55,p("#101d36","#1e3556",n.orbitGlow)),M.addColorStop(1,"#091020"),
-e.fillStyle=M,e.fillRect(0,0,m.sw,m.sh),l(a,c),e.save(),m.setCam(e,1);for(let S of n.stars){let C=a.flags.reduceMotion?.7:.4+.6*Math.sin(c*.0024+S.ph);e.fillStyle=`rgba(220,238,255\
-,${(.75*C).toFixed(3)})`,e.beginPath(),e.arc(S.x,S.y,S.rad,0,t),e.fill()}let A=r(1-n.morphFade);if(A>.02){e.save(),e.globalAlpha=A;let S=a.flags.reduceMotion?.4:c*4e-4*(1+n.orbitGlow*
-2);e.strokeStyle=`rgba(139,196,232,${(.22+n.orbitGlow*.35).toFixed(3)})`,e.lineWidth=2,e.beginPath(),e.arc(g.cx,g.cy,240,0,t),e.stroke(),e.beginPath(),e.arc(g.cx,g.cy,310,0,t),e.stroke();
-let C=g.cx+Math.cos(S)*240,W=g.cy+Math.sin(S)*240,G=g.cx+Math.cos(S+Math.PI)*240,z=g.cy+Math.sin(S+Math.PI)*240;e.fillStyle="#ffda78",e.beginPath(),e.arc(C,W,18,0,t),e.fill(),e.fillStyle=
-"#dceeff",e.beginPath(),e.arc(G,z,14,0,t),e.fill(),e.save(),e.translate(g.cx,g.cy),e.rotate(n.flipRot);let P=g.w/2,T=g.h/2;e.fillStyle="rgba(180,218,246,0.14)",e.strokeStyle="rgba(\
-216,236,255,0.68)",e.lineWidth=3,e.beginPath(),e.moveTo(-P+12,-T+12),e.quadraticCurveTo(-P+14,-18,-6,0),e.quadraticCurveTo(-P+14,18,-P+12,T-12),e.lineTo(P-12,T-12),e.quadraticCurveTo(
-P-14,18,6,0),e.quadraticCurveTo(P-14,-18,P-12,-T+12),e.closePath(),e.fill(),e.stroke();let K=r(1-n.sandFlow*.82),U=r(.12+n.sandFlow*.82);e.fillStyle="#f4c158",e.beginPath(),e.moveTo(
--P*.72*K,-16-(T-36)*K),e.lineTo(P*.72*K,-16-(T-36)*K),e.lineTo(0,-4),e.closePath(),e.fill(),e.beginPath(),e.moveTo(-P*.76,T-14),e.lineTo(P*.76,T-14),e.lineTo(0,T-14-(T-34)*U),e.closePath(),
-e.fill(),n.sandFlow>.02&&(e.strokeStyle="#ffebb3",e.lineWidth=3,e.beginPath(),e.moveTo(0,-4),e.lineTo(0,T-16),e.stroke()),e.fillStyle="#9c743c",e.fillRect(-P-8,-T,g.w+16,16),e.fillRect(
--P-8,T-16,g.w+16,16),e.fillStyle="#735328",e.fillRect(-P-2,-T+16,8,g.h-32),e.fillRect(P-6,-T+16,8,g.h-32),e.restore();for(let O of n.grains)e.fillStyle=`rgba(255,232,162,${r(O.life).
-toFixed(3)})`,e.beginPath(),e.arc(O.x,O.y,O.r,0,t),e.fill();e.restore()}if(l.finish(a),n.sealAlpha>.01||n.kaiAlpha>.01){let S=v.gl;if(e.save(),e.translate(S.cx,S.cy),e.scale(S.s,S.
-s),e.translate(-50,-50),n.sealAlpha>.01){let C=a.flags.reduceMotion?1:r(1-n.kaiAlpha*5);C>0&&this.drawSketch(e,n,C)}n.kaiAlpha>.01&&(e.save(),e.globalAlpha=n.kaiAlpha,u(e,b,i.denseMmah,
-n.kaiProg,{ghostAlpha:.16,inkColor:"#eef4fa",ghostColor:"rgba(244,193,88,0.24)"}),e.restore()),e.restore()}if(n.wordIdx>=0&&n.wordFade>.01){let S=v.wordPos,W=[{word:"时间",sub:"一\
-分一秒往前走的河流",badge:"光阴"},{word:"小时",sub:"滴答走满一圈的时光",badge:"刻度"},{word:"按时",sub:"守好约定准时到达",badge:"守信"}][n.wordIdx];
-if(W){e.save(),e.globalAlpha=n.wordFade;let G=F?520:620,z=F?250:230;a.placeWordCard(e,S,G,z),e.fillStyle="rgba(13,22,42,0.9)",e.strokeStyle="rgba(244,193,88,0.72)",e.lineWidth=2.5,
-e.beginPath(),e.roundRect?e.roundRect(-G/2,-z/2,G,z,18):e.rect(-G/2,-z/2,G,z),e.fill(),e.stroke(),e.fillStyle="#3b5d69",e.fillRect(-G/2+26,-z/2+24,72,34),e.fillStyle="#ffebb3",e.font=
-'600 20px "Kaiti SC","STKaiti","KaiTi",serif',e.textAlign="center",e.textBaseline="middle",e.fillText(W.badge,-G/2+62,-z/2+42),e.fillStyle="#eef4fa",e.font='600 84px "Kaiti SC","ST\
-Kaiti","KaiTi",serif',e.fillText(W.word,0,-4),e.fillStyle="#f4c158",e.font='400 28px "Kaiti SC","STKaiti","KaiTi",serif',e.fillText(W.sub,0,68),e.restore()}}e.restore(),n.veil>.01&&
-(m.resetTransform(e),e.fillStyle=`rgba(9,16,32,${(.56*n.veil).toFixed(3)})`,e.fillRect(0,0,m.sw,m.sh))},scenes:[{id:"sOpen",label:"初见",async enter(a,c){a.sound.bell(a.sound.NOTE.
-C5,.07),await a.caption("初见","星穹塔里静静立着一座青铜沙漏，细金沙停在上层等待出发。",c),await a.captionDone(c)}},{id:"sFlip",label:"翻转",async enter(a,c){
-a.bg(a.camTo("flip",800,c)),a.mode("interact"),a.hint("翻转金色沙漏");let e=!1,m=()=>{e=!0};for(a.action("翻转金色沙漏",m),this.onPointer=(n,v)=>{v.type==="down"&&(n.sound.
-pluck(n.sound.NOTE.A4,.1,1.2),m())},await a.caption("翻转","轻轻翻转沙漏，看金色细沙一粒粒落下，启动时光的齿轮。",c,120);!e;)await a.frame(c),a.flags.AUTO&&
-(e=!0);a.action(null),a.hint(null),a.mode(null),await a.tween(700*a.flags.motionScale,n=>{a.state.flipRot=s(0,Math.PI,h.inOut(n))},c),a.state.flipRot=0,a.sound.bell(a.sound.NOTE.E5,
-.1),await a.tween(850*a.flags.motionScale,n=>{a.state.sandFlow=h.out(n),a.state.orbitGlow=s(.2,1,n)},c)}},{id:"sCycle",label:"流转",async enter(a,c){a.bg(a.camTo("cycle",800,c)),
-await a.caption("流转","日月轮转，星轨轻移，一寸光阴一寸金，每刻都在悄悄成长。",c),await a.captionDone(c)}},{id:"sGlyph",label:"成字",async enter(a,c){
-a.bg(a.camTo("glyph",800,c)),await a.tween(720*a.flags.motionScale,e=>{a.state.morphFade=e,a.state.veil=e*.68,a.state.sealAlpha=e},c),await a.caption("成字","左边明亮的日，右边一寸的寸，合起来就是珍\
-贵的“时”。",c),await o.formGlyph(a,c),!a.flags.GLYPH_ONLY&&await a.tween(320*a.flags.motionScale,e=>{a.state.kaiAlpha=1-e},c)}},{id:"sWrite",label:"写字"},{id:"sWords",label:"\
-词意",async enter(a,c){a.bg(a.camTo("words",700,c)),await a.tween(480*a.flags.motionScale,m=>{a.writeStage.boardAlpha=1-m,a.writeStage.glyphAlpha=1-m,a.writeStage.stampProgress=1-
-m,a.state.veil=s(.68,.3,m)},c);let e=["时间：一分一秒往前走的宝贵河流。","小时：滴答走满一圈的一段时光。","按时：守好约定、准时到达。"];
-for(let m=0;m<e.length;m++)a.state.wordIdx=m,a.sound.pluck(o.PENTA[(m+2)%o.PENTA.length],.09,1.2),await a.tween(340*a.flags.motionScale,n=>{a.state.wordFade=n},c),await a.caption("\
-词意",e[m],c,220),await a.captionDone(c),await a.tween(240*a.flags.motionScale,n=>{a.state.wordFade=1-n},c);a.state.wordIdx=-1}},{id:"sFinale",label:"余韵",async enter(a,c){a.bg(
-a.camTo("finale",850,c)),await a.tween(800*a.flags.motionScale,e=>{a.state.veil=s(.3,0,e),a.state.morphFade=1-e},c),a.sound.bell(a.sound.NOTE.G5,.09),a.mode("play"),a.hint("轻点星穹，播撒\
-金色光阴星沙"),this.onPointer=(e,m)=>{if(m.type==="down"){for(let n=0;n<10;n++){let v=e.rand()*t,F=.03+e.rand()*.1;e.state.grains.push({x:m.world.x,y:m.world.y,vx:Math.cos(v)*
-F,vy:Math.sin(v)*F+.04,r:2.5+e.rand()*3,life:1})}e.sound.bell(o.PENTA[Math.floor(e.rand()*6)+3],.07)}},await a.caption("余韵","珍惜眼前闪闪发亮的每一刻，时光会送你最好的礼物。",
-c),await a.captionDone(c)}}]}}return oe(le);})();
+var storyExports=(()=>{var o1=Object.defineProperty;var P1=Object.getOwnPropertyDescriptor;var D1=Object.getOwnPropertyNames;var E1=Object.prototype.hasOwnProperty;var R1=(l,n)=>{for(var M in n)o1(l,M,{get:n[M],enumerable:!0})},N1=(l,n,M,g)=>{if(n&&typeof n=="object"||typeof n=="function")for(let m of D1(n))!E1.call(l,m)&&m!==M&&o1(l,m,{get:()=>n[m],
+enumerable:!(g=P1(n,m))||g.enumerable});return l};var k1=l=>N1(o1({},"__esModule",{value:!0}),l);var W1={};R1(W1,{default:()=>L1,meta:()=>g1});var e1=Math.PI/180,J=34.4*e1,i1=.56,X=8;function V(l,n){let M=n*e1,g=l*F1(n)*e1;return[-Math.cos(M)*Math.sin(g),Math.sin(J)*Math.sin(M)+Math.cos(J)*Math.cos(M)*Math.cos(g),Math.cos(
+J)*Math.sin(M)-Math.sin(J)*Math.cos(M)*Math.cos(g)]}var F1=l=>47+(l+23.4)*.62,z1=l=>X/Math.tan((90-34.4+l)*e1);function m1(l,n,M){let g=n<M,m=l.top,S=.7+(Math.PI/2-.02-.7)*m,t=Math.
+sin(i1),A=Math.cos(i1),P=Math.sin(S),w=Math.cos(S),p=g?[1.6,0,7.2]:[-1.2,0,7.4],y=p.map((z,L)=>z+([15,0,-30][L]-z)*m),b=g?19:23.5,s=(g?n:M)/(b*(l.zoom||1));return{c:y,px:s,sw:n,sh:M,
+R:[A,0,t],U:[-t*P,w,A*P],F:[-t*w,-P,A*w]}}function G(l,n,M,g){let m=[n-l.c[0],M-l.c[1],g-l.c[2]],S=t=>t[0]*m[0]+t[1]*m[1]+t[2]*m[2];return{x:l.sw/2+S(l.R)*l.px,y:l.sh*.5-S(l.U)*l.px}}
+function p1(l,n,M){let g=(n-l.sw/2)/l.px,m=(l.sh*.5-M)/l.px,S=l.c.map((A,P)=>A+l.R[P]*g+l.U[P]*m),t=-S[1]/l.F[1];return{x:S[0]+l.F[0]*t,z:S[2]+l.F[2]*t}}var O1=`#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`,Z1=`#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 uRes; uniform vec3 uC, uR, uU, uF, uSun, uDad; uniform sampler2D uAtlas, uMask;
+uniform float uPx, uTime, uSnow, uLeaf, uNight, uTop, uForm, uMelt, uDapple, uDoor, uLine, uDadA, uKid, uPole;
+float h(vec2 p){ p = fract(p*vec2(127.1,311.7)); p += dot(p, p+34.5); return fract(p.x*p.y); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+1.), f.x), f.y); }
+float fbm(vec2 p){ float v = 0., a = .5; for(int i=0;i<4;i++){ v += a*n(p); p = mat2(.8,.6,-.6,.8)*p*2.05+3.1; a *= .5; } return v/.94; }
+const int N = 13;
+const vec3 LO[N] = vec3[N](vec3(-17.,0.,13.6), vec3(2.4,0.,13.6), vec3(-17.,0.,-9.), vec3(-17.5,6.3,13.2), vec3(3.1,6.3,13.2), vec3(-17.5,4.5,-9.3), vec3(-3.1,6.2,13.3), vec3(-2.4,\
+0.,13.5), vec3(-3.1,0.,13.3), vec3(2.4,0.,13.3), vec3(-3.9,7.3,12.3), vec3(-3.3,7.7,12.9), vec3(-2.5,8.1,13.4));
+const vec3 HI[N] = vec3[N](vec3(-2.4,6.4,14.6), vec3(40.,6.4,14.6), vec3(-16.,4.6,13.6), vec3(-3.1,6.75,15.), vec3(40.,6.75,15.), vec3(-15.5,4.95,13.2), vec3(3.1,7.3,14.9), vec3(2.\
+4,.32,14.7), vec3(-2.4,6.2,14.9), vec3(3.1,6.2,14.9), vec3(3.9,7.7,15.9), vec3(3.3,8.1,15.3), vec3(2.5,8.5,14.8));
+bool slab(vec3 ro, vec3 ird, vec3 lo, vec3 hi, out float t, out vec3 nn){
+  vec3 a = (lo-ro)*ird, b = (hi-ro)*ird, mi = min(a,b), ma = max(a,b);
+  t = max(max(mi.x,mi.y),mi.z); float f = min(min(ma.x,ma.y),ma.z);
+  nn = -sign(ird)*step(vec3(t), mi); return f > max(t, 0.); }
+// Standing figures are flat cut-outs that always face whoever is looking, sun included.
+vec4 cut(vec3 p, vec3 d, vec3 at, vec2 size, vec4 cell, float sway, float soft, out float t){
+  vec2 f = normalize(d.xz); t = dot(at.xz-p.xz, f)/dot(d.xz, f);
+  vec3 q = p + d*t; vec2 uv = vec2(dot(q.xz-at.xz, vec2(f.y,-f.x))*-1./size.x + .5, (q.y-at.y)/size.y);
+  uv.x += sin(uTime*.9+q.y*.35)*sway*uv.y;
+  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.);
+  uv.y = 1.-uv.y; return textureLod(uAtlas, cell.xy+uv*cell.zw, soft); }
+const vec4 TREE = vec4(0.,0.,.6667,1.), DAD = vec4(.6667,0.,.3333,.5), KID = vec4(.6667,.5,.3333,.5);
+const vec3 TP = vec3(-9.5,0.,7.6), KP = vec3(3.4,0.,-4.2);
+const vec2 TS = vec2(14.5), DS = vec2(7.4), KS = vec2(4.7);
+float light(vec3 p){
+  vec3 ird = 1./uSun, nn; float t, s = 1.;
+  for(int i=0;i<N;i++) if(slab(p, ird, LO[i], HI[i], t, nn)) return 0.;
+  float w = 2.4*(1.-uDoor); if(slab(p, ird, vec3(-2.4,.3,14.05), vec3(-2.4+w,6.2,14.25), t, nn) || slab(p, ird, vec3(2.4-w,.3,14.05), vec3(2.4,6.2,14.25), t, nn)) return 0.;
+  t = -dot(p.xz,uSun.xz)/dot(uSun.xz,uSun.xz); vec3 q = p+uSun*t; float pen = .025+.012*t;
+  if(t > 0.) s *= 1.-uPole*smoothstep(.15+pen,.15-pen,length(q.xz))*smoothstep(8.+pen,8.-pen,q.y);
+  float a = cut(p, uSun, TP, TS, TREE, .006, 1., t).a; if(t > 0.) { a = cut(p, uSun, TP, TS, TREE, .006, clamp(log2(1.+t*.45),0.,4.), t).a; s *= 1.-a*.94; }
+  a = cut(p, uSun, KP, KS, KID, 0., 1.2, t).a*uKid; if(t > 0.) s *= 1.-a;
+  a = cut(p, uSun, uDad, DS, DAD, 0., 1.2, t).a*uDadA; if(t > 0.) s *= 1.-a;
+  return s; }
+float path(float z){ return 4.6*sin(max(z-14.,0.)*.085); }
+void main(){
+  vec2 uv = gl_FragCoord.xy/uRes, s = (gl_FragCoord.xy-.5*uRes)/uPx;
+  vec3 ro = uC + uR*s.x + uU*s.y - uF*70., ird = 1./uF, nn, N0 = vec3(0,1,0); float T = -ro.y/uF.y, t; int id = -1;
+  for(int i=0;i<N;i++) if(slab(ro, ird, LO[i], HI[i], t, nn) && t < T){ T = t; N0 = nn; id = i; }
+  float w = 2.4*(1.-uDoor);
+  if(slab(ro, ird, vec3(-2.4,.3,14.05), vec3(-2.4+w,6.2,14.25), t, nn) && t < T){ T = t; N0 = nn; id = 20; }
+  if(slab(ro, ird, vec3(2.4-w,.3,14.05), vec3(2.4,6.2,14.25), t, nn) && t < T){ T = t; N0 = nn; id = 20; }
+  vec3 p = ro+uF*T; float grain = n(p.xz*9.+p.y*7.), big = fbm(p.xz*.42+p.y*.3), low = 1.-smoothstep(.12,.7,uSun.y);
+  vec3 sunC = mix(vec3(1.06,1.0,.90), vec3(1.18,.70,.38), low), skyC = mix(vec3(.25,.35,.56), vec3(.27,.27,.47), low);
+  vec3 al; float dif = max(dot(N0,uSun),0.), snow = 0.;
+  if(id < 0){
+    al = mix(vec3(.66,.60,.50), vec3(.56,.49,.39), big) + (grain-.5)*.05;
+    al *= 1.-.10*smoothstep(.55,.8,fbm(p.xz*1.7+4.));
+    float crack = abs(fbm(p.xz*1.15+9.)-.5); al *= 1.-.11*smoothstep(.02,.0,crack);
+    float out1 = max(smoothstep(14.6,15.2,p.z), smoothstep(-16.,-17.2,p.x)*step(-9.,p.z));
+    float road = smoothstep(1.9,1.3,abs(p.x-path(p.z))+(big-.5)*.7);
+    float furrow = smoothstep(.25,.75,abs(fract((p.x*.35+p.z*.94)*.62+big*.5)-.5)*2.);
+    vec3 field = mix(vec3(.44,.36,.27), mix(vec3(.62,.62,.32), vec3(.30,.42,.22), uLeaf), max(uLeaf, .25*(1.-uSnow))*(.35+.65*furrow));
+    al = mix(al, mix(field, vec3(.72,.63,.50), road), out1);
+    snow = uSnow*smoothstep(.34,.62, big*.75+.25*fbm(p.xz*2.3)+out1*.13-.20*road+.10*smoothstep(3.,0.,13.6-p.z)*step(p.z,13.6)-.10*(1.-out1)*smoothstep(9.,0.,length(p.xz)));
+    float ao = exp(-max(13.6-p.z,0.)*.9)*step(p.z,13.6)*step(-16.,p.x)*step(abs(p.x+40.),80.) + exp(-max(p.x+16.,0.)*.9)*step(-16.,p.x)*step(-9.,p.z)*step(p.z,13.6);
+    al *= 1.-.34*min(ao,1.);
+    // The noon line runs due north from the pole to the threshold.
+    float ln = smoothstep(.075,.03,abs(p.x))*step(.3,p.z)*step(p.z,13.2)*uLine; al *= 1.-.55*ln; snow *= 1.-ln;
+    dif = .55+.45*smoothstep(.1,.9,uSun.y);
+  } else if(id < 3){
+    float u = N0.x != 0. ? p.z : p.x, st = fbm(vec2(u*.9, p.y*.5+u*.1)), drip = fbm(vec2(u*3.1, p.y*.22));
+    al = mix(vec3(.56,.31,.21), vec3(.45,.23,.155), st) + (n(vec2(u*11.,p.y*11.))-.5)*.035;
+    al = mix(al, vec3(.68,.52,.40), .34*smoothstep(.52,.75,drip)); al = mix(al, vec3(.35,.27,.24), smoothstep(1.3+st*1.2,.1,p.y)*.75);
+    if(p.y > 6.3 || (id==2 && p.y > 4.5)) al *= .7;
+    dif = smoothstep(0.,.75,dif);
+  } else if(id < 7 || (id > 9 && id < 20)){
+    float u = N0.x != 0. || id==5 ? p.z : p.x, r = abs(fract(u*1.45)-.5)*2.;
+    al = vec3(.20,.225,.25)*(.62+.55*smoothstep(.1,.8,r)) + (grain-.5)*.03; if(id==6) al = vec3(.30,.14,.10);
+    snow = uSnow*step(.5,N0.y)*smoothstep(.1,.45,big+.25*r); dif = max(dif, .35*N0.y);
+  } else {
+    float b = abs(fract(p.x*1.25)-.5); al = vec3(.30,.115,.085)*(.85+.3*n(vec2(p.x*14.,p.y*1.2)));
+    if(id==20){ al *= .72+.28*smoothstep(.46,.42,b); vec2 k = vec2(abs(p.x)-.42, p.y-3.1); al = mix(al, vec3(.72,.55,.28), smoothstep(.2,.15,length(k))*(1.-uDoor)); }
+    if(id==7) al = vec3(.55,.53,.50); dif = smoothstep(0.,.75,dif);
+  }
+  al = mix(al, vec3(.80,.84,.90), snow);
+  float L = dif > .001 ? light(p+N0*.02) : 0.;
+  // In the overhead view, letters are shadows with nothing standing over them.
+  vec2 q = s*.22; vec2 warp = (vec2(fbm(q*3.+uTime*.05), fbm(q*3.+7.-uTime*.05))-.5)*(.004+.5*uMelt);
+  vec2 mu = uv+warp*vec2(uRes.y/uRes.x,1.); mu.y = 1.-mu.y;
+  float ink = textureLod(uMask, mu, 1.2+3.*uMelt).r*uForm*(1.-.8*uMelt);
+  if(uDapple > 0.){ vec2 v = (uv-.5)*vec2(uRes.x/uRes.y,1.); float wd = sin(uTime*.5)*.012, asp = uRes.x/uRes.y*.5;
+    vec2 a1 = (v-vec2(-asp,.5))*mat2(.8,.6,-.6,.8)*.62+vec2(.52+wd,.34), a2 = (v-vec2(asp,-.5))*mat2(.5,-.86,.86,.5)*.62+vec2(.48-wd,.36);
+    float d1 = textureLod(uAtlas, TREE.xy+clamp(a1,0.,1.)*TREE.zw, 2.6).a, d2 = textureLod(uAtlas, TREE.xy+clamp(a2,0.,1.)*TREE.zw, 2.6).a;
+    L *= 1.-uDapple*.86*max(d1,d2)*(1.-.75*smoothstep(.0,.3,ink)); }
+  L *= 1.-ink;
+  vec3 c = al*(skyC*(1.05+.25*N0.y) + sunC*.98*dif*L);
+  c += al*vec3(.10,.055,.03)*(1.-uTop)*(1.-L)*step(float(id),.5)*smoothstep(7.,0.,13.6-p.z);
+  if(id >= 0) c += al*vec3(.30,.24,.17)*smoothstep(.5,1.,uSun.y)*(1.-dif)*(1.-snow)*exp(-p.y*.16);
+  float far = smoothstep(17.,46.,p.z)*step(float(id),-.5); vec3 haze = mix(mix(vec3(.74,.80,.82),vec3(.86,.88,.90),uSnow), vec3(.95,.72,.52), low);
+  c = mix(c, haze, far*.92);
+  float tt; vec4 k; vec3 tint = skyC*1.15+sunC*(.35+.5*smoothstep(.1,.8,uSun.y));
+  k = cut(ro, uF, uDad, DS, DAD, 0., .6, tt); if(tt < T) c = mix(c, mix(k.rgb/max(k.a,.01)*tint, haze, far*.7), k.a*uDadA);
+  k = cut(ro, uF, TP, TS, TREE, .006, .5, tt); if(tt < T+1.) c = mix(c, k.rgb/max(k.a,.01)*tint, k.a);
+  t = -dot(ro.xz,uF.xz)/dot(uF.xz,uF.xz); vec3 pq = ro+uF*t; float px = 1./uPx;
+  float cov = smoothstep(.17+px,.17-px,abs(dot(pq.xz, uR.xz)))*step(0.,pq.y)*smoothstep(8.+px,8.-px,pq.y)*uPole;
+  if(t < T){ float side = dot(pq.xz,uR.xz)/.17, lit = .5+.5*dot(normalize(uSun.xz), normalize(uR.xz*side - uF.xz)); float joint = smoothstep(.06,.02,abs(fract(pq.y*.62)-.5)*1.6);
+    c = mix(c, vec3(.74,.68,.36)*(1.-.45*joint)*(skyC*.9+sunC*lit*1.0), cov); }
+  k = cut(ro, uF, KP, KS, KID, 0., .6, tt); if(tt < T+1.) c = mix(c, k.rgb/max(k.a,.01)*tint, k.a*uKid);
+  if(uSnow > .3){ float f = 0.; for(int i=0;i<3;i++){ float z = 1.+float(i)*.6; vec2 g = s*z*.9+vec2(sin(uTime*.5+float(i))*.5, uTime*(1.1+.3*z)); vec2 e = fract(g)-.5; float r = h\
+(floor(g)+float(i)*17.); f += step(.80,r)*smoothstep(.09/z+.03,.02,length(e+(r-.9)*3.)); } c += f*.5*(uSnow-.3)*vec3(.9,.95,1.); }
+  c = mix(c, c*vec3(.16,.22,.42)+vec3(.004,.010,.028), uNight);
+  c = clamp(c,0.,1.); c = mix(c, c*c*(3.-2.*c), .42); c *= 1.-.30*pow(length((uv-.5)*vec2(1.,.92))*1.32, 2.6);
+  o = vec4(c+(h(gl_FragCoord.xy+fract(uTime)*71.)-.5)*.018, 1.);
+}`;function I1(l,n,M){let m=M;l.clearRect(0,0,1536,1024),l.lineCap="round";let S=[],t=(p,y,b,s,z,L)=>{let N=p+Math.cos(b)*s*.5+(m()-.5)*s*.22,D=y+Math.sin(b)*s*.5,k=p+Math.cos(b)*s,
+O=y+Math.sin(b)*s;for(let[f,x,R]of[[0,"#33251f",1],[-z*.16,"#6d5647",.5]])l.strokeStyle=x,l.lineWidth=z*R,l.beginPath(),l.moveTo(p+f,y),l.quadraticCurveTo(N+f,D,k+f,O),l.stroke();if(n.
+uSnow>.3&&z<34&&Math.abs(Math.cos(b))>.3&&(l.strokeStyle="#eef3f8",l.lineWidth=Math.max(2,z*.5),l.beginPath(),l.moveTo(p,y-z*.45),l.quadraticCurveTo(N,D-z*.45,k,O-z*.4),l.stroke()),
+L<5&&S.push([k,O,L]),!L)return;let _=L>4?3:2+(m()>.62?1:0);for(let f=0;f<_;f++)t(k,O,b+(f-(_-1)/2)*(.62+m()*.3)+(m()-.5)*.24-Math.cos(b)*-.07,s*(.68+m()*.14),z*.62,L-1)};l.save(),l.
+beginPath(),l.rect(6,6,1012,1024),l.clip(),t(500,1030,-1.54,188,54,6);let A=(p,y,b,s,z)=>{l.fillStyle=z,l.beginPath(),l.ellipse(p,y,b,b*.55,s,0,7),l.fill()};if(n.uLeaf>.02){let p=[
+"#2d4a26","#3d6130","#54783a","#7f9c49","#a9b95c"];for(let y=0;y<3;y++)for(let[b,s]of S)for(let z=0;z<6;z++){let L=m()*7,N=Math.sqrt(m())*62,D=s+Math.sin(L)*N*.8-y*9;m()>n.uLeaf||A(
+b+Math.cos(L)*N,D,7+m()*8,m()*3,p[Math.min(4,Math.max(0,y+(D<400?1:0)+(m()>.6?1:0)))])}}if(n.uBloom>.02)for(let[p,y]of S)for(let b=0;b<8;b++){let s=m()*7,z=m()*44;m()>n.uBloom||A(p+
+Math.cos(s)*z,y+Math.sin(s)*z,6+m()*6,m()*3,["#f6e3e0","#eec3c0","#fff6f0","#d99b9d"][Math.floor(m()*4)])}l.restore();let P=(p,y,...b)=>{let s=l.createLinearGradient(p,0,y,0);return b.
+forEach((z,L)=>s.addColorStop(L/(b.length-1),z)),s},w=(p,y)=>{l.fillStyle=p,l.fill(new Path2D(y))};l.save(),l.translate(1024,0),w("#241d1b","M206 486h40v20h-48zM262 486h40l8 20h-48\
+z"),w(P(170,344,"#5d6f86","#3c4c62","#1c2534"),"M212 176C190 210 176 330 166 484Q256 510 346 484C338 330 322 210 300 176Z"),w("#141b28","M256 300Q262 400 270 498L252 499Q254 400 25\
+6 300Z"),w(P(140,372,"#6a7d95","#3b4a60","#1b2433"),"M214 172Q166 210 150 330Q164 346 184 338Q196 260 226 220ZM298 172Q346 210 362 330Q348 346 328 338Q316 260 286 220Z"),w("#8c3a28",
+"M190 292Q256 312 322 292L324 312Q256 332 188 312Z"),w(P(286,400,"#c4a673","#8d6c42","#5b4227"),"M282 188Q352 160 382 204Q392 262 344 276Q292 272 282 188Z"),w("#b98f6c","M232 118h4\
+8v54h-48z"),w(P(120,392,"#e2c98f","#b89556","#6f542d"),"M256 44Q300 92 398 140Q256 178 114 140Q212 92 256 44Z"),l.strokeStyle="#6f542d66",l.lineWidth=3;for(let p=-5;p<=5;p++)l.beginPath(),
+l.moveTo(256,48),l.quadraticCurveTo(256+p*9,96,256+p*26,150-Math.abs(p)),l.stroke();l.translate(0,512),w("#2b2220","M204 478h38v28h-46zM268 478h38l8 28h-46z"),w(P(200,320,"#5b6b5f",
+"#3b4840","#222b27"),"M202 380h108l4 108h-46l-10-62l-12 62h-48z"),w(P(160,350,"#d9654a","#b23c2a","#6c1f18"),"M214 226C184 262 176 330 172 408Q256 432 340 408C336 330 328 262 298 2\
+26Z"),w(P(136,376,"#dd6b50","#aa3727","#611b15"),"M218 224Q168 250 146 344Q160 364 184 354Q202 292 234 262ZM294 224Q344 250 366 344Q352 364 328 354Q310 292 278 262Z"),w("#3a2a26","\
+M182 338Q256 356 330 338L332 354Q256 372 180 354Z"),w("#c99a78","M236 196h40v36h-40z"),l.fillStyle="#1e1917";for(let[p,y,b]of[[256,150,60],[214,92,21],[298,92,21]])l.beginPath(),l.
+arc(p,y,b,0,7),l.fill();l.strokeStyle="#d9654a",l.lineWidth=8;for(let p of[218,294])l.beginPath(),l.moveTo(p-13,108),l.lineTo(p+13,108),l.stroke();l.fillStyle="#4a3d38",l.beginPath(),
+l.ellipse(236,126,22,13,-.6,0,7),l.fill(),l.restore()}function f1(l){let n=document.createElement("canvas"),M=document.createElement("canvas"),g=document.createElement("canvas");g.
+width=1536,g.height=1024;let m=M.getContext("2d"),S=g.getContext("2d"),t=n.getContext("webgl2",{alpha:!1,antialias:!1,preserveDrawingBuffer:!0}),A={canvas:n,mask:M,pen:m,atlas:g,live:!1,
+render(){}},P="";if(A.dress=f=>{let x=[f.uSnow>.3?1:0,Math.round(f.uLeaf*6),Math.round(f.uBloom*6)].join();return x===P?!1:(P=x,I1(S,f,l(41)),!0)},!t)return A;let w=t.createProgram();
+for(let[f,x]of[[t.VERTEX_SHADER,O1],[t.FRAGMENT_SHADER,Z1]]){let R=t.createShader(f);if(t.shaderSource(R,x),t.compileShader(R),!t.getShaderParameter(R,t.COMPILE_STATUS))return console.
+warn("小院改用平面画面",t.getShaderInfoLog(R)),A;t.attachShader(w,R)}if(t.linkProgram(w),!t.getProgramParameter(w,t.LINK_STATUS))return A;t.useProgram(w),t.bindBuffer(t.ARRAY_BUFFER,
+t.createBuffer()),t.bufferData(t.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),t.STATIC_DRAW);let p=t.getAttribLocation(w,"a");t.enableVertexAttribArray(p),t.vertexAttribPointer(
+p,2,t.FLOAT,!1,0,0),t.pixelStorei(t.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!0);let y=f=>{t.activeTexture(t.TEXTURE0+f),t.bindTexture(t.TEXTURE_2D,t.createTexture());for(let[x,R]of[[t.TEXTURE_WRAP_S,
+t.CLAMP_TO_EDGE],[t.TEXTURE_WRAP_T,t.CLAMP_TO_EDGE],[t.TEXTURE_MIN_FILTER,t.LINEAR_MIPMAP_LINEAR],[t.TEXTURE_MAG_FILTER,t.LINEAR]])t.texParameteri(t.TEXTURE_2D,x,R)};y(0),y(1);let b=(f,x)=>{
+t.activeTexture(t.TEXTURE0+f),t.texImage2D(t.TEXTURE_2D,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,x),t.generateMipmap(t.TEXTURE_2D)},s={},z=f=>s[f]??(s[f]=t.getUniformLocation(w,f));t.uniform1i(
+z("uAtlas"),0),t.uniform1i(z("uMask"),1),n.addEventListener("webglcontextlost",f=>{f.preventDefault(),A.live=!1}),A.live=!0;let L=1,N=1,D=0,k=0,O=0,_=()=>{let f=performance.now(),x=f-
+D;D=f,!(x>1e3)&&(x>55?(O=0,++k>=4&&L>.22&&(k=0,N=L,L=Math.max(.22,L*.6))):(k=0,x<24&&L<1&&++O>240&&(O=0,L=Math.min(1,N,L/.6),N=1)))};return A.render=(f,x,R)=>{_();let{sw:j,sh:$}=x,
+H=Math.min(R,2,Math.sqrt(32e5/(j*$)))*L,K=Math.round(j*H),B=Math.round($*H);(n.width!==K||n.height!==B)&&(n.width=K,n.height=B,t.viewport(0,0,K,B)),A.dress(f)&&b(0,g),b(1,M),t.uniform2f(
+z("uRes"),K,B),t.uniform1f(z("uPx"),x.px*H);for(let[U,W]of[["uC",x.c],["uR",x.R],["uU",x.U],["uF",x.F],["uSun",V(f.day,f.dec)],["uDad",[f.dadX,0,f.dadZ]]])t.uniform3f(z(U),...W);t.
+uniform1f(z("uTop"),f.top);for(let U of["uTime","uSnow","uLeaf","uNight","uForm","uMelt","uDapple","uDoor","uLine","uDadA","uKid","uPole"])t.uniform1f(z(U),f[U]||0);t.drawArrays(t.
+TRIANGLES,0,3)},A}function a1(l){let n=new Path2D,M=[];for(let[g,m,S]of l){let t=new Path2D;t.addPath(new Path2D(g),new DOMMatrix(m)),S?M.push(t):n.addPath(t)}return{shape:n,holes:M}}function u1(l,n,M,g,m,S,{
+reveal:t=1,blur:A=0,glow:P=S,dx:w=0,dy:p=0}={}){if(!(t<=0)){l.save(),l.translate(M+w,g+p),l.scale(m/100,m/100),l.translate(-50,-50),t<1&&(l.beginPath(),l.rect(-9,-9,118,118*t),l.clip()),
+A&&(l.shadowColor=P,l.shadowBlur=A),l.fillStyle=S,l.fill(n.shape);for(let y of n.holes)l.fill(y,"evenodd");l.restore()}}var t1={oracle:[["m 87.05,1032.37 c -4.47,-9.8 -4.33,-14.91 0.8,-29.15 2.3,-6.4 4.27,-17.51 4.36,-24.71 0.29,-21.9 -1.96,-21.03 65.79,-25.62 16.16,-1.1 34.36,-1.18 40.46,-0.19 12.0\
+7,1.96 20.08,9.97 17.03,17.01 -1.64,3.79 -2.95,19.46 -3.81,45.52 -0.34,10.13 -15.97,14.33 -68.7,18.45 -17.69,1.38 -36.73,3.37 -42.31,4.42 -9.01,1.69 -10.55,1.05 -13.63,-5.72 z m 60\
+.48,-14.94 c 15.19,-2.58 31.88,-5.34 37.09,-6.14 11,-1.68 13.16,-6.93 11.78,-28.59 l -0.91,-14.31 -23.26,1.1 c -42.77,2.02 -55.2,2.62 -59.9,2.91 -3.75,0.23 -5,5.03 -6.31,24.2 -0.9,\
+13.15 -1.01,24.93 -0.24,26.17 0.77,1.25 4.26,1.61 7.76,0.81 3.5,-0.81 18.79,-3.57 33.98,-6.15 z m -18.31,-16.03 c -10.66,-4.09 -8.66,-8.93 5.47,-13.19 16.95,-5.11 31.65,-4.61 38.99\
+,1.33 5.97,4.84 6.08,5.5 1.53,9.28 -6.16,5.11 -35.16,6.74 -45.98,2.59 z M 118.63,924.47 c -7.1,-2.22 -14.15,-5.28 -15.66,-6.79 -5.07,-5.07 5.03,-10.83 22.64,-12.9 9.49,-1.12 17.71,\
+-2.48 18.27,-3.04 0.56,-0.56 -3.91,-9.96 -9.92,-20.9 -10.66,-19.4 -10.94,-20.67 -11.32,-51.95 -0.22,-17.63 -1.31,-34.92 -2.42,-38.42 -1.78,-5.59 -1.07,-6.25 5.88,-5.51 5.13,0.55 8.\
+78,3.18 10.37,7.49 5.27,14.24 11.91,26.31 13.56,24.65 0.96,-0.96 2.42,-12.8 3.25,-26.32 0.83,-13.52 2.82,-24.74 4.42,-24.93 3.79,-0.46 12.76,17.48 12.94,25.89 0.12,5.74 5.94,9.99 5\
+.96,4.36 0.02,-4.14 21.07,-26.89 24.89,-26.89 13.58,0 5.13,21.72 -17.52,45.05 l -18.33,18.88 0.21,33.44 0.21,33.44 13.26,0.1 c 8.59,0.06 15.56,2.02 19.8,5.55 10.78,8.99 8.03,11.79 \
+-11.63,11.83 -15.49,0.03 -33.52,3.36 -51.6,9.52 -2.4,0.82 -10.17,-0.33 -17.27,-2.56 z m 34.72,-68.97 c 0,-9.06 -1.5,-13.15 -5.81,-15.84 -5.46,-3.41 -5.81,-2.9 -5.81,8.21 0,13.08 4.\
+58,24.2 8.87,21.55 1.52,-0.94 2.76,-7.2 2.76,-13.92 z",[.36626,0,0,.36626,-4.93877,-280.49777]]],seal:[["m 208.2,1019.49 c -1.7,-10.1 -2.81,-22.28 -2.46,-27.09 0.64,-8.69 -4.59,-30\
+.43 -8.37,-34.81 -1.1,-1.27 -8.36,-0.29 -16.27,2.2 -14,4.4 -14.49,4.38 -24.66,-1.3 -17.38,-9.71 -35.48,-23.94 -35.48,-27.89 0,-5.4 7.23,-4.59 13.8,1.53 14.23,13.26 41.64,21.11 51.8\
+,14.83 3.63,-2.24 4.24,-17.46 0.7,-17.46 -1.32,0 -8.97,-5.35 -17,-11.89 -8.03,-6.54 -16.46,-11.89 -18.74,-11.89 -2.28,0 -4.14,-1.19 -4.14,-2.64 0,-1.45 -2.09,-2.64 -4.65,-2.64 -5.2\
+6,0 -12.35,-9.55 -8.75,-11.78 6.39,-3.95 40.82,14.83 56.36,30.74 9.1,9.31 11.48,9.35 13.77,0.22 1.61,-6.42 0.07,-8.81 -13.59,-21.1 -8.47,-7.62 -16.85,-13.88 -18.61,-13.9 -4.82,-0.0\
+7 -9.01,-9.23 -5.71,-12.52 1.86,-1.86 0.16,-3.61 -5.41,-5.55 -4.89,-1.7 -8.13,-1.84 -8.13,-0.33 0,3.47 -11.57,3.14 -19.69,-0.56 -13.48,-6.14 -7.72,-8.73 17.05,-7.68 13.53,0.57 22.3\
+,-4.3 19.74,-10.96 -0.93,-2.42 -5.06,-5.13 -9.18,-6.04 -9.54,-2.09 -17.54,-9.03 -21.03,-18.23 -3.22,-8.47 -3.7,-40.32 -0.64,-42.22 5.06,-3.13 8.7,3.76 9.31,17.59 0.36,8.17 1.5,15.7\
+ 2.54,16.74 1.04,1.04 1.89,4.05 1.89,6.69 0,4.28 11.61,10.02 14.48,7.15 0.56,-0.56 1.52,-13.62 2.13,-29.01 1.19,-29.88 2.45,-34.65 8.57,-32.3 2.96,1.13 3.88,6.45 3.88,22.35 l 0,20.\
+86 8.72,0 c 12.62,0 15.06,-3.94 15.06,-24.31 0,-16.21 0.52,-17.97 5.28,-17.97 4.49,0 5.34,1.89 5.67,12.55 1.01,33.02 -2.41,39.64 -21.03,40.7 -6.27,0.36 -12.04,1.69 -12.83,2.96 -0.7\
+9,1.27 -1.62,8.18 -1.86,15.34 -0.52,15.72 -0.25,15.85 31.03,15.27 23.35,-0.44 29.49,1.57 26.75,8.73 -1.23,3.19 -5.94,3.77 -24.53,3.02 -24.82,-1.01 -40.19,0.68 -40.19,4.43 0,1.29 2.\
+45,3.12 5.45,4.08 3,0.95 12.51,8.64 21.14,17.08 13.91,13.62 15.69,16.53 15.69,25.79 0,5.74 -1.87,14.18 -4.15,18.75 -2.28,4.57 -3.5,10.4 -2.7,12.96 2.92,9.38 12.24,81.16 10.97,84.46\
+ -0.72,1.88 -3.02,3.42 -5.12,3.42 -2.65,0 -4.75,-5.57 -6.9,-18.35 z m -90.75,-30.97 c -0.97,-0.97 -1.76,-3.35 -1.76,-5.28 0,-5.11 66.76,-5.09 71,0.02 1.62,1.95 2.16,4.33 1.2,5.29 -\
+2.28,2.28 -68.16,2.26 -70.44,-0.02 z M 71.18,918.54 c -5.45,-5.57 -8.61,-11.91 -9.57,-19.16 -1.87,-14.13 -0.01,-78.23 2.44,-84.03 1.04,-2.47 6.12,-5.89 11.28,-7.59 10.08,-3.33 34.2\
+6,-1.67 38.58,2.64 6.55,6.55 9.69,78.07 4.16,94.83 -3.72,11.28 -7.36,15.37 -16.88,18.99 -12.65,4.81 -21.36,3.16 -30,-5.67 z m 34.52,-13.93 c 3.59,-4.23 4.51,-9.44 4.02,-22.67 l -0.\
+64,-17.18 -19.16,-0.53 c -20.55,-0.57 -19.94,-1.04 -19.35,15.06 0.76,20.6 3.27,29.4 9.05,31.62 8.13,3.13 20.65,0.1 26.08,-6.3 z m -1.99,-50.02 c 4.02,-2.94 4.59,-5.73 3.21,-15.8 -2\
+.98,-21.74 -8.24,-25.92 -25.2,-20.01 -8.79,3.07 -10.65,7.01 -11.67,24.75 -0.55,9.68 0.01,10.61 7.33,12.24 13.19,2.93 21.2,2.57 26.33,-1.18 z",[.36904,0,0,.36904,-5.35533,-283.00378]]]};var h={open1:"冬至，一年里影子最长的一天。",open2:"父亲要出远门。他在院子里立了一根竹竿。",open3:"“等影子最短的那天，我就回来。”",
+day:"孩子不认得日子，只认得影子。拖动影子，陪他过完这一天。",dusk:"影子从西走到东，一天就过去了。",first:"正午，影子一直伸到门槛前。孩子在影尖上刻下第一道线。",
+carve:"日子一天天过去。影子碰到地上的线，就是正午。这时点一下，刻一道。",li:"立春。影子短了一点，雪化了。",chun:"春分。影子又短了，杏花开了。",
+xia:"立夏。影子缩到了孩子脚边，父亲还没有回来。",zhi:"夏至。太阳升到最高，这是最短的影子。刻下最后一道。",knock:"门响了。",home:"父\
+亲说：“影子没有骗你，我也没有。”",zhou:"《周礼》说：“日至之景，尺有五寸。”八尺的竿，夏至的影子只有一尺五寸。",oracle:"三千年前的“\
+时”：上面是“之”，画着一只向前走的脚；下面是太阳。",honest:"“之”在这里是用来标读音的。说它是太阳在走路，只是我们的联想。",
+seal:"小篆把“日”移到左边，右边写成“寺”。《说文解字》说：“时，四时也。”四时，就是春夏秋冬。",now:"今天的“时”省去了“寺”的上半边，留下“日”和“寸”。它刚好像在\
+说：一寸一寸，量太阳的影子。",write:"先写左边的“日”，再写右边的“寸”。",done:"时，影子走过的路。",time:"时间：看不见它走，却看得见影子在走。",
+hour:"小时：古人把一天分成十二个时辰。一小时只有半个时辰，所以叫“小”时。",ontime:"准时：影子到了线上，人也到了门口。",end1:"“光阴\
+”两个字，光是太阳，阴是影子。",end2:"唐代王贞白写过：“一寸光阴一寸金。”他说的那一寸，也许就是影子走过的一寸。",dragHint:"拖动影子\
+，从西走到东",tapHint:"影子碰到线时，点一下",early:"再等等，影子还没碰到线",late:"影子走过去了，等明天正午",playHint:"拖动影子，院子里的时间听你的",
+push:"推动影子",cut:"刻一道"},C1=[[-23.4,"冬至"],[-16.3,"立春"],[0,"春分"],[16.3,"立夏"],[23.4,"夏至"]],d1="等影子变短",h1="父亲说，影子最短的那天，他就回来。",
+M1="父子的故事是虚构的。影子按北纬三十四度的太阳计算，古文字为公版摹本。",b1=[["sOpen","离家"],["sDay","一天"],["sSeasons","四时"],["sHome",
+"归来"],["sGlyph","成字"],["sWrite","写字"],["sWords","词意"],["sFinale","光阴"]],g1={id:"shi_time",glyph:"时",pinyin:"shí",title:d1,subtitle:h1,tag:"汉字互动故事",
+meta:"规范笔顺描红 · 建议开启声音",note:M1,output:"hanzi/hanzi_shi_time.html",theme:{bg:"#1a1f33",paper:"#fbf3e4",accent:"#e0b27a",accentHi:"#fbf3e4",cinnabar:"#e0603f",
+ink:"#1f2233"},scenes:b1.map(([l,n])=>({id:l,label:n})),writing:{scene:"sWrite",board:"xuan",strokeNames:["竖","横折","横","横","横","竖钩","点"],introCaption:h.write,doneCaption:h.
+done},texts:[...Object.values(h),...C1.map(l=>l[1]),d1,h1,M1,"汉字互动故事","规范笔顺描红 · 建议开启声音",...b1.map(l=>l[1])],css:`
+#intro{background:none;text-shadow:none}#intro canvas{display:none}
+#intro .tag{color:#e0b27a}#intro .pinyin{color:#fbf3e4;font-style:normal;letter-spacing:.2em}#intro .mean{color:#fbf3e4;font-weight:400;letter-spacing:.16em}
+.introBottom .sub{color:#e8dcc8}.introBottom .meta,body #note{color:#cdbfa9}
+body.started:not(.writing)::before{display:none}
+body:not(.writing) #caption{background:none}#caption #capTitle{display:none}
+#caption #capText,body.autoplay #caption:not(:has(.haqi-sub-trans)) #capText{color:#fffaf0;font-size:clamp(18px,min(2vw,3.1vh),27px);letter-spacing:.12em;line-height:1.75;text-shad\
+ow:0 0 2px #1a1f33,0 0 5px #1a1f33,0 0 16px #1a1f33,0 0 34px #1a1f33}
+.haqi-sub-trans{color:#efe6d6;text-shadow:0 0 6px #1a1f33}
+body.writing #caption{background:#1a1f33cc;border:0;border-radius:0}
+.startRow #start,#caption #action{color:#fffaf0;background:#1a1f3355;border:1px solid #fbf3e499;border-radius:99px;box-shadow:none;font-weight:400;padding:10px 34px;letter-spacing:\
+.3em}
+.startRow #start:hover,#caption #action:hover{filter:none;background:#e0b27a44}
+#playMode,#controls :is(button,summary){background:none;border:1px solid transparent;color:#fbf3e4;border-radius:0}
+.startRow #playMode{border-color:#fbf3e455}#playMode option{color:#1f2233;background:#fbf3e4}
+#controls button:hover,#controls button[aria-pressed=true]{border-color:#fbf3e488}
+#progress li,#progress li.on,#progress li:hover,#brand{color:#fbf3e4;text-shadow:0 0 3px #1a1f33,0 0 8px #1a1f33}#progress li{opacity:.7}#progress li.on{opacity:1}
+#progress::before{background:#fbf3e4;opacity:.2}#progress li::before,#progress li.done::before{background:#fbf3e4;width:5px;height:5px;margin-left:-2.5px;top:5px}
+#progress li.on::before{background:#e0603f;box-shadow:none;transform:scale(1.5)}
+#hint{background:none;border:0;color:#fffaf0;text-shadow:0 0 10px #1a1f33,0 0 3px #1a1f33}#hint span{letter-spacing:.2em}`},S1={day:-.5,dec:-23.4,uSnow:1,uLeaf:0,uBloom:0},_1={dec:0,
+uSnow:0,uLeaf:0,uBloom:1},q={dec:23.4,uSnow:0,uLeaf:1,uBloom:0},w1={...S1,uNight:0,top:0,zoom:1,uForm:0,uMelt:0,uDapple:0,uDoor:0,uLine:0,uDadA:0,uKid:1,uPole:1,dadX:0,dadZ:5,marks:0,
+cut:0,shape:null},Y=[S1,{dec:-16.3,uSnow:.28,uLeaf:0,uBloom:0},_1,{dec:16.3,uSnow:0,uLeaf:.75,uBloom:0},q],v1=[220,246.94,293.66,329.63,392,440],K1=(l,n=0,M=1)=>Math.max(n,Math.min(
+M,l)),c1=(l,n,M)=>l+(n-l)*M,I=l=>{let n=K1(l);return n*n*(3-2*n)},y1='"Kaiti SC","STKaiti","KaiTi","BiauKai",serif',B1=l=>4.6*Math.sin(Math.max(l-14,0)*.085),U1=l=>()=>{l=l+1831565813|
+0;let n=Math.imul(l^l>>>15,1|l);return n=n+Math.imul(n^n>>>7,61|n)^n,((n^n>>>14)>>>0)/4294967296};function L1(l,n){let{drawMmahGlyph:M,prepareMedians:g}=l,m=n.strokes||[],S=m.length>
+0,t=S?m.map(e=>new Path2D(e)):[],A=S?g(n.medians).denseMmah:[],P=m.map(()=>1),w=S?{oracle:a1(t1.oracle),seal:a1(t1.seal)}:{},p=null,y=()=>({...w1,finger:null,want:null,tapped:!1,words:!1,
+word:null,wordA:0,play:!1,begun:!1}),b=e=>m1(e.state,e.camera.sw,e.camera.sh),s=(e,c,o,a,C=I)=>{let i=e.state,u={};for(let d in a)u[d]=i[d];return e.tween(e.flags.reduceMotion?Math.
+min(o,600):o,d=>{for(let r in a)i[r]=c1(u[r],a[r],d)},c,C)},z=async(e,c,o,a,C=600)=>{await e.caption(o,a,c,C),await e.captionDone(c)},L=(e,c,o,a)=>{if(e.flags.AUTO){a();return}e.mode(
+"interact"),e.hint(o),e.action(c,a)},N=e=>{e.action(null),e.hint(null),e.mode(null),e.state.finger=null,e.state.want=null},D=(e,c)=>{let o=e.state;return Object.assign(o,w1,{finger:null,
+want:null,tapped:!1,play:!1,begun:!0},c),o},k=async(e,c,o,a=2600)=>{let C=e.state;C.shape&&C.uForm>.02&&await s(e,c,a*.42,{uMelt:1,uForm:.1}),C.shape=o,C.uMelt=1,C.uForm=.1,e.sound.
+wind(a/1e3,.03,700),await s(e,c,a*.58,{uMelt:0,uForm:1})},O=(e,c)=>{let o=b(e),a=p1(o,c.x,c.y);if(Math.hypot(a.x,a.z)<.8)return null;let C=Math.atan2(a.x,a.z),i=-1,u=1;for(let d=0;d<
+18;d++){let r=(i+u)/2,v=V(r,e.state.dec);Math.atan2(-v[0],-v[2])<C?i=r:u=r}return a.z<0&&Math.abs(C)>2.2?null:(i+u)/2},_=(e,c)=>{let o=e.state;if(c.type==="down"||c.type==="move"&&
+o.finger){if(!c.screen)return;o.finger={...c.screen};let a=O(e,c.screen);a!==null&&(o.want=a)}else(c.type==="up"||c.type==="cancel")&&(o.finger=null)},f=(e,c)=>{c.type==="down"&&(e.
+state.tapped=!0)},x=e=>{e.sound.wind(.35,.09,2600),e.sound.pluck(v1[e.state.marks],.1,2.6)};async function R(e,c,o){let a=e.state;for(a.tapped=!1;;){let C=await e.frame(c)??50,i=a.
+day;if(a.day+=C/(3300*e.flags.FAST)*(Math.abs(a.day)<.3?.55:1),a.uNight=I((Math.abs(a.day)-.72)/.28)*.85,a.day>1&&(a.day=-1,a.tapped=!1,o.auto||e.hint(h.tapHint)),o.auto&&i<0&&a.day>=
+0&&(a.tapped=!0,a.day=0),!!a.tapped){if(a.tapped=!1,Math.abs(a.day)<.17)break;e.hint(a.day<0?h.early:h.late),e.sound.pluck(110,.04,.8)}}await s(e,c,260,{day:0,uNight:0}),a.marks++,
+a.cut=0,x(e),await s(e,c,700,{cut:1})}let j=async(e,c,o)=>{let a=e.state;for(let C=0;C<2;C++){await s(e,c,850,{day:1,uNight:.85},r=>r*r),a.day=-1;let i=Y[o],u=Y[o-1],d=(C+1)/2;for(let r of[
+"dec","uSnow","uLeaf","uBloom"])a[r]=c1(u[r],i[r],d);C||await s(e,c,850,{day:0,uNight:0},r=>1-(1-r)*(1-r))}},$=e=>{let{sw:c,sh:o,portrait:a}=e;return{sw:c,sh:o,tall:a,x:c*.5,y:o*(a?
+.4:.42),s:Math.min(c*.74,o*.56)}};function H(e){let c=e.state,{mask:o,pen:a}=p,C=$(e.camera),i=Math.min(1,1100/Math.max(C.sw,C.sh)),u=Math.round(C.sw*i),d=Math.round(C.sh*i);if((o.
+width!==u||o.height!==d)&&(o.width=u,o.height=d),a.setTransform(1,0,0,1,0,0),a.fillStyle="#000",a.fillRect(0,0,u,d),a.setTransform(i,0,0,i,0,0),w[c.shape])u1(a,w[c.shape],C.x,C.y,C.
+s,"#fff");else if(c.shape){let r=e.writeStage?.gl,v=c.shape==="ink"&&r,T=c.shape==="intro",E=v?e.tracer.progress:P,F=v?r.s:C.s/100,Z=v?r.cx:C.x,Q=v?r.cy:C.y;T&&(F=Math.min(C.sw*.56,
+C.sh*(C.tall?.32:.46))/100,Z=C.sw/2,Q=C.sh*(C.tall?.22:.13)+50*F,E=c.intro),a.translate(Z,Q),a.scale(F,F),a.translate(-50,-50),M(a,t,A,E,{ghostAlpha:v?.3:0,inkColor:"#fff",ghostColor:"\
+#fff"})}}function K(e,c){let o=e.state;if(!o.marks||o.top>.6)return;let a=b(e),C=G(a,0,0,0),i=G(a,1,0,0),u=G(a,0,0,1);c.save(),c.globalAlpha=(1-I(o.top/.6))*(1-o.uNight*.7),c.transform(
+i.x-C.x,i.y-C.y,-(u.x-C.x),-(u.y-C.y),C.x,C.y),c.lineCap="round",c.textAlign="left",c.textBaseline="middle",c.font=`1.02px ${y1}`;for(let d=0;d<o.marks;d++){let r=-z1(C1[d][0]),v=d===
+o.marks-1?I(o.cut):1,T=1.15*v,E=d!==3;c.lineWidth=.15,c.strokeStyle="#fff3dc99",c.beginPath(),c.moveTo(-T,r+.07),c.lineTo(T,r+.07),c.stroke(),c.strokeStyle="#7c2c1f",c.beginPath(),
+c.moveTo(-T,r),c.lineTo(T,r),c.stroke(),c.globalAlpha*=v,c.fillStyle="#7c2c1f",c.textAlign=E?"left":"right",c.fillText(C1[d][1],E?1.5:-1.5,r),c.globalAlpha=(1-I(o.top/.6))*(1-o.uNight*
+.7)}c.restore()}function B(e,c,o){let a=e.state,{sw:C,sh:i}=e.camera,u=C<i;if(document.body.classList.contains("interact")&&a.dragging){let d=b(e),r=V(a.day,a.dec),v=X/r[1],T=Math.
+hypot(r[0],r[2])*v,E=Math.min(1,10.5/T),F=G(d,-r[0]*v*E,0,-r[2]*v*E),Z=e.flags.reduceMotion?0:Math.sin(o/420)*3;c.save(),c.strokeStyle="#fffaf0",c.shadowColor="#1a1f33",c.shadowBlur=
+8,c.lineWidth=2,c.beginPath(),c.arc(F.x,F.y,17+Z,0,7),c.stroke(),c.fillStyle="#fffaf0",c.beginPath(),c.arc(F.x,F.y,4,0,7),c.fill(),c.restore()}if(a.word&&a.wordA>.01){let d=u?C*.15:
+Math.min(i*.12,C*.07),r=C*.8,v=i*(u?.56:.6);c.save(),c.textAlign="center",c.textBaseline="middle",c.font=`${d}px ${y1}`,c.shadowColor="#e9dcc4",c.shadowBlur=10,c.globalAlpha=a.wordA,
+[...a.word].forEach((T,E)=>{c.fillStyle=T==="时"?"#a5341f":"#26304f",c.fillText(T,r,v+E*d*1.18)}),c.restore()}}function U(e,c){let o=e.state,a=b(e),{sw:C,sh:i}=a,u=(...r)=>G(a,...r),
+d=(r,v)=>{c.fillStyle=r,c.beginPath(),v.forEach(T=>{let E=u(...T);c.lineTo(E.x,E.y)}),c.fill()};if(p.dress(o),c.fillStyle=o.uSnow>.5?"#dfe5ea":"#d2c2a6",c.fillRect(0,0,C,i),o.top<.5){
+d("#9c4630",[[-16,0,-9],[-16,0,13.6],[-16,4.6,13.6],[-16,4.6,-9]]),d("#ab5038",[[-16,0,13.6],[40,0,13.6],[40,6.4,13.6],[-16,6.4,13.6]]),d(o.uDoor>.5?"#d8c6a4":"#4a1f18",[[-2.4,0,13.6],
+[2.4,0,13.6],[2.4,6,13.6],[-2.4,6,13.6]]);let r=V(o.day,o.dec),v=X/r[1],T=u(0,0,0),E=u(-r[0]*v,0,Math.min(13.6,-r[2]*v)),F=u(0,X,0);c.lineCap="butt",c.lineWidth=a.px*.32,c.strokeStyle=
+"#4d5a80",c.beginPath(),c.moveTo(T.x,T.y),c.lineTo(E.x,E.y),c.stroke(),c.strokeStyle="#a99a4e",c.beginPath(),c.moveTo(T.x,T.y),c.lineTo(F.x,F.y),c.stroke();let Z=(Q,n1,l1,A1,T1)=>{
+let s1=u(Q,0,n1),r1=u(Q,l1,n1);c.globalAlpha=T1,c.drawImage(p.atlas,...A1,s1.x-l1*a.px/2,r1.y,l1*a.px,s1.y-r1.y),c.globalAlpha=1};Z(o.dadX,o.dadZ,7.4,[1024,0,512,512],o.uDadA),Z(-9.5,
+7.6,14.5,[0,0,1024,1024],1),Z(3.4,-4.2,4.7,[1024,512,512,512],o.uKid)}o.uNight&&(c.fillStyle=`rgba(14,20,48,${o.uNight*.8})`,c.fillRect(0,0,C,i)),o.uForm>.02&&(c.save(),c.globalCompositeOperation=
+"difference",c.globalAlpha=o.uForm*(1-o.uMelt)*.62,c.drawImage(p.mask,0,0,C,i),c.restore())}let W={...q,day:-.42,top:1,uDapple:1,uKid:0,uPole:0,uDadA:0,uForm:1};function x1(e){let c=e.
+state,o=e.writeStage;if(!o?.gl)return;o.boardAlpha=0;let a=e.camera.toWorld(o.gl.cx,o.gl.cy);Object.assign(e.layout.gl,{cx:a.x,cy:a.y,s:o.gl.s/e.camera.cv.k}),o.entered&&!c.words&&
+Object.assign(c,W,{shape:"ink",uMelt:0,uNight:0,marks:0})}return{...g1,seed:309,layout:{wide:{gl:{cx:1200,cy:450,s:5}},tall:{gl:{cx:1200,cy:640,s:7}},viewsWide:{intro:{x:1200,y:500,
+z:1}},viewsTall:{intro:{x:1200,y:640,z:1}}},createState(){return p||(p=S?f1(U1):null),y()},reset(e){Object.assign(e.state,y())},interactionProgress:()=>0,update(e,c){let o=e.state;
+o.want!==null&&(o.day=c1(o.day,o.want,1-Math.exp(-Math.min(c,60)/110))),o.play&&(o.uNight=I((Math.abs(o.day)-.8)/.2)*.7)},draw(e,c){if(!S)return;let o=e.state,a=e.ctx,{sw:C,sh:i,dpr:u}=e.
+camera,d=!o.begun&&!e.writeStage.entered;if(x1(e),o.uTime=20+(e.flags.reduceMotion?0:c/1e3),d&&(o.intro=[...P],!e.flags.reduceMotion&&c<e.penTiming.duration&&e.penTiming.sample(c,o.
+intro),Object.assign(o,W,{shape:"intro"})),H(e),p.live?(p.render(o,b(e),u),a.drawImage(p.canvas,0,0,C,i)):U(e,a),d){let T=a.createLinearGradient(0,i*.5,0,i);T.addColorStop(0,"#1a1f\
+3300"),T.addColorStop(.35,"#1a1f33aa"),T.addColorStop(1,"#1a1f33e6"),a.fillStyle=T,a.fillRect(0,i*.5,C,i*.5);return}K(e,a),B(e,a,c);let r=a.createLinearGradient(0,i*.72,0,i);r.addColorStop(
+0,"#1a1f3300"),r.addColorStop(1,"#1a1f33b0"),a.fillStyle=r,a.fillRect(0,i*.72,C,i*.28);let v=a.createLinearGradient(0,0,0,i*.12);v.addColorStop(0,"#1a1f3399"),v.addColorStop(1,"#1a\
+1f3300"),a.fillStyle=v,a.fillRect(0,0,C,i*.12)},scenes:[{id:"sOpen",label:"离家",async enter(e,c){let o=D(e,{day:-.62,uDadA:1,dadX:2.6,dadZ:1.6,uPole:0,uDoor:0,zoom:.8});e.sound.
+wind(8,.035,420),e.bg(s(e,c,9e3,{zoom:1,day:-.42})),await e.wait(900,c),await z(e,c,"离家",h.open1,700),e.bg(s(e,c,900,{uPole:1}).then(()=>e.sound.pluck(110,.12,1.8))),await z(e,
+c,"离家",h.open2,600),await z(e,c,"离家",h.open3,900),e.sound.bell(130.8,.05),await s(e,c,900,{uDoor:.92}),await s(e,c,3e3,{dadX:0,dadZ:15.4},C=>C);let a=o.dadZ;await e.tween(5200,
+C=>{o.dadZ=c1(a,40,C),o.dadX=B1(o.dadZ),o.uDadA=1-I((C-.7)/.3),C>.45&&(o.uDoor=.92*(1-I((C-.45)/.2)))},c,C=>C),e.sound.pluck(98,.1,1.6),await e.wait(700,c)}},{id:"sDay",label:"一天",
+onPointer:_,async enter(e,c){let o=D(e,{day:-.95}),a={auto:!1},C=o.day,i=0;for(o.dragging=!0,await e.caption("一天",h.day,c,400),L(e,h.push,h.dragHint,()=>{a.auto=!0,e.action(null)}),
+e.flags.AUTO&&await e.captionDone(c);o.day<.9;){let d=await e.frame(c)??50;a.auto&&(o.want=Math.min(.95,(o.want??o.day)+d/(3600*e.flags.FAST))),C=Math.max(C,o.day),(C+1)*3>i+1&&e.sound.
+pluck(v1[i++%6],.05,2)}N(e),o.dragging=!1,e.bg(s(e,c,2600,{uNight:.85})),await z(e,c,"一天",h.dusk),o.day=-1,e.bg(s(e,c,2600,{uLine:1})),await s(e,c,2600,{day:0,uNight:0},d=>1-(1-
+d)**2);let u=z(e,c,"一天",h.first,400);e.bg(u),await e.wait(1700,c),o.marks=1,o.cut=0,x(e),await s(e,c,800,{cut:1}),await u},async done(e){e.state.dragging=!1,D(e,{day:0,uLine:1,
+marks:1,cut:1})}},{id:"sSeasons",label:"四时",onPointer:f,async enter(e,c){let o=D(e,{day:0,uLine:1,marks:1,cut:1}),a={auto:e.flags.AUTO};o.dragging=!1,await e.caption("四时",h.
+carve,c,400),a.auto&&await e.captionDone(c);for(let[C,i]of[[1,h.li],[2,h.chun],[3,h.xia]])await j(e,c,C),L(e,h.cut,h.tapHint,()=>{a.auto=!0,e.action(null)}),a.auto&&e.action(null),
+await R(e,c,a),N(e),await z(e,c,"四时",i,400)},async done(e){D(e,{...Y[3],day:0,uLine:1,marks:4,cut:1})}},{id:"sHome",label:"归来",onPointer:f,async enter(e,c){let o=D(e,{...Y[3],
+day:0,uLine:1,marks:4,cut:1}),a={auto:e.flags.AUTO};o.dragging=!1,await j(e,c,4),await e.caption("归来",h.zhi,c,300),L(e,h.cut,h.tapHint,()=>{a.auto=!0,e.action(null)}),await R(e,
+c,a),N(e),await e.wait(1500,c);for(let C of[0,340])e.bg(e.wait(C,c).then(()=>e.sound.pluck(98,.14,.7)));await z(e,c,"归来",h.knock,300),Object.assign(o,{dadZ:16.5,dadX:.2,uDadA:1}),
+e.sound.bell(196,.06),await s(e,c,1300,{uDoor:.92}),e.bg(s(e,c,4600,{dadZ:-4.6,dadX:7.2})),await e.wait(3200,c);for(let C of[220,293.66,440])e.sound.bell(C,.035);await z(e,c,"归来",
+h.home,900),await z(e,c,"归来",h.zhou)},async done(e){D(e,{...q,day:0,uLine:1,marks:5,cut:1,uDadA:1,dadZ:-4.6,dadX:7.2,uDoor:.92})}},{id:"sGlyph",label:"成字",async enter(e,c){
+let o=D(e,{...q,day:0,uLine:1,marks:5,cut:1,uDadA:1,dadZ:-4.6,dadX:7.2,uDoor:.92});o.dragging=!1,e.sound.wind(6,.04,500),await s(e,c,4600,{top:1,uDapple:1,day:-.42}),Object.assign(
+o,{uKid:0,uPole:0,uDadA:0,marks:0}),await k(e,c,"oracle",3400),e.sound.bell(220,.05),e.speak(),await z(e,c,"成字",h.oracle,500),await z(e,c,"成字",h.honest),await k(e,c,"seal",
+3400),e.sound.bell(293.66,.05),await z(e,c,"成字",h.seal,400),await k(e,c,"now",3400),e.sound.bell(440,.04),await z(e,c,"成字",h.now,400),await e.holdGlyph(c)},async done(e){D(
+e,{...W,shape:"now"})}},{id:"sWrite",label:"写字"},{id:"sWords",label:"词意",async enter(e,c){let o=e.writeStage,a=o.glyphAlpha||0,C=D(e,{...W,words:!0,shape:"now"});C.dragging=
+!1,e.bg(e.tween(700,u=>{o.glyphAlpha=a*(1-u)},c)),e.bg(s(e,c,900,{uForm:0,uMelt:1})),Object.assign(C,{uKid:1,uPole:1}),await s(e,c,3200,{top:0,uDapple:0,day:-.9});let i=async(u,d,r=300)=>{
+C.word=u,e.bg(e.tween(900,v=>{C.wordA=v},c)),await z(e,c,"词意",d),await e.wait(r,c),await e.tween(500,v=>{C.wordA=1-v},c),C.word=null};e.sound.wind(7,.03,600),e.bg(s(e,c,6200,{day:.9},
+u=>u)),await i("时间",h.time,1200),await s(e,c,900,{uNight:.85}),Object.assign(C,Y[2],{day:-.24,uLine:1}),await s(e,c,900,{uNight:0}),e.bg(s(e,c,9e3,{day:.02},u=>u)),await i("小时",
+h.hour,600),await s(e,c,900,{uNight:.85}),Object.assign(C,q,{day:-.4,marks:5,cut:1}),await s(e,c,900,{uNight:0}),e.bg(s(e,c,2400,{day:0}).then(async()=>{e.sound.bell(293.66,.05),Object.
+assign(C,{dadZ:16.5,dadX:0,uDadA:1}),await s(e,c,800,{uDoor:.92}),await s(e,c,3e3,{dadZ:8.5})})),await i("准时",h.ontime,2200)}},{id:"sFinale",label:"光阴",onPointer:_,async enter(e,c){
+let o=D(e,{...q,words:!0,day:0,uLine:1,marks:5,cut:1,uDadA:1,dadX:7.2,dadZ:-4.6,uDoor:.92});o.dragging=!1,e.sound.wind(8,.03,500),e.bg(s(e,c,9e3,{day:.8})),await e.wait(900,c),await z(
+e,c,"光阴",h.end1,1e3);for(let a of[220,293.66,440])e.sound.bell(a,.035);await z(e,c,"光阴",h.end2,1e3),await e.wait(1200,c),o.play=!0,o.dragging=!0,e.mode("play"),e.flags.AUTO||
+e.hint(h.playHint)}}]}}return k1(W1);})();
 const STORY_DEF = storyExports.default;
 const story = typeof STORY_DEF === 'function' ? STORY_DEF(window.HanziRuntime, CHAR_DATA) : STORY_DEF;
 story.writing = {

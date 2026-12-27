@@ -19201,3 +19201,47 @@ AI 切磋||AI duel
 大地||The great earth
 地图||Map
 慢慢地||Slowly
+到 · 到了，说一声||Dao · Tell me when you get there
+到了，说一声||Tell me when you get there
+一封只有一个字的信。||A letter only one word long.
+孩子和信的故事是虚构的。“只隔着一行齿孔”是邮票上的联想，不是字的来历。古文字为公版摹本。||The story of the child and the letter is invented. “Only a row of perforations apart” is our play on the stamps, not the origin of the character. Ancient forms are public-domain tracings.
+孩子要出远门。妈妈只说了一句：“到了，说一声。”||A child is leaving on a long journey. His mother says only: “Tell me when you get there.”
+河很宽。船到了对岸，家就远了一点。||The river is wide. When the boat reaches the far bank, home is a little farther away.
+山很高。翻过去，就看不见家了。||The mountain is high. Once over it, he can no longer see home.
+沙漠很大。脚印走着走着，就被风抹平了。||The desert is vast. The wind smooths his footprints away as he walks.
+夜很长。他数着星星走，把天走亮了。||The night is long. Counting stars, he walks until it is light.
+海边亮着一盏灯。他到了，可是家里还不知道。||A lamp shines by the sea. He has arrived, but at home they do not know it yet.
+唐代的岑参在路上遇见熟人，也只来得及托一句：“马上相逢无纸笔，凭君传语报平安。”||The Tang poet Cen Shen met someone he knew on the road and had time for only one message: “We meet on horseback, with no paper or brush. Please tell them I am safe.”
+甲骨文的“至”，是一支箭落下来，扎在地上。箭到了。||In oracle-bone script, 至 is an arrow that has come down and stuck in the ground. The arrow has arrived.
+许慎却看成一只鸟。《说文解字》说，“不”是鸟飞上去不下来，“至”是鸟从高处落到地上。||Xu Shen saw a bird instead. His Shuowen Jiezi says 不 is a bird that flies up and does not come down, and 至 is a bird coming down from on high to the ground.
+金文的“到”，在落地的箭旁边，站着一个人。人也到了。||In bronze script, 到 has a person standing beside the fallen arrow. The person has arrived too.
+到了小篆，“人”写成了“刀”，用来表示读音。《说文解字》说它“从至，刀声”。||In seal script the person became 刀 (dao, knife), which marks the sound. Shuowen Jiezi says: “from 至, with 刀 as its sound.”
+纸很小，写不下太多话。他想了想，只写一个字。||The paper is small, with little room for words. He thinks, and writes just one.
+信上只有一个字：到。||The letter holds one word: 到, arrived.
+信要沿着来时的路，一站一站往回走。||The letter must go back the way he came, stop by stop.
+每到一站，信就落一次地，盖一个小小的“至”。||At every stop the letter touches the ground and gets a small stamp: 至.
+信到了家。那一个字，妈妈看了很久。||The letter reaches home. His mother looks at that one word for a long time.
+从前的信寄到了，邮局会盖一个“落地戳”，记下它是哪天到的。||In the old days, when a letter arrived, the post office added an arrival postmark, called a “landing stamp” in Chinese, to record the day.
+杜甫说：“烽火连三月，家书抵万金。”||Du Fu wrote: “Beacon fires have burned for three months; a letter from home is worth ten thousand in gold.”
+到家：灯亮着，门开着。||到家, to get home: the lamp is lit and the door is open.
+看到：看，是眼睛出发。看到，是眼睛到了。||看到, to see: 看 is the eyes setting out. 看到 is the eyes arriving.
+想到：人还没到，心先到了。||想到, to think of: the person is not there yet, but the heart already is.
+去的时候，过了河，翻了山，走过沙漠和长夜。||On the way there he crossed a river, a mountain, a desert and a long night.
+可是你看，海边和家，原来只隔着一行齿孔。||But look: the seaside and home are only a row of perforations apart.
+拖着孩子，沿着路往前走||Drag the child along the road
+往后拉，再松手，把信送出去||Pull back and let go to send the letter
+落得太近了。朝下一站，再用力一点||Too short. Aim for the next stop and pull harder
+点一下信纸，盖上落地戳||Tap the letter to stamp its arrival
+点一点邮票，到哪儿都盖个戳||Tap the stamps and postmark every place
+往前走||Walk on
+送一程||Send it on
+盖戳||Stamp it
+赶路||The road
+海边||The sea
+古字||Old forms
+寄信||Sending
+落地||Landing
+齿孔||Perforations
+到家||到家
+看到||看到
+想到||想到

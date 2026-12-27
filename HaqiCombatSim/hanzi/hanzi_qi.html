@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@063d038a482b). Edit hanzi/stories/story_qi.mjs. -->
+<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@40bfb704cb46). Edit hanzi/stories/story_qi.mjs. -->
 <!-- Stroke data: Make Me a Hanzi / Arphic Technology (气).
 Source: https://github.com/skishore/makemeahanzi
 ARPHIC PUBLIC LICENSE
@@ -65,11 +65,11 @@ Legal Terms
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101d24">
-<title>气 qì · 山谷云气，一呼一吸</title>
+<meta name="theme-color" content="#0b1319">
+<title>气 qì · 山和湖的一口气</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--bg:#101d24;--paper:#f7f3e6;--accent:#82d4c2;--accent-hi:#d8fff4;--cinnabar:#c64b34;--ink:#1a2024;--kai:"Kaiti SC","STKaiti","KaiTi","BiauKai","Songti SC","SimSun",serif;--serif:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
+:root{--bg:#0b1319;--paper:#e9eee8;--accent:#9fbdb8;--accent-hi:#e9eee8;--cinnabar:#c4523a;--ink:#141b1f;--kai:"Kaiti SC","STKaiti","KaiTi","BiauKai","Songti SC","SimSun",serif;--serif:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--paper);font-family:var(--serif);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
@@ -306,6 +306,23 @@ body.embed #topbar { right: calc(var(--edge) + 44px); }
 #soundMenu input { margin: 0; width: 17px; height: 17px; accent-color: #b35826; }
 
 
+#intro{background:none;text-shadow:none}#intro canvas{display:none}
+#intro .tag{color:#9fbdb8}#intro .pinyin{color:#e9eee8;font-style:normal;letter-spacing:.2em}#intro .mean{color:#e9eee8;font-weight:400;letter-spacing:.16em}
+.introBottom .sub{color:#c3d0cd}.introBottom .meta,body #note{color:#93a5a4}
+body.started:not(.writing)::before{display:none}
+body:not(.writing) #caption{background:none}#caption #capTitle{display:none}
+#caption #capText,body.autoplay #caption:not(:has(.haqi-sub-trans)) #capText{color:#f2f4ec;font-size:clamp(18px,min(2vw,3.1vh),27px);letter-spacing:.12em;line-height:1.75;text-shadow:0 0 2px #071016,0 0 5px #071016,0 0 16px #071016,0 0 34px #071016}
+.haqi-sub-trans{color:#dbe4e0;text-shadow:0 0 6px #071016}
+body.writing #caption{background:#0b1319cc;border:0;border-radius:0}
+.startRow #start,#caption #action{color:#f2f4ec;background:#0b131955;border:1px solid #e9eee899;border-radius:99px;box-shadow:none;font-weight:400;padding:10px 34px;letter-spacing:.3em}
+.startRow #start:hover,#caption #action:hover{filter:none;background:#9fbdb844}
+#playMode,#controls :is(button,summary){background:none;border:1px solid transparent;color:#e9eee8;border-radius:0}
+.startRow #playMode{border-color:#e9eee855}#playMode option{color:#141b1f;background:#e9eee8}
+#controls button:hover,#controls button[aria-pressed=true]{border-color:#e9eee888}
+#progress li,#progress li.on,#progress li:hover,#brand{color:#e9eee8;text-shadow:0 0 3px #071016,0 0 8px #071016}#progress li{opacity:.7}#progress li.on{opacity:1}
+#progress::before{background:#e9eee8;opacity:.2}#progress li::before,#progress li.done::before{background:#e9eee8;width:5px;height:5px;margin-left:-2.5px;top:5px}
+#progress li.on::before{background:#c4523a;box-shadow:none;transform:scale(1.5)}
+#hint{background:none;border:0;color:#f2f4ec;text-shadow:0 0 10px #071016,0 0 3px #071016}#hint span{letter-spacing:.2em}
 </style>
 <script data-haqi-runtime="runtime@2.0.0" data-haqi-sha256="8fb6d96b53bb">
 // Haqi H5 protocol v1 + hanzi-runtime@2.0.0 unified bridge (standalone-safe, zero external deps).
@@ -762,11 +779,11 @@ window.__hanzi={
 </script>
 </head>
 <body>
-<canvas id="stage" tabindex="0" role="img" aria-label="气：山谷云气，一呼一吸"></canvas>
+<canvas id="stage" tabindex="0" role="img" aria-label="气：山和湖的一口气"></canvas>
 <div id="boardArea" aria-hidden="true"></div>
 <header id="topbar">
 <div id="brand"><span class="seal">气</span>一字一画卷</div>
-<ol id="progress" aria-label="故事进度"><li role="button" tabindex="0">初见</li><li role="button" tabindex="0">吐纳</li><li role="button" tabindex="0">舒卷</li><li role="button" tabindex="0">成字</li><li role="button" tabindex="0">写字</li><li role="button" tabindex="0">词意</li><li role="button" tabindex="0">余韵</li></ol>
+<ol id="progress" aria-label="故事进度"><li role="button" tabindex="0">相望</li><li role="button" tabindex="0">一息</li><li role="button" tabindex="0">感应</li><li role="button" tabindex="0">相遇</li><li role="button" tabindex="0">成雨</li><li role="button" tabindex="0">成字</li><li role="button" tabindex="0">写字</li><li role="button" tabindex="0">词意</li><li role="button" tabindex="0">余韵</li></ol>
 <div id="controls">
   <button id="pause" type="button" aria-pressed="false">暂停</button>
   <button id="mute" type="button" aria-pressed="false">静音</button>
@@ -792,13 +809,13 @@ window.__hanzi={
     <button id="retry" type="button" hidden>重新练习</button>
   </div>
 </section>
-<div id="note">象形字，甲骨文与小篆以三道舒展横波象云气升腾之形；晨谷吐纳为教学意境，书写依规范楷书。</div>
+<div id="note">山与湖的思念是虚构的故事。古文字为公版摹本。</div>
 <div id="intro">
-  <div class="introTop"><div class="tag"><i></i>汉字互动故事 · 常用第 217 字<i></i></div></div>
+  <div class="introTop"><div class="tag"><i></i>汉字互动故事<i></i></div></div>
   <div class="introBottom">
     <div class="pinyin">qì</div>
-    <div class="mean">气 · 山谷云气，一呼一吸</div>
-    <p class="sub">清晨薄雾随日光缓缓升腾，三层云气在松岭间舒卷流动。</p>
+    <div class="mean">气 · 山和湖的一口气</div>
+    <p class="sub">它们对望了一万年，谁也够不着谁。</p>
     <div class="startRow">
       <select id="playMode" aria-label="播放方式">
         <option value="story">完整故事</option>
@@ -809,7 +826,7 @@ window.__hanzi={
       </select>
       <button id="start" class="btn-main" type="button">开始</button>
     </div>
-    <p class="meta">四笔规范描红 · 宣纸米字格 · 建议开启声音</p>
+    <p class="meta">规范笔顺描红 · 建议开启声音</p>
   </div>
 </div>
 <script data-haqi-runtime="core@2.0.0" data-haqi-sha256="f337b0995150">
@@ -1088,123 +1105,209 @@ values(e.texts).flat()),_e(),a.addEventListener("resize",_e),h.markInteractive()
 (() => {
 'use strict';
 const CHAR_DATA = {"strokes":["M 359 685 Q 431 787 431 794 Q 428 810 383 837 Q 368 844 353 843 Q 341 842 343 826 Q 349 717 220 586 Q 202 577 158 529 Q 148 513 165 517 Q 186 518 215 540 Q 294 595 346 666 L 359 685 Z","M 346 666 Q 355 657 390 649 Q 412 645 550 672 Q 692 703 703 711 Q 712 718 707 728 Q 700 740 670 747 Q 643 753 544 720 Q 451 696 362 686 Q 359 686 359 685 C 329 680 326 679 346 666 Z","M 319 558 Q 286 552 310 537 Q 349 519 411 533 Q 487 551 567 570 Q 606 580 612 586 Q 619 593 615 601 Q 608 611 581 618 Q 553 622 527 610 Q 484 594 435 580 Q 381 567 319 558 Z","M 191 406 Q 176 405 182 390 Q 186 377 211 368 Q 235 358 259 365 Q 407 405 551 444 Q 593 454 601 449 Q 611 442 603 421 Q 573 205 633 105 Q 685 -4 840 -20 Q 909 -26 936 -13 Q 955 -4 946 21 Q 930 97 926 183 Q 925 216 917 224 Q 910 231 904 214 Q 876 84 849 55 Q 828 42 802 50 Q 757 57 717 90 Q 656 141 645 265 Q 636 380 692 450 Q 708 463 701 473 Q 692 486 635 508 Q 619 514 604 503 Q 540 466 381 432 Q 278 407 191 406 Z"],"medians":[[[354,831],[368,817],[381,789],[346,710],[268,608],[169,527]],[[354,668],[453,676],[652,722],[696,722]],[[312,549],[356,545],[399,550],[562,595],[604,595]],[[190,396],[223,386],[261,388],[402,419],[589,472],[624,475],[632,470],[645,453],[631,406],[618,310],[620,244],[637,164],[668,100],[692,72],[732,42],[788,21],[835,14],[893,29],[914,192],[912,216]]],"strokeNames":["撇","横","横","横斜钩"],"pinyin":"qì","polyphones":[],"audio":""};
-var storyExports=(()=>{var Y=Object.defineProperty;var ee=Object.getOwnPropertyDescriptor;var ae=Object.getOwnPropertyNames;var oe=Object.prototype.hasOwnProperty;var te=(o,r)=>{for(var s in r)Y(o,s,{get:r[s],enumerable:!0})},ne=(o,r,s,t)=>{if(r&&typeof r=="object"||typeof r=="function")for(let n of ae(r))!oe.call(o,n)&&n!==s&&Y(o,n,{get:()=>r[n],
-enumerable:!(t=ee(r,n))||t.enumerable});return o};var ie=o=>ne(Y({},"__esModule",{value:!0}),o);var ce={};te(ce,{default:()=>x,meta:()=>_});function j(o,r){let s=typeof OffscreenCanvas=="function"?new OffscreenCanvas(o,r):globalThis.document?.createElement?.("canvas");if(!s)return;s.width=o,s.height=r;let t=s.getContext(
-"2d");if(t?.canvas===s)return t}function I(o,r,s,t,n,...l){let f=o.createLinearGradient(r,s,t,n);return l.forEach((h,c)=>f.addColorStop(c/(l.length-1),h)),f}var N=new Map;function se(o){
-if(typeof o!="string"||!/^#[a-f\d]{6}$/i.test(o))return;if(N.has(o))return N.get(o);let r=parseInt(o.slice(1),16),s=[r>>16,r>>8&255,r&255];if(s[0]>240&&s[1]>208)return;let t=(l,f)=>"\
-rgb("+s.map((h,c)=>Math.round(Math.max(0,Math.min(255,h*l+f[c])))).join(",")+")",n=[t(1.12,[19,12,5]),o,t(.61,[1,3,9])];return N.size>320&&N.clear(),N.set(o,n),n}function $(o,r,s,t,n,l,f){
-if(Math.min(n,l)<14)return r;let h=se(r);if(!h)return r;if(f){let c=Math.max(n,l)*.65,w=o.createRadialGradient(s-n*.17,t-l*.21,0,s,t,c);return w.addColorStop(0,h[0]),w.addColorStop(
-.45,h[1]),w.addColorStop(.86,h[2]),w.addColorStop(1,h[1]),w}return n>940||l>820?I(o,s,t,s+n*.14,t+l,...h):n>=2*l?I(o,s,t,s,t+l,h[0],r,r,h[2]):l>=n*2?I(o,s,t,s+n,t,r,h[0],r,h[2]):I(
-o,s,t,s+n*.63,t+l,...h)}function le(o,r){let s=j(384,384);if(!s)return;let t=s.createImageData(384,384),n=Array.from({length:2304},()=>r()-.5),l=(h,c)=>n[h%48+48*(c%48)],f=0;for(let h=0;h<
-384;++h)for(let c=0;c<384;++c){let w=c>>3,u=h>>3,y=c%8/8,i=h%8/8,g=((1-y)*l(w,u)+y*l(w+1,u))*(1-i)+((1-y)*l(w,u+1)+y*l(w+1,u+1))*i,S=(r()+r()-1)*12+g*7,v=S>0;t.data[f++]=v?250:7,t.
-data[f++]=v?222:4,t.data[f++]=v?181:19,t.data[f++]=Math.abs(S)*(v?.88:1.28)}return s.putImageData(t,0,0),o.createPattern(s.canvas,"repeat")}function Q(o,r,s){let t,n,l,f,h=r.rank%3===
-0?1:-1;function c(u,y,i,g,S={}){let{portrait:v,sw:e,sh:d,dpr:a}=y,p=[i,v,e,d,a].join("/"),b=v?1320:2400,C=v?2500:2e3,M=Math.min(.94,Math.max(.48,(v?d/1800:e/1730)*a));if(n!==p&&(t=
-j(Math.ceil(b*M),Math.ceil(C*M)),n=p,t&&(t.setTransform(M,0,0,M,b*M/2,C*M/2),t.lineJoin=t.lineCap="round",g({g:t,...s(t)}),S.defocus>0&&"filter"in t))){let m=j(t.canvas.width,t.canvas.
-height);m.filter="blur("+M*S.defocus+"px)",m.drawImage(t.canvas,0,0),t=m}if(t){let m=S.distance||0,P=m*(y.cv.x-1200),A=m*(y.cv.y-(v?540:528));u.drawImage(t.canvas,-b/2+P,-C/2+A,b,C)}else
-u.save(),g({g:u,...s(u)}),u.restore()}function w(u,y){let{sw:i,sh:g}=y;u.save(),y.resetTransform(u);let S=i+"/"+g;if(!l||f!==S){f=S;let v=Math.min(1,Math.sqrt(24e5/(i*g)));l=j(Math.
-ceil(i*v),Math.ceil(g*v));let e=l||u;l&&e.scale(e.canvas.width/i,e.canvas.height/g);let d=Math.hypot(i,g),a=e.createRadialGradient(i*(.5+.04*h),g*.44,d*.095,i*.5,g*.52,d*.54);if(a.
-addColorStop(0,"#0b081300"),a.addColorStop(.46,"#0a0a170d"),a.addColorStop(.81,"#09061947"),a.addColorStop(1,"#050415a3"),e.fillStyle=a,e.fillRect(0,0,i,g),l){let p=le(e,o.mulberry32(
-r.rank*31337));p&&(e.fillStyle=p,e.fillRect(0,0,i,g))}}l&&u.drawImage(l.canvas,0,0,i,g),u.restore()}return{still:c,expose:w}}function k(o,r){function s(t,n,l,f){t&&(o.fillStyle=t,f?o.fill(f):o.fill()),n&&(o.strokeStyle=n,o.lineWidth=l,f?o.stroke(f):o.stroke())}return{wash:(...t)=>I(o,...t),line(t,n,l=3){
-o.beginPath(),o.moveTo(t[0],t[1]);for(let f=2;f<t.length;f+=2)o.lineTo(t[f],t[f+1]);s(null,n,l)},oval(t,n,l,f,h,c=0,w=null,u=2){o.beginPath(),o.ellipse(t,n,l,f,c,0,Math.PI*2),s($(o,
-h,t,n,l*2,f*2,!0),w,u)},box(t,n,l,f,h,c=0,w=null,u=2){o.beginPath(),c&&o.roundRect?o.roundRect(t,n,l,f,c):o.rect(t,n,l,f),s($(o,h,t,n,l,f,!1),w,u)},path(t,n,l=null,f=3){let h=r.get(
-t);h||(h=new Path2D(t),r.size<128&&r.set(t,h)),s(n,l,f,h)},glow(t,n,l,f,h=1){let c=o.createRadialGradient(t,n,0,t,n,l);c.addColorStop(0,f),c.addColorStop(1,f+"00"),o.save(),o.globalAlpha*=
-h,o.fillStyle=c,o.fillRect(t-l,n-l,2*l,2*l),o.restore()}}}function O(o){let r=o;return()=>(r=Math.imul(r,1664525)+1013904223>>>0)/4294967296}function U({g:o},r,s,t,n,l,f,h=!1){let c=O(f);o.save(),o.translate(r,s),h&&(o.transform(0,1,1,0,0,
-0),[t,n]=[n,t]),o.beginPath(),o.rect(0,0,t,n),o.clip();for(let w of["#19091630","#ffde9e26","#230c153a"]){o.beginPath();for(let u=0;u<l;u++){let y=t*(c()-.22),i=n*c(),g=y+t*(.06+.6*
-c());o.moveTo(y,i),o.bezierCurveTo(y+t*.06,i+c()*4,g-t*.04,i-c()*6,g,i+3*c())}o.lineWidth=.55+c()*.7,o.strokeStyle=w,o.stroke()}o.restore()}function L({g:o,wash:r},s,t,n,l,f,h,c=0){
-let w=O(s),u=w()*7+s,y=i=>t-n*(.51+.24*Math.sin(i*.009+u)+.23*Math.sin(i*.0057-u*.13)+.068*Math.sin(i*.031-u)+.04*Math.sin(i*.075+u)+.018*Math.cos(i*.17-4*u));o.beginPath(),o.moveTo(
--1280,h);for(let i=-1280;i<=1280;i+=2)o.lineTo(i,y(i)-w()*3);if(o.lineTo(1280,h),o.closePath(),o.fillStyle=r(0,t-n,0,h,l,f),o.fill(),c){o.beginPath();for(let i=-1200;i<1200;i+=2+w()*
-5){let g=c*(.1+.9*w())*(1+.55*Math.sin(i*.082)),S=y(i)-g;o.moveTo(i-g*.24,S+g*1.35),o.lineTo(i,S),o.lineTo(i+g*.24,S+g*1.35)}o.fillStyle=l,o.fill()}}function H({g:o,glow:r},s,t,n,l){
-let f=O(s);o.save(),o.translate(0,t),o.scale(1,.125);for(let h=0;h<36;h++)r(f()*2400-1200,f()*330-170,50+f()*420,l,n*f());o.restore()}function V(o,r,s,t,n,l,f){let{g:h,box:c,line:w,
-path:u,wash:y}=o,[i,g,S]=n,v=O(l);h.save(),h.translate(r,s),h.scale(t,t),c(-106,-94,212,93,g);for(let e=-5;e<=5;e++)c(e*18-7,-77,14,51,v()<f?"#ffb358":i),w([e*18,-77,e*18,-26],g,1.6);
-for(let e=-3;e<=3;e++)c(e*33-3,-96,6,99,g,0,S,1);for(let e=0;e<3;e++)c(-115-4*e,-17+6*e,230+8*e,5,i);c(-123,-100,246,15,i,1,S,2),u("M-159-121 Q-107-105-86-159 H86 Q107-105 159-121 \
-L130-99 H-130Z",y(0,-159,0,-99,S,i,i),i,3);for(let e=-13;e<=13;e++)w([e*6.5,-153,e*9.7,-106],S,1.15);w([-99,-166,-89,-157,89,-157,99,-166],i,6),w([-149,-112,-126,-106,126,-106,149,
--112],S,3);for(let e of[-1,1])u("M"+e*159+" -121l"+e*6+" -15 -2 14 -12 6Z",i);h.restore()}function Z({g:o},r,s,t,n,l,f,h,c){let w=O(r);for(let u=1;u<=3;u++){o.beginPath();for(let y=0;y<
-h;y++){let i=w(),g=c*(.65+w())+y*8.3,S=s+n*(w()+w()-1)*(.32+i)+Math.cos(g)*6,v=t+l*i+Math.sin(g)*i*2,e=(.3+i)*(1+18*w())*(1+.36*Math.sin(g+.64));o.moveTo(S-e,v),o.lineTo(S+e,v+.28*
-Math.sin(g))}o.strokeStyle=f,o.lineWidth=u*.76,o.stroke()}}var X={sun:["#fae1ae","#c99769","#486575","#19394b"],bay:["#f4c49a","#7f9eca","#486782","#163047"],ridge:["#ffdeb4","#759697","#426068","#142939"],harvest:["#ffde8e","#bc984a","#78\
-743c","#313f34"],snow:["#dbedff","#8e9fca","#485575","#1f2544"],garden:["#a6e3cf","#437a83","#284258","#131f31"],night:["#acbbee","#485985","#283454","#131b34"],studio:["#e6bcbc","\
-#73546a","#3c3047","#180f20"]};function re(o,r,s){let{g:t,box:n,line:l,glow:f,wash:h}=o,c="#d39657";for(let w of[-1,1]){t.save(),t.scale(w,1),n(s-150,-650,870,930,h(0,-620,0,230,"#\
-18142c","#415168","#a55d39")),f(s+56,44,300,"#ffa546",.45);for(let u=-1;u<6;u++){let y=s+116*u;n(y-7,-680,15,935,"#422124",0,"#200f1b",3);for(let i=-600;i<218;i+=116)l([y,i,y+58,i-
-58,y+116,i,y+58,i+58,y,i],"#301c26",7),l([y+32,i,y+58,i-26,y+84,i,y+58,i+26,y+32,i],"#533035",4),n(y+52,i-6,12,12,c)}n(s-167,-680,55,935,"#632f26",0,"#261319",7),U(o,s-165,-680,48,
-930,120,r,!0);for(let u of[-340,120,150])n(s-173,u,68,12,c,2);t.restore()}n(-1200,210,2400,930,h(0,210,0,590,"#be7852","#542626","#251325")),U(o,-1200,210,2400,480,800,r);for(let w of[
-210,218,295,420])l([-1200,w,1200,w],"#321724",5)}function fe(o,r,s,t){let{g:n,line:l,oval:f,glow:h,wash:c}=o,[w,u,y,i]=X[s],g=O(r),S=s==="sun",v=s==="bay",e=s==="harvest",d=s==="ni\
-ght"||s==="garden",a=S?-58:v?44:-14;if(n.fillStyle=c(0,a-520,0,a+180,w+"00",u+"4d",w+"ce",y),n.fillRect(-1200,a-520,2400,820),d)for(let C=0;C<188;C++){let M=.35+g()*1.4;f(g()*2300-
-1150,a-g()*680,M,M,"#fff3cfa0")}let p=r%2?1:-1;h(S?0:p*t*.83,a-140,S?550:310,w,S?.7:.32);let b=1040;if(L(o,r+1,a,v?105:209,u,w,a+50),H(o,r,a-80,.27,w),L(o,r+2,a+10,v?74:146,y,u,b,v?
-0:9),!v){let C=S?[[-t*.84,-22,.69],[t*.9,13,.49],[t+181,10,.34]]:[[t*p,a+30,.37],[(t+173)*p,a+23,.27]];for(let[M,m,P]of C){n.save(),n.translate(M,m),n.scale(P,P),o.path("M-400 134Q\
--210 83-167 14L-126-1H125Q197 49 211 62L418 185V672H-400Z",c(0,-4,0,322,i,y));for(let A=0;A<24;A++){let G=A%2?1:-1,W=g()*76,B=g()*40+22,z=(134+W)*G,F=W*.86+16;l([z-10,F,z,F-B,z+10,
-F],i,9)}n.restore(),V(o,M,m,P,[i,y,w],r,d?.72:.16)}if(L(o,r+3,a+108,116,i,y,b,22),e)for(let M=0;M<6;M++){let m=75+M*52;L(o,r+4+M,m,54,M%2?u:"#e6b54b",i,m+105,7);for(let P=0;P<150;P++){
-let A=g()*2070-1035;l([A,m,A-4,m-g()*19],"#ffe28969",2)}}}H(o,r+4,a+13,.26,w),S&&H(o,r+5,68,.32,"#fff5e1")}function R(o,r,s){let t=r.glyph.codePointAt(0),n=new Map,l=Q(o,{rank:t},c=>k(
-c,n)),[f]=X[s];function h(c,w){let{ctx:u,camera:y,state:i,flags:g}=c,S=y.portrait?318:504,v=o.clamp(i.morphFade??i.sealAlpha??0),e=g.reduceMotion?0:w/1e3,d=k(u,n);if(u.save(),y.setCam(
-u,1),u.translate(1200,500),u.globalAlpha*=(1-.78*v)*(s==="sun"?1:s==="studio"?.76:.56),l.still(u,y,s,a=>{s==="studio"?re(a,t,S):fe(a,t,s,S)},{distance:.53}),s==="snow")for(let a=0;a<
-44;a++){let p=(a*331+t)%1811-905,b=(a*259+e*(19+a%9))%1070-620,C=1+a%3;d.oval(p+Math.sin(e+a)*15,b,C,C,"#fffdfa")}else if(s!=="studio"){u.scale(1,.085);for(let a=0;a<7;a++){let p=-1050+
-330*a+Math.sin(.14*e+a)*148;d.glow(p,-640+438*Math.sin(a*t),260+69*(a%3),f,.25)}}return u.restore(),d}return h.finish=({ctx:c,camera:w})=>l.expose(c,w),h.water=({ctx:c,flags:w},u,y,i)=>{
-let g=w.reduceMotion?0:u/1e3,S={g:c,...k(c,n)};c.save(),c.translate(i,y),c.fillStyle=S.wash(0,0,0,350,f+"57",f+"0c","#06142a4a","#05152691"),c.fillRect(-1800,0,3600,1100),S.line([-1800,
-1,1800,1],f+"8f",2),c.save(),c.scale(1,.32),S.glow(0,92,331,f,.2),c.restore(),Z(S,t,0,2,1320,327,f+"39",76,g),Z(S,t+1,0,3,288,180,f+"8b",27,g),c.restore()},h}var _={id:"qi",glyph:"气",pinyin:"qì",title:"山谷云气，一呼一吸",subtitle:"清晨薄雾随日光缓缓升腾，三层云气在松岭间舒卷流动。",tag:"汉字互动故事 · 常用第\
- 217 字",meta:"四笔规范描红 · 宣纸米字格 · 建议开启声音",note:"象形字，甲骨文与小篆以三道舒展横波象云气升腾之形；晨谷吐纳为教学意境，书写依规范楷书。",
-output:"hanzi/hanzi_qi.html",theme:{bg:"#101d24",paper:"#f7f3e6",accent:"#82d4c2",accentHi:"#d8fff4",cinnabar:"#c64b34",ink:"#1a2024"},scenes:[{id:"sOpen",label:"初见"},{id:"sBre\
-athe",label:"吐纳"},{id:"sFlow",label:"舒卷"},{id:"sGlyph",label:"成字"},{id:"sWrite",label:"写字"},{id:"sWords",label:"词意"},{id:"sFinale",label:"余韵"}],writing:{scene:"\
-sWrite",board:"xuan",strokeNames:["撇","横","横","横斜钩"],introCaption:"气一共四笔：先写短撇和上面两横，最后一笔横斜钩要写得舒展轻盈。",doneCaption:"\
-写好了！气，节气的气，元气满满的气。"},texts:["山谷云气，一呼一吸","清晨薄雾随日光缓缓升腾，三层云气在松岭间舒卷流动。","汉字互动故事 \
-· 常用第 217 字","四笔规范描红 · 宣纸米字格 · 建议开启声音","象形字，甲骨文与小篆以三道舒展横波象云气升腾之形；晨谷吐纳为教学意境，书写依规范楷书。",
-"初见","吐纳","舒卷","成字","写字","词意","余韵","深吸一口晨风唤起云气","轻拂山谷让云气舒卷成波","舒展三层云气","破晓青绿山谷里，一泓温润山泉静静冒着轻烟，松枝沾满晨\
-露。","轻轻一点，像深呼吸一样迎着朝阳，看三层青白云气袅袅升起。","三道云气随清风舒展回环，整座山谷都透出清爽通畅的生机！","\
-古字里的三道云纹就是流动的空气与云气，舒展收笔成了“气”。","气一共四笔：先写短撇和上面两横，最后一笔横斜钩要写得舒展轻盈。",
-"写好了！气，节气的气，元气满满的气。","节气：一年二十四节里天地气候的节拍。","元气：身心饱满、神采奕奕的好状态。","和气：轻声细语、让人舒\
-心的温柔脾气。","一呼一吸顺应天时，心静气顺，步步从容。","轻点晨雾山谷，放飞一缕缕青白云气"]};function x(o,r){let s=R(o,_,"ridge"),{TAU:t,
-lerp:n,clamp:l,ease:f,mixCol:h,mulberry32:c,prepareMedians:w,drawWritingBoard:u,drawMmahGlyph:y}=o,i=(r?.strokes||[]).map(e=>typeof Path2D=="function"?new Path2D(e):{d:e}),g=w(r?.medians||
-[]);function S(e){let d=c(e);return Array.from({length:11},(a,p)=>({x:340+p*172+(d()-.5)*48,h:72+d()*64,w:36+d()*24}))}function v(e,d,a,p,b,C,M,m,P){if(m<=.01)return;e.save(),e.globalAlpha=
-m;let A=e.createLinearGradient(d-p/2,a,d+p/2,a);A.addColorStop(0,"rgba(216,255,244,0.08)"),A.addColorStop(.22,"rgba(216,255,244,0.88)"),A.addColorStop(.75,"rgba(130,212,194,0.92)"),
-A.addColorStop(1,"rgba(248,243,230,0.2)"),e.strokeStyle=A,e.lineWidth=b,e.lineCap="round",e.beginPath();let G=d-p/2,W=d+p/2;e.moveTo(G,a+Math.sin(C)*M),e.bezierCurveTo(n(G,W,.33),a-
-M*1.15+Math.cos(C)*M*.5,n(G,W,.68),a+M*1.05+Math.sin(C+1.1)*M*.5,W,P?a+48:a+Math.sin(C+2)*M*.6),P&&e.quadraticCurveTo(W+48,a+72,W+68,a+36),e.stroke(),e.restore()}return{..._,seed:20261217,
-layout:{wide:{stage:{cx:1200,cy:650},gl:{cx:1200,cy:470,s:3.35},wordPos:{x:1200,y:218}},tall:{stage:{cx:1200,cy:700},gl:{cx:1200,cy:525,s:4.05},wordPos:{x:1200,y:255}},viewsWide:{intro:{
-x:1200,y:510,z:1},breathe:{x:1200,y:495,z:1.06},flow:{x:1200,y:475,z:1.02},glyph:{x:1200,y:470,z:1.08},words:{x:1200,y:485,z:1},finale:{x:1200,y:495,z:.99}},viewsTall:{intro:{x:1200,
-y:555,z:1},breathe:{x:1200,y:540,z:1.05},flow:{x:1200,y:525,z:1.01},glyph:{x:1200,y:525,z:1.06},words:{x:1200,y:530,z:.98},finale:{x:1200,y:540,z:.97}}},interactionProgress({state:e}){
-return(e.lift-.08)/.92},createState(){return{lift:.08,flow:0,morphFade:0,veil:0,plateAlpha:0,ancientStage:0,sealAlpha:0,kaiAlpha:0,kaiProg:new Array(Math.max(1,i.length)).fill(0),wordIdx:-1,
-wordFade:0,pines:S(2171),wisps:[]}},reset(e){Object.assign(e.state,{lift:.08,flow:0,morphFade:0,veil:0,plateAlpha:0,ancientStage:0,sealAlpha:0,kaiAlpha:0,kaiProg:new Array(Math.max(
-1,i.length)).fill(0),wordIdx:-1,wordFade:0,pines:S(2171),wisps:[]})},update(e,d){let a=e.state;for(let p=a.wisps.length-1;p>=0;p--){let b=a.wisps[p];b.x+=b.vx*d,b.y+=b.vy*d,b.life-=
-d/2400,b.life<=0&&a.wisps.splice(p,1)}},drawSketch(e,d,a=1){let p=l(d.ancientStage);e.save(),e.globalAlpha=d.sealAlpha*a,e.strokeStyle="#25605f",e.lineWidth=4.4,e.lineCap="round",e.
-lineJoin="round",e.beginPath(),e.moveTo(22,n(30,26,p)),e.quadraticCurveTo(50,n(18,22,p),78,n(28,24,p)),e.moveTo(24,50),e.quadraticCurveTo(50,n(44,48,p),74,48),e.moveTo(20,70),e.quadraticCurveTo(
-54,64,72,n(72,82,p)),p>.25&&e.quadraticCurveTo(84,88,86,76),e.stroke(),e.restore()},draw(e,d){let{ctx:a,camera:p,state:b,layout:C,portrait:M}=e,m=C.stage,P=l(b.lift),A=l(b.flow),G=l(
-P*.55+A*.45),W=a.createLinearGradient(0,0,0,p.sh);W.addColorStop(0,h("#0e1c24","#1d4350",G)),W.addColorStop(.55,h("#1f3b44","#4f8c8a",G)),W.addColorStop(1,"#192a2e"),a.fillStyle=W,
-a.fillRect(0,0,p.sw,p.sh),s(e,d),a.save(),p.setCam(a,1);let B=l(1-b.morphFade);if(B>.02){a.save(),a.globalAlpha=B;let z=n(m.cy-220,m.cy-375,G),F=a.createRadialGradient(m.cx,z,16,m.
-cx,z,390);F.addColorStop(0,`rgba(255,248,224,${(.32+G*.52).toFixed(3)})`),F.addColorStop(.5,`rgba(148,224,206,${(.14+G*.24).toFixed(3)})`),F.addColorStop(1,"rgba(148,224,206,0)"),a.
-fillStyle=F,a.beginPath(),a.arc(m.cx,z,390,0,t),a.fill(),a.fillStyle=h("#172c36","#26535e",G),a.beginPath(),a.moveTo(180,m.cy+40),a.quadraticCurveTo(560,m.cy-310,980,m.cy-140),a.quadraticCurveTo(
-1460,m.cy-350,1960,m.cy-120),a.lineTo(2220,m.cy+40),a.closePath(),a.fill(),a.fillStyle=h("#1e383f","#2e6163",G),a.beginPath(),a.moveTo(180,m.cy+50),a.quadraticCurveTo(640,m.cy-135,
-1180,m.cy-45),a.quadraticCurveTo(1700,m.cy-170,2220,m.cy+50),a.closePath(),a.fill(),a.fillStyle="#14262b";for(let T of b.pines)a.beginPath(),a.moveTo(T.x,m.cy-8-T.h),a.lineTo(T.x-T.
-w*.5,m.cy-4),a.lineTo(T.x+T.w*.5,m.cy-4),a.closePath(),a.fill();let D=a.createRadialGradient(m.cx,m.cy+36,18,m.cx,m.cy+36,360);D.addColorStop(0,"rgba(196,246,238,0.68)"),D.addColorStop(
-.55,"rgba(92,168,166,0.34)"),D.addColorStop(1,"rgba(25,42,46,0)"),a.fillStyle=D,a.beginPath(),a.ellipse(m.cx,m.cy+36,350,74,0,0,t),a.fill();let K=e.flags.reduceMotion?0:Math.sin(d*
-.0022)*(10+A*12),E=e.flags.reduceMotion?.5:d*.0018,q=n(m.cy+10,m.cy-95,P);if(v(a,m.cx-34,q-175*P+K*.7,n(180,420,P),14+A*4,E,14+A*8,.25+P*.72,!1),v(a,m.cx+12,q-96*P-K*.5,n(160,390,P),
-13+A*4,E+1.4,12+A*8,.2+P*.76,!1),v(a,m.cx+28,q-12*P+K*.9,n(210,480,P),15+A*5,E+2.6,15+A*10,.3+P*.7,A>.25),P>.15){let T=90+(e.flags.reduceMotion?30:(.5+.5*Math.sin(d*.0024))*75);a.strokeStyle=
-`rgba(216,255,244,${(.18+A*.22).toFixed(3)})`,a.lineWidth=2.4,a.beginPath(),a.arc(m.cx,m.cy-180,T,0,t),a.stroke()}for(let T of b.wisps)v(a,T.x,T.y,T.span,9,T.ph+d*.002,10,l(T.life)*
-.85,!1);a.restore()}if(b.veil>.01&&(p.resetTransform(a),a.fillStyle=`rgba(14,26,32,${(.54*b.veil).toFixed(3)})`,a.fillRect(0,0,p.sw,p.sh),p.setCam(a,1)),s.finish(e),b.plateAlpha>.01||
-b.sealAlpha>.01||b.kaiAlpha>.01){let z=C.gl;if(a.save(),a.translate(z.cx,z.cy),a.scale(z.s,z.s),a.translate(-50,-50),b.plateAlpha>.01&&u(a,"xuan",b.plateAlpha),b.sealAlpha>.01){let F=e.
-flags.reduceMotion?1:l(1-b.kaiAlpha*5);F>0&&this.drawSketch(a,b,F)}b.kaiAlpha>.01&&(a.save(),a.globalAlpha=b.kaiAlpha,y(a,i,g.denseMmah,b.kaiProg,{ghostAlpha:.18,inkColor:"#1a2024",
-ghostColor:"rgba(138,74,28,0.2)"}),a.restore()),a.restore()}if(b.wordIdx>=0&&b.wordFade>.01){let z=C.wordPos,F=[{word:"节气",sub:"一年二十四节里天地气候的节拍。",badge:"\
-天时"},{word:"元气",sub:"身心饱满、神采奕奕的好状态。",badge:"充沛"},{word:"和气",sub:"轻声细语、让人舒心的温柔脾气。",badge:"温润"}],D=F[b.wordIdx];
-if(D){a.save(),a.globalAlpha=b.wordFade;let K=M?540:680,E=178;e.placeWordCard(a,z,K,E),a.fillStyle="rgba(247,243,230,0.96)",a.strokeStyle="#62b3a3",a.lineWidth=3,a.beginPath(),a.roundRect?
-a.roundRect(-K/2,-E/2,K,E,14):a.rect(-K/2,-E/2,K,E),a.fill(),a.stroke(),a.fillStyle="#25605f",a.fillRect(-K/2+22,-E/2+20,68,32),a.fillStyle="#f7f3e6",a.font='600 19px "Kaiti SC","S\
-TKaiti","KaiTi",serif',a.textAlign="center",a.textBaseline="middle",a.fillText(D.badge,-K/2+56,-E/2+37),a.fillStyle="#1a2024",a.font='600 66px "Kaiti SC","STKaiti","KaiTi",serif',a.
-fillText(D.word,0,-14),a.fillStyle="#25605f",a.font='400 26px "Kaiti SC","STKaiti","KaiTi",serif',a.fillText(D.sub,0,44),F.forEach((q,T)=>{let J=T===b.wordIdx;a.fillStyle=J?"#d8fff\
-4":"rgba(247,243,230,0.5)",a.font=`${J?600:400} 22px "Kaiti SC","STKaiti","KaiTi",serif`,a.fillText(q.word,(T-1)*125,E/2+28)}),a.restore()}}a.restore()},scenes:[{id:"sOpen",label:"\
-初见",async enter(e,d){e.sound.wind(1.3,.028,520),await e.caption("初见","破晓青绿山谷里，一泓温润山泉静静冒着轻烟，松枝沾满晨露。",d),await e.captionDone(
-d)}},{id:"sBreathe",label:"吐纳",async enter(e,d){e.bg(e.camTo("breathe",800,d)),e.mode("interact"),e.hint("深吸一口晨风唤起云气");let a=!1,p=async()=>{if(a||e.state.lift>=
-.99)return;a=!0;let b=e.state.lift,C=l(b+.48,0,1);e.sound.wind(.85,.04,680),e.sound.bell(o.PENTA[Math.min(9,4+Math.round(C*4))],.08),await e.tween(540*e.flags.motionScale,M=>{e.state.
-lift=n(b,C,f.out(M))},d),a=!1};for(e.action("深吸一口晨风唤起云气",()=>e.bg(p())),this.onPointer=(b,C)=>{C.type==="down"&&b.bg(p())},await e.caption("吐纳","轻轻一点，像深呼吸一样\
-迎着朝阳，看三层青白云气袅袅升起。",d,120);e.state.lift<.98;)await e.frame(d),!a&&e.flags.AUTO&&await p();e.state.lift=1,e.action(null),e.hint(null),e.mode(null),this.
-onPointer=null}},{id:"sFlow",label:"舒卷",async enter(e,d){e.bg(e.camTo("flow",780,d)),e.mode("interact"),e.hint("轻拂山谷让云气舒卷成波");let a=!1,p=async()=>{a||(a=!0,
-e.action(null),e.hint(null),e.mode(null),e.sound.wind(1.1,.036,760),e.sound.bell(e.sound.NOTE.A5,.08),await e.tween(760*e.flags.motionScale,b=>{e.state.flow=f.out(b)},d))};for(e.action(
-"舒展三层云气",()=>e.bg(p())),this.onPointer=(b,C)=>{C.type==="down"&&b.bg(p())},await e.caption("舒卷","三道云气随清风舒展回环，整座山谷都透出清爽通畅的生机！",
-d,120);!a;)await e.frame(d),e.flags.AUTO&&await p();this.onPointer=null,await e.captionDone(d)}},{id:"sGlyph",label:"成字",async enter(e,d){e.bg(e.camTo("glyph",800,d)),await e.tween(
-680*e.flags.motionScale,a=>{e.state.morphFade=a*.82,e.state.veil=a*.46,e.state.plateAlpha=f.out(a),e.state.sealAlpha=f.out(a),e.state.ancientStage=0},d),e.sound.pluck(e.sound.NOTE.
-E5,.09,1.4),await e.caption("成字","古字里的三道云纹就是流动的空气与云气，舒展收笔成了“气”。",d),await e.tween(540*e.flags.motionScale,a=>{e.state.
-ancientStage=f.inOut(a)},d),await o.formGlyph(e,d),!e.flags.GLYPH_ONLY&&await e.tween(260*e.flags.motionScale,a=>{e.state.kaiAlpha=1-a},d)}},{id:"sWrite",label:"写字"},{id:"sWord\
-s",label:"词意",async enter(e,d){e.bg(e.camTo("words",720,d)),await e.tween(480*e.flags.motionScale,p=>{e.writeStage.boardAlpha=1-p,e.writeStage.glyphAlpha=1-p,e.writeStage.stampProgress=
-1-p,e.state.plateAlpha=1-p,e.state.morphFade=n(.82,.14,p),e.state.veil=n(.46,.14,p)},d);let a=["节气：一年二十四节里天地气候的节拍。","元气：身心饱满、神采奕奕的好状态。",
-"和气：轻声细语、让人舒心的温柔脾气。"];for(let p=0;p<a.length;p++)e.state.wordIdx=p,e.sound.bell(o.PENTA[(p*2+4)%o.PENTA.length],.08),await e.tween(320*e.flags.motionScale,
-b=>{e.state.wordFade=b},d),await e.caption("词意",a[p],d,200),await e.captionDone(d),await e.tween(220*e.flags.motionScale,b=>{e.state.wordFade=1-b},d);e.state.wordIdx=-1}},{id:"\
-sFinale",label:"余韵",async enter(e,d){e.bg(e.camTo("finale",820,d)),await e.tween(680*e.flags.motionScale,a=>{e.state.veil=n(.14,0,a),e.state.morphFade=n(.14,0,a)},d),e.sound.bell(
-e.sound.NOTE.G5,.08),e.mode("play"),e.hint("轻点晨雾山谷，放飞一缕缕青白云气"),this.onPointer=(a,p)=>{p.type==="down"&&(a.state.wisps.push({x:p.world.x,y:p.world.y,
-vx:.03+a.rand()*.03,vy:-.025-a.rand()*.02,span:130+a.rand()*110,ph:a.rand()*t,life:1}),a.sound.wind(.5,.025,720),a.sound.bell(o.PENTA[Math.floor(a.rand()*6)+3],.07))},await e.caption(
-"余韵","一呼一吸顺应天时，心静气顺，步步从容。",d),await e.captionDone(d)}}]}}return ie(ce);})();
+var storyExports=(()=>{var Z=Object.defineProperty;var s1=Object.getOwnPropertyDescriptor;var i1=Object.getOwnPropertyNames;var z1=Object.prototype.hasOwnProperty;var m1=(i,f)=>{for(var y in f)Z(i,y,{get:f[y],enumerable:!0})},p1=(i,f,y,n)=>{if(f&&typeof f=="object"||typeof f=="function")for(let M of i1(f))!z1.call(i,M)&&M!==y&&Z(i,M,{get:()=>f[M],
+enumerable:!(n=s1(f,M))||n.enumerable});return i};var f1=i=>p1(Z({},"__esModule",{value:!0}),i);var h1={};m1(h1,{default:()=>t1,meta:()=>a1});var d1=`#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`,u1=`#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 uRes; uniform sampler2D uMask;
+uniform float uTime, uTall, uLake, uPeak, uDawn, uRain, uMelt, uForm, uRipple, uLift;
+float h(vec2 p){ p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float s = 0., a = .5; for(int i=0;i<5;i++){ s += a*n(p); p = mat2(1.6,1.2,-1.2,1.6)*p + 7.3; a *= .5; } return s; }
+// A single peak, off centre, its flank broken by ink-dry ridges.
+float peak(float x){ float c = mix(.78, .34, uTall), w = mix(.62, .4, uTall), d = (x-c)/w;
+  return -.42 + 1.02*exp(-d*d*1.5)*(1.-.16*abs(sin(x*9.+1.))) + .055*(fbm(vec2(x*7., 2.))-.5) + .02*(n(vec2(x*46., 5.))-.5); }
+vec3 sky(vec2 p){ float y = clamp((p.y+.42)/1.4, 0., 1.);
+  vec3 night = mix(vec3(.36,.43,.45), vec3(.045,.075,.10), pow(y, .62));
+  vec3 day = mix(vec3(.86,.75,.60), vec3(.44,.56,.58), pow(y, .8));
+  vec2 s = p - vec2(mix(-.62,-.24,uTall), mix(-.5,.16,uDawn));
+  vec3 c = mix(night, day, uDawn) + vec3(1.,.72,.42)*(.20+.06*uDawn)*exp(-dot(s,s)*mix(3.2,5.,uDawn));
+  return mix(c, vec3(1.,.97,.88), smoothstep(.1,.5,uDawn)*smoothstep(.078,.066,length(s))); }
+vec3 land(vec2 p, vec3 c){ float m = peak(p.x), d = m - p.y, inside = smoothstep(-.003, .004, d);
+  float rock = fbm(vec2(p.x*9. + d*5., p.y*3.2)), dry = smoothstep(.42,.72, fbm(vec2(p.x*26.+d*18., p.y*7.)));
+  vec3 ink = mix(vec3(.035,.055,.07), vec3(.20,.25,.25), rock*.8) + dry*.10*vec3(.9,1.,.95);
+  ink = mix(ink, ink*1.5+vec3(.13,.09,.05), uDawn*.7);
+  ink = mix(ink, c, smoothstep(.12,-.42,p.y)*.86);
+  return mix(c, ink, inside); }
+void main(){
+  vec2 uv = gl_FragCoord.xy/uRes, p = (gl_FragCoord.xy - .5*uRes)/min(uRes.y, uRes.x*mix(1.,1.5,uTall));
+  p.y += uLift;
+  float t = uTime, shore = -.42;
+  vec3 c;
+  if(p.y > shore) c = land(p, sky(p));
+  else { float d = shore - p.y; vec2 q = vec2(p.x, shore + d);
+    float r = length((p - vec2(mix(-.45,-.1,uTall), -.62))*vec2(1.,3.4));
+    q.x += (n(vec2(p.x*4., d*46. - t*.35))-.5)*.05*(.3+d*4.) + uRipple*.018*sin(r*38.-t*5.)*exp(-r*2.6);
+    c = land(q, sky(q))*mix(.86,.34,clamp(d*2.1,0.,1.)) + vec3(.01,.025,.035);
+    c += .05*smoothstep(.62,.9, n(vec2(p.x*5.+t*.05, d*90.)))*(1.-d); }
+  // Mist: drifting banks over water and peak, plus the shape held in the mask.
+  vec2 drift = vec2(t*.018, -t*.012);
+  float f = fbm(p*vec2(2.2,4.6)+drift), g = fbm(p*vec2(5.,8.)-drift*1.7+f*1.5);
+  float bank = exp(-pow((p.y-shore-.02-uLake*.26*(.6+f))/(.05+.20*uLake),2.))*(.30+.75*uLake);
+  bank *= mix(1., smoothstep(.75,-.55,p.x), .65);
+  float mx = mix(.78,.34,uTall), cap = exp(-pow((p.x-mx+.16)/.40,2.))*exp(-pow((p.y-mix(.44,.06,uPeak*.6))/.17,2.))*uPeak;
+  float a = (1.-exp(-(bank+cap)*1.15))*smoothstep(.2,.95,f*.62+g*.6)*.95;
+  vec2 warp = (vec2(fbm(p*5.+drift*3.), fbm(p*5.+9.-drift*3.))-.5)*(.012+.36*uMelt);
+  vec2 mu = uv + warp*vec2(uRes.y/uRes.x,1.);
+  vec2 mv = vec2(mu.x, 1.-mu.y);
+  float k = textureLod(uMask, mv, 2.2).r, wide = textureLod(uMask, mv, 5.).r;
+  float w2 = fbm(p*vec2(9.,15.)-drift*5.);
+  float body = smoothstep(.12,.92, k*1.35-(w2-.42)*.85)*(.30+.95*smoothstep(.2,.75,w2*.6+g*.45)) + wide*.6*(.25+g);
+  a = max(a*(1.-.55*wide*uForm), clamp(body*uForm*(1.-.72*uMelt), 0., .97));
+  vec3 mist = mix(vec3(.80,.88,.87), vec3(1.,.955,.87), uDawn*.8+.15*k);
+  c = mix(c, mist, a);
+  // Rain: long threads, more felt than seen.
+  if(uRain > 0.){ float s = 0.; for(int i=0;i<3;i++){ float z = 1.+float(i)*.7; vec2 q = vec2(p.x*70.*z+p.y*5., p.y*2.6*z+t*(2.3+z)); float id = h(vec2(floor(q.x), float(i)));
+      s += smoothstep(.42,0.,abs(fract(q.x)-.5))*smoothstep(.72,1.,fract(q.y+id*9.))*step(.55,id)/z; }
+    c = mix(c, vec3(.88,.93,.92), clamp(s*.34*uRain,0.,1.)); }
+  c = clamp(c, 0., 1.); c = mix(c, c*c*(3.-2.*c), .38);
+  c *= 1.-.32*pow(length((uv-.5)*vec2(1.,.9))*1.35, 2.4);
+  c += (h(gl_FragCoord.xy+fract(t)*91.)-.5)*.022;
+  o = vec4(c, 1.);
+}`;function J(){let i=document.createElement("canvas"),f=document.createElement("canvas"),y=f.getContext("2d"),n=i.getContext("webgl2",{alpha:!1,antialias:!1,preserveDrawingBuffer:!0}),
+M={canvas:i,mask:f,pen:y,live:!1,render(){}};if(!n)return M;let g=n.createProgram();for(let[v,S]of[[n.VERTEX_SHADER,d1],[n.FRAGMENT_SHADER,u1]]){let k=n.createShader(v);if(n.shaderSource(
+k,S),n.compileShader(k),!n.getShaderParameter(k,n.COMPILE_STATUS))return console.warn("雾景改用平面画面",n.getShaderInfoLog(k)),M;n.attachShader(g,k)}if(n.linkProgram(g),!n.
+getProgramParameter(g,n.LINK_STATUS))return M;n.useProgram(g),n.bindBuffer(n.ARRAY_BUFFER,n.createBuffer()),n.bufferData(n.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),n.STATIC_DRAW);
+let A=n.getAttribLocation(g,"a");n.enableVertexAttribArray(A),n.vertexAttribPointer(A,2,n.FLOAT,!1,0,0),n.bindTexture(n.TEXTURE_2D,n.createTexture());for(let[v,S]of[[n.TEXTURE_WRAP_S,
+n.CLAMP_TO_EDGE],[n.TEXTURE_WRAP_T,n.CLAMP_TO_EDGE],[n.TEXTURE_MIN_FILTER,n.LINEAR_MIPMAP_LINEAR],[n.TEXTURE_MAG_FILTER,n.LINEAR]])n.texParameteri(n.TEXTURE_2D,v,S);let F=Object.fromEntries(
+["uRes","uTime","uTall","uLake","uPeak","uDawn","uRain","uMelt","uForm","uRipple","uLift"].map(v=>[v,n.getUniformLocation(g,v)]));i.addEventListener("webglcontextlost",v=>{v.preventDefault(),
+M.live=!1}),M.live=!0;let T=1,P=1,_=0,u=0,b=0,I=()=>{let v=performance.now(),S=v-_;_=v,!(S>1e3)&&(S>55?(b=0,++u>=4&&T>.2&&(u=0,P=T,T=Math.max(.2,T*.6))):(u=0,S<24&&T<1&&++b>240&&(b=
+0,T=Math.min(1,P,T/.6),P=1)))};return M.render=(v,S,k,W)=>{I();let B=Math.min(W,1.5,Math.sqrt(15e5/(S*k)))*T,H=Math.round(S*B),q=Math.round(k*B);(i.width!==H||i.height!==q)&&(i.width=
+H,i.height=q,n.viewport(0,0,H,q)),n.texImage2D(n.TEXTURE_2D,0,n.RGBA,n.RGBA,n.UNSIGNED_BYTE,f),n.generateMipmap(n.TEXTURE_2D),n.uniform2f(F.uRes,H,q),n.uniform1f(F.uTall,S<k?1:0);for(let N of[
+"uTime","uLake","uPeak","uDawn","uRain","uMelt","uForm","uRipple","uLift"])n.uniform1f(F[N],v[N]||0);n.drawArrays(n.TRIANGLES,0,3)},M}function j(i){let f=new Path2D,y=[];for(let[n,M,g]of i){let A=new Path2D;A.addPath(new Path2D(n),new DOMMatrix(M)),g?y.push(A):f.addPath(A)}return{shape:f,holes:y}}function Q(i,f,y,n,M,g,{
+reveal:A=1,blur:F=0,glow:T=g,dx:P=0,dy:_=0}={}){if(!(A<=0)){i.save(),i.translate(y+P,n+_),i.scale(M/100,M/100),i.translate(-50,-50),A<1&&(i.beginPath(),i.rect(-9,-9,118,118*A),i.clip()),
+F&&(i.shadowColor=T,i.shadowBlur=F),i.fillStyle=g,i.fill(f.shape);for(let u of f.holes)i.fill(u,"evenodd");i.restore()}}var K={bronze:[["m 69.15,273.64 c -13,-2.95 -17.92,-13.46 -15.89,-24.38 0.85,-4.58 50.06,-8.37 53.58,-8.91 38.89,-2.25 75.9,-4.24 110.45,0.85 15.75,2.32 25.43,27.32 16.28,32.09 -50\
+.02,18.89 -111.83,11.86 -164.41,0.35 z M 96.75,157.62 c -17.13,-8.57 -13.36,-33.78 2.57,-33.05 6.78,0.31 46.97,3.46 72.74,5.3 15.74,1.12 29.82,1.74 30.11,15.09 0.41,18.65 0.56,21.4\
+2 -16.97,26.01 -30.67,8.04 -64.09,-1.52 -88.46,-13.34 z M 223.67,63.44 C 205.92,61.63 165.71,58 136.44,57.39 120.96,57.07 75.6,53.95 68.19,46.86 58.77,37.86 60.61,21.74 79.46,17.63\
+ c 54.17,-6.08 110.02,-2.78 157.86,22.56 20.04,10.61 6.49,25.3 -13.65,23.25 z",[.37037,0,0,.37037,-5.55555,-5.55556]]],oracle:[["m 127.01,239.55 c -24.78,-0.58 -49.1,-0.18 -74.34,-\
+2.24 -11.21,-0.89 -24.05,-2.11 -34.08,-4.62 -15.33,-5.34 -5.87,-6.38 1.87,-7.66 29.71,-3.45 58.69,-7.18 90.62,-7.29 39.76,-0.15 80.81,1.27 117.61,1.78 18.85,0.27 39.46,1.62 54.04,6\
+.81 10.79,3.95 11.57,7.13 3.42,10.96 -9.08,4.27 -50.11,4.28 -75.98,3.66 -30.29,-0.73 -55.45,-0.75 -83.17,-1.4 z m 34.5,-78.52 c -6.59,-0.3 -10.89,-0.93 -16.34,-1.36 -17.55,-1.4 -31\
+.83,-2.46 -52.66,-3.99 -5.65,-0.42 -26.97,-3.22 -24.99,-10.75 0.56,-2.14 30.03,-5.69 43.1,-5.69 21.85,0.01 58.56,3.42 71.59,6.65 11.32,2.81 15.99,5.6 15.62,10.09 -0.72,8.75 -33.66,\
+5.17 -36.32,5.05 z M 72.09,84.75 C 54.42,85.03 40.16,79.51 24.1,74.26 21.22,73.32 4.65,67.47 9.13,63.56 13.36,59.86 28.75,61.03 44.94,60.78 86.41,60.13 129.56,59.64 160.05,59.3 c 4\
+6.1,-0.51 52.13,-0.64 80.41,-0.47 13.48,0.08 33.4,-0.47 36.47,6.45 4.29,9.67 -48.32,11.15 -54.78,11.54 -49.99,3.22 -104.13,7.08 -150.07,7.93 z",[.35301,0,0,.35301,-2.95203,-2.95203]]],
+seal:[["m 185.23,267 c -0.01,-6.33 -1.57,-26.7 -4.24,-39.75 -2.36,-11.56 -9.68,-26.07 -15.29,-32.2 -4.13,-4.51 -12.47,-10.3 -25.75,-18.27 -19.89,-11.95 -23.67,-22.91 -23.85,-40.79 \
+-0.04,-3.7 -0.65,-15.32 4.71,-12.4 3.07,1.67 4.86,6.32 5.6,14.49 0.74,8.16 2.14,13.43 4.75,17.89 2.27,3.89 10.19,9.78 19.59,14.59 16.46,8.07 28.91,22.17 35.22,38.4 7.53,19.37 8.98,\
+40.55 9.17,61.67 0.08,9.06 0.11,13.74 -4.76,14.36 -4.3,0.55 -5.15,-13.92 -5.16,-17.99 z m -6.53,-119.94 c -13.57,-17.08 -20.11,-21.12 -44.61,-28.42 -21.75,-6.48 -28.42,-9.67 -32.43\
+,-18.09 -3.8,-7.99 -4.7,-22.11 -3.54,-30.2 0.84,-5.85 4.04,-10.57 7.11,-5.63 6.66,10.72 0.59,24.64 8.04,33.3 5.37,6.24 15.12,6.96 22.87,9.3 27.75,8.22 46.27,21.7 61.69,47.24 2.66,4\
+.4 3.46,9.93 1.54,10.92 -5.08,2.6 -11.66,-7.08 -20.68,-18.43 z m 10.09,-38.69 C 172.38,87.69 156.35,76.96 128.59,68.14 c -15.52,-4.93 -21.74,-10.46 -26.03,-23.12 -1.52,-4.59 -4.1,-\
+32.76 3.25,-29.81 4.18,1.68 4.38,2.43 4.8,14.26 0.43,12.25 1.63,16.33 5.95,20.12 3.04,2.67 4.38,3.34 28.28,14.14 27.17,12.28 36.35,20.34 48.14,33.56 15.14,16.98 10.61,29.72 -4.18,1\
+1.08 z",[.37037,0,0,.37037,-5.55556,-5.55556]]]};var m={open1:"一座山，一片湖，对望了一万年。",open2:"山走不过去，湖也站不起来。",breath:"按住，替湖吸一口气。",near:"雾升起来了，离山只差一点。",
+fall:"它撑不住，又落回水里。",heard:"可是这一次，山听见了。",yin:"吸气，雾从中间分开，这是阴。",yang:"呼气，雾连成一道，这是阳。",last:"\
+再吸一口气，只差最后一道。",xian:"六道雾，叠成《易经》里的咸卦。上面是泽，下面是山。",feel:"《彖传》说：“二气感应以相与。”咸，就是互相感应。",
+meet:"拂过去，让山的气和湖的气相遇。",oracle:"它们聚成三道横，中间一道短。三千年前的“气”，就是这样写的。",honest:"三道横很像八卦，可是没有证据说它们同源\
+，这只是我们的联想。",full:"气太满，就要落下来。点一点，落一滴雨。",back:"雨沿着山，流回湖里。",never:"《说卦传》有四个字：“山泽通气。”原来，它们从来没有分开过。",
+seal:"雨停了，雾又升起。后来的人把三道横写弯，免得和“三”认错。",rice:"繁体写作“氣”，里面有“米”，本来是送粮食给客人。后来，才借它来写云气。",
+now:"今天的“气”去掉了“米”，又变回那几缕云。",write:"先写撇，再写两横，最后写横斜钩。",done:"气，山和湖之间的一口气。",steam:"热气\
+：一碗热茶，冒着白白的热气。",air:"空气：看不见，却能托着鸟儿飞。",sky:"天气：太阳出来，雾散了，是个好天气。",end1:"《文言传》说：“同声相应，同气相求\
+。”",end2:"声音相合，就会彼此回应；气息相同，就会彼此寻找。",holdHint:"按住画面，吸气",freeHint:"松开手，呼气",sweepHint:"拖动画面，拂过六道雾",
+rainHint:"点一点天空，落一滴雨",playHint:"按住吸气，松开呼气，山和湖都会回应你",breathe:"呼吸",sweep:"拂过",drop:"落雨"},e1="山和湖的一口气",
+c1="它们对望了一万年，谁也够不着谁。",l1="山与湖的思念是虚构的故事。古文字为公版摹本。",o1=[["sOpen","相望"],["sBreath","一息"],["sLines",
+"感应"],["sMeet","相遇"],["sRain","成雨"],["sGlyph","成字"],["sWrite","写字"],["sWords","词意"],["sFinale","余韵"]],a1={id:"qi",glyph:"气",pinyin:"qì",title:e1,subtitle:c1,
+tag:"汉字互动故事",meta:"规范笔顺描红 · 建议开启声音",note:l1,output:"hanzi/hanzi_qi.html",theme:{bg:"#0b1319",paper:"#e9eee8",accent:"#9fbdb8",accentHi:"#e9eee8",
+cinnabar:"#c4523a",ink:"#141b1f"},scenes:o1.map(([i,f])=>({id:i,label:f})),writing:{scene:"sWrite",board:"silk",strokeNames:["撇","横","横","横斜钩"],introCaption:m.write,doneCaption:m.
+done},texts:[...Object.values(m),e1,c1,l1,"汉字互动故事","规范笔顺描红 · 建议开启声音",...o1.map(i=>i[1])],css:`
+#intro{background:none;text-shadow:none}#intro canvas{display:none}
+#intro .tag{color:#9fbdb8}#intro .pinyin{color:#e9eee8;font-style:normal;letter-spacing:.2em}#intro .mean{color:#e9eee8;font-weight:400;letter-spacing:.16em}
+.introBottom .sub{color:#c3d0cd}.introBottom .meta,body #note{color:#93a5a4}
+body.started:not(.writing)::before{display:none}
+body:not(.writing) #caption{background:none}#caption #capTitle{display:none}
+#caption #capText,body.autoplay #caption:not(:has(.haqi-sub-trans)) #capText{color:#f2f4ec;font-size:clamp(18px,min(2vw,3.1vh),27px);letter-spacing:.12em;line-height:1.75;text-shad\
+ow:0 0 2px #071016,0 0 5px #071016,0 0 16px #071016,0 0 34px #071016}
+.haqi-sub-trans{color:#dbe4e0;text-shadow:0 0 6px #071016}
+body.writing #caption{background:#0b1319cc;border:0;border-radius:0}
+.startRow #start,#caption #action{color:#f2f4ec;background:#0b131955;border:1px solid #e9eee899;border-radius:99px;box-shadow:none;font-weight:400;padding:10px 34px;letter-spacing:\
+.3em}
+.startRow #start:hover,#caption #action:hover{filter:none;background:#9fbdb844}
+#playMode,#controls :is(button,summary){background:none;border:1px solid transparent;color:#e9eee8;border-radius:0}
+.startRow #playMode{border-color:#e9eee855}#playMode option{color:#141b1f;background:#e9eee8}
+#controls button:hover,#controls button[aria-pressed=true]{border-color:#e9eee888}
+#progress li,#progress li.on,#progress li:hover,#brand{color:#e9eee8;text-shadow:0 0 3px #071016,0 0 8px #071016}#progress li{opacity:.7}#progress li.on{opacity:1}
+#progress::before{background:#e9eee8;opacity:.2}#progress li::before,#progress li.done::before{background:#e9eee8;width:5px;height:5px;margin-left:-2.5px;top:5px}
+#progress li.on::before{background:#c4523a;box-shadow:none;transform:scale(1.5)}
+#hint{background:none;border:0;color:#f2f4ec;text-shadow:0 0 10px #071016,0 0 3px #071016}#hint span{letter-spacing:.2em}`},V=[0,0,1,1,1,0],$=[1,1,1,1,1,1],C1={uLake:.16,uPeak:0,uDawn:0,
+uRain:0,uMelt:0,uForm:0,uRipple:0,uLift:0,dim:0,shape:null,bowl:0,birds:0,sides:0},U=[146.83,164.81,196,220,246.94,293.66],O=(i,f=0,y=1)=>Math.max(f,Math.min(y,i)),R=(i,f,y)=>i+(f-
+i)*y,E=i=>{let f=O(i);return f*f*(3-2*f)},X='"Kaiti SC","STKaiti","KaiTi","BiauKai",serif';function t1(i,f){let{drawMmahGlyph:y,prepareMedians:n}=i,M=f.strokes||[],g=M.length>0,A=g?
+M.map(c=>new Path2D(c)):[],F=g?n(f.medians).denseMmah:[],T=g?{oracle:j(K.oracle),seal:j(K.seal)}:{},P=null,_=()=>({...C1,lines:[0,0,0,0,0,0],holding:!1,finger:null,sweep:0,drops:[],
+due:0,words:!1,word:null,wordA:0,play:!1,air:0}),u=(c,e,l,o,C=E)=>{let s=c.state,d={};for(let r in o)d[r]=s[r];return c.tween(c.flags.reduceMotion?Math.min(l,600):l,r=>{for(let t in o)
+s[t]=R(d[t],o[t],r)},e,C)},b=async(c,e,l,o,C=600)=>{await c.caption(l,o,e,C),await c.captionDone(e)},I=async(c,e,l,o=2600)=>{let C=c.state;C.shape&&C.uForm>.02&&await u(c,e,o*.45,{
+uMelt:1,uForm:.1}),C.shape=l,C.uMelt=1,C.uForm=.1,c.sound.wind(o/1e3,.035,420),await u(c,e,o*.55,{uMelt:0,uForm:1})},v=(c,e,l,o)=>{if(c.flags.AUTO){o();return}c.mode("interact"),c.
+hint(l),c.action(e,()=>{c.action(null),o()})},S=c=>{let e=c.state;c.action(null),c.hint(null),c.mode(null),e.holding=!1,e.finger=null},k=(c,e)=>{let l=c.state;e.type==="down"?(l.holding=
+!0,l.finger={...e.screen},c.sound.wind(2.4,.04,360)):e.type==="move"&&l.finger&&e.screen?l.finger={...e.screen}:(e.type==="up"||e.type==="cancel")&&(l.holding&&c.sound.wind(2.2,.035,
+620),l.holding=!1,l.finger=null)},W=c=>{let{sw:e,sh:l,portrait:o}=c;return{sw:e,sh:l,tall:o,x:e*(o?.5:.4),y:l*(o?.37:.41),s:Math.min(e*(o?.74:.4),l*.5)}};function B(c,e){let l=c.state,
+{mask:o,pen:C}=P,s=W(c.camera),d=Math.min(1,1100/Math.max(s.sw,s.sh)),r=Math.round(s.sw*d),t=Math.round(s.sh*d);if((o.width!==r||o.height!==t)&&(o.width=r,o.height=t),C.setTransform(
+1,0,0,1,0,0),C.globalAlpha=1,C.fillStyle="#000",C.fillRect(0,0,r,t),C.setTransform(d,0,0,d,0,0),C.fillStyle="#fff",l.shape==="lines"){let a=s.s*.96,z=s.s*.074;V.forEach((p,w)=>{let L=l.
+lines[w];if(L<=0)return;let h=a*.17*(p?1-E(L):E((L-.25)/.75)),D=(a-h)/2,G=s.y+(2.5-w)*s.s*.178-z/2+(1-E(L))*s.s*.06;C.globalAlpha=E(L*1.8),C.beginPath(),h<1?C.roundRect(s.x-a/2,G,a,
+z,z/2):(C.roundRect(s.x-a/2,G,D,z,z/2),C.roundRect(s.x+h/2,G,D,z,z/2)),C.fill()})}else if(T[l.shape])Q(C,T[l.shape],s.x,s.y,s.s*1.06,"#fff");else if(l.shape==="now"||l.shape==="ink"){
+let a=c.writeStage?.gl,z=l.shape==="ink"&&a,p=z?a.s:s.s/100;C.translate(z?a.cx:s.x,z?a.cy:s.y),C.scale(p,p),C.translate(-50,-50),y(C,A,F,z?c.tracer.progress:$,{ghostAlpha:0,inkColor:"\
+#fff",ghostColor:"#fff"})}if(l.bowl>.01){let a=H(c),z=e/1e3,p=s.sh*.5;C.setTransform(d,0,0,d,0,0),C.lineCap="butt",C.lineJoin="round";let w=C.createLinearGradient(0,a.y,0,a.y-p);[[
+0,0],[.12,.2],[.45,.17],[1,0]].forEach(([L,h])=>w.addColorStop(L,`rgba(255,255,255,${h})`)),C.strokeStyle=w,C.globalAlpha=l.bowl;for(let L=0;L<3;L++)for(let h of[.34,.2,.09]){C.lineWidth=
+a.r*h,C.beginPath();for(let D=0;D<=40;D++){let G=D/40;C.lineTo(a.x+(L-1)*a.r*.42*(1-G*.5)+Math.sin(G*(4.2+L)-z*.9+L*2.1)*a.r*.55*G,a.y-G*p)}C.stroke()}}C.globalAlpha=1}let H=c=>{let{
+sw:e,sh:l,tall:o}=W(c.camera),C=o?e*.19:l*.135;return{x:e*(o?.4:.36),y:l*(o?.6:.64)+c.state.uLift*l,r:C}};function q(c,e,l){let o=c.state,{sw:C,sh:s}=c.camera,d=l/1e3;if(o.bowl>.01){
+let{x:r,y:t,r:a}=H(c);e.save(),e.globalAlpha=O(o.bowl);let z=e.createLinearGradient(0,t+a*.8,0,t+a*2.4);z.addColorStop(0,"#2c3537"),z.addColorStop(.12,"#151c1f"),z.addColorStop(1,"\
+#070b0d"),e.fillStyle=z,e.beginPath(),e.moveTo(-9,t+a*1.06),e.bezierCurveTo(C*.16,t+a*.9,C*.3,t+a*.96,r+a*1.6,t+a*.97),e.bezierCurveTo(r+a*2.8,t+a*1.02,r+a*3.1,t+a*1.8,r+a*4.2,t+a*
+4.4),e.lineTo(-9,s*1.4),e.closePath(),e.fill(),e.fillStyle="#0009",e.beginPath(),e.ellipse(r+a*.22,t+a*1.02,a*.92,a*.1,0,0,7),e.fill();let p=e.createLinearGradient(r-a,0,r+a,0);[[0,
+"#59625f"],[.22,"#a9b3aa"],[.5,"#737d78"],[1,"#1d2527"]].forEach(L=>p.addColorStop(...L)),e.fillStyle=p,e.beginPath(),e.moveTo(r-a,t),e.bezierCurveTo(r-a*.94,t+a*.62,r-a*.5,t+a*.86,
+r-a*.34,t+a*.88),e.lineTo(r-a*.32,t+a*1.02),e.lineTo(r+a*.32,t+a*1.02),e.lineTo(r+a*.34,t+a*.88),e.bezierCurveTo(r+a*.5,t+a*.86,r+a*.94,t+a*.62,r+a,t),e.fill(),e.fillStyle="#c2c9bd",
+e.beginPath(),e.ellipse(r,t,a,a*.2,0,0,7),e.fill();let w=e.createLinearGradient(r-a,0,r+a,0);w.addColorStop(0,"#7b7440"),w.addColorStop(1,"#2e3322"),e.fillStyle=w,e.beginPath(),e.ellipse(
+r,t+a*.025,a*.93,a*.165,0,0,7),e.fill(),e.restore()}if(o.birds>.001&&o.birds<.999){e.save(),e.fillStyle="#0d1519";let r=Math.min(C,s);for(let t=0;t<9;t++){let a=Math.ceil(t/2),z=t%
+2?1:-1,p=o.birds*1.35-.12-a*.035,w=C*R(-.1,1.12,p),L=s*(.7-.2*p)+z*a*r*.038+Math.sin(d*.8+t)*4,h=r*(.024-a*.0011),D=Math.sin(d*5-a*.7)*.62;e.globalAlpha=.9*E(p*9)*E((1.05-p)*8),e.save(),
+e.translate(w,L),e.rotate(-.2),e.beginPath(),e.moveTo(h*1.5,0),e.quadraticCurveTo(h*.3,-h*.16,0,-h*.1),e.quadraticCurveTo(-h*.2,-h*D*1.3,-h*.7,-h*D*2.3),e.quadraticCurveTo(-h*.5,-h*
+D*.7,-h*.5,0),e.lineTo(-h,h*.05),e.lineTo(-h*.3,h*.15),e.quadraticCurveTo(h*.3,h*.14,h*1.5,0),e.fill(),e.restore()}e.restore()}for(let r of o.drops){let t=r.t,a=s*.93,z=R(r.y,a,t*t);
+if(e.save(),e.lineCap="round",t<1){let p=e.createLinearGradient(0,z-60,0,z);p.addColorStop(0,"#f2f4ec00"),p.addColorStop(1,"#f2f4ec"),e.strokeStyle=p,e.lineWidth=2,e.beginPath(),e.
+moveTo(r.x,Math.max(r.y,z-60)),e.lineTo(r.x,z),e.stroke()}else for(let p of[0,.35]){let w=t-1-p;w>0&&(e.globalAlpha=O(1-w),e.strokeStyle="#e9eee8",e.lineWidth=1.2,e.beginPath(),e.ellipse(
+r.x,a,w*90,w*15,0,0,7),e.stroke())}e.restore()}if(o.finger&&o.holding){let r=26+46*E(o.air);e.save(),e.strokeStyle="#f2f4ec",e.globalAlpha=.5,e.lineWidth=1,e.beginPath(),e.arc(o.finger.
+x,o.finger.y,r,0,7),e.stroke(),e.restore()}}function N(c,e){let l=c.state,o=W(c.camera),{sw:C,sh:s,tall:d}=o;if(e.save(),e.textAlign="center",e.textBaseline="middle",e.fillStyle="#\
+f2f4ec",e.shadowColor="#071016",e.shadowBlur=16,l.sides>.01){e.globalAlpha=l.sides*(1-l.uMelt);let r=o.x-o.s*.575,t=o.s*.1;e.font=`${t}px ${X}`,e.fillText("泽",r,o.y-o.s*.267),e.fillText(
+"山",r,o.y+o.s*.267),e.fillStyle="#e08a70",e.font=`${t*1.15}px ${X}`,e.fillText("咸",o.x+o.s*.575,o.y)}if(l.word&&l.wordA>.01){let r=d?C*.15:Math.min(s*.115,C*.07),t=C*(d?.82:.62),
+a=s*(d?.2:.24);e.globalAlpha=l.wordA,e.font=`${r}px ${X}`,[...l.word].forEach((z,p)=>{e.fillStyle=z==="气"?"#e3785c":"#f7f8f0",e.fillText(z,t,a+p*r*1.2+(1-l.wordA)*10)})}e.restore()}
+function n1(c,e){let l=c.state,{sw:o,sh:C,tall:s}=W(c.camera),d=C*(.92+l.uLift),r=l.uDawn,t=e.createLinearGradient(0,0,0,C);t.addColorStop(0,r>.5?"#8fa6a8":"#0d161d"),t.addColorStop(
+1,r>.5?"#ecd9bb":"#56686b"),e.fillStyle=t,e.fillRect(0,0,o,C),e.fillStyle="#121c21",e.beginPath(),e.moveTo(o*.3,d);let a=o*(s?.8:.86);e.quadraticCurveTo(o*.68,C*(.66+l.uLift),a,C*(.06+
+l.uLift)),e.lineTo(o,C*(.2+l.uLift)),e.lineTo(o,d),e.fill();for(let[z,p]of[[d,l.uLake*.5],[C*(.12+l.uLift),l.uPeak*.5]]){let w=e.createLinearGradient(0,z-C*.2,0,z+C*.1);w.addColorStop(
+0,"#dde8e400"),w.addColorStop(.6,`rgba(221,232,228,${O(p,0,.8)})`),w.addColorStop(1,"#dde8e400"),e.fillStyle=w,e.fillRect(0,z-C*.2,o,C*.3)}e.save(),e.globalCompositeOperation="scre\
+en",e.globalAlpha=O(Math.max(l.uForm*(1-l.uMelt*.8),l.bowl)),e.drawImage(P.mask,0,0,o,C),e.restore()}function r1(c){let e=c.state,l=c.writeStage;if(!l?.gl)return;(l.active||l.boardAlpha>
+0)&&(e.air=Math.max(e.air,l.boardAlpha)),l.boardAlpha=0;let o=c.camera.toWorld(l.gl.cx,l.gl.cy);Object.assign(c.layout.gl,{cx:o.x,cy:o.y,s:l.gl.s/c.camera.cv.k}),l.entered&&!e.words&&
+Object.assign(e,{shape:"ink",uForm:1,uMelt:0,uLift:0,uRain:0,uDawn:.06,uLake:.5,uPeak:.3,dim:.34,lines:[0,0,0,0,0,0],sides:0})}let x=(c,e)=>{let l=c.state;return Object.assign(l,C1,
+{holding:!1,finger:null,drops:[],air:0,sweep:0},e),l};return{...a1,seed:217,layout:{wide:{gl:{cx:1200,cy:450,s:5}},tall:{gl:{cx:1200,cy:640,s:7}},viewsWide:{intro:{x:1200,y:500,z:1}},
+viewsTall:{intro:{x:1200,y:640,z:1}}},createState(){return P||(P=g?J():null),_()},reset(c){Object.assign(c.state,_())},interactionProgress:()=>0,update(c,e){let l=c.state,o=Math.min(
+e,60)/1e3;l.uRipple=R(l.uRipple,l.holding?1:0,1-Math.exp(-o*3));for(let C of l.drops)C.t+=o/1.1;if(l.drops=l.drops.filter(C=>C.t<2.4),l.play){l.air=O(l.air+(l.holding?o/2.6:-o/3.4));
+let C=E(l.air);l.uLake=R(.3,1.25,C),l.uPeak=R(.15,1.1,E(l.air*1.5-.5)),l.shape="now",l.uForm=E(l.air*2-.8),l.uMelt=1-l.uForm}},draw(c,e){if(!g)return;let l=c.state,o=c.ctx,{sw:C,sh:s,
+dpr:d}=c.camera,r=!document.body.classList.contains("started");if(r1(c),l.uTime=30+(c.flags.reduceMotion?0:e/1e3),B(c,e),P.live){let a=Math.max(l.uForm,l.bowl>.01?l.bowl:0);P.render(
+{...l,uForm:a},C,s,d),o.drawImage(P.canvas,0,0,C,s)}else n1(c,o);let t=r?.22:l.dim;if(t>.005&&(o.fillStyle=`rgba(7,14,19,${t})`,o.fillRect(0,0,C,s)),r){let a=W(c.camera),z=[1,1,1,1],
+p=Math.min(C*.56,s*(a.tall?.32:.46))/100;!c.flags.reduceMotion&&e<c.penTiming.duration&&c.penTiming.sample(e,z),o.save(),o.translate(C/2-50*p,s*(a.tall?.22:.13)),o.scale(p,p),y(o,A,
+F,z,{ghostAlpha:0,inkColor:"#f2f4ec",ghostColor:"#f2f4ec"}),o.restore();return}q(c,o,e),N(c,o)},scenes:[{id:"sOpen",label:"相望",async enter(c,e){x(c,{uLake:.05,uLift:.2}),c.sound.
+wind(7,.03,300);let l=u(c,e,8200,{uLift:0,uLake:.2});await c.wait(1200,e),await b(c,e,"相望",m.open1,900),c.sound.pluck(146.83,.07,3.4),await b(c,e,"相望",m.open2,900),await l}},
+{id:"sBreath",label:"一息",onPointer:k,async enter(c,e){let l=x(c,{uLake:.2}),o=!1,C=0;for(await c.caption("一息",m.breath,e,400),v(c,m.breathe,m.holdHint,()=>{o=!0}),c.flags.AUTO&&
+await c.captionDone(e);l.air<1;){let s=await c.frame(e)??50;l.air=O(l.air+(l.holding||o?s/(3400*c.flags.FAST):-s/5200)),l.uLake=R(.2,1.5,E(l.air)),l.air*5>C+1&&c.sound.pluck(U[C++],
+.05,3)}S(c),await b(c,e,"一息",m.near),c.sound.wind(4,.05,240),c.bg(u(c,e,3600,{uLake:.12,air:0})),await b(c,e,"一息",m.fall,900),c.sound.bell(98,.06),c.bg(u(c,e,4200,{uPeak:1})),
+await b(c,e,"一息",m.heard,1200)},async done(c){x(c,{uPeak:1,uLake:.2})}},{id:"sLines",label:"感应",onPointer:k,async enter(c,e){let l=x(c,{uPeak:.9,uLake:.3,shape:"lines",uForm:1,
+lines:[0,0,0,0,0,0]}),o=!1;v(c,m.breathe,m.holdHint,()=>{o=!0});for(let[C,s,d,r]of[[0,2,m.yin,m.holdHint],[2,5,m.yang,m.freeHint],[5,6,m.last,m.holdHint]]){await c.caption("感应",
+d,e,300),o||c.hint(r);for(let t=C;t<s;t++){for(;l.lines[t]<1;){let a=await c.frame(e)??50,z=o?!V[t]:l.holding;z===!V[t]&&(l.lines[t]=O(l.lines[t]+a/(1500*c.flags.FAST)));let p=1-Math.
+exp(-a/700);l.air=R(l.air,z?1:0,p),l.uLake=R(l.uLake,z?.75:.3,p),l.uPeak=R(l.uPeak,z?.5:1.1,p)}c.sound.pluck(U[t],.08,3.2)}await c.captionDone(e)}S(c);for(let C of[146.83,220,293.66])
+c.sound.bell(C,.035);c.bg(u(c,e,1600,{sides:1,uLake:.4,uPeak:.6})),await b(c,e,"感应",m.xian,700),await b(c,e,"感应",m.feel)},async done(c){x(c,{shape:"lines",uForm:1,lines:[...$],
+sides:1,uLake:.4,uPeak:.6})}},{id:"sMeet",label:"相遇",onPointer(c,e){let l=c.state;e.type==="down"?l.finger={...e.screen}:e.type==="move"&&l.finger&&e.screen?(l.sweep+=Math.hypot(
+e.screen.x-l.finger.x,e.screen.y-l.finger.y)/Math.min(c.camera.sw,c.camera.sh),l.finger={...e.screen}):(e.type==="up"||e.type==="cancel")&&(l.finger=null)},async enter(c,e){let l=x(
+c,{shape:"lines",uForm:1,lines:[...$],sides:1,uLake:.4,uPeak:.6}),o=!1,C=0;for(await c.caption("相遇",m.meet,e,300),v(c,m.sweep,m.sweepHint,()=>{o=!0}),c.flags.AUTO&&await c.captionDone(
+e);l.uMelt<1;){let s=await c.frame(e)??50;o&&(l.sweep+=s/(2200*c.flags.FAST)),l.uMelt=O(R(l.uMelt,Math.min(1.05,l.sweep*.8),1-Math.exp(-s/220))),l.uLake=R(.4,1.1,l.uMelt),l.uPeak=R(
+.6,1.2,l.uMelt),l.sweep*4>C+1&&(c.sound.pluck(U[5-C++%6],.05,2.4),c.sound.wind(1.2,.03,500))}S(c),l.sides=0,await u(c,e,700,{uForm:0}),c.bg(u(c,e,3400,{uLake:.5,uPeak:.5})),await I(
+c,e,"oracle",5200);for(let s of[146.83,220,293.66])c.sound.bell(s,.045);c.speak(),await b(c,e,"相遇",m.oracle,700),await b(c,e,"相遇",m.honest)},async done(c){x(c,{shape:"oracl\
+e",uForm:1,uLake:.5,uPeak:.5})}},{id:"sRain",label:"成雨",onPointer(c,e){e.type==="down"&&(c.state.due=Math.min(6,c.state.due+1),Y(c,e.screen.x,e.screen.y))},async enter(c,e){let l=x(
+c,{shape:"oracle",uForm:1,uLake:.5,uPeak:.5,due:0}),o=!1,C=0;for(c.bg(u(c,e,2600,{uPeak:1.1})),await c.caption("成雨",m.full,e,300),v(c,m.drop,m.rainHint,()=>{o=!0}),c.flags.AUTO&&
+await c.captionDone(e);l.uRain<.5;){let s=await c.frame(e)??50;C-=s,o&&C<=0&&l.due<6&&(C=520*c.flags.FAST,l.due++,Y(c,c.camera.sw*(.2+c.rand()*.5),c.camera.sh*.3)),l.uRain=Math.min(
+l.due/10,l.uRain+s/3e3),l.uForm=1-l.uRain*1.2,l.uMelt=l.uRain*.9}S(c),c.sound.water?.(6,.06),c.sound.wind(7,.045,900),c.bg(u(c,e,3e3,{uRain:1,uForm:0,uMelt:1,uPeak:.5,uLake:.9})),await b(
+c,e,"成雨",m.back,900),c.bg(u(c,e,6e3,{uRain:.25,uPeak:.8})),await b(c,e,"成雨",m.never,900),await c.wait(900,e)},async done(c){x(c,{uLake:.7,uPeak:.6})}},{id:"sGlyph",label:"成\
+字",async enter(c,e){let l=x(c,{uRain:.25,uLake:.8,uPeak:.6});c.bg(u(c,e,2600,{uRain:0,uDawn:.05})),await I(c,e,"oracle",3400);let o=b(c,e,"成字",m.seal,500);c.bg(o),await c.wait(
+1900,e),await I(c,e,"seal",3600),c.sound.bell(196,.05),await o,c.bg(u(c,e,900,{uForm:.82})),await b(c,e,"成字",m.rice),c.bg(u(c,e,2600,{uLake:.5,uPeak:.3})),await I(c,e,"now",3600),
+c.sound.bell(293.66,.05),await b(c,e,"成字",m.now,400),await c.holdGlyph(e)},async done(c){x(c,{shape:"now",uForm:1,uLake:.5,uPeak:.3})}},{id:"sWrite",label:"写字"},{id:"sWords",
+label:"词意",async enter(c,e){let l=c.writeStage,o=l.glyphAlpha||0,C=x(c,{words:!0,uLake:.4,uPeak:.2,uDawn:.1});c.bg(c.tween(800,d=>{l.glyphAlpha=o*(1-d)},e));let s=async(d,r,t=300)=>{
+C.word=d,C.wordA=0,c.bg(c.tween(900,a=>{C.wordA=a},e)),await b(c,e,"词意",r),await c.wait(t,e),await c.tween(500,a=>{C.wordA=1-a},e),C.word=null};await u(c,e,1600,{bowl:1}),c.sound.
+pluck(196,.07,3),await s("热气",m.steam),c.sound.wind(6,.04,480),c.bg(u(c,e,4200,{uLift:.42,uDawn:.5})),c.bg(u(c,e,9500,{birds:1},d=>d)),await c.wait(1500,e),c.bg(u(c,e,2200,{bowl:0})),
+await s("空气",m.air,1200);for(let[d,r]of[220,293.66,369.99].entries())c.bg(c.wait(d*600,e).then(()=>c.sound.pluck(r,.06,3)));c.bg(u(c,e,4600,{uLift:0,uDawn:.74,uLake:.12,uPeak:0})),
+await c.wait(1400,e),await s("天气",m.sky,1400)}},{id:"sFinale",label:"余韵",async enter(c,e){let l=x(c,{words:!0,play:!1,uDawn:.74,uLake:.15});c.sound.wind(8,.03,380),c.bg(u(c,
+e,7e3,{uLake:1,uPeak:1,uDawn:.42})),await c.wait(1e3,e),await b(c,e,"余韵",m.end1,1200);for(let o of[146.83,220,293.66])c.sound.bell(o,.035);c.bg(I(c,e,"now",4200)),await b(c,e,"\
+余韵",m.end2,1200),await c.wait(1800,e),l.air=1,l.play=!0,c.mode("play"),c.flags.AUTO||c.hint(m.playHint)},onPointer:k}]};function Y(c,e,l){c.state.drops.push({x:e,y:l,t:0}),c.sound.
+pluck(U[Math.floor(c.rand()*6)]*2,.06,1.6)}}return f1(h1);})();
 const STORY_DEF = storyExports.default;
 const story = typeof STORY_DEF === 'function' ? STORY_DEF(window.HanziRuntime, CHAR_DATA) : STORY_DEF;
 story.writing = {

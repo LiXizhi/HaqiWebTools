@@ -18851,3 +18851,47 @@ AI 切磋||AI duel
 手印：大家的手印，都留在了这里。||Shouyin, handprints: everyone has left a print here.
 火把走远了，手还在石壁上，向后来的人打招呼。||The torch moves on. The hands stay on the wall, greeting those who come later.
 轻点画面，让火光再照一照||Tap to bring back the firelight
+气 · 山和湖的一口气||Qi · One breath between mountain and lake
+山和湖的一口气||One breath between mountain and lake
+它们对望了一万年，谁也够不着谁。||For ten thousand years they faced each other, always out of reach.
+山与湖的思念是虚构的故事。古文字为公版摹本。||The longing of mountain and lake is fiction. The ancient forms are public-domain tracings.
+一座山，一片湖，对望了一万年。||A mountain and a lake have faced each other for ten thousand years.
+山走不过去，湖也站不起来。||The mountain cannot walk. The lake cannot stand.
+按住，替湖吸一口气。||Press and hold. Breathe in for the lake.
+雾升起来了，离山只差一点。||The mist rises. It almost reaches the mountain.
+它撑不住，又落回水里。||It cannot hold on, and sinks back to the water.
+可是这一次，山听见了。||But this time, the mountain heard.
+吸气，雾从中间分开，这是阴。||Breathe in. The mist parts in the middle. This is yin.
+呼气，雾连成一道，这是阳。||Breathe out. The mist joins into one line. This is yang.
+再吸一口气，只差最后一道。||Breathe in once more. One line is left.
+六道雾，叠成《易经》里的咸卦。上面是泽，下面是山。||Six lines of mist form the hexagram Xian from the I Ching: lake above, mountain below.
+《彖传》说：“二气感应以相与。”咸，就是互相感应。||The Tuan commentary says the two energies respond and join. Xian means moving one another.
+拂过去，让山的气和湖的气相遇。||Sweep across, and let the two breaths meet.
+它们聚成三道横，中间一道短。三千年前的“气”，就是这样写的。||They gather into three lines, the middle one short. Three thousand years ago, vapor was written this way.
+三道横很像八卦，可是没有证据说它们同源，这只是我们的联想。||The three lines look like a trigram, but nothing proves a shared origin. The link is our own imagining.
+气太满，就要落下来。点一点，落一滴雨。||The air is too full to hold. Tap, and let a raindrop fall.
+雨沿着山，流回湖里。||The rain runs down the mountain, back into the lake.
+《说卦传》有四个字：“山泽通气。”原来，它们从来没有分开过。||The Shuogua commentary says mountain and lake share one breath. They were never really apart.
+雨停了，雾又升起。后来的人把三道横写弯，免得和“三”认错。||The rain stops and mist rises again. Later writers curved the lines so they would not be read as the number three.
+繁体写作“氣”，里面有“米”，本来是送粮食给客人。后来，才借它来写云气。||The traditional form contains rice. It first meant giving grain to guests, and was later borrowed for vapor.
+今天的“气”去掉了“米”，又变回那几缕云。||Today's form drops the rice and becomes those wisps of cloud again.
+先写撇，再写两横，最后写横斜钩。||Write the sweep, two horizontals, then the long turning hook.
+气，山和湖之间的一口气。||Qi, the breath between a mountain and a lake.
+热气：一碗热茶，冒着白白的热气。||Reqi, steam: white steam rises from a bowl of hot tea.
+空气：看不见，却能托着鸟儿飞。||Kongqi, air: unseen, yet it holds the birds up as they fly.
+天气：太阳出来，雾散了，是个好天气。||Tianqi, weather: the sun comes out, the mist clears, and it is a fine day.
+《文言传》说：“同声相应，同气相求。”||The Wenyan commentary says: like sounds answer each other, and like breaths seek each other.
+声音相合，就会彼此回应；气息相同，就会彼此寻找。||Voices in tune will answer. Those who share one breath will find each other.
+按住画面，吸气||Press and hold to breathe in
+松开手，呼气||Release to breathe out
+拖动画面，拂过六道雾||Drag across the six lines of mist
+点一点天空，落一滴雨||Tap the sky to drop some rain
+按住吸气，松开呼气，山和湖都会回应你||Hold to breathe in, release to breathe out. Mountain and lake will answer.
+呼吸||Breathe
+拂过||Sweep
+落雨||Rain
+相望||Apart
+一息||One breath
+感应||Response
+相遇||Meeting
+成雨||Rainfall

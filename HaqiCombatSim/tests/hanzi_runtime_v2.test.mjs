@@ -528,7 +528,7 @@ test('Top 600 frequency catalog, GB override (必), and Top 1–160 V2 stories e
     ['suo', '所', ['sOpen', 'sBuild', 'sShelter', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['ran', '然', ['sOpen', 'sKindle', 'sNature', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['jia', '家', ['sOpen', 'sLight', 'sWarmth', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
-    ['zhong_seed', '种', ['sOpen', 'sSow', 'sGrain', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['zhong_seed', '种', ['sOpen', 'sSleep', 'sWake', 'sGrow', 'sBloom', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['shi_matter', '事', ['sOpen', 'sRecord', 'sOrder', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['cheng', '成', ['sOpen', 'sKeystone', 'sComplete', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['fang', '方', ['sOpen', 'sBoat', 'sBird', 'sHouse', 'sHome', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],

@@ -359,7 +359,7 @@ void main(){
 
 export function createWorld(shards, { query, win = globalThis } = {}) {
   let T = null, renderer, cam, scene, back, stone, bird, quadScene, quadCam, quad, blur, final, rt, sizeKey = '', failed = false;
-  let quality = 1, slow = 0, lastAt = 0;
+  let quality = 1, slow = 0, smooth = 0, retries = 6, lastAt = 0;
   const fixed = query?.get('quality') === 'high';
   const U = {}, uni = (k, v) => (U[k] ||= { value: v });
   const canvas = win.document?.createElement?.('canvas');
@@ -431,9 +431,14 @@ export function createWorld(shards, { query, win = globalThis } = {}) {
       lastAt = now;
       if (!fixed && gap < 2000) {
         // Shed resolution first; a machine that still cannot keep up gets the 2D painting.
-        slow = gap > 25 ? slow + Math.min(8, gap / 25) : Math.max(0, slow - 0.4);
+        // A steady 30 fps is a display cap or a brief stall, not a weak GPU.
+        slow = gap > 40 ? slow + Math.min(8, gap / 25) : Math.max(0, slow - 0.4);
+        smooth = gap < 22 ? smooth + 1 : 0;
+        if (smooth > 150 && quality < 1 && retries > 0) {
+          smooth = 0; retries--; quality = Math.min(1, quality / 0.72);
+        }
         if (slow > 28) {
-          slow = 0;
+          slow = 0; smooth = 0;
           if (quality > 0.4) quality *= 0.72;
           else if (gap > 110) { failed = true; return; }
         }

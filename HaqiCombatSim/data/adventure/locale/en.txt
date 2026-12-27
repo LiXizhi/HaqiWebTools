@@ -18754,3 +18754,27 @@ AI 切磋||AI duel
 站对了地方，才看得见||Seen only from the right place
 一群散落的石头，只在一个角度里成为一个字。||Scattered stones that become a character from one angle only.
 黑石拼字是艺术想象，不是字源。诗句出自苏轼《题西林壁》。||The stones are an artistic image, not the origin of the character. The lines are from Su Shi, “Written on the Wall of West Forest Temple”.
+黄昏的草原上，什么也没有。||At dusk the meadow looks empty.
+可是草低下头，有谁正从这里经过。||Yet the grass bows. Someone is passing through.
+你来当一阵风。划过草原，看草往哪边倒。||Be the wind. Sweep across the meadow and see which way the grass falls.
+风没有形状，草记得它的方向。||Wind has no shape, but the grass remembers its direction.
+按住别放，跟着风升上去。||Press and hold, and rise with the wind.
+升到高处才看见，风写下了自己的名字。||Only from high above can you see it: the wind has written its own name.
+繁体写作「風」。外框由「凡」变来，提示读音。||In the traditional form, the outer frame comes from the character fan and hints at the sound.
+里面是「虫」。古人说，风动虫生。||Inside is the character for insect. The ancients said that when the wind stirs, insects come to life.
+今天写作「风」，一共四笔。||Today it is written with just four strokes.
+用笔当风，把草一笔一笔吹倒。||Let your brush be the wind, and lay the grass down stroke by stroke.
+风，流动的空气。||Feng: wind, air in motion.
+微风：轻轻的风，草尖刚刚点头。||Weifeng, a breeze: so light that only the tips of the grass nod.
+风筝：一根线，牵住一阵风。||Fengzheng, a kite: one thread holding on to the wind.
+春风：吹过的地方，花都开了。||Chunfeng, the spring wind: wherever it passes, flowers open.
+解落三秋叶，能开二月花。||It can strip the leaves of late autumn, and open the flowers of early spring.
+过江千尺浪，入竹万竿斜。||Over the river it raises towering waves; through the bamboo it bends ten thousand stems.
+拖动画面，再吹一阵风||Drag to send another gust
+拖动画面，吹一阵风||Drag to send a gust of wind
+按住画面，跟着风升起||Press and hold to rise with the wind
+起风||Gust
+升高||Rise
+看不见的，也会留下字||The unseen can still leave its mark
+风没有形状，草替它写下名字。||Wind has no shape, so the grass writes its name.
+草原成字是艺术想象，不是字源。诗句出自李峤《风》。||The meadow writing is an artistic image, not the origin of the character. The verses are from “Wind” by the Tang poet Li Qiao.

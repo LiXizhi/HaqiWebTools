@@ -1,466 +1,200 @@
-// Top #21 Hanzi v2 Story: 地 (dì / de) — 辽阔大地，万物安居
-// Bespoke sunlit spring prairie horizon with blooming wildflowers & soaring kite on hanzi-runtime@2.0.0. Design card: hanzi/docs/top021_di.md.
+// 地 (dì) — what was heavy sank and became the ground; the player raises its mountains, sends its rain, and walks its first road.
+import { 土, 地 } from '../data/ancient_forms.mjs';
+import { ancientForm, drawAncient } from './ancient.mjs';
+import { createEarth } from './di_earth_world.mjs';
 
-import { createSetting } from './setting.mjs';
+const T = {
+  open1: '最早的时候，没有天，也没有地。清的浊的，全都搅在一起。',
+  open2: '《说文解字》说：“轻清阳为天，重浊阴为地。”',
+  still: '要分开它们，不用使劲。只要停下来，等一等。',
+  apart: '轻的飞走了，成了天。重的留下来，成了地。',
+  low: '地低低的，什么也没有。它不会飞，就想长高一点。',
+  high: '《中庸》说，地“载华岳而不重”。背着大山，它不觉得重。',
+  dry: '山有了，可是谁也没来。地还缺一场雨。',
+  river: '水自己找到了路。《中庸》说，地“振河海而不泄”，江河湖海，它都接得住。',
+  come: '有水的地方，长出了草。后来，人也来了，一家一家，离得很远。',
+  road: '鲁迅说：“其实地上本没有路，走的人多了，也便成了路。”',
+  dusk: '天黑了。飞累的鸟，落下的叶子，走远的人，都回到地上。',
+  soil: '甲骨文的“土”，是地面上立着的一堆土。',
+  hill: '金文的“地”，左边是一层层的山坡，底下还立着那一堆“土”。',
+  seal: '到了小篆，山坡不见了，写成“土”加“也”。“也”在这里表示读音。',
+  five: '《逸周书》里的祭坛，东边青土，南边赤土，西边白土，北边黑土，中间黄土。那就是古人心里的大地。',
+  now: '“地”还有一个轻轻的读音 de：慢慢地走，好好地睡。',
+  write: '在地上写“地”。左边的“土”，最后一笔要往上提。',
+  done: '地，沉得下来，才托得起来。',
+  land: '大地：看不到边，也从不说累。',
+  map: '地图：把山河画小，好带在身上。',
+  slow: '慢慢地：太阳慢慢地走，影子慢慢地长。',
+  end1: '《中庸》说：“今夫地，一撮土之多。”说到底，地只是一小撮一小撮的土。',
+  end2: '“及其广厚……万物载焉。”攒得又宽又厚，就托住了万物。',
+  stirHint: '画圈，把它搅一搅', waitHint: '松开手，等一等', againHint: '又搅浑了。松开手，等一等', raiseHint: '按住地面，山会长起来', rainHint: '按住画面，下一场雨', roadHint: '从一个村子走到另一个村子', playHint: '按住地面长出山，松开就下雨',
+  stirOne: '搅一搅', waitOne: '等它沉下去', raiseOne: '长一座山', rainOne: '下雨', roadOne: '走一段路',
+};
+const TITLE = '沉下来的那一半', SUB = '轻的飞走了，重的留下来。', NOTE = '山河与村子的故事是虚构的。“沉得下来，才托得起来”是联想，不是字的来历。古文字为公版摹本。';
+const SCENES = [['sOpen', '混沌'], ['sSettle', '沉下'], ['sRaise', '载山'], ['sRain', '振河'], ['sRoad', '走路'], ['sGlyph', '成字'], ['sWrite', '写字'], ['sWords', '词意'], ['sFinale', '万物']];
 
 export const meta = {
-  id: 'di',
-  glyph: '地',
-  pinyin: 'dì',
-  title: '辽阔大地，万物安居',
-  subtitle: '春风吹过辽阔大地，泥土苏醒，花草与风筝都在这里安家。',
-  tag: '汉字互动故事 · 常用第 21 字',
-  meta: '六笔规范描红 · 竹简底板 · 建议开启声音',
-  note: '形声字，提土旁表大地、也字表音；春原铺绿为教学意境，书写依规范楷书。',
+  id: 'di', glyph: '地', pinyin: 'dì', title: TITLE, subtitle: SUB, tag: '汉字互动故事', meta: '规范笔顺描红 · 建议开启声音', note: NOTE,
   output: 'hanzi/hanzi_di.html',
-  theme: {
-    bg: '#193c5c',
-    paper: '#f8f5e6',
-    accent: '#8cd478',
-    accentHi: '#e4fad9',
-    cinnabar: '#c2402c',
-    ink: '#1b1a20',
-  },
-  scenes: [
-    { id: 'sOpen', label: '初见' },
-    { id: 'sGreen', label: '铺绿' },
-    { id: 'sBloom', label: '生机' },
-    { id: 'sGlyph', label: '成字' },
-    { id: 'sWrite', label: '写字' },
-    { id: 'sWords', label: '词意' },
-    { id: 'sFinale', label: '余韵' },
-  ],
-  writing: {
-    scene: 'sWrite',
-    board: 'bamboo',
-    strokeNames: ['横', '竖', '提', '横折钩', '竖', '竖弯钩'],
-    introCaption: '地一共六笔：先写左边的提土旁，再写右边的也字。',
-    doneCaption: '写好了！地，大地的地，地方的地。',
-  },
-  texts: [
-    '辽阔大地，万物安居',
-    '春风吹过辽阔大地，泥土苏醒，花草与风筝都在这里安家。',
-    '汉字互动故事 · 常用第 21 字',
-    '六笔规范描红 · 竹简底板 · 建议开启声音',
-    '形声字，提土旁表大地、也字表音；春原铺绿为教学意境，书写依规范楷书。',
-    '初见', '铺绿', '生机', '成字', '写字', '词意', '余韵',
-    '春风铺绿大地',
-    '冬雪刚刚融化，宽广的褐色原野正等着一阵暖风唤醒。',
-    '轻轻拂过原野，看嫩绿草毯一路铺向远方天边。',
-    '野花绽开，纸鸢升空，辽阔的大地稳稳托住世间万物。',
-    '左边提土旁代表厚实泥土，右边也字表音，合成宽广的“地”。',
-    '地一共六笔：先写左边的提土旁，再写右边的也字。',
-    '写好了！地，大地的地，地方的地。',
-    '大地：承载江河与万物的宽广怀抱。',
-    '地方：心里最喜欢去的那个去处。',
-    '开心地：高高兴兴向前奔跑的样子。',
-    '脚下踏着温暖大地，抬头便有整片自由蓝天。',
-    '轻点春空，放飞随风起舞的蒲公英绒球',
-  ],
+  theme: { bg: '#e6d4b3', paper: '#fbf3df', accent: '#a3452a', accentHi: '#fbf3df', cinnabar: '#a3452a', ink: '#2f1f14' },
+  scenes: SCENES.map(([id, label]) => ({ id, label })),
+  writing: { scene: 'sWrite', board: 'xuan', strokeNames: ['横', '竖', '提', '横折钩', '竖', '竖弯钩'], introCaption: T.write, doneCaption: T.done },
+  texts: [...Object.values(T), TITLE, SUB, NOTE, '汉字互动故事', '规范笔顺描红 · 建议开启声音', '大地', '地图', '慢慢地', ...SCENES.map(s => s[1])],
+  css: `
+#intro{background:none;text-shadow:none}#intro canvas{display:none}
+#intro .tag{color:#a3452a}#intro .pinyin{color:#2f1f14;font-style:normal;letter-spacing:.2em}#intro .mean{color:#2f1f14;font-weight:400;letter-spacing:.16em}
+.introBottom .sub{color:#2f1f14}.introBottom .meta,body #note{color:#2f1f14}
+body.started:not(.writing)::before{display:none}
+body:not(.writing) #caption{background:none}#caption #capTitle{display:none}
+#caption #capText,body.autoplay #caption:not(:has(.haqi-sub-trans)) #capText{color:#2f1f14;font-size:clamp(18px,min(2vw,3.1vh),27px);letter-spacing:.12em;line-height:1.75;text-shadow:0 0 2px #f0e3c4,0 0 5px #f0e3c4,0 0 16px #f0e3c4,0 0 34px #f0e3c4}
+.haqi-sub-trans{color:#2f1f14;text-shadow:0 0 6px #f0e3c4}
+body.writing #caption{background:#f0e3c4b0;border:0;border-radius:0}
+.startRow #start,#caption #action{color:#2f1f14;background:#f0e3c4b0;border:1px solid #2f1f1466;border-radius:99px;box-shadow:none;font-weight:400;padding:10px 34px;letter-spacing:.3em}
+.startRow #start:hover,#caption #action:hover{filter:none;background:#a3452a22}
+#playMode,#controls :is(button,summary){background:none;border:1px solid transparent;color:#2f1f14;border-radius:0}
+.startRow #playMode{border-color:#2f1f1466}#playMode option{color:#2f1f14;background:#fff8e4}
+#controls button:hover,#controls button[aria-pressed=true]{border-color:#2f1f1466}
+#progress li,#progress li.on,#progress li:hover,#brand{color:#2f1f14;text-shadow:0 0 3px #f0e3c4,0 0 8px #f0e3c4}#progress li{opacity:.7}#progress li.on{opacity:1}
+#progress::before{background:#2f1f14;opacity:.2}#progress li::before,#progress li.done::before{background:#2f1f14;width:5px;height:5px;margin-left:-2.5px;top:5px}
+#progress li.on::before{background:#a3452a;box-shadow:none;transform:scale(1.5)}
+#hint{background:none;border:0;color:#2f1f14;text-shadow:0 0 10px #f0e3c4,0 0 3px #f0e3c4}#hint span{letter-spacing:.2em}`,
 };
 
-export default function createStory(RT, CHAR_DATA) {
-  const surroundings = createSetting(RT, meta, 'harvest');
-  const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
-  const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
-  const prepared = prepareMedians(CHAR_DATA?.medians || []);
+const TAU = Math.PI * 2, KAI = '"Kaiti SC","STKaiti","KaiTi","BiauKai",serif', PENTA = [146.83, 174.61, 196, 220, 261.63, 293.66, 349.23, 392];
+const BASE = { pitch: .8, yaw: 0, dist: 9.2, tx: 0, tz: 0, uRelief: 1, uForm: 0, uFlow: 0, uGreen: 0, uDusk: 0, uFive: 0, uMap: 0, uSun: .3, uMud: 0, uLight: 0, uHouse: 0, uRain: 0, glyph: 4, shape: null, words: false, touch: null };
+const DOWN = { pitch: 1.5, dist: 9.4 }, ALIVE = { uFlow: 1, uGreen: 1, uHouse: 1 };
+const PEAKS = tall => tall ? [[-1.1, -3.1], [1.2, -1.9], [-1.4, -.6]] : [[-3.1, -1.7], [-.5, -2.5], [2.5, -1.5]];
+const HOMES = tall => tall ? [[-1.1, 2.5], [1.05, 1.4], [-.5, -.7], [1.1, -2.4]] : [[-3.1, 1.2], [-1.0, .2], [1.2, 1.3], [3.3, .6]];
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, smooth = t => { const u = clamp(t); return u * u * (3 - 2 * u); };
+const seeded = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-  function makeMeadow(seed) {
-    const r = mulberry32(seed);
-    return Array.from({ length: 28 }, () => ({
-      x: 340 + r() * 1720,
-      y: 25 + r() * 210,
-      col: ['#fff4b8', '#f5a9b8', '#ffffff', '#ffd37a'][Math.floor(r() * 4)],
-      r: 4 + r() * 4.5,
-      th: r() * 0.75,
-    }));
-  }
+export default function createStory(RT, DATA) {
+  const { drawMmahGlyph, prepareMedians } = RT, strokes = DATA.strokes || [], live = strokes.length > 0;
+  const paths = live ? strokes.map(d => new Path2D(d)) : [], dense = live ? prepareMedians(DATA.medians).denseMmah : [];
+  const old = live ? { soil: ancientForm(土.oracle), hill: ancientForm(地.bronze), seal: ancientForm(地.seal) } : {}, rand = seeded(210);
+  let earth = null, inked = null;
+  const initial = () => ({ ...BASE, turn: 0, begun: false, hand: null, hold: false, spun: 0, tapped: null, word: null, wordA: 0, houses: [], homes: [], roads: [], uMud: 0 });
+  // Pixels per ground unit at arm's length, and where the ground's centre sits on screen.
+  const view = ctx => { const { sw, sh } = ctx.camera, tall = ctx.portrait; return { sw, sh, f: Math.min(sh * 1.5, sw * (tall ? 1.72 : 1.5)), mid: tall ? .43 : .44 }; };
+  const ground = (ctx, p) => earth.pick(view(ctx), ctx.state, p.x, p.y);
+  const go = (ctx, tk, ms, to, ez = smooth) => { const w = ctx.state, from = {}; for (const k in to) from[k] = w[k]; return ctx.tween(ctx.flags.reduceMotion ? Math.min(ms, 600) : ms, t => { for (const k in to) w[k] = lerp(from[k], to[k], t); }, tk, ez); };
+  const say = async (ctx, tk, label, text, ms = 600) => { await ctx.caption(label, text, tk, ms); await ctx.captionDone(tk); };
+  const ask = (ctx, hint, label, fn) => { if (ctx.flags.AUTO) return; ctx.mode('interact'); ctx.hint(hint); ctx.action(label, fn); };
+  const rest = ctx => { ctx.action(null); ctx.hint(null); ctx.mode(null); Object.assign(ctx.state, { hand: null, hold: false, touch: null }); };
+  const chord = (ctx, notes, vol = .045) => { for (const n of notes) ctx.sound.bell(n, vol); };
+  const wait = async (ctx, tk) => ((await ctx.frame(tk)) ?? 50) * (ctx.flags.FAST ? 6 : 1);
+  const hand = (ctx, ev) => {
+    const w = ctx.state, p = ev.screen; if (ev.type === 'down' && p) { w.hand = { x: p.x, y: p.y }; w.hold = true; w.tapped = ground(ctx, p); }
+    else if (ev.type === 'move' && p && w.hand) { const { sw, sh } = ctx.camera, a = Math.atan2(w.hand.y - sh / 2, w.hand.x - sw / 2), b = Math.atan2(p.y - sh / 2, p.x - sw / 2); w.spun += Math.atan2(Math.sin(b - a), Math.cos(b - a)); w.hand = { x: p.x, y: p.y }; }
+    else if (ev.type === 'up' || ev.type === 'cancel') { w.hand = null; w.hold = false; }
+  };
+
+  // ---- the land and what stands on it --------------------------------------------
+  const village = (ctx, [x, z]) => { const w = ctx.state, r = seeded(Math.round(x * 97 + z * 31)), kin = []; for (let i = 0; i < 90 && kin.length < 11; i++) { const a = r() * TAU, d = .06 + r() * .52, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d * .8; if (earth.wet(X, Z) > .2 || kin.some(h => Math.hypot(h.x - X, h.z - Z) < .17)) continue; kin.push({ x: X, z: Z, s: .105 + r() * .035, a: (r() - .5) * .5 + (r() > .7 ? 1.57 : 0), tall: r() > .75 ? 1.7 : 1 }); } w.houses.push(...kin); w.homes.push({ x, z, lit: 0 }); };
+  const mark = w => earth.roads(w.roads, w.homes);
+  const people = ctx => { const w = ctx.state; w.houses = []; w.homes = []; for (const [x, z] of HOMES(ctx.portrait)) village(ctx, earth.homestead(x, z)); earth.stamp = (earth.stamp || 0) + 1; mark(w); };
+  // Give a skipped scene the land it would have left behind; keep the player's own whenever there is one.
+  const standing = (ctx, need) => {
+    const w = ctx.state; if (need > 0 && earth.volume() < 3) { for (const [x, z] of PEAKS(ctx.portrait)) for (let i = 0; i < 14; i++) earth.raise(x + (rand() - .5) * (ctx.portrait ? 1.4 : 2.4), z + (rand() - .5) * .8, .24); earth.stamp = (earth.stamp || 0) + 1; }
+    if (need > 1 && earth.rained !== earth.stamp) { earth.rain(); earth.rained = earth.stamp; } if (need > 2 && !w.homes.length) people(ctx);
+    if (need > 3) { if (!w.roads.length) for (let i = 1; i < w.homes.length; i++) w.roads.push(trail(w.homes[i - 1], w.homes[i])); for (const h of w.homes) h.lit = 1; mark(w); }
+  };
+  const enter = (ctx, need, more = {}) => { const w = ctx.state; if (!w.begun) { w.begun = true; earth.clear(); earth.stamp = (earth.stamp || 0) + 1; Object.assign(w, { homes: [], houses: [], roads: [] }); } Object.assign(w, BASE, { begun: true, hand: null, hold: false, word: null, wordA: 0 }, more); standing(ctx, need); return w; };
+  // Feet prefer the easy way round: relax a straight line downhill.
+  const trail = (a, b) => { const n = 34, p = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, bend = Math.sin(t * Math.PI) * .25; return [lerp(a.x, b.x, t) + Math.sin(t * 9 + a.x) * .05, lerp(a.z, b.z, t) + bend]; }); for (let k = 0; k < 60; k++) for (let i = 1; i < n; i++) { const [x, z] = p[i], e = .06, dx = earth.height(x + e, z) - earth.height(x - e, z), dz = earth.height(x, z + e) - earth.height(x, z - e); p[i] = [lerp(x - dx * .22, (p[i - 1][0] + p[i + 1][0]) / 2, .5), lerp(z - dz * .22, (p[i - 1][1] + p[i + 1][1]) / 2, .5)]; } return p; };
+  const shapes = { soil: (g, c = '#fff') => drawAncient(g, old.soil, 50, 50, 100, c), hill: (g, c = '#fff') => drawAncient(g, old.hill, 50, 50, 100, c), seal: (g, c = '#fff') => drawAncient(g, old.seal, 50, 50, 100, c), now: (g, c = '#fff') => drawMmahGlyph(g, paths, dense, strokes.map(() => 1), { ghostAlpha: 0, inkColor: c, ghostColor: c }) };
+  const become = async (ctx, tk, shape, ms = 2400) => { const w = ctx.state; if (w.uForm > .01) await go(ctx, tk, 900, { uForm: 0 }); w.shape = shape; ctx.sound.wind(2, .05, 220); ctx.sound.pluck(PENTA[0] / 2, .1, 1.6); await go(ctx, tk, ms, { uForm: 1 }); };
+
+  // ---- the story's hands -----------------------------------------------------------
+  const stir = async (ctx, tk) => {
+    const w = ctx.state, auto = ctx.flags.AUTO; let help = auto, sum = 0, speed = 0, heard = 0; w.spun = 0; ask(ctx, T.stirHint, T.stirOne, () => { help = true; ctx.action(null); });
+    while (sum < 9) { const dt = await wait(ctx, tk); if (help) speed = lerp(speed, .0042, .04); else { speed = lerp(speed, w.spun / dt, .12); w.spun = 0; } w.turn += speed * dt; sum += Math.abs(speed) * dt; if (sum > heard + 1.4) { heard = sum; ctx.sound.wind(.9, .06, 180 + sum * 14); } }
+    rest(ctx); ctx.bg(ctx.tween(2600, t => { w.turn += speed * 26 * (1 - t); }, tk, t => t));
+  };
+  const settle = async (ctx, tk) => {
+    const w = ctx.state, auto = ctx.flags.AUTO; let help = auto, p = 0, shown = '', heard = 0; w.spun = 0; ask(ctx, T.waitHint, T.waitOne, () => { help = true; ctx.action(null); });
+    while (p < 1) { const dt = await wait(ctx, tk); if (w.hold && !help) { p = Math.max(0, p - dt / 1500); w.turn += w.spun; w.spun = 0; if (shown !== T.againHint) ctx.hint(shown = T.againHint); } else { p = Math.min(1, p + dt / (auto ? 5200 : 4600)); if (shown === T.againHint) ctx.hint(shown = T.waitHint); } const t = smooth(p); w.uMud = 1 - smooth(p * 1.08); w.uLight = clamp(p * 1.1); w.dist = lerp(8.2, 9.2, t); w.uRelief = lerp(.3, 1, t); if (p > heard + .2) { heard += .2; ctx.sound.bell(PENTA[2 + Math.round(heard * 5)], .035); } }
+    rest(ctx); Object.assign(w, { uMud: 0, uLight: 1 });
+  };
+  const lift = async (ctx, tk) => {
+    const w = ctx.state, auto = ctx.flags.AUTO, goal = 11, plan = PEAKS(ctx.portrait); let help = auto ? 3 : 0, k = 0, t = 0, heard = 0; const offer = () => ask(ctx, T.raiseHint, T.raiseOne, () => { help++; }); offer();
+    while (earth.volume() < goal && !(auto && k >= plan.length)) {
+      const dt = await wait(ctx, tk); let p = null;
+      if (help > 0) { const [x, z] = plan[k % plan.length], q = t / 2600; p = [x + (q - .5) * (ctx.portrait ? 1.6 : 2.6), z + Math.sin(q * 5) * .4]; t += dt; if (t > 2600) { t = 0; k++; help--; if (auto) await ctx.wait(250, tk); } } else if (w.hand) p = ground(ctx, w.hand);
+      w.touch = p; w.ring = .9; if (!p) continue; earth.raise(clamp(p[0], -5, 5), clamp(p[1], -5, 5), dt * .00115); earth.stamp = (earth.stamp || 0) + 1; if ((heard -= dt) < 0) { heard = 330; ctx.sound.pluck(55 + rand() * 22, .11, .6); ctx.sound.wind(.4, .05, 150); }
+    }
+    rest(ctx);
+  };
+  const pour = async (ctx, tk) => {
+    const w = ctx.state, auto = ctx.flags.AUTO; let help = auto, heard = 0; standing(ctx, 2); ask(ctx, T.rainHint, T.rainOne, () => { help = true; ctx.action(null); });
+    while (w.uFlow < 1) { const dt = await wait(ctx, tk), on = help || w.hold; w.uRain = lerp(w.uRain, on ? 1 : 0, .08); if (!on) continue; w.uFlow = Math.min(1, w.uFlow + dt / 5600 * w.uRain); if ((heard -= dt) < 0) { heard = 260; ctx.sound.water(.5, .035 + .03 * w.uFlow); } }
+    rest(ctx); ctx.bg(go(ctx, tk, 1800, { uRain: 0 }));
+  };
+  const reach = (ctx, x, z) => { const w = ctx.state; for (const h of w.homes) if (!h.on && Math.hypot(h.x - x, h.z - z) < .62) { h.on = true; ctx.sound.bell(PENTA[2 + w.homes.filter(q => q.on).length], .07); ctx.bg((async () => { await ctx.tween(900, t => { h.lit = t; mark(w); }, w.tk, t => t); })()); } };
+  const walk = async (ctx, tk) => {
+    const w = ctx.state, auto = ctx.flags.AUTO; let help = auto ? 9 : 0, line = null; w.tk = tk; w.roads = []; for (const h of w.homes) Object.assign(h, { on: false, lit: 0 }); mark(w); ask(ctx, T.roadHint, T.roadOne, () => { help++; });
+    const near = () => w.homes.findIndex(h => !h.on);
+    while (near() >= 0) {
+      const dt = await wait(ctx, tk);
+      if (help > 0) { const i = near(), b = w.homes[i], from = w.homes.filter(h => h.on); if (!from.length) { reach(ctx, b.x, b.z); continue; } const a = from.reduce((p, q) => Math.hypot(q.x - b.x, q.z - b.z) < Math.hypot(p.x - b.x, p.z - b.z) ? q : p), way = trail(a, b), mine = []; w.roads.push(mine); let n = 0; await ctx.tween(auto ? 1700 : 1000, t => { let grown = false; while (n < way.length * t) { mine.push(way[n++]); grown = true; if (n % 6 === 0) ctx.sound.pluck(PENTA[n % 5] , .03, .2); } if (grown) mark(w); }, tk, t => t); reach(ctx, b.x, b.z); help--; }
+      else if (w.hand) { const p = ground(ctx, w.hand); if (!line) { line = [p]; w.roads.push(line); } const last = line[line.length - 1]; if (Math.hypot(p[0] - last[0], p[1] - last[1]) > .07 && line.length < 900) { line.push(p); mark(w); if (line.length % 5 === 0) ctx.sound.pluck(PENTA[line.length / 5 % 5 | 0], .03, .2); } const start = line.find(q => w.homes.some(h => Math.hypot(h.x - q[0], h.z - q[1]) < .62)), ends = w.homes.filter(h => line.some(q => Math.hypot(h.x - q[0], h.z - q[1]) < .62)); if (start && ends.length > 1) for (const h of ends) reach(ctx, h.x, h.z); }
+      else if (line) line = null; void dt;
+    }
+    rest(ctx); await ctx.wait(700, tk);
+  };
+
+  // ---- what is drawn over the ground --------------------------------------------------
+  function paintRain(g, w, v, t) { if (w.uRain < .01) return; g.save(); g.strokeStyle = '#f4f1e6'; g.lineWidth = 1.1; g.beginPath(); const r = seeded(4); for (let i = 0; i < 230; i++) { const x = r() * 1.2 - .1, s = .8 + r() * .7, y = (r() + t * s * 1.5) % 1.15 - .1, l = (.035 + .03 * r()) * v.sh; g.moveTo(x * v.sw, y * v.sh); g.lineTo(x * v.sw - l * .16, y * v.sh + l); } g.globalAlpha = .34 * w.uRain; g.stroke(); g.globalAlpha = .20 * w.uRain; g.fillStyle = '#5a6670'; g.fillRect(0, 0, v.sw, v.sh); g.restore(); }
+  function paintWord(ctx, g) { const w = ctx.state; if (!w.word || w.wordA < .01) return; const { sw, sh } = ctx.camera, tall = ctx.portrait, z = tall ? sw * .1 : Math.min(sw * .05, sh * .085), n = w.word.length, x = tall ? sw / 2 - z * .65 * (n - 1) : sw * .92, y = tall ? sh * .72 : sh * .3; g.save(); g.font = `${z}px ${KAI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = w.wordA; g.shadowColor = '#f0e3c4'; g.shadowBlur = 14; for (let k = 0; k < 2; k++) [...w.word].forEach((c, i) => { g.fillStyle = c === '地' ? '#a3452a' : '#2f1f14'; g.fillText(c, tall ? x + i * z * 1.3 : x, tall ? y : y + i * z * 1.3); }); g.restore(); }
 
   return {
-    ...meta,
-    seed: 20261221,
-    layout: {
-      wide: { horizonY: 560, kite: { x: 1460, y: 270 }, gl: { cx: 1200, cy: 465, s: 3.35 }, wordPos: { x: 1200, y: 455 } },
-      tall: { horizonY: 615, kite: { x: 1290, y: 295 }, gl: { cx: 1200, cy: 525, s: 4.1 }, wordPos: { x: 1200, y: 495 } },
-      viewsWide: {
-        intro: { x: 1200, y: 495, z: 1.0 },
-        green: { x: 1200, y: 515, z: 1.05 },
-        bloom: { x: 1230, y: 485, z: 1.0 },
-        glyph: { x: 1200, y: 465, z: 1.08 },
-        words: { x: 1200, y: 475, z: 1.02 },
-        finale: { x: 1200, y: 490, z: 0.98 },
-      },
-      viewsTall: {
-        intro: { x: 1200, y: 530, z: 1.0 },
-        green: { x: 1200, y: 555, z: 1.04 },
-        bloom: { x: 1200, y: 525, z: 1.0 },
-        glyph: { x: 1200, y: 525, z: 1.06 },
-        words: { x: 1200, y: 520, z: 1.0 },
-        finale: { x: 1200, y: 535, z: 0.96 },
-      },
-    },
-    createState() {
-      return {
-        spring: 0,
-        kiteRise: 0,
-        morphFade: 0,
-        veil: 0,
-        sealAlpha: 0,
-        kaiAlpha: 0,
-        kaiProg: new Array(Math.max(1, strokePaths.length)).fill(0),
-        wordIdx: -1,
-        wordFade: 0,
-        flowers: makeMeadow(2101),
-        seeds: [],
-      };
-    },
-    reset(ctx) {
-      Object.assign(ctx.state, {
-        spring: 0,
-        kiteRise: 0,
-        morphFade: 0,
-        veil: 0,
-        sealAlpha: 0,
-        kaiAlpha: 0,
-        kaiProg: new Array(Math.max(1, strokePaths.length)).fill(0),
-        wordIdx: -1,
-        wordFade: 0,
-        flowers: makeMeadow(2101),
-        seeds: [],
-      });
-    },
-    update(ctx, dt) {
-      const W = ctx.state;
-      for (let i = W.seeds.length - 1; i >= 0; i--) {
-        const s = W.seeds[i];
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
-        s.life -= dt / 2400;
-        if (s.life <= 0) W.seeds.splice(i, 1);
-      }
-    },
-    drawSketch(g, W, opacity = 1) {
-      g.save();
-      g.globalAlpha = W.sealAlpha * opacity;
-      g.strokeStyle = '#e4fad9';
-      g.lineWidth = 3.5;
-      g.lineCap = 'round';
-      g.beginPath();
-      // Left "土"
-      g.moveTo(14, 46); g.lineTo(36, 46);
-      g.moveTo(25, 22); g.lineTo(25, 76);
-      g.moveTo(12, 78); g.lineTo(38, 68);
-      // Right "也"
-      g.moveTo(38, 48); g.lineTo(80, 36); g.lineTo(74, 62);
-      g.moveTo(58, 18); g.lineTo(58, 68);
-      g.moveTo(45, 36); g.lineTo(45, 72); g.quadraticCurveTo(45, 84, 66, 84); g.lineTo(86, 84); g.lineTo(86, 72);
-      g.stroke();
-      g.restore();
-    },
+    ...meta, seed: 210,
+    layout: { wide: { gl: { cx: 1200, cy: 450, s: 5 } }, tall: { gl: { cx: 1200, cy: 640, s: 7 } }, viewsWide: { intro: { x: 1200, y: 500, z: 1 } }, viewsTall: { intro: { x: 1200, y: 640, z: 1 } } },
+    createState() { if (live) earth ||= createEarth(); return initial(); },
+    reset(ctx) { Object.assign(ctx.state, initial()); if (earth) { earth.clear(); earth.roads([], []); } },
+    interactionProgress: () => 0,
     draw(ctx, clock) {
-      const { ctx: g, camera, state: W, layout, portrait } = ctx;
-      const hy = layout.horizonY;
-      const kt = layout.kite;
-
-      // 1. Wide prairie blue sky warming into bright spring
-      const sky = g.createLinearGradient(0, 0, 0, camera.sh);
-      sky.addColorStop(0, mixCol('#16314c', '#1e5b8c', W.spring));
-      sky.addColorStop(0.55, mixCol('#2c5270', '#58a3cc', W.spring));
-      sky.addColorStop(1, '#3b2b1d');
-      g.fillStyle = sky;
-      g.fillRect(0, 0, camera.sw, camera.sh);
-      surroundings(ctx, clock);
-
-      g.save();
-      camera.setCam(g, 0.8);
-      // Rolling distant mountain silhouettes
-      g.fillStyle = mixCol('#364d59', '#3f7a68', W.spring);
-      g.beginPath();
-      g.moveTo(160, hy + 20);
-      g.quadraticCurveTo(680, hy - 140, 1180, hy - 55);
-      g.quadraticCurveTo(1700, hy - 155, 2240, hy - 20);
-      g.lineTo(2240, hy + 20);
-      g.closePath();
-      g.fill();
-      g.restore();
-
-      g.save();
-      camera.setCam(g, 1);
-
-      const sceneVis = clamp(1 - W.morphFade);
-      if (sceneVis > 0.02) {
-        g.save();
-        g.globalAlpha = sceneVis;
-
-        // Broad earth horizon transitioning from rich brown soil to lush spring prairie
-        const ground = g.createLinearGradient(0, hy, 0, 1160);
-        ground.addColorStop(0, mixCol('#754e2e', '#589c52', W.spring));
-        ground.addColorStop(0.45, mixCol('#593b22', '#3c733d', W.spring));
-        ground.addColorStop(1, '#261a11');
-        g.fillStyle = ground;
-        g.beginPath();
-        g.moveTo(160, camera.bottomEdge(1160));
-        g.lineTo(160, hy + 24);
-        g.quadraticCurveTo(1200, hy - 44, 2240, hy + 24);
-        g.lineTo(2240, camera.bottomEdge(1160));
-        g.closePath();
-        g.fill();
-
-        // Winding earth path across the prairie
-        g.fillStyle = mixCol('#8c623d', '#c49866', W.spring * 0.7);
-        g.beginPath();
-        g.moveTo(1165, hy - 8);
-        g.quadraticCurveTo(1100, hy + 120, 960, camera.bottomEdge(1120));
-        g.lineTo(1250, camera.bottomEdge(1120));
-        g.quadraticCurveTo(1235, hy + 120, 1215, hy - 8);
-        g.closePath();
-        g.fill();
-
-        // Wildflowers popping open across the green prairie
-        for (const fl of W.flowers) {
-          const bloom = clamp((W.spring - fl.th) * 3.5);
-          if (bloom <= 0.02) continue;
-          g.fillStyle = fl.col;
-          g.beginPath();
-          g.arc(fl.x, hy + fl.y, fl.r * ease.out(bloom), 0, TAU);
-          g.fill();
-        }
-
-        // Soaring spring diamond kite tethered to the meadow
-        if (W.kiteRise > 0.02) {
-          const kr = ease.out(W.kiteRise);
-          const sway = ctx.flags.reduceMotion ? 0 : Math.sin(clock * 0.0028) * 18;
-          const kx = kt.x + sway;
-          const ky = lerp(hy + 15, kt.y, kr);
-          g.strokeStyle = 'rgba(255,248,226,0.58)';
-          g.lineWidth = 2;
-          g.beginPath();
-          g.moveTo(1140, hy + 135);
-          g.quadraticCurveTo(lerp(1140, kx, 0.5) - 35, lerp(hy + 135, ky, 0.5) + 45, kx, ky);
-          g.stroke();
-          // Diamond kite body
-          g.save();
-          g.translate(kx, ky);
-          g.rotate(0.18 + sway * 0.004);
-          g.fillStyle = '#e05a42';
-          g.beginPath();
-          g.moveTo(0, -34); g.lineTo(26, 0); g.lineTo(0, 38); g.lineTo(-26, 0); g.closePath();
-          g.fill();
-          g.strokeStyle = '#ffebad';
-          g.lineWidth = 2.4;
-          g.stroke();
-          g.restore();
-        }
-
-        // Floating dandelion puffs in finale
-        for (const s of W.seeds) {
-          g.fillStyle = `rgba(255,252,238,${clamp(s.life).toFixed(3)})`;
-          g.beginPath(); g.arc(s.x, s.y, s.r, 0, TAU); g.fill();
-          g.strokeStyle = `rgba(255,252,238,${(clamp(s.life) * 0.7).toFixed(3)})`;
-          g.lineWidth = 1.4;
-          g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x, s.y + 12); g.stroke();
-        }
-        g.restore();
-      }
-
-      surroundings.finish(ctx);
-
-      // sGlyph: Seal "土 + 也" -> Kaishu "地"
-      if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {
-        const gl = layout.gl;
-        g.save();
-        g.translate(gl.cx, gl.cy);
-        g.scale(gl.s, gl.s);
-        g.translate(-50, -50);
-        if (W.sealAlpha > 0.01) {
-          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
-          if (opacity > 0) this.drawSketch(g, W, opacity);
-        }
-        if (W.kaiAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.kaiAlpha;
-          drawMmahGlyph(g, strokePaths, prepared.denseMmah, W.kaiProg, {
-            ghostAlpha: 0.16,
-            inkColor: '#f8f5e6',
-            ghostColor: 'rgba(140,212,120,0.24)',
-          });
-          g.restore();
-        }
-        g.restore();
-      }
-
-      // sWords card
-      if (W.wordIdx >= 0 && W.wordFade > 0.01) {
-        const wp = layout.wordPos;
-        const words = [
-          { word: '大地', sub: '承载江河与万物的宽广怀抱', badge: '厚土' },
-          { word: '地方', sub: '心里最喜欢去的那个去处', badge: '处所' },
-          { word: '开心地', sub: '高高兴兴向前奔跑的样子', badge: '读 de' },
-        ];
-        const item = words[W.wordIdx];
-        if (item) {
-          g.save();
-          g.globalAlpha = W.wordFade;
-          const cw = portrait ? 520 : 620;
-          const ch = portrait ? 250 : 230;
-          ctx.placeWordCard(g, wp, cw, ch);
-          g.fillStyle = 'rgba(20,48,66,0.9)';
-          g.strokeStyle = 'rgba(140,212,120,0.72)';
-          g.lineWidth = 2.5;
-          g.beginPath();
-          if (g.roundRect) g.roundRect(-cw / 2, -ch / 2, cw, ch, 18);
-          else g.rect(-cw / 2, -ch / 2, cw, ch);
-          g.fill(); g.stroke();
-
-          g.fillStyle = '#4c8248';
-          g.fillRect(-cw / 2 + 26, -ch / 2 + 24, 84, 34);
-          g.fillStyle = '#f8f5e6';
-          g.font = '600 18px "Kaiti SC","STKaiti","KaiTi",serif';
-          g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.fillText(item.badge, -cw / 2 + 68, -ch / 2 + 42);
-
-          g.fillStyle = '#f8f5e6';
-          g.font = '600 84px "Kaiti SC","STKaiti","KaiTi",serif';
-          g.fillText(item.word, 0, -4);
-          g.fillStyle = '#bfe8a8';
-          g.font = '400 28px "Kaiti SC","STKaiti","KaiTi",serif';
-          g.fillText(item.sub, 0, 68);
-          g.restore();
-        }
-      }
-
-      g.restore();
-
-      if (W.veil > 0.01) {
-        camera.resetTransform(g);
-        g.fillStyle = `rgba(18,38,54,${(0.56 * W.veil).toFixed(3)})`;
-        g.fillRect(0, 0, camera.sw, camera.sh);
-      }
+      if (!live) return; const w = ctx.state, g = ctx.ctx, { sw, sh, dpr } = ctx.camera, stage = ctx.writeStage, still = ctx.flags.reduceMotion, t = still ? 0 : clock / 1000, v = view(ctx), tall = ctx.portrait;
+      if (!w.begun && !stage.entered) { const size = Math.min(sw * .56, sh * (tall ? .32 : .44)); Object.assign(w, DOWN, { shape: 'now', uForm: still ? 1 : smooth(clock / 3800), uSun: .22 + .1 * Math.sin(t * .22), uRelief: .5, glyph: size / v.f * w.dist / .86, tz: 0 }); w.tz = (v.mid - (tall ? .29 : .35)) * sh / v.f * w.dist; }
+      if (stage.gl) { stage.boardAlpha = 0; const c = ctx.camera.toWorld(stage.gl.cx, stage.gl.cy); Object.assign(ctx.layout.gl, { cx: c.x, cy: c.y, s: stage.gl.s / ctx.camera.cv.k }); if (stage.entered && !w.words) Object.assign(w, BASE, DOWN, { begun: true, uRelief: .12, uForm: 0, uSun: .3, houses: [], pale: 1 }); }
+      if (inked !== w.shape) { inked = w.shape; earth.glyph(shapes[w.shape]); }
+      if (earth.live) { earth.render(v, w, t, dpr); g.drawImage(earth.canvas, 0, 0, sw, sh); } else earth.flat(g, v, w, shapes[w.shape]);
+      if (w.pale > .01) { g.fillStyle = `rgba(240,227,196,${.42 * w.pale})`; g.fillRect(0, 0, sw, sh); }
+      paintRain(g, w, v, still ? .3 : t); paintWord(ctx, g);
+      const q = g.createLinearGradient(0, sh * .76, 0, sh); q.addColorStop(0, '#f0e3c400'); q.addColorStop(.5, '#f0e3c4c4'); q.addColorStop(1, '#f0e3c4f2'); g.fillStyle = q; g.fillRect(0, sh * .76, sw, sh * .24); const u = g.createLinearGradient(0, 0, 0, sh * .12); u.addColorStop(0, '#f0e3c4e6'); u.addColorStop(1, '#f0e3c400'); g.fillStyle = u; g.fillRect(0, 0, sw, sh * .12);
     },
     scenes: [
-      {
-        id: 'sOpen',
-        label: '初见',
-        async enter(ctx, tk) {
-          ctx.sound.wind(1.2, 0.022, 540);
-          await ctx.caption('初见', '冬雪刚刚融化，宽广的褐色原野正等着一阵暖风唤醒。', tk);
-          await ctx.captionDone(tk);
-        },
-      },
-      {
-        id: 'sGreen',
-        label: '铺绿',
-        async enter(ctx, tk) {
-          ctx.bg(ctx.camTo('green', 800, tk));
-          ctx.mode('interact');
-          ctx.hint('春风铺绿大地');
-          let done = false;
-          const finish = () => { done = true; };
-          ctx.action('春风铺绿大地', finish);
-          this.onPointer = (c, ev) => {
-            if (ev.type === 'down') {
-              c.sound.pluck(c.sound.NOTE.E4, 0.1, 1.1);
-              finish();
-            }
-          };
-          await ctx.caption('铺绿', '轻轻拂过原野，看嫩绿草毯一路铺向远方天边。', tk, 120);
-          while (!done) {
-            await ctx.frame(tk);
-            if (ctx.flags.AUTO) done = true;
-          }
-          ctx.action(null);
-          ctx.hint(null);
-          ctx.mode(null);
-          ctx.sound.bell(ctx.sound.NOTE.C5, 0.1);
-          await ctx.tween(950 * ctx.flags.motionScale, t => {
-            ctx.state.spring = ease.out(t);
-            ctx.state.kiteRise = ease.out(t);
-          }, tk);
-        },
-      },
-      {
-        id: 'sBloom',
-        label: '生机',
-        async enter(ctx, tk) {
-          ctx.bg(ctx.camTo('bloom', 800, tk));
-          await ctx.caption('生机', '野花绽开，纸鸢升空，辽阔的大地稳稳托住世间万物。', tk);
-          await ctx.captionDone(tk);
-        },
-      },
-      {
-        id: 'sGlyph',
-        label: '成字',
-        async enter(ctx, tk) {
-          ctx.bg(ctx.camTo('glyph', 800, tk));
-          await ctx.tween(720 * ctx.flags.motionScale, t => {
-            ctx.state.morphFade = t;
-            ctx.state.veil = t * 0.68;
-            ctx.state.sealAlpha = t;
-          }, tk);
-          await ctx.caption('成字', '左边提土旁代表厚实泥土，右边也字表音，合成宽广的“地”。', tk);
-          await RT.formGlyph(ctx, tk);
-          if (ctx.flags.GLYPH_ONLY) return;
-          await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
-        },
-      },
+      { id: 'sOpen', label: '混沌', onPointer: hand, async enter(ctx, tk) {
+        const w = ctx.state; w.begun = false; enter(ctx, 0, { ...DOWN, uMud: 0, uRelief: .3, dist: 8.2 }); ctx.sound.wind(4, .06, 160); await go(ctx, tk, 1500, { uMud: 1 }); const told = ctx.caption('混沌', T.open1, tk, 400); ctx.bg(ctx.tween(4000, () => { w.turn += .006; }, tk)); await told; if (ctx.flags.AUTO) await ctx.captionDone(tk); await stir(ctx, tk); await say(ctx, tk, '混沌', T.open2, 900);
+      }, async done(ctx) { ctx.state.begun = false; enter(ctx, 0, { ...DOWN, uMud: 1, uRelief: .3, dist: 8.2 }); } },
+      { id: 'sSettle', label: '沉下', onPointer: hand, async enter(ctx, tk) {
+        enter(ctx, 0, { ...DOWN, uMud: 1, uRelief: .3, dist: 8.2 }); await ctx.caption('沉下', T.still, tk, 300); if (ctx.flags.AUTO) await ctx.captionDone(tk); await settle(ctx, tk); chord(ctx, [146.83, 220, 293.66]); const told = say(ctx, tk, '沉下', T.apart, 1300); ctx.bg(told); await go(ctx, tk, 4200, { pitch: .8, dist: 9.2, uSun: .34 }); await told;
+      }, async done(ctx) { enter(ctx, 0); } },
+      { id: 'sRaise', label: '载山', onPointer: hand, async enter(ctx, tk) {
+        const w = enter(ctx, 0, { uSun: .34 }); await ctx.caption('载山', T.low, tk, 300); if (ctx.flags.AUTO) await ctx.captionDone(tk); await lift(ctx, tk); const { uSun } = w; void uSun; const told = say(ctx, tk, '载山', T.high, 1300); ctx.bg(told); chord(ctx, [73.42, 146.83, 220]); await go(ctx, tk, 4600, { pitch: .52, dist: 7.6, yaw: .16, uSun: .2 }); await told;
+      }, async done(ctx) { enter(ctx, 1); } },
+      { id: 'sRain', label: '振河', onPointer: hand, async enter(ctx, tk) {
+        enter(ctx, 1, { pitch: .52, dist: 7.6, yaw: .16, uSun: .2 }); ctx.bg(go(ctx, tk, 2600, { pitch: .98, dist: 9.2, yaw: 0, uSun: .3 })); await ctx.caption('振河', T.dry, tk, 300); if (ctx.flags.AUTO) await ctx.captionDone(tk); await pour(ctx, tk); const told = say(ctx, tk, '振河', T.river, 1700); ctx.bg(told); await go(ctx, tk, 5200, { pitch: .6, dist: 7.4, yaw: -.18, uSun: .22 }); await told;
+      }, async done(ctx) { enter(ctx, 2, { uFlow: 1 }); } },
+      { id: 'sRoad', label: '走路', onPointer: hand, async enter(ctx, tk) {
+        const w = enter(ctx, 2, { uFlow: 1, pitch: .6, dist: 7.4, yaw: -.18, uSun: .22 }); w.roads = []; people(ctx); const told = ctx.caption('走路', T.come, tk, 300); ctx.sound.wind(4, .04, 700); ctx.bg(go(ctx, tk, 3800, { pitch: 1.02, dist: 8.8, yaw: 0 })); await go(ctx, tk, 3200, { uGreen: 1 }); await go(ctx, tk, 1300, { uHouse: 1 }); await told; await ctx.captionDone(tk); await ctx.caption('走路', T.road, tk, 300); if (ctx.flags.AUTO) await ctx.captionDone(tk); await walk(ctx, tk);
+        const last = say(ctx, tk, '走路', T.dusk, 2200); ctx.bg(last); await go(ctx, tk, 5600, { uDusk: 1, uSun: .06, pitch: .62, dist: 7.2, yaw: .12 }); chord(ctx, [146.83, 220, 293.66, 349.23]); await last;
+      }, async done(ctx) { enter(ctx, 4, { ...ALIVE, uDusk: 1, uSun: .06 }); } },
+      { id: 'sGlyph', label: '成字', async enter(ctx, tk) {
+        const tall = ctx.portrait, w = enter(ctx, 4, { ...ALIVE, uDusk: 1, uSun: .06, pitch: .62, dist: 7.2, yaw: .12, glyph: tall ? 4.6 : 4.4 }); await go(ctx, tk, 2600, { ...DOWN, yaw: 0, uDusk: 0, uSun: .3, uHouse: 0, uGreen: 0, uFlow: 0, uRelief: .1 }); earth.roads([], []);
+        const step = async (shape, text, ms) => { const told = say(ctx, tk, '成字', text, 500); ctx.bg(told); ctx.bg(go(ctx, tk, 5200, { uSun: w.uSun > .3 ? .2 : .4 })); await become(ctx, tk, shape, ms); await told; };
+        ctx.bg(go(ctx, tk, 2600, { pitch: 1.12, dist: 8.6 })); await step('soil', T.soil, 2600); ctx.bg(go(ctx, tk, 2600, DOWN)); await step('hill', T.hill, 3000); await step('seal', T.seal, 2800); await go(ctx, tk, 900, { uForm: 0 }); ctx.bg(go(ctx, tk, 2600, { uFive: 1 })); chord(ctx, [146.83, 174.61, 220, 261.63, 293.66], .03); await say(ctx, tk, '成字', T.five, 500); await step('now', T.now, 2800); await ctx.holdGlyph(tk);
+      }, async done(ctx) { enter(ctx, 4, { ...DOWN, shape: 'now', uForm: 1, uFive: 1, uRelief: .1, glyph: ctx.portrait ? 4.6 : 4.4 }); earth.roads([], []); } },
       { id: 'sWrite', label: '写字' },
-      {
-        id: 'sWords',
-        label: '词意',
-        async enter(ctx, tk) {
-          ctx.bg(ctx.camTo('words', 700, tk));
-          await ctx.tween(480 * ctx.flags.motionScale, t => {
-            ctx.writeStage.boardAlpha = 1 - t;
-            ctx.writeStage.glyphAlpha = 1 - t;
-            ctx.writeStage.stampProgress = 1 - t;
-            ctx.state.veil = lerp(0.68, 0.3, t);
-          }, tk);
-          const rows = [
-            '大地：承载江河与万物的宽广怀抱。',
-            '地方：心里最喜欢去的那个去处。',
-            '开心地：高高兴兴向前奔跑的样子。',
-          ];
-          for (let i = 0; i < rows.length; i++) {
-            ctx.state.wordIdx = i;
-            ctx.sound.pluck(RT.PENTA[(i + 2) % RT.PENTA.length], 0.09, 1.2);
-            await ctx.tween(340 * ctx.flags.motionScale, t => { ctx.state.wordFade = t; }, tk);
-            await ctx.caption('词意', rows[i], tk, 220);
-            await ctx.captionDone(tk);
-            await ctx.tween(240 * ctx.flags.motionScale, t => { ctx.state.wordFade = 1 - t; }, tk);
-          }
-          ctx.state.wordIdx = -1;
-        },
-      },
-      {
-        id: 'sFinale',
-        label: '余韵',
-        async enter(ctx, tk) {
-          ctx.bg(ctx.camTo('finale', 850, tk));
-          await ctx.tween(800 * ctx.flags.motionScale, t => {
-            ctx.state.veil = lerp(0.3, 0, t);
-            ctx.state.morphFade = 1 - t;
-          }, tk);
-          ctx.sound.bell(ctx.sound.NOTE.E5, 0.09);
-          ctx.mode('play');
-          ctx.hint('轻点春空，放飞随风起舞的蒲公英绒球');
-          this.onPointer = (c, ev) => {
-            if (ev.type !== 'down') return;
-            for (let k = 0; k < 6; k++) {
-              c.state.seeds.push({
-                x: ev.world.x + (c.rand() - 0.5) * 45,
-                y: ev.world.y + (c.rand() - 0.5) * 35,
-                vx: 0.04 + c.rand() * 0.05,
-                vy: -0.025 - c.rand() * 0.035,
-                r: 4 + c.rand() * 3,
-                life: 1,
-              });
-            }
-            c.sound.pluck(RT.PENTA[Math.floor(c.rand() * 6) + 2], 0.08, 1.1);
-          };
-          await ctx.caption('余韵', '脚下踏着温暖大地，抬头便有整片自由蓝天。', tk);
-          await ctx.captionDone(tk);
-        },
-      },
+      { id: 'sWords', label: '词意', async enter(ctx, tk) {
+        const stage = ctx.writeStage, ink = stage.glyphAlpha || 0, w = enter(ctx, 4, { ...DOWN, uRelief: .12, words: true, uSun: .3 }); w.pale = 1; people(ctx); standing(ctx, 4); ctx.bg(ctx.tween(1100, t => { stage.glyphAlpha = ink * (1 - t); w.pale = 1 - t; }, tk)); await go(ctx, tk, 1400, { uRelief: 1, uFlow: 1, uGreen: 1 });
+        const show = async (word, text, linger) => { w.word = word; ctx.bg(ctx.tween(900, t => { w.wordA = t; }, tk)); await say(ctx, tk, '词意', text); await ctx.wait(linger, tk); await ctx.tween(450, t => { w.wordA = 1 - t; }, tk); w.word = null; };
+        ctx.bg(go(ctx, tk, 5600, { pitch: .5, dist: 8, uHouse: 1 })); ctx.sound.wind(5, .05, 500); await show('大地', T.land, 1800); ctx.bg(go(ctx, tk, 2600, { ...DOWN, uMap: 1, uHouse: 0 })); ctx.sound.pluck(293.66, .06, 1); await show('地图', T.map, 2000); await go(ctx, tk, 1700, { uMap: 0, uHouse: 1, pitch: .7, dist: 7.6, uSun: .02 }); ctx.bg(go(ctx, tk, 6400, { uSun: .96, uDusk: .3 }, t => t)); await show('慢慢地', T.slow, 2600);
+      }, async done(ctx) { enter(ctx, 4, { ...ALIVE, words: true }); } },
+      { id: 'sFinale', label: '万物', onPointer: hand, async enter(ctx, tk) {
+        const w = enter(ctx, 4, { ...ALIVE, words: true, pitch: .7, dist: 5.2, uSun: .2, tx: ctx.state.homes[1]?.x || 0, tz: ctx.state.homes[1]?.z || 0 }); w.pale = 0; ctx.sound.wind(5, .04, 420); await say(ctx, tk, '万物', T.end1, 1200); const told = say(ctx, tk, '万物', T.end2, 2400); ctx.bg(told); await go(ctx, tk, 6000, { pitch: .84, dist: 9.6, tx: 0, tz: 0, uDusk: .35 }); chord(ctx, [146.83, 220, 293.66, 392]); await told;
+        ctx.mode('play'); if (ctx.flags.AUTO) return; ctx.hint(T.playHint); ctx.bg((async () => { let grew = false; for (;;) { const dt = await wait(ctx, tk); if (w.hand) { const [x, z] = ground(ctx, w.hand); w.touch = [x, z]; w.ring = .9; earth.raise(clamp(x, -5, 5), clamp(z, -5, 5), dt * .0009); earth.stamp++; if (!grew) { grew = true; ctx.sound.pluck(65, .12, 1); ctx.bg(go(ctx, tk, 500, { uFlow: 0 })); } } else if (grew) { grew = false; w.touch = null; w.uFlow = 0; earth.rain(); earth.rained = earth.stamp; ctx.bg(go(ctx, tk, 900, { uRain: 1 }).then(() => go(ctx, tk, 1800, { uRain: 0 }))); ctx.sound.water(1, .06); await go(ctx, tk, 3200, { uFlow: 1 }, t => t); } } })());
+      } },
     ],
   };
 }

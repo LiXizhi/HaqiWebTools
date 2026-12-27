@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@34de303c3938). Edit hanzi/stories/story_duo.mjs. -->
+<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@77917b673740). Edit hanzi/stories/story_duo.mjs. -->
 <!-- Stroke data: Make Me a Hanzi / Arphic Technology (多).
 Source: https://github.com/skishore/makemeahanzi
 ARPHIC PUBLIC LICENSE
@@ -65,11 +65,11 @@ Legal Terms
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#12182b">
-<title>多 duō · 湖月成双，金桂繁多</title>
+<meta name="theme-color" content="#e9ebef">
+<title>多 duō · 一刀八花</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--bg:#12182b;--paper:#faf6ea;--accent:#f6c445;--accent-hi:#ffefa8;--cinnabar:#d45a3f;--ink:#1a1d28;--kai:"Kaiti SC","STKaiti","KaiTi","BiauKai","Songti SC","SimSun",serif;--serif:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
+:root{--bg:#e9ebef;--paper:#ffffff;--accent:#c4261b;--accent-hi:#ffffff;--cinnabar:#c4261b;--ink:#26304a;--kai:"Kaiti SC","STKaiti","KaiTi","BiauKai","Songti SC","SimSun",serif;--serif:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--paper);font-family:var(--serif);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
@@ -306,6 +306,24 @@ body.embed #topbar { right: calc(var(--edge) + 44px); }
 #soundMenu input { margin: 0; width: 17px; height: 17px; accent-color: #b35826; }
 
 
+body{--fg:#26304a;--halo:#f1f2f5;--veil:#f1f2f5b0;--line:#26304a66}body.night{--fg:#fbf3ea;--halo:#141a33;--veil:#141a3388;--line:#fbf3ea77}
+#intro{background:none;text-shadow:none}#intro canvas{display:none}
+#intro .tag{color:#c4261b}#intro .pinyin{color:var(--fg);font-style:normal;letter-spacing:.2em}#intro .mean{color:var(--fg);font-weight:400;letter-spacing:.16em}
+.introBottom .sub{color:var(--fg)}.introBottom .meta,body #note{color:var(--fg)}
+body.started:not(.writing)::before{display:none}
+body:not(.writing) #caption{background:none}#caption #capTitle{display:none}
+#caption #capText,body.autoplay #caption:not(:has(.haqi-sub-trans)) #capText{color:var(--fg);font-size:clamp(18px,min(2vw,3.1vh),27px);letter-spacing:.12em;line-height:1.75;text-shadow:0 0 2px var(--halo),0 0 5px var(--halo),0 0 16px var(--halo),0 0 34px var(--halo)}
+.haqi-sub-trans{color:var(--fg);text-shadow:0 0 6px var(--halo)}
+body.writing #caption{background:var(--veil);border:0;border-radius:0}
+.startRow #start,#caption #action{color:var(--fg);background:var(--veil);border:1px solid var(--line);border-radius:99px;box-shadow:none;font-weight:400;padding:10px 34px;letter-spacing:.3em}
+.startRow #start:hover,#caption #action:hover{filter:none;background:#c4261b22}
+#playMode,#controls :is(button,summary){background:none;border:1px solid transparent;color:var(--fg);border-radius:0}
+.startRow #playMode{border-color:var(--line)}#playMode option{color:#26304a;background:#fff}
+#controls button:hover,#controls button[aria-pressed=true]{border-color:var(--line)}
+#progress li,#progress li.on,#progress li:hover,#brand{color:var(--fg);text-shadow:0 0 3px var(--halo),0 0 8px var(--halo)}#progress li{opacity:.7}#progress li.on{opacity:1}
+#progress::before{background:var(--fg);opacity:.2}#progress li::before,#progress li.done::before{background:var(--fg);width:5px;height:5px;margin-left:-2.5px;top:5px}
+#progress li.on::before{background:#c4261b;box-shadow:none;transform:scale(1.5)}
+#hint{background:none;border:0;color:var(--fg);text-shadow:0 0 10px var(--halo),0 0 3px var(--halo)}#hint span{letter-spacing:.2em}
 </style>
 <script data-haqi-runtime="runtime@2.0.0" data-haqi-sha256="8fb6d96b53bb">
 // Haqi H5 protocol v1 + hanzi-runtime@2.0.0 unified bridge (standalone-safe, zero external deps).
@@ -762,11 +780,11 @@ window.__hanzi={
 </script>
 </head>
 <body>
-<canvas id="stage" tabindex="0" role="img" aria-label="多：湖月成双，金桂繁多"></canvas>
+<canvas id="stage" tabindex="0" role="img" aria-label="多：一刀八花"></canvas>
 <div id="boardArea" aria-hidden="true"></div>
 <header id="topbar">
 <div id="brand"><span class="seal">多</span>一字一画卷</div>
-<ol id="progress" aria-label="故事进度"><li role="button" tabindex="0">初见</li><li role="button" tabindex="0">摇桂</li><li role="button" tabindex="0">繁多</li><li role="button" tabindex="0">成字</li><li role="button" tabindex="0">写字</li><li role="button" tabindex="0">词意</li><li role="button" tabindex="0">余韵</li></ol>
+<ol id="progress" aria-label="故事进度"><li role="button" tabindex="0">红纸</li><li role="button" tabindex="0">叠纸</li><li role="button" tabindex="0">下剪</li><li role="button" tabindex="0">开花</li><li role="button" tabindex="0">分花</li><li role="button" tabindex="0">成字</li><li role="button" tabindex="0">写字</li><li role="button" tabindex="0">词意</li><li role="button" tabindex="0">愈多</li></ol>
 <div id="controls">
   <button id="pause" type="button" aria-pressed="false">暂停</button>
   <button id="mute" type="button" aria-pressed="false">静音</button>
@@ -792,13 +810,13 @@ window.__hanzi={
     <button id="retry" type="button" hidden>重新练习</button>
   </div>
 </section>
-<div id="note">会意字，古字重叠两个“夕”，朝夕相叠、一弯又一弯表示数量丰盛众多；湖月成双与满树金桂飘落为教学意境，书写依规范楷书。</div>
+<div id="note">故事是虚构的，雪地上的光花是艺术想象。古文字为公版摹本。</div>
 <div id="intro">
-  <div class="introTop"><div class="tag"><i></i>汉字互动故事 · 常用第 61 字<i></i></div></div>
+  <div class="introTop"><div class="tag"><i></i>汉字互动故事<i></i></div></div>
   <div class="introBottom">
     <div class="pinyin">duō</div>
-    <div class="mean">多 · 湖月成双，金桂繁多</div>
-    <p class="sub">天上一弯银月、湖里一弯银月，轻摇金桂飘落繁花，一重接一重越聚越多！</p>
+    <div class="mean">多 · 一刀八花</div>
+    <p class="sub">八扇窗，只剩一张红纸。</p>
     <div class="startRow">
       <select id="playMode" aria-label="播放方式">
         <option value="story">完整故事</option>
@@ -809,7 +827,7 @@ window.__hanzi={
       </select>
       <button id="start" class="btn-main" type="button">开始</button>
     </div>
-    <p class="meta">六笔规范描红 · 宣纸米字格 · 建议开启声音</p>
+    <p class="meta">规范笔顺描红 · 建议开启声音</p>
   </div>
 </div>
 <script data-haqi-runtime="core@2.0.0" data-haqi-sha256="f337b0995150">
@@ -1088,110 +1106,240 @@ values(e.texts).flat()),_e(),a.addEventListener("resize",_e),h.markInteractive()
 (() => {
 'use strict';
 const CHAR_DATA = {"strokes":["M 371 636 Q 419 669 477 726 L 493 742 Q 512 761 532 779 Q 545 788 535 806 Q 502 848 476 850 Q 466 851 464 836 Q 449 728 308 638 Q 274 617 256 603 Q 244 590 260 592 Q 278 592 352 625 L 371 636 Z","M 477 726 Q 476 726 477 725 Q 502 698 593 715 Q 612 716 618 708 Q 621 701 605 681 Q 553 605 464 527 Q 389 463 247 377 Q 231 367 246 364 Q 336 364 535 524 Q 538 528 543 531 Q 604 583 666 650 Q 690 677 729 701 Q 747 710 742 721 Q 741 731 681 764 Q 666 776 611 755 Q 512 743 493 742 C 463 739 458 739 477 726 Z","M 352 625 Q 355 618 373 599 Q 391 580 411 555 Q 420 545 432 543 Q 441 543 445 553 Q 449 563 446 587 Q 443 603 421 616 Q 400 625 371 636 C 343 647 339 648 352 625 Z","M 400 284 Q 499 359 524 381 L 552 409 Q 588 446 606 461 Q 616 471 614 481 Q 613 493 589 502 Q 564 512 551 511 Q 544 510 541 498 Q 511 405 285 251 Q 264 238 290 240 Q 324 243 375 270 L 400 284 Z","M 524 381 Q 564 360 646 388 Q 671 392 681 385 Q 688 378 658 323 Q 529 64 193 -47 Q 181 -50 182 -56 Q 182 -62 191 -62 Q 219 -66 283 -52 Q 344 -39 410 -4 Q 489 36 569 111 Q 648 184 734 311 Q 756 341 788 358 Q 807 365 808 376 Q 809 391 779 414 Q 742 445 725 447 Q 712 447 698 439 Q 641 424 552 409 C 522 404 495 389 524 381 Z","M 375 270 Q 375 267 460 175 Q 470 162 485 162 Q 495 161 501 173 Q 507 186 501 214 Q 495 247 400 284 C 372 295 358 294 375 270 Z"],"medians":[[[476,838],[494,796],[452,737],[366,655],[336,634],[262,599]],[[484,726],[630,734],[666,717],[645,678],[606,630],[494,520],[354,421],[250,370]],[[358,625],[407,597],[421,583],[432,557]],[[596,478],[567,472],[505,397],[398,306],[331,264],[295,249]],[[531,383],[672,411],[722,402],[734,384],[682,294],[619,204],[510,93],[428,34],[338,-13],[270,-39],[190,-54]],[[382,273],[402,266],[460,220],[486,178]]],"strokeNames":["撇","横撇","点","撇","横撇","点"],"pinyin":"duō","polyphones":[],"audio":""};
-var storyExports=(()=>{var j=Object.defineProperty;var _=Object.getOwnPropertyDescriptor;var V=Object.getOwnPropertyNames;var X=Object.prototype.hasOwnProperty;var R=(o,f)=>{for(var i in f)j(o,i,{get:f[i],enumerable:!0})},x=(o,f,i,t)=>{if(f&&typeof f=="object"||typeof f=="function")for(let n of V(f))!X.call(o,n)&&n!==i&&j(o,n,{get:()=>f[n],
-enumerable:!(t=_(f,n))||t.enumerable});return o};var ee=o=>x(j({},"__esModule",{value:!0}),o);var se={};R(se,{default:()=>U,meta:()=>Y});function K(o,f){let i=typeof OffscreenCanvas=="function"?new OffscreenCanvas(o,f):globalThis.document?.createElement?.("canvas");if(!i)return;i.width=o,i.height=f;let t=i.getContext(
-"2d");if(t?.canvas===i)return t}function F(o,f,i,t,n,...r){let p=o.createLinearGradient(f,i,t,n);return r.forEach((h,d)=>p.addColorStop(d/(r.length-1),h)),p}var k=new Map;function ae(o){
-if(typeof o!="string"||!/^#[a-f\d]{6}$/i.test(o))return;if(k.has(o))return k.get(o);let f=parseInt(o.slice(1),16),i=[f>>16,f>>8&255,f&255];if(i[0]>240&&i[1]>208)return;let t=(r,p)=>"\
-rgb("+i.map((h,d)=>Math.round(Math.max(0,Math.min(255,h*r+p[d])))).join(",")+")",n=[t(1.12,[19,12,5]),o,t(.61,[1,3,9])];return k.size>320&&k.clear(),k.set(o,n),n}function H(o,f,i,t,n,r,p){
-if(Math.min(n,r)<14)return f;let h=ae(f);if(!h)return f;if(p){let d=Math.max(n,r)*.65,w=o.createRadialGradient(i-n*.17,t-r*.21,0,i,t,d);return w.addColorStop(0,h[0]),w.addColorStop(
-.45,h[1]),w.addColorStop(.86,h[2]),w.addColorStop(1,h[1]),w}return n>940||r>820?F(o,i,t,i+n*.14,t+r,...h):n>=2*r?F(o,i,t,i,t+r,h[0],f,f,h[2]):r>=n*2?F(o,i,t,i+n,t,f,h[0],f,h[2]):F(
-o,i,t,i+n*.63,t+r,...h)}function oe(o,f){let i=K(384,384);if(!i)return;let t=i.createImageData(384,384),n=Array.from({length:2304},()=>f()-.5),r=(h,d)=>n[h%48+48*(d%48)],p=0;for(let h=0;h<
-384;++h)for(let d=0;d<384;++d){let w=d>>3,u=h>>3,b=d%8/8,s=h%8/8,y=((1-b)*r(w,u)+b*r(w+1,u))*(1-s)+((1-b)*r(w,u+1)+b*r(w+1,u+1))*s,a=(f()+f()-1)*12+y*7,c=a>0;t.data[p++]=c?250:7,t.
-data[p++]=c?222:4,t.data[p++]=c?181:19,t.data[p++]=Math.abs(a)*(c?.88:1.28)}return i.putImageData(t,0,0),o.createPattern(i.canvas,"repeat")}function q(o,f,i){let t,n,r,p,h=f.rank%3===
-0?1:-1;function d(u,b,s,y,a={}){let{portrait:c,sw:e,sh:m,dpr:l}=b,A=[s,c,e,m,l].join("/"),z=c?1320:2400,S=c?2500:2e3,g=Math.min(.94,Math.max(.48,(c?m/1800:e/1730)*l));if(n!==A&&(t=
-K(Math.ceil(z*g),Math.ceil(S*g)),n=A,t&&(t.setTransform(g,0,0,g,z*g/2,S*g/2),t.lineJoin=t.lineCap="round",y({g:t,...i(t)}),a.defocus>0&&"filter"in t))){let P=K(t.canvas.width,t.canvas.
-height);P.filter="blur("+g*a.defocus+"px)",P.drawImage(t.canvas,0,0),t=P}if(t){let P=a.distance||0,W=P*(b.cv.x-1200),T=P*(b.cv.y-(c?540:528));u.drawImage(t.canvas,-z/2+W,-S/2+T,z,S)}else
-u.save(),y({g:u,...i(u)}),u.restore()}function w(u,b){let{sw:s,sh:y}=b;u.save(),b.resetTransform(u);let a=s+"/"+y;if(!r||p!==a){p=a;let c=Math.min(1,Math.sqrt(24e5/(s*y)));r=K(Math.
-ceil(s*c),Math.ceil(y*c));let e=r||u;r&&e.scale(e.canvas.width/s,e.canvas.height/y);let m=Math.hypot(s,y),l=e.createRadialGradient(s*(.5+.04*h),y*.44,m*.095,s*.5,y*.52,m*.54);if(l.
-addColorStop(0,"#0b081300"),l.addColorStop(.46,"#0a0a170d"),l.addColorStop(.81,"#09061947"),l.addColorStop(1,"#050415a3"),e.fillStyle=l,e.fillRect(0,0,s,y),r){let A=oe(e,o.mulberry32(
-f.rank*31337));A&&(e.fillStyle=A,e.fillRect(0,0,s,y))}}r&&u.drawImage(r.canvas,0,0,s,y),u.restore()}return{still:d,expose:w}}function O(o,f){function i(t,n,r,p){t&&(o.fillStyle=t,p?o.fill(p):o.fill()),n&&(o.strokeStyle=n,o.lineWidth=r,p?o.stroke(p):o.stroke())}return{wash:(...t)=>F(o,...t),line(t,n,r=3){
-o.beginPath(),o.moveTo(t[0],t[1]);for(let p=2;p<t.length;p+=2)o.lineTo(t[p],t[p+1]);i(null,n,r)},oval(t,n,r,p,h,d=0,w=null,u=2){o.beginPath(),o.ellipse(t,n,r,p,d,0,Math.PI*2),i(H(o,
-h,t,n,r*2,p*2,!0),w,u)},box(t,n,r,p,h,d=0,w=null,u=2){o.beginPath(),d&&o.roundRect?o.roundRect(t,n,r,p,d):o.rect(t,n,r,p),i(H(o,h,t,n,r,p,!1),w,u)},path(t,n,r=null,p=3){let h=f.get(
-t);h||(h=new Path2D(t),f.size<128&&f.set(t,h)),i(n,r,p,h)},glow(t,n,r,p,h=1){let d=o.createRadialGradient(t,n,0,t,n,r);d.addColorStop(0,p),d.addColorStop(1,p+"00"),o.save(),o.globalAlpha*=
-h,o.fillStyle=d,o.fillRect(t-r,n-r,2*r,2*r),o.restore()}}}function E(o){let f=o;return()=>(f=Math.imul(f,1664525)+1013904223>>>0)/4294967296}function B({g:o},f,i,t,n,r,p,h=!1){let d=E(p);o.save(),o.translate(f,i),h&&(o.transform(0,1,1,0,0,
-0),[t,n]=[n,t]),o.beginPath(),o.rect(0,0,t,n),o.clip();for(let w of["#19091630","#ffde9e26","#230c153a"]){o.beginPath();for(let u=0;u<r;u++){let b=t*(d()-.22),s=n*d(),y=b+t*(.06+.6*
-d());o.moveTo(b,s),o.bezierCurveTo(b+t*.06,s+d()*4,y-t*.04,s-d()*6,y,s+3*d())}o.lineWidth=.55+d()*.7,o.strokeStyle=w,o.stroke()}o.restore()}function I({g:o,wash:f},i,t,n,r,p,h,d=0){
-let w=E(i),u=w()*7+i,b=s=>t-n*(.51+.24*Math.sin(s*.009+u)+.23*Math.sin(s*.0057-u*.13)+.068*Math.sin(s*.031-u)+.04*Math.sin(s*.075+u)+.018*Math.cos(s*.17-4*u));o.beginPath(),o.moveTo(
--1280,h);for(let s=-1280;s<=1280;s+=2)o.lineTo(s,b(s)-w()*3);if(o.lineTo(1280,h),o.closePath(),o.fillStyle=f(0,t-n,0,h,r,p),o.fill(),d){o.beginPath();for(let s=-1200;s<1200;s+=2+w()*
-5){let y=d*(.1+.9*w())*(1+.55*Math.sin(s*.082)),a=b(s)-y;o.moveTo(s-y*.24,a+y*1.35),o.lineTo(s,a),o.lineTo(s+y*.24,a+y*1.35)}o.fillStyle=r,o.fill()}}function N({g:o,glow:f},i,t,n,r){
-let p=E(i);o.save(),o.translate(0,t),o.scale(1,.125);for(let h=0;h<36;h++)f(p()*2400-1200,p()*330-170,50+p()*420,r,n*p());o.restore()}function Z(o,f,i,t,n,r,p){let{g:h,box:d,line:w,
-path:u,wash:b}=o,[s,y,a]=n,c=E(r);h.save(),h.translate(f,i),h.scale(t,t),d(-106,-94,212,93,y);for(let e=-5;e<=5;e++)d(e*18-7,-77,14,51,c()<p?"#ffb358":s),w([e*18,-77,e*18,-26],y,1.6);
-for(let e=-3;e<=3;e++)d(e*33-3,-96,6,99,y,0,a,1);for(let e=0;e<3;e++)d(-115-4*e,-17+6*e,230+8*e,5,s);d(-123,-100,246,15,s,1,a,2),u("M-159-121 Q-107-105-86-159 H86 Q107-105 159-121 \
-L130-99 H-130Z",b(0,-159,0,-99,a,s,s),s,3);for(let e=-13;e<=13;e++)w([e*6.5,-153,e*9.7,-106],a,1.15);w([-99,-166,-89,-157,89,-157,99,-166],s,6),w([-149,-112,-126,-106,126,-106,149,
--112],a,3);for(let e of[-1,1])u("M"+e*159+" -121l"+e*6+" -15 -2 14 -12 6Z",s);h.restore()}function Q({g:o},f,i,t,n,r,p,h,d){let w=E(f);for(let u=1;u<=3;u++){o.beginPath();for(let b=0;b<
-h;b++){let s=w(),y=d*(.65+w())+b*8.3,a=i+n*(w()+w()-1)*(.32+s)+Math.cos(y)*6,c=t+r*s+Math.sin(y)*s*2,e=(.3+s)*(1+18*w())*(1+.36*Math.sin(y+.64));o.moveTo(a-e,c),o.lineTo(a+e,c+.28*
-Math.sin(y))}o.strokeStyle=p,o.lineWidth=u*.76,o.stroke()}}var $={sun:["#fae1ae","#c99769","#486575","#19394b"],bay:["#f4c49a","#7f9eca","#486782","#163047"],ridge:["#ffdeb4","#759697","#426068","#142939"],harvest:["#ffde8e","#bc984a","#78\
-743c","#313f34"],snow:["#dbedff","#8e9fca","#485575","#1f2544"],garden:["#a6e3cf","#437a83","#284258","#131f31"],night:["#acbbee","#485985","#283454","#131b34"],studio:["#e6bcbc","\
-#73546a","#3c3047","#180f20"]};function te(o,f,i){let{g:t,box:n,line:r,glow:p,wash:h}=o,d="#d39657";for(let w of[-1,1]){t.save(),t.scale(w,1),n(i-150,-650,870,930,h(0,-620,0,230,"#\
-18142c","#415168","#a55d39")),p(i+56,44,300,"#ffa546",.45);for(let u=-1;u<6;u++){let b=i+116*u;n(b-7,-680,15,935,"#422124",0,"#200f1b",3);for(let s=-600;s<218;s+=116)r([b,s,b+58,s-
-58,b+116,s,b+58,s+58,b,s],"#301c26",7),r([b+32,s,b+58,s-26,b+84,s,b+58,s+26,b+32,s],"#533035",4),n(b+52,s-6,12,12,d)}n(i-167,-680,55,935,"#632f26",0,"#261319",7),B(o,i-165,-680,48,
-930,120,f,!0);for(let u of[-340,120,150])n(i-173,u,68,12,d,2);t.restore()}n(-1200,210,2400,930,h(0,210,0,590,"#be7852","#542626","#251325")),B(o,-1200,210,2400,480,800,f);for(let w of[
-210,218,295,420])r([-1200,w,1200,w],"#321724",5)}function ne(o,f,i,t){let{g:n,line:r,oval:p,glow:h,wash:d}=o,[w,u,b,s]=$[i],y=E(f),a=i==="sun",c=i==="bay",e=i==="harvest",m=i==="ni\
-ght"||i==="garden",l=a?-58:c?44:-14;if(n.fillStyle=d(0,l-520,0,l+180,w+"00",u+"4d",w+"ce",b),n.fillRect(-1200,l-520,2400,820),m)for(let S=0;S<188;S++){let g=.35+y()*1.4;p(y()*2300-
-1150,l-y()*680,g,g,"#fff3cfa0")}let A=f%2?1:-1;h(a?0:A*t*.83,l-140,a?550:310,w,a?.7:.32);let z=1040;if(I(o,f+1,l,c?105:209,u,w,l+50),N(o,f,l-80,.27,w),I(o,f+2,l+10,c?74:146,b,u,z,c?
-0:9),!c){let S=a?[[-t*.84,-22,.69],[t*.9,13,.49],[t+181,10,.34]]:[[t*A,l+30,.37],[(t+173)*A,l+23,.27]];for(let[g,P,W]of S){n.save(),n.translate(g,P),n.scale(W,W),o.path("M-400 134Q\
--210 83-167 14L-126-1H125Q197 49 211 62L418 185V672H-400Z",d(0,-4,0,322,s,b));for(let T=0;T<24;T++){let G=T%2?1:-1,v=y()*76,C=y()*40+22,M=(134+v)*G,D=v*.86+16;r([M-10,D,M,D-C,M+10,
-D],s,9)}n.restore(),Z(o,g,P,W,[s,b,w],f,m?.72:.16)}if(I(o,f+3,l+108,116,s,b,z,22),e)for(let g=0;g<6;g++){let P=75+g*52;I(o,f+4+g,P,54,g%2?u:"#e6b54b",s,P+105,7);for(let W=0;W<150;W++){
-let T=y()*2070-1035;r([T,P,T-4,P-y()*19],"#ffe28969",2)}}}N(o,f+4,l+13,.26,w),a&&N(o,f+5,68,.32,"#fff5e1")}function J(o,f,i){let t=f.glyph.codePointAt(0),n=new Map,r=q(o,{rank:t},d=>O(
-d,n)),[p]=$[i];function h(d,w){let{ctx:u,camera:b,state:s,flags:y}=d,a=b.portrait?318:504,c=o.clamp(s.morphFade??s.sealAlpha??0),e=y.reduceMotion?0:w/1e3,m=O(u,n);if(u.save(),b.setCam(
-u,1),u.translate(1200,500),u.globalAlpha*=(1-.78*c)*(i==="sun"?1:i==="studio"?.76:.56),r.still(u,b,i,l=>{i==="studio"?te(l,t,a):ne(l,t,i,a)},{distance:.53}),i==="snow")for(let l=0;l<
-44;l++){let A=(l*331+t)%1811-905,z=(l*259+e*(19+l%9))%1070-620,S=1+l%3;m.oval(A+Math.sin(e+l)*15,z,S,S,"#fffdfa")}else if(i!=="studio"){u.scale(1,.085);for(let l=0;l<7;l++){let A=-1050+
-330*l+Math.sin(.14*e+l)*148;m.glow(A,-640+438*Math.sin(l*t),260+69*(l%3),p,.25)}}return u.restore(),m}return h.finish=({ctx:d,camera:w})=>r.expose(d,w),h.water=({ctx:d,flags:w},u,b,s)=>{
-let y=w.reduceMotion?0:u/1e3,a={g:d,...O(d,n)};d.save(),d.translate(s,b),d.fillStyle=a.wash(0,0,0,350,p+"57",p+"0c","#06142a4a","#05152691"),d.fillRect(-1800,0,3600,1100),a.line([-1800,
-1,1800,1],p+"8f",2),d.save(),d.scale(1,.32),a.glow(0,92,331,p,.2),d.restore(),Q(a,t,0,2,1320,327,p+"39",76,y),Q(a,t+1,0,3,288,180,p+"8b",27,y),d.restore()},h}var Y={id:"duo",glyph:"多",pinyin:"duō",title:"湖月成双，金桂繁多",subtitle:"天上一弯银月、湖里一弯银月，轻摇金桂飘落繁花，一重接一重越聚越多！",
-tag:"汉字互动故事 · 常用第 61 字",meta:"六笔规范描红 · 宣纸米字格 · 建议开启声音",note:"会意字，古字重叠两个“夕”，朝夕相叠、一弯又一弯表示数量丰盛众多；湖月成双与满树金桂飘落为教学意境，书写依规范楷书。",
-output:"hanzi/hanzi_duo.html",theme:{bg:"#12182b",paper:"#faf6ea",accent:"#f6c445",accentHi:"#ffefa8",cinnabar:"#d45a3f",ink:"#1a1d28"},scenes:[{id:"sOpen",label:"初见"},{id:"sSh\
-ower",label:"摇桂"},{id:"sPlenty",label:"繁多"},{id:"sGlyph",label:"成字"},{id:"sWrite",label:"写字"},{id:"sWords",label:"词意"},{id:"sFinale",label:"余韵"}],writing:{scene:"\
-sWrite",board:"xuan",strokeNames:["撇","横撇","点","撇","横撇","点"],introCaption:"多一共六笔：先写上面的夕字三笔，再在下面叠写一个稍大的夕字三笔。",
-doneCaption:"写好了！多，许多的多，多彩的多。"},texts:["湖月成双，金桂繁多","天上一弯银月、湖里一弯银月，轻摇金桂飘落繁花，一重接一重越聚越多！",
-"汉字互动故事 · 常用第 61 字","六笔规范描红 · 宣纸米字格 · 建议开启声音","会意字，古字重叠两个“夕”，朝夕相叠、一弯又一弯表示数量丰盛众多；湖月成双与满树金桂飘落为教学意境，书写依规范楷书。",
-"初见","摇桂","繁多","成字","写字","词意","余韵","轻摇金桂落繁花","秋夜宝蓝天空挂着一弯新月，平静湖面映出第二弯新月，岸边金桂缀满枝头。",
-"轻轻一点，摇动岸边的金桂花枝，让一簇簇小金花纷纷扬扬飘落。","上下双月交相辉映，数不清的金桂花落满湖面，一重叠一重越来越多！",
-"古字上下叠起两个新月形状的“夕”，朝夕相累就聚成了丰盛的“多”。","多一共六笔：先写上面的夕字三笔，再在下面叠写一个稍大的夕字三笔。",
-"写好了！多，许多的多，多彩的多。","许多：一朵接一朵、数也数不清的丰盛。","多少：数一数有几个，比一比谁更多。","多彩：红黄蓝绿交织出缤纷亮丽的色彩\
-。","每天多读一页书、多记一个字，点点滴滴攒起来就是大大的收获。","轻点双月秋湖，撒落满天清香金桂花雨"]};function U(o,f){let i=J(o,Y,"\
-garden"),{TAU:t,lerp:n,clamp:r,ease:p,mixCol:h,mulberry32:d,prepareMedians:w,drawMmahGlyph:u}=o,b=(f?.strokes||[]).map(a=>typeof Path2D=="function"?new Path2D(a):{d:a}),s=w(f?.medians||
-[]);function y(a){let c=d(a);return Array.from({length:42},()=>({x:680+c()*980,y:220+c()*480,rad:3.2+c()*3.8,ph:c()*t}))}return{...Y,seed:20261261,layout:{wide:{stage:{cx:1200,cy:560},
-gl:{cx:1200,cy:465,s:3.35},wordPos:{x:1200,y:455}},tall:{stage:{cx:1200,cy:615},gl:{cx:1200,cy:525,s:4.1},wordPos:{x:1200,y:495}},viewsWide:{intro:{x:1200,y:505,z:1},shower:{x:1200,
-y:495,z:1.06},plenty:{x:1200,y:490,z:1.02},glyph:{x:1200,y:465,z:1.08},words:{x:1200,y:475,z:1.02},finale:{x:1200,y:495,z:.98}},viewsTall:{intro:{x:1200,y:550,z:1},shower:{x:1200,y:540,
-z:1.05},plenty:{x:1200,y:535,z:1},glyph:{x:1200,y:525,z:1.06},words:{x:1200,y:520,z:1},finale:{x:1200,y:540,z:.96}}},createState(){return{bloom:.15,morphFade:0,veil:0,sealAlpha:0,kaiAlpha:0,
-kaiProg:new Array(Math.max(1,b.length)).fill(0),wordIdx:-1,wordFade:0,blossoms:y(6101),petals:[]}},reset(a){Object.assign(a.state,{bloom:.15,morphFade:0,veil:0,sealAlpha:0,kaiAlpha:0,
-kaiProg:new Array(Math.max(1,b.length)).fill(0),wordIdx:-1,wordFade:0,blossoms:y(6101),petals:[]})},update(a,c){let e=a.state;for(let m=e.petals.length-1;m>=0;m--){let l=e.petals[m];
-l.x+=l.vx*c,l.y+=l.vy*c,l.life-=c/2100,l.life<=0&&e.petals.splice(m,1)}},drawSketch(a,c,e=1){a.save(),a.globalAlpha=c.sealAlpha*e,a.strokeStyle="#ffefa8",a.lineWidth=3.8,a.lineCap=
-"round",a.lineJoin="round",a.beginPath(),a.moveTo(52,12),a.lineTo(30,30),a.moveTo(48,20),a.lineTo(68,20),a.quadraticCurveTo(56,42,28,48),a.moveTo(44,28),a.lineTo(52,34),a.moveTo(58,
-48),a.lineTo(32,68),a.moveTo(54,58),a.lineTo(76,58),a.quadraticCurveTo(60,84,24,90),a.moveTo(48,68),a.lineTo(56,76),a.stroke(),a.restore()},draw(a,c){let{ctx:e,camera:m,state:l,layout:A,
-portrait:z}=a,S=A.stage,g=p.out(l.bloom),P=e.createLinearGradient(0,0,0,m.sh);P.addColorStop(0,"#0d1224"),P.addColorStop(.52,h("#192445","#273869",g)),P.addColorStop(1,"#101d38"),e.
-fillStyle=P,e.fillRect(0,0,m.sw,m.sh),i(a,c),e.save(),m.setCam(e,1);let W=r(1-l.morphFade);if(W>.02){e.save(),e.globalAlpha=W,e.fillStyle="#122240",m.fillGround(e,S.cy-20),i.water(
-a,c,S.cy-20,S.cx),e.strokeStyle="rgba(250,246,234,0.22)",e.lineWidth=2,e.beginPath(),e.moveTo(260,S.cy-20),e.lineTo(2140,S.cy-20),e.stroke();let T=(v,C,M,D)=>{e.save(),e.globalAlpha=
-D*W;let L=e.createRadialGradient(v,C,M*.2,v,C,M*2.4);L.addColorStop(0,"rgba(255,239,168,0.55)"),L.addColorStop(1,"rgba(246,196,69,0)"),e.fillStyle=L,e.beginPath(),e.arc(v,C,M*2.4,0,
-t),e.fill(),e.fillStyle="#faf6ea",e.beginPath(),e.arc(v,C,M,-Math.PI*.3,Math.PI*.85,!1),e.quadraticCurveTo(v+M*.15,C+M*.1,v+M*.58,C-M*.8),e.closePath(),e.fill(),e.restore()};T(S.cx+
-20,S.cy-210,56,.95),T(S.cx-10,S.cy+125,62,.55+g*.35),e.strokeStyle="#4f3526",e.lineWidth=14,e.lineCap="round",e.beginPath(),e.moveTo(460,260),e.quadraticCurveTo(780,230,1010,310),e.
-stroke();let G=Math.floor(n(8,l.blossoms.length,g));for(let v=0;v<G;v++){let C=l.blossoms[v],M=a.flags.reduceMotion?.8:.45+.55*Math.sin(c*.003+C.ph);e.fillStyle=`rgba(246,196,69,${M.
-toFixed(3)})`,e.beginPath(),e.arc(C.x,C.y,C.rad,0,t),e.fill()}for(let v of l.petals)e.fillStyle=`rgba(255,239,168,${r(v.life).toFixed(3)})`,e.beginPath(),e.arc(v.x,v.y,4.8,0,t),e.fill();
-e.restore()}if(i.finish(a),l.sealAlpha>.01||l.kaiAlpha>.01){let T=A.gl;if(e.save(),e.translate(T.cx,T.cy),e.scale(T.s,T.s),e.translate(-50,-50),l.sealAlpha>.01){let G=a.flags.reduceMotion?
-1:r(1-l.kaiAlpha*5);G>0&&this.drawSketch(e,l,G)}l.kaiAlpha>.01&&(e.save(),e.globalAlpha=l.kaiAlpha,u(e,b,s.denseMmah,l.kaiProg,{ghostAlpha:.16,inkColor:"#faf6ea",ghostColor:"rgba(2\
-46,196,69,0.26)"}),e.restore()),e.restore()}if(l.wordIdx>=0&&l.wordFade>.01){let T=A.wordPos,v=[{word:"许多",sub:"一朵接一朵数也数不清的丰盛",badge:"丰盛"},{word:"\
-多少",sub:"数一数有几个比一比谁更多",badge:"数量"},{word:"多彩",sub:"红黄蓝绿交织出缤纷亮丽的色彩",badge:"缤纷"}][l.wordIdx];if(v){e.save(),e.globalAlpha=
-l.wordFade;let C=z?520:620,M=z?250:230;a.placeWordCard(e,T,C,M),e.fillStyle="rgba(18,24,43,0.92)",e.strokeStyle="rgba(246,196,69,0.74)",e.lineWidth=2.5,e.beginPath(),e.roundRect?e.
-roundRect(-C/2,-M/2,C,M,18):e.rect(-C/2,-M/2,C,M),e.fill(),e.stroke(),e.fillStyle="#d45a3f",e.fillRect(-C/2+26,-M/2+24,72,34),e.fillStyle="#faf6ea",e.font='600 20px "Kaiti SC","STK\
-aiti","KaiTi",serif',e.textAlign="center",e.textBaseline="middle",e.fillText(v.badge,-C/2+62,-M/2+42),e.font='600 84px "Kaiti SC","STKaiti","KaiTi",serif',e.fillText(v.word,0,-4),e.
-fillStyle="#f6c445",e.font='400 27px "Kaiti SC","STKaiti","KaiTi",serif',e.fillText(v.sub,0,68),e.restore()}}e.restore(),l.veil>.01&&(m.resetTransform(e),e.fillStyle=`rgba(10,14,28\
-,${(.58*l.veil).toFixed(3)})`,e.fillRect(0,0,m.sw,m.sh))},scenes:[{id:"sOpen",label:"初见",async enter(a,c){a.sound.bell(a.sound.NOTE.C5,.07),await a.caption("初见","秋夜宝蓝天空挂着一弯\
-新月，平静湖面映出第二弯新月，岸边金桂缀满枝头。",c),await a.captionDone(c)}},{id:"sShower",label:"摇桂",async enter(a,c){a.bg(a.camTo("shower",800,c)),a.
-mode("interact"),a.hint("轻摇金桂落繁花");let e=!1,m=()=>{e=!0};for(a.action("轻摇金桂落繁花",m),this.onPointer=(l,A)=>{A.type==="down"&&(l.sound.pluck(l.sound.NOTE.E5,
-.1,1.2),m())},await a.caption("摇桂","轻轻一点，摇动岸边的金桂花枝，让一簇簇小金花纷纷扬扬飘落。",c,120);!e;)await a.frame(c),a.flags.AUTO&&(e=!0);a.
-action(null),a.hint(null),a.mode(null),await a.tween(950*a.flags.motionScale,l=>{a.state.bloom=n(.15,1,p.out(l))},c),a.sound.bell(a.sound.NOTE.A5,.09)}},{id:"sPlenty",label:"繁多",
-async enter(a,c){a.bg(a.camTo("plenty",800,c)),await a.caption("繁多","上下双月交相辉映，数不清的金桂花落满湖面，一重叠一重越来越多！",c),await a.captionDone(
-c)}},{id:"sGlyph",label:"成字",async enter(a,c){a.bg(a.camTo("glyph",800,c)),await a.tween(720*a.flags.motionScale,e=>{a.state.morphFade=e,a.state.veil=e*.68,a.state.sealAlpha=e},
-c),await a.caption("成字","古字上下叠起两个新月形状的“夕”，朝夕相累就聚成了丰盛的“多”。",c),await o.formGlyph(a,c),!a.flags.GLYPH_ONLY&&await a.
-tween(320*a.flags.motionScale,e=>{a.state.kaiAlpha=1-e},c)}},{id:"sWrite",label:"写字"},{id:"sWords",label:"词意",async enter(a,c){a.bg(a.camTo("words",700,c)),await a.tween(480*
-a.flags.motionScale,m=>{a.writeStage.boardAlpha=1-m,a.writeStage.glyphAlpha=1-m,a.writeStage.stampProgress=1-m,a.state.veil=n(.68,.3,m)},c);let e=["许多：一朵接一朵、数也数不清的丰盛。",
-"多少：数一数有几个，比一比谁更多。","多彩：红黄蓝绿交织出缤纷亮丽的色彩。"];for(let m=0;m<e.length;m++)a.state.wordIdx=m,a.sound.pluck(o.PENTA[(m+
-2)%o.PENTA.length],.09,1.2),await a.tween(340*a.flags.motionScale,l=>{a.state.wordFade=l},c),await a.caption("词意",e[m],c,220),await a.captionDone(c),await a.tween(240*a.flags.motionScale,
-l=>{a.state.wordFade=1-l},c);a.state.wordIdx=-1}},{id:"sFinale",label:"余韵",async enter(a,c){a.bg(a.camTo("finale",850,c)),await a.tween(800*a.flags.motionScale,e=>{a.state.veil=
-n(.3,0,e),a.state.morphFade=1-e},c),a.sound.bell(a.sound.NOTE.C6,.08),a.mode("play"),a.hint("轻点双月秋湖，撒落满天清香金桂花雨"),this.onPointer=(e,m)=>{if(m.type===
-"down"){for(let l=0;l<7;l++)e.state.petals.push({x:m.world.x+(e.rand()-.5)*52,y:m.world.y+(e.rand()-.5)*24,vx:(e.rand()-.5)*.06,vy:.04+e.rand()*.05,life:1});e.sound.bell(o.PENTA[Math.
-floor(e.rand()*6)+2],.08)}},await a.caption("余韵","每天多读一页书、多记一个字，点点滴滴攒起来就是大大的收获。",c),await a.captionDone(c)}}]}}return ee(se);})();
+var storyExports=(()=>{var I1=Object.defineProperty;var X1=Object.getOwnPropertyDescriptor;var Y1=Object.getOwnPropertyNames;var J1=Object.prototype.hasOwnProperty;var q1=(C,p)=>{for(var w in p)I1(C,w,{get:p[w],enumerable:!0})},e2=(C,p,w,d)=>{if(p&&typeof p=="object"||typeof p=="function")for(let T of Y1(p))!J1.call(C,T)&&T!==w&&I1(C,T,{get:()=>p[T],
+enumerable:!(d=X1(p,T))||d.enumerable});return C};var c2=C=>e2(I1({},"__esModule",{value:!0}),C);var t2={};q1(t2,{default:()=>Q1,meta:()=>$1});var W1={bronze:[["m 64.11,1035.41 c -20.79,-4.89 12.74,-12.34 20.23,-13.06 17.62,-2.04 22.85,-24.44 19.63,-39.2 -5.02,-16.27 2.94,-43.75 -16.03,-51.11 -20.56,-7.52 13.07,-13.26 21.\
+21,-13.57 29.93,-2.76 62.42,-7.3 89.69,8.63 16.28,12.1 18.22,35.58 15.09,54.08 -7.82,28.52 -39.53,39.17 -65.4,44.92 -25.17,6.46 -51.27,11.82 -77.31,10.95 l -3.6,-0.66 -3.52,-0.99 0\
+,0 z m 100.86,-30.43 c 21.46,-2.22 30.85,-25.23 29.23,-44.22 -3.08,-22.34 -30.05,-30.56 -49.51,-30.85 -19.31,-3.08 -30.52,15.05 -25.6,32.12 2.47,15.2 -1.33,33.13 7.96,46.17 11.14,6\
+.31 26.65,0.23 37.92,-3.22 z M 91.13,885.17 c -13.64,1.02 -13.7,-13.39 -0.03,-11 12.96,-4.79 41.29,2.92 35.01,-18.33 -0.64,-23.91 0.7,-48.63 -6.15,-71.73 -8.64,-11.9 -32.7,-3.36 -3\
+6.32,-19.44 14.14,-7.32 30.66,4.78 45.92,4.33 17.01,2.94 35.58,-1.97 51.49,0.76 18.99,-0.12 42.93,2.9 54.53,21.44 12.38,11.11 9.88,28.87 2.73,42.06 -12.47,23.87 -37.44,40.51 -64.25\
+,43.13 -26.81,7.22 -55.05,15.73 -82.91,8.77 z m 92.31,-24.15 c 16.76,-5.74 34.24,-17.1 36.53,-36.24 3.57,-15.59 -0.85,-34.71 -18.6,-38.71 -14.91,-4.27 -32.52,-11.32 -47.3,-3.33 -14\
+.52,10.95 -2.94,29.82 -3.39,44.34 3.89,10.09 0.03,23.25 -2.95,29.18 10.19,5.68 24.88,12.87 35.71,4.77 z",[.36385,0,0,.36385,-4.87978,-277.37033]]],oracle:[["m 49.58,1037.6 c -4.17,\
+-13.39 16.61,-12.18 24.98,-13.76 23.87,-1.88 47.83,-2.36 71.75,-3.49 -0.68,-19.96 -2.85,-39.84 -6.79,-59.42 -21.43,-0.58 -43.21,1.53 -64.25,-3.41 -10.89,-1.2 -10.73,-15.43 1.01,-13\
+.05 44.63,0.32 89.29,-1.3 133.9,0 11.3,0.43 27.22,2.7 28.87,16.63 2.21,18.71 0.58,37.69 0.14,56.48 0.43,10.43 -4.7,22.78 -16.2,24.15 -8.3,-7.92 -20.84,-4.9 -31.4,-5.34 -43.39,1.02 \
+-86.66,5.07 -130.04,5.82 -4.13,-0.34 -9.96,-0.01 -11.95,-4.61 z M 217.3,990.64 c -1.39,-11.29 -1.77,-23.01 -5.56,-33.79 -14.42,-2.64 -29.17,1.2 -43.66,2.36 -2.08,2.32 -0.56,7.97 -1\
+.28,11.54 -0.66,17.1 -1.31,34.2 -1.97,51.3 18.45,0 36.91,0 55.36,0 -0.96,-10.47 -1.93,-20.94 -2.89,-31.41 z M 52.33,867.75 c -11.25,-11.91 13.02,-11.48 20.59,-12.25 23.14,-1.81 46.\
+44,-0.93 69.54,-3.1 10.47,-5.08 -1.98,-20.45 -0.45,-30.37 -1.69,-12.49 -1.74,-25.1 -1.98,-37.67 -18.08,-0.54 -36.75,1.91 -54.2,-3.85 -14.16,-3.65 -3.08,-20.98 7.81,-14.45 37.46,3.5\
+5 75.42,1.09 112.61,7.41 7.24,1.5 13.84,4.96 20.71,7.59 -0.43,23.5 -3.64,47.2 0.15,70.55 9.03,12.42 -13.26,11.87 -21.12,13.53 -43.42,4.33 -87.08,5.99 -130.68,7.27 -7.61,-0.43 -16.9\
+2,1.04 -22.97,-4.65 z M 207.01,816.62 c -0.88,-11.09 2.42,-23.65 -3.67,-33.55 -9.77,-5.49 -21.55,-0.22 -32.09,0.24 -4.75,0.64 -9.5,1.27 -14.25,1.91 1.26,21.5 2.48,43.01 3.78,64.5 1\
+0.88,3.83 23.12,2.16 34.65,2.55 3.59,-0.49 9.12,0.96 11.57,-0.67 0,-11.66 0,-23.32 0,-34.98 z",[.36023,0,0,.36023,-2.09154,-275.43511]]],seal:[["m 51.86,1039.47 c 0,-5.13 12.58,-22\
+.45 24.86,-34.23 11.72,-11.24 51.58,-40.04 67.92,-49.08 l 8.95,-4.95 -8.95,-12.46 c -4.92,-6.85 -12.38,-15.16 -16.58,-18.45 -7.31,-5.74 -7.97,-5.83 -15.76,-2.11 -4.47,2.13 -11.61,6\
+.29 -15.85,9.24 -23.53,16.33 -27.57,18.42 -32.7,16.98 -8.7,-2.43 -6.31,-6.96 8.39,-15.9 7.58,-4.61 18.16,-11.23 23.51,-14.71 5.35,-3.48 14.84,-9.13 21.08,-12.54 6.24,-3.42 12.08,-6\
+.79 12.97,-7.5 0.89,-0.71 10.01,-4.43 20.26,-8.28 25.52,-14.45 36.52,-16.07 59.19,-16.48 10.58,-1.12 14.52,-0.37 21.38,4.06 23.95,15.47 21.46,35.53 -6.9,55.6 -5.96,4.22 -11.92,7.67\
+ -13.24,7.67 -1.32,0 -4.54,1.56 -7.17,3.48 -2.63,1.91 -16.23,9.42 -30.23,16.68 -38.55,20 -75.73,45.75 -92.81,64.28 -8.43,9.15 -15.33,17.8 -15.33,19.22 0,1.42 -2.92,2.58 -6.49,2.58 \
+-3.57,0 -6.49,-1.39 -6.49,-3.1 z M 181.58,936.48 c 0.89,-0.75 6.73,-4.14 12.97,-7.52 26.87,-14.57 32.43,-19.87 32.43,-30.89 0,-5.71 -1.75,-11.66 -3.89,-13.22 -20.66,-8.48 -36.23,1.\
+08 -52.05,6.37 -24.79,8.2 -36.13,14.43 -31.87,17.54 1.63,9.04 9.76,12.57 14.26,18.04 8.53,10.51 14.72,14.22 20.95,12.55 3.07,-0.82 6.31,-2.11 7.2,-2.86 z M 64.84,895.6 c 0.01,-8.63\
+ 22.35,-23.87 55.38,-37.75 22.54,-9.48 23.96,-11.5 15.58,-22.22 -3.91,-5 -10.17,-13.34 -13.91,-18.53 -3.74,-5.19 -8.24,-10.2 -10.01,-11.11 -4.2,-2.19 -15.4,3.3 -33.19,16.24 -15.29,\
+11.13 -22.5,12.11 -21.14,2.87 0.85,-5.79 19.21,-19.17 40,-29.15 6.4,-3.07 13.7,-7.01 16.21,-8.75 10.47,-7.24 40.93,-16.79 56.38,-17.68 39.67,-2.29 56.83,7.49 56.83,32.38 0,11.71 -0\
+.55,12.41 -21.46,27.18 -11.8,8.34 -22.7,15.17 -24.22,15.17 -2.55,0 -48.83,20.93 -56.68,25.63 -1.9,1.14 -7,3.44 -11.35,5.12 -4.35,1.68 -10.09,4.77 -12.77,6.88 -6.4,5.03 -31.19,19.04\
+ -33.71,19.04 -1.08,0 -1.96,-2.39 -1.96,-5.31 z m 117.51,-67.36 c 21.85,-13.72 25.17,-17.36 25.07,-27.43 -0.16,-15.41 -6.21,-19.2 -30.04,-18.8 -15.27,0.26 -23.82,1.87 -35.49,6.68 -\
+8.46,3.49 -16.08,7.17 -16.94,8.19 -0.86,1.02 6.06,10.5 15.37,21.09 18.97,21.55 22.63,22.44 42.03,10.26 z",[.3658,0,0,.3658,-4.63435,-281.37579]]]};function E1(C){let p=new Path2D,w=[];for(let[d,T,L]of C){let D=new Path2D;D.addPath(new Path2D(d),new DOMMatrix(T)),L?w.push(D):p.addPath(D)}return{shape:p,holes:w}}function G1(C,p,w,d,T,L,{
+reveal:D=1,blur:k=0,glow:I=L,dx:O=0,dy:H=0}={}){if(!(D<=0)){C.save(),C.translate(w+O,d+H),C.scale(T/100,T/100),C.translate(-50,-50),D<1&&(C.beginPath(),C.rect(-9,-9,118,118*D),C.clip()),
+k&&(C.shadowColor=I,C.shadowBlur=k),C.fillStyle=L,C.fill(p.shape);for(let x of p.holes)C.fill(x,"evenodd");C.restore()}}var T1=Math.PI*2,P=900,l2=3,X=[0,1,2,3,4,5,6,7].map(C=>({swap:C&1,sx:C&2?-1:1,sy:C&4?-1:1})),p1=({swap:C,sx:p,sy:w})=>{let d=Math.cos(T1/16),T=Math.sin(T1/16);return C?[T*p,d*w]:[d*
+p,T*w]},c1=2.72,F1=2.02;function D1(C,p){let w=(d,T)=>{let L=O=>Math.PI*Math.max(0,Math.min(1,p-O)),D=d,k=T,I=0;if(C.swap){let O=(d+T)/Math.SQRT2,H=(d-T)/Math.SQRT2,x=L(2);D=(O-H*Math.
+cos(x))/Math.SQRT2,k=(O+H*Math.cos(x))/Math.SQRT2,I+=H*Math.sin(x)}if(C.sx<0){let O=L(1);I+=D*Math.sin(O),D=-D*Math.cos(O)}if(C.sy<0){let O=L(0);I+=k*Math.sin(O),k=-k*Math.cos(O)}return[
+D,k,I]};return[w(1,0),w(0,1)]}var Q=(C,p)=>{let w=p*Math.PI/180;return[C*Math.cos(w),C*Math.sin(w)]},y1=(C,p)=>Array.from({length:C+1},(w,d)=>p(d/C)),C1=[[...y1(30,C=>Q(.7+.27*Math.
+sin(Math.PI*C)**.72,45*C)),[1.08,1.12],[1.12,-.06],[.7,-.06]],[...y1(20,C=>Q(.56+.32*C,22.5+6.4*Math.sin(Math.PI*C**.72)+.5)),...y1(20,C=>Q(.88-.32*C,22.5-6.4*Math.sin(Math.PI*(1-C)**
+.72)-.5))],[...y1(18,C=>Q(.36+.27*C,7.4*Math.sin(Math.PI*C)**.8)),[.63,-.04],[.36,-.04]],[Q(.42,45.5),Q(.52,36.5),Q(.64,45.5),Q(.64,49),Q(.42,49)],[...y1(12,C=>Q(.17+.17*C,22.5+9*Math.
+sin(Math.PI*C**1.5))),...y1(12,C=>Q(.34-.17*C,22.5-9*Math.sin(Math.PI*(1-C)**1.5)))]],$=(C,p=C)=>{let w=document.createElement("canvas");return w.width=C,w.height=p,w},x1=(C,p=l2)=>{
+C.beginPath(),C.moveTo(-p*2,-p),C.lineTo(P,-p),C.lineTo(P,P+p),C.closePath()},R1=(C,p,w=P)=>{C.beginPath(),p.forEach(([d,T],L)=>C[L?"lineTo":"moveTo"](d*w,T*w)),C.closePath()};function B1(C,p,w,d,T){
+C.fillStyle=T?"#dc8e80":"#c4261b",C.fillRect(0,0,p,w);for(let L=0;L<70;L++){let D=d()*p,k=d()*w,I=40+d()*150,O=C.createRadialGradient(D,k,0,D,k,I),H=d()<.5?T?"#f0b3a4":"#dd3b28":T?
+"#c9705f":"#a31712";O.addColorStop(0,H+"30"),O.addColorStop(1,H+"00"),C.fillStyle=O,C.fillRect(D-I,k-I,I*2,I*2)}C.lineCap="round";for(let L=0;L<900;L++){let D=d()*p,k=d()*w,I=d()*T1,
+O=5+d()*24;C.globalAlpha=.05+d()*.17,C.strokeStyle=d()<.55?"#ffc3a8":"#6d0a08",C.lineWidth=.5+d()*1.1,C.beginPath(),C.moveTo(D,k),C.quadraticCurveTo(D+Math.cos(I)*O*.5+d()*6,k+Math.
+sin(I)*O*.5,D+Math.cos(I+.4)*O,k+Math.sin(I+.4)*O),C.stroke()}C.globalAlpha=1}function o2(C,p){let w=$(p),d=w.getContext("2d"),T=p/2;d.translate(T,T),d.lineCap="round";for(let L=0;L<
+5;L++){let D=11-L,k=C()*6,I=T*(.95-L*.185);for(let O=0;O<D;O++){let H=k+(O+C()*.5)/D*T1,x=I*(.78+C()*.22);d.save(),d.rotate(H),d.strokeStyle=["#23384a","#2c4559","#385468","#46657a",
+"#587789"][L],d.lineWidth=p*.012;for(let u=1;u<=8;u++){let F=x*u/8,K=(1-u/9.5)*x*.36+p*.012;for(let M1 of[-1,1])d.beginPath(),d.moveTo(F-K*.3,0),d.lineTo(F+K*.35,M1*K),d.stroke()}d.
+fillStyle="#f3f6fa";for(let u=2;u<=6;u++)d.globalAlpha=.72+C()*.28,d.beginPath(),d.ellipse(x*u/7,(C()-.5)*x*.08,x*(.12-u*.008),x*(.115-u*.012),C()-.5,0,7),d.fill();d.restore()}}return d.
+fillStyle="#ffffff",d.beginPath(),d.arc(0,0,p*.05,0,7),d.fill(),w}function j1(C){let p=$(P),w=$(P),d=$(P),T=$(P),L=$(90),D=$(P),k=$(4),I=$(4),O=$(4),H=p.getContext("2d"),x=w.getContext(
+"2d"),u=d.getContext("2d"),F=T.getContext("2d"),K=L.getContext("2d",{willReadFrequently:!0}),M1=k.getContext("2d"),P1=I.getContext("2d"),l1=O.getContext("2d");B1(D.getContext("2d"),
+P,P,C,!1);let Y=[0,1,2].map(()=>o2(C,180)),b1=$(900),g=b1.getContext("2d");g.fillStyle="#eceef1",g.fillRect(0,0,900,900);for(let y=0;y<260;y++){let A=C()*900,G=C()*900,E=30+C()*120,
+B=g.createRadialGradient(A,G,0,A,G,E),_=C()<.52?"#ffffff":"#bcc7d8";B.addColorStop(0,_+(_==="#ffffff"?"70":"34")),B.addColorStop(1,_+"00"),g.fillStyle=B;for(let o1 of[-900,0,900])for(let a1 of[
+-900,0,900])Math.abs(A+o1-450)<460+E&&Math.abs(G+a1-450)<460+E&&(g.save(),g.translate(o1,a1),g.fillRect(A-E,G-E,E*2,E*2),g.restore())}for(let y=0;y<1500;y++)g.fillStyle=y%3?"#fffff\
+f":"#a9b7cc",g.globalAlpha=.2+C()*.5,g.fillRect(C()*900,C()*900,1+C(),1+C());g.globalAlpha=1;let W=[];for(;W.length<46;){let y=C()*T1,A=3.75+C()*4.6,G=Math.cos(y)*A,E=Math.sin(y)*A;
+W.every(B=>Math.hypot(B.x-G,B.y-E)>.52)&&W.push({x:G,y:E,s:.52+C()*.5,k:W.length%3,r:C()*6})}let Z={front:p,back:w,shade:d,lit:T,sheet:k,low:I,card:O,cardPen:l1,fibre:D,ground:b1,trees:W,
+pines:Y,cuts:0},n1=()=>{u.globalCompositeOperation="source-over",u.clearRect(0,0,P,P),u.drawImage(p,0,0),u.globalCompositeOperation="source-in",u.fillStyle="#33456e",u.fillRect(0,0,
+P,P),F.globalCompositeOperation="source-over",F.clearRect(0,0,P,P),F.save(),x1(F,1),F.clip();let y=F.createRadialGradient(0,0,P*.1,0,0,P*.995);y.addColorStop(0,"#ffe0a0"),y.addColorStop(
+.6,"#ffc878"),y.addColorStop(.86,"#eda055cc"),y.addColorStop(1,"#b8704a00"),F.fillStyle=y,F.fillRect(0,0,P,P),F.restore(),F.globalCompositeOperation="source-atop",F.drawImage(p,0,0);
+let A=F.createRadialGradient(0,0,0,0,0,P);A.addColorStop(0,"#ff8a3a66"),A.addColorStop(1,"#8a0f1a55"),F.fillStyle=A,F.fillRect(0,0,P,P),F.globalCompositeOperation="source-over"};return Z.
+reset=()=>{for(let[y,A]of[[H,!1],[x,!0]]){y.globalCompositeOperation="source-over",y.clearRect(0,0,P,P),y.save(),x1(y),y.clip(),A?B1(y,P,P,C,!0):y.drawImage(D,0,0);for(let[G,E,B,_]of[
+[0,0,P,0],[0,0,P,P]])for(let[o1,a1]of[[16,"#5a060612"],[7,"#5a060622"],[2.4,"#ffd0b83c"]])y.strokeStyle=a1,y.lineWidth=o1,y.beginPath(),y.moveTo(G,E),y.lineTo(B,_),y.stroke();y.restore()}
+Z.cuts=0,n1()},Z.cut=(y,A)=>{K.globalCompositeOperation="source-over",K.clearRect(0,0,90,90),K.drawImage(p,0,0,90,90);let E=()=>K.getImageData(0,0,90,90)?.data,B=E();K.globalCompositeOperation=
+"destination-out",R1(K,y,90),K.fill();let _=E(),o1=[];if(B&&_){let J=j=>_[j*4+3]>90,U=new Int32Array(8100),t1=[],L1=0,O1=0;for(let j=0;j<8100;j++){if(B[j*4+3]>90&&L1++,!J(j)||(O1++,
+U[j]))continue;let r1=t1.length+1,N=[j],i1=[];U[j]=r1;let w1=0,q=0;for(;N.length;){let e=N.pop(),c=e%90,o=e/90|0;i1.push(e),o<=1&&w1++,c-o<=1&&q++;for(let[l,a]of[[1,0],[-1,0],[0,1],
+[0,-1]]){let n=c+l,t=o+a,r=t*90+n;n>=0&&t>=0&&n<90&&t<90&&!U[r]&&J(r)&&(U[r]=r1,N.push(r))}}t1.push({cells:i1,holds:w1>24&&q>24})}if(!A&&L1-O1<14)return"small";let S1=t1.filter(j=>j.
+holds).sort((j,r1)=>r1.cells.length-j.cells.length)[0];if(!S1||S1.cells.length<900){if(!A)return null}else{let j=t1.indexOf(S1)+1,r1=N=>{let i1=N%90,w1=N/90|0;for(let q=-1;q<=1;q++)
+for(let e=-1;e<=1;e++)if(i1+e>=0&&i1+e<90&&U[(w1+q)*90+i1+e]===j)return!0;return!1};for(let N=0;N<8100;N++)B[N*4+3]&&!r1(N)&&o1.push(N)}}let a1=$(P),s1=a1.getContext("2d");s1.save(),
+R1(s1,y),s1.clip(),s1.drawImage(w,0,0),s1.restore();for(let J of[H,x]){J.globalCompositeOperation="destination-out",R1(J,y),J.fill();let U=P/90;for(let t1 of o1)J.fillRect(t1%90*U-
+1,(t1/90|0)*U-1,U+2,U+2);J.globalCompositeOperation="source-over"}return Z.cuts++,n1(),a1},Z.fit=(y,A,G)=>{let E=Math.round(y*G),B=Math.round(A*G);(k.width!==E||k.height!==B)&&(k.width=
+E,k.height=B,I.width=Math.max(2,Math.round(y/5)),I.height=Math.max(2,Math.round(A/5)))},Z.pens={X:M1,W:P1},Z.N=P,Z.reset(),Z}var S={open1:"腊月二十九，雪下了一整夜。",open2:"村里有八户人家，窗上都还空着。",open3:"奶奶只剩下最后一张红纸。一张纸，只够贴一扇窗。",
+fold:"“先叠起来。”奶奶说。",folded:"对折三次，一张纸就有了八层。它变小了，也变厚了。",cut:"奶奶把剪刀递过来：“你来剪。剪错了，也是花。”",
+open:"剪好了。慢慢打开它。",bloom:"只剪了五刀，却开出了一整朵。因为每一刀，都剪在八层纸上。",only:"可是花只有一朵，窗有八扇。",part:"\
+奶奶想了想，沿着折痕，把花分成了八片。一家一片。",small:"每家都只有一小片，看不出是一朵花。",dusk:"天黑了，家家点上了灯。",whole:"\
+八扇窗的光落在雪地上，又拼成了那一朵。",more:"分出去了，反而更多。",oracle:"三千年前的“多”，是同一个形状，上下放了两次。",night:"\
+《说文解字》把它看成两个“夕”：过了一夜，又过一夜，日子就多了。",meat:"也有学者看成两块肉：分肉的时候，得到两块，就是多。哪一种对，还没有定论。",
+seal:"《说文解字》还说：“重夕为多，重日为叠。”“叠”，就是刚才叠纸的叠。",now:"今天的“多”，还是两个“夕”，一上一下。",write:"\
+先写上面的“夕”，再写下面的“夕”。写一遍，再写一遍，就是多。",done:"多，把同一件好事，再做一次。",many:"许多：一个小人儿，拉开来，就是一排手拉手。",
+howmany:"多少：雪落了多少片？没有人数得清。",thanks:"多谢：谢一遍不够，再谢一遍。",end1:"《老子》说：“既以与人，己愈多。”",end2:"越\
+是给别人，自己有的就越多。",foldHint:"拖动红纸，把它对折",cutHint:"在纸上画一圈，就是一刀",tornHint:"这一刀会让纸散开，换个地方试试",
+openHint:"拖动红纸，把它打开",partHint:"点一片花，送到一户人家",playHint:"在纸上画一圈，一刀变八刀",doFold:"折一下",doCut:"剪一刀",doOpen:"打开",
+doPart:"送一片"},Z1="一刀八花",K1="八扇窗，只剩一张红纸。",N1="故事是虚构的，雪地上的光花是艺术想象。古文字为公版摹本。",U1=[["sOpen",
+"红纸"],["sFold","叠纸"],["sCut","下剪"],["sBloom","开花"],["sShare","分花"],["sGlyph","成字"],["sWrite","写字"],["sWords","词意"],["sFinale","愈多"]],$1={id:"duo",
+glyph:"多",pinyin:"duō",title:Z1,subtitle:K1,tag:"汉字互动故事",meta:"规范笔顺描红 · 建议开启声音",note:N1,output:"hanzi/hanzi_duo.html",theme:{bg:"#e9ebef",paper:"\
+#ffffff",accent:"#c4261b",accentHi:"#ffffff",cinnabar:"#c4261b",ink:"#26304a"},scenes:U1.map(([C,p])=>({id:C,label:p})),writing:{scene:"sWrite",board:"xuan",strokeNames:["撇","横撇",
+"点","撇","横撇","点"],introCaption:S.write,doneCaption:S.done},texts:[...Object.values(S),Z1,K1,N1,"汉字互动故事","规范笔顺描红 · 建议开启声音",...U1.map(C=>C[1])],
+css:`
+body{--fg:#26304a;--halo:#f1f2f5;--veil:#f1f2f5b0;--line:#26304a66}body.night{--fg:#fbf3ea;--halo:#141a33;--veil:#141a3388;--line:#fbf3ea77}
+#intro{background:none;text-shadow:none}#intro canvas{display:none}
+#intro .tag{color:#c4261b}#intro .pinyin{color:var(--fg);font-style:normal;letter-spacing:.2em}#intro .mean{color:var(--fg);font-weight:400;letter-spacing:.16em}
+.introBottom .sub{color:var(--fg)}.introBottom .meta,body #note{color:var(--fg)}
+body.started:not(.writing)::before{display:none}
+body:not(.writing) #caption{background:none}#caption #capTitle{display:none}
+#caption #capText,body.autoplay #caption:not(:has(.haqi-sub-trans)) #capText{color:var(--fg);font-size:clamp(18px,min(2vw,3.1vh),27px);letter-spacing:.12em;line-height:1.75;text-sh\
+adow:0 0 2px var(--halo),0 0 5px var(--halo),0 0 16px var(--halo),0 0 34px var(--halo)}
+.haqi-sub-trans{color:var(--fg);text-shadow:0 0 6px var(--halo)}
+body.writing #caption{background:var(--veil);border:0;border-radius:0}
+.startRow #start,#caption #action{color:var(--fg);background:var(--veil);border:1px solid var(--line);border-radius:99px;box-shadow:none;font-weight:400;padding:10px 34px;letter-sp\
+acing:.3em}
+.startRow #start:hover,#caption #action:hover{filter:none;background:#c4261b22}
+#playMode,#controls :is(button,summary){background:none;border:1px solid transparent;color:var(--fg);border-radius:0}
+.startRow #playMode{border-color:var(--line)}#playMode option{color:#26304a;background:#fff}
+#controls button:hover,#controls button[aria-pressed=true]{border-color:var(--line)}
+#progress li,#progress li.on,#progress li:hover,#brand{color:var(--fg);text-shadow:0 0 3px var(--halo),0 0 8px var(--halo)}#progress li{opacity:.7}#progress li.on{opacity:1}
+#progress::before{background:var(--fg);opacity:.2}#progress li::before,#progress li.done::before{background:var(--fg);width:5px;height:5px;margin-left:-2.5px;top:5px}
+#progress li.on::before{background:#c4261b;box-shadow:none;transform:scale(1.5)}
+#hint{background:none;border:0;color:var(--fg);text-shadow:0 0 10px var(--halo),0 0 3px var(--halo)}#hint span{letter-spacing:.2em}`},_1=Math.PI*2,a2='"Kaiti SC","STKaiti","KaiTi",\
+"BiauKai",serif',H1={fold:0,zoom:1,rot:0,ox:0,oy:0,uPaper:1,uTown:0,uDusk:0,uSnow:1,uGap:0,uForm:0,uFlip:1,uDolls:0,uFlakes:0,uBlink:0,uSpread:0,shape:null,words:!1},v1={zoom:.37,uTown:1},
+A1=[{ox:0,oy:0,zoom:1,rot:0},{ox:0,oy:.5,zoom:1.12,rot:0},{ox:.5,oy:.5,zoom:1.3,rot:0},{ox:.64,oy:.28,zoom:1.3,rot:-_1*5/16}],k1=[[0,1],[1,0],[Math.SQRT1_2,-Math.SQRT1_2]],h1=[261.63,
+293.66,329.63,392,440,523.25,587.33,659.25],d1=(C,p=0,w=1)=>Math.max(p,Math.min(w,C)),m1=(C,p,w)=>C+(p-C)*w,u1=C=>{let p=d1(C);return p*p*(3-2*p)},V1=C=>()=>{C=C+1831565813|0;let p=Math.
+imul(C^C>>>15,1|C);return p=p+Math.imul(p^p>>>7,61|p)^p,((p^p>>>14)>>>0)/4294967296};function Q1(C,p){let{drawMmahGlyph:w,prepareMedians:d}=C,T=p.strokes||[],L=T.length>0,D=L?T.map(
+e=>new Path2D(e)):[],k=L?d(p.medians).denseMmah:[],I=T.map(()=>1),O=L?{oracle:E1(W1.oracle),seal:E1(W1.seal)}:{},H=V1(88),x=Array.from({length:150},()=>({x:H(),y:H(),s:.4+H()*.9,v:.03+
+H()*.05,w:H()*6})),u=null,F=()=>X.map(()=>({go:0,lamp:0,reach:0})),K=()=>({grab:null,wantFold:null,stroke:null,cutting:!1,guide:0,scraps:[],word:null,wordA:0,tapped:null,sharing:!1,
+note:null}),M1=()=>({...H1,...K(),parts:F(),begun:!1,time:0}),P1=e=>e.portrait?Math.min(e.sw*.4,e.sh*.24):Math.min(e.sw*.4,e.sh*.33),l1=e=>{let c=e.state,{sw:o,sh:l}=e.camera,a=P1(
+e.camera)*c.zoom,n=Math.cos(c.rot),t=Math.sin(c.rot);return{sw:o,sh:l,u:a,x:o/2,y:l*(e.portrait?.4:.42),c:n,s:t}},Y=(e,c,o,l)=>{let a=(o-e.ox)*c.u,n=(l-e.oy)*c.u;return[c.x+a*c.c-n*
+c.s,c.y+a*c.s+n*c.c]},b1=(e,c,o)=>{let l=o.x-c.x,a=o.y-c.y;return[(l*c.c+a*c.s)/c.u+e.ox,(-l*c.s+a*c.c)/c.u+e.oy]},g=(e,c,o,l,a=u1)=>{let n=e.state,t={};for(let r in l)t[r]=n[r];return e.
+tween(e.flags.reduceMotion?Math.min(o,600):o,r=>{for(let i in l)n[i]=m1(t[i],l[i],r)},c,a)},W=async(e,c,o,l,a=600)=>{await e.caption(o,l,c,a),await e.captionDone(c)},Z=(e,c,o=.04)=>{
+for(let l of c)e.sound.bell(l,o)},n1=e=>{e.sound.wind(.16,.16,4200),e.sound.pluck(1244.5,.03,.18)},y=e=>e.sound.wind(.5,.07,2600),A=(e,c={})=>{let o=e.state,l=c.given;return Object.
+assign(o,H1,K(),{begun:!0},c),o.parts=F(),l!==void 0&&o.parts.forEach(a=>Object.assign(a,{go:1,lamp:l,reach:l})),o},G=()=>{for(;L&&u.cuts<C1.length;)u.cut(C1[u.cuts],!0)},E=(e,c)=>{
+let o=e.state,l=c.screen;if(!(!l&&c.type!=="up"&&c.type!=="cancel"))if(c.type==="down")o.grab={x:l.x,y:l.y,from:o.fold},o.tapped={x:l.x,y:l.y},o.cutting&&(o.stroke=[b1(o,l1(e),l)]);else if(c.
+type==="move"&&o.grab)if(o.stroke){let a=b1(o,l1(e),l),n=o.stroke[o.stroke.length-1];Math.hypot(a[0]-n[0],a[1]-n[1])>.012&&(o.stroke.push(a),o.stroke.length%7===0&&n1(e))}else o.pull=
+[l.x-o.grab.x,l.y-o.grab.y];else(c.type==="up"||c.type==="cancel")&&(o.stroke&&c.type==="up"&&(o.ready=o.stroke),o.stroke=null,o.grab=null,o.pull=null,o.released=!0)};async function B(e,c,o,l,a){
+let n=e.state,t=l>0?o:o+1,r=l>0?o+1:o,i=()=>{a.once=!0};for(n.pull=null,n.released=!1,n.arrow={n:o,dir:l},a.auto||(e.mode("interact"),e.hint(l>0?S.foldHint:S.openHint),e.action(l>0?
+S.doFold:S.doOpen,i));await e.frame(c),!(a.auto||a.once);){let f=P1(e.camera)*n.zoom*1.35,z=0;if(n.pull){let s=Math.atan2(k1[o][1],k1[o][0])+n.rot;z=d1(Math.max((n.pull[0]*Math.cos(
+s)+n.pull[1]*Math.sin(s))*l,Math.hypot(...n.pull)*.75)/f),n.fold=m1(t,r,z)}else{let s=Math.abs(n.fold-t);n.fold=m1(n.fold,t,.16),s<.002&&(n.fold=t)}if(z>.5)break}a.once=!1,n.pull=null,
+n.grab=null,n.arrow=null,e.action(null),e.hint(null),e.mode(null),y(e),await g(e,c,a.auto?1500:800,{fold:r,...A1[r]}),e.sound.pluck(l>0?130.81/(1+o*.12):h1[2+(2-o)*2],.08,1)}let _=(e,c,o,l)=>{
+if(!l?.getContext)return;let a=e.state,n=o.reduce((r,i)=>[r[0]+i[0]/o.length,r[1]+i[1]/o.length],[0,0]),t={scrap:l,c:n,t:0,spin:(n[1]*7%1-.5)*3};a.scraps.push(t),e.bg(e.tween(1500,
+r=>{t.t=r},c,r=>r).then(()=>{a.scraps=a.scraps.filter(r=>r!==t)}))};async function o1(e,c){let o=e.state,l=e.flags.AUTO,a=l,n=0;o.cutting=!0,o.ready=null;let t=i=>{l||(e.mode("inte\
+ract"),e.hint(i),e.action(S.doCut,()=>{a=!0}))};t(S.cutHint);let r=C1.map((i,f)=>f);for(o.left=r;n<C1.length;){if(await e.frame(c),a){a=l;let z=r.shift()??0,s=C1[z],h=s.length;o.cutting=
+!1,e.action(null),await e.tween(l?1100:750,M=>{o.stroke=s.slice(0,Math.max(2,Math.ceil(M*h)))},c,M=>M),o.stroke=null,n1(e),_(e,c,s,u.cut(s,!0)),n++,e.sound.pluck(h1[n],.07,1.4),o.cutting=
+!0,n<C1.length&&t(S.cutHint),await e.wait(l?260:60,c);continue}if(!o.ready)continue;let i=o.ready;if(o.ready=null,i.length<4)continue;let f=u.cut(i);if(f!=="small"){if(!f){e.hint(S.
+tornHint),e.sound.pluck(98,.06,.5);continue}n1(e),_(e,c,i,f),n++,e.sound.pluck(h1[n],.07,1.4),r.length>C1.length-n&&r.pop(),e.hint(S.cutHint)}}o.cutting=!1,o.left=null,e.action(null),
+e.hint(null),e.mode(null),o.stroke=null,await e.wait(500,c)}let a1=(e,c,o,l)=>{let a=e.state.parts[o];return a.sent=!0,e.sound.pluck(h1[l],.09,1.8),y(e),e.tween(1500,n=>{a.go=n},c).
+then(()=>e.sound.bell(h1[l],.03))},s1=(e,c,o,l,a,n,t)=>{let r=o.u*o.c/900*l,i=o.u*o.s/900*l;e.setTransform(1,0,0,1,0,0),e.scale(t.dpr,t.dpr),e.transform(a[0]*r-a[1]*i,a[0]*i+a[1]*r,
+n[0]*r-n[1]*i,n[0]*i+n[1]*r,t.x,t.y)};function J(e,c,o){let l=X[o],[a,n]=D1(l,e.fold),t=p1(l),r=e.parts[o],i=u1(r.go),f=e.uGap*.16,z=b=>{let m=Math.cos(-e.rot),R=Math.sin(-e.rot);return[
+b[0]+b[2]*.3*R,b[1]-b[2]*.3*m]},s=m1(1+e.uSpread,.3,i),h=f+(c1-.92)*i,[M,v]=Y(e,c,t[0]*h,t[1]*h-Math.sin(Math.PI*r.go)*.25);return{a:z(a),b:z(n),k:s,x:M,y:v,det:(a[0]*n[1]-a[1]*n[0])*
+(l.swap?-1:1)*l.sx*l.sy,tilt:Math.max(Math.abs(a[2]),Math.abs(n[2])),alpha:1-u1((r.go-.82)/.18)}}let U=(e,c,o,l,a,n)=>{e.save(),e.imageSmoothingQuality="high",e.globalAlpha=c*.3;for(let[
+t,r]of[[-3,-1],[1,-3],[3,1],[-1,3],[0,0]])e.drawImage(u.low,o+t,l+r,a,n);e.restore()};function t1(e,c,o){let l=e.state,a=l1(e);if(l.uPaper<.01)return;u.fit(a.sw,a.sh,o);let{X:n,W:t}=u.
+pens;n.setTransform(1,0,0,1,0,0),n.clearRect(0,0,u.sheet.width,u.sheet.height),t.setTransform(1,0,0,1,0,0),t.clearRect(0,0,u.low.width,u.low.height);let r=X.map((s,h)=>({i:h,...J(l,
+a,h)})).filter(s=>s.alpha>.01),i=Math.floor(Math.min(2.999,l.fold)),f=s=>{let h=X[s];return(h.swap&&i>=2?4:0)+(h.sx<0?i===1?4:i>1?2:0:0)+(h.sy<0?i===0?4:1:0)};r.sort((s,h)=>f(s.i)-
+f(h.i));let z=d1(l.fold/3)*1.1;r.forEach((s,h)=>{let M=(1-h)*z*.9;n.globalAlpha=s.alpha,s1(n,l,a,s.k,s.a,s.b,{dpr:o,x:s.x,y:s.y+M}),n.drawImage(s.det<0?u.back:u.front,0,0);let v=s.
+tilt*.34;v>.01&&(n.globalAlpha=v*s.alpha,n.drawImage(u.shade,0,0));let b=.04+s.tilt*.16+l.parts[s.i].go*(1-l.parts[s.i].go)*.5;t.globalAlpha=.9*s.alpha,s1(t,l,a,s.k,s.a,s.b,{dpr:.2,
+x:s.x+b*a.u*.8,y:s.y+b*a.u+z*3}),t.drawImage(u.shade,0,0)}),n.globalAlpha=t.globalAlpha=1,U(c,.5*l.uPaper,0,0,a.sw,a.sh),c.globalAlpha=l.uPaper,c.drawImage(u.sheet,0,0,a.sw,a.sh),c.
+globalAlpha=1;for(let s of l.scraps){let[h,M]=Y(l,a,s.c[0],s.c[1]),v=s.t,b=s.spin*v,m=v*v;c.save(),c.globalAlpha=1-u1((v-.6)/.4),c.translate(h+s.spin*a.u*.16*v,M+a.u*.75*m),c.rotate(
+l.rot+b),c.scale(a.u/900,a.u/900*Math.cos(v*5)**2+2e-4),c.translate(-s.c[0]*900,-s.c[1]*900),c.drawImage(s.scrap,0,0),c.restore()}}function L1(e,c,o){let l=e.state,a=l1(e),n=(t,r)=>{
+c.beginPath(),t.forEach(([i,f],z)=>c[z?"lineTo":"moveTo"](...Y(l,a,i,f))),r&&c.closePath()};if(l.left&&l.guide>.01){c.save(),c.setLineDash([7,6]),c.lineWidth=1.5,c.strokeStyle="#6d\
+0a08",c.globalAlpha=.5*l.guide;for(let t of l.left)n(C1[t].filter(([r,i])=>i>=-.005&&i<=r+.005&&r<=1.001),t===1||t===4),c.stroke();c.restore()}if(l.stroke?.length>1){c.save(),c.lineJoin=
+c.lineCap="round",n(l.stroke,!1),c.lineWidth=5,c.strokeStyle="#ffffffb0",c.stroke(),c.lineWidth=2,c.strokeStyle="#3a0505",c.stroke();let t=l.stroke.length,[r,i]=Y(l,a,...l.stroke[t-
+1]),[f,z]=Y(l,a,...l.stroke[Math.max(0,t-3)]),s=Math.atan2(i-z,r-f),h=.16+.2*Math.abs(Math.sin(t*.9)),M=d1(a.u/190,.8,1.7);c.translate(r,i),c.rotate(s),c.scale(M,M);for(let v of[-1,
+1])c.save(),c.translate(-26,0),c.rotate(v*h),c.fillStyle="#3d4354",c.beginPath(),c.moveTo(34,-v*.6),c.lineTo(-4,v*4.4),c.lineTo(-6,-v*2.6),c.closePath(),c.fill(),c.strokeStyle="#23\
+283a",c.lineWidth=3.4,c.beginPath(),c.ellipse(-24,-v*10,16,8.4,v*.5,0,7),c.stroke(),c.restore();c.fillStyle="#d8dce6",c.beginPath(),c.arc(-26,0,2,0,7),c.fill(),c.restore()}if(l.arrow&&
+!e.flags.AUTO){let{n:t,dir:r}=l.arrow,i=Math.atan2(k1[t][1],k1[t][0])+l.rot+(r<0?Math.PI:0),f=e.flags.reduceMotion?.5:o/1500%1,z=a.u*.5/Math.sqrt(l.zoom),s=[a.x+Math.cos(i)*z*(f-.5)*
+2,a.y+Math.sin(i)*z*(f-.5)*2];c.save(),c.globalAlpha=Math.sin(Math.PI*f)*.95,c.fillStyle="#fff",c.shadowColor="#5a0606",c.shadowBlur=10,c.beginPath(),c.arc(s[0],s[1],11,0,7),c.fill(),
+c.translate(...s),c.rotate(i),c.shadowBlur=0,c.strokeStyle="#c4261b",c.lineWidth=2.6,c.lineCap="round",c.beginPath(),c.moveTo(-3,-5),c.lineTo(3,0),c.lineTo(-3,5),c.stroke(),c.restore()}}
+function O1(e,c,o,l,a){let r=c.uDusk,i=l,f=Math.cos(i+.9),z=(h,M,v)=>{e.fillStyle=h,e.beginPath(),e.moveTo(-.62,M),e.lineTo(.62,M),e.lineTo(.62*(v?1:.985),v),e.lineTo(-.62*(v?1:.985),
+v),e.closePath(),e.fill()};e.fillStyle="#4d5f8a",e.globalAlpha*=.34,e.fillRect(-.62+.1*Math.cos(i),-.44+.12,.62*2,.44*2+.02),e.globalAlpha/=.34,e.fillStyle="#6b4a3c",e.fillRect(-.62+
+.05,.44-.05,.62*2-.1,.1),z(f>0?"#fbfcfe":"#d3dbe8",-.44,0),z(f>0?"#ccd5e5":"#f7f9fc",0,.44),e.strokeStyle="#a9b6cc",e.lineWidth=.014;for(let h=1;h<4;h++)for(let M of[-1,1])e.globalAlpha*=
+.4,e.beginPath(),e.moveTo(-.62+.03,M*h*.44/4),e.quadraticCurveTo(0,M*h*.44/4+.02*Math.sin(h*3+l),.62-.03,M*h*.44/4),e.stroke(),e.globalAlpha/=.4;e.strokeStyle="#ffffff",e.lineWidth=
+.04,e.beginPath(),e.moveTo(-.62,0),e.lineTo(.62,0),e.stroke(),e.fillStyle="#7d8aa6",e.fillRect(.62*.42,-.44*.62,.15,.15),e.fillStyle="#39415a",e.fillRect(.62*.42+.035,-.44*.62+.035,
+.08,.08);let s=o.lamp*(1-c.uBlink);if(e.fillStyle=s>.02?`rgba(255,${Math.round(190+20*s)},110,${.25+.75*s})`:"#8b96ad",e.fillRect(-.24,.44+.01,.48,.085),o.go>.85){e.fillStyle="#c42\
+61b",e.globalAlpha*=d1((o.go-.85)*6.6);for(let h of[-.14,0,.14])e.beginPath(),e.moveTo(h-.055,.44+.02),e.lineTo(h+.055,.44+.02),e.lineTo(h,.44+.09),e.fill()}}function S1(e,c,o){let l=e.
+state,a=l1(e);if(l.uTown<.01)return;let n=e.flags.reduceMotion?0:o/1e3;c.save(),c.translate(a.x,a.y),c.scale(a.u,a.u),c.translate(-l.ox,-l.oy),c.globalAlpha=l.uTown,c.strokeStyle="\
+#a9b8d2",c.lineWidth=.2,c.globalAlpha=l.uTown*.32,c.beginPath(),c.arc(0,0,c1-.72,0,7),c.stroke(),X.forEach((t,r)=>{let i=l.parts[r],f=p1(t),z=Math.atan2(f[1],f[0]);if(i.go>0)for(let s=0;s<
+11*i.go;s++){let h=.35+s*.15,M=s%2?.05:-.05;c.globalAlpha=l.uTown*.5,c.fillStyle="#8597ba",c.beginPath(),c.ellipse(Math.cos(z)*h-Math.sin(z)*M,Math.sin(z)*h+Math.cos(z)*M,.045,.022,
+z,0,7),c.fill()}});for(let t of u.trees)c.globalAlpha=l.uTown*.3,c.fillStyle="#4d5f8a",c.beginPath(),c.ellipse(t.x+.13,t.y+.17,t.s*.46,t.s*.42,0,0,7),c.fill(),c.globalAlpha=l.uTown,
+c.save(),c.translate(t.x,t.y),c.rotate(t.r),c.drawImage(u.pines[t.k],-t.s/2,-t.s/2,t.s,t.s),c.restore();X.forEach((t,r)=>{let i=p1(t),f=Math.atan2(i[1],i[0]);c.save(),c.translate(i[0]*
+c1,i[1]*c1),c.rotate(f+Math.PI/2),c.globalAlpha=l.uTown,O1(c,l,l.parts[r],f,o),c.restore()}),c.restore(),l.uDusk>.01&&(c.save(),c.globalCompositeOperation="multiply",c.globalAlpha=
+l.uDusk,c.fillStyle="#43539a",c.fillRect(0,0,a.sw,a.sh),c.restore()),X.forEach((t,r)=>{let i=l.parts[r],f=p1(t),z=Math.atan2(f[1],f[0]),s=i.lamp*(1-l.uBlink)*l.uTown;if(s<.01)return;
+let h=F1*m1(.34,1,u1(i.reach)),M=(1-u1(i.reach))*(c1-.5-F1*.34),[v,b]=Y(l,a,f[0]*M,f[1]*M),[m,R]=D1(t,0),e1=e.flags.reduceMotion?1:.95+.05*Math.sin(n*5+r*2);c.save(),c.globalAlpha=
+s*.9*e1,c.transform(m[0]*a.u*h/900,m[1]*a.u*h/900,R[0]*a.u*h/900,R[1]*a.u*h/900,v,b),c.drawImage(u.lit,0,0),c.restore();let[V,f1]=Y(l,a,f[0]*(c1-.5),f[1]*(c1-.5)),z1=a.u*.75,g1=c.createRadialGradient(
+V,f1,0,V,f1,z1);g1.addColorStop(0,"#ffc470"),g1.addColorStop(1,"#ff9a4000"),c.save(),c.globalCompositeOperation="screen",c.globalAlpha=s*.8,c.fillStyle=g1,c.fillRect(V-z1,f1-z1,z1*
+2,z1*2),c.fillStyle="#ffe9bd",c.globalCompositeOperation="source-over",c.translate(V,f1),c.rotate(z),c.fillRect(-a.u*.02,-a.u*.22,a.u*.07,a.u*.44),c.restore()}),c.save(),X.forEach(
+(t,r)=>{let i=p1(t),f=Math.atan2(i[1],i[0])+Math.PI/2,z=i[0]*c1+Math.cos(f)*.335+Math.sin(f)*.2,s=i[1]*c1+Math.sin(f)*.335-Math.cos(f)*.2;for(let h=0;h<6;h++){let M=(n*.12+h/6+r*.13)%
+1,[v,b]=Y(l,a,z+M*.75,s-M*.5-Math.sin(M*5+r)*.05),m=a.u*(.05+M*.17);c.globalAlpha=l.uTown*.28*Math.sin(Math.PI*M),c.fillStyle=l.uDusk>.5?"#8e9bc8":"#ffffff",c.beginPath(),c.arc(v,b,
+m,0,7),c.fill()}}),c.restore()}function j(e,c,o){let l=e.state,{sw:a,sh:n}=e.camera,t=e.flags.reduceMotion?0:o/1e3,r=l.uDusk>.4;if(l.uSnow>.01){c.save(),c.fillStyle=r?"#eef2ff":"#f\
+fffff";for(let i of x){let f=(i.x+Math.sin(t*.3+i.w)*.012+t*.006)%1*a,z=(i.y+t*i.v)%1*n,s=i.s*Math.min(a,n)/330;r||(c.globalAlpha=l.uSnow*.28,c.fillStyle="#6f82a8",c.beginPath(),c.
+arc(f+s*3,z+s*4,s*1.1,0,7),c.fill(),c.fillStyle="#ffffff"),c.globalAlpha=l.uSnow*.85,c.beginPath(),c.arc(f,z,s,0,7),c.fill()}c.restore()}if(l.uFlakes>.01){u.flake||(u.flake=document.
+createElement("canvas"));let f=u.flake;if(l.flakeOf!==u.cuts){l.flakeOf=u.cuts,f.width=f.height=300;let z=f.getContext("2d");for(let s of X){let[h,M]=D1(s,0);z.setTransform(h[0]*150/
+900,h[1]*150/900,M[0]*150/900,M[1]*150/900,150,150),z.drawImage(u.front,0,0)}z.setTransform(1,0,0,1,0,0),z.globalCompositeOperation="source-in",z.fillStyle="#f4f7ff",z.fillRect(0,0,
+300,300),z.globalCompositeOperation="source-over"}c.save(),x.slice(0,74).forEach((z,s)=>{let h=Math.min(a,n)*(.016+(s%7===0?.075:s%3===0?.034:.014)*z.s),M=(z.x+Math.sin(t*.35+z.w)*
+.03)%1*a,v=(z.y+t*z.v*(.7+h/60))%1*(n+h*4)-h*2;c.save(),c.globalAlpha=l.uFlakes*(h>40?.95:.6),c.translate(M,v),c.rotate(t*.25*(s%2?1:-1)+z.w),c.drawImage(f,-h,-h,h*2,h*2),c.restore()}),
+c.restore()}}function r1(e,c){let o=e.state;if(o.uDolls<.01)return;let{sw:l,sh:a}=e.camera,n=7,t=u1(o.uDolls),r=Math.min(l*(e.portrait?.94:.74)/n,a*.17),i=r*m1(0,1,t),f=r*1.75,z=l/
+2-i*n/2-(1-t)*r/2,s=a*.37,h=r/100,M=m=>{m.beginPath();for(let[R,e1,V]of[[50,24,17],[37,8,7],[63,8,7]])m.moveTo(R+V,e1),m.arc(R,e1,V,0,_1);m.moveTo(-1,66),m.lineTo(-1,78),m.lineTo(30,
+72),m.lineTo(16,132),m.lineTo(34,132),m.lineTo(34,158),m.lineTo(27,166),m.lineTo(46,166),m.lineTo(47,134),m.lineTo(53,134),m.lineTo(54,166),m.lineTo(73,166),m.lineTo(66,158),m.lineTo(
+66,132),m.lineTo(84,132),m.lineTo(70,72),m.lineTo(101,78),m.lineTo(101,66),m.lineTo(64,45),m.lineTo(36,45),m.closePath(),m.fill()},v=m=>{m.beginPath();for(let R of[40,60])m.moveTo(
+R+2,88),m.quadraticCurveTo(R+8,96,R+2,106),m.quadraticCurveTo(R-6,96,R+2,88);m.moveTo(50,112),m.lineTo(56,120),m.lineTo(50,128),m.lineTo(44,120),m.closePath(),m.moveTo(43,25),m.quadraticCurveTo(
+50,33,57,25),m.quadraticCurveTo(50,29,43,25),m.fill()},b=(m,R,e1)=>{for(let V=0;V<n;V++){let f1=V%2,z1=t<.02?r:i,g1=t<.02?l/2-r/2:z+V*i+(1-t)*r/2*1;c.save(),c.translate(g1+(f1?z1:0)+
+m,s-f/2+R),c.scale(z1/100*(f1?-1:1),h),e1(V),c.restore()}};c.save(),c.globalAlpha=.26*o.dollA,b(r*.06,r*.09,()=>{c.fillStyle="#33456e",M(c)}),c.globalAlpha=o.dollA,b(0,0,m=>{c.fillStyle=
+m%2?"#c4261b":"#cf3022",M(c),c.fillStyle="#eceef1",v(c),t<.985&&(c.globalAlpha=o.dollA*(1-t)*(m%2?.45:.1),c.fillStyle="#5a0606",M(c),c.globalAlpha=o.dollA)}),c.restore()}let N=e=>{
+let{sw:c,sh:o,portrait:l}=e;return{sw:c,sh:o,x:c*.5,y:o*(l?.4:.42),s:Math.min(c*.74,o*.58)}};function i1(e,c,o){let l=e.state;if(!l.shape||l.uForm<.01)return;let a=N(e.camera),{card:n,
+cardPen:t}=u,r=Math.round(a.sw*o),i=Math.round(a.sh*o);(n.width!==r||n.height!==i)&&(n.width=r,n.height=i),t.setTransform(1,0,0,1,0,0),t.globalCompositeOperation="source-over",t.clearRect(
+0,0,r,i),t.scale(o,o);let f=e.writeStage?.gl,z=l.shape==="ink"&&f,s=a.y;if(O[l.shape])G1(t,O[l.shape],a.x,a.y,a.s,"#c4261b");else{let b=z?f.s:a.s/100,m=z?f.cx:a.x,R=z?f.cy:a.y;l.shape===
+"intro"&&(b=Math.min(a.sw*.56,a.sh*(e.portrait?.32:.46))/100,m=a.sw/2,R=a.sh*(e.portrait?.22:.13)+50*b),s=R,t.save(),t.translate(m,R),t.scale(b,b),t.translate(-50,-50),w(t,D,k,l.shape===
+"intro"?l.intro:I,{ghostAlpha:0,inkColor:"#c4261b",ghostColor:"#c4261b"}),t.restore()}t.globalCompositeOperation="source-in";for(let b=0;b<a.sw;b+=900)for(let m=0;m<a.sh;m+=900)!b&&
+!m&&t.drawImage(u.fibre,0,0,Math.max(a.sw,a.sh),Math.max(a.sw,a.sh));t.globalCompositeOperation="source-over";let h=(b,m,R,e1)=>{m<=b||(c.save(),c.translate(0,s),c.scale(1,R),c.translate(
+0,-s),c.beginPath(),c.rect(0,b,a.sw,m-b),c.clip(),c.drawImage(n,0,0,a.sw,a.sh),c.restore())},M=Math.sin(Math.PI/2*l.uFlip),v=l.uForm*(z?.3:1);if(!z){let{W:b}=u.pens;u.fit(a.sw,a.sh,
+o),b.setTransform(1,0,0,1,0,0),b.clearRect(0,0,u.low.width,u.low.height),b.drawImage(n,0,0,u.low.width,u.low.height),b.globalCompositeOperation="source-in",b.fillStyle="#33456e",b.
+fillRect(0,0,u.low.width,u.low.height),b.globalCompositeOperation="source-over";let m=a.s*.018;U(c,v*.42*d1(l.uFlip*2-1),m,m*1.4,a.sw,a.sh)}c.globalAlpha=v,h(0,s,1),h(s,a.sh,M),c.globalAlpha=
+1}function w1(e,c){let o=e.state;if(!o.word||o.wordA<.01)return;let{sw:l,sh:a}=e.camera,n=e.portrait,t=n?l*.1:Math.min(l*.05,a*.085),r=n?l/2-t*.65:l*.93,i=n?a*.69:a*.36,f=o.uDusk>.4;
+c.save(),c.font=`${t}px ${a2}`,c.textAlign="center",c.textBaseline="middle",c.globalAlpha=o.wordA,c.shadowColor=f?"#141a33":"#f4f1ec",c.shadowBlur=12,[...o.word].forEach((z,s)=>{c.
+fillStyle=z==="多"?f?"#ff9a78":"#c4261b":f?"#fbf3ea":"#26304a",c.fillText(z,n?r+s*t*1.3:r,n?i:i+s*t*1.3)}),c.restore()}let q=async(e,c,o)=>{let l=e.state;l.shape&&l.uForm>.02&&(y(
+e),await g(e,c,1e3,{uFlip:0}),await g(e,c,300,{uForm:0})),Object.assign(l,{shape:o,uFlip:0}),await g(e,c,500,{uForm:1}),y(e),await g(e,c,1400,{uFlip:1})};return{...$1,seed:88,layout:{
+wide:{gl:{cx:1200,cy:450,s:5}},tall:{gl:{cx:1200,cy:640,s:7}},viewsWide:{intro:{x:1200,y:500,z:1}},viewsTall:{intro:{x:1200,y:640,z:1}}},createState(){return u||(u=L?j1(V1(12)):null),
+M1()},reset(e){u?.reset(),Object.assign(e.state,M1())},interactionProgress:()=>0,draw(e,c){if(!L)return;let o=e.state,l=e.ctx,{sw:a,sh:n,dpr:t}=e.camera,r=e.writeStage,i=!o.begun&&
+!r.entered,f=Math.min(t,2);if(i&&(o.intro=[...I],!e.flags.reduceMotion&&c<e.penTiming.duration&&e.penTiming.sample(c,o.intro),Object.assign(o,{shape:"intro",uForm:1,uFlip:1,uPaper:0,
+uTown:0})),r.gl){r.boardAlpha=0;let m=e.camera.toWorld(r.gl.cx,r.gl.cy);Object.assign(e.layout.gl,{cx:m.x,cy:m.y,s:r.gl.s/e.camera.cv.k}),r.entered&&!o.words&&Object.assign(o,H1,{shape:"\
+ink",uForm:1,uPaper:0,uSnow:.4})}document.body.classList.toggle?.("night",o.uDusk>.45);let z=l1(e),s=Math.max(a,n)*m1(1,1.25,d1(Math.log2(Math.max(o.zoom,.3))*.5+.5));l.drawImage(u.
+ground,a/2-s/2,n/2-s/2,s,s);let h=l.createLinearGradient(0,0,a,n);h.addColorStop(0,"#fff6e633"),h.addColorStop(.55,"#ffffff00"),h.addColorStop(1,"#6d82b155"),l.fillStyle=h,l.fillRect(
+0,0,a,n),S1(e,l,c),o.uDusk>.01&&o.uTown<.01&&(l.save(),l.globalCompositeOperation="multiply",l.globalAlpha=o.uDusk,l.fillStyle="#43539a",l.fillRect(0,0,a,n),l.restore()),t1(e,l,f),
+r1(e,l),i1(e,l,f),L1(e,l,c),j(e,l,c),w1(e,l);let M=o.uDusk>.45?"20,26,51":"236,238,241",v=l.createLinearGradient(0,n*.74,0,n);v.addColorStop(0,`rgba(${M},0)`),v.addColorStop(1,`rgb\
+a(${M},.82)`),l.fillStyle=v,l.fillRect(0,n*.74,a,n*.26);let b=l.createLinearGradient(0,0,0,n*.12);b.addColorStop(0,`rgba(${M},.8)`),b.addColorStop(1,`rgba(${M},0)`),l.fillStyle=b,l.
+fillRect(0,0,a,n*.12)},scenes:[{id:"sOpen",label:"红纸",async enter(e,c){u?.reset();let o=A(e,{...v1,zoom:.3,uPaper:0});e.sound.wind(9,.035,420),e.bg(g(e,c,9e3,{zoom:.4})),await e.
+wait(800,c),await W(e,c,"红纸",S.open1,700),await W(e,c,"红纸",S.open2,700),o.zoom=Math.max(o.zoom,.39),e.bg(g(e,c,1600,{uPaper:1}));let l=W(e,c,"红纸",S.open3,700);e.bg(l),e.
+sound.pluck(196,.1,2.4),await g(e,c,3800,{zoom:1,uTown:0}),await l}},{id:"sFold",label:"叠纸",onPointer:E,async enter(e,c){A(e);let o={auto:e.flags.AUTO};await e.caption("叠纸",
+S.fold,c,300),o.auto&&await e.captionDone(c);for(let l of[0,1,2])await B(e,c,l,1,o);await W(e,c,"叠纸",S.folded,500)},async done(e){A(e,{fold:3,...A1[3]})}},{id:"sCut",label:"下剪",
+onPointer:E,async enter(e,c){let o=A(e,{fold:3,...A1[3]});await e.caption("下剪",S.cut,c,300),e.bg(e.tween(900,l=>{o.guide=l},c)),e.flags.AUTO&&await e.captionDone(c),await o1(e,
+c)},async done(e){G(),A(e,{fold:3,...A1[3]})}},{id:"sBloom",label:"开花",onPointer:E,async enter(e,c){G(),A(e,{fold:3,...A1[3]});let o={auto:e.flags.AUTO};await e.caption("开花",
+S.open,c,300),o.auto&&await e.captionDone(c);for(let l of[2,1,0])await B(e,c,l,-1,o);Z(e,[261.63,329.63,392,523.25]),e.bg(g(e,c,5e3,{zoom:1.12})),await W(e,c,"开花",S.bloom,1200)},
+async done(e){A(e,{zoom:1.12})}},{id:"sShare",label:"分花",onPointer:E,async enter(e,c){G();let o=A(e,{zoom:1.12}),l=e.flags.AUTO,a=l,n=0,t=[];e.bg(g(e,c,4200,{...v1,uSpread:.5})),
+await W(e,c,"分花",S.only,900),n1(e),e.bg(g(e,c,1400,{uGap:1})),await e.caption("分花",S.part,c,300),l&&await e.captionDone(c);let r=()=>{l||(e.mode("interact"),e.hint(S.partHint),
+e.action(S.doPart,()=>{a=!0}))};for(r(),o.tapped=null;n<8;){await e.frame(c);let z=-1;if(a)a=l,z=o.parts.findIndex(s=>!s.sent),l||r();else if(o.tapped){let[s,h]=b1(o,l1(e),o.tapped);
+o.tapped=null;let M=Math.atan2(h,s),v=X.map((b,m)=>{let R=p1(b),e1=M-Math.atan2(R[1],R[0]);return[o.parts[m].sent?9:Math.abs(Math.atan2(Math.sin(e1),Math.cos(e1))),m]}).sort((b,m)=>b[0]-
+m[0])[0];v[0]<9&&Math.hypot(s,h)<3.4&&(z=v[1])}z<0||(t.push(a1(e,c,z,n++)),l&&await e.wait(420,c))}e.action(null),e.hint(null),e.mode(null),await Promise.all(t),await W(e,c,"分花",
+S.small,800);let i=W(e,c,"分花",S.dusk,600);e.bg(i),e.sound.wind(6,.03,380),await g(e,c,2600,{uDusk:1,uPaper:0});for(let[z,s]of[0,5,2,7,4,1,6,3].entries()){let h=o.parts[s];e.sound.
+pluck(h1[z],.07,2),e.bg(e.tween(700,M=>{h.lamp=M},c)),await e.wait(330,c)}await i,await e.wait(500,c);let f=W(e,c,"分花",S.whole,1400);e.bg(f),e.bg(g(e,c,6500,{zoom:.43})),await e.
+tween(3600,z=>o.parts.forEach(s=>{s.reach=z}),c),Z(e,[130.81,261.63,329.63,392,523.25],.045),await f,await W(e,c,"分花",S.more,1500)},async done(e){A(e,{...v1,zoom:.43,uDusk:1,uPaper:0,
+given:1})}},{id:"sGlyph",label:"成字",async enter(e,c){let o=A(e,{...v1,zoom:.43,uDusk:1,uPaper:0,given:1});e.sound.wind(4,.03,500),await g(e,c,2600,{uDusk:0,uTown:0,zoom:1,uSnow:.5}),
+await q(e,c,"oracle"),e.sound.bell(261.63,.05),e.speak(),await W(e,c,"成字",S.oracle,500),await W(e,c,"成字",S.night),await W(e,c,"成字",S.meat),await q(e,c,"seal"),e.sound.bell(
+329.63,.05),await W(e,c,"成字",S.seal,400),await q(e,c,"now"),e.sound.bell(440,.04),await W(e,c,"成字",S.now,300),await e.holdGlyph(c)},async done(e){A(e,{shape:"now",uForm:1,uPaper:0,
+uSnow:.5})}},{id:"sWrite",label:"写字"},{id:"sWords",label:"词意",async enter(e,c){G();let o=e.writeStage,l=o.glyphAlpha||0,a=A(e,{words:!0,shape:"ink",uForm:1,uPaper:0,uSnow:.5});
+a.dollA=0,e.bg(e.tween(700,t=>{o.glyphAlpha=l*(1-t)},c)),await g(e,c,900,{uForm:0}),a.shape=null;let n=async(t,r,i)=>{a.word=t,e.bg(e.tween(900,f=>{a.wordA=f},c)),await W(e,c,"词意",
+r),await e.wait(i,c),await e.tween(450,f=>{a.wordA=1-f},c),a.word=null};a.uDolls=.011,await e.tween(600,t=>{a.dollA=t},c),await e.wait(400,c),y(e),e.bg(e.tween(2600,t=>{a.uDolls=m1(
+.011,1,t)},c).then(()=>Z(e,[261.63,392]))),await n("许多",S.many,1500),e.bg(g(e,c,2400,{uDusk:1,uSnow:.7,uFlakes:1})),await e.tween(900,t=>{a.dollA=1-t},c),a.uDolls=0,e.sound.wind(
+7,.03,700),await n("多少",S.howmany,1300),a.parts.forEach(t=>Object.assign(t,{go:1,lamp:1,reach:1})),a.zoom=.36,e.bg(g(e,c,7e3,{zoom:.42},t=>t)),e.bg(g(e,c,2200,{uTown:1,uFlakes:0,
+uSnow:1})),await e.wait(1900,c),e.bg((async()=>{for(let t of[392,523.25])await g(e,c,260,{uBlink:.85}),await g(e,c,420,{uBlink:0}),Z(e,[t,t*1.25],.035),await e.wait(500,c)})()),await n(
+"多谢",S.thanks,1500)},async done(e){A(e,{...v1,zoom:.42,words:!0,uDusk:1,uPaper:0,given:1})}},{id:"sFinale",label:"愈多",onPointer:E,async enter(e,c){G();let o=A(e,{...v1,zoom:.42,
+words:!0,uDusk:1,uPaper:0,given:1});e.bg(g(e,c,9e3,{zoom:.46})),await W(e,c,"愈多",S.end1,1200),Z(e,[130.81,261.63,392,523.25]),await W(e,c,"愈多",S.end2,1500),e.mode("play"),!e.
+flags.AUTO&&e.bg((async()=>{for(await g(e,c,3e3,{uDusk:0,uTown:0,zoom:.84}),u.reset(),o.parts=F(),await g(e,c,900,{uPaper:1}),e.hint(S.playHint),o.cutting=!0;;){if(await e.frame(c),
+!o.ready)continue;let l=o.ready.map(([n,t])=>{let[r,i]=o.ready[0],f=Math.abs(i)>Math.abs(r),z=n*Math.sign(r||1),s=t*Math.sign(i||1);return f?[s,z]:[z,s]});if(o.ready=null,l.length<
+4)continue;let a=u.cut(l);if(a!=="small"){if(!a){e.hint(S.tornHint);continue}n1(e),e.sound.pluck(h1[u.cuts%8],.08,1.8),e.hint(S.playHint)}}})())}}]}}return c2(t2);})();
 const STORY_DEF = storyExports.default;
 const story = typeof STORY_DEF === 'function' ? STORY_DEF(window.HanziRuntime, CHAR_DATA) : STORY_DEF;
 story.writing = {

@@ -18981,3 +18981,48 @@ AI 切磋||AI duel
 借宿||A night’s shelter
 归方||Whole again
 无隅||No corners
+多 · 一刀八花||Duo · One snip, eight flowers
+一刀八花||One snip, eight flowers
+八扇窗，只剩一张红纸。||Eight windows, and only one sheet of red paper.
+故事是虚构的，雪地上的光花是艺术想象。古文字为公版摹本。||The story is fictional, and the flower of light on the snow is imagined. Ancient forms are public-domain tracings.
+腊月二十九，雪下了一整夜。||Two days before the lunar New Year, it has snowed all night.
+村里有八户人家，窗上都还空着。||Eight homes stand in the village, their windows still bare.
+奶奶只剩下最后一张红纸。一张纸，只够贴一扇窗。||Grandma has one last sheet of red paper, enough for a single window.
+“先叠起来。”奶奶说。||“Fold it first,” says Grandma.
+对折三次，一张纸就有了八层。它变小了，也变厚了。||Folded in half three times, one sheet has eight layers. It is smaller now, and thicker.
+奶奶把剪刀递过来：“你来剪。剪错了，也是花。”||Grandma hands over the scissors. “You cut it. Even a mistake becomes a flower.”
+剪好了。慢慢打开它。||Done. Now open it slowly.
+只剪了五刀，却开出了一整朵。因为每一刀，都剪在八层纸上。||Only five snips, yet a whole flower opens, for each snip passed through eight layers.
+可是花只有一朵，窗有八扇。||But there is one flower, and there are eight windows.
+奶奶想了想，沿着折痕，把花分成了八片。一家一片。||Grandma thinks, then parts the flower along its creases. One piece for each home.
+每家都只有一小片，看不出是一朵花。||Each home has only a small piece. No one could tell it was a flower.
+天黑了，家家点上了灯。||Night falls, and every home lights its lamp.
+八扇窗的光落在雪地上，又拼成了那一朵。||Light from eight windows falls on the snow, and the flower is whole again.
+分出去了，反而更多。||Shared out, it became more.
+三千年前的“多”，是同一个形状，上下放了两次。||Three thousand years ago, duo was one shape placed twice, one above the other.
+《说文解字》把它看成两个“夕”：过了一夜，又过一夜，日子就多了。||An ancient dictionary sees two evenings: a night, then another night, and the days grow many.
+也有学者看成两块肉：分肉的时候，得到两块，就是多。哪一种对，还没有定论。||Other scholars see two pieces of meat: when meat is shared, two pieces are many. The question is still open.
+《说文解字》还说：“重夕为多，重日为叠。”“叠”，就是刚才叠纸的叠。||The same dictionary adds: “Evening doubled is duo; sun doubled is die.” Die is the very word for folding paper.
+今天的“多”，还是两个“夕”，一上一下。||Today duo is still two evenings, one above the other.
+先写上面的“夕”，再写下面的“夕”。写一遍，再写一遍，就是多。||Write the upper evening, then the lower. Write it once, write it again, and that is many.
+多，把同一件好事，再做一次。||Duo: do the same good thing once more.
+许多：一个小人儿，拉开来，就是一排手拉手。||Many: one little figure, pulled open, is a whole row holding hands.
+多少：雪落了多少片？没有人数得清。||How many: how many snowflakes have fallen? No one can count them.
+多谢：谢一遍不够，再谢一遍。||Many thanks: once is not enough, so say it again.
+《老子》说：“既以与人，己愈多。”||Laozi wrote: “The more one gives to others, the more one has.”
+越是给别人，自己有的就越多。||The more you give away, the more is yours.
+拖动红纸，把它对折||Drag the paper to fold it in half
+在纸上画一圈，就是一刀||Draw a loop on the paper to make a cut
+这一刀会让纸散开，换个地方试试||That cut would make the paper fall apart. Try another place
+拖动红纸，把它打开||Drag the paper to open it
+点一片花，送到一户人家||Tap a petal to send it to a home
+在纸上画一圈，一刀变八刀||Draw a loop: one cut becomes eight
+折一下||Fold
+剪一刀||Snip
+打开||Open
+送一片||Send a petal
+红纸||Red paper
+叠纸||Folding
+下剪||Cutting
+分花||Sharing
+愈多||Ever more

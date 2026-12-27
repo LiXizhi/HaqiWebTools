@@ -532,7 +532,7 @@ test('Top 600 frequency catalog, GB override (必), and Top 1–160 V2 stories e
     ['shi_matter', '事', ['sOpen', 'sRecord', 'sOrder', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['cheng', '成', ['sOpen', 'sKeystone', 'sComplete', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['fang', '方', ['sOpen', 'sBoat', 'sBird', 'sHouse', 'sHome', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
-    ['duo', '多', ['sOpen', 'sShower', 'sPlenty', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['duo', '多', ['sOpen', 'sFold', 'sCut', 'sBloom', 'sShare', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['jin', '金', ['sOpen', 'sSmelt', 'sChime', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['qi', '气', ['sOpen', 'sBreath', 'sLines', 'sMeet', 'sRain', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['mai', '脉', ['sOpen', 'sFlow', 'sPulse', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],

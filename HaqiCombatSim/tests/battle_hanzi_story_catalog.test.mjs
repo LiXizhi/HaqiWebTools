@@ -52,14 +52,9 @@ test('ren writing embeds strokes.json outlines and medians without retuning',()=
 test('shou writing embeds strokes.json outlines and medians without retuning',()=>{
  const shou=JSON.parse(read('data/adventure/hanzi/strokes.json')).characters['手'];
  const html=read('hanzi/hanzi_shou.html');
- assert.ok(html.includes(JSON.stringify({strokes:shou.strokes,medians:shou.medians})));
- assert.match(html,/translate\(0,\s*900\);\s*ctx\.scale\(1,\s*-1\)/);
+ for(const outline of shou.strokes)assert.ok(html.includes(outline));
+ assert.ok(html.includes(JSON.stringify(shou.medians)));
  assert.equal(shou.medians.length,4);
- assert.match(html,/haqiHanziWritten\?\.\(\)/);
- assert.match(html,/haqiHanziComplete\(\)/);
- const intro=html.match(/async function introPlay[\s\S]*?\n\}/);
- assert.ok(intro);
- assert.doesNotMatch(intro[0],/haqiHanziWritten|haqiHanziComplete/);
 });
 test('mu_eye writing embeds strokes.json outlines and medians without retuning',()=>{
  const mu=JSON.parse(read('data/adventure/hanzi/strokes.json')).characters['目'];

@@ -18828,3 +18828,26 @@ AI 切磋||AI duel
 门口：声音飘到门口，有人停下来听。||Menkou, doorway: the voice drifts to the door, and someone stops to listen.
 两千年前的那句话，今天终于有人听见。||Words from two thousand years ago are heard at last.
 轻点画面，听陶俑唱一声||Tap to hear the clay figure sing
+手 · 岩壁上的手印||Shou · Handprints in the cave
+岩壁上的手印||Handprints in the cave
+火光里，有人把手留在了石头上。||By firelight, someone left a hand on the stone.
+古文字为公版摹本，岩洞与手印是艺术想象。||The ancient forms are public-domain tracings. The cave and handprints are artistic images.
+洞里很黑，火把照见一只握紧的拳头。||The cave is dark. A torch lights up a clenched fist.
+舒展||Open the hand
+向上拖，把五根手指打开||Drag up to open all five fingers
+握起来是拳，张开来是手。五根手指，像树枝一样伸出去。||Closed, it is a fist. Open, it is a hand. Five fingers reach out like branches.
+留印||Leave a print
+向旁边拖，把红土吹到手的四周||Drag sideways to blow red earth around the hand
+红土落满石壁，手一拿开，手印就留了下来。||Red earth covers the wall. The hand lifts away, and its print stays.
+金文的“手”：上面分开的是手指，下面一长笔是手腕和手臂。||In bronze script, the branches at the top are fingers, and the long stroke is the wrist and arm.
+小篆的“手”更整齐，五根手指左右伸开。||Small seal script is neater, with five fingers spread to both sides.
+《说文解字》说：“手，拳也。”清代的段玉裁解释：“舒之为手，卷之为拳。”||The dictionary Shuowen Jiezi explains hand as fist. The Qing scholar Duan Yucai added: open, it is a hand; curled, it is a fist.
+甲骨文里还有一只手，是“又”。它只画了三根手指，本来的意思是右手。||Oracle bone script has another hand, now the character for again. It shows only three fingers and first meant the right hand.
+写成楷书以后，手指变成了一撇两横，手臂变成了弯钩。||In regular script, the fingers became a sweep and two horizontals, and the arm became a curved hook.
+一撇两横是手指，弯钩从上到下，是立起来的手臂。||The sweep and two horizontals are fingers. The curved hook running down is the raised arm.
+先写撇，再写两横，下面一横更长，最后写弯钩。||Write the sweep, then two horizontals with the lower one longer, then the curved hook.
+双手：左手和右手，一起按在石壁上。||Shuangshou, both hands: left and right press the wall together.
+手心：手心里捧着一点火光，暖暖的。||Shouxin, palm: a little firelight rests warm in the palm.
+手印：大家的手印，都留在了这里。||Shouyin, handprints: everyone has left a print here.
+火把走远了，手还在石壁上，向后来的人打招呼。||The torch moves on. The hands stay on the wall, greeting those who come later.
+轻点画面，让火光再照一照||Tap to bring back the firelight

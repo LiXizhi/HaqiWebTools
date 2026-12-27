@@ -1,625 +1,143 @@
-// Top #50 Hanzi v2 Story: 里 (lǐ) — 良田乡舍，屋里暖光
-// Bespoke dusk countryside gridded paddy fields, warm earth path & cozy cottage window on hanzi-runtime@2.0.0. Design card: hanzi/docs/top050_li_inside.md.
+// 里 (lǐ) — one gesture: go further in. Valley, village, house, hands, walnut, and home again.
+import { 里 } from '../data/ancient_forms.mjs';
+import { ancientForm, drawAncient } from './ancient.mjs';
+import { createWalnut, drawNest } from './li_walnut_world.mjs';
 
-import { createSetting } from './setting.mjs';
+// 裏: makemeahanzi@bddc96d. Strokes 3-9 are 里, wrapped by the two halves of 衣.
+const LINING = ["M 464 810 Q 488 791 514 768 Q 527 756 543 758 Q 553 759 557 772 Q 561 787 550 815 Q 544 831 516 843 Q 446 861 436 855 Q 432 851 433 839 Q 437 829 464 810 Z", "M 208 689 Q 189 688 203 671 Q 216 658 234 652 Q 253 648 269 651 Q 447 702 766 702 Q 784 702 803 701 Q 822 701 827 710 Q 831 720 816 734 Q 767 773 730 764 Q 618 742 208 689 Z", "M 319 619 Q 309 623 293 623 Q 281 624 279 620 Q 273 613 283 599 Q 310 554 332 479 Q 336 455 352 442 Q 371 423 374 438 Q 375 442 375 447 L 374 470 Q 362 527 349 584 C 343 612 343 612 319 619 Z", "M 634 472 L 635 471 Q 639 456 652 457 Q 670 460 698 514 Q 714 565 751 593 Q 770 609 755 625 Q 737 641 688 668 Q 675 677 608 663 Q 502 651 427 636 Q 364 626 319 619 C 289 614 320 577 349 584 Q 352 584 356 585 Q 398 598 471 608 L 511 614 Q 637 635 658 623 Q 665 619 660 598 Q 645 520 635 501 C 627 481 627 481 634 472 Z", "M 531 537 Q 565 543 597 546 Q 615 547 608 558 Q 601 570 581 574 Q 563 577 532 569 L 484 558 Q 441 549 402 541 Q 389 540 404 527 Q 414 520 433 522 Q 458 526 484 529 L 531 537 Z", "M 528 462 Q 585 469 634 472 C 664 474 663 491 635 501 Q 625 511 529 493 L 485 486 Q 427 479 374 470 C 344 465 345 445 375 447 Q 384 447 485 457 L 528 462 Z", "M 524 348 L 524 386 L 526 423 Q 526 444 528 462 L 529 493 L 531 537 L 532 569 Q 533 570 533 572 Q 540 588 531 597 Q 521 607 511 614 C 487 632 457 635 471 608 Q 474 602 478 595 Q 481 583 484 558 L 484 529 Q 484 513 485 486 L 485 457 Q 485 438 485 415 L 485 382 Q 485 364 485 342 C 485 312 524 318 524 348 Z", "M 524 386 Q 587 395 642 399 Q 663 400 656 413 Q 649 426 626 433 Q 599 439 526 423 L 485 415 Q 410 405 343 395 Q 328 392 345 378 Q 360 366 390 370 Q 439 377 485 382 L 524 386 Z", "M 472 308 Q 556 321 776 321 Q 794 321 798 329 Q 804 339 789 352 Q 740 386 709 379 Q 639 366 524 348 L 485 342 Q 367 329 227 312 Q 208 311 222 295 Q 235 282 251 277 Q 270 273 284 276 Q 348 294 421 303 L 472 308 Z", "M 479 271 Q 479 272 480 272 Q 490 279 490 288 Q 489 298 472 308 C 448 326 435 329 421 303 Q 373 204 110 66 Q 91 56 113 55 Q 194 52 360 173 L 391 198 Q 400 205 409 213 Q 437 238 457 254 L 479 271 Z", "M 360 173 Q 378 124 368 69 Q 361 41 348 27 Q 335 8 342 -14 Q 349 -45 366 -57 Q 376 -64 388 -48 Q 422 -14 533 67 Q 552 79 554 86 Q 557 99 536 90 Q 496 74 452 57 Q 427 44 417 50 Q 410 57 411 80 Q 415 137 420 151 Q 424 170 412 181 Q 402 191 391 198 C 367 215 351 201 360 173 Z", "M 597 193 Q 708 245 725 249 Q 744 253 738 270 Q 729 286 710 302 Q 692 317 682 316 Q 672 316 673 305 Q 673 280 621 239 Q 600 223 580 205 C 558 185 570 180 597 193 Z", "M 580 205 Q 511 269 479 271 C 450 278 432 271 457 254 Q 532 203 611 124 Q 728 12 785 10 Q 860 14 921 30 Q 955 37 952 46 Q 951 50 916 59 Q 889 66 858 72 Q 714 108 635 165 Q 616 178 597 193 L 580 205 Z"];
+const T = {
+  open: '离家一千里的地方，有一片山。', valley: '山里，有一个村子。', house: '村里，有一间屋子。', room: '屋里，坐着一位老人。', hands: '手里，捧着一颗核桃。', nut: '核桃里，是他的家乡。',
+  craft: '他是刻核桃的人。离家六十年，他把家乡一点一点，刻进了核桃里。',
+  blank: '只有自己家的窗，他一直没有刻。他怕里面没有人。',
+  boat: '《核舟记》里写过，明代有人在桃核上刻了一条船，八扇小窗，都能打开。',
+  cut: '今天，他拿起了刻刀。', lit: '窗开了。灯，还亮着。',
+  child: '家里，坐着一个孩子。那是小时候的他。', again: '孩子手里，也捧着一颗核桃。', out: '他走了一千里。可是家，一直在他手里。',
+  bronze: '金文的“里”，上面是“田”，下面是“土”。', seal: '《说文解字》说：“里，居也。从田从土。”有田，有土，就有人住下来。', coat: '里面的“里”，从前写成“裏”：一件“衣”，中间包着一个“里”。它本来说的是衣服的里子。', now: '后来，两个字合成了一个。家乡是“里”，里面也是“里”。',
+  write: '他在窗边刻下这个字。先刻上面，再一竖到底，最后两横，稳稳托住。', done: '里。家乡的里，里面的里。',
+  wIn: '里面：核桃里面，藏着一个家。', wHome: '家里：家里的灯，给他留着。', wFar: '千里：千里之外，也有人想着你。',
+  end1: '那盏灯里，还有没有更小的家？', end2: '你再往里走走看。',
+  goHint: '按住向上拖，往里走；向下拖，往外走', cutHint: '在窗上来回刮，把木头刻开', playHint: '上下拖动，一直往里走，或者一直往外走', goOne: '往里走', cutOne: '刻开它',
+};
+const TITLE = '核桃里的家', SUB = '山里有村，村里有屋，屋里有人，手里有一个家。', NOTE = '刻核桃的老人是虚构的。《核舟记》刻的是桃核。“里”“裏”的说法见《说文解字》。古文字为公版摹本，没有找到可靠的甲骨文。';
+const SCENES = [['sOpen', '千里'], ['sIn', '往里走'], ['sCarve', '刻窗'], ['sHome', '家里'], ['sGlyph', '古字'], ['sWrite', '写字'], ['sWords', '词意'], ['sFinale', '还在里面']];
 
 export const meta = {
-  id: 'li_inside',
-  glyph: '里',
-  pinyin: 'lǐ',
-  title: '良田乡舍，屋里暖光',
-  subtitle: '暮色田埂护着白墙小院，推开木格窗，看见屋“里”暖融融的灯火。',
-  tag: '汉字互动故事 · 常用第 50 字',
-  meta: '七笔规范描红 · 宣纸米字格 · 建议开启声音',
-  note: '会意字，从田从土表人所聚居的乡里，简化合并“裏”表“里面”；良田村舍推窗见暖灯为教学意境，书写依规范楷书。',
+  id: 'li_inside', glyph: '里', pinyin: 'lǐ', title: TITLE, subtitle: SUB, tag: '汉字互动故事', meta: '规范笔顺描红 · 建议开启声音', note: NOTE,
   output: 'hanzi/hanzi_li_inside.html',
-  theme: {
-    bg: '#1c2233',
-    paper: '#f7f3e8',
-    accent: '#f6c358',
-    accentHi: '#ffebb0',
-    cinnabar: '#c84b36',
-    ink: '#1d1c1a',
-  },
-  scenes: [
-    { id: 'sOpen', label: '初见' },
-    { id: 'sWindow', label: '推窗' },
-    { id: 'sWarm', label: '暖屋' },
-    { id: 'sGlyph', label: '成字' },
-    { id: 'sWrite', label: '写字' },
-    { id: 'sWords', label: '词意' },
-    { id: 'sFinale', label: '余韵' },
-  ],
-  writing: {
-    scene: 'sWrite',
-    board: 'xuan',
-    strokeNames: ['竖', '横折', '横', '横', '竖', '横', '横'],
-    introCaption: '里一共七笔：先写上面扁扁的日字四笔，第五笔一竖居中贯下，最后写两横稳稳托底。',
-    doneCaption: '写好了！里，里面的里，家里的里。',
-  },
-  texts: [
-    '良田乡舍，屋里暖光',
-    '暮色田埂护着白墙小院，推开木格窗，看见屋“里”暖融融的灯火。',
-    '汉字互动故事 · 常用第 50 字',
-    '七笔规范描红 · 宣纸米字格 · 建议开启声音',
-    '会意字，从田从土表人所聚居的乡里，简化合并“裏”表“里面”；良田村舍推窗见暖灯为教学意境，书写依规范楷书。',
-    '初见', '推窗', '暖屋', '成字', '写字', '词意', '余韵',
-    '推开木格小窗',
-    '傍晚的村落安安静静，方格水田与厚实泥土轻轻拥着一座白墙小舍。',
-    '轻轻一点，推开小院的木格花窗，看看屋子里面藏着怎样的温暖。',
-    '木窗敞开，澄黄灯光从屋里流淌到田埂上，整间屋里暖融融！',
-    '上面是耕种的“田”，下面是居住的“土”，安家乡里，也指温暖的“里面”。',
-    '里一共七笔：先写上面扁扁的日字四笔，第五笔一竖居中贯下，最后写两横稳稳托底。',
-    '写好了！里，里面的里，家里的里。',
-    '里面：藏在屋子或盒子当中的地方。',
-    '家里：有亲人守候的温暖港湾。',
-    '邻里：住在同一片乡土的好街坊。',
-    '无论走到多远的地方，记忆里的家乡和屋里的灯光永远暖洋洋。',
-    '轻点暮色乡野，升起暖暖灯火流萤',
-  ],
+  theme: { bg: '#1c0d07', paper: '#f6e3c4', accent: '#ffc062', accentHi: '#fff0d2', cinnabar: '#b8452f', ink: '#ffd890' },
+  scenes: SCENES.map(([id, label]) => ({ id, label })),
+  writing: { scene: 'sWrite', board: 'silk', strokeNames: ['竖', '横折', '横', '横', '竖', '横', '横'], introCaption: T.write, doneCaption: T.done },
+  texts: [...Object.values(T), TITLE, SUB, NOTE, '汉字互动故事', '规范笔顺描红 · 建议开启声音', '里面', '家里', '千里', ...SCENES.map(s => s[1])],
+  css: `
+#intro{background:none;text-shadow:none}#intro canvas{display:none}
+#intro .tag{color:#ffc062}#intro .pinyin{color:#f6e3c4;font-style:normal;letter-spacing:.2em}#intro .mean{color:#f6e3c4;font-weight:400;letter-spacing:.16em}
+.introBottom .sub{color:#f6e3c4}.introBottom .meta,body #note{color:#f6e3c4}
+body.started:not(.writing)::before{display:none}
+body:not(.writing) #caption{background:none}#caption #capTitle{display:none}
+#caption #capText,body.autoplay #caption:not(:has(.haqi-sub-trans)) #capText{color:#f6e3c4;font-size:clamp(18px,min(2vw,3.1vh),27px);letter-spacing:.12em;line-height:1.75;text-shadow:0 0 2px #1c0d07,0 0 5px #1c0d07,0 0 16px #1c0d07,0 0 34px #1c0d07}
+.haqi-sub-trans{color:#f6e3c4;text-shadow:0 0 6px #1c0d07}
+body.writing #caption{background:#1c0d07b0;border:0;border-radius:0}
+.startRow #start,#caption #action{color:#f6e3c4;background:#1c0d07b0;border:1px solid #f6e3c466;border-radius:99px;box-shadow:none;font-weight:400;padding:10px 34px;letter-spacing:.3em}
+.startRow #start:hover,#caption #action:hover{filter:none;background:#ffc06222}
+#playMode,#controls :is(button,summary){background:none;border:1px solid transparent;color:#f6e3c4;border-radius:0}
+.startRow #playMode{border-color:#f6e3c466}#playMode option{color:#1c0d07;background:#fff}
+#controls button:hover,#controls button[aria-pressed=true]{border-color:#f6e3c466}
+#progress li,#progress li.on,#progress li:hover,#brand{color:#f6e3c4;text-shadow:0 0 3px #1c0d07,0 0 8px #1c0d07}#progress li{opacity:.7}#progress li.on{opacity:1}
+#progress::before{background:#f6e3c4;opacity:.2}#progress li::before,#progress li.done::before{background:#f6e3c4;width:5px;height:5px;margin-left:-2.5px;top:5px}
+#progress li.on::before{background:#ffc062;box-shadow:none;transform:scale(1.5)}
+#hint{background:#1c0d07d9;border:0;border-radius:99px;color:#f6e3c4;text-shadow:0 0 10px #1c0d07,0 0 3px #1c0d07}#hint span{letter-spacing:.2em}`,
 };
 
-export default function createStory(RT, CHAR_DATA) {
-  const surroundings = createSetting(RT, meta, 'harvest');
-  const { TAU, lerp, clamp, ease, mixCol, mulberry32, prepareMedians, drawMmahGlyph } = RT;
-  const strokePaths = (CHAR_DATA?.strokes || []).map(d => (typeof Path2D === 'function' ? new Path2D(d) : { d }));
-  const prepared = prepareMedians(CHAR_DATA?.medians || []);
+const KAI = '"Kaiti SC","STKaiti","KaiTi","BiauKai",serif', BASE = { z: 0, open: 0, chips: null, board: 0, shape: null, lit: 0, lamp: 1, word: null, wordA: 0, words: false };
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, smooth = t => { const u = clamp(t); return u * u * (3 - 2 * u); };
+const STEP = [130.81, 164.81, 196, 220, 261.63, 329.63, 392, 440];
 
-  function makeStars(seed) {
-    const r = mulberry32(seed);
-    return Array.from({ length: 32 }, () => ({
-      x: 340 + r() * 1720,
-      y: 55 + r() * 320,
-      rad: 1.0 + r() * 1.8,
-      ph: r() * TAU,
-    }));
+export default function createStory(RT, DATA) {
+  const { drawMmahGlyph, prepareMedians } = RT, strokes = DATA.strokes || [], live = strokes.length > 0, shapes = {};
+  const wood = (h, e = 0) => `rgb(${Math.round(h * 255)},${Math.round(e * 255)},0)`;
+  if (live) {
+    for (const k of ['bronze', 'seal']) { const f = ancientForm(里[k]); shapes[k] = g => drawAncient(g, f, 50, 50, 100, wood(.95, .55)); }
+    const glyph = (paths, colour) => g => { g.save(); g.translate(0, 88); g.scale(.0977, -.0977); paths.forEach((p, i) => { g.fillStyle = colour(i); g.fill(p); }); g.restore(); };
+    shapes.now = glyph(strokes.map(d => new Path2D(d)), () => wood(.95, .55)); shapes.coat = glyph(LINING.map(d => new Path2D(d)), i => i > 1 && i < 9 ? wood(.95, .85) : wood(.92, 0));
+  }
+  let B = null;
+  const initial = () => ({ ...BASE, begun: false, hand: null, sun: [-.5, -.6], t: 0 });
+  const view = ctx => { const { sw, sh } = ctx.camera, tall = ctx.portrait, mid = tall ? .42 : .46, u = Math.min(sh / 2.45, sw / (tall ? 1.75 : 3)); return { sw, sh, tall, mid, u, hx: sw / 2 / u, hy: sh * (1 - mid) / u }; };
+  const enter = (ctx, look = {}) => Object.assign(ctx.state, BASE, { begun: true, hand: null }, look);
+  const go = (ctx, tk, ms, aim, ez = smooth) => { const o = ctx.state, was = {}; for (const k in aim) was[k] = o[k]; return ctx.tween(ctx.flags.reduceMotion ? Math.min(ms, 700) : ms, t => { for (const k in aim) o[k] = lerp(was[k], aim[k], t); }, tk, ez); };
+  const say = async (ctx, tk, label, text, ms = 600) => { await ctx.caption(label, text, tk, ms); await ctx.captionDone(tk); };
+  const ask = (ctx, hint, label, fn) => { if (ctx.flags.AUTO) return; ctx.mode('interact'); ctx.hint(hint); if (label) ctx.action(label, fn); };
+  const rest = ctx => { ctx.action(null); ctx.hint(null); ctx.mode(null); };
+  const wait = async (ctx, tk) => ((await ctx.frame(tk)) ?? 50) * (ctx.flags.FAST ? 6 : 1);
+  const chord = (ctx, notes, vol = .045) => { for (const n of notes) ctx.sound.bell(n, vol); };
+  const hand = (ctx, ev) => { const w = ctx.state, p = ev.screen; if (ev.type === 'down' && p) w.hand = { x: p.x, y: p.y, lx: p.x, ly: p.y }; else if (ev.type === 'move' && p && w.hand) Object.assign(w.hand, { x: p.x, y: p.y }); else if (ev.type === 'up' || ev.type === 'cancel') w.hand = null; };
+  const pull = (ctx) => { const w = ctx.state, h = w.hand; if (!h) return 0; const d = (h.ly - h.y) / (ctx.camera.sh * .42); h.ly = h.y; h.lx = h.x; return d; };
+
+  // Pull yourself one place further in; let go early and it settles back.
+  const inward = async (ctx, tk, goal) => {
+    const w = ctx.state, from = goal - 1; let help = ctx.flags.AUTO, held = null; ask(ctx, T.goHint, T.goOne, () => { help = true; });
+    while (w.z < goal) { const dt = await wait(ctx, tk); if (help) { await go(ctx, tk, 2300 * (goal - w.z) + 300, { z: goal }); break; } if (w.hand) { held = w.hand; w.z = clamp(w.z + pull(ctx), from - .25, goal); if (w.z > goal - .04) w.z = goal; } else if (held || w.z !== from) { held = null; const near = w.z > from + .55 ? goal : from; w.z += (near - w.z) * Math.min(1, dt / 260); if (Math.abs(near - w.z) < .006) w.z = near; } }
+    rest(ctx); ctx.sound.pluck(STEP[(goal - 1) % 8], .09, 1.4);
+  };
+  const fresh = () => Array.from({ length: 63 }, () => ({ t: 0, off: false }));
+  const carve = async (ctx, tk) => {
+    const w = ctx.state; let help = ctx.flags.AUTO, tick = 0, n = 0; ask(ctx, T.cutHint, T.cutOne, () => { help = true; });
+    const chip = i => { if (w.chips[i] && !w.chips[i].off) { w.chips[i].off = true; n++; if (n % 3 === 0) ctx.sound.pluck(500 + 40 * (n % 7), .025, .08); } };
+    for (;;) {
+      const dt = await wait(ctx, tk), v = view(ctx), W = v.hx * 1.06 * .17 + .06, H = v.hy * 1.06 * .17 + .05; if (help) { tick += dt; while (tick > 45 && n < 63) { tick -= 45; const i = (n * 23) % 63; chip(i); if (n < 63 && w.chips[i].off) { const j = w.chips.findIndex(c => !c.off); if (j >= 0) chip(j); } } }
+      else if (w.hand) { const h = w.hand, steps = 8; for (let s = 0; s <= steps; s++) { const x = (lerp(h.lx, h.x, s / steps) - v.sw / 2) / v.u - .02, y = (lerp(h.ly, h.y, s / steps) - v.sh * v.mid) / v.u - .16; for (let i = 0; i < 63; i++) { const cx = -W + (i % 9 + .5) * W * 2 / 9, cy = -H + (Math.floor(i / 9) + .5) * H * 2 / 7; if (Math.hypot(cx - x, cy - y) < .065) chip(i); } } h.lx = h.x; h.ly = h.y; }
+      for (const c of w.chips) if (c.off && c.t < 1) c.t = Math.min(1, c.t + dt / 520); if (n >= 54) for (let i = 0; i < 63; i++) chip(i); if (w.chips.every(c => c.t >= 1)) break;
+    }
+    rest(ctx);
+  };
+
+  function paintWord(ctx, g) { const w = ctx.state; if (!w.word || w.wordA < .01) return; const { sw, sh } = ctx.camera, tall = ctx.portrait, z = tall ? sw * .12 : Math.min(sw * .055, sh * .1), n = w.word.length; g.save(); g.font = `${z}px ${KAI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = w.wordA; g.shadowColor = '#1c0d07'; g.shadowBlur = 16; [...w.word].forEach((c, i) => { g.fillStyle = c === '里' ? '#ffc062' : '#fff0d2'; g.fillText(c, sw / 2 + (i - (n - 1) / 2) * z * 1.25, sh * (tall ? .73 : .70)); g.fillText(c, sw / 2 + (i - (n - 1) / 2) * z * 1.25, sh * (tall ? .73 : .70)); }); g.restore(); }
+  function paint(ctx, g) {
+    const w = ctx.state, v = view(ctx); g.save(); const intro = !w.begun; g.translate(v.sw / 2, v.sh * (intro ? v.tall ? .33 : .32 : v.mid)); g.scale(v.u * (intro ? .72 : 1), v.u * (intro ? .72 : 1));
+    if (w.board < 1) drawNest(g, w.z, v, w);
+    if (w.board > .001) { g.globalAlpha = w.board; g.fillStyle = wood(.44); g.fillRect(-v.hx * 1.3, -v.hy * 1.3, v.hx * 2.6, v.hy * 2.6); g.strokeStyle = wood(.62); g.lineWidth = .05; g.strokeRect(-v.hx * .93, -v.hy * .80, v.hx * 1.86, v.hy * 1.62); g.strokeStyle = wood(.30); g.lineWidth = .012; g.strokeRect(-v.hx * .88, -v.hy * .75, v.hx * 1.76, v.hy * 1.52); if (w.shape && w.lit > .01) { const s = v.tall ? .0115 : .0122; g.globalAlpha = w.board * w.lit; g.scale(s, s); g.translate(-50, -52); shapes[w.shape](g); } }
+    g.restore();
   }
 
   return {
-    ...meta,
-    seed: 20261250,
-    layout: {
-      wide: { stage: { cx: 1200, cy: 585 }, gl: { cx: 1200, cy: 465, s: 3.35 }, wordPos: { x: 1200, y: 455 } },
-      tall: { stage: { cx: 1200, cy: 640 }, gl: { cx: 1200, cy: 525, s: 4.1 }, wordPos: { x: 1200, y: 495 } },
-      viewsWide: {
-        intro: { x: 1200, y: 505, z: 1.0 },
-        window: { x: 1200, y: 485, z: 1.08 },
-        warm: { x: 1200, y: 495, z: 1.02 },
-        glyph: { x: 1200, y: 465, z: 1.08 },
-        words: { x: 1200, y: 475, z: 1.02 },
-        finale: { x: 1200, y: 495, z: 0.98 },
-      },
-      viewsTall: {
-        intro: { x: 1200, y: 550, z: 1.0 },
-        window: { x: 1200, y: 530, z: 1.06 },
-        warm: { x: 1200, y: 540, z: 1.0 },
-        glyph: { x: 1200, y: 525, z: 1.06 },
-        words: { x: 1200, y: 520, z: 1.0 },
-        finale: { x: 1200, y: 540, z: 0.96 },
-      },
-    },
-    createState() {
-      return {
-        winOpen: 0,
-        warmGlow: 0.08,
-        morphFade: 0,
-        veil: 0,
-        sealAlpha: 0,
-        kaiAlpha: 0,
-        kaiProg: new Array(Math.max(1, strokePaths.length)).fill(0),
-        wordIdx: -1,
-        wordFade: 0,
-        stars: makeStars(5001),
-        fireflies: [],
-      };
-    },
-    reset(ctx) {
-      Object.assign(ctx.state, {
-        winOpen: 0,
-        warmGlow: 0.08,
-        morphFade: 0,
-        veil: 0,
-        sealAlpha: 0,
-        kaiAlpha: 0,
-        kaiProg: new Array(Math.max(1, strokePaths.length)).fill(0),
-        wordIdx: -1,
-        wordFade: 0,
-        stars: makeStars(5001),
-        fireflies: [],
-      });
-    },
-    update(ctx, dt) {
-      const W = ctx.state;
-      for (let i = W.fireflies.length - 1; i >= 0; i--) {
-        const f = W.fireflies[i];
-        f.x += f.vx * dt;
-        f.y += f.vy * dt;
-        f.ph += dt * 0.007;
-        f.life -= dt / 2300;
-        if (f.life <= 0) W.fireflies.splice(i, 1);
-      }
-    },
-    drawSketch(g, W, opacity = 1) {
-      g.save();
-      g.globalAlpha = W.sealAlpha * opacity;
-      g.strokeStyle = '#ffebb0';
-      g.lineWidth = 3.6;
-      g.lineCap = 'round';
-      g.lineJoin = 'round';
-      g.beginPath();
-      // Upper 田 gridded field
-      g.moveTo(28, 17); g.lineTo(72, 17); g.lineTo(70, 50); g.lineTo(30, 50); g.closePath();
-      g.moveTo(30, 33.5); g.lineTo(70, 33.5);
-      // Central vertical piercing down into 土 earth
-      g.moveTo(50, 17); g.lineTo(50, 82);
-      // Lower 土 crossbars
-      g.moveTo(31, 66); g.lineTo(69, 66);
-      g.moveTo(15, 82); g.lineTo(85, 82);
-      g.stroke();
-      g.restore();
-    },
+    ...meta, seed: 919,
+    layout: { wide: { gl: { cx: 1200, cy: 450, s: 5 } }, tall: { gl: { cx: 1200, cy: 640, s: 7 } }, viewsWide: { intro: { x: 1200, y: 500, z: 1 } }, viewsTall: { intro: { x: 1200, y: 640, z: 1 } } },
+    createState() { if (live) B ||= createWalnut(); return initial(); },
+    reset(ctx) { Object.assign(ctx.state, initial()); },
+    interactionProgress: () => 0,
     draw(ctx, clock) {
-      const { ctx: g, camera, state: W, layout, portrait } = ctx;
-      const st = layout.stage;
-
-      // 1. Peaceful twilight indigo-plum sky warming at dusk horizon
-      const sky = g.createLinearGradient(0, 0, 0, camera.sh);
-      sky.addColorStop(0, '#121829');
-      sky.addColorStop(0.52, mixCol('#242c46', '#333654', W.warmGlow));
-      sky.addColorStop(1, mixCol('#3c3548', '#5c4640', W.warmGlow));
-      g.fillStyle = sky;
-      g.fillRect(0, 0, camera.sw, camera.sh);
-      surroundings(ctx, clock);
-
-      g.save();
-      camera.setCam(g, 1);
-
-      for (const s of W.stars) {
-        const tw = ctx.flags.reduceMotion ? 0.65 : 0.35 + 0.65 * Math.sin(clock * 0.0022 + s.ph);
-        g.fillStyle = `rgba(255,244,214,${(0.68 * tw).toFixed(3)})`;
-        g.beginPath(); g.arc(s.x, s.y, s.rad, 0, TAU); g.fill();
-      }
-
-      const sceneVis = clamp(1 - W.morphFade);
-      if (sceneVis > 0.02) {
-        g.save();
-        g.globalAlpha = sceneVis;
-
-        // Soft dusk horizon glow behind countryside hills
-        const duskGlow = g.createRadialGradient(st.cx + 260, st.cy - 120, 30, st.cx + 260, st.cy - 120, 560);
-        duskGlow.addColorStop(0, `rgba(246,195,88,${(0.18 + W.warmGlow * 0.16).toFixed(3)})`);
-        duskGlow.addColorStop(1, 'rgba(246,195,88,0)');
-        g.fillStyle = duskGlow;
-        g.beginPath(); g.arc(st.cx + 260, st.cy - 120, 560, 0, TAU); g.fill();
-
-        // Distant gentle village hills
-        g.fillStyle = '#252f42';
-        g.beginPath();
-        g.moveTo(240, 620);
-        g.quadraticCurveTo(690, 440, 1180, 535);
-        g.quadraticCurveTo(1660, 420, 2160, 575);
-        g.lineTo(2160, camera.bottomEdge(1080)); g.lineTo(240, camera.bottomEdge(1080)); g.closePath(); g.fill();
-
-        // Warm ochre earth terrace ("土" base cradling the village home)
-        g.fillStyle = mixCol('#38322b', '#4d4131', W.warmGlow);
-        camera.fillGround(g, st.cy - 20);
-
-        // Neat gridded paddy fields ("田") flanking the front courtyard in perspective
-        const paddyCols = 4;
-        const paddyRows = 2;
-        const pTop = st.cy + 85;
-        const pBot = st.cy + 335;
-        for (let r = 0; r < paddyRows; r++) {
-          const t0 = r / paddyRows;
-          const t1 = (r + 1) / paddyRows;
-          const y0 = lerp(pTop, pBot, t0);
-          const y1 = lerp(pTop, pBot, t1);
-          const halfW0 = lerp(520, 820, t0);
-          const halfW1 = lerp(520, 820, t1);
-          for (let c = 0; c < paddyCols; c++) {
-            const u0 = (c / paddyCols) * 2 - 1;
-            const u1 = ((c + 1) / paddyCols) * 2 - 1;
-            const pad = 12;
-            const x00 = st.cx + u0 * halfW0 + pad;
-            const x10 = st.cx + u1 * halfW0 - pad;
-            const x11 = st.cx + u1 * halfW1 - pad;
-            const x01 = st.cx + u0 * halfW1 + pad;
-            const centerLit = (c === 1 || c === 2) ? W.winOpen : W.winOpen * 0.45;
-            g.fillStyle = mixCol('#294548', '#8c7d46', 0.22 + centerLit * 0.62);
-            g.beginPath();
-            g.moveTo(x00, y0 + 5);
-            g.lineTo(x10, y0 + 5);
-            g.lineTo(x11, y1 - 5);
-            g.lineTo(x01, y1 - 5);
-            g.closePath();
-            g.fill();
-            g.strokeStyle = mixCol('#574b38', '#967c52', W.warmGlow);
-            g.lineWidth = 4;
-            g.stroke();
-
-            // Young rice shoots inside each paddy square
-            g.strokeStyle = mixCol('#497d56', '#7ec26b', 0.35 + W.warmGlow * 0.5);
-            g.lineWidth = 2.4;
-            for (let sp = 1; sp <= 2; sp++) {
-              const sx = lerp(x00, x10, sp / 3);
-              const sy = lerp(y0, y1, 0.55);
-              g.beginPath();
-              g.moveTo(sx, sy + 6); g.lineTo(sx - 4, sy - 9);
-              g.moveTo(sx, sy + 6); g.lineTo(sx + 4, sy - 8);
-              g.stroke();
-            }
-          }
-        }
-
-        // Raised warm earth path ("土" vertical + cross-ridge) leading to the cottage
-        g.fillStyle = mixCol('#5e4c39', '#8a6d49', W.warmGlow);
-        g.beginPath();
-        g.moveTo(st.cx - 46, st.cy + 40);
-        g.lineTo(st.cx + 46, st.cy + 40);
-        g.lineTo(st.cx + 95, st.cy + 365);
-        g.lineTo(st.cx - 95, st.cy + 365);
-        g.closePath();
-        g.fill();
-        g.fillRect(st.cx - 340, st.cy + 32, 680, 22);
-
-        // Gentle chimney smoke curling from cottage roof
-        for (let k = 0; k < 4; k++) {
-          const cyc = ctx.flags.reduceMotion ? (k * 0.25) : ((clock * 0.00038 + k * 0.25) % 1);
-          const sx = st.cx + 150 + Math.sin(cyc * TAU) * 16 + cyc * 24;
-          const sy = st.cy - 265 - cyc * 95;
-          g.fillStyle = `rgba(247,243,232,${((1 - cyc) * 0.26).toFixed(3)})`;
-          g.beginPath(); g.arc(sx, sy, 12 + cyc * 16, 0, TAU); g.fill();
-        }
-
-        // Whitewashed village cottage nestled behind the fields
-        const houseW = 420;
-        const houseH = 225;
-        const hx = st.cx - houseW / 2;
-        const hy = st.cy - 185;
-
-        // Chimney
-        g.fillStyle = '#4a4e5c';
-        g.fillRect(st.cx + 136, hy - 72, 28, 52);
-
-        // Whitewashed wall & stone foundation
-        g.fillStyle = mixCol('#ded9cc', '#f7f3e8', 0.35 + W.warmGlow * 0.65);
-        g.fillRect(hx, hy, houseW, houseH);
-        g.fillStyle = '#525059';
-        g.fillRect(hx - 8, hy + houseH - 28, houseW + 16, 28);
-
-        // Pitched dark-tile cottage roof with gentle upturned eaves
-        g.fillStyle = '#282d3b';
-        g.beginPath();
-        g.moveTo(st.cx - 255, hy + 8);
-        g.quadraticCurveTo(st.cx - 120, hy - 86, st.cx, hy - 98);
-        g.quadraticCurveTo(st.cx + 120, hy - 86, st.cx + 255, hy + 8);
-        g.closePath();
-        g.fill();
-        g.strokeStyle = mixCol('#696f82', '#f6c358', W.warmGlow * 0.55);
-        g.lineWidth = 4;
-        g.beginPath();
-        g.moveTo(st.cx - 255, hy + 8);
-        g.lineTo(st.cx + 255, hy + 8);
-        g.stroke();
-
-        // Cozy wooden window frame at center of the cottage
-        const wx = st.cx - 78;
-        const wy = hy + 42;
-        const ww = 156;
-        const wh = 114;
-
-        // Warm golden light spilling out when window opens
-        if (W.winOpen > 0.02) {
-          const spill = g.createRadialGradient(st.cx, wy + wh * 0.5, 14, st.cx, wy + wh * 0.6, 320);
-          spill.addColorStop(0, `rgba(255,222,130,${(0.75 * W.winOpen).toFixed(3)})`);
-          spill.addColorStop(0.5, `rgba(246,195,88,${(0.28 * W.winOpen).toFixed(3)})`);
-          spill.addColorStop(1, 'rgba(246,195,88,0)');
-          g.fillStyle = spill;
-          g.beginPath(); g.arc(st.cx, wy + wh * 0.6, 320, 0, TAU); g.fill();
-
-          // Golden light trapezoid cast onto courtyard path
-          g.fillStyle = `rgba(246,195,88,${(0.22 * W.winOpen).toFixed(3)})`;
-          g.beginPath();
-          g.moveTo(wx, hy + houseH);
-          g.lineTo(wx + ww, hy + houseH);
-          g.lineTo(st.cx + 150, st.cy + 160);
-          g.lineTo(st.cx - 150, st.cy + 160);
-          g.closePath();
-          g.fill();
-        }
-
-        // Interior room visible inside window ("屋里")
-        g.fillStyle = mixCol('#3b2d26', '#ffdf85', 0.18 + W.winOpen * 0.82);
-        g.fillRect(wx, wy, ww, wh);
-
-        // Hanging warm oil-lamp & teapot silhouette inside the room
-        if (W.winOpen > 0.08) {
-          g.save();
-          g.globalAlpha = sceneVis * clamp(W.winOpen * 1.2);
-          g.strokeStyle = '#8c5327';
-          g.lineWidth = 2.5;
-          g.beginPath(); g.moveTo(st.cx, wy); g.lineTo(st.cx, wy + 34); g.stroke();
-          g.fillStyle = '#fff6cf';
-          g.beginPath(); g.arc(st.cx, wy + 42, 16, 0, TAU); g.fill();
-          g.fillStyle = '#c84b36';
-          g.fillRect(st.cx - 14, wy + 28, 28, 6);
-          // Small wooden table inside
-          g.fillStyle = '#8c5327';
-          g.fillRect(wx + 24, wy + wh - 22, ww - 48, 10);
-          g.restore();
-        }
-
-        // Outer timber window casing
-        g.strokeStyle = '#6b442b';
-        g.lineWidth = 7;
-        g.strokeRect(wx, wy, ww, wh);
-
-        // Left & right wooden lattice shutters swinging outward
-        const leafW = (ww / 2) * lerp(1, 0.28, W.winOpen);
-        const skewY = W.winOpen * 12;
-        // Left shutter
-        g.fillStyle = '#7d4f32';
-        g.beginPath();
-        g.moveTo(wx, wy);
-        g.lineTo(wx + (W.winOpen > 0.5 ? -leafW : leafW), wy - skewY);
-        g.lineTo(wx + (W.winOpen > 0.5 ? -leafW : leafW), wy + wh + skewY);
-        g.lineTo(wx, wy + wh);
-        g.closePath();
-        g.fill();
-        g.strokeStyle = '#4f301d';
-        g.lineWidth = 3;
-        g.stroke();
-
-        // Right shutter
-        const rx = wx + ww;
-        g.fillStyle = '#7d4f32';
-        g.beginPath();
-        g.moveTo(rx, wy);
-        g.lineTo(rx + (W.winOpen > 0.5 ? leafW : -leafW), wy - skewY);
-        g.lineTo(rx + (W.winOpen > 0.5 ? leafW : -leafW), wy + wh + skewY);
-        g.lineTo(rx, wy + wh);
-        g.closePath();
-        g.fill();
-        g.stroke();
-
-        // Closed-state lattice bars on shutters before fully opened
-        if (W.winOpen < 0.45) {
-          g.strokeStyle = `rgba(246,195,88,${((0.45 - W.winOpen) * 0.9).toFixed(3)})`;
-          g.lineWidth = 2;
-          g.beginPath();
-          g.moveTo(wx + 12, wy + wh * 0.5); g.lineTo(wx + ww - 12, wy + wh * 0.5);
-          g.moveTo(st.cx, wy + 10); g.lineTo(st.cx, wy + wh - 10);
-          g.stroke();
-        }
-
-        // Interactive & ambient warm fireflies over the village fields
-        if (W.winOpen > 0.3) {
-          for (let i = 0; i < 5; i++) {
-            const cyc = ctx.flags.reduceMotion ? 0.5 : ((clock * 0.00045 + i * 0.2) % 1);
-            const fx = st.cx + (i - 2) * 195 + Math.sin(cyc * TAU + i) * 28;
-            const fy = st.cy + 140 - cyc * 120;
-            g.fillStyle = `rgba(255,235,176,${(Math.sin(cyc * Math.PI) * 0.85).toFixed(3)})`;
-            g.beginPath(); g.arc(fx, fy, 4.2, 0, TAU); g.fill();
-          }
-        }
-
-        for (const f of W.fireflies) {
-          g.save();
-          g.globalAlpha = clamp(f.life) * sceneVis;
-          const fx = f.x + Math.sin(f.ph) * 10;
-          const fy = f.y;
-          const fg = g.createRadialGradient(fx, fy, 2, fx, fy, 24);
-          fg.addColorStop(0, 'rgba(255,235,176,0.95)');
-          fg.addColorStop(1, 'rgba(246,195,88,0)');
-          g.fillStyle = fg;
-          g.beginPath(); g.arc(fx, fy, 24, 0, TAU); g.fill();
-          g.fillStyle = '#ffebb0';
-          g.beginPath(); g.arc(fx, fy, 4.5, 0, TAU); g.fill();
-          g.restore();
-        }
-
-        g.restore();
-      }
-
-      surroundings.finish(ctx);
-
-      // sGlyph: Ancient "田 (gridded field) + 土 (earth foundation)" -> Kaishu "里"
-      if (W.sealAlpha > 0.01 || W.kaiAlpha > 0.01) {
-        const gl = layout.gl;
-        g.save();
-        g.translate(gl.cx, gl.cy);
-        g.scale(gl.s, gl.s);
-        g.translate(-50, -50);
-        if (W.sealAlpha > 0.01) {
-          const opacity = ctx.flags.reduceMotion ? 1 : clamp(1 - W.kaiAlpha * 5);
-          if (opacity > 0) this.drawSketch(g, W, opacity);
-        }
-        if (W.kaiAlpha > 0.01) {
-          g.save();
-          g.globalAlpha = W.kaiAlpha;
-          drawMmahGlyph(g, strokePaths, prepared.denseMmah, W.kaiProg, {
-            ghostAlpha: 0.16,
-            inkColor: '#f7f3e8',
-            ghostColor: 'rgba(246,195,88,0.26)',
-          });
-          g.restore();
-        }
-        g.restore();
-      }
-
-      // sWords card
-      if (W.wordIdx >= 0 && W.wordFade > 0.01) {
-        const wp = layout.wordPos;
-        const words = [
-          { word: '里面', sub: '藏在屋子或盒子当中的地方', badge: '方位' },
-          { word: '家里', sub: '有亲人守候的温暖港湾', badge: '港湾' },
-          { word: '邻里', sub: '住在同一片乡土的好街坊', badge: '乡情' },
-        ];
-        const item = words[W.wordIdx];
-        if (item) {
-          g.save();
-          g.globalAlpha = W.wordFade;
-          const cw = portrait ? 520 : 620;
-          const ch = portrait ? 250 : 230;
-          ctx.placeWordCard(g, wp, cw, ch);
-          g.fillStyle = 'rgba(24,29,45,0.93)';
-          g.strokeStyle = 'rgba(246,195,88,0.76)';
-          g.lineWidth = 2.5;
-          g.beginPath();
-          if (g.roundRect) g.roundRect(-cw / 2, -ch / 2, cw, ch, 18);
-          else g.rect(-cw / 2, -ch / 2, cw, ch);
-          g.fill(); g.stroke();
-
-          g.fillStyle = '#c84b36';
-          g.fillRect(-cw / 2 + 26, -ch / 2 + 24, 72, 34);
-          g.fillStyle = '#f7f3e8';
-          g.font = '600 20px "Kaiti SC","STKaiti","KaiTi",serif';
-          g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.fillText(item.badge, -cw / 2 + 62, -ch / 2 + 42);
-
-          g.fillStyle = '#f7f3e8';
-          g.font = '600 84px "Kaiti SC","STKaiti","KaiTi",serif';
-          g.fillText(item.word, 0, -4);
-          g.fillStyle = '#f6c358';
-          g.font = '400 28px "Kaiti SC","STKaiti","KaiTi",serif';
-          g.fillText(item.sub, 0, 68);
-          g.restore();
-        }
-      }
-
-      g.restore();
-
-      if (W.veil > 0.01) {
-        camera.resetTransform(g);
-        g.fillStyle = `rgba(18,22,36,${(0.58 * W.veil).toFixed(3)})`;
-        g.fillRect(0, 0, camera.sw, camera.sh);
-      }
+      if (!live) return; const w = ctx.state, g = ctx.ctx, { sw, sh, dpr } = ctx.camera, stage = ctx.writeStage, still = ctx.flags.reduceMotion; w.t = still ? 0 : clock / 1000;
+      if (!w.begun && !stage.entered) Object.assign(w, { z: still ? 3 : 3 + .12 * Math.sin(clock / 2600), board: 0, open: 1 });
+      if (stage.gl) { stage.boardAlpha = 0; const c = ctx.camera.toWorld(stage.gl.cx, stage.gl.cy); Object.assign(ctx.layout.gl, { cx: c.x, cy: c.y, s: stage.gl.s / ctx.camera.cv.k }); if (stage.entered && !w.words) { if (!w.begun) enter(ctx); Object.assign(w, { board: 1, shape: null }); } }
+      const aim = w.hand ? [clamp(w.hand.x / sw, 0, 1) - .5, clamp(w.hand.y / sh, 0, 1) - .75] : [-.5 + .08 * Math.sin(w.t * .3), -.6], m = Math.hypot(...aim) || 1; w.sun = [lerp(w.sun[0], aim[0] / m * .78, .05), lerp(w.sun[1], aim[1] / m * .78, .05)];
+      paint(ctx, B.begin(sw, sh, dpr)); if (B.live) { B.render({ sun: w.sun, depth: w.board > .5 ? 0 : w.z, x: 0, y: 0, lamp: w.lamp }, w.t); g.drawImage(B.canvas, 0, 0, sw, sh); } else B.flat(g, sw, sh);
+      const y0 = w.begun ? .74 : .52, q = g.createLinearGradient(0, sh * y0, 0, sh); q.addColorStop(0, '#1c0d0700'); q.addColorStop(.36, '#1c0d07cc'); q.addColorStop(1, '#1c0d07f4'); g.fillStyle = q; g.fillRect(0, sh * y0, sw, sh * (1 - y0)); const u = g.createLinearGradient(0, 0, 0, sh * .13); u.addColorStop(0, '#1c0d07e8'); u.addColorStop(1, '#1c0d0700'); g.fillStyle = u; g.fillRect(0, 0, sw, sh * .13); paintWord(ctx, g);
     },
     scenes: [
-      {
-        id: 'sOpen',
-        label: '初见',
-        async enter(ctx, tk) {
-          ctx.sound.bell(ctx.sound.NOTE.C5, 0.07);
-          await ctx.caption('初见', '傍晚的村落安安静静，方格水田与厚实泥土轻轻拥着一座白墙小舍。', tk);
-          await ctx.captionDone(tk);
-        },
-      },
-      {
-        id: 'sWindow',
-        label: '推窗',
-        async enter(ctx, tk) {
-          ctx.bg(ctx.camTo('window', 800, tk));
-          ctx.mode('interact');
-          ctx.hint('推开木格小窗');
-          let done = false;
-          const finish = () => { done = true; };
-          ctx.action('推开木格小窗', finish);
-          this.onPointer = (c, ev) => {
-            if (ev.type === 'down') {
-              c.sound.pluck(c.sound.NOTE.E5, 0.1, 1.2);
-              finish();
-            }
-          };
-          await ctx.caption('推窗', '轻轻一点，推开小院的木格花窗，看看屋子里面藏着怎样的温暖。', tk, 120);
-          while (!done) {
-            await ctx.frame(tk);
-            if (ctx.flags.AUTO) done = true;
-          }
-          ctx.action(null);
-          ctx.hint(null);
-          ctx.mode(null);
-          ctx.sound.bell(ctx.sound.NOTE.G5, 0.09);
-          await ctx.tween(900 * ctx.flags.motionScale, t => {
-            ctx.state.winOpen = ease.out(t);
-            ctx.state.warmGlow = lerp(0.08, 1, t);
-          }, tk);
-          ctx.sound.bell(ctx.sound.NOTE.A5, 0.08);
-        },
-      },
-      {
-        id: 'sWarm',
-        label: '暖屋',
-        async enter(ctx, tk) {
-          ctx.bg(ctx.camTo('warm', 800, tk));
-          await ctx.caption('暖屋', '木窗敞开，澄黄灯光从屋里流淌到田埂上，整间屋里暖融融！', tk);
-          await ctx.captionDone(tk);
-        },
-      },
-      {
-        id: 'sGlyph',
-        label: '成字',
-        async enter(ctx, tk) {
-          ctx.bg(ctx.camTo('glyph', 800, tk));
-          await ctx.tween(720 * ctx.flags.motionScale, t => {
-            ctx.state.morphFade = t;
-            ctx.state.veil = t * 0.68;
-            ctx.state.sealAlpha = t;
-          }, tk);
-          await ctx.caption('成字', '上面是耕种的“田”，下面是居住的“土”，安家乡里，也指温暖的“里面”。', tk);
-          await RT.formGlyph(ctx, tk);
-          if (ctx.flags.GLYPH_ONLY) return;
-          await ctx.tween(320 * ctx.flags.motionScale, t => { ctx.state.kaiAlpha = 1 - t; }, tk);
-        },
-      },
+      { id: 'sOpen', label: '千里', async enter(ctx, tk) { const w = enter(ctx, { z: -.55 }); w.chips = fresh(); ctx.sound.wind(4, .05, 400); ctx.bg(go(ctx, tk, 5200, { z: 0 })); await say(ctx, tk, '千里', T.open, 1900); }, async done(ctx) { enter(ctx, { chips: fresh() }); } },
+      { id: 'sIn', label: '往里走', onPointer: hand, async enter(ctx, tk) {
+        enter(ctx, { chips: fresh() }); await say(ctx, tk, '往里走', T.valley, 300); for (const [z, text] of [[1, T.house], [2, T.room], [3, T.hands], [4, T.nut]]) { await inward(ctx, tk, z); await say(ctx, tk, '往里走', text, z === 4 ? 1500 : 300); }
+      }, async done(ctx) { enter(ctx, { z: 4, chips: fresh() }); } },
+      { id: 'sCarve', label: '刻窗', onPointer: hand, async enter(ctx, tk) {
+        const w = enter(ctx, { z: 4, chips: fresh() }); ctx.bg(go(ctx, tk, 3600, { z: 2 })); await say(ctx, tk, '刻窗', T.craft, 900); ctx.bg(go(ctx, tk, 5200, { z: 5 })); await say(ctx, tk, '刻窗', T.blank, 1400); await say(ctx, tk, '刻窗', T.boat, 1200); await ctx.caption('刻窗', T.cut, tk, 200); await ctx.captionDone(tk);
+        await carve(ctx, tk); ctx.sound.pluck(98, .1, 1.6); ctx.bg((async () => { await go(ctx, tk, 2600, { open: 1 }); chord(ctx, [196, 261.63, 329.63, 392]); })()); await say(ctx, tk, '刻窗', T.lit, 2200); w.chips = null;
+      }, async done(ctx) { enter(ctx, { z: 5, open: 1 }); } },
+      { id: 'sHome', label: '家里', onPointer: hand, async enter(ctx, tk) {
+        enter(ctx, { z: 5, open: 1 }); await inward(ctx, tk, 6); await say(ctx, tk, '家里', T.child, 1500); await inward(ctx, tk, 7); await say(ctx, tk, '家里', T.again, 1300); ctx.sound.wind(5, .06, 500); ctx.bg(go(ctx, tk, 8200, { z: 3 })); await say(ctx, tk, '家里', T.out, 3600);
+      }, async done(ctx) { enter(ctx, { z: 3, open: 1 }); } },
+      { id: 'sGlyph', label: '古字', async enter(ctx, tk) {
+        const w = enter(ctx, { z: 3, open: 1 }); await go(ctx, tk, 1100, { board: 1 }); for (const [shape, text] of [['bronze', T.bronze], ['seal', T.seal], ['coat', T.coat], ['now', T.now]]) { if (w.lit > .01) await go(ctx, tk, 600, { lit: 0 }); w.shape = shape; ctx.sound.pluck(shape === 'now' ? 196 : 130.81, .09, 1.4); ctx.bg(go(ctx, tk, 1300, { lit: 1 })); await say(ctx, tk, '古字', text, 1700); } await go(ctx, tk, 700, { lit: 0 });
+      }, async done(ctx) { enter(ctx, { z: 3, open: 1, board: 1 }); } },
       { id: 'sWrite', label: '写字' },
-      {
-        id: 'sWords',
-        label: '词意',
-        async enter(ctx, tk) {
-          ctx.bg(ctx.camTo('words', 700, tk));
-          await ctx.tween(480 * ctx.flags.motionScale, t => {
-            ctx.writeStage.boardAlpha = 1 - t;
-            ctx.writeStage.glyphAlpha = 1 - t;
-            ctx.writeStage.stampProgress = 1 - t;
-            ctx.state.veil = lerp(0.68, 0.3, t);
-          }, tk);
-          const rows = [
-            '里面：藏在屋子或盒子当中的地方。',
-            '家里：有亲人守候的温暖港湾。',
-            '邻里：住在同一片乡土的好街坊。',
-          ];
-          for (let i = 0; i < rows.length; i++) {
-            ctx.state.wordIdx = i;
-            ctx.sound.pluck(RT.PENTA[(i + 2) % RT.PENTA.length], 0.09, 1.2);
-            await ctx.tween(340 * ctx.flags.motionScale, t => { ctx.state.wordFade = t; }, tk);
-            await ctx.caption('词意', rows[i], tk, 220);
-            await ctx.captionDone(tk);
-            await ctx.tween(240 * ctx.flags.motionScale, t => { ctx.state.wordFade = 1 - t; }, tk);
-          }
-          ctx.state.wordIdx = -1;
-        },
-      },
-      {
-        id: 'sFinale',
-        label: '余韵',
-        async enter(ctx, tk) {
-          ctx.bg(ctx.camTo('finale', 850, tk));
-          await ctx.tween(800 * ctx.flags.motionScale, t => {
-            ctx.state.veil = lerp(0.3, 0, t);
-            ctx.state.morphFade = 1 - t;
-          }, tk);
-          ctx.sound.bell(ctx.sound.NOTE.A5, 0.08);
-          ctx.mode('play');
-          ctx.hint('轻点暮色乡野，升起暖暖灯火流萤');
-          this.onPointer = (c, ev) => {
-            if (ev.type !== 'down') return;
-            for (let k = 0; k < 6; k++) {
-              c.state.fireflies.push({
-                x: ev.world.x + (c.rand() - 0.5) * 48,
-                y: ev.world.y + (c.rand() - 0.5) * 28,
-                vx: (c.rand() - 0.5) * 0.04,
-                vy: -0.05 - c.rand() * 0.05,
-                ph: c.rand() * TAU,
-                life: 1,
-              });
-            }
-            c.sound.bell(RT.PENTA[Math.floor(c.rand() * 6) + 2], 0.07);
-          };
-          await ctx.caption('余韵', '无论走到多远的地方，记忆里的家乡和屋里的灯光永远暖洋洋。', tk);
-          await ctx.captionDone(tk);
-        },
-      },
+      { id: 'sWords', label: '词意', async enter(ctx, tk) {
+        const stage = ctx.writeStage, ink = stage.glyphAlpha || 0, w = enter(ctx, { words: true, z: 3, open: 1, board: 1 }); await ctx.tween(900, t => { stage.glyphAlpha = ink * (1 - t); w.board = 1 - t; }, tk);
+        const show = async (word, text, z, ms) => { w.word = word; ctx.bg(ctx.tween(900, t => { w.wordA = t; }, tk)); const move = go(ctx, tk, ms, { z }); ctx.bg(move); await say(ctx, tk, '词意', text, 1500); await move; await ctx.wait(900, tk); await ctx.tween(450, t => { w.wordA = 1 - t; }, tk); w.word = null; };
+        await show('里面', T.wIn, 4, 4200); await show('家里', T.wHome, 6, 5200); await show('千里', T.wFar, 0, 7600);
+      }, async done(ctx) { enter(ctx, { words: true, open: 1 }); } },
+      { id: 'sFinale', label: '还在里面', onPointer: hand, async enter(ctx, tk) {
+        const w = enter(ctx, { words: true, open: 1 }); ctx.writeStage.glyphAlpha = 0; chord(ctx, [130.81, 196, 261.63, 329.63]); ctx.bg(go(ctx, tk, 6400, { z: 2 })); await say(ctx, tk, '还在里面', T.end1, 1800); await say(ctx, tk, '还在里面', T.end2, 1200); ctx.mode('play'); if (ctx.flags.AUTO) return; ctx.hint(T.playHint);
+        ctx.bg((async () => { let speed = 0, at = Math.round(w.z); for (;;) { const dt = await wait(ctx, tk); if (w.hand) { const d = pull(ctx); speed = lerp(speed, d / Math.max(dt, 8), .35); w.z += d; } else { w.z += speed * dt; speed *= Math.exp(-dt / 520); } const k = Math.round(w.z); if (k !== at) { at = k; ctx.sound.pluck(STEP[((k % 8) + 8) % 8], .06, 1.2); } if (w.z > 1000) w.z -= 800; else if (w.z < -1000) w.z += 800; } })());
+      } },
     ],
   };
 }

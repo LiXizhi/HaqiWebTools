@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@85ebf73b7d0f). Edit hanzi/stories/story_di.mjs. -->
+<!-- Built by scripts/hanzi_runtime_build.mjs (runtime@2.0.0, story@36ad084a1ff9). Edit hanzi/stories/story_di.mjs. -->
 <!-- Stroke data: Make Me a Hanzi / Arphic Technology (地).
 Source: https://github.com/skishore/makemeahanzi
 ARPHIC PUBLIC LICENSE
@@ -1159,7 +1159,7 @@ z",[.37037,0,0,.37037,-5.55554,-5.55556]]],seal:[["m 241.51,284.29 c -1.29,-0.56
 .07 -2.33,-0.87 -5.2,-4.76 -4.76,-6.67 0.64,-2.8 19.66,-3.61 30.41,-4.56 -0.07,-4.72 -0.04,-13.22 -0.24,-35.96 -0.19,-21.32 0.08,-24.11 3.06,-30.83 1.42,-3.22 2.56,-3.95 5.47,-1.87\
  3.65,2.61 5.68,35.27 4.94,67.95 15.68,0.25 20.99,-0.55 26,1.81 2.72,1.36 4.78,4.44 3.87,6.65 -1.51,3.67 -14.95,3.47 -29.58,3.9 -1.13,21.38 -1.64,46.79 -2.26,63.81 8.7,0.2 31.95,-0\
 .63 35.24,4.47 1.83,2.83 1.24,3.83 -1.93,5.15 -5,2.09 -58.64,2.8 -67.4,2.33 z",[.37037,0,0,.37037,-5.55556,-5.55556]]]};function w1(z){let o=new Path2D,d=[];for(let[N,L,T]of z){let x=new Path2D;x.addPath(new Path2D(N),new DOMMatrix(L)),T?d.push(x):o.addPath(x)}return{shape:o,holes:d}}function b1(z,o,d,N,L,T,{
-reveal:x=1,blur:k=0,glow:H=T,dx:B=0,dy:h=0}={}){if(!(x<=0)){z.save(),z.translate(d+B,N+h),z.scale(L/100,L/100),z.translate(-50,-50),x<1&&(z.beginPath(),z.rect(-9,-9,118,118*x),z.clip()),
+reveal:x=1,blur:k=0,glow:H=T,dx:B=0,dy:p=0}={}){if(!(x<=0)){z.save(),z.translate(d+B,N+p),z.scale(L/100,L/100),z.translate(-50,-50),x<1&&(z.beginPath(),z.rect(-9,-9,118,118*x),z.clip()),
 k&&(z.shadowColor=H,z.shadowBlur=k),z.fillStyle=T,z.fill(o.shape);for(let R of o.holes)z.fill(R,"evenodd");z.restore()}}var l1=.06532663316582915,U=300,I1=`
 float h1(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
@@ -1239,54 +1239,54 @@ Math.floor(d)},G1=(z,o)=>{let d=Math.floor(z),N=Math.floor(o),L=z-d,T=o-N;return
 let N=0,L=.5;for(let T=0;T<d;T++)N+=L*G1(z,o),[z,o]=[1.6*z-1.2*o+7.3,1.2*z+1.6*o+7.3],L*=.5;return N},O1=z=>z*l1-13/2,c1=z=>(z+13/2)/l1;function U1(){let z=document.createElement("\
 canvas"),o=z.getContext("webgl2",{alpha:!1,antialias:!0,preserveDrawingBuffer:!0}),d=4e4,N=new Float32Array(d),L=new Float32Array(d),T=new Float32Array(d),x=new Float32Array(d),k=new Float32Array(
 d*4);for(let c=0;c<200;c++)for(let l=0;l<200;l++){let t=O1(l),n=O1(c),a=c*200+l;N[a]=.34*(k1(t*.55+20,n*.55+9)-.5)+.1*(k1(t*2.1,n*2.1)-.5)-.018*(t*.6+n);let C=0,s=.55,r=.95;for(let i=0;i<
-4;i++){let p=1-Math.abs(2*G1(t*r+i*9.1+40,n*r+i*4.7+40)-1);C+=s*p*p,s*=.5,r*=2.1}L[a]=C}let H=document.createElement("canvas"),B=document.createElement("canvas");H.width=H.height=1024,
-B.width=B.height=1024;let h=H.getContext("2d"),R=B.getContext("2d"),o1=c=>{c.setTransform(1,0,0,1,0,0),c.globalCompositeOperation="source-over",c.fillStyle="#000",c.fillRect(0,0,1024,
-1024)};o1(h),o1(R);let w={canvas:z,SPAN:13,live:!1,dirtyLand:!0,dirtyInk:!0,dirtyRoad:!0,houses:[],render(){}},t1=()=>{for(let c=0;c<d;c++)x[c]=N[c]+T[c]*(.34+.92*L[c]),k[c*4]=x[c];
+4;i++){let h=1-Math.abs(2*G1(t*r+i*9.1+40,n*r+i*4.7+40)-1);C+=s*h*h,s*=.5,r*=2.1}L[a]=C}let H=document.createElement("canvas"),B=document.createElement("canvas");H.width=H.height=1024,
+B.width=B.height=1024;let p=H.getContext("2d"),R=B.getContext("2d"),o1=c=>{c.setTransform(1,0,0,1,0,0),c.globalCompositeOperation="source-over",c.fillStyle="#000",c.fillRect(0,0,1024,
+1024)};o1(p),o1(R);let w={canvas:z,SPAN:13,live:!1,dirtyLand:!0,dirtyInk:!0,dirtyRoad:!0,houses:[],render(){}},t1=()=>{for(let c=0;c<d;c++)x[c]=N[c]+T[c]*(.34+.92*L[c]),k[c*4]=x[c];
 w.dirtyLand=!0};w.clear=()=>{T.fill(0);for(let c=0;c<d;c++)k[c*4+1]=k[c*4+3]=0,k[c*4+2]=1;t1()},w.raise=(c,l,t,n=.95)=>{let a=c1(c),C=c1(l),s=n*2.2/l1;for(let r=Math.max(0,C-s|0);r<=
-Math.min(199,C+s);r++)for(let i=Math.max(0,a-s|0);i<=Math.min(199,a+s);i++){let p=Math.hypot(i-a,r-C)*l1/n,f=r*200+i;T[f]=Math.min(1.55,T[f]+t*Math.exp(-p*p*1.7)*(1-T[f]/1.7))}t1()},
+Math.min(199,C+s);r++)for(let i=Math.max(0,a-s|0);i<=Math.min(199,a+s);i++){let h=Math.hypot(i-a,r-C)*l1/n,f=r*200+i;T[f]=Math.min(1.55,T[f]+t*Math.exp(-h*h*1.7)*(1-T[f]/1.7))}t1()},
 w.height=(c,l)=>{let t=W(c1(c),0,198.99),n=W(c1(l),0,200-1.01),a=t|0,C=n|0,s=C*200+a,r=t-a,i=n-C;return $($(x[s],x[s+1],r),$(x[s+200],x[s+200+1],r),i)},w.volume=()=>{let c=0;for(let l=0;l<
 d;l++)c+=T[l];return c*l1*l1},w.rain=()=>{let c=new Int32Array(d).fill(-1),l=new Float32Array(d),t=new Uint8Array(d),n=new Int32Array(d),a=[],C=(m,M)=>l[m]<l[M],s=0,r=m=>{let M=a.length;
 for(a.push(m);M;){let g=M-1>>1;if(!C(m,a[g]))break;a[M]=a[g],M=g}a[M]=m},i=()=>{let m=a[0],M=a.pop();if(a.length){let g=0;for(;;){let E=2*g+1;if(E>=a.length||(E+1<a.length&&C(a[E+1],
 a[E])&&E++,!C(a[E],M)))break;a[g]=a[E],g=E}a[g]=M}return m};for(let m=0;m<200;m++)for(let M=0;M<200;M++)if(!M||!m||M===199||m===199){let g=m*200+M;l[g]=x[g],t[g]=1,r(g)}for(;a.length;){
 let m=i(),M=m%200,g=m/200|0;n[s++]=m;for(let E=-1;E<=1;E++)for(let O=-1;O<=1;O++){let G=M+O,q=g+E,e1=q*200+G;!O&&!E||G<0||q<0||G>=200||q>=200||t[e1]||(t[e1]=1,c[e1]=m,l[e1]=Math.max(
-x[e1],l[m]+1e-5*(1+u1(G,q))),r(e1))}}let p=new Float32Array(d).fill(1),f=new Float32Array(d),u=new Float32Array(d),b=new Float32Array(d).fill(1),A=1;for(let m=s-1;m>=0;m--){let M=n[m],
-g=c[M];g<0||(p[g]+=p[M],p[M]>40&&(f[g]=Math.max(f[g],f[M]+1)),A=Math.max(A,f[g]))}for(let m=0;m<d;m++){let M=l[m]-x[m];M>.03&&(u[m]=Math.max(u[m],Math.min(1,.5+M*9)),b[m]=Math.min(
-b[m],f[m]/A+.1));let g=(Math.log(p[m])-4.9)/4.6;if(g<=0)continue;let E=.62+1.25*W(g)**1.5,O=Math.ceil(E*2),G=m%200,q=m/200|0,e1=f[m]/A;for(let m1=-O;m1<=O;m1++)for(let z1=-O;z1<=O;z1++){
+x[e1],l[m]+1e-5*(1+u1(G,q))),r(e1))}}let h=new Float32Array(d).fill(1),f=new Float32Array(d),u=new Float32Array(d),b=new Float32Array(d).fill(1),A=1;for(let m=s-1;m>=0;m--){let M=n[m],
+g=c[M];g<0||(h[g]+=h[M],h[M]>40&&(f[g]=Math.max(f[g],f[M]+1)),A=Math.max(A,f[g]))}for(let m=0;m<d;m++){let M=l[m]-x[m];M>.03&&(u[m]=Math.max(u[m],Math.min(1,.5+M*9)),b[m]=Math.min(
+b[m],f[m]/A+.1));let g=(Math.log(h[m])-4.9)/4.6;if(g<=0)continue;let E=.62+1.25*W(g)**1.5,O=Math.ceil(E*2),G=m%200,q=m/200|0,e1=f[m]/A;for(let m1=-O;m1<=O;m1++)for(let z1=-O;z1<=O;z1++){
 let L1=G+z1,T1=q+m1;if(L1<0||T1<0||L1>=200||T1>=200)continue;let x1=T1*200+L1,E1=Math.exp(-(z1*z1+m1*m1)/(E*E)*.72);E1>.1&&E1>u[x1]&&(u[x1]=E1,b[x1]=e1)}}let S=u.slice(),F=new Float32Array(
 d);for(let m=0;m<6;m++){for(let M=0;M<200;M++)for(let g=0;g<200;g++){let E=0,O=0;for(let G=-3;G<=3;G++){let q=m%2?M+G:g+G;q<0||q>=200||(E+=m%2?S[q*200+g]:S[M*200+q],O++)}F[M*200+g]=
 E/O}[S,F]=[F,S]}for(let m=0;m<d;m++)k[m*4+1]=u[m],k[m*4+2]=b[m],k[m*4+3]=Math.min(1,S[m]*2.1);w.dirtyLand=!0},w.wet=(c,l)=>{let t=W(Math.round(c1(l)),0,199)*200+W(Math.round(c1(c)),
 0,199);return k[t*4+1]},w.damp=(c,l)=>{let t=W(Math.round(c1(l)),0,199)*200+W(Math.round(c1(c)),0,199);return k[t*4+3]},w.homestead=(c,l)=>{let t=[c,l],n=1e9;for(let a=-8;a<=8;a++)
-for(let C=-8;C<=8;C++){let s=c+C*.13,r=l+a*.13,i=w.height(s,r),p=Math.max(0,i-.35)*5+Math.hypot(C,a)*.035-Math.min(.5,w.damp(s,r))*1.6;for(let[f,u]of[[.32,0],[-.32,0],[0,.32],[0,-.32],
-[0,0]])p+=Math.abs(w.height(s+f,r+u)-i)*5+(w.wet(s+f*.6,r+u*.6)>.35?1.2:0);p<n&&(n=p,t=[s,r])}return t},w.glyph=c=>{o1(h),c&&(h.save(),h.scale(10.24,10.24),h.translate(50,50),h.scale(
-.86,.86),h.translate(-50,-50),c(h),h.restore()),w.dirtyInk=!0},w.roads=(c,l)=>{o1(R);let t=1024/13;R.translate(512,512),R.scale(t,t),R.globalCompositeOperation="lighter";for(let n of l){
+for(let C=-8;C<=8;C++){let s=c+C*.13,r=l+a*.13,i=w.height(s,r),h=Math.max(0,i-.35)*5+Math.hypot(C,a)*.035-Math.min(.5,w.damp(s,r))*1.6;for(let[f,u]of[[.32,0],[-.32,0],[0,.32],[0,-.32],
+[0,0]])h+=Math.abs(w.height(s+f,r+u)-i)*5+(w.wet(s+f*.6,r+u*.6)>.35?1.2:0);h<n&&(n=h,t=[s,r])}return t},w.glyph=c=>{o1(p),c&&(p.save(),p.scale(10.24,10.24),p.translate(50,50),p.scale(
+.86,.86),p.translate(-50,-50),c(p),p.restore()),w.dirtyInk=!0},w.roads=(c,l)=>{o1(R);let t=1024/13;R.translate(512,512),R.scale(t,t),R.globalCompositeOperation="lighter";for(let n of l){
 let a=R.createRadialGradient(n.x,n.z,0,n.x,n.z,1.05);a.addColorStop(0,`rgba(0,0,255,${n.lit})`),a.addColorStop(.35,`rgba(0,0,255,${n.lit*.42})`),a.addColorStop(1,"rgba(0,0,255,0)"),
 R.fillStyle=a,R.fillRect(n.x-1.1,n.z-1.1,2.2,2.2)}R.lineCap=R.lineJoin="round",R.strokeStyle="#f00";for(let n of c)n.length<2||(R.lineWidth=.055,R.beginPath(),n.forEach(([a,C],s)=>s?
 R.lineTo(a,C):R.moveTo(a,C)),R.stroke());w.dirtyRoad=!0};let v=(c,l)=>{let t=c.f,n=Math.cos(l.pitch),a=Math.sin(l.pitch);return{F:t,c:n,s:a,cy:Math.cos(l.yaw),sy:Math.sin(l.yaw),mid:c.
-sh*c.mid}};w.project=(c,l,t,n,a)=>{let C=v(c,l),s=t-l.tx,r=a-l.tz,i=s*C.cy-r*C.sy,p=s*C.sy+r*C.cy,f=n*C.c-p*C.s,u=l.dist-(n*C.s+p*C.c);return[c.sw/2+i*C.F/u,C.mid-f*C.F/u,C.F/u]},w.
-pick=(c,l,t,n)=>{let a=v(c,l),C=(t-c.sw/2)/a.F,s=(a.mid-n)/a.F,r=l.dist*a.s,i=l.dist*a.c,p=s*a.c-a.s,f=-s*a.s-a.c,u=[0,0];for(let b=l.dist*.45;b<l.dist*2.4;b+=.05){let A=C*b,S=i+f*
-b,F=r+p*b,m=A*a.cy+S*a.sy+l.tx,M=-A*a.sy+S*a.cy+l.tz;if(u=[m,M],F<=w.height(m,M)*l.uRelief)break}return u};let I=document.createElement("canvas");I.width=I.height=200;let Y=I.getContext(
+sh*c.mid}};w.project=(c,l,t,n,a)=>{let C=v(c,l),s=t-l.tx,r=a-l.tz,i=s*C.cy-r*C.sy,h=s*C.sy+r*C.cy,f=n*C.c-h*C.s,u=l.dist-(n*C.s+h*C.c);return[c.sw/2+i*C.F/u,C.mid-f*C.F/u,C.F/u]},w.
+pick=(c,l,t,n)=>{let a=v(c,l),C=(t-c.sw/2)/a.F,s=(a.mid-n)/a.F,r=l.dist*a.s,i=l.dist*a.c,h=s*a.c-a.s,f=-s*a.s-a.c,u=[0,0];for(let b=l.dist*.45;b<l.dist*2.4;b+=.05){let A=C*b,S=i+f*
+b,F=r+h*b,m=A*a.cy+S*a.sy+l.tx,M=-A*a.sy+S*a.cy+l.tz;if(u=[m,M],F<=w.height(m,M)*l.uRelief)break}return u};let I=document.createElement("canvas");I.width=I.height=200;let Y=I.getContext(
 "2d"),J="";if(w.flat=(c,l,t,n)=>{let a=[w.stamp,t.uFlow.toFixed(2),t.uRelief.toFixed(2),t.uGreen.toFixed(1),t.uDusk.toFixed(1),t.uMap.toFixed(1)].join();if(w.dirtyLand||J!==a){w.dirtyLand=
-!1,J=a;let r=Y.createImageData(200,200);if(!r)return;for(let i=0;i<200;i++)for(let p=0;p<200;p++){let f=i*200+p,u=f*4,b=(x[f+(p<199?1:0)]-x[f])/l1*t.uRelief,A=(x[f+(i<199?200:0)]-x[f])/
+!1,J=a;let r=Y.createImageData(200,200);if(!r)return;for(let i=0;i<200;i++)for(let h=0;h<200;h++){let f=i*200+h,u=f*4,b=(x[f+(h<199?1:0)]-x[f])/l1*t.uRelief,A=(x[f+(i<199?200:0)]-x[f])/
 l1*t.uRelief,S=W(.72+(b*.55+A*.45)*.55,.25,1.3)*(1-.5*t.uDusk),F=k[u+1]>.45&&k[u+2]<t.uFlow*1.06,m=t.uGreen*W(k[u+3]*2)*(x[f]<.7?1:.2),M=F?[112,150,158]:[$(186,104,m)*S,$(126,124,m)*
 S,$(74,62,m)*S];r.data[u]=M[0],r.data[u+1]=M[1],r.data[u+2]=M[2],r.data[u+3]=255}Y.putImageData(r,0,0)}let C=l.f/t.dist,s=13*C;if(c.fillStyle="#d9c4a0",c.fillRect(0,0,l.sw,l.sh),c.
 imageSmoothingEnabled=!0,c.drawImage(I,l.sw/2-s/2-t.tx*C,l.sh*l.mid-s/2-t.tz*C,s,s),t.uForm>.01){let r=t.glyph*C;c.save(),c.globalAlpha=t.uForm,c.translate(l.sw/2-t.tx*C,l.sh*l.mid-
 t.tz*C),c.scale(r/100*.86,r/100*.86),c.translate(-50,-50),n?.(c,"#4a2a18"),c.restore()}if(t.uMud>.01){c.save(),c.globalAlpha=W(t.uMud*1.2),c.fillStyle="#4a3020",c.fillRect(0,0,l.sw,
-l.sh),c.strokeStyle="#d9c4a0",c.lineWidth=3;for(let r=0;r<5;r++){c.beginPath();for(let i=0;i<60;i++){let p=i*.11+r*1.257+t.turn,f=i*l.sh*.009;c.lineTo(l.sw/2+Math.cos(p)*f,l.sh/2+Math.
-sin(p)*f)}c.globalAlpha=t.uMud*.3,c.stroke()}c.restore()}},w.clear(),!o)return w;let X=(c,l)=>{let t=o.createProgram();for(let[a,C]of[[o.VERTEX_SHADER,c],[o.FRAGMENT_SHADER,l]]){let s=o.
+l.sh),c.strokeStyle="#d9c4a0",c.lineWidth=3;for(let r=0;r<5;r++){c.beginPath();for(let i=0;i<60;i++){let h=i*.11+r*1.257+t.turn,f=i*l.sh*.009;c.lineTo(l.sw/2+Math.cos(h)*f,l.sh/2+Math.
+sin(h)*f)}c.globalAlpha=t.uMud*.3,c.stroke()}c.restore()}},w.clear(),!o)return w;let X=(c,l)=>{let t=o.createProgram();for(let[a,C]of[[o.VERTEX_SHADER,c],[o.FRAGMENT_SHADER,l]]){let s=o.
 createShader(a);if(o.shaderSource(s,C),o.compileShader(s),!o.getShaderParameter(s,o.COMPILE_STATUS))return console.warn("地形改用平面画面",o.getShaderInfoLog(s)),null;o.attachShader(
 t,s)}if(o.linkProgram(t),!o.getProgramParameter(t,o.LINK_STATUS))return console.warn("地形改用平面画面",o.getProgramInfoLog(t)),null;let n={};for(let a=0;a<o.getProgramParameter(
 t,o.ACTIVE_UNIFORMS);a++){let{name:C}=o.getActiveUniform(t,a);n[C]=o.getUniformLocation(t,C)}return{p:t,at:n}},D=X(e2,c2),_=X(o2,l2),a1=X(t2,a2);if(!D||!_||!a1)return w;let j=(c,l,t)=>{
 let n=o.createVertexArray(),a=o.createBuffer();o.bindVertexArray(n),o.bindBuffer(o.ARRAY_BUFFER,a);for(let[C,s,r]of l){let i=o.getAttribLocation(c.p,C);o.enableVertexAttribArray(i),
 o.vertexAttribPointer(i,s,o.FLOAT,!1,t*4,r*4)}return{v:n,b:a}},i1=j(D,[["a",2,0]],2),n1=new Float32Array((U+1)**2*2),P=new Uint32Array(U*U*6);for(let c=0,l=0;c<=U;c++)for(let t=0;t<=
 U;t++)n1[l++]=(t/U-.5)*13,n1[l++]=(c/U-.5)*13;for(let c=0,l=0;c<U;c++)for(let t=0;t<U;t++){let n=c*(U+1)+t;P.set([n,n+1,n+U+1,n+1,n+U+2,n+U+1],l),l+=6}o.bufferData(o.ARRAY_BUFFER,n1,
-o.STATIC_DRAW),o.bindBuffer(o.ELEMENT_ARRAY_BUFFER,o.createBuffer()),o.bufferData(o.ELEMENT_ARRAY_BUFFER,P,o.STATIC_DRAW);let h1=j(_,[["a",2,0]],2);o.bufferData(o.ARRAY_BUFFER,new Float32Array(
+o.STATIC_DRAW),o.bindBuffer(o.ELEMENT_ARRAY_BUFFER,o.createBuffer()),o.bufferData(o.ELEMENT_ARRAY_BUFFER,P,o.STATIC_DRAW);let p1=j(_,[["a",2,0]],2);o.bufferData(o.ARRAY_BUFFER,new Float32Array(
 [-1,-1,3,-1,-1,3]),o.STATIC_DRAW);let C1=j(a1,[["a",3,0],["n",3,3],["r",1,6]],7),v1=[0,1,2].map(c=>{let l=o.createTexture();o.activeTexture(o.TEXTURE0+c),o.bindTexture(o.TEXTURE_2D,
 l);for(let[t,n]of[[o.TEXTURE_WRAP_S,o.CLAMP_TO_EDGE],[o.TEXTURE_WRAP_T,o.CLAMP_TO_EDGE],[o.TEXTURE_MIN_FILTER,c===1?o.LINEAR_MIPMAP_LINEAR:o.LINEAR],[o.TEXTURE_MAG_FILTER,o.LINEAR]])
-o.texParameteri(o.TEXTURE_2D,t,n);return l}),A1=(c,l,t,n,a,C,s)=>{let r=Math.cos(C),i=Math.sin(C),p=(m,M,g)=>[l+(m*r-g*i)*a,t+M*a,n+(m*i+g*r)*a],f=(m,M,g)=>{let E=[M[0]*r-M[2]*i,M[1],
-M[0]*i+M[2]*r];for(let O=1;O<m.length-1;O++)for(let G of[m[0],m[O],m[O+1]])c.push(...p(...G),...E,g)},u=.62,b=.38,A=.5*s,S=A+.34,F=.1;f([[-u,-.3,b],[u,-.3,b],[u,A,b],[-u,A,b]],[0,0,
+o.texParameteri(o.TEXTURE_2D,t,n);return l}),A1=(c,l,t,n,a,C,s)=>{let r=Math.cos(C),i=Math.sin(C),h=(m,M,g)=>[l+(m*r-g*i)*a,t+M*a,n+(m*i+g*r)*a],f=(m,M,g)=>{let E=[M[0]*r-M[2]*i,M[1],
+M[0]*i+M[2]*r];for(let O=1;O<m.length-1;O++)for(let G of[m[0],m[O],m[O+1]])c.push(...h(...G),...E,g)},u=.62,b=.38,A=.5*s,S=A+.34,F=.1;f([[-u,-.3,b],[u,-.3,b],[u,A,b],[-u,A,b]],[0,0,
 1],0),f([[-u,-.3,-b],[u,-.3,-b],[u,A,-b],[-u,A,-b]],[0,0,-1],0);for(let m of[-1,1])f([[m*u,-.3,-b],[m*u,-.3,b],[m*u,A,b],[m*u,S,0],[m*u,A,-b]],[m,0,0],0),f([[-u-F,A-.07,m*(b+F)],[u+
 F,A-.07,m*(b+F)],[u+F,S+.04,0],[-u-F,S+.04,0]],[0,.75,m*.66],1)};z.addEventListener("webglcontextlost",c=>{c.preventDefault(),w.live=!1}),w.live=!0,o.enable(o.DEPTH_TEST),o.blendFunc(
-o.ONE,o.ONE_MINUS_SRC_ALPHA);let p1="",Q=1,s1=0,K=0,d1=4,M1=0,S1=globalThis.location?.search.includes("quality=high"),e=()=>{let c=performance.now(),l=c-M1;M1=c,!(S1||l>2500)&&(s1=
+o.ONE,o.ONE_MINUS_SRC_ALPHA);let h1="",Q=1,s1=0,K=0,d1=4,M1=0,S1=globalThis.location?.search.includes("quality=high"),e=()=>{let c=performance.now(),l=c-M1;M1=c,!(S1||l>2500)&&(s1=
 l>40?s1+Math.min(10,l/25):Math.max(0,s1-.4),K=l<22?K+1:0,K>150&&Q<1&&d1>0&&(K=0,d1--,Q=Math.min(1,Q/.72)),s1>28&&(s1=K=0,Q>.4&&l<400?Q*=.72:l>110&&(w.live=!1)))};return w.render=(c,l,t,n)=>{
 if(e(),!w.live)return;let a=Math.min(n,2,2e3/Math.max(c.sw,c.sh))*Q,C=Math.max(2,Math.round(c.sw*a)),s=Math.max(2,Math.round(c.sh*a));(z.width!==C||z.height!==s)&&(z.width=C,z.height=
 s),o.viewport(0,0,C,s),o.clearColor(.9,.83,.7,1),o.clear(o.COLOR_BUFFER_BIT|o.DEPTH_BUFFER_BIT),w.dirtyLand&&(w.dirtyLand=!1,o.activeTexture(o.TEXTURE0),o.texImage2D(o.TEXTURE_2D,0,
@@ -1296,10 +1296,10 @@ i.uAt,l.tx,0,l.tz),o.uniform4f(i.uLens,c.f*2/c.sw,c.f*2/c.sh,1-2*c.mid,0)};if(l.
 "uMap","uSun"])o.uniform1f(D.at[i],l[i]);if(o.uniform1i(D.at.uLand,0),o.uniform1i(D.at.uInk,1),o.uniform1i(D.at.uRoad,2),o.uniform1f(D.at.uGlyph,l.glyph),o.uniform1f(D.at.uTime,t),
 o.uniform1f(D.at.uTilt,Math.sin(l.pitch)),o.uniform4f(D.at.uTouch,...l.touch||[0,0],l.touch?1:0,l.ring||.5),o.bindVertexArray(i1.v),o.drawElements(o.TRIANGLES,P.length,o.UNSIGNED_INT,
 0),l.houses.length&&l.uHouse>.01){let i=[l.houses.length,l.houses[0].x.toFixed(3),l.uHouse.toFixed(3),l.uRelief.toFixed(3),w.stamp].join();if(o.bindVertexArray(C1.v),o.bindBuffer(o.
-ARRAY_BUFFER,C1.b),p1!==i){p1=i;let p=[];for(let f of l.houses)A1(p,f.x,w.height(f.x,f.z)*l.uRelief,f.z,f.s*l.uHouse,f.a,f.tall);C1.n=p.length/7,o.bufferData(o.ARRAY_BUFFER,new Float32Array(
-p),o.DYNAMIC_DRAW)}o.useProgram(a1.p),r(a1.at),o.uniform1f(a1.at.uDusk,l.uDusk),o.drawArrays(o.TRIANGLES,0,C1.n)}}(l.uMud>.002||l.uLight>.002&&l.uLight<.998)&&(o.useProgram(_.p),o.
+ARRAY_BUFFER,C1.b),h1!==i){h1=i;let h=[];for(let f of l.houses)A1(h,f.x,w.height(f.x,f.z)*l.uRelief,f.z,f.s*l.uHouse,f.a,f.tall);C1.n=h.length/7,o.bufferData(o.ARRAY_BUFFER,new Float32Array(
+h),o.DYNAMIC_DRAW)}o.useProgram(a1.p),r(a1.at),o.uniform1f(a1.at.uDusk,l.uDusk),o.drawArrays(o.TRIANGLES,0,C1.n)}}(l.uMud>.002||l.uLight>.002&&l.uLight<.998)&&(o.useProgram(_.p),o.
 uniform2f(_.at.uRes,C,s),o.uniform1f(_.at.uTime,t),o.uniform1f(_.at.uMud,l.uMud),o.uniform1f(_.at.uTurn,l.turn),o.uniform1f(_.at.uLight,l.uLight),o.disable(o.DEPTH_TEST),o.enable(o.
-BLEND),o.bindVertexArray(h1.v),o.drawArrays(o.TRIANGLES,0,3),o.disable(o.BLEND),o.enable(o.DEPTH_TEST))},w}var y={open1:"最早的时候，没有天，也没有地。清的浊的，全都搅在一起。",open2:"《说文解字》说：“轻清阳为天，重浊阴为地。”",still:"要\
+BLEND),o.bindVertexArray(p1.v),o.drawArrays(o.TRIANGLES,0,3),o.disable(o.BLEND),o.enable(o.DEPTH_TEST))},w}var y={open1:"最早的时候，没有天，也没有地。清的浊的，全都搅在一起。",open2:"《说文解字》说：“轻清阳为天，重浊阴为地。”",still:"要\
 分开它们，不用使劲。只要停下来，等一等。",apart:"轻的飞走了，成了天。重的留下来，成了地。",low:"地低低的，什么也没有。它不会飞，就想长高一点。",
 high:"《中庸》说，地“载华岳而不重”。背着大山，它不觉得重。",dry:"山有了，可是谁也没来。地还缺一场雨。",river:"水自己找到了路。《中庸》说，地“振河海而不泄”\
 ，江河湖海，它都接得住。",come:"有水的地方，长出了草。后来，人也来了，一家一家，离得很远。",road:"鲁迅说：“其实地上本没有路，走的人多了，也便成了路。”",
@@ -1339,56 +1339,56 @@ serif',f1=[146.83,174.61,196,220,261.63,293.66,349.23,392],N1={pitch:.8,yaw:0,di
 uRain:0,glyph:4,shape:null,words:!1,touch:null},V={pitch:1.5,dist:9.4},y1={uFlow:1,uGreen:1,uHouse:1},W1=z=>z?[[-1.1,-3.1],[1.2,-1.9],[-1.4,-.6]]:[[-3.1,-1.7],[-.5,-2.5],[2.5,-1.5]],
 s2=z=>z?[[-1.1,2.5],[1.05,1.4],[-.5,-.7],[1.1,-2.4]]:[[-3.1,1.2],[-1,.2],[1.2,1.3],[3.3,.6]],r1=(z,o=0,d=1)=>Math.max(o,Math.min(d,z)),Z=(z,o,d)=>z+(o-z)*d,g1=z=>{let o=r1(z);return o*
 o*(3-2*o)},D1=z=>()=>{z=z+1831565813|0;let o=Math.imul(z^z>>>15,1|z);return o=o+Math.imul(o^o>>>7,61|o)^o,((o^o>>>14)>>>0)/4294967296};function Z1(z,o){let{drawMmahGlyph:d,prepareMedians:N}=z,
-L=o.strokes||[],T=L.length>0,x=T?L.map(e=>new Path2D(e)):[],k=T?N(o.medians).denseMmah:[],H=T?{soil:w1(P1.oracle),hill:w1(F1.bronze),seal:w1(F1.seal)}:{},B=D1(210),h=null,R=null,o1=()=>({
+L=o.strokes||[],T=L.length>0,x=T?L.map(e=>new Path2D(e)):[],k=T?N(o.medians).denseMmah:[],H=T?{soil:w1(P1.oracle),hill:w1(F1.bronze),seal:w1(F1.seal)}:{},B=D1(210),p=null,R=null,o1=()=>({
 ...N1,turn:0,begun:!1,hand:null,hold:!1,spun:0,tapped:null,word:null,wordA:0,houses:[],homes:[],roads:[],uMud:0}),w=e=>{let{sw:c,sh:l}=e.camera,t=e.portrait;return{sw:c,sh:l,f:Math.
-min(l*1.5,c*(t?1.72:1.5)),mid:t?.43:.44}},t1=(e,c)=>h.pick(w(e),e.state,c.x,c.y),v=(e,c,l,t,n=g1)=>{let a=e.state,C={};for(let s in t)C[s]=a[s];return e.tween(e.flags.reduceMotion?
+min(l*1.5,c*(t?1.72:1.5)),mid:t?.43:.44}},t1=(e,c)=>p.pick(w(e),e.state,c.x,c.y),v=(e,c,l,t,n=g1)=>{let a=e.state,C={};for(let s in t)C[s]=a[s];return e.tween(e.flags.reduceMotion?
 Math.min(l,600):l,s=>{for(let r in t)a[r]=Z(C[r],t[r],s)},c,n)},I=async(e,c,l,t,n=600)=>{await e.caption(l,t,c,n),await e.captionDone(c)},Y=(e,c,l,t)=>{e.flags.AUTO||(e.mode("inter\
 act"),e.hint(c),e.action(l,t))},J=e=>{e.action(null),e.hint(null),e.mode(null),Object.assign(e.state,{hand:null,hold:!1,touch:null})},X=(e,c,l=.045)=>{for(let t of c)e.sound.bell(t,
 l)},D=async(e,c)=>(await e.frame(c)??50)*(e.flags.FAST<1?6:1),_=(e,c)=>{let l=e.state,t=c.screen;if(c.type==="down"&&t)l.hand={x:t.x,y:t.y},l.hold=!0,l.tapped=t1(e,t);else if(c.type===
 "move"&&t&&l.hand){let{sw:n,sh:a}=e.camera,C=Math.atan2(l.hand.y-a/2,l.hand.x-n/2),s=Math.atan2(t.y-a/2,t.x-n/2);l.spun+=Math.atan2(Math.sin(s-C),Math.cos(s-C)),l.hand={x:t.x,y:t.y}}else
 (c.type==="up"||c.type==="cancel")&&(l.hand=null,l.hold=!1)},a1=(e,[c,l])=>{let t=e.state,n=D1(Math.round(c*97+l*31)),a=[];for(let C=0;C<90&&a.length<11;C++){let s=n()*n2,r=.06+n()*
-.52,i=c+Math.cos(s)*r,p=l+Math.sin(s)*r*.8;h.wet(i,p)>.2||a.some(f=>Math.hypot(f.x-i,f.z-p)<.17)||a.push({x:i,z:p,s:.105+n()*.035,a:(n()-.5)*.5+(n()>.7?1.57:0),tall:n()>.75?1.7:1})}
-t.houses.push(...a),t.homes.push({x:c,z:l,lit:0})},j=e=>h.roads(e.roads,e.homes),i1=e=>{let c=e.state;c.houses=[],c.homes=[];for(let[l,t]of s2(e.portrait))a1(e,h.homestead(l,t));h.
-stamp=(h.stamp||0)+1,j(c)},n1=(e,c)=>{let l=e.state;if(c>0&&h.volume()<3){for(let[t,n]of W1(e.portrait))for(let a=0;a<14;a++)h.raise(t+(B()-.5)*(e.portrait?1.4:2.4),n+(B()-.5)*.8,.24);
-h.stamp=(h.stamp||0)+1}if(c>1&&h.rained!==h.stamp&&(h.rain(),h.rained=h.stamp),c>2&&!l.homes.length&&i1(e),c>3){if(!l.roads.length)for(let t=1;t<l.homes.length;t++)l.roads.push(h1(
-l.homes[t-1],l.homes[t]));for(let t of l.homes)t.lit=1;j(l)}},P=(e,c,l={})=>{let t=e.state;return t.begun||(t.begun=!0,h.clear(),h.stamp=(h.stamp||0)+1,Object.assign(t,{homes:[],houses:[],
-roads:[]})),Object.assign(t,N1,{begun:!0,hand:null,hold:!1,word:null,wordA:0},l),n1(e,c),t},h1=(e,c)=>{let t=Array.from({length:35},(n,a)=>{let C=a/34,s=Math.sin(C*Math.PI)*.25;return[
-Z(e.x,c.x,C)+Math.sin(C*9+e.x)*.05,Z(e.z,c.z,C)+s]});for(let n=0;n<60;n++)for(let a=1;a<34;a++){let[C,s]=t[a],r=.06,i=h.height(C+r,s)-h.height(C-r,s),p=h.height(C,s+r)-h.height(C,s-
-r);t[a]=[Z(C-i*.22,(t[a-1][0]+t[a+1][0])/2,.5),Z(s-p*.22,(t[a-1][1]+t[a+1][1])/2,.5)]}return t},C1={soil:(e,c="#fff")=>b1(e,H.soil,50,50,100,c),hill:(e,c="#fff")=>b1(e,H.hill,50,50,
+.52,i=c+Math.cos(s)*r,h=l+Math.sin(s)*r*.8;p.wet(i,h)>.2||a.some(f=>Math.hypot(f.x-i,f.z-h)<.17)||a.push({x:i,z:h,s:.105+n()*.035,a:(n()-.5)*.5+(n()>.7?1.57:0),tall:n()>.75?1.7:1})}
+t.houses.push(...a),t.homes.push({x:c,z:l,lit:0})},j=e=>p.roads(e.roads,e.homes),i1=e=>{let c=e.state;c.houses=[],c.homes=[];for(let[l,t]of s2(e.portrait))a1(e,p.homestead(l,t));p.
+stamp=(p.stamp||0)+1,j(c)},n1=(e,c)=>{let l=e.state;if(c>0&&p.volume()<3){for(let[t,n]of W1(e.portrait))for(let a=0;a<14;a++)p.raise(t+(B()-.5)*(e.portrait?1.4:2.4),n+(B()-.5)*.8,.24);
+p.stamp=(p.stamp||0)+1}if(c>1&&p.rained!==p.stamp&&(p.rain(),p.rained=p.stamp),c>2&&!l.homes.length&&i1(e),c>3){if(!l.roads.length)for(let t=1;t<l.homes.length;t++)l.roads.push(p1(
+l.homes[t-1],l.homes[t]));for(let t of l.homes)t.lit=1;j(l)}},P=(e,c,l={})=>{let t=e.state;return t.begun||(t.begun=!0,p.clear(),p.stamp=(p.stamp||0)+1,Object.assign(t,{homes:[],houses:[],
+roads:[]})),Object.assign(t,N1,{begun:!0,hand:null,hold:!1,word:null,wordA:0},l),n1(e,c),t},p1=(e,c)=>{let t=Array.from({length:35},(n,a)=>{let C=a/34,s=Math.sin(C*Math.PI)*.25;return[
+Z(e.x,c.x,C)+Math.sin(C*9+e.x)*.05,Z(e.z,c.z,C)+s]});for(let n=0;n<60;n++)for(let a=1;a<34;a++){let[C,s]=t[a],r=.06,i=p.height(C+r,s)-p.height(C-r,s),h=p.height(C,s+r)-p.height(C,s-
+r);t[a]=[Z(C-i*.22,(t[a-1][0]+t[a+1][0])/2,.5),Z(s-h*.22,(t[a-1][1]+t[a+1][1])/2,.5)]}return t},C1={soil:(e,c="#fff")=>b1(e,H.soil,50,50,100,c),hill:(e,c="#fff")=>b1(e,H.hill,50,50,
 100,c),seal:(e,c="#fff")=>b1(e,H.seal,50,50,100,c),now:(e,c="#fff")=>d(e,x,k,L.map(()=>1),{ghostAlpha:0,inkColor:c,ghostColor:c})},v1=async(e,c,l,t=2400)=>{let n=e.state;n.uForm>.01&&
 await v(e,c,900,{uForm:0}),n.shape=l,e.sound.wind(2,.05,220),e.sound.pluck(f1[0]/2,.1,1.6),await v(e,c,t,{uForm:1})},A1=async(e,c)=>{let l=e.state,n=e.flags.AUTO,a=0,C=0,s=0;for(l.
 spun=0,Y(e,y.stirHint,y.stirOne,()=>{n=!0,e.action(null)});a<9;){let r=await D(e,c);n?C=Z(C,.0042,.04):(C=Z(C,l.spun/r,.12),l.spun=0),l.turn+=C*r,a+=Math.abs(C)*r,a>s+1.4&&(s=a,e.sound.
-wind(.9,.06,180+a*14))}J(e),e.bg(e.tween(2600,r=>{l.turn+=C*26*(1-r)},c,r=>r))},p1=async(e,c)=>{let l=e.state,t=e.flags.AUTO,n=t,a=0,C="",s=0;for(l.spun=0,Y(e,y.waitHint,y.waitOne,
+wind(.9,.06,180+a*14))}J(e),e.bg(e.tween(2600,r=>{l.turn+=C*26*(1-r)},c,r=>r))},h1=async(e,c)=>{let l=e.state,t=e.flags.AUTO,n=t,a=0,C="",s=0;for(l.spun=0,Y(e,y.waitHint,y.waitOne,
 ()=>{n=!0,e.action(null)});a<1;){let r=await D(e,c);l.hold&&!n?(a=Math.max(0,a-r/1500),l.turn+=l.spun,l.spun=0,C!==y.againHint&&e.hint(C=y.againHint)):(a=Math.min(1,a+r/(t?5200:4600)),
 C===y.againHint&&e.hint(C=y.waitHint));let i=g1(a);l.uMud=1-g1(a*1.08),l.uLight=r1(a*1.1),l.dist=Z(8.2,9.2,i),l.uRelief=Z(.3,1,i),a>s+.2&&(s+=.2,e.sound.bell(f1[2+Math.round(s*5)],
-.035))}J(e),Object.assign(l,{uMud:0,uLight:1})},Q=async(e,c)=>{let l=e.state,t=e.flags.AUTO,n=11,a=W1(e.portrait),C=t?3:0,s=0,r=0,i=0;for(Y(e,y.raiseHint,y.raiseOne,()=>{C++});h.volume()<
+.035))}J(e),Object.assign(l,{uMud:0,uLight:1})},Q=async(e,c)=>{let l=e.state,t=e.flags.AUTO,n=11,a=W1(e.portrait),C=t?3:0,s=0,r=0,i=0;for(Y(e,y.raiseHint,y.raiseOne,()=>{C++});p.volume()<
 n&&!(t&&s>=a.length);){let f=await D(e,c),u=null;if(C>0){let[b,A]=a[s%a.length],S=r/2600;u=[b+(S-.5)*(e.portrait?1.6:2.6),A+Math.sin(S*5)*.4],r+=f,r>2600&&(r=0,s++,C--,t&&await e.wait(
-250,c))}else l.hand&&(u=t1(e,l.hand));l.touch=u,l.ring=.9,u&&(h.raise(r1(u[0],-5,5),r1(u[1],-5,5),f*.00115),h.stamp=(h.stamp||0)+1,(i-=f)<0&&(i=330,e.sound.pluck(55+B()*22,.11,.6),
+250,c))}else l.hand&&(u=t1(e,l.hand));l.touch=u,l.ring=.9,u&&(p.raise(r1(u[0],-5,5),r1(u[1],-5,5),f*.00115),p.stamp=(p.stamp||0)+1,(i-=f)<0&&(i=330,e.sound.pluck(55+B()*22,.11,.6),
 e.sound.wind(.4,.05,150)))}J(e)},s1=async(e,c)=>{let l=e.state,n=e.flags.AUTO,a=0;for(n1(e,2),Y(e,y.rainHint,y.rainOne,()=>{n=!0,e.action(null)});l.uFlow<1;){let C=await D(e,c),s=n||
 l.hold;l.uRain=Z(l.uRain,s?1:0,.08),s&&(l.uFlow=Math.min(1,l.uFlow+C/5600*l.uRain),(a-=C)<0&&(a=260,e.sound.water(.5,.035+.03*l.uFlow)))}J(e),e.bg(v(e,c,1800,{uRain:0}))},K=(e,c,l)=>{
 let t=e.state;for(let n of t.homes)!n.on&&Math.hypot(n.x-c,n.z-l)<.62&&(n.on=!0,e.sound.bell(f1[2+t.homes.filter(a=>a.on).length],.07),e.bg((async()=>{await e.tween(900,a=>{n.lit=a,
 j(t)},t.tk,a=>a)})()))},d1=async(e,c)=>{let l=e.state,t=e.flags.AUTO,n=t?9:0,a=null;l.tk=c,l.roads=[];for(let s of l.homes)Object.assign(s,{on:!1,lit:0});j(l),Y(e,y.roadHint,y.roadOne,
-()=>{n++});let C=()=>l.homes.findIndex(s=>!s.on);for(;C()>=0;){let s=await D(e,c);if(n>0){let r=C(),i=l.homes[r],p=l.homes.filter(S=>S.on);if(!p.length){K(e,i.x,i.z);continue}let f=p.
-reduce((S,F)=>Math.hypot(F.x-i.x,F.z-i.z)<Math.hypot(S.x-i.x,S.z-i.z)?F:S),u=h1(f,i),b=[];l.roads.push(b);let A=0;await e.tween(t?1700:1e3,S=>{let F=!1;for(;A<u.length*S;)b.push(u[A++]),
+()=>{n++});let C=()=>l.homes.findIndex(s=>!s.on);for(;C()>=0;){let s=await D(e,c);if(n>0){let r=C(),i=l.homes[r],h=l.homes.filter(S=>S.on);if(!h.length){K(e,i.x,i.z);continue}let f=h.
+reduce((S,F)=>Math.hypot(F.x-i.x,F.z-i.z)<Math.hypot(S.x-i.x,S.z-i.z)?F:S),u=p1(f,i),b=[];l.roads.push(b);let A=0;await e.tween(t?1700:1e3,S=>{let F=!1;for(;A<u.length*S;)b.push(u[A++]),
 F=!0,A%6===0&&e.sound.pluck(f1[A%5],.03,.2);F&&j(l)},c,S=>S),K(e,i.x,i.z),n--}else if(l.hand){let r=t1(e,l.hand);a||(a=[r],l.roads.push(a));let i=a[a.length-1];Math.hypot(r[0]-i[0],
-r[1]-i[1])>.07&&a.length<900&&(a.push(r),j(l),a.length%5===0&&e.sound.pluck(f1[a.length/5%5|0],.03,.2));let p=a.find(u=>l.homes.some(b=>Math.hypot(b.x-u[0],b.z-u[1])<.62)),f=l.homes.
-filter(u=>a.some(b=>Math.hypot(u.x-b[0],u.z-b[1])<.62));if(p&&f.length>1)for(let u of f)K(e,u.x,u.z)}else a&&(a=null)}J(e),await e.wait(700,c)};function M1(e,c,l,t){if(c.uRain<.01)
+r[1]-i[1])>.07&&a.length<900&&(a.push(r),j(l),a.length%5===0&&e.sound.pluck(f1[a.length/5%5|0],.03,.2));let h=a.find(u=>l.homes.some(b=>Math.hypot(b.x-u[0],b.z-u[1])<.62)),f=l.homes.
+filter(u=>a.some(b=>Math.hypot(u.x-b[0],u.z-b[1])<.62));if(h&&f.length>1)for(let u of f)K(e,u.x,u.z)}else a&&(a=null)}J(e),await e.wait(700,c)};function M1(e,c,l,t){if(c.uRain<.01)
 return;e.save(),e.strokeStyle="#f4f1e6",e.lineWidth=1.1,e.beginPath();let n=D1(4);for(let a=0;a<230;a++){let C=n()*1.2-.1,s=.8+n()*.7,r=(n()+t*s*1.5)%1.15-.1,i=(.035+.03*n())*l.sh;
 e.moveTo(C*l.sw,r*l.sh),e.lineTo(C*l.sw-i*.16,r*l.sh+i)}e.globalAlpha=.34*c.uRain,e.stroke(),e.globalAlpha=.2*c.uRain,e.fillStyle="#5a6670",e.fillRect(0,0,l.sw,l.sh),e.restore()}function S1(e,c){
 let l=e.state;if(!l.word||l.wordA<.01)return;let{sw:t,sh:n}=e.camera,a=e.portrait,C=a?t*.1:Math.min(t*.05,n*.085),s=l.word.length,r=a?t/2-C*.65*(s-1):t*.92,i=a?n*.72:n*.3;c.save(),
-c.font=`${C}px ${C2}`,c.textAlign="center",c.textBaseline="middle",c.globalAlpha=l.wordA,c.shadowColor="#f0e3c4",c.shadowBlur=14;for(let p=0;p<2;p++)[...l.word].forEach((f,u)=>{c.fillStyle=
+c.font=`${C}px ${C2}`,c.textAlign="center",c.textBaseline="middle",c.globalAlpha=l.wordA,c.shadowColor="#f0e3c4",c.shadowBlur=14;for(let h=0;h<2;h++)[...l.word].forEach((f,u)=>{c.fillStyle=
 f==="地"?"#a3452a":"#2f1f14",c.fillText(f,a?r+u*C*1.3:r,a?i:i+u*C*1.3)});c.restore()}return{...V1,seed:210,layout:{wide:{gl:{cx:1200,cy:450,s:5}},tall:{gl:{cx:1200,cy:640,s:7}},viewsWide:{
-intro:{x:1200,y:500,z:1}},viewsTall:{intro:{x:1200,y:640,z:1}}},createState(){return T&&(h||(h=U1())),o1()},reset(e){Object.assign(e.state,o1()),h&&(h.clear(),h.roads([],[]))},interactionProgress:()=>0,
-draw(e,c){if(!T)return;let l=e.state,t=e.ctx,{sw:n,sh:a,dpr:C}=e.camera,s=e.writeStage,r=e.flags.reduceMotion,i=r?0:c/1e3,p=w(e),f=e.portrait;if(!l.begun&&!s.entered){let A=Math.min(
-n*.56,a*(f?.32:.44));Object.assign(l,V,{shape:"now",uForm:r?1:g1(c/3800),uSun:.22+.1*Math.sin(i*.22),uRelief:.5,glyph:A/p.f*l.dist/.86,tz:0}),l.tz=(p.mid-(f?.29:.35))*a/p.f*l.dist}
+intro:{x:1200,y:500,z:1}},viewsTall:{intro:{x:1200,y:640,z:1}}},createState(){return T&&(p||(p=U1())),o1()},reset(e){Object.assign(e.state,o1()),p&&(p.clear(),p.roads([],[]))},interactionProgress:()=>0,
+draw(e,c){if(!T)return;let l=e.state,t=e.ctx,{sw:n,sh:a,dpr:C}=e.camera,s=e.writeStage,r=e.flags.reduceMotion,i=r?0:c/1e3,h=w(e),f=e.portrait;if(!l.begun&&!s.entered){let A=Math.min(
+n*.56,a*(f?.32:.44));Object.assign(l,V,{shape:"now",uForm:r?1:g1(c/3800),uSun:.22+.1*Math.sin(i*.22),uRelief:.5,glyph:A/h.f*l.dist/.86,tz:0}),l.tz=(h.mid-(f?.29:.35))*a/h.f*l.dist}
 if(s.gl){s.boardAlpha=0;let A=e.camera.toWorld(s.gl.cx,s.gl.cy);Object.assign(e.layout.gl,{cx:A.x,cy:A.y,s:s.gl.s/e.camera.cv.k}),s.entered&&!l.words&&Object.assign(l,N1,V,{begun:!0,
-uRelief:.12,uForm:0,uSun:.3,houses:[],pale:1})}R!==l.shape&&(R=l.shape,h.glyph(C1[l.shape])),h.live?(h.render(p,l,i,C),t.drawImage(h.canvas,0,0,n,a)):h.flat(t,p,l,C1[l.shape]),l.pale>
-.01&&(t.fillStyle=`rgba(240,227,196,${.42*l.pale})`,t.fillRect(0,0,n,a)),M1(t,l,p,r?.3:i),S1(e,t);let u=t.createLinearGradient(0,a*.76,0,a);u.addColorStop(0,"#f0e3c400"),u.addColorStop(
+uRelief:.12,uForm:0,uSun:.3,houses:[],pale:1})}R!==l.shape&&(R=l.shape,p.glyph(C1[l.shape])),p.live?(p.render(h,l,i,C),t.drawImage(p.canvas,0,0,n,a)):p.flat(t,h,l,C1[l.shape]),l.pale>
+.01&&(t.fillStyle=`rgba(240,227,196,${.42*l.pale})`,t.fillRect(0,0,n,a)),M1(t,l,h,r?.3:i),S1(e,t);let u=t.createLinearGradient(0,a*.76,0,a);u.addColorStop(0,"#f0e3c400"),u.addColorStop(
 .5,"#f0e3c4c4"),u.addColorStop(1,"#f0e3c4f2"),t.fillStyle=u,t.fillRect(0,a*.76,n,a*.24);let b=t.createLinearGradient(0,0,0,a*.12);b.addColorStop(0,"#f0e3c4e6"),b.addColorStop(1,"#f\
 0e3c400"),t.fillStyle=b,t.fillRect(0,0,n,a*.12)},scenes:[{id:"sOpen",label:"混沌",onPointer:_,async enter(e,c){let l=e.state;l.begun=!1,P(e,0,{...V,uMud:0,uRelief:.3,dist:8.2}),e.
 sound.wind(4,.06,160),await v(e,c,1500,{uMud:1});let t=e.caption("混沌",y.open1,c,400);e.bg(e.tween(4e3,()=>{l.turn+=.006},c)),await t,e.flags.AUTO&&await e.captionDone(c),await A1(
 e,c),await I(e,c,"混沌",y.open2,900)},async done(e){e.state.begun=!1,P(e,0,{...V,uMud:1,uRelief:.3,dist:8.2})}},{id:"sSettle",label:"沉下",onPointer:_,async enter(e,c){P(e,0,{...V,
-uMud:1,uRelief:.3,dist:8.2}),await e.caption("沉下",y.still,c,300),e.flags.AUTO&&await e.captionDone(c),await p1(e,c),X(e,[146.83,220,293.66]);let l=I(e,c,"沉下",y.apart,1300);
+uMud:1,uRelief:.3,dist:8.2}),await e.caption("沉下",y.still,c,300),e.flags.AUTO&&await e.captionDone(c),await h1(e,c),X(e,[146.83,220,293.66]);let l=I(e,c,"沉下",y.apart,1300);
 e.bg(l),await v(e,c,4200,{pitch:.8,dist:9.2,uSun:.34}),await l},async done(e){P(e,0)}},{id:"sRaise",label:"载山",onPointer:_,async enter(e,c){let l=P(e,0,{uSun:.34});await e.caption(
 "载山",y.low,c,300),e.flags.AUTO&&await e.captionDone(c),await Q(e,c);let{uSun:t}=l,n=I(e,c,"载山",y.high,1300);e.bg(n),X(e,[73.42,146.83,220]),await v(e,c,4600,{pitch:.52,dist:7.6,
 yaw:.16,uSun:.2}),await n},async done(e){P(e,1)}},{id:"sRain",label:"振河",onPointer:_,async enter(e,c){P(e,1,{pitch:.52,dist:7.6,yaw:.16,uSun:.2}),e.bg(v(e,c,2600,{pitch:.98,dist:9.2,
@@ -1397,10 +1397,10 @@ yaw:-.18,uSun:.22}),await l},async done(e){P(e,2,{uFlow:1})}},{id:"sRoad",label:
 [],i1(e);let t=e.caption("走路",y.come,c,300);e.sound.wind(4,.04,700),e.bg(v(e,c,3800,{pitch:1.02,dist:8.8,yaw:0})),await v(e,c,3200,{uGreen:1}),await v(e,c,1300,{uHouse:1}),await t,
 await e.captionDone(c),await e.caption("走路",y.road,c,300),e.flags.AUTO&&await e.captionDone(c),await d1(e,c);let n=I(e,c,"走路",y.dusk,2200);e.bg(n),await v(e,c,5600,{uDusk:1,
 uSun:.06,pitch:.62,dist:7.2,yaw:.12}),X(e,[146.83,220,293.66,349.23]),await n},async done(e){P(e,4,{...y1,uDusk:1,uSun:.06})}},{id:"sGlyph",label:"成字",async enter(e,c){let l=e.
-portrait,t=P(e,4,{...y1,uDusk:1,uSun:.06,pitch:.62,dist:7.2,yaw:.12,glyph:l?4.6:4.4});await v(e,c,2600,{...V,yaw:0,uDusk:0,uSun:.3,uHouse:0,uGreen:0,uFlow:0,uRelief:.1}),h.roads([],
+portrait,t=P(e,4,{...y1,uDusk:1,uSun:.06,pitch:.62,dist:7.2,yaw:.12,glyph:l?4.6:4.4});await v(e,c,2600,{...V,yaw:0,uDusk:0,uSun:.3,uHouse:0,uGreen:0,uFlow:0,uRelief:.1}),p.roads([],
 []);let n=async(a,C,s)=>{let r=I(e,c,"成字",C,500);e.bg(r),e.bg(v(e,c,5200,{uSun:t.uSun>.3?.2:.4})),await v1(e,c,a,s),await r};e.bg(v(e,c,2600,{pitch:1.12,dist:8.6})),await n("so\
 il",y.soil,2600),e.bg(v(e,c,2600,V)),await n("hill",y.hill,3e3),await n("seal",y.seal,2800),await v(e,c,900,{uForm:0}),e.bg(v(e,c,2600,{uFive:1})),X(e,[146.83,174.61,220,261.63,293.66],
-.03),await I(e,c,"成字",y.five,500),await n("now",y.now,2800),await e.holdGlyph(c)},async done(e){P(e,4,{...V,shape:"now",uForm:1,uFive:1,uRelief:.1,glyph:e.portrait?4.6:4.4}),h.
+.03),await I(e,c,"成字",y.five,500),await n("now",y.now,2800),await e.holdGlyph(c)},async done(e){P(e,4,{...V,shape:"now",uForm:1,uFive:1,uRelief:.1,glyph:e.portrait?4.6:4.4}),p.
 roads([],[])}},{id:"sWrite",label:"写字"},{id:"sWords",label:"词意",async enter(e,c){let l=e.writeStage,t=l.glyphAlpha||0,n=P(e,4,{...V,uRelief:.12,words:!0,uSun:.3});n.pale=1,
 i1(e),n1(e,4),e.bg(e.tween(1100,C=>{l.glyphAlpha=t*(1-C),n.pale=1-C},c)),await v(e,c,1400,{uRelief:1,uFlow:1,uGreen:1});let a=async(C,s,r)=>{n.word=C,e.bg(e.tween(900,i=>{n.wordA=i},
 c)),await I(e,c,"词意",s),await e.wait(r,c),await e.tween(450,i=>{n.wordA=1-i},c),n.word=null};e.bg(v(e,c,5600,{pitch:.5,dist:8,uHouse:1})),e.sound.wind(5,.05,500),await a("大地",
@@ -1408,8 +1408,8 @@ y.land,1800),e.bg(v(e,c,2600,{...V,uMap:1,uHouse:0})),e.sound.pluck(293.66,.06,1
 e,c,6400,{uSun:.96,uDusk:.3},C=>C)),await a("慢慢地",y.slow,2600)},async done(e){P(e,4,{...y1,words:!0})}},{id:"sFinale",label:"万物",onPointer:_,async enter(e,c){let l=P(e,4,
 {...y1,words:!0,pitch:.7,dist:5.2,uSun:.2,tx:e.state.homes[1]?.x||0,tz:e.state.homes[1]?.z||0});l.pale=0,e.sound.wind(5,.04,420),await I(e,c,"万物",y.end1,1200);let t=I(e,c,"万物",
 y.end2,2400);e.bg(t),await v(e,c,6e3,{pitch:.84,dist:9.6,tx:0,tz:0,uDusk:.35}),X(e,[146.83,220,293.66,392]),await t,e.mode("play"),!e.flags.AUTO&&(e.hint(y.playHint),e.bg((async()=>{
-let n=!1;for(;;){let a=await D(e,c);if(l.hand){let[C,s]=t1(e,l.hand);l.touch=[C,s],l.ring=.9,h.raise(r1(C,-5,5),r1(s,-5,5),a*9e-4),h.stamp++,n||(n=!0,e.sound.pluck(65,.12,1),e.bg(v(
-e,c,500,{uFlow:0})))}else n&&(n=!1,l.touch=null,l.uFlow=0,h.rain(),h.rained=h.stamp,e.bg(v(e,c,900,{uRain:1}).then(()=>v(e,c,1800,{uRain:0}))),e.sound.water(1,.06),await v(e,c,3200,
+let n=!1;for(;;){let a=await D(e,c);if(l.hand){let[C,s]=t1(e,l.hand);l.touch=[C,s],l.ring=.9,p.raise(r1(C,-5,5),r1(s,-5,5),a*9e-4),p.stamp++,n||(n=!0,e.sound.pluck(65,.12,1),e.bg(v(
+e,c,500,{uFlow:0})))}else n&&(n=!1,l.touch=null,l.uFlow=0,p.rain(),p.rained=p.stamp,e.bg(v(e,c,900,{uRain:1}).then(()=>v(e,c,1800,{uRain:0}))),e.sound.water(1,.06),await v(e,c,3200,
 {uFlow:1},C=>C))}})()))}}]}}return Q1(r2);})();
 const STORY_DEF = storyExports.default;
 const story = typeof STORY_DEF === 'function' ? STORY_DEF(window.HanziRuntime, CHAR_DATA) : STORY_DEF;

@@ -72,4 +72,5 @@
 2. 如该字用于游戏字典或字源岛任务，核对 `js/hanzi/hanzi_story_animations.js` 中的本地映射和相应字典条目。所有新增字幕与 UI 词条均补齐 `data/adventure/locale/en.txt`、`ja.txt`、`ko.txt`。
 3. 在 [hanzi_index.html](./hanzi_index.html) 的 `<nav class="list">` 中加入或更新入口。
 4. 运行 `npm run hanzi:check`、`npm run hanzi:qa -- --page <id>`，按设计规范常速复看、转屏并记录结果。独立验证开场、互动、描字、重播，在游戏字典与字源岛验证完整消息流、双语字幕与单语 UI。运行 `npm run test:battle` 与 `npm run locale:check`。
-5. 需要发布到 CDN 时，按 [AGENT.md](./AGENT.md) 中的七牛上传流程显式指定 `--prefix keepwork/cdn/hanzi/` 上传（除非用户明确要求，平时修改不自动上传）。
+5. 在 [评分总表](./docs/scorecard.md) 按美术表现、文化内涵、互动各打 1–5 分，更新状态和重做后的分数；任何一项 2 分或以下，或平均不到 3 分，继续修改。
+6. 需要发布到 CDN 时，按 [AGENT.md](./AGENT.md) 中的七牛上传流程显式指定 `--prefix keepwork/cdn/hanzi/` 上传（除非用户明确要求，平时修改不自动上传）。

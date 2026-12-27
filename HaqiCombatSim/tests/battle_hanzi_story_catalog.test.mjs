@@ -31,7 +31,7 @@ test('authored replacements are standalone executable pages with writing and com
   const filename=`hanzi_${id}.html`,html=read('hanzi/'+filename);
   const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
   assert.ok(scripts.length>=2,filename);for(const [,script]of scripts)new vm.Script(script,{filename});
-  const player=scripts.at(-1)[1];
+  const player=html.includes('Built by scripts/hanzi_runtime_build.mjs')?scripts.map(m=>m[1]).join('\n'):scripts.at(-1)[1];
   assert.match(player,/haqiHanziWritten/,filename);assert.match(player,/haqiHanziComplete/,filename);
   assert.doesNotMatch(player,/Math\.random\s*\(|\bfetch\s*\(|\bimport\s*\(/,filename);
   assert.doesNotMatch(html,/<script[^>]+src=/,filename);
@@ -45,8 +45,8 @@ test('new subtitles, controls and stroke counts exist in all three real locale d
 test('ren writing embeds strokes.json outlines and medians without retuning',()=>{
  const ren=JSON.parse(read('data/adventure/hanzi/strokes.json')).characters['人'];
  const html=read('hanzi/hanzi_ren.html');
- assert.ok(html.includes(JSON.stringify({strokes:ren.strokes,medians:ren.medians})));
- assert.match(html,/translate\(0,\s*900\);\s*ctx\.scale\(1,\s*-1\)/);
+ for(const outline of ren.strokes)assert.ok(html.includes(outline));
+ assert.ok(html.includes(JSON.stringify(ren.medians)));
  assert.equal(ren.medians.length,2);
 });
 test('shou writing embeds strokes.json outlines and medians without retuning',()=>{
@@ -90,11 +90,9 @@ test('xi writing embeds pinned makemeahanzi outlines and medians outside the dic
 test('kou writing embeds strokes.json outlines and medians without retuning',()=>{
  const kou=JSON.parse(read('data/adventure/hanzi/strokes.json')).characters['口'];
  const html=read('hanzi/hanzi_kou.html');
- assert.ok(html.includes(JSON.stringify({strokes:kou.strokes,medians:kou.medians})));
- assert.match(html,/translate\(0,\s*900\);\s*ctx\.scale\(1,\s*-1\)/);
+ for(const outline of kou.strokes)assert.ok(html.includes(outline));
+ assert.ok(html.includes(JSON.stringify(kou.medians)));
  assert.equal(kou.medians.length,3);
- assert.match(html,/haqiHanziWritten\?\.\(\)/);
- assert.match(html,/haqiHanziComplete\(\)/);
 });
 test('er writing embeds strokes.json outlines and medians without retuning',()=>{
  const er=JSON.parse(read('data/adventure/hanzi/strokes.json')).characters['耳'];

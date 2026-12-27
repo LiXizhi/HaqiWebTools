@@ -18778,3 +18778,53 @@ AI 切磋||AI duel
 看不见的，也会留下字||The unseen can still leave its mark
 风没有形状，草替它写下名字。||Wind has no shape, so the grass writes its name.
 草原成字是艺术想象，不是字源。诗句出自李峤《风》。||The meadow writing is an artistic image, not the origin of the character. The verses are from “Wind” by the Tang poet Li Qiao.
+人 · 灯下的影子||Ren · A shadow by lamplight
+灯下的影子||A shadow by lamplight
+一个侧身的影子，站了三千年。||A shadow in profile has stood for three thousand years.
+古文字为出土字形摹本，灯影是艺术想象。||The ancient forms are traced from inscriptions. The lamplit shadow is an artistic image.
+夜里点起灯，纸屏上有一个人影。||A lamp is lit at night, and a figure appears on the paper screen.
+转身||Turn
+拖动画面，让他侧过身||Drag to turn him sideways
+正面张开双臂，像“大”。侧过身来，才是“人”。||Facing us with open arms, he forms the character for big. In profile, he forms the character for person.
+躬身||Bow
+向下拖，请他行个礼||Drag down to make him bow
+手垂下来，腰弯下去。三千年前的“人”就是这个样子。||His hands drop and his back bends. This is how person was written three thousand years ago.
+金文||Bronze script
+冷知识||Little-known fact
+刻在兽骨上：短的一笔是手臂，长的一笔是身子和腿。||Carved on bone: the short stroke is the arm, the long one is the body and leg.
+铸在青铜上：笔画粗了，还是那个侧身的人。||Cast in bronze: the strokes are thicker, but it is still the same person in profile.
+到了小篆，手臂垂得更长，腰弯得更低。||In small seal script, the arm hangs longer and the back bends lower.
+《说文解字》说，人是“天地之性最贵者也”。天地之间，人最可贵。||The Han dictionary Shuowen Jiezi says that of all living things between heaven and earth, people are the most precious.
+两个人一前一后是“从”，两个人背靠背是“北”。“北”本来就是后背的“背”。||One person behind another means follow. Two people back to back became north, a character that first meant the back.
+写成隶书和楷书以后，弯着腰的人变成了一撇一捺。||In clerical and regular script, the bowing person became two sweeping strokes.
+撇从上往左下走，捺从撇上起笔，往右下走。||The first stroke sweeps down to the left. The second starts on it and sweeps down to the right.
+先写撇，再写捺，捺脚慢慢收。||Write the left sweep, then the right, and finish slowly.
+个人：灯下只有一个影子。||Geren, an individual: only one shadow by the lamp.
+客人：客人来了，两个影子互相行礼。||Keren, a guest: a guest arrives, and two shadows bow to each other.
+众人：三个人在一起，就是“众”。||Zhongren, everyone: three people together form the character for a crowd.
+灯会灭，影子会散。这个字替他们留了下来。||The lamp goes out and the shadow fades. The character remains in their place.
+轻点画面，灯火晃一晃||Tap to make the flame flicker
+口 · 陶俑开口||Kou · The clay figure speaks
+陶俑开口||The clay figure speaks
+沉默了两千年的陶俑，想说一句话。||Silent for two thousand years, a clay figure wants to speak.
+古文字为公版摹本，会说话的陶俑是艺术想象。||The ancient forms are public-domain tracings. The talking clay figure is an artistic image.
+泥土里醒来一张脸，嘴还紧紧闭着。||A face wakes in the earth, its mouth still shut tight.
+张口||Open
+向下拖，帮他张开嘴||Drag down to help him open his mouth
+嘴角往上翘，下巴往下落。古人照着这个样子，画出了“口”。||The corners lift and the jaw drops. From this shape, people long ago drew the character for mouth.
+出声||Speak
+向外拖，把声音放出来||Drag outward to let the voice out
+声音从口里出来，传到了很远的地方。||The voice leaves the mouth and travels far away.
+甲骨文的“口”像一张笑着的嘴，两边嘴角向上伸。||In oracle bone script, the character looks like a smiling mouth with both corners reaching up.
+金文的“口”，嘴角还是高高翘着。||In bronze script, the corners are still turned up high.
+小篆把嘴巴写圆了，还留着两只嘴角。||Small seal script rounds the mouth but keeps its two corners.
+《说文解字》说：“口，人所以言食也。”说话和吃饭，都靠它。||The dictionary Shuowen Jiezi says the mouth is what people use to speak and eat.
+古人数家里有几个人，也用“口”。《孟子》里就写过“八口之家”。||People long ago also counted family members by mouths. The book Mencius mentions a family of eight mouths.
+后来笔画拉直，嘴角收了起来，弯弯的嘴成了方方的“口”。||Later the strokes straightened and the corners were tucked in. The curved mouth became a square.
+左边一竖，上面和右边连成一笔，最后一横把口封上。||A vertical on the left, one stroke for the top and right, then a line to close the bottom.
+先写竖，再写横折，最后写横。||Write the vertical, then the turning stroke, then the horizontal.
+开口：陶俑开口说话了。||Kaikou, to speak up: the clay figure begins to talk.
+人口：一家有几口人，数一数。||Renkou, population: count how many people are in the family.
+门口：声音飘到门口，有人停下来听。||Menkou, doorway: the voice drifts to the door, and someone stops to listen.
+两千年前的那句话，今天终于有人听见。||Words from two thousand years ago are heard at last.
+轻点画面，听陶俑唱一声||Tap to hear the clay figure sing

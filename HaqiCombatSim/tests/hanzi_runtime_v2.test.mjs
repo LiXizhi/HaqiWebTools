@@ -537,7 +537,7 @@ test('Top 600 frequency catalog, GB override (必), and Top 1–160 V2 stories e
     ['qi', '气', ['sOpen', 'sBreath', 'sLines', 'sMeet', 'sRain', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['mai', '脉', ['sOpen', 'sFlow', 'sPulse', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
     ['yao_herb', '药', ['sOpen', 'sGather', 'sSteep', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
-    ['yi_med', '医', ['sOpen', 'sLight', 'sCare', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
+    ['yi_med', '医', ['sOpen', 'sPull', 'sWash', 'sSew', 'sCase', 'sGlyph', 'sWrite', 'sWords', 'sFinale']],
   ];
   for (const entry of top600.entries.slice(61, 160)) {
     const { character: glyph, rank, file } = entry;

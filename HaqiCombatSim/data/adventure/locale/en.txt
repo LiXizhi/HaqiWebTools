@@ -3616,6 +3616,23 @@ VIP专用仙豆礼盒||VIP Fairy Bean Gift Box
 选择一门课程。基础交流后可进行剧情挑战。||Choose a lesson. Complete the guided practice to unlock a story challenge.
 自由交谈（无奖励）||Free conversation (no rewards)
 听示范||Listen to an example
+家长出题||Parent’s turn
+小朋友出题||Child’s turn
+请搭档闭眼，再选一件宝物||Ask them to close their eyes. Pick a treasure.
+念出这句，或放给搭档听||Say the clue or play it for your partner.
+重选宝物||Pick again
+藏好答案，换人找||Hide it & pass the phone
+家长找||Parent seeks
+小朋友找||Child seeks
+听搭档的线索，找一找||Listen and find it!
+退出星愿寻宝||Leave Star Trail
+点宝物去拾取，或输入单词施法||Tap an item or type the word
+施法||Cast
+拼句回信||Reply
+输入中文（选填）||Chinese (optional)
+输入英文（选填）||English (optional)
+输入日文（选填）||Japanese (optional)
+输入韩文（选填）||Korean (optional)
 点击录音||Start recording
 结束录音||Finish recording
 进入剧情挑战||Start story challenge
@@ -17242,6 +17259,12 @@ AI 切磋||AI duel
 
 # js/views/adventure/view_opening_journey.js
 快速出发||Quick start
+去营地，帮咕噜噜进门||Help Gululu enter camp
+双人寻宝||Treasure for two
+共用一台手机，你藏我找||One phone. Take turns.
+两种玩法都用「小火苗」，进度仅存本机。||Play as 小火苗. Saved on this device only.
+自选名字和伙伴||Pick a name & pet
+跨设备同步||Sync across devices
 小火苗 · 火系 · 绿抱抱龙，仅保存在本机。||Ember · Fire · Green Dragon. Saved on this device only.
 自己取名字、选伙伴和系别，仅保存在本机。||Pick a name, companion and school. Saved on this device only.
 咕噜噜在等你||Gululu needs you
@@ -18731,6 +18754,38 @@ AI 切磋||AI duel
 小看我？你就错了！||Don’t underestimate me!
 念咒 +{boost}%||Chant +{boost}%
 闪金 +{boost}%||Gold +{boost}%
+
+# js/views/adventure/view_entry.js
+带上抱抱龙，认识营地里的伙伴。||Bring your dragon and meet friends at camp.
+帮它们解决麻烦，用你选择的语言交流，再一起挑战魔法对手。||Help out, chat in your chosen language and take on magical foes together.
+
+# js/learning/view_trail_frame.js
+更多玩法||More adventures
+两部手机同玩||Two phones
+同屏时，一人说线索，另一人点图寻宝。||On one screen, take turns giving clues and finding treasure.
+月湾星帆相框||Moonlit Sail
+拟售 {price}||Proposed {price}
+已记意向||Interested
+原图||Original
+相框预览||With frame
+撤回意向||Withdraw interest
+愿意花 {price} 买||I'd pay {price}
+已记录购买意向，没有扣款。||Interest recorded. No charge.
+已撤回，没有扣款。||Interest withdrawn. No charge.
+仅调查购买意向，未开售，不扣款。||Interest survey only. Not for sale. No charge.
+本次选择仅在此页面有效。||Your choice lasts only until you leave this page.
+一次解锁，适用于所有寻宝合影。||One unlock for all your Star Trail photos.
+返回游戏||Back to game
+试玩记录||Playtest log
+试玩记录与分享||Playtest log & sharing
+本机寻宝 {played} 局，完成 {finished} 局。||Trails played on this device: {played}. Completed: {finished}.
+记录包含随机浏览器编号、时间、玩法、相框预览和意向选择。没有姓名、聊天内容或照片。||Includes a random browser ID, times, play modes, previews and interest choices. No names, messages or photos.
+关闭此页面后，本次记录会丢失。||These records will be lost when you close this page.
+记录已达上限，只保留早期数据和最近选择。||Log full. Only early records and your latest choice are kept.
+允许将之后的试玩记录匿名发给开发组，可随时关闭。||Share future playtest events anonymously with the developers. You can turn this off anytime.
+有记录未发出，可导出本机记录。||Some events could not be sent. You can export your local log.
+记录只保存在本机。导出后可自行分享给开发组。||Logs stay on this device. After exporting, you can share them with the developers.
+导出匿名记录||Export anonymous log
 晨雾里，水上浮着一群黑石。||Dark stones hover over water in the morning mist.
 横看成岭侧成峰，远近高低各不同。||From the front, a range; from the side, peaks. Near, far, high, low: no two views alike.
 石头里藏着一个字。换个角度，找到它。||A character is hidden in the stones. Change your angle and find it.

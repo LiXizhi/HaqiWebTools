@@ -708,8 +708,11 @@ function renderHudContents(root, model, cb, trackerState) {
         control.style.top = '';
         socialBar.append(control);
     }
+    const chat=socialHudButton('私聊','chat',model.social?.chatUnread,cb.panel);
+    if(!model.localSecond&&model.cleanHud){
+        chat.classList.remove('mount-toggle');chat.classList.add('roam-chat');chat.append('私聊');root.append(chat);
+    }else if(presentation.advanced)socialBar.append(chat);
     if(presentation.advanced){
-    socialBar.append(socialHudButton('私聊', 'chat', model.social?.chatUnread, cb.panel));
     const teamControl = teamHudButton(model.social?.team, save.coopRun, cb.panel, model.localSecond);
     if (teamControl) socialBar.append(teamControl);
     const dictionaryMark = el('span', 'social-symbol');

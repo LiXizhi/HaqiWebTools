@@ -4,6 +4,8 @@ import {prepareQuestJournal} from './scripts/package_quests.mjs';
 import { packageRuntimeData } from './scripts/package_runtime_data.mjs';
 import { prepareDungeonFiles } from './scripts/package_dungeons.mjs';
 import { localePackageFiles } from './scripts/package_locale.mjs';
+import {roamRoomsPlugin} from './scripts/roam_rooms.mjs';
+import {tideRoomsPlugin} from './scripts/tide_rooms.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -68,7 +70,7 @@ export default defineConfig(async ({ command }) => {
             __HAQI_PACKED_DATA__: JSON.stringify(command === 'build'),
             __HAQI_ASSET_MODE__: JSON.stringify(appTarget ? 'local' : ''),
         },
-        plugins: [{
+        plugins: [tideRoomsPlugin(), roamRoomsPlugin(), {
             name: 'remove-bundled-source-mappings',
             apply: 'build',
             transformIndexHtml: { order: 'post', handler: stripBundledSourceMappings },

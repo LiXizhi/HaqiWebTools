@@ -18,6 +18,8 @@
 
 每日 RSI 的 Git 操作由监督器统一执行。首次开发前快进拉取 `origin/main`，达标并验收通过后自动提交本轮改动、推送并核对远端。子轮只负责开发、测试和交接，其他任务仍遵循上级的提交约定。
 
+每日 RSI 在选题前使用 [haqi-game-design](.github/skills/haqi-game-design/SKILL.md)，从游戏 UI、游戏交互、社交体验、游戏可玩性、沉浸感和语言学习六个方向主动找问题。每天在手机视口检查界面与操作，两者均可独立立项。对照优秀游戏改进，在 `Haqi.html` 录制同任务改前、改后视频，独立验收后把最有说服力的一组剪入当日唯一成片。单独设计或评审也使用该技能。PlayCraft MCP、pixelfx、plinkfx 仅供开发参考与预览。
+
 ## 先读什么
 
 1. [docs/plan.md](docs/plan.md) — 阶段任务与当前进度
@@ -26,7 +28,7 @@
 4. [docs/adventure.md](docs/adventure.md) — `Haqi.html` 的内容、存档、资源与已实施范围
 5. [docs/player-import.md](docs/player-import.md)、[docs/async-pvp.md](docs/async-pvp.md)、[docs/pets-vip-innovation.md](docs/pets-vip-innovation.md)、[docs/card-i18n.md](docs/card-i18n.md) — 2026-09-18 计划需求（真实用户数据、异步 PVP、帕鲁式宠物/VIP 口粮、卡牌多语言）；实现前先读，不要编造生产接口、VIP 网关、翻译服务或凭据
 
-6. [docs/gui-style-guide.md](docs/gui-style-guide.md) — 新增或修改冒险 GUI 前必读；关闭按钮统一使用 `js/view_adventure_controls.js` 的 `createCloseButton`，不另造文字叉号或窗口专属样式。
+6. [docs/gui-style-guide.md](docs/gui-style-guide.md) — 新增或修改冒险 GUI 前必读。关闭按钮统一使用 `js/ui/controls.js` 的 `createCloseButton`，不另造文字叉号或窗口专属样式。
 
 ## 模块拆分与日常维护（用户约定，2026-11-18）
 

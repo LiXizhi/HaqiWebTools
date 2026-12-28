@@ -14,6 +14,7 @@ import {createTrailView} from './view_star_trail.js';
 import {openStarFlight} from './star_flight.js';
 import {openStarGarden} from './star_garden.js';
 import {openStarPond} from './star_pond.js';
+import {trailPilot,trailId} from './trail_pilot.js';
 
 let source;
 export async function trailResources(mode) {
@@ -55,8 +56,15 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
     let timer, unwatch, busy = false, attempts = 0, assisted = false, pending = null, status = '';
     const treeKey = () => wordTreeKey(context.key, language);
     const line = (id, locale = language) => trailLine(resources.data, id, locale);
+    const pilot = trailPilot();
     const view = makeView(root, {assets, save}, {
-        close, start, wish, collect:(id,spell)=>collect(id,spell), submit, listen,
+        pilotStatus: () => pilot.status(),
+        showOffer: () => { if (current()) pilot.offer(); },
+        previewFrame: () => { if (current()) pilot.preview(); },
+        chooseFrame: value => pilot.choose(value),
+        sharePilot: value => pilot.share(value),
+        exportPilot: () => pilot.export(),
+        close, start, wish, reselect, collect:(id,spell)=>collect(id,spell), submit, listen,
         meet,
         find(code) {
             if (!current() || !waiting || !pair) return;
@@ -79,6 +87,13 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             catch {return false;}
         },
         stroll:()=>walkTogether(lookup?.peer?.id),
+        async tide(){
+            const ticket=views;
+            try{
+                const {openTidePost}=await import('../social/tide_post.js');
+                if(current()&&ticket===views)playActivity('tide',openTidePost);
+            }catch{if(current())toast('暂时打不开潮汐邮局，请稍后再试。');}
+        },
         fly:()=>playActivity('flight',openStarFlight),
         grow:()=>playActivity('garden',params=>openStarGarden({...params,pond:guest=>{
             if (!params.valid()) return;
@@ -310,7 +325,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         },300);
     }
 
-    async function loadAlbum() {
+    async function loadAlbum({paintMap = true} = {}) {
         const ticket = ++views;
         view.loading();
         const result = context?.key && await languageTreeStore.read(treeKey());
@@ -319,20 +334,22 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         deliveries = result?.state.starCourier || {};
         scores = result?.state.starFlights || {};
         status = result?.persisted ? '' : '本机记录不可用，本次可以照常玩。';
-        if (!camp) paint();
+        if (paintMap) paint();
     }
 
     async function init() {
         view.loading();
         try {
             resources = await load(assets.mode);
-            if (current()) await loadAlbum();
+            const family = arrival?.mode === 'family';
+            if (current()) await loadAlbum({paintMap: !camp && !family});
             if (arrival && current()) {
                 if (camp) {
                     selected = resources.data.trails.findIndex(t => t.id === camp.trail && t.items.includes(camp.wish));
                     if (selected < 0) throw Error('找不到灯下的心愿');
                     start(camp.mode);
-                } else if (arrival.nearby) previewNearby(arrival.nearby);
+                } else if (family) start('family');
+                else if (arrival.nearby) previewNearby(arrival.nearby);
                 else meet();
             }
         } catch { if (current()) view.failed(); }
@@ -343,7 +360,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         unwatch?.();
         const round = run && trailRound(run);
         view.paint({...resources, selected, language, native: sourceLanguage, album, status, run, round, pending, line, team, myTurn:myTurn(),
-            guest:camp?.pet, delivered, thanks:camp?.thanks,
+            guest:camp?.pet, delivered, thanks:camp?.thanks, canReselect:canReselect(),
             courier:!!courier, deliveries, equipped:courier?.equipped(),meeting,rematch:team && pair.rematch()});
         if (round?.target && !pending) {
             const request = round.relay ? 'word' : 'request';
@@ -358,11 +375,12 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
     function start(mode, seed) {
         reset();
         const trail = resources.data.trails[selected];
-        receipt = crypto.randomUUID();
+        receipt = trailId();
         const swap=mode==='family' && run?.mode==='family' && trailRound(run).phase==='won' && !run.swap;
         if (run) { camp = null; delivered = false; }
         const review = camp && mode === 'solo' ? [camp.wish] : album[trail.id]?.review;
         run = startTrail(trail, seed ?? parseInt(receipt.slice(0, 8), 16), mode, review, album[trail.id]?.stickers,swap);
+        pilot.start(mode);
         if(camp && mode!=='online')run.visitor=true;
         // The visitor supplies the first clue. The speaker still has to pass
         // it on, and both people can choose their own items in later rounds.
@@ -375,12 +393,26 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         if (!speakBrowserText(text,TRAIL_LANGUAGES[language].voice)) toast('设备暂时无法朗读，可以看文字线索。');
     }
 
+    // A private preview is not a submitted wish. The visitor's first clue is fixed.
+    function canReselect() {
+        return !!pending && run?.mode==='family' && !(camp && run.step===0);
+    }
+
+    function reselect() {
+        if (!current() || busy || !canReselect()) return;
+        cancelBrowserSpeech();
+        pending = null;
+        paint();
+    }
+
     function wish(id) {
         if (!current() || busy || !myTurn()) return;
         if (!pending) {
             if (chooseWish(run, id) === run) return;
+            pilot.play();
             pending = id;
         } else {
+            if (id!==undefined) return;
             pair?.append(String(run.trail.items.indexOf(pending)));
             run = chooseWish(run, pending);
             pending = null;
@@ -445,6 +477,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         if (!current() || busy || draft || myTurn() === remote) return;
         const round = trailRound(run);
         if (round.phase !== 'find' || !round.choices.includes(id)) return;
+        if (!remote) pilot.play();
         const ticket = views;
         busy = true;
         attempts++;
@@ -469,6 +502,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         if (won && !run.relayRequested) {
             const completed = run, trip = receipt;
             finishTrail(album, completed, trip);
+            pilot.finish();
             if (camp && completed.trail.id === camp.trail && completed.wishes.includes(camp.wish)) {
                 delivered = arrival.delivered();
             }

@@ -263,7 +263,7 @@ export function createRoleCloudController({
         paintTitle();
     }
 
-    async function activateRole(id) {
+    async function activateRole(id, entryOptions) {
         await refreshRoleCache();
         const ctx = getContext();
         const roleStore = ctx.roleStore;
@@ -296,7 +296,7 @@ export function createRoleCloudController({
             latest.shopView.page = 0;
             latest.petView.selected = null;
             startWorldOnFoot(restored.save);
-            return await enterWorld(restored.save, restored.battle);
+            return await enterWorld(restored.save, restored.battle, entryOptions);
         } finally {
             getContext().setJoiningRoleId(null);
             getContext().gameServerSession?.tick();

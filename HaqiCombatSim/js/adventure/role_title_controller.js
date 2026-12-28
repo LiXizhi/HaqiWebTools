@@ -6,6 +6,7 @@ import { renderRoles } from '../views/adventure/view_adventure_roles.js';
 import { tutorialCards } from '../adventure_creation_preview.js';
 import { openOriginalImport } from '../haqi_import.js';
 import { displayLocale } from '../locale.js';
+import { storedLocalePref } from './locale_prefs.js';
 import { tr } from '../locale_runtime.js';
 import * as A from '../adventure_core.js';
 import * as W from '../adventure_world_core.js';
@@ -370,7 +371,7 @@ export function createRoleTitleController({
                 preview: (...args) => getContext().creationPreview.play(...args),
                 stopPreview: () => getContext().creationPreview.stop(),
                 pausePreview: () => getContext().creationPreview.togglePause(),
-                create: options =>
+                create: (options, entryOptions) =>
                     roleOperation('正在创建角色…', async () => {
                         const nowCtx = getContext();
                         if (nowCtx.roleStore.owner && !nowCtx.roleStore.recovering && !roles.localOnly) {
@@ -378,13 +379,14 @@ export function createRoleTitleController({
                             if (roles.conflict) throw Error('请先处理角色云端冲突，再新建角色。');
                         }
                         const next = A.createAdventure(nowCtx.assets.content, { ...options, seed: Date.now() });
-                        const native = displayLocale();
+                        // The picker persists immediately, before a slow dictionary can repaint the title.
+                        const native = storedLocalePref() || displayLocale();
                         const target = secondLocaleFor(native);
                         next.locale = native;
                         next.languageLearning = { ...next.languageLearning, native, target, selectionConfirmed: true };
                         if (['en', 'zh-CN', 'ja', 'ko'].includes(target) && native !== target) next.openingJourney = { version: 1, phase: 'offer', fieldMentors: 1 };
                         const id = nowCtx.roleStore.create(next, { isVip: accountIsVip() });
-                        await activateRole(id);
+                        await activateRole(id, entryOptions);
                         await syncRoles();
                     }),
             },

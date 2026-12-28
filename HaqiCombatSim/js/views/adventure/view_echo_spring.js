@@ -1,3 +1,6 @@
+import {guestGlyph,guestGuide} from './echo_guest_view.js';
+import {leafGlyph} from './echo_leaf_view.js';
+import {crossObservation,crossNote} from './echo_cross_view.js';
 import {el,button} from './primitives.js';
 import {createCloseButton,restoreVisibleFocus} from '../../ui/controls.js';
 import {echoActions,echoJob,echoLines} from '../../echo_spring_core.js';
@@ -11,6 +14,7 @@ import {onTrail} from '../../echo_gift_core.js';
 
 import {paperPhase,letterReady} from '../../echo_pocket_core.js';
 import {pocketButton,pocketStatus,paperStory} from './echo_pocket_view.js';
+import {crossTouches} from '../../echo_cross_core.js';
 import {teamTouchIds,teamStops} from '../../echo_team_core.js';
 import {answerButton,answerPrompt,answerStatus,answerStory} from './echo_answer_view.js';
 import {memoryStory,memoryStatus,memoryButton} from './echo_memory_view.js';
@@ -155,7 +159,7 @@ function pairedTouches(lanes,on) {
         for(const t of event.touches){
             const b=t.target.closest('button[data-echo],button[data-stop-help]');
             const id=b?.dataset.echo||b?.dataset.stopHelp;
-            if(!id||!lanes.contains(b)||!id.startsWith('try-')&&!['knock','fan','water','shine','seeMark','countRipples','lookTool','lookObject',...teamTouchIds,...teamStops,'steady','lift','untie','pop','push','peekPaper','peekMemory','boat','light','warm','cool','readSite','readTrick','traceSide','countTrail','guessFlower','guessWheel','aimLeft','aimRight','addPower'].includes(id))return;
+            if(!id||!lanes.contains(b)||!id.startsWith('try-')&&!['knock','fan','water','shine','seeMark','countRipples','lookTool','lookObject',...teamTouchIds,...teamStops,...crossTouches,'say:xWait','steady','lift','untie','pop','push','peekPaper','peekMemory','boat','light','warm','cool','readSite','readTrick','traceSide','countTrail','guessFlower','guessWheel','aimLeft','aimRight','addPower'].includes(id))return;
             actions[b.closest('.echo-lane').dataset.seat]=id;
             hits.set(t.identifier,b);
         }
@@ -207,7 +211,9 @@ export function createEchoSpringView(world) {
         const margin=bubble.offsetWidth/2+6;
         if(host.classList.contains('sideways')){
             x=limit*(speaker===1 ? .7 : .3);
-            y=30;
+            // Leave the two physical clues visible while the partners ask
+            // about their colours. The sheet sits below or beside the scene.
+            y=panel.dataset.phase==='answerCross'?(beside?world.clientHeight:panel.offsetTop)-bubble.offsetHeight/2-12:30;
         }
         place(bubble,{x:Math.min(limit-margin,Math.max(margin,x)),y:Math.max(25,y)});
     }
@@ -255,7 +261,7 @@ export function createEchoSpringView(world) {
         const chosen=m.s.sent===id&&(!openSides(m.s)||m.s.speaker===owner);
         const send=incoming?el('span','echo-heard',glyph,words):button([glyph,words],()=>on('say:'+id,owner),'echo-send');
         if(!incoming){
-            if(m.s.phase==='answerBuild'&&teamStops.includes('say:'+id))send.dataset.stopHelp='say:'+id;
+            if(m.s.phase==='answerCross'&&id==='xWait'||m.s.phase==='answerBuild'&&teamStops.includes('say:'+id))send.dataset.stopHelp='say:'+id;
             send.setAttribute('aria-pressed',String(chosen));
             const write=m.s.phase==='compose';
             send.append(el('small','',write?(chosen?'已写':'写'):(chosen?'已说':'说')));
@@ -287,16 +293,36 @@ export function createEchoSpringView(world) {
             const clue=answerStatus(s,owner)||memoryStatus(s,owner)||pocketStatus(s,owner)||trailStatus(s,owner);
             if(clue)seatName.append(el('span','echo-trace',clue));
             const lane=el('div','echo-lane',seatName);
+            const sign=crossObservation(s,owner);
+            if(sign)lane.append(el('div','echo-outlook',el('b','',sign.subject+' · '+sign.clue),el('span','',sign.forecast)));
+            const note=crossNote(s,owner);
+            if(note){
+                const quote=el('span','',echoPhrase(note.word,m.lang).text);
+                quote.lang=m.lang;
+                lane.append(el('div','echo-outlook echo-reason',el('b','',note.label),quote));
+            }
             lane.dataset.seat=owner;
             const actions=el('div','echo-actions');
             for(const id of echoActions(s,owner)){
-                const quiet=['dark','dimCool','dimWarm','finish','replay','waitHelp','cancelHelp','backVisit','reviseHelp','decline'].includes(id)||id==='lift'&&s.phase==='shore';
+                const quiet=['crossHeartBack','crossHeartEdit','crossChat','crossForget','crossEcho','crossExit','crossThread','crossSwap','crossSwitch','crossWait','crossGuess-2','crossHint','crossCheck','dark','dimCool','dimWarm','finish','replay','waitHelp','cancelHelp','backVisit','reviseHelp','decline'].includes(id)||id==='lift'&&s.phase==='shore';
                 const custom={plan:'约下次见',readSite:s.seen?.[0]?'再看路标':'看水里',readTrick:s.seen?.[1]?'再听':'听叶子',chooseRoute:'带路'};
-                const b=button(answerButton(s,id,m.lang)||memoryButton(s,id)||pocketButton(s,id,m.lang)||trailButton(s,id)||custom[id]||labels[id],()=>on(id,owner),quiet?'secondary':'primary');
+                const b=button(answerButton(s,id,m.lang,owner)||memoryButton(s,id)||pocketButton(s,id,m.lang)||trailButton(s,id)||custom[id]||labels[id],()=>on(id,owner),quiet?'secondary':'primary');
+                const clueIcon=guestGlyph(s,owner,id)||leafGlyph(s,owner,id);
+                if(clueIcon){
+                    const icon=el('span','echo-glyph');
+                    icon.innerHTML=echoPhrase(clueIcon,m.lang).icon;
+                    icon.setAttribute('aria-hidden','true');
+                    b.prepend(icon);
+                }
                 const mark={aimLeft:'left',aimRight:'right',guessFlower:'flower',guessWheel:'wheel'}[id];
                 if(['starPath','moonPath'].includes(id))b.setAttribute('aria-pressed',String(id===s.answer.sky+'Path'));
                 if((s.phase==='answerSeek'||s.phase==='answerHelp')&&['untie','lift','push','pop','letGo'].includes(id))b.setAttribute('aria-pressed',String(id==='letGo'||id===s.method));
                 if(id.startsWith('lend-')||id.startsWith('tend-'))b.setAttribute('aria-pressed',String(id.slice(5)===(owner===s.finder?s.project.power:s.project.target)));
+                if(id.startsWith('crossFriend-')&&!s.trail.ideas.includes(null))b.setAttribute('aria-pressed',String(id==='crossFriend-'+s.trail.ideas[owner]));
+                if(id.startsWith('crossCare-'))b.setAttribute('aria-pressed',String(id==='crossCare-'+s.trail.ways[owner]));
+                if(id.startsWith('crossMind-'))b.setAttribute('aria-pressed',String(s.heart.picks[owner]===Number(id.at(-1))));
+                if(id.startsWith('crossGuess-'))b.setAttribute('aria-pressed',String(id==='crossGuess-'+s.guesses[owner]));
+                if(id.startsWith('crossPick-'))b.setAttribute('aria-pressed',String(id==='crossPick-'+s.votes[owner]));
                 if(id.startsWith('prefer-'))b.setAttribute('aria-pressed',String(id==='prefer-'+s.votes[owner]));
                 if(id.startsWith('purpose-'))b.setAttribute('aria-pressed',String(id==='purpose-'+s.purpose));
                 if(id.startsWith('predict-'))b.setAttribute('aria-pressed',String(id==='predict-'+s.prediction));
@@ -307,6 +333,11 @@ export function createEchoSpringView(world) {
                 b.dataset.echo=id;
                 actions.append(b);
             }
+            if(s.phase==='answerCross'&&s.stage==='leaf'&&!actions.querySelector('[data-echo^="crossHide-"]')){
+                lane.append(el('div','echo-folded',el('b','','守住这张叶片'),el('span','','等同伴选好再说')));
+            }
+            if(s.phase==='answerCross'&&s.stage==='trail'&&s.trail.signs[owner]!=null)
+                lane.append(el('div','echo-folded',el('b','','藏在手心啦'),el('span','','等另一边选好')));
             lane.append(actions);
             for(const id of echoLines(s,owner))lane.append(phrase(id,m,on,false,owner));
             lanes.append(lane);
@@ -315,7 +346,7 @@ export function createEchoSpringView(world) {
         const footer=el('footer','',el('small','',s.sent?names[s.speaker]+' · '+echoPhrase(s.sent,m.lang).text:help),
             button('结束这趟',()=>on('quit'),'echo-quit'));
         const letter=s.phase==='answerRead'?[el('div','echo-answer-letter',el('small','',(s.reader?'一号':'二号')+'写给你'),phrase(s.answer.word,m,on,true))]:[];
-        panel.replaceChildren(head,...letter,lanes,footer);
+        panel.replaceChildren(head,...letter,...guestGuide(s),lanes,footer);
         panel.dataset.phase=s.phase;
         panel.setAttribute('aria-label','左右一起玩 · '+title);
         focused=0;

@@ -8,6 +8,7 @@ import { paintSoftShadow } from '../../adventure_shadows.js';
 import { OCEAN_COLOR } from '../../adventure_terrain.js';
 import { createCampToys } from '../../camp_toys.js';
 import { drawEchoSpring } from './echo_spring_art.js';
+import { drawRoam } from './roam_art.js';
 import { createFrameMeter } from '../../frame_meter_core.js';
 import { createIdleWorldGuide } from '../../idle_world_guide.js';
 import { createInteractionFeedback } from '../../interaction_feedback.js';
@@ -123,6 +124,7 @@ export function createRenderer(canvas, assets) {
     const minimap = createMinimapRenderer({ assets, markerCache, ground: terrainPass.ground });
     const renderBattle = createBattleCanvasRenderer({ assets, effects, reducedMotion: battleReducedMotion, resolution, avatar, monster, creature });
 
+    let roamAnimating = false;
     function render(world, save, time, options = {}) {
         const {
             localSecond = null,
@@ -158,7 +160,10 @@ export function createRenderer(canvas, assets) {
             const openRingScene = !title ? openRingPass.collectSceneState(options.openRings, frame.viewRect) : null;
             if (openRingScene?.activePlayerRing) openRingPass.drawClearing(openRingScene.activePlayerRing, { save });
             if (openRingScene?.visibleRings.length) openRingPass.drawGround(openRingScene.visibleRings, { time, save, activePlayerRing: openRingScene.activePlayerRing });
+            const roam = !title && options.roam;
+            if (roam) drawRoam(ctx, roam, frame.t, reducedMotion.matches, 'ground', frame.viewRect);
             const actorResult = actorPass.draw({ world, save, time, frame, options, coldTiles, openRingScene });
+            roamAnimating = !!roam && drawRoam(ctx, roam, frame.t, reducedMotion.matches, 'objects', frame.viewRect, save.position);
             const targets = overlayPass.drawWorldOverlays({ world, save, time, frame, options, actorResult, starAnchor, openRingScene });
             if (options.echoSpring) drawEchoSpring(ctx, campToys.rows, options.echoSpring, time, reducedMotion.matches);
             bubbleTarget = targets.bubbleTarget;
@@ -170,6 +175,7 @@ export function createRenderer(canvas, assets) {
     }
 
     function releaseScene() {
+        roamAnimating = false;
         courierEffect.clear();
         campToys.clear();
         idleGuide.clear();
@@ -184,7 +190,7 @@ export function createRenderer(canvas, assets) {
         interactionFeedback,
         releaseScene,
         prepareScene: terrainPass.prepareScene,
-        isAnimating: () => campToys.active(performance.now()) || idleGuide.active || interactionFeedback.active() || cameraZoom.active || performance.now() < zoomUntil || terrainPass.terrainStats().pending > 0 || overlayPass.isWeatherFading(),
+        isAnimating: () => roamAnimating || campToys.active(performance.now()) || idleGuide.active || interactionFeedback.active() || cameraZoom.active || performance.now() < zoomUntil || terrainPass.terrainStats().pending > 0 || overlayPass.isWeatherFading(),
         frameStats: () => frameMeter.value,
         pauseFrameMeter: () => frameMeter.sample(0, false),
         environmentStats: () => earthEnvironment.stats,

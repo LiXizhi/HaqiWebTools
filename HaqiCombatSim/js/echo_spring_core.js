@@ -8,6 +8,7 @@ import {exploring} from './echo_discovery_core.js';
 import {onTrail} from './echo_gift_core.js';
 
 import {paperGuess,paperJob,paperPhase} from './echo_pocket_core.js';
+import {crossStop,crossTouches} from './echo_cross_core.js';
 import {wishIds} from './echo_wish_core.js';
 import {teamTouchIds,teamStops} from './echo_team_core.js';
 import {answerPhase} from './echo_answer_core.js';
@@ -47,6 +48,14 @@ export function echoJob(s,seat=s.seat) {
         if(s.phase==='answerBuild')return seat===s.finder?'借什么':'帮谁';
         if(s.phase==='answerReunion')return seat===s.finder?'还记得吗':'一起呼唤';
         if(s.phase==='answerThanks')return seat===s.finder?'收回礼':'约下次';
+        if(s.phase==='answerCross'){
+            if(s.heart)return '猜心意';
+            if(s.stage==='trail'||s.stage==='listen')return seat===s.cross.leaf.scout?'找脚印':'听动静';
+            if(s.stage==='care')return '怎么帮';
+            if(s.stage==='leaf'||s.stage==='exchange')return seat===s.cross.leaf.scout?'看小鼠':'装篮子';
+            if(s.stage==='return'&&s.cross?.outlook)return seat?'我来帮它':'我来搭手';
+            return {peek:'想一想',guess:'谁接到星',open:'猜到了吗',help:'先帮谁',won:'记下啦',return:'一起叫',both:'做到啦'}[s.stage];
+        }
         if(s.phase==='answerDesk')return '回信';
         if(s.phase==='answerSent')return seat===s.seat?'写回信':'收回信';
         if(s.phase==='answerRead')return reader?'选心愿':'一起去吗';
@@ -121,7 +130,7 @@ export function echoBeat(s) {
     if(s.paired&&s.hand)return 'idle';
     if(['noteDesk','noteFold','noteSign','noteStamp'].includes(s.phase))return 'idle';
     if(memoryPhase(s)&&s.phase!=='memoryRise')return 'idle';
-    if(answerPhase(s)&&!['answerRead','answerSeek','answerHelp','answerRise','answerGuess','answerRecall','answerSearch','answerNest','answerWho','answerWhy','answerFind','answerBuild','answerHelped','answerReunion','answerThanks'].includes(s.phase))return 'idle';
+    if(answerPhase(s)&&!['answerCross','answerRead','answerSeek','answerHelp','answerRise','answerGuess','answerRecall','answerSearch','answerNest','answerWho','answerWhy','answerFind','answerBuild','answerHelped','answerReunion','answerThanks'].includes(s.phase))return 'idle';
     if(s.phase==='trailOffer'||s.phase==='trailPact')return 'idle';
     if(s.phase==='tourOffer'||s.phase==='route')return 'idle';
     if(s.phase==='rustle')return 'discover';
@@ -187,6 +196,26 @@ export function echoActions(s,owner=s.seat) {
 export function stepEchoTouches(s,touches,options) {
     if(!s||!openSides(s)||options?.dual||!Array.isArray(touches)||touches.length!==2||
         typeof touches[0]!=='string'||typeof touches[1]!=='string')return s;
+    if(s.phase==='answerCross'){
+        const can=(id,i)=>id==='say:xWait'?echoLines(s,i).includes('xWait'):
+            crossTouches.includes(id)&&echoActions(s,i).includes(id);
+        if(!touches.every(can))return s;
+        // A retraction takes precedence over a simultaneous edit or nod.
+        // Both players may retract their own words in the same gesture.
+        if(touches.includes('crossForget')){
+            return touches.reduce((state,id,i)=>id==='crossForget'?stepEcho(state,i,id,options):state,s);
+        }
+        if(touches.every(id=>id==='crossHeartEdit'))
+            return touches.reduce((state,id,i)=>stepEcho(state,i,id,options),s);
+        const stop=touches.findIndex(crossStop);
+        if(stop>=0)return stepEcho(s,stop,touches[stop],options);
+        if(touches[0].split('-')[0]!==touches[1].split('-')[0]){
+            const edit=touches.findIndex(id=>/^cross(Pick|Guess|Friend|Care)-/.test(id));
+            return edit<0?s:stepEcho(s,edit,touches[edit],options);
+        }
+        const first=stepEcho(s,0,touches[0],options);
+        return stepEcho(first,1,touches[1],options);
+    }
     const expected=s.phase==='shore'?['light','boat']:s.phase==='scout'?['readSite','readTrick']:
         s.phase==='trailLook'?['traceSide','countTrail']:['warm','cool'];
     const predictions=s.phase==='trailGuess'&&touches.every(id=>id==='guessFlower'||id==='guessWheel');

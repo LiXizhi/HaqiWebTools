@@ -1,3 +1,4 @@
+import {crossSpeech} from './echo_cross_core.js';
 import {answerPhase,answerActions,answerLines,answerTarget,stepAnswer,canAnswer} from './echo_answer_core.js';
 import {beginTour,exploring,sharedDiscovery,tourActions,tourLines,tourStep,tourTarget} from './echo_discovery_core.js';
 import {advanceTrail,inviteTrail,onTrail,sharedTrail,trailActions,trailFromBook,trailLines} from './echo_gift_core.js';
@@ -92,6 +93,10 @@ export function sideSay(s,owner,id) {
     // A spoken Wait! is a real veto. Saying "ready" never launches a boat.
     if(s.phase==='shore'&&id==='wait')state.holds=[0,1].map(n=>n===owner||!!s.holds?.[n]);
     if(s.phase==='answerBuild'&&['hWait','hInstead'].includes(id))state.readyPair=[false,false];
+    if(s.phase==='answerCross'){
+        if(id==='xWait')state.readyPair=[false,false];
+        else Object.assign(state,crossSpeech(s,owner,id));
+    }
     return state;
 }
 export function sideStep(s,owner,action,options={}) {
@@ -109,7 +114,7 @@ export function sideStep(s,owner,action,options={}) {
     if(action==='meet')return next('meetInvite',1,{place:s.date,shape:s.kept.shape,count:s.kept.count,
         guest:s.arrived?s.promise?.guest:null});
     if(action==='plan'){
-        const {shape,count}=['thanks','answerRise','answerFind','answerHelped','answerThanks'].includes(s.phase)?s.kept:s;
+        const {shape,count}=['thanks','answerRise','answerFind','answerHelped','answerThanks','answerCross'].includes(s.phase)?s.kept:s;
         return {phase:'plan',paired:true,seat:owner,kept:{shape,count,complete:true},shape,count,
             hand:false,sent:null,received:null,nextGuest:s.nextGuest||s.guest};
     }

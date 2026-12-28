@@ -53,6 +53,7 @@ import { dungeonTacticsProfile, validDungeonTacticsCheckpoint } from './dungeon_
 import { validateForestCommission } from './forest_commission_core.js';
 import {validateForgeCommission} from './forge_commission_core.js';
 import { validateIslandPuzzles } from './island_puzzles_core.js';
+import { validateWildlife } from './wildlife_save_core.js';
 import { validateTowerBlessingsSnapshot, validateTowerRunBlessings } from './tower_blessings_core.js';
 import { validateHanziSealSave, validateHanziSealSnapshot } from './hanzi_seal_core.js';
 import { validateCampfireBuff, validateCampfireBuffSnapshot, validateGatherPantry } from './campfire_cooking_core.js';
@@ -235,6 +236,7 @@ export function parseSave(raw, content) {
     validateForestCommission(s);
     validateForgeCommission(s);
     validateIslandPuzzles(s);
+    validateWildlife(s.wildlife);
     validateSparkRescue(s);
     validateCompanionWordplay(s);
     normalizeLocaleSave(s);

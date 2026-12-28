@@ -622,6 +622,7 @@ export function createLocalPlay(api) {
         arenaLobby: () => battle.arenaLobby(ensure),
         pollInput: now => input.poll(now),
         navigateGlobal: (root, action) => navigate(0, action, root),
+        get harvesting() { return gathering.harvesting; },
         get gatheringPets() {
             return api.echoPlaying?.() ? [] : gathering.gatheringPets;
         },

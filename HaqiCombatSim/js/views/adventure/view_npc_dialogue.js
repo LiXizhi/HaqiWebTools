@@ -123,6 +123,10 @@ export function renderDialogue(root,model,dialog,cb) {
         if(advanced&&npc.worldObservation){
             services.append(button(npc.worldObservation.label,()=>cb.panel('earthmap'),'secondary'));
         }
+        // The captain can open a conversation first when language learning is on.
+        if((npc.id===36205||npc.name==='法斯特船长')&&cb.panel&&!npc.earthNpc){
+            choices.append(button('查看世界地图',()=>cb.panel('worldmap'),'secondary'));
+        }
         choices.append(button('下次再聊',cb.close,'text-button'));content.append(choices);
         if(services.children.length){
             const more=el('details','dialogue-services',el('summary','','还有别的事'),services);

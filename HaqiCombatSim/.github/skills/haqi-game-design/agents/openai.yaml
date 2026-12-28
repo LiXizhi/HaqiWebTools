@@ -1,0 +1,4 @@
+interface:
+  display_name: "哈奇游戏设计"
+  short_description: "从六个方向主动发现哈奇的界面和交互问题，参考优秀游戏并用实机视频验证改善"
+  default_prompt: "使用 $haqi-game-design 从六个方向检查一段哈奇体验，优先查手机 UI 和交互，参考优秀游戏改进并对比前后实机视频。"

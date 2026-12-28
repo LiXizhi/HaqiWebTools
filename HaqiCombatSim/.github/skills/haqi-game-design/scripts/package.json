@@ -1,0 +1,9 @@
+{
+  "name": "haqi-design-tools",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "pixelfx": "https://codeload.github.com/patch-gg/pixelfx/tar.gz/5294518ce7c72e48b6100a744596e0acf57f2826",
+    "plinkfx": "https://codeload.github.com/maximilianfeix/plinkfx/tar.gz/0ddad9d12aefa6a892c9089eeb1c3d7325c3fdf3"
+  }
+}

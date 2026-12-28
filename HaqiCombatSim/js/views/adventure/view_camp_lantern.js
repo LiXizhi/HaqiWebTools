@@ -19,7 +19,7 @@ export function mountCampSignal(root, model, tracker, mode, cb, playerKey) {
     const target = button('', () => fold(false), 'camp-touch');
     target.setAttribute('aria-label', toggle.textContent);
     const wander = button('先逛逛', () => fold(true), 'camp-wander');
-    const signal = root.campSignal = {host,paper,target,toggle,first,scene};
+    const signal = root.campSignal = {host,paper,target,toggle,first,scene,fold};
     function fold(value) {
         root.campPause = value ? key : null;
         root.campExpanded = value ? null : key;

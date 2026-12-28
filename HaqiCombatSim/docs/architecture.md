@@ -12,6 +12,38 @@ flowchart TB
     App --> BusSvc["共享总线与服务 (adventure/app_bus · app_services · session_state 切片)"]
     App --> Ctrl["领域控制器与独立域 (adventure/* · membership_controller · home/* · social/* · earth/* · pets/* · learning/* · hanzi/* · photo_head/* · prologue/* · promo/* · audio/*)"]
     Ctrl --> Trail["星愿寻宝 (learning/star_trail)"]
+    Ctrl --> Field["adventure/wildlife_controller · 世界内单人寻迹、存照与随行"]
+    Field --> Tracks["wildlife_core · 栖息地、日期、运动与手帐择优"]
+    Field --> Wake["skywhale_controller · 行走途中出现、偏航、安家与返回原路"]
+    Wake --> WakeCore["skywhale_core · 记忆、航线、风环、落点和单次结算"]
+    Wake --> WakeView["view_skywhale / view_skywhale_flight · 现场、穿云、卡片"]
+    WakeView --> Pod["skywhale_art · 动态云鲸与鲸群"]
+    Field --> WakeSave["wildlife_save_core · 历史落点与同岛校验"]
+    WakeSave --> WakeCore
+    WakeSocial["social/roam · 双方到场才显示"] --> Pod
+    WakeSocial --> WakeRoom["roam_core · 邀请、会合、看到的外观与自愿问答"]
+    Field --> Weather["adventure/weather_trails_controller · 实际步行距离、可选改道和原路返回"]
+    Weather --> Roads["weather_trails_core · 选址、里程、异日地标、自然手帐近路"]
+    Weather --> RunUI["view_weather_trails / view_weather_run · 天气、操作、风险选择与奇景回看"]
+    RunUI --> RunCore["weather_run_core · 时机、滑翔和循光规则"]
+    Roads --> RelayRules["weather_relay_core · 按选择预告落点、异地传递与珍藏"]
+    RunUI --> Valley["view_weather_relay / view_relay_run · 来物与山谷操作"]
+    Valley --> ValleyCore["relay_run_core · 棋盘、体力、摘星与折返"]
+    Valley --> RelayRules
+    Valley --> RelayArt["relay_art / relay_run_art · 地图徽章、双地标卡、山谷"]
+    RunUI --> Clouds["weather_art / weather_scenery / weather_run_art · Canvas 现场、地标和双语纪念卡"]
+    Roads --> Tracks
+    Weather --> FieldStore
+    Field --> FieldView["view_wildlife / wildlife_art / wildlife_landscape · 地面踪迹、抓拍、双语明信片"]
+    FieldView --> Captions["wildlife_notes_core · 地点与照料短句"]
+    Field --> FieldStore["commitSave · 角色记录分片 wildlife · wildlife_save_core 校验"]
+    Ctrl --> Roam["social/roam · 原地图分头探索、邀请和次日赴约"]
+    Roam -->|同源请求| RoamRooms["roam_rooms · 双方确认、实时位置与协作"]
+    RoamRooms --> RoamCalendar["roam_calendar · 本机约定、藏信与回访进度"]
+    RoamRooms --> RoamRules["roam_core / roam_promise_core · 约定与重访"]
+    RoamRules --> RoamGifts["roam_gift_core · 来客、各自的踪迹与会合位置"]
+    Roam --> RoamArt["roam_art / roam_gift_art · 地图绘本、信物和双心圈"]
+    RoamArt -->|共用会合规则| RoamGifts
     Ctrl --> Spring["social/echo_spring · 并肩、轮流与双角色输入、身份与距离核对、营地相约与跨日回访"]
     Spring --> EchoRules["echo_spring_core · 交接、双向线索、暗号同意"]
     EchoRules --> EchoLetter["echo_letter_core · 藏信、追问、回信、换位，仅当次保留"]
@@ -36,15 +68,40 @@ flowchart TB
     EchoDetails --> EchoMemories
     EchoDetails --> EchoClues["echo_clue_core · 两种线索交叉核对来客和来意"]
     EchoDetails --> EchoTeam["echo_team_core · 借力、守护、同意、重逢"]
-    EchoAnswers --> EchoTeam
-    EchoTeam --> EchoClues
+    EchoAnswers --> EchoCross["echo_cross_core · 两段往事、接星、提议、理由与兑现"]
+    EchoRules --> EchoCross
+    EchoSide -->|报拍与直接回答| EchoCross
+    Spring --> EchoCross
+    Spring -->|识别发现和猜想的发言| EchoLeaf
+    Spring -->|逐拍演出时长| EchoPace
+    Spring --> EchoWords["echo_spring_phrases · 短句、翻译和图标"]
+    EchoWords --> EchoGuestWords["echo_guest_phrases · 两条线索、解释初猜、提议、回想与邀约"]
+    EchoWords --> EchoLeafWords["echo_leaf_phrases · 问发现、说猜想、追问理由和报篮子"]
+    EchoWords --> EchoHeartWords["echo_heart_phrases · 互猜、回应和再约"]
+    EchoCross --> EchoMemories
+    EchoCross --> EchoPast
+    EchoCross --> EchoPace["echo_pace_core · 两路拍数、轮流接星、等待迹象和分工问答"]
+    EchoCross --> EchoLeaf["echo_leaf_core · 分配选项、分别藏好、主动分享与再传判断"]
+    EchoCross --> EchoGuest["echo_guest_core · 地点和声音、分席推理、共同帮法及回礼校验"]
+    EchoLeaf --> EchoGuest
+    EchoGuest --> EchoGuestStories["echo_guest_stories_core · 观察的三种含义、当场反馈和回礼"]
+    EchoLeaf --> EchoLeafStories["echo_leaf_stories_core · 观察、物品、篮子与小鼠的回应"]
+    EchoLeaf -->|取路线末拍| EchoPace
+    EchoCross --> EchoHeart["echo_heart_core · 重逢时互猜、改猜与本人揭晓"]
+    EchoHeart -->|还原当时的预判| EchoPace
+    EchoPace --> EchoWait["echo_wait_core · 迹象、预判、重逢变化与两人动作"]
+    EchoAnswers --> EchoPast["echo_keepsake_core · 首次与近期约定、旧事和新发现"]
+    EchoDetails --> EchoPast
+    EchoTeam --> EchoPast
+    EchoPast --> EchoClues
+    EchoPast --> EchoWish
     EchoRules --> EchoWish["echo_wish_core · 天气、两人分选先后、追问理由"]
     EchoDetails --> EchoWish
     EchoTeam --> EchoWish
     EchoMemories --> EchoDay
     EchoMemories --> EchoGift
     EchoDay -->|同屏角色隔离| EchoMoments["本机 echo-moments · 四种经历各留最近一次"]
-    EchoDay -->|同屏角色隔离| EchoMail["本机 echo-paper · 已拆玩具、定日纸包、回忆礼物、两侧回信、结局、脚印和六位伙伴各自最近的约定"]
+    EchoDay -->|同屏角色隔离| EchoMail["本机 echo-paper · 已拆玩具、定日纸包、回忆礼物、两侧回信、结局、脚印和每位伙伴最多四段约定、十二对往事各一份约定"]
     Spring --> EchoGift
     EchoGift --> EchoDay
     EchoGift -->|按本机角色| EchoTrail["echo-trails · 最近一次未揭晓的赴约礼物、下次分工、每种礼物上次结局"]
@@ -60,9 +117,35 @@ flowchart TB
     EchoPanel --> EchoMemoryView["echo_memory_view · 选回忆、重提往事、分别提示两边的选择"]
     EchoPass --> EchoMemoryArt["echo_memory_art · 原地标上的四种奇景、天气、旧纸玩具与同行访客"]
     EchoPanel --> EchoAnswerView["echo_answer_view · 写信、读信、两侧分工和再约"]
+    EchoAnswerView --> EchoCrossView["echo_cross_view · 两侧提示与十二种相遇"]
+    EchoPanel -->|察看与翻理由| EchoCrossView
+    EchoPanel --> EchoWords
+    EchoPanel -->|选项图标| EchoLeafView
+    EchoCrossView --> EchoGuestView["echo_guest_view · 足迹表、两席推想和帮法"]
+    EchoCrossView --> EchoLeafView["echo_leaf_view · 分席选项、发言提示和落点说明"]
+    EchoLeafView --> EchoLeaf
+    EchoLeafView --> EchoLeafStories
+    EchoLeafView --> EchoPace
+    EchoCrossView --> EchoHeartView["echo_heart_view · 候选理由、猜想和揭晓后的回话"]
+    EchoHeartView --> EchoHeart
+    EchoHeartView --> EchoWords
+    EchoCrossView --> EchoPace
+    EchoCrossView -->|还原原话编号| EchoCross
+    EchoCrossView --> EchoReason["echo_reason_core · 按当时的提议和理由选择回应"]
     EchoAnswerView --> EchoDetailView["echo_detail_view · 回忆选项、提示、猜想与寻迹分工"]
     EchoPass --> EchoAnswerArt["echo_answer_art · 旧礼物、信物、两人解困与四种结局"]
     EchoPass --> EchoDetailArt["echo_detail_art · 封印、叶丛线索与六位伙伴"]
+    EchoDetailArt --> EchoCrossArt["echo_cross_art · 往事、星星落点、两次帮忙和猜心纸片"]
+    EchoCrossArt --> EchoPaceArt["echo_pace_art · 路线、逐拍传星和回应图案"]
+    EchoLeafArt --> EchoGuestArt["echo_guest_art · 伙伴登场、接物和重逢礼物"]
+    EchoCrossArt -->|末拍后展示两岸物品| EchoLeafArt["echo_leaf_art · 小黄鼠、两个篮子与停留或再传"]
+    EchoLeafArt --> EchoLeaf
+    EchoLeafArt --> EchoLeafStories
+    EchoPaceArt --> EchoPace
+    EchoDetailArt --> EchoTeamArt["echo_team_art · 借力、成长与来访"]
+    EchoTeamArt --> EchoWishArt["echo_wish_art · 当初、现在和两人的先后"]
+    EchoWishArt --> EchoPastArt["echo_keepsake_art · 六种新线索和十二件事"]
+    EchoWishArt --> EchoPast
     EchoLetter -->|只传当前可见的藏点与尝试| EchoPass
     Spring -->|双方同意后| EchoSign["本机角色或排序角色对 · 光纹、次数、共同完成"]
     EchoPanel -->|单角色可见正文，仅遇见| EchoTree["WordTree"]
@@ -206,6 +289,10 @@ flowchart TB
     Trail --> TrailLogic["star_trail_core · 双语线索、接力和贴纸"]
     Trail --> TrailView["learning/view_star_trail · 场景、人物和输入"]
     TrailView --> Letters["learning/view_trail_letters · 选择语言、拼句回信"]
+    TrailView --> Frame["learning/view_trail_frame · 合影预览、意向和自愿导出"]
+    Trail --> Pilot["learning/trail_pilot · 本机浏览器匿名试价记录，独立于角色存档"]
+    Pilot -->|自愿导出 JSON| PilotSummary["scripts/trail_pilot_report · 去重汇总"]
+    Pilot -->|指定试玩入口且玩家选择分享| PilotSDK["Keepwork RemoteLog · 匿名产品事件，生产接收待验"]
     TrailLogic --> Lines["star-trail.json · 物品意图、请求、回应词块和动物"]
     TrailLogic --> Dictionary["word_lexicon_core · 统一目标语言和规范词条"]
     Trail --> Tree["language_course / language_tree_store · 角色词树和本地贴纸"]
@@ -228,6 +315,18 @@ flowchart TB
     Visitor -->|可见正文| Tree
     Trail --> Pair["social/star_trail_pair · 自愿加入、邀请和接受"]
     Trail --> Meet["star_meeting_core · 临时会合码与同岛匹配"]
+    Trail -->|按需打开| Tide["social/tide_post · 会话、邮册、恢复"]
+    Tide --> TideView["views/adventure/view_tide_post + tide_scenery · 航行、商量与拆信"]
+    TideView --> TideJournal["view_tide_moments + tide_moment_art · 两岸手记与声景印记"]
+    Tide -->|同伴的可见预设英文| Tree
+    Tide --> TideWire["social/tide_transport · 同源 POST"]
+    TideWire <-->|席位动作和该侧可见的回包| TideHost["scripts/tide_rooms · 临时房间"]
+    TideHost -->|推进和校验| TideRules["tide_core · 同一刻、共同决定与分席视图"]
+    TideView -->|按本席视图生成短句| TideRules
+    TideRules --> TideTales["tide_tales_core · 六岛发现、帮忙与重逢"]
+    TideRules --> TideMoments["tide_moment_tales_core · 声音、景象、近况与邀约"]
+    TideJournal --> TideMoments
+    TideView --> TideMoments
     Meet -->|玩家看过目的地并确认| Trip["social/trail_meeting · 等待入场、换岛、回到语伴名单"]
     Trip -->|换服| Presence
     Trip -->|原有旅行与低等级确认| Ctrl
@@ -427,6 +526,93 @@ flowchart TB
 - **独立功能域目录**：序章（`prologue/`）、宣传片（`promo/`）、音频语音（`audio/`）、战斗模拟工具（`combat/`）、家园（`home/`）、本地双人与社交（`social/`）、地球世界（`earth/`）、宠物系统（`pets/`）、语言学习/词库/对话（`learning/`）、汉字学习与动画（`hanzi/`）、大头贴（`photo_head/`）均已迁出 `js/` 根目录并完成入口、测试、脚本与 Vite/扫描配置同步；`js/` 根目录仍保留若干共享基础适配器（资源/云同步/游戏服/全局渲染辅助等非 `view_*.js` 模块）。
 - **Presenter 与纯视图（`js/adventure/presenters/`、`js/views/adventure/`、`js/ui/`）**：全部 `view_*.js` 已从 `js/` 根目录迁至对应领域目录（`js/` 根目录无任何 `view_*.js` 残留），由 `tests/architecture_boundaries.test.mjs` 守卫。
 
+### 世界内的单人野外观察
+
+`wildlife_controller` 将踪迹投影到当前摄像机下的地图，使用可触控的世界坐标按钮。点击后走同一个 `walkTo` 和到达交互，复核角色、地点、日期及距离。战斗、其他面板、钓鱼和同行期间隐藏。与访客同行共用一组静态地图坐标，不读写联机状态和信件。两座岛的 22 处足迹由地点编号绑定，新增地点要保留旧编号。
+
+[风雨岔路](adventure.md#2026-12-28-风雨岔路)使用同一条世界循环、寻路和手帐面板。天气控制器只累计可见世界中连续移动的小段距离，排除传送。选中岔路时记下原先的手帐地点，抵达目标才显示现场。结算页保留原目的地，清空临时天气后仍能回原路。遇险操作不写档，按下收下时再验证本地日期、岛屿、距离、地点和已领状态，经原有提交器保存。存储异常时可以再次尝试收下。
+
+可选的 `wildlife.weather` 存总里程和按地点编号索引的 `records`，每处仅一条最近的天气、日期、深入段数、回访标志、建设等级、动物、花色和绘制种子。旧角色不需要迁移。天数按 UTC+8 计算，不能用较早日期重复领取。照片和天气进度分开计数。领路资格依赖十二种不同花色，不能靠收集奇景代替。每段的操作状态和画面时间只属于当前现场，离开后不写入存档。
+
+访客选择照料后，通过 `commitSave` 原子写入可选字段 `wildlife`。分片、整档、角色重启和云档白名单都使用该字段。每处保留最近的日序、动物、花色、动作、照料和可选同框对象，每种花色留一张最佳照片的重绘信息，另存当前随行花色键。没有图片字节、摄像头、聊天或账号信息。设备日历按 UTC+8 切日，回拨不会覆盖较晚的记录。无此字段的旧档从空手帐开始。详情见[林间来客](adventure.md#2026-12-28-林间来客)。
+
+#### 两地之间的传递
+
+[远方的回响](adventure.md#2026-12-28-远方的回响)复用上述寻路和结算。预告与实际写入都用同一个选址函数。同岛已解锁地点按记忆、距离和冒险时的选择排序，避开自身与已有来物的落点。普通岔路只在该岛仍有四个以上空位时发出新物品，接力时先确定落点再释放原空位。玩家离开、跨日和失手均不扣除已有来物。改变已满级地标的类型时，只有收下才写入。正在操作的地块、步数与撤回只保留在内存。
+
+[云鲸过境](adventure.md#2026-12-28-云鲸过境)在同一段行走中让玩家选择是否离开原路。沿用 `wildlife` 场景目标、面板和存档提交。云鲸只在可供两人会合的普通栖息地安家，原定行程仍可返回四处隐秘足迹。当天的首次安家提交检查日期、角色、岛屿、距离、路线结构及此前安家日。保存 `wildlife.wake.last`，不修改天气里程、在途来物和收藏。载入老档时允许没有这一字段。旅程选择与飞行只存在于当前会话，失手后关闭结果再开仍回到同一落点。重新载入会舍弃未结算航程。
+
+路线由角色种子、游戏日、上次停靠、当地照料和地标派生。飞鱼能将下一站改到第三处地点，最后靠岸环根据上一环结束时的实际高度出现。回到原来的足迹前暂停天气提示。点「同行」中的看鲸邀请时才传递地点编号、绘制种子、天气、同行规模、旅程结局和可选飞鱼标记。房间校验传入字段，邀请与会合各有三分钟有效期。两人都在同岛且距锚点不超过 100 时各自绘制，访问方不继承发起者的记录。
+
+`wildlife.weather.streams` 以落点编号保存来源、出发日、起始地点、来源地标类型及等级、走法、带星加成和站数。第 99 站后站数封顶，仍能继续送。旧档没有这个字段时按已存的首段或深入记录推断首批来物，旧版没记录的动物带路按深入处理。只在成功收下后写入。仅当今天晚于出发日，才能追踪或领取。原地点若又改建过，旧卡与在途来物仍使用当时的快照。
+
+完成异地事件后的 `records[id].relay` 保存本次来历和摘星结果。`keepsakes` 按来源地标、走法与当地天气分组，至多 27 条，先保留首张，再允许带星图替换普通图。卡片、文本和地名用本地数据重绘。校验覆盖两地编号、同岛、时间先后、等级、来历、分组键和未知字段。
+
+### 世界内的访客同行
+
+```mermaid
+flowchart LR
+  HUD[私聊 · 场景中的玩家] --> Pair[view_roam]
+  Pair --> Book[view_roam_promise]
+  Book --> GiftCard[view_roam_gift]
+  Frame[frame_loop_controller] -->|本地角色位置与活动| Client[social/roam]
+  Pair -->|确认、消息、邀请| Client
+  Book -->|约定、赴约、拆信与选路| Client
+  Client <-->|按角色保存赴约凭据和足迹| Browser[localStorage]
+  Client -->|单人寻路| Walk[scene_navigation_controller]
+  Client -->|同源 POST| Room[scripts/roam_rooms.mjs]
+  Room <-->|查询、续约、恢复或取消| Calendar[scripts/roam_calendar.mjs]
+  Calendar <-->|约定、回访状态、凭据摘要| Disk["~/.haqi-local/roam/"]
+  Room -->|座位、双端姿态、服务时钟| Game[roam_core]
+  Places[roam_places_core] --> Game
+  Game --> Visit[roam_promise_core]
+  Visit --> Echo[roam_echo_core]
+  Echo -->|各自的线索、英语短句和后续相遇| Book
+  Visit --> Gift[roam_gift_core]
+  Visit --> Words[roam_gift_words_core]
+  GiftCard -->|关键词提示、信物与猜想| Gift
+  GiftCard --> Words
+  Book --> Words
+  Game -->|会合判定| Gift
+  Pair -->|行动按钮| Gift
+  Client -->|地图点击| Gift
+  Game -->|按座位裁剪视野| Room
+  Room --> Client
+  Client --> Pair
+  Client -->|远端角色、发光物、站位和回忆绘本| Render[scene_renderer / roam_art]
+  Render --> GiftArt[roam_gift_art]
+  GiftArt -->|giftMovement| Gift
+```
+
+- **实时同行**　[房间服务](../scripts/roam_rooms.mjs)只在本地 Vite 开发或预览进程提供同源 `POST /__roam`，静态包不含服务。六位码用于申请加入，发起人确认后才相互可见，拒绝会换码。每个座位持有独立会话令牌，服务按行动序号去重。6 秒无心跳显示离线，超过 1.6 秒的旧坐标不参与协作，双方都不活跃满 30 分钟后回收房间。位置由客户端上报，适用于可信私网，未接入公网托管、账号关系或移动校验。
+- **独立探索**　[地图点位](../js/roam_places_core.js)和[同行规则](../js/roam_core.js)决定相遇。按种子洗牌后，每端只收到自己发现或已接受协作的种类。路边藏信在靠近前仅下发位置。点地图、回应邀请、跟路标和找人都沿用 `walkTo`，服务按同岛距离、活动和服务时间判定协作。房间同步位置、朝向、活动、有限外观和共同事件，两人的角色存档独立。
+- **约定与密信**　[约定规则](../js/roam_promise_core.js)按服务端北京时间划日。双方确认后保存次日地点、时段和该处的共同回忆。每人可在约定日前封存或收回一封信。客户端用个人凭据查询 `peek`、赴约 `arrive` 或取消 `forget`。回访房间沿用各自的座位，不发六位码。收件人可先到，服务校验其走到藏信处并主动拆信后才向其返回正文。到过约定点或已拆信即可留下回应。
+- **重访与选路**　`returnRoam` 用回访种子重新布置相遇，恢复已选路线、个人发现与完成记录。普通回忆按[原相遇和座位](../js/roam_echo_core.js)给出不同线索。双方都到过约定点后可以一起决定下一站。候选点限同岛、双方尚未发现且未用于约定或藏信的地点。确认前改写回应会让原提议失效，确认后改写不会重选来客。
+- **信物与回信**　[写信视图](../js/views/adventure/view_roam_gift.js)在本机根据关键词提示选项，手选和「只写字」优先。收件人拆信后才能看到信物、选择回应方式。[信物规则](../js/roam_gift_core.js)用回访种子、地点、往事和双方已选的信物与回应决定来客。引号内的短名可用作路名，信件正文不参与抽取。[双语故事](../js/roam_gift_words_core.js)覆盖四种信物和三种回应的组合。
+- **各自猜来客**　`giftView` 只给每人一条踪迹和两个候选，双方候选的交集是来客。看到现场或完成协作后才展示对方的猜想。猜测可跳过，主动发送的求助会说出来客是谁。[地图绘本](../js/adventure/renderer/roam_art.js)在拆信后显示信物。[现场动画](../js/adventure/renderer/roam_gift_art.js)、点击寻路和服务端判定共用 `giftMovement`。两人分站 A、B 后，点灯去中央，借风去 B，听回声去 A。
+- **再次相约**　完成信物路线后再约，`kept` 将该处地点、来客、信物和回应方式带入新约定。下一次信物路线会从来客和两端的候选里排除这位旧伙伴。不继承旧信全文和普通聊天。
+- **匿名与退出**　两席显示固定化名「橘子」「薄荷」。服务只转发允许的外观字段，过滤自定义姓名和照片头像。回到标题或切换角色会离开旧会话。自由文字仍可包含个人信息，日历中的信件和回应以明文保存，化名不提供内容保密或身份核验。
+- **浏览器存储**　[客户端](../js/social/roam.js)在 `sessionStorage` 按标签页和角色暂存会话令牌，在 `localStorage` 按角色保存个人赴约凭据和最近 18 条共同足迹。清除网站数据会丢失赴约凭据。
+- **本机服务存储**　[本机日历](../scripts/roam_calendar.mjs)默认写入服务主机的 `~/.haqi-local/roam/`，每对一份 JSON，保存双方凭据的 SHA-256 摘要、已确认的约定和回访状态，包括密信、回应、到访、拆信与路线进度。服务端仅在内存中保留实时位置、普通聊天、当次路边藏信和会话令牌。重启后可凭原凭据赴约。取消会删除该约定，续约确认后替换前一份记录。约定保留至约定日后的第二天结束，过期后由服务清理。
+
+### 潮汐邮局的双端房间
+
+星愿寻宝按需加载 [tide_post](../js/social/tide_post.js)。两端通过同源 `POST /__tide` 访问 Vite 开发或预览进程里的[临时房间](../scripts/tide_rooms.mjs)。静态包不附带房间进程。开发服务只适合可信私网。六位房码只用于邀请，访客也能参加。这条线路独立于同岛账号会合，不提供陌生人匹配或跨网关身份校验。使用方式见[双端实测](star-trail.md)。
+
+房主确认和拒绝都核对邀请版本。各席持有独立令牌。非轮询请求携带请求编号，网络异常时用原编号自动重试一次。房间按席位保留最近 256 个操作编号。航行动作另带航次和阶段，由服务端调用 [stepTide](../js/tide_core.js) 校验并推进，`tideView` 只返回本席可见的内容。客户端用这份视图生成可发的短句，服务端按当前状态重新核对。
+
+| 阶段 | 共同进度与可见范围 |
+| --- | --- |
+| `hunt` 两岸手记 | 每岸三处各有一件发现、一种声音和一种景象。每种声、景在本岸各出现一次，跨岸只有一对同时吻合。只公开对方位置、发现数量和主动分享的记录。`found` 随发现发出朝阳岸的声或晚霞岸的景，`reason` 补全当前地点，`askAt` 和 `tellAt` 按地点追问与补全。手写消息不会改动手记。 |
+| `hunt` 一起揭晓 | 每席只能圈选已分享的本岸、对岸记录各一张。锁定时核对两处编号。对方能看到锁定状态，具体选择由本人决定是否发消息说出来。两边都锁定才比较双方圈选和两枚印记。未对上时清除两人的选择，保留发现和共有提示。 |
+| `plan` 商量帮忙 | 两席从三条近况中各得一条，两条互不相同。发出后同伴才能看到。改选会清除本人的旧理由标记和对方已做的那一步。选同一办法并各自行动才进入寄信。 |
+| `post` 寄信、`peek` 拆信 | 每人选一处去过的地点、一句寄语，可附下次邀约。对方只见封信状态。两人都封好后，各自猜或直接拆开。先拆的一方先得到卡片，另一方仍看不见内容。 |
+| `book` 续航 | 两人都拆开后，卡片加入本房最近 24 航。都选同一座岛才换岸。重游从这 24 张中取最近的同岛卡，按上次办法展示重逢，保留同伴分享过的近况和邀约，两岸各自避开上次配对的发现。 |
+
+- **临时席位**　客户端在当前标签页的 `sessionStorage` 按角色暂存令牌和本地会话编号。约每 950 毫秒轮询，失联 12 秒后标为离线。未确认的访客失联一分钟会释放席位并换码。两端都停止联系 20 分钟、同行中任一方结束或服务重启都会关房。重新开房不读取本机邮册来恢复进度。
+- **本机邮册**　各端在本人拆信后按角色写入 `localStorage`，保留最近 36 张。新卡在原有配对发现、帮忙方案、各自选的回忆和寄语之外，记录同一刻的声景，以及本人主动发出的近况、最终方案的理由标记和选填的邀约。旧卡缺少这些字段也能翻看。
+- **聊天和学习**　服务内存保留本房最近 24 条对话。手写消息不进入邮册、云存档或词树。目标语为英语时，同伴发来且在屏幕上可见的预设英文沿用语言树阅读记录。语音示范调用设备的朗读能力。
+
 ### 回声泉的共同回忆
 
 两人共用一个本机角色时，控制器在送萤火虫回家、揭晓访客、打开花苞、拆开探秘纸包后，向 `haqi.echo-moments.v1.<角色编号>` 写入相应片段。只记地标、结果和必要的动作、次数或猜测，不存聊天、语音和未封的草稿。
@@ -442,6 +628,27 @@ flowchart TB
 - **细节**　[细节与寻迹规则](../js/echo_detail_core.js)只在有效回忆上接受 `pin`。其中 `part` 指向该经历的两个真实细节之一，`why` 指向三种理由之一。缺失或无效时照常读信。继续回信沿用经历，重新选择细节。读信人的猜想、提示和叶丛前的预测只在本趟有效。
 - **脚印**　`nextSecret` 结合两人的选择、旧经历和同一角色共用的 `tracks`，计算地点、办法和伙伴。双方轮换揭晓，`stepEchoTouches` 可合并照亮和帮忙。每轮只存至多六个不重复的伙伴编号，下一轮首位避开上轮首尾。详见[我记得那一下](story/drafts/echo-spring-details.md)。
 - **保存**　[控制器](../js/social/echo_spring.js)核对存档和本机日期。跨日的草稿需重新写。封信、从新信第一次点「放它自由」、点「掀开叶子」时调用 `afterAnswer`，经 `readPaper` 整理后一次写回。保存失败留在原步骤。放手只清本侧待完成的信并更新本侧结局。掀叶只更新脚印，重走旧结局也能推进。重播、换心愿或退出本身都不改档。
+
+### 回声泉的旧约定
+
+- **保留哪些页**　[旧事规则](../js/echo_keepsake_core.js)保留每位伙伴的最新决定（`projects`），再从 `earlier` 取最多三页，以第一次和最近两次为限。合计六位、最多二十四个小对象。新选择和中间一页相同时先移出旧副本，避免挤掉别页。首次与最新一次恰好相同时仍保留首次的时间身份。只有两个座位都确认相同先后，`afterAnswer` 才写入。看旧页、揭晓、说话、单方同意、取消和再次呼唤均不改变顺序。
+- **同一场天气**　`startCase` 选定天气后，`earlierStory` 从该天气原先确定的第一件事取材，优先还没演过的后续，候选中优先这位来客自己的往事。也可以在回信桌重逢后主动续一段。续篇只多记 `echo`（来自哪件事）和 `from`（哪位旧伙伴），用白名单核对伙伴和天气。找不到有效的共同选择就沿用原故事。上个版本已被覆盖的往事无法补回。
+- **双方操作**　切页重建地点、分工和呼唤状态。一个人看过的问号不会替另一边揭开。地图从 [echo_team_art](../js/adventure/renderer/echo_team_art.js) 进入 [echo_wish_art](../js/adventure/renderer/echo_wish_art.js) 和 [echo_keepsake_art](../js/adventure/renderer/echo_keepsake_art.js)，图形取同一份选择。角色隔离、重载校验、翻译、试听和静音复用原有入口。保留的记录中没有谁先改选、英语内容或个人理由。
+
+### 回声泉的两段往事
+
+- **配对**　[echo_cross_core](../js/echo_cross_core.js) 读取 `projects` 和 `earlier`，从不同天气中各取一个已完成的原选择。每种选择只取一页。两页可以由同一位伙伴带来。跨天气共十二对，优先新组合，再按最久未重玩的顺序。待兑现的组合暂不参加。相册可另带一段经历或已拆的回忆礼物，不能替代配对条件。
+- **两边各藏一张**　`answerCross` 依次经过 `peek → leaf → exchange → trail → listen → care → guess → open → help → won`。[echo_leaf_core](../js/echo_leaf_core.js) 的 `leafDeal` 分配观察者和装篮人，打乱两边的选项。观察者从[四类需要](../js/echo_leaf_stories_core.js)各抽到一个动作，每类三个变体，选一个动作。另一席从六种两两搭配里选一篮。两边能先后选或双指一起选，选完一边就收起那一边。两边都选完才清空 `deal`，用 `cross.leaf` 的 `scout`、`story` 和 `bag` 记下本趟的分工和决定。
+- **听动静，找脚印**　[echo_guest_core](../js/echo_guest_core.js) 用同一对往事的种子生成足迹表。观察者和装篮人各选一条线索，前者决定地点，后者决定声音。收好后可口头交换，也可用 `crossReport` 各自公开。表中每行、每列都恰好有小黄鼠、小兔和小鸟各一次。只知道一条线索时，即使知道观察和篮子，仍有三种受助者、三种不同物品和两种落点。表共十二种，重玩可能重复。
+- **原来是给它的**　各自选过一次才显示两人的猜想，猜错也可 `crossFollow`。这时 [guestReading](../js/echo_guest_stories_core.js) 用观察编号和表中受助者解释刚才所见，写入 `cross.leaf.want` 并重算落点。说过但猜错的物品可以用过去式提起。两条线索都主动报告后才能在揭晓前点选合并依据。两人分别选帮法，相同才可 `crossCarry`。若改选和确认同时发生，改选优先。
+- **路线末拍与最终落点**　来源伙伴、上次先做的事、回忆和本趟种子共同影响第 1 拍的接星者 `starter`。[echo_pace_core](../js/echo_pace_core.js) 的 `approachPair` 对两侧分别等概率抽取奇偶，再从对应的路线中抽取一条。每侧有 11 种走法，拍数为 `distance + delay - boost`。同一趟翻回同一对不会重抽路线。合计 2～10 拍，`lastCatch` 在奇数拍返回起手侧，偶数拍返回另一侧。玩家选的篮子归这一侧，剩下两样归对岸。在交换叶片时先按小黄鼠本身试算，揭晓受助者后重新确定 `arrives = lastCatch(pace, starter) ^ Number(leafPass(leaf))`。篮里有受助者所需的东西就停，缺了才再传一次。这一次不计入 `starCount`。猜中与否和故事开头都取最终的 `arrives`。
+- **同屏能看见什么**　固定动作和受助者，六篮中各有三篮会停或再传。选项都在同一块屏幕上，两人要自行挡住操作。选好后，[两边的提示](../js/views/adventure/echo_leaf_view.js)、地图和可用短句都不标出还没分享的内容。提问不会让翻译、图标或回答选项自动带出同伴的选择。`crossThink` 只展开四种物品，`crossOffer-*` 才说出自己的推想。允许猜错、取消或改口，不改 `cross.leaf`。`crossShare` 只分享本席的动作或篮子，双指同按后两边都能复述自己的话。
+- **互报线索**　`crossPaths` 首次进入 `trail`。到 `guess` 后，无人确认揭晓时可用 `crossChat` 回到 `exchange`，此时只复述观察、篮子和已知需要。再次按 `crossPaths` 返回 `guess`，保留足迹表、帮法、看过的路和猜想。[echo_side_core](../js/echo_side_core.js) 的 `sideSay` 把点选的短句交给 `crossSpeech`。看过自己一边才能报这一侧的拍数。双方都报过数，才会在回应同伴时提供合计。两人可以猜得不同，也能先不猜。两人确认后进入 `open`。[逐拍传星](../js/adventure/renderer/echo_pace_art.js)与规则共用 `starCount` 和 `starBeatMs`，[小黄鼠和两篮物品](../js/adventure/renderer/echo_leaf_art.js)在路线走完后演出停住或再传，低动态模式直接显示最终落点。
+- **商量与兑现**　`help` 时每侧可独立察看迹象，预判留下这一件会有什么变化。选同一件事并各自点头才进入 `won`。改猜或改选清除双方确认，双指同按先处理叫停。重逢走 `return → both`，[echo_wait_core](../js/echo_wait_core.js) 的 `waiting[key][1-first][wait]` 给出变化、一号的 `assist`、二号的 `act` 和共同结局。再玩同一对时，上次等过的一侧换另一种迹象。
+- **记住理由**　`help` 中仅当同伴刚问过当前提议对应的 `Why`，才会暂留直接回答。每席保留最近一条 `{pick, kind}`。`pick` 是当时的提议，和最终决定 `first` 分开。改选保留原话，「不留理由」清除本席回答和双方确认。重逢时可翻看另一席留下的理由。`reasonWord` 还原短句编号，按当前语言显示。两人帮完后，[echo_reason_core](../js/echo_reason_core.js) 的 `reasonGift(key,pick,kind)` 在原说话者那侧配上对应的一句回应。没有理由也能完成。
+- **猜猜心意**　重逢仍在 `return`，两人都还没确认帮忙时，可以进入 [echo_heart_core](../js/echo_heart_core.js) 的 `heart`。`why` 按原发言者索引，`heart.cards`、`heart.picks`、`seen` 和 `heartKnown` 按猜的人索引。每人只猜对方留下的那句话。两个候选都支持当时的 `pick`，预判须符合当时的分工和已知的 `wait`。同一约定重新打开仍给同一对候选，顺序可变。猜好可改，只有原发言者点「揭晓我的话」，[界面](../js/views/adventure/echo_heart_view.js)才会标出原话和猜想是否一致。直接翻看会置 `seen`，先问 “Remember why?” 会置 `heartKnown`，因为原话已进入对方的可选回答。本次不再猜这句。退出猜心后仍要各做一次约定的动作。
+- **存档**　[echo_answer_core](../js/echo_answer_core.js) 的 `afterAnswer` 在双方同意、双方完成重逢动作时更新本机 `echo-paper` 的 `crosses`。每对一条，保留组合、来源伙伴、`arrives`、`first`、兑现状态和可选的回忆副本。`wait` 只记留到下次那件事的变化编号（0 或 1）。可选的 `why` 按座位保存，空位用 `null`。读取时只接受有效提议及 `A`、`B`、`risk`、`chance`，并校验预判的观察者和已保存的变化。没有有效 `wait` 的旧约定仍用两人呼唤兑现。路线、报拍、察看进度、猜想、原话文本和单边确认不入档。兑现无需原页或日期。两人另行确认跨日见面后才写入 `echo-day`。新约定的 `care` 只记录 `story`、`spot`、`sound`、`friend`、`want`、`plan`。重逢前只见包裹，双方兑现后才打开对应的回礼。缺失、越界或物品与观察和来客不符时只略过 `care`，保留原约定。篮子、足迹表、物品猜想、分享状态、个别选票、猜心候选和已读标记只留在当前会面。
+- **维护**　[十二对往事](story/drafts/echo-spring-cross.md)、[路线问答](story/drafts/echo-spring-pace-lines.md)、[接星问答](story/drafts/echo-spring-star-lines.md)、[藏发现与篮子](story/drafts/echo-spring-leaf-lines.md)、[足迹与回应](story/drafts/echo-spring-guest.md)、[48 段等待变化](story/drafts/echo-spring-wait.md)、[96 句理由回应](story/drafts/echo-spring-reasons.md)、[猜心问答](story/drafts/echo-spring-heart.md)、[两侧提示](../js/views/adventure/echo_cross_view.js)和[地图演出](../js/adventure/renderer/echo_cross_art.js)共用相同的对象顺序。变动后核对 `tests/echo_cross_*.test.mjs`、`tests/echo_pace_*.test.mjs`、`tests/echo_star_*.test.mjs`、`tests/echo_leaf_*.test.mjs`、`tests/echo_guest_*.test.mjs`、`tests/echo_heart_core.test.mjs` 和 `tests/echo_reason_*.test.mjs`，浏览器专项从全新访客生成往事并重载回访。
 
 ### Family Pad 启动（2026-10-20）
 

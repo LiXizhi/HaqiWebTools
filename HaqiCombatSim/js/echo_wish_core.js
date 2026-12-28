@@ -5,7 +5,6 @@ import {createRng} from './rng_core.js';
 export const wishScenes=['fog','rain','heat'];
 export const wishIds=['prefer-0','prefer-1'];
 export const hasWish=p=>wishScenes.includes(p?.scene)&&[0,1].includes(p.first);
-export const wishPart=p=>hasWish(p)?{scene:p.scene,first:p.first}:{};
 
 export function nextWeather(projects,key,seed){
     // No reroll on "wait", changing contributions or returning to the reveal.
@@ -14,7 +13,9 @@ export function nextWeather(projects,key,seed){
     const past=projects.filter(hasWish);
     const old=past.find(p=>p.key===key);
     const unseen=wishScenes.filter(k=>!past.some(p=>p.scene===k));
-    const pool=unseen.length?unseen:wishScenes.filter(k=>k!==past[0].scene&&k!==old?.scene);
+    const available=wishScenes.filter(k=>k!==past[0]?.scene&&k!==old?.scene);
+    const unplayed=available.filter(k=>!past.find(p=>p.scene===k)?.echo);
+    const pool=unseen.length?unseen:unplayed.length?unplayed:available;
     return createRng(seed^0x2ae58d67).pick(pool);
 }
 
@@ -23,10 +24,10 @@ export function wishActions(s,i){
     return [...wishIds,...(sameWish(s)?[s.readyPair[i]?'waitHelp':'commitHelp']:[]),'reviseHelp'];
 }
 const word=(scene,n,end)=>'w'+scene[0].toUpperCase()+scene.slice(1)+n+end;
-export const laterWord=p=>word(p.scene,1-p.first,'Pick');
+export const laterWord=p=>word(p.echo||p.scene,1-p.first,'Pick');
 export function wishLines(s,i){
     const mine=s.votes[i],other=s.votes[1-i],heard=s.speaker===1-i?s.sent:null;
-    const line=(n,key)=>word(s.weather,n,key);
+    const line=(n,key)=>word(s.echo||s.weather,n,key);
     if(s.readyPair[i])return ['hReady','hWait'];
     if(s.readyPair[1-i])return ['hTogether','hInstead'];
     if(heard==='hInstead')return ['hChange','wYou'];
@@ -50,5 +51,6 @@ export function wishStep(s,i,id){
         votes[i]=choice;
     }
     const first=votes.includes(null)?votes.find(n=>n!=null)??null:votes[0]===votes[1]?votes[0]:null;
-    return {...s,...reset,votes,project:{power,target,scene:s.weather,first}};
+    const past=s.echo?{echo:s.echo,from:s.from}:{};
+    return {...s,...reset,votes,project:{power,target,scene:s.weather,first,...past}};
 }

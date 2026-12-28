@@ -406,6 +406,9 @@ export function createLocalGatheringController({
             else walkTo?.(drop);
             return true;
         },
+        get harvesting() {
+            return !!gatherProgress[0]?.elapsed;
+        },
         get gatheringPets() {
             return petJobs
                 .filter(Boolean)

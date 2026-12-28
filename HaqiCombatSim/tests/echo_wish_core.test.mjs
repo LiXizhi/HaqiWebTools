@@ -82,7 +82,8 @@ function discuss(found,power='glow',target='egg'){
     for(const i of seats)blocked(picked,i,'commitHelp');
     const opened=act(picked,b,'discussWish');
     assert.deepEqual(opened.votes,[null,null]);
-    assert.deepEqual(opened.project,{power,target,scene:found.weather,first:null});
+    assert.deepEqual(opened.project,{power,target,scene:found.weather,first:null,
+        ...(found.echo?{echo:found.echo,from:found.from}:{})});
     return opened;
 }
 function bothChoose(s,first){

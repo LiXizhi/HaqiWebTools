@@ -1,0 +1,61 @@
+/* Only tangible tracks and their nearby hiding places sit over the map. */
+#hud>.wild-field{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wild-field[hidden],.wild-field [hidden]{display:none!important}
+.wild-field .wild-pin{position:absolute;display:grid;pointer-events:auto;place-items:center;top:0;left:0;padding:0;border:0;background:transparent;min-width:50px;touch-action:manipulation;cursor:pointer}
+.wild-pin canvas{width:61px;filter:drop-shadow(0 2px 3px #132a27aa)}
+.wild-pin span{margin-top:-7px;position:relative;line-height:20px;padding:0 7px;border:1px solid #fce094;border-radius:20px;color:#fff9da;background:#124337;font-weight:bold;font-size:12px;box-shadow:0 2px 5px #301e1673}
+.wild-pin.rare span{background:#884416;color:#fff7ac}
+.wild-pin.found canvas{width:53px}
+.wild-pin.found span{background:#fff4d3;color:#674110}
+.wild-field .wild-friend canvas{width:45px}
+.wild-field .wild-friend{position:absolute;inset:0;width:45px;height:45px;pointer-events:auto;cursor:pointer;border:none;padding:0;background:transparent;filter:drop-shadow(0 3px 1px #503d3866)}
+.wild-field .wild-choice i{background:radial-gradient(circle at 50% 22%,var(--light),var(--color) 70%);box-shadow:0 4px 6px #19332bb3,0 0 16px #ffea81;border:2px solid #ffe6a8;border-radius:50%;height:46px;width:46px;margin-bottom:4px;font:26px/40px Georgia,serif;color:#fffad0;text-shadow:0 1px 2px #3a1d0a}
+.wild-field .wild-choice.searched{filter:grayscale(.9);opacity:.76}
+.wild-clue{position:absolute;pointer-events:auto;display:flex;align-items:center;gap:7px;left:50%;transform:translateX(-50%);width:min(390px,96%);bottom:20%;padding:10px 12px;border:2px solid #eac681;border-radius:19px;background:#153f34f7;box-shadow:0 3px 10px #16271e59;color:#fffadd}
+.wild-clue div{flex:1;line-height:1.55}
+.wild-clue b,.wild-clue strong{display:block;font-size:13px}
+.wild-clue strong{color:#ffda83;font-size:14px}
+.wild-clue .wild-out{border:1px solid #97b391;border-radius:13px;background:#22564c;color:#fff5c4;font-weight:bold;padding:4px 9px;min-height:42px}
+.wild-modal.modal{width:min(436px,97%);max-height:94dvh}
+.wild-page.modal-body{display:flex;flex-direction:column;gap:12px;align-items:stretch;padding:14px 17px 20px;font-size:14px;color:var(--ink)}
+.wild-page>*{flex:none}
+.wild-page small{color:#6d603f;font-size:12px;line-height:1.5}
+.wild-page p,.wild-caption p{margin:0;line-height:1.62}
+.wild-page .wild-canvas{width:100%;height:auto;display:block;border-radius:14px}
+.wild-page .wild-card{width:min(235px,100%,32vh);margin:auto;box-shadow:0 4px 10px #65360830;transform:rotate(-1deg)}
+.wild-lens{position:relative}
+.wild-lens canvas{cursor:crosshair;touch-action:manipulation}
+.wild-status{position:absolute;top:8px;left:10px;pointer-events:none;color:#fffbe2;background:#12382fd9;box-shadow:0 2px 5px #12382f47;font-size:13px;padding:3px 9px;border-radius:20px}
+.wild-status.gold{background:#ffd657;color:#512804}
+.wild-focus.gui-tabs{display:flex;gap:6px}
+.wild-focus button{flex:1;min-height:42px}
+.wild-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wild-actions>button{flex:1 1 auto;padding-left:8px;padding-right:8px;white-space:nowrap}
+.wild-page .wild-care,.wild-page .wild-stop,.wild-page .wild-cell{color:#473016;background:#fffae6;border:1px solid #d4ac69;border-radius:13px;padding:10px 12px;text-align:left;box-shadow:0 2px 0 #e2c584;cursor:pointer}
+.wild-care span{font-size:13px;display:block;margin-top:4px}
+.wild-page .wild-care b{color:#21664d;font-size:16px}
+.wild-caption{text-align:center;display:grid;gap:4px;margin-top:10px}
+.wild-caption b{color:#145d41}
+.wild-caption .wild-award{color:#904e14}
+.wild-list{display:grid;gap:9px}
+.wild-page .wild-stop{display:flex;align-items:center;gap:4px;min-height:48px}
+.wild-stop span{margin-left:auto;color:#765936;font-size:12px}
+.wild-stop b{font-size:19px}
+.wild-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wild-page .wild-cell{padding:6px 0;display:grid;justify-items:center;gap:2px;text-align:center;font-size:12px;font-weight:bold}
+.wild-cell .wild-canvas{width:min(100%,64px)}
+.wild-page .wild-cell:disabled{opacity:.73;cursor:default}
+.wild-cell:disabled canvas{filter:brightness(.22) sepia(1);opacity:.58}
+@media(max-height:680px){
+ .wild-clue{bottom:auto;top:19%;padding:6px 10px}
+ .wild-page.modal-body{gap:8px;padding:10px 12px}
+ .wild-page .wild-card{width:min(175px,36vh)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .wild-page .wild-canvas:not(.wild-card){max-width:264px;margin:auto}
+ .wild-clue{top:auto;bottom:5px;left:6px;transform:none;max-width:min(390px,55%)}
+}
+/* A pointer may be anchored 34px from either edge on a narrow handset. */
+@media(max-width:379px){
+ .wild-field .wild-choice span{padding-inline:2px;white-space:nowrap}
+}

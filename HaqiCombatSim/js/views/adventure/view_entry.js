@@ -5,12 +5,13 @@ import {localeChoices} from '../../locale.js';
 import {tr,setText,fill} from '../../locale_runtime.js';
 import {starterPicker,petPortrait} from './view_adventure_pets.js';
 import {createEntryEmblem} from '../../ui/entry_brand.js';
+import {loadJourneyArtwork} from '../../loading_art.js';
 import {createHeroPicker} from './view_hero_picker.js';
 import {createSettingsControls} from './view_settings_controls.js';
 import {el,button,schoolDescription,fitGameTitle} from './primitives.js';
 
 // 第一行是母语按钮，第二行是第二语言下拉。母语不出现在下拉里。
-export function renderEntryLocale(locale, secondLocale, onLocale, onSecond) {
+export function renderEntryLocale(locale, secondLocale, onLocale, onSecond, compact=false) {
     const chosen=localeChoices().some(row=>row.id===secondLocale&&row.id!==locale)?secondLocale:locale==='en'?'zh-CN':'en';
     const select=document.createElement('select');select.className='entry-second-locale';
     for(const row of localeChoices()){
@@ -22,7 +23,25 @@ export function renderEntryLocale(locale, secondLocale, onLocale, onSecond) {
     const native=el('div','entry-locale',el('span','entry-locale-label','母语'),createSettingsControls({el,button}).localeSelector(locale,onLocale));
     const second=el('div','entry-locale',el('span','entry-locale-label','第二语言'),select);
     const note=el('p','entry-locale-note','上面的第二语言只用于新建角色；已有角色请在「旅途设置 → 语言」中修改。');
-    return {root:el('div','entry-locale-stack',native,second,note),controls:[...native.querySelectorAll('button'),select]};
+    const root=el('div','entry-locale-stack',native,second,note);
+    const controls=[...native.querySelectorAll('button'),select];
+    if(compact){
+        const name=id=>localeChoices().find(row=>row.id===id)?.name;
+        const toggle=button([name(locale),' → ',name(chosen)],()=>expand(!root.classList.contains('expanded')),'entry-language-toggle');
+        toggle.setAttribute('aria-label',tr('母语')+' '+name(locale)+' · '+tr('第二语言')+' '+name(chosen));
+        function expand(open){
+            root.classList.toggle('expanded',open);
+            toggle.setAttribute('aria-expanded',String(open));
+        }
+        root.onkeydown=e=>{
+            if(e.key==='Escape'&&root.classList.contains('expanded')){
+                e.stopPropagation();expand(false);toggle.focus();
+            }
+        };
+        root.onfocusout=e=>{if(!root.contains(e.relatedTarget))expand(false);};
+        expand(false);root.prepend(toggle);controls.push(toggle);
+    }
+    return {root,controls};
 }
 // 标题页左栏：大标题与语言选择。已有角色时登录留在右侧列表；没有离线角色时，右侧先选择登录或本地访客。
 const ONLINE_GAME_LICENSE='文网文[2009]093号';
@@ -33,9 +52,12 @@ function isChineseSystem(){
 export function createEntryFooter(){
     return isChineseSystem()?el('footer','entry-license',ONLINE_GAME_LICENSE):null;
 }
-export function createEntryIntro({owner,login,cloud,locale,secondLocale,setLocale,setSecondLocale}={}) {
-    const intro=el('div','entry-intro',createEntryEmblem(),el('p','eyebrow','魔法哈奇 · 第一章'),el('h1','game-title','魔法哈奇'),el('div','title-rule'),el('h2','chapter-title','初心之旅'),el('p','entry-description','带上抱抱龙，认识营地里的伙伴。\n帮它们解决麻烦，用你选择的语言交流，再一起挑战魔法对手。'),el('div','entry-tags',...['宠物相伴','结识朋友','双语冒险'].map(label=>el('span','badge',label))));
-    if(new URLSearchParams(globalThis.location?.search||'').get('product')==='hanzi'){
+export function createEntryIntro({owner,login,cloud,locale,secondLocale,setLocale,setSecondLocale,compactLocale}={}) {
+    const intro=el('div','entry-intro',createEntryEmblem(),el('p','eyebrow','魔法哈奇 · 第一章'),el('h1','game-title','魔法哈奇'),el('div','title-rule'),el('h2','chapter-title','初心之旅'),
+        el('p','entry-description','带上抱抱龙，认识营地里的伙伴。',el('br',''),'帮它们解决麻烦，用你选择的语言交流，再一起挑战魔法对手。'),
+        el('div','entry-tags',...['宠物相伴','结识朋友','双语冒险'].map(label=>el('span','badge',label))));
+    const hanzi=new URLSearchParams(globalThis.location?.search||'').get('product')==='hanzi';
+    if(hanzi){
         const en=locale==='en';intro.querySelector('.eyebrow').textContent=en?'HANZI MAGIC · CHAPTER ONE':'字源岛 · 第一章';intro.querySelector('.game-title').textContent=en?'Hanzi Magic':'字有魔法';intro.querySelector('.chapter-title').textContent=en?'Island of living words':'文字会醒来的地方';intro.querySelector('.entry-description').textContent=en?'Speak a character to awaken its magic. Write it to give it shape. Use recently practiced words as battle cards.':'说出汉字，唤醒力量。写出汉字，赋予形状。练习之后，在战斗中读写激活文字卡。';intro.querySelector('.entry-tags').replaceChildren(...(en?['Discover','Write & speak','Battle']:['探索字义','说字写字','文字战斗']).map(label=>el('span','badge',label)));
     }
     const controls=[];
@@ -44,20 +66,49 @@ export function createEntryIntro({owner,login,cloud,locale,secondLocale,setLocal
         intro.append(cloudButton);controls.push(cloudButton);
     }
     if(setLocale&&locale){
-        const picker=renderEntryLocale(locale,secondLocale,setLocale,setSecondLocale);
+        const picker=renderEntryLocale(locale,secondLocale,setLocale,setSecondLocale,compactLocale&&!hanzi);
         intro.append(picker.root);controls.push(...picker.controls);
     }
     const title=intro.querySelector('.game-title');
-    return {root:intro,controls,fit:()=>fitGameTitle(title)};
+    return {root:intro,controls,hanzi,fit:()=>fitGameTitle(title)};
+}
+
+function welcomeCamp(assets,draft){
+    const friend={appearance:draft.appearance==='girl'?'boy':'girl'};
+    const scene=el('div','entry-camp',
+        el('div','entry-camp-player',heroPortrait(assets,draft,160,192,{animate:false,head:14})),
+        el('div','entry-camp-friend',heroPortrait(assets,friend,160,192,{animate:false,head:2})),
+        el('div','entry-camp-dragon',petPortrait(assets,'dragon_green',0,80)),
+        el('div','entry-camp-gululu',petPortrait(assets,'legacy_gululu',0,80)));
+    scene.setAttribute('aria-hidden','true');
+    // Share the next loading screen's optional artwork without delaying any controls.
+    void loadJourneyArtwork(assets.mode).then(url=>{
+        if(url&&scene.isConnected)scene.style.backgroundImage='url('+JSON.stringify(url)+')';
+    });
+    return scene;
+}
+// First visit: every line of a play choice is part of the same touch target.
+function welcomeRoute(kind,label,hint,onStart){
+    const badge=el('span','entry-route-art');
+    badge.setAttribute('aria-hidden','true');
+    badge.innerHTML=kind==='camp'
+        ? '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#174e52" stroke="#a36027" stroke-width="5"/><circle cx="32" cy="31" r="27" stroke="#ffe6a0" stroke-width="4" fill="none"/><path d="M32 8v7m0 32v7M9 31h7m32 0h7" stroke="#fff4b6" stroke-width="3"/><path fill="#fff6d9" d="M15 48l11-23 12 12z"/><path fill="#ff8857" d="M49 14L38 37l-12-12z"/><circle cx="32" cy="31" r="4" fill="#ffdf89" stroke="#86442d" stroke-width="2"/></svg>'
+        : '<svg viewBox="0 0 64 64" stroke-linejoin="round"><path fill="#ffc745" stroke="#9f5219" stroke-width="4" d="M32 6l8 16 18 3-13 13 3 18-16-9-16 9 3-18L6 25l18-3Z"/><path fill="#fff6b0" d="M32 9v25L10 26l16-2z"/><path fill="#ed881f" d="M32 34l22-8-11 11 2 15-13-8-13 8z"/><path fill="#fff5cf" d="M52 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>';
+    const detail=el('small','',hint);detail.id='entry-'+kind+'-hint';
+    const route=button([badge,el('strong','',label),detail],onStart,'entry-account-choice entry-route '+(kind==='camp'?'primary entry-quick-start':'secondary entry-family-start'));
+    route.setAttribute('aria-label',tr(label));
+    route.setAttribute('aria-describedby',detail.id);
+    return route;
 }
 export function renderEntry(root,assets,stored,cb,error='') {
     const draft=cb.draft||{name:'',school:'fire',appearance:'boy',starter:'dragon_green',step:1};
     root.replaceChildren();root.className='entry-screen entry-wizard';
     const accountChoice=!!cb.accountChoice;
-    const introPane=createEntryIntro({owner:cb.owner,login:accountChoice?null:cb.login,cloud:accountChoice?null:cb.cloud,locale:cb.locale,secondLocale:cb.secondLocale,setLocale:cb.setLocale,setSecondLocale:cb.setSecondLocale});
+    const introPane=createEntryIntro({owner:cb.owner,login:accountChoice?null:cb.login,cloud:accountChoice?null:cb.cloud,locale:cb.locale,secondLocale:cb.secondLocale,setLocale:cb.setLocale,setSecondLocale:cb.setSecondLocale,compactLocale:accountChoice});
     const intro=introPane.root;
     const form=el('form','character-form creation-form');
-    root.append(el('div','entry-layout',intro,form));
+    const layout=el('div','entry-layout',intro,form),languages=intro.querySelector('.entry-locale-stack');
+    root.append(layout);
     const footer=createEntryFooter();if(footer)root.append(footer);
     introPane.fit();
     let paintVersion=0,previewVersion=0,composing=false,nameError=false;
@@ -70,18 +121,42 @@ export function renderEntry(root,assets,stored,cb,error='') {
     function paint(focus='') {
         const version=++paintVersion;composing=false;
         cb.stopPreview?.();form.replaceChildren();
+        const welcome=accountChoice&&draft.account!=='guest'&&!introPane.hanzi;
+        root.classList.toggle('entry-welcome',welcome);
+        layout.querySelector('.entry-camp')?.remove();
+        // Keep keyboard navigation in reading order when the controls stack on mobile.
+        const languageHost=welcome?layout:intro;
+        if(languages&&languages.parentElement!==languageHost)languageHost.append(languages);
         if(accountChoice&&draft.account!=='guest'){
             root.classList.remove('school-step','companion-step');
-            const quickStart=()=>{
+            const quickStart=(family=false)=>{
                 if(cb.busy||!form.isConnected)return;
-                cb.create({name:'小火苗',school:'fire',starter:'dragon_green',appearance:draft.appearance,headId:draft.headId,bodyId:draft.bodyId,customHead:draft.customHead});
+                const role={name:'小火苗',school:'fire',starter:'dragon_green',appearance:draft.appearance,headId:draft.headId,bodyId:draft.bodyId,customHead:draft.customHead};
+                if(family)cb.create(role,{startFamilyTrail:true});
+                else cb.create(role);
             };
+            const guest=button(el('span','','本地访客'),()=>{draft.account='guest';error='';paint('step');root.scrollTop=0;},'secondary entry-account-choice');
+            const login=button(el('span','','登录 Keepwork'),()=>cb.login?.(),'secondary entry-account-choice');
+            if(welcome){
+                if(assets.content.pets?.legacy_gululu)layout.append(welcomeCamp(assets,draft));
+                guest.setAttribute('aria-label',tr('本地访客'));
+                guest.append(el('small','','自选名字和伙伴'));
+                login.setAttribute('aria-label',tr('登录 Keepwork'));
+                login.append(el('small','','跨设备同步'));
+                form.append(el('div','entry-account-choices',
+                    welcomeRoute('camp','快速出发','去营地，帮咕噜噜进门',()=>quickStart()),
+                    welcomeRoute('family','双人寻宝','共用一台手机，你藏我找',()=>quickStart(true))),
+                    el('p','entry-save-note','两种玩法都用「小火苗」，进度仅存本机。'),
+                    el('div','entry-account-tools',guest,login));
+                operationFeedback();
+                return;
+            }
             const choices=el('div','entry-account-choices',
-                button('快速出发',quickStart,'primary entry-account-choice entry-quick-start'),
+                button('快速出发',()=>quickStart(),'primary entry-account-choice entry-quick-start'),
                 el('p','entry-account-hint','小火苗 · 火系 · 绿抱抱龙，仅保存在本机。'),
-                button('本地访客',()=>{draft.account='guest';error='';paint('step');root.scrollTop=0;},'secondary entry-account-choice'),
+                guest,
                 el('p','entry-account-hint','自己取名字、选伙伴和系别，仅保存在本机。'),
-                button('登录 Keepwork',()=>cb.login?.(),'secondary entry-account-choice'),
+                login,
                 el('p','entry-account-hint','登录后，角色与旅途进度可跨设备同步。'));
             form.append(el('p','eyebrow','第一次搭档'),el('h2','','咕噜噜在等你'),el('p','creation-caption','它被拦在营地外了。找个队友，带它进来吧！'),choices);
             operationFeedback();

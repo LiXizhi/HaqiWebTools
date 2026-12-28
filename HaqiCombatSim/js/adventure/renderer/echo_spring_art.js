@@ -790,6 +790,7 @@ export function drawEchoSpring(c, rows, scene, now, reduced = false) {
         drawAnswer(c, site, beat, scene.answer, age, reduced);
     }
     if (!scene.hand) {
+        if (beat==='answerCross') drawDetail(c,spring,scene,age,reduced);
         const letter = ['answerGuess','answerRecall','answerSearch'].includes(beat);
         if (letter || ['answerNest','answerWho','answerWhy','answerFind','answerBuild','answerHelped',
             'answerReunion','answerThanks'].includes(beat)) {

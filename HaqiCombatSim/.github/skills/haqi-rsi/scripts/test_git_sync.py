@@ -57,11 +57,14 @@ class GitSyncTests(unittest.TestCase):
             phases.append(step)
             if step == "develop":
                 self.assertEqual(self.file.read_text(), "peer")
+                pair = folder / "comparisons" / name
+                pair.mkdir(parents=True)
+                (pair / "before.webm").write_bytes(b"old")
                 self.file.write_text("new")
                 (self.file.parent / "new.js").write_text("new feature")
                 (folder / "changed").touch()
+                (pair / "after.webm").write_bytes(b"new")
                 (folder / "qa").touch()
-                (folder / "evidence.png").write_bytes(b"image")
             if step == "report":
                 self.assertEqual(self.git(self.remote, "rev-parse", "main"), state["git"]["pushed"])
                 state["active"] = {"name": name, "step": step, "revision": "test", "elapsed": 0}
@@ -70,6 +73,7 @@ class GitSyncTests(unittest.TestCase):
             (folder / (name + ".md")).write_text("PASS")
             return 0, 3000
         self.enterContext(patch.object(daily.quota, "read_limits", return_value={}))
+        self.enterContext(patch.object(daily, "video_size", return_value=(390, 844)))
         self.enterContext(patch.object(daily, "worker", side_effect=worker))
         self.enterContext(patch.object(daily, "game_revision", return_value="test"))
         def deliver(folder, ready):

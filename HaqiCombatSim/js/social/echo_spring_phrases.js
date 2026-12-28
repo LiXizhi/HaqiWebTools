@@ -1,5 +1,13 @@
 import {speakBrowserText} from '../learning/browser_speech.js';
 import {TRAIL_LANGUAGES, trailLanguages} from '../star_trail_core.js';
+import {keepsakePhrases} from './echo_keepsake_phrases.js';
+import {pacePhrases} from './echo_pace_phrases.js';
+import {leafPhrases} from './echo_leaf_phrases.js';
+import {guestPhrases} from './echo_guest_phrases.js';
+import {heartPhrases} from './echo_heart_phrases.js';
+import {starPhrases} from './echo_star_phrases.js';
+import {waitPhrases} from './echo_wait_phrases.js';
+import {crossPhrases} from './echo_cross_phrases.js';
 
 // docs/story/drafts/echo-spring-duo.md. Variants share the author's line
 // number. Only a short intent ID crosses the handoff, never the private clue.
@@ -792,6 +800,16 @@ const phrases = {
         'M2 5h12v16H2ZM5 3v4M11 3v4M2 10h12M5 15l2 2 4-4' + suggest),
     wNow:line('16-32', 'We did both!', '两件都做到啦！', '両方できたね！', '우리 둘 다 해냈어!',
         'M2 8l4 3 7-7M2 17l4 3 7-7' + exclaim),
+    ...keepsakePhrases(line, {
+        suggest, meet, exclaim, helped, notice, feel, mistPath, kitten, bunny, paperBoat, youngPlant, thirstyBird, smallTree,
+    }),
+    ...pacePhrases(line),
+    ...starPhrases(line),
+    ...heartPhrases(line),
+    ...leafPhrases(line),
+    ...guestPhrases(line),
+    ...waitPhrases(line),
+    ...crossPhrases(line, {suggest, exclaim, helped, notice, feel, sunRay, toyLantern, bunny, paperBoat, kitten, toyKite, thirstyBird}),
 };
 
 export function echoPhrase(id, language = 'en') {

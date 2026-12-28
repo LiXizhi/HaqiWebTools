@@ -185,7 +185,9 @@ export function createFrameLoopController({
         const social=islandSocial();
         const pets=petScene();
         const lp=localPlay();
-        if(document.hidden||hanziAnimationActive()||wordLearning.wordPractice.active){
+        const hidden=document.hidden||hanziAnimationActive()||wordLearning.wordPractice.active;
+        if(hidden)ctx.roam?.tick(now,{hidden:true});
+        if(hidden){
             if(echoSpring?.playing) echoSpring.pause();
             // Freeze all background frame work, including local play and battle.
             // Advance clocks so closing the player never replays the suspended interval.
@@ -219,6 +221,12 @@ export function createFrameLoopController({
         const occupied=ctx.stage!=='world'||lp.paused||ctx.panel||ctx.dialog||ctx.encounterStarting||sceneFishing.active
             ||ctx.characterChat.active||ctx.secondCharacterChat?.active||languageAdventure.active||ctx.teleportEffect
             ||starCourier?.playing||starStroll?.playing||ringCtrl?.live?.focused;
+        const signal=nodes.hud?.campSignal?.host;
+        const readingCamp=signal&&!signal.hidden&&!signal.classList.contains('folded');
+        ctx.roam?.tick(now,{hidden:!!(occupied||readingCamp||lp.active||echoSpring?.playing||duet.active||duetView.reading),fishing:!!sceneFishing.active,harvesting:lp.harvesting});
+        // Automatic flower gathering can start at a hiding spot. Leave both
+        // choices visible so a solo player can move on or finish gathering.
+        ctx.wildlife?.tick(!!(occupied||readingCamp||lp.active||echoSpring?.playing||duet.active||duetView.reading));
         echoSpring?.tick(now,occupied||duet.active||duetView.reading);
         const blocked=occupied||lp.active||echoSpring?.playing;
         const island=ctx.save.zone==='fire' && !ctx.save.coopRun && !lp.active && ctx.stage!=='title';
@@ -265,7 +273,7 @@ export function createFrameLoopController({
                   &&!document.hidden
                   &&Boolean(
                       openRingActive
-                          ||echoSpring?.playing
+                          ||echoSpring?.playing||ctx.roam?.actor?.moving
                           ||ctx.moving
                           ||ctx.keys.size
                           ||ctx.joystick.x
@@ -536,12 +544,14 @@ export function createFrameLoopController({
         if(!scenePaused||((nodes.world.sceneViewportDirty||hideSpeech!==plazaSpeechHidden)&&!document.hidden)){
             socialActors=echoSpring?.playing?[]:social.actors;
             remotePlayers=fCtx.gameServerSession?.remoteActors(`haqi:${String(fCtx.save?.zone||'camp').slice(0,48)}`)||[];
+            if(fCtx.roam?.actor)remotePlayers=[...remotePlayers,fCtx.roam.actor];
             const openRings=(ringCtrl?.renderRingsForFrame?.(openRingPresentation)||[]).map(r =>
                 guidingLamp && fCtx.stage==='world' && !r.isPlayerRing && r.bubbles?.length && r !== ringCtrl?.live?.ring ? {...r,bubbles:[]} : r);
             const spectatedRing=ringCtrl?.spectatedRing?.() || null;
             const openRingBubbles=onErrand||sceneFishing.active?[]:ringCtrl?.worldBubbles||[];
             fCtx.renderer.render(fCtx.world,fCtx.save,now,{
                 echoSpring:echoSpring?.scene,
+                roam:fCtx.roam?.scene,
                 remotePlayers,
                 localSecond:lp.second,
                 localSecondMoving:lp.moving[1],
@@ -577,6 +587,7 @@ export function createFrameLoopController({
                         :null,
             });
             echoSpring?.position();
+            fCtx.wildlife?.position(now);
             plazaSpeechHidden=hideSpeech;
             nodes.world.sceneViewportDirty=false;
         }

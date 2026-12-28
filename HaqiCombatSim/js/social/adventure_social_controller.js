@@ -417,6 +417,7 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
             pickDungeon:()=>{ui.pickingDungeon=true;onOpen('dungeons');},
             openSlot:i=>{try{openSlot(i);}catch(e){toast(e.message);}},
             depart,
+            roam:body=>{if(!getState().localSecond)getState().roam?.mount(body);},
             privateChat:openConversation,chatBack:()=>{rememberChat();ui.chatPeer=null;ui.messages=[];ui.error='';ui.chatTab='friends';onChange();loadFriendsTab();},
             chatTab:key=>{const next=key==='friends'?'friends':'scene';ui.chatTab=next;onChange();if(next==='friends')loadFriendsTab();},
             teleportPlayer,cardName:key=>getState().assets.content.cardLibrary?.find(c=>c.key===key)?.name||'魔法卡牌',refresh:()=>run(async()=>{if(ui.chatTab==='friends')await client.refreshFriends();else await refresh();}),refreshPvp:()=>run(refreshPvp),draft:(key,value)=>{ui[key]=value;},mailTab:key=>{ui.mailTab=key;onChange();},compose,

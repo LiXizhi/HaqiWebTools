@@ -1,0 +1,69 @@
+/* A single optional decoration under the free expedition photo. */
+.star-trail .trail-frame-offer {
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    width:100%; min-height:46px; padding:5px 10px 5px 16px;
+    border:1px solid #96632b; border-radius:15px; font-size:15px; line-height:1.2;
+    color:#fff7d2; box-shadow:inset 0 0 0 2px #f6cb795e,0 2px #734623;
+    background:radial-gradient(ellipse at bottom left,#297479,transparent 68%),linear-gradient(110deg,#19375b,#293359);
+}
+.trail-frame-offer b {display:flex; align-items:center; gap:9px}
+.trail-frame-offer b:before {
+    content:""; width:16px; height:16px; flex:none; border-radius:50%;
+    box-shadow:-5px 4px #ffdb77; transform:translateY(-2px); filter:drop-shadow(0 0 5px #ffda6b80);
+}
+.trail-frame-offer .frame-price {color:#ffe188; margin-right:auto; font-weight:bold}
+.trail-frame-offer span:last-child {
+    font-size:13px; font-weight:bold; padding:6px 13px; border-radius:20px;
+    color:#673811; background:linear-gradient(#fff3bc,#ffcd74); box-shadow:0 2px 0 #ac712d;
+}
+.trail-frame-offer:hover {filter:brightness(1.1)}
+.star-trail .trail-frame-popup {width:min(480px,96vw); max-width:96vw}
+.trail-frame-popup .trail-paper {padding:10px 16px 16px; gap:12px; overflow:hidden}
+.trail-frame-popup .trail-header {padding-bottom:5px}
+.trail-frame-popup .trail-header h2 {font-size:var(--gui-title-size)}
+.frame-content {
+    display:flex; flex-direction:column; align-items:center; gap:14px;
+    min-height:0; overflow:auto; overscroll-behavior:contain; padding:2px 2px 6px; scrollbar-width:thin;
+}
+.frame-content>* {flex-shrink:0}
+.trail-frame-preview {
+    width:100%; aspect-ratio:5/3; border-radius:18px; position:relative;
+    background:#153157; overflow:hidden; isolation:isolate; box-shadow:0 3px 0 #996631;
+}
+.trail-frame-preview .trail-memento {
+    height:100%; padding-bottom:8%; gap:1%; background-position:center; border:0; border-radius:inherit;
+}
+.trail-frame-preview.framed .trail-memento:before {
+    position:absolute; inset:0; content:"";
+    background:linear-gradient(#0b193c 0%,#152457ab 22%,#12336925 56%,#00195480),
+        radial-gradient(ellipse at 50% 62%,transparent 36%,#0c2751c9);
+}
+.trail-frame-preview .trail-memento > * {position:relative; max-width:26%; max-height:75%}
+.trail-frame-preview .trail-sprite {width:100px; max-width:100%; animation:none}
+.trail-frame-preview .moonlight {position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.moon-glint {animation:moon-glow 2.2s ease-in-out infinite alternate}
+@keyframes moon-glow {from{opacity:.25}to{opacity:1}}
+.frame-switch {display:flex; justify-content:center; gap:6px}
+.frame-switch button {min-width:94px; min-height:44px; padding-inline:12px}
+.frame-detail {display:flex; align-items:center; justify-content:center; gap:12px; font-size:14px; line-height:1.5; text-align:left}
+.frame-detail strong {font-size:20px; color:#8d4a1e; white-space:nowrap}
+.frame-feedback {font-size:14px; color:#245749; font-weight:600; line-height:1.5}
+.star-trail .trail-frame-popup .frame-content .trail-actions button {font-size:15px; min-height:46px; min-width:0; padding-inline:8px; flex:1; white-space:normal}
+.trail-records {text-align:left; align-items:stretch; line-height:1.6; font-size:15px}
+.trail-records a.secondary {display:block; text-align:center; padding:10px; text-decoration:none}
+.trail-records label {display:flex; align-items:center; gap:10px}
+.trail-records input {width:21px; height:21px; flex:none; accent-color:var(--leaf)}
+@media (max-width:380px) {
+    .star-trail .trail-frame-offer {font-size:13px; gap:5px; padding-inline:11px 6px}
+    .trail-frame-offer span:last-child {padding-inline:8px}
+    .trail-frame-popup .trail-paper {padding-inline:10px}
+    .frame-detail {gap:7px; font-size:13px}
+    .frame-detail strong {font-size:16px}
+}
+@media (max-height:490px) and (min-width:620px) {
+    .star-trail .trail-frame-popup {width:min(850px,96vw)}
+    .trail-frame-popup .frame-content:not(.trail-records) {
+        display:grid; grid-template-columns:44% minmax(0,1fr); gap:9px 14px;
+    }
+    .trail-frame-preview {grid-row:1/5}
+}

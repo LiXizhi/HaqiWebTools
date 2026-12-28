@@ -144,6 +144,7 @@ export function createPanelController(options) {
     function paintPanel() {
         const ctx = getContext();
         const panel = ctx.panel;
+        if (panel === 'wildlife') return ctx.wildlife.paint();
         if (['equipment','inventory'].includes(panel) && ctx.equipmentView?.tab === 'hunt') void opening?.drainForestPractice?.();
         if (panel === 'star-trail') {
             starTrail ??= openStarTrail({root:nodes.overlay, getContext, close, toast, sound:spellSound,

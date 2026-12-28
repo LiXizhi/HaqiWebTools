@@ -1,9 +1,10 @@
 // One pending answer per recipient. The shared desk gets dates only.
 // An old toy and the event it represents travel together, even after a new discovery.
+import {readCrosses,crossMenu,crossStep,crossActions,crossLines,writeCross} from './echo_cross_core.js';
 import {localDay,visitors} from './echo_day_core.js';
 import {toyKeys,readMoment,momentFrom,sceneLine} from './echo_memory_core.js';
 
-import {keepProject,readProjects} from './echo_team_core.js';
+import {keepProject,readJournal} from './echo_keepsake_core.js';
 import {firstClues,rememberCase,readClueBook} from './echo_clue_core.js';
 import {startCase,readTracks,recordTrack,readPin,detailLines,detailActions,stepDetail} from './echo_detail_core.js';
 
@@ -31,19 +32,19 @@ export function readAnswers(raw){
     if(tracks.length)result.tracks=tracks;
     const book=readClueBook(raw?.clueBook);
     if(book.length)result.clueBook=book;
-    const projects=readProjects(raw?.projects);
-    if(projects.length)result.projects=projects;
-    return result;
+    const crosses=readCrosses(raw?.crosses);
+    return {...result,...readJournal(raw),...(crosses.length?{crosses}:{})};
 }
 export function answerMail(paper,today){
     const inbox=seats.map(i=>{
         const row=paper.answers?.[i];
         return {due:!!row&&row.day<=today,waiting:!!row&&row.day>today,again:!!paper.endings?.[i]};
     });
-    const projects=readProjects(paper.projects);
-    return {inbox,...(projects.length?{projects}:{}),hasAnswers:!!projects.length||inbox.some(x=>x.waiting||x.due||x.again),answerDue:inbox.some(x=>x.due)};
+    const journal=readJournal(paper);
+    const menu=crossMenu(paper);
+    return {inbox,...journal,...menu,hasAnswers:!!menu.crossPending||!!journal.projects||inbox.some(x=>x.waiting||x.due||x.again),answerDue:inbox.some(x=>x.due)};
 }
-export const answerPhase=s=>['answerOffer','answerWrite','answerSent','answerDesk','answerRead','answerRoute','answerSeek','answerHelp','answerRise',
+export const answerPhase=s=>['answerCross','answerOffer','answerWrite','answerSent','answerDesk','answerRead','answerRoute','answerSeek','answerHelp','answerRise',
     'answerPin','answerGuess','answerRecall','answerSearch','answerNest','answerWho','answerWhy','answerFind','answerBuild','answerHelped','answerReunion','answerThanks'].includes(s.phase);
 export const answerTarget=s=>['answerNest','answerWho','answerWhy','answerFind','answerBuild','answerHelped','answerReunion','answerThanks'].includes(s.phase)?s.secret.place:
     ['answerGuess','answerRecall','answerRead','answerSeek','answerHelp','answerRise'].includes(s.phase)?s.answer.place:null;
@@ -70,6 +71,7 @@ function basis(s){
 export function answerLines(s,i){
     const a=s.answer,reader=i===s.reader;
     switch(s.phase){
+        case 'answerCross':return crossLines(s,i);
         case 'answerWrite':return [];
         case 'answerSent':return s.blocked?[]:i===s.seat?['aSend','aYou']:['aRead','aThanks'];
         case 'answerDesk':return s.inbox[i].due?['aRead']:s.inbox[1-i].due?['aYou']:[];
@@ -89,19 +91,23 @@ export function answerActions(s,i){
     switch(s.phase){
         case 'answerWrite':return [...tokens,...answerWords.map(k=>'ink-'+k),...(s.moment?['pinDetail']:[]),...(s.ink&&s.token?['sendAnswer','delayAnswer']:[]),'cancelAnswer'];
         case 'answerSent':return i===s.seat?['backGift','finish']:[];
-        case 'answerDesk':return [...(s.inbox[i].due?['readAnswer']:[]),...(s.inbox[i].again?['chaseAgain','againAnswer']:[]),...(i===0?['finish']:s.projects?.length?['visitChild']:[])];
+        case 'answerCross':return crossActions(s,i);
+        case 'answerDesk':return [...(!i&&s.crossCount?['crossStart']:[]),...(i&&s.crossPending?['crossReturn']:[]),...(s.inbox[i].due?['readAnswer']:[]),...(s.inbox[i].again?['chaseAgain','againAnswer']:[]),...(i===0?['finish']:s.projects?.length?['visitChild']:[])];
         case 'answerRead':return reader?['starPath','moonPath','finish']:[...(a.sky?['joinAnswer']:[]),'decline'];
         case 'answerRoute':return reader?landmarks.map(x=>'go-'+x):['rethinkAnswer','decline'];
         case 'answerSeek':case 'answerHelp':return reader?(a.token==='feather'?['untie','lift']:['pop','push']):
             [s.holding?'letGo':'steady',...(s.holding&&s.prepared?['launchAnswer']:[]),'rethinkAnswer'];
         case 'answerRise':return reader?['tracks','writeAnswer','finish']:['replay','otherEnding',s.kept?'plan':'makeSign'];
     }
-    return detailActions(s,i);
+    const actions=detailActions(s,i);
+    return s.phase==='answerHelped'&&!i&&s.crossCount?['crossStart',...actions]:actions;
 }
 const cleared=(s,phase,seat,more={})=>({phase,seat,paired:true,hand:false,kept:s.kept,received:null,sent:null,speaker:null,...more});
-export function stepAnswer(s,i,id,{paper={},today,tomorrow,seed}={}){
+export function stepAnswer(s,i,id,{paper={},today,tomorrow,seed,album}={}){
     const a=s.answer,reader=s.reader;
     const step=(phase,fields={})=>cleared(s,phase,i,{answer:a,reader,again:s.again,...fields});
+    if(id==='crossExit')return cleared(s,'answerDesk',i,answerMail(paper,today));
+    if(id.startsWith('cross'))return crossStep(s,i,id,{paper,album,seed});
     if(id==='quickHelp'||s.quick&&id==='tracks')return cleared(s,'answerOffer',i,{quick:true,inviter:i});
     if(id==='joinHelp'){
         // This visitor is already at the spring. There is no invented letter,
@@ -152,11 +158,17 @@ export function stepAnswer(s,i,id,{paper={},today,tomorrow,seed}={}){
     if(id==='replay')return step('answerRise');
     if(id==='otherEnding'||id==='rethinkAnswer')return step('answerRead',{again:s.again||s.phase==='answerRise',answer:{...a,sky:null}});
     if(id==='finish'||id==='decline')return null;
-    return stepDetail(s,i,id,paper,step,seed);
+    const next=stepDetail(s,i,id,paper,step,seed);
+    if(next?.phase==='answerHelped'&&s.phase==='answerBuild'){
+        return {...next,...crossMenu(keepProject(paper,next))};
+    }
+    return next;
 }
 // Separate storage from navigation. Preserve the other recipient, both notes and
 // all stamped gifts. Closing, refusing or asking to try again never spends a turn.
 export function afterAnswer(paper,s,next){
+    if(next.phase==='answerCross'&&s.phase==='answerCross'&&
+        (s.stage==='help'&&next.stage==='won'||s.stage==='return'&&next.stage==='both'))return writeCross(paper,next);
     if(next.phase==='answerSent'){
         const row=readAnswer({...basis(s.source),pin:s.pin,token:s.token,word:s.ink,day:next.day});
         return {...paper,answers:seats.map(n=>n===s.seat?paper.answers?.[n]||null:row)};

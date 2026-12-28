@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """One Beijing cycle, one writer. Only the supervisor can complete the time ledger."""
 import argparse
+import filecmp
 from contextlib import suppress
 from datetime import date, datetime, timedelta
 import fcntl
@@ -26,11 +27,25 @@ QUIET_LIMIT = 5 * 60
 POLL = 15
 DELIVERY = "report"
 STEPS = {
-    "develop": "沿用户方向选择一个可玩的改进，实机复现、实现，改完立即更新 changed，接着执行 haqi-player-qa。完成后更新开发日志和 qa。若有上轮审查意见优先解决。保留新的实机证据。",
-    "qa": "上轮有未验收的改动。按 haqi-player-qa 实机复现、直接修复和复测，改动后更新 changed。保留新证据、写开发日志，再更新 qa。失败不标通过。",
-    "review": "你是独立验收智能体。只读审查自拉取基线以来的本轮全部改动、新增文件、交接、测试和录屏，排除无关文件、凭据及个人数据，核实能否玩、用户原方向、覆盖范围和失败项。不要改代码或标记。可以只读运行针对性的验证。最后一行只写 PASS 或 REWORK。证据不足或阻塞性问题写 REWORK，具体给出复现和应补的工作。通过时提供下轮最值得改善的具体问题。",
+    "develop": (
+        "选题前先执行 HaqiCombatSim/.github/skills/haqi-game-design/SKILL.md。用户方向和审查返工优先。"
+        "每日沿玩家任务检查游戏 UI、游戏交互、社交体验、游戏可玩性、沉浸感和语言学习，同日续轮承接设计复盘。"
+        "主动查手机界面与触屏障碍，UI 或交互可独立立项。改前录实机，参考优秀游戏说明取舍再实现。"
+        "改完立即更新 changed，执行 haqi-player-qa 同条件录改后视频。将两段路径、时码和实际差异写进设计复盘，复测通过后更新 qa。"
+    ),
+    "qa": "按 haqi-player-qa 补测，继承原始改前录像。需要修复时直接改，更新 changed 再录改后视频。对照同一任务，写设计复盘再更新 qa。证据不足不标通过。",
+    "review": (
+        "你是独立验收智能体。只读审查自拉取基线以来的本轮全部改动、交接、测试和录屏，排除无关文件、凭据及个人数据。"
+        "核实用户方向、六方向发现、手机 UI 和交互问题、参考取舍。逐项回看同任务前后原片，按时码核对差异与退步。核查无可见变化的理由。"
+        "不要改代码或标记。可只读验证。最后一行只写 PASS 或 REWORK。缺证据、不可比或有阻塞写 REWORK，说明如何复现和补救。"
+        "仅缺对比证据时在 REWORK 上一行单列「补录实机对比」交给 qa。通过时提供下轮最值得改善的具体问题。"
+    ),
     "check": "余量较短，在不改玩法的前提下选上一轮一个尚未覆盖的边界实测，例如手机旋转、重进、换人或中途掉线。保留新证据，追加开发日志。若发现问题，说明复现并在最后一行写 REWORK。不要空等或重复已通过的用例。",
-    DELIVERY: "本轮已达到时长目标并通过验收。通读 D/progress.md 和全天交接，对比不同轮次的实机画面，选最精彩的一段互动。按技能制作并核验 D/final-report/highlight.mp4 和 summary.txt，交接说明选片理由及覆盖范围。由监督器发群，你只准备文件。",
+    DELIVERY: (
+        "本轮已达标并通过验收。通读 D/progress.md 和全天交接，选最精彩且仍成立的同任务实机对比。"
+        "将改进前、改进后剪进唯一的 D/final-report/highlight.mp4。全天仅内部改动时用实机回归片段并说明范围。"
+        "核验成片，summary.txt 写明实际变化与实测范围。交接写选片理由，末行通过写 PASS，否则写 REWORK。由监督器发群，你只准备文件。"
+    ),
 }
 
 
@@ -188,6 +203,8 @@ def instructions(folder, state, step, seconds):
         "禁止写入 manual、finished、work.json、progress.md、report-started、reported。仅 report 可以准备 final-report 下的成片与总结。"
         "所有新素材用独立文件名保存在 D 中。最后给出实测结果、证据相对路径、遗留项与下一步。"
         + STEPS[step]
+        + (" 对照原片放 D/comparisons/任务名/before.webm 和 after.webm（也可 MP4）。按玩家 QA 技能交接。"
+           if step in ("develop", "qa") else "")
     )
 
 
@@ -246,14 +263,54 @@ def worker(folder, state, runner, step, name):
                     proc.wait()
 
 
+def video_size(path):
+    """Check that at least one frame decodes before handing clips to the reviewer."""
+    try:
+        raw = subprocess.check_output([
+            "ffprobe", "-v", "error", "-select_streams", "v:0", "-read_intervals", "%+#8",
+            "-count_frames", "-show_entries", "stream=width,height,nb_read_frames",
+            "-of", "json", path
+        ], stderr=subprocess.DEVNULL, timeout=12)
+        [video] = json.loads(raw)["streams"]
+        if int(video["nb_read_frames"]) > 0:
+            return video["width"], video["height"]
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError):
+        return None
+
+
+def has_comparison(folder, since):
+    """Allow QA to reuse an earlier baseline. The reviewer checks task and footage."""
+    root = folder / "comparisons"
+    if not root.is_dir() or root.is_symlink():
+        return False
+    for case in root.iterdir():
+        if case.is_symlink() or not case.is_dir():
+            continue
+        videos = [p for p in case.iterdir() if p.suffix.lower() in (".webm", ".mp4")
+                  and not p.is_symlink() and p.is_file() and p.stat().st_size]
+        for new in videos:
+            if not (new.stem == "after" or new.stem.startswith("after-")) or stamp(new) < since:
+                continue
+            for old in videos:
+                if old.stem != "before" or stamp(old) > stamp(new) or filecmp.cmp(old, new, shallow=False):
+                    continue
+                size = video_size(old)
+                if size and video_size(new) == size:
+                    return True
+    return False
+
+
 def assessment(folder, state, step, name, before, code):
     if code:
         return f"进程异常 {code}"
     handoff = folder / (name+".md")
     if not handoff.exists() or not handoff.read_text().strip():
         return "未写交接"
-    verdict = handoff.read_text().strip().splitlines()[-1].strip().strip('*` ')
+    lines = handoff.read_text().strip().splitlines()
+    verdict = lines[-1].strip().strip('*` ')
     if step == DELIVERY:
+        if verdict != "PASS":
+            return "成片未确认通过"
         return "通过" if all(stamp(folder/"final-report"/f) for f in
                            ("highlight.mp4", "summary.txt")) else "缺少成片或总结"
     if step == "review":
@@ -263,10 +320,18 @@ def assessment(folder, state, step, name, before, code):
             return "审查时版本改变"
         if verdict == "PASS":
             state["approved"] = before[1]
+        elif len(lines) >= 2 and lines[-2].strip() == "补录实机对比":
+            # Route evidence-only rework to QA without demanding another code edit.
+            invalidate_qa(folder)
     if step in ("develop", "qa", "check") and not pending(folder):
         # A marker alone is not a player test. An independent agent checks the content.
-        if not any(p.suffix.lower() in (".mp4", ".webm", ".jpg", ".png", ".jpeg") and
-                   stamp(p) >= before[2] and p.stat().st_size > 0 for p in folder.rglob("*")):
+        internal = any(line.startswith("无可见变化 ") and line.removeprefix("无可见变化 ").strip()
+                       for line in lines)
+        if step != "check" and not internal:
+            if not has_comparison(folder, max(before[2], stamp(folder / "changed"))):
+                return "缺少本轮同任务实机视频证据，检查 comparisons 下的前后片、解码、尺寸和改后片时间"
+        elif not any(p.suffix.lower() in (".mp4", ".webm", ".jpg", ".png", ".jpeg") and
+                     stamp(p) >= before[2] and p.stat().st_size > 0 for p in folder.rglob("*")):
             return "缺少本轮新实机证据"
     if step == "develop" and stamp(folder/"changed") <= before[0]:
         return "未产生新改动"
@@ -279,9 +344,9 @@ def assessment(folder, state, step, name, before, code):
 def invalidate_qa(folder):
     changed=folder/"changed"
     changed.touch()
-    # Two writes can land in the very same filesystem clock tick.
+    # Two writes can land in the same tick. NTFS rounds a 1 ns increment away.
     if not pending(folder):
-        t=max(time.time_ns(),stamp(folder/"qa")+1)
+        t=max(time.time_ns(),stamp(folder/"qa")+100)
         os.utime(changed,ns=(t,t))
 
 

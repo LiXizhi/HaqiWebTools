@@ -281,13 +281,13 @@
 .echo-spring .echo-paper[data-phase=answerGuess] .echo-actions:has(>button:nth-child(5)) button:last-child{grid-column:auto}
 .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerNest]) .echo-lane .echo-actions button{white-space:normal;min-width:0;line-height:1.15;padding-inline:2px}
 @media(max-height:420px),(max-width:370px){
-    .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerSearch],[data-phase=answerNest],[data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerRise]) .echo-lane .echo-line{display:grid;grid-template-columns:minmax(0,1fr) 26px 26px}
-    .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerSearch],[data-phase=answerNest],[data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerRise]) .echo-lane .echo-mini{width:100%;height:100%;border-top:0}
-    .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerSearch],[data-phase=answerNest],[data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerRise]) .echo-lane .echo-send{min-width:0;overflow-wrap:anywhere;letter-spacing:-.12px;font-size:12px;padding:2px 1px}
-    .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerSearch],[data-phase=answerNest],[data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerRise]) .echo-lane .echo-gloss{grid-column:1/-1}
+    .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerSearch],[data-phase=answerNest],[data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerCross],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerRise]) .echo-lane .echo-line{display:grid;grid-template-columns:minmax(0,1fr) 26px 26px}
+    .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerSearch],[data-phase=answerNest],[data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerCross],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerRise]) .echo-lane .echo-mini{width:100%;height:100%;border-top:0}
+    .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerSearch],[data-phase=answerNest],[data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerCross],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerRise]) .echo-lane .echo-send{min-width:0;overflow-wrap:anywhere;letter-spacing:-.12px;font-size:12px;padding:2px 1px}
+    .echo-spring .echo-paper:is([data-phase=answerGuess],[data-phase=answerRecall],[data-phase=answerSearch],[data-phase=answerNest],[data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerCross],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerRise]) .echo-lane .echo-gloss{grid-column:1/-1}
 }
-.echo-spring .echo-paper:is([data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerFind],[data-phase=answerDesk]) .echo-lane .echo-actions:has(>button:nth-child(4))>button:last-child{grid-column:auto}
-.echo-spring .echo-paper:is([data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerDesk]) .echo-lane .echo-actions button{min-width:0;white-space:pre-line;line-height:1.16;padding-inline:2px}
+.echo-spring .echo-paper:is([data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerCross],[data-phase=answerFind],[data-phase=answerDesk]) .echo-lane .echo-actions:has(>button:nth-child(4))>button:last-child{grid-column:auto}
+.echo-spring .echo-paper:is([data-phase=answerWho],[data-phase=answerWhy],[data-phase=answerBuild],[data-phase=answerCross],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind],[data-phase=answerDesk]) .echo-lane .echo-actions button{min-width:0;white-space:pre-line;line-height:1.16;padding-inline:2px}
 @media(max-width:370px){
     /* Together renders with .sideways, before the single-seat .paired branch. */
     .echo-spring.sideways .echo-paper[data-phase=answerWho] .echo-lane .echo-actions button[data-echo^=predict-]{
@@ -298,3 +298,114 @@
 .echo-spring.sideways .echo-paper[data-phase=answerBuild] button[data-echo=cancelHelp]:nth-child(3){grid-column:1/-1}
 .echo-spring.sideways .echo-paper button:is([data-echo=welcome],[data-echo=discussWish],[data-echo=commitHelp],[data-echo=visitChild],[data-echo=bringChild],[data-echo=callChild]){color:#613409;background:linear-gradient(#fff4be,#f4c465);border:1px solid #a7611d}
 .echo-spring.sideways .echo-paper[data-phase=answerBuild] .echo-actions button[data-echo=waitHelp]{background:#fee6c8;color:#7c4317;border-color:#b57541}
+/* The foot of the sheet can be occupied by the last spoken line. Keep the
+   old decision and today's task visible beside the standard close control. */
+.echo-spring.sideways .echo-paper button:is([data-echo=lookBack],[data-echo=lookAhead],[data-echo=resumeStory],[data-echo=earlierPlan]){
+    color:#613409;background:linear-gradient(#fff4be,#f4c465);border:1px solid #a7611d
+}
+@media(max-width:540px) and (orientation:portrait),(max-height:510px) and (orientation:landscape) and (max-width:740px){
+    .sideways .echo-paper:is([data-phase=answerBuild],[data-phase=answerCross],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind]) header{
+        display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 5px;line-height:1.16
+    }
+    .sideways .echo-paper:is([data-phase=answerBuild],[data-phase=answerCross],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind]) header strong{
+        align-self:end;font-size:14px
+    }
+    .sideways .echo-paper:is([data-phase=answerBuild],[data-phase=answerCross],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind]) header span{
+        display:block;align-self:start;grid-area:2/1;font-size:12px
+    }
+    .sideways .echo-paper:is([data-phase=answerBuild],[data-phase=answerCross],[data-phase=answerReunion],[data-phase=answerThanks],[data-phase=answerHelped],[data-phase=answerFind]) header button{grid-area:1/2/3/3}
+}
+.echo-spring.sideways .echo-paper[data-phase=answerCross] .echo-actions{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr))
+}
+.echo-spring.sideways .echo-paper[data-phase=answerCross] .echo-actions button:last-child:nth-child(odd){grid-column:1/-1}
+/* Keep both proposals wide. A saved reason adds a third secondary action. */
+.echo-spring.sideways .echo-paper[data-phase=answerCross] .echo-actions:has([data-echo=crossForget]):has(>button:nth-child(5)){
+    grid-template-columns:repeat(6,minmax(0,1fr));column-gap:2px
+}
+.echo-spring.sideways .echo-paper[data-phase=answerCross] .echo-actions:has([data-echo=crossForget]):has(>button:nth-child(5))>button:nth-child(n){
+    grid-column:span 2
+}
+.echo-spring.sideways .echo-paper[data-phase=answerCross] .echo-actions:has([data-echo=crossForget]):has(>button:nth-child(5))>button:nth-child(-n+2){
+    grid-column:span 3
+}
+.echo-spring.sideways .echo-paper[data-phase=answerCross] .echo-actions button[data-echo=crossWait]{background:#fee6c8;color:#7c4317;border-color:#b57541}
+.echo-spring.sideways .echo-paper button[data-echo=crossStart],
+.echo-spring.sideways .echo-paper button[data-echo=crossReturn]{background:linear-gradient(#82552e,#683b1b);color:#fff1c1;border-color:#ffce59}
+/* Place the signs in their owner's lane, above the two proposals. */
+.sideways .echo-paper[data-phase=answerCross] .echo-trace{white-space:normal;box-decoration-break:clone;line-height:1.3}
+.echo-outlook{margin:3px 0;padding:4px 6px;border-radius:8px;background:#fffbed;color:#3a4531;font-size:13px;line-height:1.25;overflow-wrap:anywhere;text-align:center}
+.echo-outlook b,.echo-outlook span{display:block}
+.echo-outlook b{color:#754422}
+.sideways .echo-paper[data-phase=answerCross] button:is([data-echo=crossHint],[data-echo=crossCheck]){background:#fff0bc;border-color:#a77131;color:#5b3609}
+@media(max-width:540px),(max-height:510px) and (orientation:landscape){
+    .sideways .echo-paper[data-phase=answerCross] .echo-outlook{font-size:12px;padding:2px 3px;line-height:1.15}
+    .sideways .echo-paper[data-phase=answerCross] .echo-lane>b{font-size:12px;line-height:1.18}
+    .sideways .echo-paper[data-phase=answerCross] .echo-lane:has(.echo-outlook) .echo-actions button{font-size:12px;min-height:29px}
+    .sideways .echo-paper[data-phase=answerCross] .echo-lane:has(.echo-outlook) .echo-line{margin-top:2px}
+}
+/* Two little hands can choose in place. A folded card has no selected trace. */
+.echo-spring.sideways .echo-paper[data-phase=answerCross] .echo-actions button:is([data-echo^=crossMind-],[data-echo=crossHeart]){
+    grid-column:1/-1
+}
+.echo-spring.sideways .echo-paper[data-phase=answerCross] button:is([data-echo^=crossHide-],[data-echo^=crossMind-],[data-echo=crossHeart]){
+    background:linear-gradient(#fff9db,#f5dfa5);color:#573717;border:1px solid #ba893e;
+    box-shadow:inset 0 1px #fff9e2,0 2px 0 #b98a4144;min-height:38px
+}
+.echo-spring.sideways .echo-paper[data-phase=answerCross] button[data-echo^=crossHide-]{
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;
+    min-height:56px;padding:5px 3px;font-size:14px
+}
+.sideways .echo-paper[data-phase=answerCross] [data-echo^=crossHide-] .echo-glyph{
+    display:block;width:28px;height:26px;flex:none;color:#265e51
+}
+.sideways .echo-paper[data-phase=answerCross] [data-echo^=crossHide-] svg{width:100%;height:100%}
+.echo-folded{display:grid;place-content:center;gap:4px;background:radial-gradient(ellipse at top,#3c8067,#16534c);color:#fff4d7;min-height:100px;border-radius:14px 2px;border:2px solid #e3c76e;text-align:center;font-size:13px}
+.echo-folded span{font-size:12px}
+@media(max-height:510px) and (orientation:landscape),(max-width:540px){
+    .echo-spring.sideways .echo-paper[data-phase=answerCross] button[data-echo^=crossHide-]{min-height:38px;font-size:12px;gap:0;padding:2px 1px}
+    .sideways .echo-paper[data-phase=answerCross] [data-echo^=crossHide-] .echo-glyph{width:23px;height:19px}
+    .echo-spring.sideways .echo-paper[data-phase=answerCross] button:is([data-echo^=crossMind-],[data-echo=crossHeart]){min-height:30px}
+    .echo-folded{min-height:78px}
+}
+/* A field guide belongs to both players. Its margins only mark signs they chose to tell. */
+.echo-guide{
+    margin:4px auto 0;width:min(440px,96%);color:#20493f;text-align:center;font-weight:700;
+    font-size:14px;line-height:1.28;background:#fffbed;border:1px solid #c19c60;
+    border-spacing:2px;border-radius:10px;table-layout:fixed;box-shadow:0 2px 4px #68462626
+}
+.echo-guide th,.echo-guide td{border-radius:4px;padding:1px}
+.echo-guide th{color:#e9fff5;background:#316459}
+.echo-guide th:first-child{width:30%;background:#895934;color:#fff8da}
+.echo-guide tbody tr:nth-child(odd){background:#edeeda}
+.echo-guide th.heard{background:#ffd571;color:#532d14;box-shadow:inset 0 0 0 1px #a86a27}
+.echo-spring.sideways .echo-paper[data-phase=answerCross]:has(.echo-guide){max-height:min(474px,79dvh)}
+.echo-spring.sideways .echo-paper[data-phase=answerCross] button:is([data-echo^=crossTrace-],[data-echo^=crossCare-],[data-echo^=crossFriend-]){
+    display:flex;align-items:center;justify-content:center;gap:3px;background:linear-gradient(#fffcec,#f7e3af);
+    border-color:#b07f45;color:#593411
+}
+.echo-spring.sideways .echo-paper[data-phase=answerCross] button:is([data-echo^=crossCare-],[data-echo^=crossFriend-])[aria-pressed=true]{
+    background:#ffdf79;box-shadow:inset 0 0 0 2px #925021
+}
+.echo-spring.sideways .echo-paper[data-phase=answerCross] button:is([data-echo^=crossFriend-],[data-echo^=crossCare-])[aria-pressed=true]::before{content:none}
+.echo-spring.sideways .echo-paper[data-phase=answerCross]:has(.echo-guide) .echo-actions{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.echo-spring.sideways .echo-paper[data-phase=answerCross]:has(.echo-guide) .echo-lane .echo-actions>button:nth-child(n){grid-column:span 2}
+.echo-spring.sideways .echo-paper[data-phase=answerCross]:has(.echo-guide) .echo-lane .echo-actions>button:nth-child(4):nth-last-child(2),
+.echo-spring.sideways .echo-paper[data-phase=answerCross]:has(.echo-guide) .echo-lane .echo-actions>button:nth-child(5):last-child{grid-column:span 3}
+.echo-spring.sideways .echo-paper[data-phase=answerCross]:has(.echo-guide) .echo-lane .echo-actions>button:nth-child(4):last-child{grid-column:1/-1}
+@media(max-width:540px),(max-height:510px) and (orientation:landscape){
+    .echo-guide{font-size:12px;line-height:1.18}
+    .echo-spring.sideways .echo-paper:has(.echo-guide) .echo-actions>button.primary{min-height:31px;font-size:12px;padding:2px 0;gap:0}
+    .echo-spring.sideways .echo-paper:has(.echo-guide) .echo-lane>b{font-size:12px;line-height:1.18}
+    .echo-spring.sideways .echo-paper:has(.echo-guide) .echo-lane .echo-line{margin-top:2px}
+}
+@media(max-height:510px) and (orientation:landscape){
+    .echo-spring.sideways .echo-paper[data-phase=answerCross]:has(.echo-guide){max-height:calc(100dvh - 8px)}
+    .echo-guide th:first-child{width:34%}
+    .echo-guide{position:absolute;right:calc(100% + 9px);top:0;width:min(90%,calc(100vw - 100% - 28px));font-size:13px}
+}
+@media(max-height:380px) and (orientation:landscape){
+    .echo-spring.sideways .echo-paper[data-phase=answerCross]:has([data-echo=crossChat]) .echo-lane .echo-actions{gap:2px;margin-top:2px}
+    .echo-spring.sideways .echo-paper[data-phase=answerCross]:has([data-echo=crossChat]) .echo-lane .echo-actions button{min-height:30px;padding:2px 0;font-size:12px}
+    .echo-spring.sideways .echo-paper[data-phase=answerCross]:has([data-echo=crossChat]) .echo-lane .echo-line{margin-top:2px}
+}

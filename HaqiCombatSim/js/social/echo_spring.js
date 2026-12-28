@@ -10,6 +10,9 @@ import {finishTrail,leaveTrail,readTrails,sameTrail} from '../echo_gift_core.js'
 
 import {afterPaper,letterReady,mailbox,readPaper,samePaper} from '../echo_pocket_core.js';
 import {wishIds} from '../echo_wish_core.js';
+import {starBeatMs,starCount} from '../echo_pace_core.js';
+import {leafSaying} from '../echo_leaf_core.js';
+import {crossTouches,crossStop} from '../echo_cross_core.js';
 import {teamTouchIds,teamStops} from '../echo_team_core.js';
 import {answerMail,afterAnswer,answerPhase} from '../echo_answer_core.js';
 import {readMoments,memoryAlbum,momentFrom} from '../echo_memory_core.js';
@@ -66,7 +69,8 @@ export function createEchoSpring({nodes,getContext,services,localPlay,heroNaviga
     const nearby=(target,seat=s?.seat||0)=>!target || (!!points?.[target] && !!pos(seat) &&
         distance(pos(seat),points[target])<85 && !(dual&&localPlay().echoFollowing(seat)));
     const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const ready=now=>!s||s.hand||reduced?.matches||now-since>=(ECHO_TIMES[s.phase]||0);
+    const waitFor=s=>s.phase==='answerCross'?({open:s.cross.starter!=null?360+starBeatMs*starCount(s.cross.pace)+(s.cross.leaf?1600:0):2100,won:1650,both:1650}[s.stage]||0):ECHO_TIMES[s.phase]||0;
+    const ready=now=>!s||s.hand||reduced?.matches||now-since>=waitFor(s);
     const key=(ctx,lp)=>echoScope(lp.active?lp.roleIds:[ctx.roleStore?.catalog.activeId]);
     function live() {
         const ctx=getContext(),lp=localPlay();
@@ -131,12 +135,16 @@ export function createEchoSpring({nodes,getContext,services,localPlay,heroNaviga
         // The old guard is for turn actions. The fresh entry has its own
         // ticket and can only open the privacy cover, never take the turn.
         const partners=playing&&openSides(s)&&side!==undefined&&side!==s.seat&&
-            ['boat','light','warm','cool','readSite','readTrick','traceSide','countTrail','guessFlower','guessWheel','addPower','aimLeft','aimRight','peekPaper','peekMemory','knock','fan','water','shine','seeMark','countRipples','lookTool','lookObject',...teamTouchIds,'waitHelp','steady','untie','lift','pop','push'].includes(action);
+            ['boat','light','warm','cool','readSite','readTrick','traceSide','countTrail','guessFlower','guessWheel','addPower','aimLeft','aimRight','peekPaper','peekMemory','knock','fan','water','shine','seeMark','countRipples','lookTool','lookObject',...teamTouchIds,...crossTouches,'waitHelp','steady','untie','lift','pop','push'].includes(action);
         // A partner can call Wait! as soon as the other hand puts down
         // the boat or lights the path. Never debounce a current veto.
         const stopHelp=(id,i)=>teamStops.includes(id)||s.votes&&s.readyPair.some(Boolean)&&
             wishIds.includes(id)&&wishIds.indexOf(id)!==s.votes[i];
+        const stopCross=(id,i)=>crossStop(id)||s.readyPair?.some(Boolean)&&(
+            id.startsWith('crossPick-')&&Number(id.at(-1))!==s.votes[i]||
+            id.startsWith('crossGuess-')&&Number(id.at(-1))!==s.guesses[i]);
         const veto=playing&&openSides(s)&&(s.phase==='shore'&&action==='say:wait'||
+            s.phase==='answerCross'&&(stopCross(action,owner)||action==='touchBoth'&&side.some(stopCross))||
             s.phase==='answerBuild'&&(stopHelp(action,owner)||action==='touchBoth'&&side.some(stopHelp)));
         if(now<lock && !partners && !veto && !(action==='open' && !playing && s?.covered)) return;
         if(action==='open' && !playing) {
@@ -174,7 +182,7 @@ export function createEchoSpring({nodes,getContext,services,localPlay,heroNaviga
                 hide(false);toast('回信或日期变了，回泉边重新看看。');return;
             }
         }
-        if(action==='memories')options.album=album();
+        if(action==='memories'||['crossStart','crossSwap','crossThread','touchBoth'].includes(action))options.album=album();
         if(action==='writeNote')options.moments=readMoments(memory.moments());
         if(['checkNotes','findNote','writeNote','sealNote','stopNote','tearPaper','followPaper'].includes(action)){
             options.today=localDay();
@@ -199,7 +207,8 @@ export function createEchoSpring({nodes,getContext,services,localPlay,heroNaviga
         if(next===s) return;
         ticket++;
         last='';
-        const agreed=s.phase==='answerBuild'&&next?.phase==='answerHelped';
+        const crossing=s.phase==='answerCross'&&next?.phase==='answerCross'&&s.stage!==next.stage&&['won','both'].includes(next.stage);
+        const agreed=crossing||s.phase==='answerBuild'&&next?.phase==='answerHelped';
         if(next&&(agreed||['sendAnswer','delayAnswer','unveil'].includes(action)||action==='launchAnswer'&&!s.again)){
             const update=readPaper(afterAnswer(paper,s,next));
             if(!memory.storePaper(update)){toast(agreed?'没能记下这次帮忙，请再试一次。':action==='unveil'?'脚印没能保存，请再试一次。':'回信没能保存，请再试一次。');return;}
@@ -266,7 +275,7 @@ export function createEchoSpring({nodes,getContext,services,localPlay,heroNaviga
             }catch{ /* The memory is optional. Never block returning to camp. */ }
         }
         if(action==='home') previous={scope,clue:s.clue,flashes:s.flashes,keeper:s.keeper};
-        if(action.startsWith('say:')||action==='answer'||action==='touchBoth'&&next.sent&&s.phase==='answerBuild'){
+        if(action.startsWith('say:')||action==='crossReport'||leafSaying(action)||action==='answer'||action==='touchBoth'&&next.sent&&['answerBuild','answerCross'].includes(s.phase)){
             // Keep the note inside the writer's panel. Only a spoken clue
             // belongs on the map where both players can see it.
             if(next.phase==='compose')view.silence();
@@ -274,7 +283,8 @@ export function createEchoSpring({nodes,getContext,services,localPlay,heroNaviga
         }else{
             view.silence();
             voice.stop();
-            if((s.phase==='answerBuild'||action==='backVisit')&&next.phase==='answerFind')since=now-ECHO_TIMES.answerFind;
+            if(action==='cancelHelp'&&next.phase==='answerThanks')since=now-ECHO_TIMES.answerThanks;
+            else if((s.phase==='answerBuild'||action==='backVisit')&&next.phase==='answerFind')since=now-ECHO_TIMES.answerFind;
             else if(!['seeMemory','closeMemory','compareVisit'].includes(action)&&!(s.phase==='answerReunion'&&next.phase===s.phase&&action==='callChild')&&(s.phase!=='shore'||next.phase!=='shore'||['boat','join','touchBoth'].includes(action))) since=now;
             lock=now+(next.hand||s.hand?450:next.paired&&s.seat!==next.seat?320:180);
             if(['touch','confirm','boat'].includes(action)||(action==='join'&&s.seat!==s.keeper)) spellSound.play('splash',{gain:.55});
@@ -286,7 +296,7 @@ export function createEchoSpring({nodes,getContext,services,localPlay,heroNaviga
         }
         const seekSpring=action==='take'&&s.paired&&!s.covered&&['watch','reeds','compose'].includes(s.phase);
         s=next;
-        if((seekSpring||['bells','fireflies','follow','home','attend','joinTour','makeSign','checkClues','enterTrail','takeGift','findNote','visitMemory','readAnswer','againAnswer','go-bells','go-fireflies','go-spring','backGift','readOn','seek-bells','seek-fireflies','seek-spring','backEnding','visitChild','olderChild','bringChild','backVisit'].includes(action))&&!nearby(echoTarget(s))) startWalk(echoTarget(s));
+        if((seekSpring||['bells','fireflies','follow','home','attend','joinTour','makeSign','checkClues','enterTrail','takeGift','findNote','visitMemory','readAnswer','againAnswer','go-bells','go-fireflies','go-spring','backGift','readOn','seek-bells','seek-fireflies','seek-spring','backEnding','visitChild','olderChild','earlierPlan','bringChild','backVisit'].includes(action))&&!nearby(echoTarget(s))) startWalk(echoTarget(s));
     }
     function languages() {
         const prefs=(dual&&s?.seat===1?localPlay().second:getContext().save)?.languageLearning;
@@ -358,7 +368,7 @@ export function createEchoSpring({nodes,getContext,services,localPlay,heroNaviga
             if(day!==calendar||refresh){
                 calendar=day;
                 if(s?.phase==='invite')s={...s,kept:sign,...schedule()};
-                if(s?.phase==='answerDesk')s={...s,...answerMail(paper,day),sent:null,speaker:null};
+                if(s?.phase==='answerDesk')s={...s,crossCount:0,crossPending:0,...answerMail(paper,day),sent:null,speaker:null};
                 if(s?.phase==='noteDesk'){
                     const sendDay=appointment&&appointment.place===s.place&&appointment.day===s.sendDay&&currentOffer(s.sendDay)?s.sendDay:null;
                     s={...s,sendDay,mail:mailbox(paper,day),sent:null,speaker:null};

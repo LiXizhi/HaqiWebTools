@@ -92,6 +92,49 @@ test('an early visit does not skip the next guest after the light comes on',()=>
     assert.equal(campGuidance(save,c).hint.id,63005);
 });
 
+test('a first-visit family shortcut opens on a free choice, including after a retry, and keeps the map usable',async()=>{
+    const save = createAdventure(c,{school:'fire',seed:5});
+    save.languageLearning = {native:'zh-CN',target:'ko'};
+    const ctx = {stage:'world',panel:'star-trail',assets:{},save,world:{}};
+    const meeting = {name:'约好的营地'}, screens = [];
+    let ui,model;
+    const app=openStarTrail({getContext:()=>ctx,arrival:{mode:'family',meeting},
+        load:async()=>{if(!screens.length)throw Error('offline');return {data:trails};},
+        makeView:(_,m,cb)=>{
+            ui=cb;
+            return {loading(){},center(){},dispose(){},failed(){screens.push('failed');},meet(){screens.push('online');},
+                paint(next){model=next;screens.push(next.round?.phase||'map');}};
+        }});
+    try {
+        await new Promise(resolve=>setImmediate(resolve));
+        assert.deepEqual(screens,['failed']);
+        await ui.retry();
+        assert.deepEqual(screens,['failed','choose']);
+        assert.equal(model.run.mode,'family');
+        assert.equal(model.pending,null);
+        assert.equal(model.language,'ko');
+        const original=model.run;
+        ui.wish('banana');
+        assert.equal(model.canReselect,true);
+        ui.wish('banana');
+        assert.equal(model.pending,'banana');
+        ui.reselect();
+        assert.equal(model.run,original);
+        assert.equal(model.pending,null);
+        assert.equal(model.canReselect,false);
+        ui.wish('apple');
+        assert.equal(model.pending,'apple');
+        ui.wish();
+        ui.reselect();
+        assert.equal(model.round.target,'apple');
+        ui.lobby();
+        await ui.setLanguages('zh','ja');
+        assert.equal(model.run,null);
+        assert.equal(model.language,'ja');
+        assert.equal(model.meeting,meeting);
+    } finally {app.dispose();}
+});
+
 test('family turn one is the promised clue and going back to the map clears the visitor before language changes',async()=>{
     const save = progress(63002);
     for (const count of [0,1,2,3]) {
@@ -109,6 +152,8 @@ test('family turn one is the promised clue and going back to the map clears the 
             }});
         try {
             await new Promise(resolve=>setImmediate(resolve));
+            assert.equal(model.canReselect,false);
+            ui.reselect();
             assert.equal(model.pending,visitor.wish);
             ui.wish();
             assert.equal(model.round.target,visitor.wish);

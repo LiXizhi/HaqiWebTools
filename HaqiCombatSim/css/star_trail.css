@@ -71,6 +71,35 @@
 .trail-choose,.trail-victory{max-width:660px;max-height:calc(100% - 110px);padding-block:28px;margin-top:54px}
 .trail-choose>strong,.trail-victory>strong{font-size:23px;color:var(--leaf)}
 .trail-choose>.trail-sprite,.trail-prize .trail-sprite{width:118px}
+/* Keep a private choice reversible right up to the handoff. */
+.star-trail .trail-family{max-width:500px;gap:12px;padding-block:20px;max-height:calc(100% - 62px)}
+.trail-family h2{display:flex;align-items:center;gap:12px;color:var(--leaf)}
+.trail-family h2 small{border:1px solid #d6a967;border-radius:18px;padding:4px 12px;background:#fff6d8;color:#8d5018;font:700 15px/1.3 system-ui;white-space:nowrap}
+.trail-family-tip{font-size:16px;line-height:1.4;text-wrap:balance}
+.trail-family .trail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#overlay .trail-family .trail-actions button{min-height:46px;font-size:15px;padding:7px;white-space:normal}
+.trail-family .trail-actions .primary:nth-child(3){grid-column:1/-1}
+.trail-family .trail-pick{overflow-wrap:anywhere}
+.star-trail .trail-top>.trail-chip{max-width:32%;min-height:44px;overflow:hidden;white-space:normal;line-height:1.15;padding:3px 8px}
+@media(max-width:400px){
+ .star-trail .trail-top>.trail-chip{font-size:12px;padding-inline:3px}
+ #overlay .trail-family .trail-actions .secondary{font-size:14px;padding-inline:4px}
+}
+.star-trail .trail-tools .trail-chip{min-height:44px}
+@media(max-height:640px){
+ .star-trail .trail-family{gap:8px;padding-block:12px}
+ .trail-family>.trail-sprite{width:85px}
+ .trail-family-tip{font-size:14px}
+}
+@media(max-height:490px) and (min-width:500px){
+ .star-trail .trail-family{max-width:720px;gap:6px;padding:10px 16px;max-height:calc(100% - 44px);margin-top:40px}
+ .star-trail .trail-family .trail-pick{flex:1;padding:5px 1px;font-size:14px}
+ .trail-family .trail-pick .trail-sprite{width:min(100%,60px)}
+ .trail-family:has(>.trail-sprite){display:grid;grid-template-columns:minmax(85px,23%) 1fr;text-align:left}
+ .trail-family>.trail-sprite{grid-area:1/1/5;justify-self:center}
+ .trail-family .trail-actions{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:8px}
+ #overlay .trail-family .trail-actions button{flex:auto;min-width:0;padding-inline:6px;font-size:14px}
+}
 .star-trail .trail-pick{background:#fff9e8;border:2px solid #d6a967;border-radius:16px;flex:1 1 26%;max-width:170px;padding:10px 3px}
 .trail-pick:hover{border-color:#418979;box-shadow:0 0 0 2px #418979}
 .trail-pick small{font-weight:500}
@@ -240,7 +269,70 @@
 .trail-languages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .trail-languages .trail-language-option{min-height:50px;padding:6px;font-size:16px;border:1px solid #bb9664;background:#fffaf0;box-shadow:0 3px 0 #b78243;border-radius:15px;color:#623f20;font-weight:700}
 .trail-languages .trail-language-option[aria-pressed=true]{background:#16655d;color:#fff4c2;box-shadow:0 0 0 2px #ffc459,0 4px 0 #a66926;border-color:#95541e}
-.trail-lobby .trail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}
+.star-trail[data-phase=lobby],.star-trail[data-phase=won]{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.trail-lobby {width:min(700px,100%);gap:12px;padding:12px 20px 20px}
+.trail-lobby .trail-header {position:sticky;top:-12px;background:#fff5da;z-index:2;border-bottom:1px solid #bb8d5766;padding-bottom:5px}
+.trail-lobby .trail-intro {width:100%;line-height:1.45;gap:12px}
+.trail-lobby .trail-intro h1 {font-size:23px}
+.trail-lobby .trail-intro p {margin-top:2px}
+.trail-lobby .trail-intro .pet-sheet {width:60px!important;height:60px!important}
+.trail-lobby .trail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.star-trail .trail-paper.trail-lobby .trail-depart button,
+.star-trail .trail-paper.trail-victory .trail-actions button {min-height:44px;white-space:normal;padding-inline:5px}
+.trail-other {display:flex;align-items:center;gap:12px;width:100%;line-height:1.2}
+.trail-other:after {content:"";flex:1;border-top:1px solid #be874782}
+.star-trail .trail-record-link {order:1;background:none;color:#6b4a23;text-decoration:underline;text-underline-offset:3px;font-size:13px;min-height:38px;padding:4px}
+.trail-lobby .trail-extras {grid-template-columns:repeat(3,minmax(0,1fr));margin-top:-9px}
+.star-trail .trail-extras button {grid-column:auto;position:relative;flex-direction:column;gap:4px;padding:9px 2px;min-height:62px;border-radius:16px}
+.trail-extras button>span:last-child {font-size:13px;letter-spacing:0}
+.trail-extras .trail-sprite,.trail-extras .trail-star {position:absolute;left:10px;top:14px}
+@media(max-width:650px){
+ .trail-lobby {gap:9px;padding:9px 12px 14px}
+ .trail-lobby .trail-header {padding-bottom:2px;top:-9px}
+ .trail-lobby .trail-intro h1 {font-size:20px}
+ .trail-lobby .trail-intro .pet-sheet {width:48px!important;height:48px!important}
+ .trail-lobby .trail-actions {gap:7px}
+ .trail-lobby .trail-depart button {font-size:14px;padding-inline:3px}
+ .trail-lobby .trail-help {font-size:13px}
+ .trail-extras .trail-sprite,.trail-extras .trail-star {display:none}
+ .trail-extras button>span:last-child {font-size:12px}
+ .trail-lobby .trail-shelf {padding-block:3px}
+ .trail-lobby .trail-sticker .trail-sprite {max-width:38px}
+ .trail-lobby .trail-sticker {gap:1px;padding:1px}
+ .trail-lobby .trail-routes {gap:8px}
+ .trail-lobby .trail-route .trail-scenery {height:51px}
+ .trail-lobby .trail-route .trail-sprite {width:44px;margin-top:-39px}
+ .trail-lobby .trail-route {padding-bottom:4px}
+ .star-trail .trail-victory .trail-actions button {font-size:14px;min-height:46px;min-width:38%;padding-inline:5px}
+}
+@media(max-width:365px){
+ .trail-lobby .trail-brand {font-size:17px}
+ .trail-lobby .trail-brand .trail-star {display:none}
+ .trail-lobby .trail-intro p {font-size:13px}
+ .trail-lobby .trail-extras button>span:last-child {font-size:11px}
+ .trail-lobby .trail-depart button {font-size:13px}
+}
+@media(max-height:620px){
+ .trail-lobby {padding-block:6px 12px;gap:7px}
+ .trail-lobby .trail-header {top:-6px}
+ .trail-lobby .trail-routes {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .trail-lobby .trail-route {font-size:12px;line-height:1.2;padding-bottom:5px;border-radius:12px}
+ .trail-lobby .trail-route small {display:none}
+ .trail-lobby .trail-route .trail-scenery {height:42px}
+ .trail-lobby .trail-route .trail-sprite {width:36px;margin-top:-36px}
+ .trail-lobby .trail-sticker .trail-sprite {max-width:32px}
+ .trail-lobby .trail-shelf {padding-block:3px}
+ .trail-lobby .trail-intro h1 {font-size:18px}
+ .trail-lobby .trail-intro p {font-size:13px}
+ .trail-lobby .trail-intro .pet-sheet {width:42px!important;height:42px!important}
+ .trail-victory {margin-top:22px;max-height:calc(100% - 72px);gap:6px}
+ .trail-victory .trail-finds .trail-sprite {width:46px}
+ .trail-victory .trail-pick {padding-block:4px}
+ .trail-victory .trail-stats {font-size:12px}
+ .trail-victory h1 {font-size:21px}
+ .trail-victory .trail-memento {height:86px}
+ .trail-victory .trail-actions {gap:6px}
+}
 .trail-prompt{display:flex;align-items:center;gap:15px;text-align:left}
 .trail-prompt .trail-sprite{flex:none;width:72px}
 .trail-prompt strong{font-size:clamp(18px,3dvh,25px);color:#1a544d}

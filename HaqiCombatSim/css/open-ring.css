@@ -1505,8 +1505,8 @@
 #hud .first-team-actions button {min-height:44px; font-size:15px; padding:6px 14px; line-height:1.35;}
 #hud .first-team-actions .primary {flex:1; font-weight:700;}
 #hud .first-team-actions .text-button {font-size:13px; padding:4px; color:#654328;}
-#hud:has(.first-team) > .trail-launch {top:auto; left:130px; bottom:12px; font-size:12px; min-height:30px; padding:3px 9px; background:#fffcf1ed; border:1px solid #c4a46b; color:#634321; box-shadow:none;}
-#hud:has(.first-team) > .trail-launch .trail-star {width:18px; height:18px;}
+#hud:has(.first-team) > .trail-launch {top:auto; left:120px; bottom:max(9px,env(safe-area-inset-bottom)); font-size:14px; min-height:44px; padding:4px 10px 4px 6px;}
+#hud:has(.first-team) > .trail-launch .trail-star {width:23px; height:23px;}
 #hud.open-ring-clean-hud:has(.open-ring-companion-drawer) .quest-tracker.first-team {display:none;}
 @media(max-width:700px) and (min-height:510px) {
     #hud.open-ring-clean-hud .quest-tracker.first-team {top:auto; bottom:calc(56px + env(safe-area-inset-bottom)); left:50%; right:auto; transform:translateX(-50%); width:364px; padding:12px 14px; gap:8px 12px;}

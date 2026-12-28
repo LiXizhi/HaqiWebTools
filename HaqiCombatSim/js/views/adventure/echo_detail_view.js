@@ -26,24 +26,39 @@ const carried={boat:'叶船载着',kite:'风筝带着',bell:'风铃摇来'};
 const weather={
     fog:{opening:'起雾了',story:'雾盖住小路，小猫也不见了。',names:['小路','小猫'],picks:['照亮小路','找小猫'],done:['小路亮了','找到小猫啦']},
     rain:{opening:'下雨了',story:'雨打湿了兔耳朵，纸船也想下水。',names:['小兔','纸船'],picks:['给兔撑伞','放纸船'],done:['小兔有伞了','纸船漂走啦']},
-    heat:{opening:'好热呀',story:'小苗黄了，小鸟也渴了。只有一滴水。',names:['小苗','小鸟'],picks:['浇小苗','给鸟喝水'],done:['小苗挺起来了','小鸟喝到水了']}
+    heat:{opening:'好热呀',story:'小苗黄了，小鸟也渴了。只有一滴水。',names:['小苗','小鸟'],picks:['浇小苗','给鸟喝水'],done:['小苗挺起来了','小鸟喝到水了']},
+    path:{then:'照亮小路',now:'一座桥',opening:'亮光一直通到桥边',story:'那条小路亮到了桥边！',names:['小龟','小鸭'],picks:['送小龟回家','领小鸭过桥'],done:['小龟到家啦','小鸭过桥啦']},
+    kitten:{then:'找小猫',now:'毛线',opening:'毛线只够做一样',story:'那只小猫叼来了一团毛线！',names:['围巾','线球'],picks:['织围巾','做线球'],done:['小猫戴上了围巾','小猫抱住了线球']},
+    bunny:{then:'给兔撑伞',now:'大叶子',opening:'只有一片大叶子',story:'小兔也带来一把大叶伞！',names:['信','小鼠'],picks:['给信挡雨','给小鼠盖被'],done:['信一滴雨也没淋到','小鼠盖着叶子睡着了']},
+    boat:{then:'放纸船',now:'小船',opening:'纸船一趟只能载一样',story:'咱们的纸船漂回来了！',names:['蚂蚁','草莓'],picks:['载蚂蚁过河','运草莓'],done:['蚂蚁上岸啦','草莓送到啦']},
+    plant:{then:'浇小苗',now:'大树',opening:'树上多了一根粗枝',story:'那棵小苗长成了大树！',names:['秋千','鸟窝'],picks:['挂秋千','搭鸟窝'],done:['秋千荡起来啦','新鸟窝搭好啦']},
+    bird:{then:'给鸟喝水',now:'泉水',opening:'泉水往哪儿流',story:'小鸟带我们找到了一眼泉！',names:['水池','花'],picks:['灌满水池','浇花'],done:['水池满了','花开啦']}
 };
-const later=p=>weather[p.scene].picks[1-p.first];
+const tale=p=>weather[p.echo||p.scene||p.weather];
+const later=p=>tale(p).picks[1-p.first];
+function foundMemory(s,offer){
+    const p=tale(s),old=finds[s.from],same=s.from===s.secret.key;
+    const title=weather[s.weather].opening+' · '+(same?old+'还记得':old+'捎来口信');
+    if(s.seenThen&&s.seenNow)return [p.story,s.project.power&&s.project.target?offer+' · 点「先帮谁？」':'那次先'+p.then+'。这次借什么，护什么？'];
+    if(s.seenThen)return [title,'那次你们先'+p.then+'。今天有什么变化？'];
+    if(s.seenNow)return [title,'发现了'+p.now+'！还记得那次先做了什么？'];
+    return [title,'一边看那次，一边看今天。也可以直接选。'];
+}
 function decideFirst(s){
-    const {opening,picks}=weather[s.weather];
+    const {opening,picks}=tale(s);
     const ready=s.readyPair.indexOf(true);
     if(sameWish(s)){
         const p=s.project;
         return ['先'+picks[p.first]+' · 下次'+later(p),ready!==-1?(ready?'二号':'一号')+'点头了。另一位呢？':'都愿意就各点一次「我同意」。'];
     }
-    const title=opening+'，先做哪件？';
+    const title=opening+(s.echo==='bird'?'？':'，先做哪件？');
     if(s.votes.every(v=>v==null))return [title,'各选一件，另一件留到重逢。'];
     if(s.votes.includes(null))return [title,'问问为什么。再选自己想做的事。'];
     return ['想法不一样！','问问为什么，商量好再改成同一件。'];
 }
 const teamLabels={discussWish:'先帮谁？',reviseHelp:'改搭配','lend-glow':'借微光','lend-wind':'借清风','tend-egg':'护蛋','tend-bud':'护花苞',
     commitHelp:'我同意',waitHelp:'等一下',cancelHelp:'先不帮',welcome:'商量帮忙',visitChild:'去重逢',bringChild:'带它帮忙',
-    callChild:'我来叫它',olderChild:'换一位',replayThanks:'再看回礼'};
+    callChild:'我来叫它',olderChild:'换一位',replayThanks:'再看回礼',lookBack:'看那次',lookAhead:'看今天',resumeStory:'续这段故事'};
 const bloom={sunflower:'向日葵',lily:'睡莲',pinwheel:'小风车',waterwheel:'水车'};
 const labels={keepPin:'藏进信里',cancelPin:'返回',clearPin:'取出细节',tellMe:'直接问你',guessAgain:'重新猜',revealDetail:'告诉你',readOn:'读回信',
     seeMark:'看印记',countRipples:'数水纹',lookTool:'看工具',lookObject:'看物件',chaseAgain:'追新脚印',
@@ -61,7 +76,9 @@ function parts(m){
 const describe=(m,pin)=>parts(m)[pin.part]+' · '+reasons[pin.why];
 export function detailButton(s,id){
     if(id==='backEnding'&&s.quick)return '回营地';
-    if(id.startsWith('prefer-'))return weather[s.weather].picks[id.at(-1)];
+    if(id.startsWith('prefer-'))return tale(s).picks[id.at(-1)];
+    if(id==='earlierPlan')return s.page+1===s.total?'看最近那次':s.page+2===s.total?'看最早那次':'看更早那次';
+    if(id==='cancelHelp'&&s.returnTo)return '回到重逢';
     if(id==='flipMemory')return s.flipped?'翻回去':'换我问你';
     if(id==='pinDetail')return s.pin?'已藏 · 修改':'藏个细节';
     if(id==='giveHint')return '给个提示';
@@ -87,7 +104,11 @@ export function detailButton(s,id){
 }
 export function detailStatus(s,i){
     if(s.phase==='answerBuild'&&s.votes)return s.readyPair[i]?'点头啦':s.votes[i]==null?null:
-        weather[s.weather].names[s.votes[i]];
+        tale(s).names[s.votes[i]];
+    if(s.phase==='answerBuild'&&s.echo){
+        if(i===s.finder&&s.seenThen&&!s.project.power)return tale(s).then;
+        if(i!==s.finder&&s.seenNow&&!s.project.target)return tale(s).now;
+    }
     if(s.phase==='answerBuild')return s.readyPair[i]?'点头啦':(i===s.finder?power[s.project.power]:target[s.project.target]);
     if(s.phase==='answerReunion')return s.calls[i]?'叫过啦':i===s.finder?power[s.previous.power]:target[s.previous.target];
     if(s.phase==='answerSearch'&&s.following&&i!==s.finder)return spots[s.secret.place];
@@ -134,26 +155,32 @@ export function detailStory(s,played){
                 ['轮到看工具的人猜','胶带修补 · 彩带装饰 · 包裹送回'];
         }
         case 'answerFind':return !played?['叶子掀开了！','猜猜它带来了什么？']:[finds[t.key]+' · '+task(s.puzzle),
-            (t.index<6?'见过 '+(t.index+1)+'/6 位':'老朋友，新心愿')+(s.previous?' · 上次的小家伙也来了！':' · 要怎么帮它？')];
+            s.earlier?.length?'还记得最早那次吗？去重逢，翻翻看。':s.echo?'商量帮忙，听听'+finds[s.from]+'还记得什么。':
+                (t.index<6?'见过 '+(t.index+1)+'/6 位':'老朋友，新心愿')+(s.previous?' · 上次的小家伙也来了！':' · 要怎么帮它？')];
         case 'answerBuild':{
             if(s.votes)return decideFirst(s);
             const p=s.project;
             const offer=(power[p.power]||'光还是风')+' × '+(target[p.target]||'蛋还是花苞');
+            if(s.echo)return foundMemory(s,offer);
             const title=task(s.puzzle)+' · '+offer;
             if(p.power&&p.target)return [title,weather[s.weather].opening+'！点「先帮谁？」一起拿主意。'];
-            return [title,s.brought&&!p.power&&!p.target?bringing[childOf(s.previous)]+'来了，你们呢？':weather[s.weather].story];
+            return [title,s.brought&&!p.power&&!p.target?bringing[childOf(s.helper||s.previous)]+'来了，你们呢？':weather[s.weather].story];
         }
-        case 'answerReunion':
-            return [finds[t.key]+' · '+grown[childOf(s.previous)],hasWish(s.previous)?(s.calls.some(Boolean)?'还差'+later(s.previous)+'！再叫它一声。':'上次先'+weather[s.previous.scene].picks[s.previous.first]+'，还记得另一件吗？'):'还记得一起'+task(s.previous)+'吗？两个人都叫它一声。'];
+        case 'answerReunion':{
+            const p=s.previous,order=s.total>1?(s.page===0?'最近':s.page===s.total-1?'最早':'更早')+' · ':'';
+            const title=order+finds[t.key]+' · '+grown[childOf(p)];
+            if(!hasWish(p))return [title,'还记得一起'+task(p)+'吗？两个人都叫它一声。'];
+            return [title,s.calls.some(Boolean)?'约好了'+later(p)+'！再叫它一声。':'那次先'+tale(p).picks[p.first]+'，还记得另一件吗？'];
+        }
         case 'answerThanks':{
             const k=childOf(s.previous);
-            if(hasWish(s.previous))return [children[k]+gift[k]+'！',weather[s.previous.scene].done[1-s.previous.first]+'！'+(s.home.phase==='answerFind'?'带它去帮忙？':'两件事都做到啦。')];
+            if(hasWish(s.previous))return [children[k]+gift[k]+'！',tale(s.previous).done[1-s.previous.first]+'！'+(s.home.phase==='answerFind'?'带它去帮忙？':s.previous.echo?'两件事都做到啦。':'猜猜后来怎么了？')];
             return [children[k]+gift[k]+'！',s.home.phase==='answerFind'?'要带它去帮这次的忙吗？':'上次借'+power[s.previous.power]+'护住的'+target[s.previous.target]+'，今天来帮你们了。'];
         }
         case 'answerHelped':
             if(s.remembering)return [finds[t.key]+'又来了！','上次'+task(s.lastVisit)+'，这次'+task(s.puzzle)+'。'];
-            if(!played)return [task(s.puzzle)+(hasWish(s.project)?' · 先'+weather[s.weather].picks[s.project.first]:'，然后呢？'),carried[s.puzzle.object]+power[s.project.power]+'，'+target[s.project.target]+'动了一下……'];
-            if(hasWish(s.project))return [born[childOf(s.project)]+'！',weather[s.weather].done[s.project.first]+'。下次一起'+later(s.project)+'？'];
+            if(!played)return [task(s.puzzle)+(hasWish(s.project)?' · 先'+tale(s.project).picks[s.project.first]:'，然后呢？'),carried[s.puzzle.object]+power[s.project.power]+'，'+target[s.project.target]+'动了一下……'];
+            if(hasWish(s.project))return [born[childOf(s.project)]+'！',tale(s.project).done[s.project.first]+'。下次一起'+later(s.project)+'？'];
             return [born[childOf(s.project)]+'！',(s.brought?bringing[childOf(s.previous)]+'，':carried[s.puzzle.object]+power[s.project.power]+'，')+'明天去看'+children[childOf(s.project)]+'？'];
     }
 }

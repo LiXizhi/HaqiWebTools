@@ -245,9 +245,11 @@ function finishTogether(build,paper,power,target){
     const chosen=agreeOnOrder(together(build,pair(a,'lend-'+power,'tend-'+target)));
     const helped=together(chosen,['commitHelp','commitHelp']);
     const {key,place}=build.secret,{tool,object}=build.puzzle;
-    const entry={key,place,power,target,tool,object,leader:a,scene:chosen.weather,first:0};
+    const entry={key,place,power,target,tool,object,leader:a,scene:chosen.weather,first:0,
+        ...(build.echo?{echo:build.echo,from:build.from}:{})};
     const rest=(paper.projects||[]).filter(p=>p.key!==key);
-    const expected={...paper,projects:[entry,...rest]};
+    const older=paper.projects?.find(p=>p.key===key);
+    const expected={...paper,projects:[entry,...rest],...(older?{earlier:[older]}:{})};
     const result=reload(afterAnswer(paper,chosen,helped));
     assert.deepEqual(result,expected);
     assert.deepEqual(reload(afterAnswer(result,chosen,helped)),expected);
@@ -350,7 +352,7 @@ test('legacy saves cannot create an invitation and project history strips guesse
     assert.equal(act(thanks,0,'makeSign').phase,'shape');
 });
 
-test('six visits keep one decision per visitor and switching friends clears both calls',()=>{
+test('six visits keep each visitor’s latest decision on top and switching friends clears both calls',()=>{
     let paper=mail;
     for(let n=0;n<animals.length;n++){
         const current=reveal(paper,n+1);

@@ -1,6 +1,7 @@
 """Offline checks. Never use the real cache, systemd, agent, or DingTalk."""
 from datetime import datetime
 import json
+import os
 from pathlib import Path
 import tempfile
 import time
@@ -15,6 +16,7 @@ import quota
 class SupervisorTests(unittest.TestCase):
     def setUp(self):
         self.limits = self.enterContext(patch.object(quota, "read_limits", return_value={}))
+        self.video_size = self.enterContext(patch.object(daily, "video_size", return_value=(390, 844)))
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
         self.folder = Path(t.name)/'2026-12-19'
@@ -27,9 +29,12 @@ o=Path(sys.argv[2])
 folder=o.parent
 phase=o.stem.split('-')[-1]
 if phase=='develop':
+    pair=folder/'comparisons'/o.stem
+    pair.mkdir(parents=True)
+    (pair/'before.webm').write_bytes(b'old')
     (folder/'changed').touch()
     (folder/'finished').touch()
-    (folder/(o.stem+'.webm')).write_bytes(b'fixture')
+    (pair/'after.webm').write_bytes(b'new')
     (folder/'qa').touch()
 if phase=='report':
     (folder/'final-report'/'highlight.mp4').write_bytes(b'fixture')
@@ -38,6 +43,24 @@ time.sleep(.55)
 o.write_text('PASS')
 """)
         self.runner.chmod(0o700)
+
+    def test_design_skill_dispatch(self):
+        # Resolve the instruction from the actual worker cwd, including on rework.
+        entry = Path("HaqiCombatSim/.github/skills/haqi-game-design/SKILL.md")
+        self.assertTrue((daily.GAME.parent / entry).is_file())
+        state = daily.ledger(self.folder)
+        def prompt():
+            return daily.instructions(self.folder, state, daily.next_step(self.folder, state), 60)
+
+        self.assertIn(entry.as_posix(), prompt())
+        (self.folder / "changed").touch()
+        self.assertNotIn(entry.as_posix(), prompt())
+        (self.folder / "qa").touch()
+        self.assertNotIn(entry.as_posix(), prompt())
+        state["rework"] = True
+        self.assertIn(entry.as_posix(), prompt())
+        for step in ("check", "report"):
+            self.assertNotIn(entry.as_posix(), daily.instructions(self.folder, state, step, 60))
 
     def test_quota_policy(self):
         def window(minutes, usage):
@@ -197,6 +220,82 @@ o.write_text('PASS')
         (d/'a.md').write_text('done')
         self.assertIn("证据",daily.assessment(d,daily.ledger(d),'develop','a',before,0))
 
+    def test_visible_change_needs_a_fresh_matching_pair(self):
+        d = self.folder
+        s = daily.ledger(d)
+        (d/"changed").touch()
+        (d/"qa").touch()
+        (d/"a.md").write_text("first guest")
+        (d/"still.png").write_bytes(b"screen")
+        case = d/"comparisons"/"invitation"
+        case.mkdir(parents=True)
+        other = case.parent/"hand"
+        other.mkdir()
+        before = case/"before.webm"
+        before.write_bytes(b"original")
+        (other/"after.webm").write_bytes(b"other")
+
+        def result(since=0):
+            return daily.assessment(d, s, "qa", "a", (0, 0, since), 0)
+
+        self.assertIn("证据", result())  # Wrong task, even with a screenshot.
+        after = case/"after.mp4"
+        after.touch()
+        self.assertIn("证据", result())
+        after.write_bytes(before.read_bytes())
+        self.assertIn("证据", result())
+        after.write_bytes(b"retested")
+        self.video_size.side_effect = [(390, 844), (844, 390), None]
+        self.assertIn("证据", result())  # Different orientations.
+        self.assertIn("证据", result())  # Broken original recording.
+        self.video_size.side_effect = None
+        self.assertEqual(result(), "通过")
+        self.assertIn("证据", result(daily.stamp(after) + 1))
+        (case/"after-2.webm").write_bytes(b"after final fix")
+        self.assertEqual(result(daily.stamp(case/"after-2.webm")), "通过")
+        self.assertEqual(daily.assessment(d, s, "check", "a", (0, 0, 0), 0), "通过")
+
+    def test_evidence_only_rework_routes_to_qa_without_code_change(self):
+        d = self.folder
+        s = self.approved_cycle()
+        # Simulate an earlier review even if the fixture runs in a single clock tick.
+        past = time.time_ns() - 1_000_000_000
+        for marker in ("changed", "qa"):
+            os.utime(d/marker, ns=(past, past))
+        s["approved"] = daily.stamp(d/"qa")
+        (d/"review.md").write_text("不同视口，补录原尺寸\n补录实机对比\nREWORK")
+        markers = (daily.stamp(d/"changed"), daily.stamp(d/"qa"), 0)
+        self.assertEqual(daily.assessment(d, s, "review", "review", markers, 0), "需改进")
+        self.assertEqual(daily.next_step(d, s), "qa")
+        self.assertFalse(daily.complete(d, s))
+        pair = d/"comparisons"/"return"
+        pair.mkdir(parents=True)
+        (pair/"before.webm").write_bytes(b"original")
+        (pair/"after.webm").write_bytes(b"corrected")
+        (d/"retest.md").write_text("same viewport")
+        os.utime(d/"qa", ns=(daily.stamp(d/"changed"), daily.stamp(d/"changed")))
+        self.assertEqual(daily.assessment(d, s, "qa", "retest", markers, 0), "通过")
+        self.assertEqual(daily.next_step(d, s), "review")
+
+    def test_unverified_report_cannot_send_leftover_files(self):
+        d = self.folder
+        final = d/"final-report"
+        final.mkdir()
+        for item in ("highlight.mp4", "summary.txt"):
+            (final/item).write_bytes(b"previous attempt")
+        (d/"report.md").write_text("原片无法核验\nREWORK")
+        self.assertNotEqual(daily.assessment(d, {}, "report", "report", (0, 0, 0), 0), "通过")
+
+    def test_internal_change_still_needs_new_evidence(self):
+        d = self.folder
+        s = daily.ledger(d)
+        (d/"changed").touch()
+        (d/"qa").touch()
+        (d/"a.md").write_text("无可见变化 存档归一化，旧档回归通过")
+        self.assertIn("证据", daily.assessment(d, s, "develop", "a", (0, 0, 0), 0))
+        (d/"resumed.png").write_bytes(b"resumed")
+        self.assertEqual(daily.assessment(d, s, "develop", "a", (0, 0, 0), 0), "通过")
+
     def test_retries_cannot_fill_budget(self):
         d=self.folder
         with patch.object(daily,'worker',return_value=(1,500)),patch.object(daily.time,'sleep'):
@@ -220,11 +319,15 @@ o.write_text('PASS')
             seq.append(step)
             self.assertFalse((folder/'finished').exists())
             if step=='develop':
+                pair = d/'comparisons'/name
+                pair.mkdir(parents=True)
+                (pair/'before.webm').write_bytes(b'old')
                 (d/'changed').touch()
                 (d/'finished').touch()
             elif step=='qa':
+                pair = d/'comparisons'/state['rounds'][-1]['name']
+                (pair/'after.webm').write_bytes(b'new')
                 (d/'qa').touch()
-                (d/(name+'.jpg')).write_bytes(b'fixture')
             (d/(name+'.md')).write_text('PASS')
             return 0, 900
         with patch.object(daily,'worker',side_effect=dispatch):

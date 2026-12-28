@@ -1,0 +1,22 @@
+.weather-run {
+    width:min(100%,420px);margin:0 auto;display:grid;gap:9px;color:var(--ink);
+    font-size:14px;text-align:center;line-height:1.45;
+}
+.weather-run .wr-rail {display:flex;gap:8px;justify-content:space-between;align-items:center}
+.weather-run .wr-rail b {color:var(--green);white-space:nowrap}
+.weather-run .wr-rail small {text-align:right;font-size:12px}
+.weather-run .wr-scene {display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 2px 4px #73441547;touch-action:manipulation}
+.weather-run:not([data-weather="gust"]) .wr-scene {cursor:pointer}
+.weather-run .wr-signal {background:#164843;border-radius:14px;color:#fff9dd;padding:6px 3px;line-height:1.45;font-size:14px;font-weight:700}
+.weather-run .wr-bright {background:#f9d568;color:#5d2f13}
+.weather-run .wr-error {background:#883c26;color:#fffbde}
+.weather-run .wr-actions {display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.weather-run .wr-actions button {padding-inline:5px;min-height:44px;touch-action:manipulation}
+.weather-run .wr-tip {font-size:13px;margin:0}
+@media(max-height:620px){
+    .weather-run {gap:6px}
+    .weather-run .wr-scene {width:min(100%,252px);margin:auto}
+}
+@media(max-width:355px){
+    .weather-run .wr-signal {font-size:13px}
+}

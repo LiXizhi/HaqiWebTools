@@ -2,7 +2,7 @@ import {el, button} from '../ui/dom.js';
 import {createCloseButton} from '../ui/controls.js';
 import {replyStep, TRAIL_LANGUAGES} from '../star_trail_core.js';
 
-function popup(page, title, leave) {
+export function popup(page, title, leave) {
     const modal = el('dialog','trail-popup');
     modal.setAttribute('aria-label',title);
     const body = el('section','trail-paper');

@@ -1,10 +1,13 @@
+import {createKeepsakeArt} from './echo_keepsake_art.js';
+import {keepsakeIndex} from '../../echo_keepsake_core.js';
+
 // The two glass baubles show two requests, even when the players have
 // raised the same child before. A crescent saves one request for the reunion.
 const ink='#352749', cream='#fff8d9', gold='#ffc83b', rose='#ff657b';
 const teal='#174a62', blue='#60ecfe', green='#205449';
 const sides=[-1,1];
 
-export function createWishArt({oval,path,glow,glint,drop,stamp,ease,arch}) {
+export function createWishArt({oval,path,glow,glint,drop,stamp,ease,arch,question}) {
     function happy(c,x,y,gap,smile) {
         for (const d of sides) {
             const xx=x+gap*d;
@@ -130,8 +133,57 @@ export function createWishArt({oval,path,glow,glint,drop,stamp,ease,arch}) {
     }
 
     const wishes={fog:[road,kitten],rain:[umbrella,boat],heat:[plant,drink]};
+    const {requests,clues}=createKeepsakeArt({oval,path,glint,drop,ease,arch,kitten,boat});
     const sky={fog:'#39508d',rain:'#4a82b2',heat:'#ffdb88'};
-    function bauble(c,scene,index,ms,t,selected,later,votes) {
+
+    // The old picture is complete, even while both new requests are still
+    // waiting. Preserve its familiar silhouette from the first visit.
+    function memory(c,scene,origin,ms,x,y,size) {
+        c.save();
+        c.translate(x,y);
+        c.scale(size,size);
+        c.lineWidth=2.4;
+        path(c,'#e7a041',ink,[-18,13],[-16,33],[0,26],[16,33],[18,13]);
+        oval(c,0,0,26,26,'#ecad45',ink);
+        oval(c,0,0,22,22,sky[scene],cream);
+        glint(c,0,-24,5);
+        const fit=scene==='rain' ? .55 : .66;
+        c.scale(fit,fit);
+        c.lineWidth=3.1;
+        wishes[scene][origin](c,1,ms);
+        c.restore();
+    }
+
+    // Each half belongs to one seat. The first touch reveals just one clue;
+    // the lights travel from the old picture to the new one after both taps.
+    function preview(c,s,ms) {
+        const origin=keepsakeIndex(s.weather,s.echo);
+        if (origin<0) return;
+        const dir=s.finder?-1:1;
+        for (const d of sides) {
+            c.save();
+            c.translate(d*62,84);
+            const past=d!==dir;
+            if (!(past?s.seenThen:s.seenNow)) question(c,0,0,1.1);
+            else if (past) memory(c,s.weather,origin,ms,0,0,1.25);
+            else {
+                c.lineWidth=2.4;
+                oval(c,0,0,34,34,blue,ink);
+                oval(c,0,0,30,30,sky[s.weather],cream);
+                c.save();
+                c.clip();
+                clues[s.echo](c,ms);
+                c.restore();
+                glint(c,d*18,-27,8);
+            }
+            c.restore();
+        }
+        if (s.seenThen && s.seenNow) for (let k=0;k<3;k++) {
+            glint(c,dir*(k-1)*15,80-5*Math.cos(k-1),5+2*Math.sin(ms/260-k));
+        }
+    }
+
+    function bauble(c,scene,pictures,index,ms,t,selected,later,votes) {
         const rim=selected ? gold : later ? '#8d90d0' : cream;
         c.lineWidth=2.8;
         if (selected) glow(c,0,0,57+17*arch(t),'#fffb91');
@@ -149,10 +201,18 @@ export function createWishArt({oval,path,glow,glint,drop,stamp,ease,arch}) {
             oval(c,-19,-24,12,12,'#fffc89');
         }
         c.lineWidth=2.3;
+        // In a new fog story the children have already lit the way. Keep
+        // the mist behind their work so both pieces of wool are legible.
+        const clear=scene==='fog' && pictures!==wishes.fog;
+        if (clear) {
+            c.save();
+            mist(c,t,ms);
+            c.restore();
+        }
         c.save();
-        wishes[scene][index](c,t,ms);
+        pictures[index](c,t,ms);
         c.restore();
-        if (scene==='fog') mist(c,t,ms);
+        if (scene==='fog' && !clear) mist(c,t,ms);
         c.restore();
         if (later || (selected && !votes)) {
             c.save();
@@ -194,7 +254,9 @@ export function createWishArt({oval,path,glow,glint,drop,stamp,ease,arch}) {
         }
     }
 
-    return function drawWishes(c,plan,ms,working,grown,thanks,votes) {
+    return function drawWishes(c,plan,ms,working,grown,thanks,build) {
+        const votes=build?.votes;
+        if (build?.echo && !votes && !plan.scene) return preview(c,build,ms);
         if (!plan.power || !plan.target || !Object.hasOwn(wishes,plan.scene)) return;
         const proposed=plan.first===0 || plan.first===1;
         if ((grown || working) && !proposed) return;
@@ -203,8 +265,13 @@ export function createWishArt({oval,path,glow,glint,drop,stamp,ease,arch}) {
         const elapsed=thanks||working ? ms-start : 0;
         const rise=ease(elapsed/850);
         const t=ease((elapsed-760)/1480);
+        const origin=keepsakeIndex(plan.scene,plan.echo);
+        const pictures=origin<0?wishes[plan.scene]:requests[plan.echo];
+        const active=grown?1-plan.first:plan.first;
+        // Slide the pendant into the gap as the chosen window grows.
+        if (origin>=0) memory(c,plan.scene,origin,ms,(active?-20:20)*rise,84-15*rise,1-.26*rise);
         for (const index of [0,1]) {
-            const selected=proposed && index===(grown?1-plan.first:plan.first);
+            const selected=proposed && index===active;
             if (grown && !selected) continue;
             const d=index?1:-1;
             const lift=selected?rise:0;
@@ -214,7 +281,7 @@ export function createWishArt({oval,path,glow,glint,drop,stamp,ease,arch}) {
             c.save();
             c.translate(x,y);
             c.scale(size,size);
-            bauble(c,plan.scene,index,ms,selected?t:0,selected,later,votes);
+            bauble(c,plan.scene,pictures,index,ms,selected?t:0,selected,later,votes);
             c.restore();
             if (selected && elapsed>0 && elapsed<1300) send(c,plan,elapsed/950,x,y);
         }

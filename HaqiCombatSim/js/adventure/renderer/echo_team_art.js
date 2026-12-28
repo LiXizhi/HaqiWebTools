@@ -12,7 +12,7 @@ const ease = n => {
 };
 
 export function createTeamArt({oval, path, glow, glint, reed, drop, firefly, stamp, eyes, question, drawRequest, visitors}) {
-    const drawWishes=createWishArt({oval,path,glow,glint,drop,stamp,ease,arch});
+    const drawWishes=createWishArt({oval,path,glow,glint,drop,stamp,ease,arch,question});
     function source(c,power,x,y,size) {
         if (size<=0) return;
         if (!power) return question(c,x,y,.76);
@@ -263,7 +263,7 @@ export function createTeamArt({oval, path, glow, glint, reed, drop, firefly, sta
         const sunny = plan.power==='glow';
         const flying = plan.target==='egg';
         const finder = s.finder ?? 0;
-        const helper = !grown && s.brought && s.previous;
+        const helper = !grown && s.brought && (s.helper || s.previous);
         if (helper) helpAgain(c,helper,ms,join,finder);
         for (const d of [-1,1]) {
             const seat = d>0 ? 1 : 0;
@@ -311,7 +311,7 @@ export function createTeamArt({oval, path, glow, glint, reed, drop, firefly, sta
                 }
             }
         }
-        drawWishes(c,plan,ms,working,grown,thanks,s.beat==='answerBuild'?s.votes:null);
+        drawWishes(c,plan,ms,working,grown,thanks,s.beat==='answerBuild'?s:null);
         if (!rise) return;
         const swing = Math.sin(tau*drift);
         const x = 61-10*rise-(flying?48:sunny?25:10)*hop+(sunny?0:11)*swing;

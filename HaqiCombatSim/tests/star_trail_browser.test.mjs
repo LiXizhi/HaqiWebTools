@@ -10,7 +10,7 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
     '.json':'application/json','.txt':'text/plain; charset=utf-8','.webp':'image/webp','.svg':'image/svg+xml'};
 
-async function localGame(t) {
+async function localGame(t,options={}) {
     const {chromium}=createRequire(path.resolve(process.env.HAQI_PLAYWRIGHT,'package.json'))('playwright');
     const browser=await chromium.launch({headless:true,args:['--mute-audio'],
         ...(process.env.HAQI_BROWSER_PATH ? {executablePath:process.env.HAQI_BROWSER_PATH} : {channel:'msedge'})});
@@ -24,7 +24,10 @@ async function localGame(t) {
     });
     t.after(async()=>{await browser.close();await new Promise(resolve=>server.close(resolve));});
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-    const page=await browser.newPage({viewport:{width:1280,height:800}});
+    const origin='http://127.0.0.1:'+server.address().port;
+    const page=await browser.newPage({viewport:{width:1280,height:800},locale:'zh-CN',serviceWorkers:'block',...options});
+    await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+    await page.routeWebSocket('**/*',socket=>socket.close());
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.setDefaultTimeout(15000);
@@ -41,21 +44,88 @@ async function localGame(t) {
             pond:state.starPond?.trips,
         };
     });
-    await page.goto('http://127.0.0.1:'+server.address().port+'/Haqi.html?assets=local');
-    await click('本地访客');
-    await el('#hero-name').fill('星星');
-    await click('下一步 · 选择抱抱龙');
-    await click('下一步 · 选择系别');
-    await click('确认选择烈火 · 开始冒险');
-    await el('.trail-launch').waitFor();
-    const guide=page.getByText('一起出发',{exact:true});
-    if (await guide.isVisible()) await guide.click();
+    await page.goto(origin+'/Haqi.html?assets=local');
     return {page,errors,el,click,open,saved};
 }
+
+test('a first-time pair can open the picker in one tap, leave for camp and resume the same guest normally',
+    {skip:!process.env.HAQI_PLAYWRIGHT,timeout:60000},async t=>{
+        const {page,el,errors}=await localGame(t,{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+        const tap=name=>page.getByRole('button',{name,exact:true}).tap();
+        const language=el('.entry-language-toggle');
+        await language.tap();
+        assert.equal(await el('.entry-second-locale').isVisible(),true);
+        await page.keyboard.press('Escape');
+        assert.equal(await language.getAttribute('aria-expanded'),'false');
+        assert.ok(await language.evaluate(node=>document.activeElement===node));
+        await tap('双人寻宝');
+        await el('.trail-picks').waitFor();
+        // On this viewport a second tap on a bottom-row item lands on the handoff button.
+        await page.setViewportSize({width:320,height:568});
+        await page.touchscreen.tap(250,450);
+        await page.touchscreen.tap(250,450);
+        assert.ok(await el('.trail-choose .primary').isVisible());
+        await tap('重选宝物');
+        await page.setViewportSize({width:390,height:844});
+        await tap('apple');
+        await tap('藏好答案，换人找');
+        await el('.trail-object[data-item="apple"]').tap();
+        await tap('milk');
+        // Items shuffle. Milk or banana can occupy the very same point as the
+        // reselect button. These are deliberate choices, outside the double tap above.
+        await page.waitForTimeout(400);
+        await tap('重选宝物');
+        await el('.trail-picks').waitFor();
+        assert.equal(await el('.trail-stars .lit').count(),1);
+        assert.match(await el('.trail-choose').innerText(),/小朋友出题/);
+        await page.waitForTimeout(400);
+        await tap('banana');
+        await tap('藏好答案，换人找');
+        assert.doesNotMatch(await el('.trail-bubble').innerText(),/banana|香蕉/);
+        await el('.trail-object[data-item="banana"]').tap();
+        await el('.trail-picks').waitFor();
+        assert.equal(await el('.trail-stars .lit').count(),2);
+        await tap('退出星愿寻宝');
+        await tap('先逛逛');
+        await page.reload();
+        await el('.role-card').waitFor();
+        assert.equal(await el('.role-card').count(),1);
+        await tap('继续旅程');
+        await tap('先逛逛');
+        assert.equal(await el('.star-trail').count(),0);
+        await el('.trail-launch').tap();
+        await el('.trail-lobby').waitFor();
+        assert.deepEqual(errors,[]);
+    });
+
+test('a family leaving before the dictionary loads keeps the selected native language',
+    {skip:!process.env.HAQI_PLAYWRIGHT,timeout:60000},async t=>{
+        const {page,el,errors}=await localGame(t,{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+        let release;
+        const delayed=new Promise(resolve=>{release=resolve;});
+        await page.route('**/locale/ja.txt*',async route=>{await delayed;await route.fallback();});
+        try{
+            await el('.entry-language-toggle').tap();
+            await el('.entry-locale-stack button[lang="ja"]').tap();
+            await el('.entry-family-start').tap();
+        }finally{release();}
+        await el('.trail-picks').getByText('apple',{exact:true}).tap();
+        assert.equal(await el('.trail-choose>strong').getAttribute('lang'),'en');
+        assert.equal(await el('.trail-choose>p:last-of-type').getAttribute('lang'),'ja');
+        assert.deepEqual(errors,[]);
+    });
 
 test('a guest plays a family relay, switches roles, returns to the world and keeps personal progress',
     {skip:!process.env.HAQI_PLAYWRIGHT,timeout:120000},async t=>{
         const {page,el,click,open,saved,errors}=await localGame(t);
+        await click('本地访客');
+        await el('#hero-name').fill('星星');
+        await click('下一步 · 选择抱抱龙');
+        await click('下一步 · 选择系别');
+        await click('确认选择烈火 · 开始冒险');
+        await el('.trail-launch').waitFor();
+        const guide=page.getByText('一起出发',{exact:true});
+        if (await guide.isVisible()) await guide.click();
         await open();
         await click('在线语伴');
         await el('.trail-meet').getByText('本地访客可以先玩同屏双人').waitFor();
@@ -86,6 +156,27 @@ test('a guest plays a family relay, switches roles, returns to the world and kee
         }
         await el('.trail-victory').waitFor();
         assert.equal(await el('.trail-finds button').count(),3);
+        const offer = el('.trail-frame-offer');
+        const frame = el('.trail-frame-popup');
+        const beforePreview = await saved();
+        await page.setViewportSize({width:320,height:568});
+        await offer.click();
+        await frame.getByText('仅调查购买意向，未开售，不扣款。').waitFor();
+        assert.equal(await frame.locator('.moonlight').isVisible(),true);
+        await click('原图');
+        assert.equal(await frame.locator('.moonlight').isVisible(),false);
+        await click('相框预览');
+        const colors = await frame.locator('.frame-switch button').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor));
+        assert.notEqual(colors[0],colors[1]);
+        await click('愿意花 ¥6 买');
+        await page.setViewportSize({width:844,height:390});
+        await frame.getByText('已记录购买意向，没有扣款。').waitFor();
+        assert.equal(await frame.locator('.frame-content').evaluate(n=>n.scrollWidth<=n.clientWidth),true);
+        await page.keyboard.press('Escape');
+        await frame.waitFor({state:'detached'});
+        assert.ok(await offer.evaluate(n=>n===document.activeElement));
+        assert.deepEqual(await saved(),beforePreview);
+        await page.setViewportSize({width:1280,height:800});
         await click('下一站 · 换人先说');
         await el('.trail-choose').getByText(/小朋友出题/).waitFor();
         await page.keyboard.press('Escape');
@@ -98,6 +189,17 @@ test('a guest plays a family relay, switches roles, returns to the world and kee
         assert.deepEqual(after.practice,{banana:2});
 
         await page.setViewportSize({width:390,height:844});
+        await offer.getByText('已记意向').click();
+        await click('撤回意向');
+        await frame.getByText('已撤回，没有扣款。').waitFor();
+        await frame.locator('.close-button').click();
+        await click('试玩记录');
+        const [download]=await Promise.all([page.waitForEvent('download'),click('导出匿名记录')]);
+        const log=JSON.parse(await readFile(await download.path(),'utf8'));
+        assert.deepEqual(log.events.map(e=>e.eventName),['trail_play','trail_finish','trail_offer','trail_preview','trail_want','trail_withdraw']);
+        assert.ok(log.events.every(e=>e.mode==='family' && e.priceFen===600));
+        assert.doesNotMatch(JSON.stringify(log),/星星|banana|wrong/);
+        await frame.locator('.close-button').click();
         await click('星光飞毯');
         await click('双人一起飞');
         await el('.star-flight[data-phase="play"]').waitFor();

@@ -3,7 +3,8 @@
 import {toyKeys,sceneLine,deedLine,whereLine} from './echo_memory_core.js';
 
 import {nextWeather} from './echo_wish_core.js';
-import {readProjects,teamActions,teamLines,stepTeam} from './echo_team_core.js';
+import {teamActions,teamLines,stepTeam} from './echo_team_core.js';
+import {readJournal,earlierStory} from './echo_keepsake_core.js';
 import {createRng} from './rng_core.js';
 import {animals,makePuzzle,readClueBook,firstClues,clueLines,clueActions,chooseClue,purposeLine,helpingLine,helpedLine} from './echo_clue_core.js';
 export const reasons=['dTogether','dSurprise','dCare'];
@@ -54,10 +55,13 @@ export const recordTrack=(tracks,secret)=>[...readTracks(tracks).filter(k=>k!==s
 export function startCase(answer,paper,seed,inviter){
     const secret=nextSecret(answer,paper.tracks,seed);
     const book=readClueBook(paper.clueBook),finder=book.length?1-book[0].finder:secret.index%2;
-    const projects=readProjects(paper.projects);
+    const {projects=[],earlier=[]}=readJournal(paper);
     const previous=projects.find(p=>p.key===secret.key);
     const weather=nextWeather(projects,secret.key,seed);
-    return {secret,finder,inviter,previous,weather,lastVisit:book.find(r=>r.key===secret.key),puzzle:makePuzzle(secret.key,book,seed)};
+    const story=earlierStory(projects,earlier,weather,secret.key);
+    const pages=earlier.filter(p=>p.key===secret.key);
+    return {secret,finder,inviter,previous,weather,...story,...(pages.length?{earlier:pages}:{}),
+        lastVisit:book.find(r=>r.key===secret.key),puzzle:makePuzzle(secret.key,book,seed)};
 }
 export const nestReady=s=>s.lit&&s.aided;
 export function detailLines(s,i){
@@ -143,8 +147,8 @@ export function stepDetail(s,i,id,paper,step,seed){
     if(id==='welcome'||id==='visitChild'||['answerBuild','answerReunion','answerThanks'].includes(s.phase))return stepTeam(s,i,id);
     if(id==='compareVisit')return update({remembering:!s.remembering});
     if(id==='backEnding'){
-        const {secret,puzzle,finder,lastVisit,previous}=s;
-        return step('answerRise',['answerFind','answerHelped'].includes(s.phase)?{}:{pendingCase:{secret,puzzle,finder,lastVisit,previous,weather:s.weather}});
+        const {secret,puzzle,finder,lastVisit,previous,weather,earlier,echo,from}=s;
+        return step('answerRise',['answerFind','answerHelped'].includes(s.phase)?{}:{pendingCase:{secret,puzzle,finder,lastVisit,previous,weather,earlier,echo,from}});
     }
     if(id==='lookAgain'&&s.phase==='answerHelped')return update({remembering:false});
     if(id==='unveil'||id==='lookAgain')return update({phase:'answerFind'});

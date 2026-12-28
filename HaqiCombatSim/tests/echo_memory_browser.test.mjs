@@ -10,7 +10,7 @@ import {echoPhrase} from '../js/social/echo_spring_phrases.js';
 const {HAQI_PLAYWRIGHT,HAQI_BROWSER_PATH,HAQI_ECHO_URL}=process.env;
 
 test('a shared discovery travels inside the right surprise and leads back to that place after a reload',{
-    skip:!HAQI_PLAYWRIGHT||!HAQI_ECHO_URL,timeout:260000
+    skip:!HAQI_PLAYWRIGHT||!HAQI_ECHO_URL,timeout:370000
 },async t=>{
     const base=new URL(HAQI_ECHO_URL);
     assert.ok(['127.0.0.1','localhost'].includes(base.hostname));
@@ -289,6 +289,49 @@ test('a shared discovery travels inside the right surprise and leads back to tha
     assert.deepEqual(await stored('paper'),delivered);
     assert.deepEqual(await stored('day'),[plan]);
     t.diagnostic('The next visitor carried the earlier kite. Both lanes fit all four viewports. The original appointment and keepsake survived.');
+    // The second seat's opened kite can also bring this encounter to the
+    // meeting of two older plans. An album index is not a gift owner.
+    await page.setViewportSize(portrait);
+    await reload();
+    const bothSeats=async id=>{for(const i of [0,1])await tap(button(id,i));};
+    for(const choice of [0,1]){
+        await act(choice?'tracks':'quickHelp','joinHelp','seeMark','countRipples','skipWho',
+            'lookTool','lookObject','skipWhy','unveil','welcome','lend-glow','tend-egg');
+        await tap(button('discussWish',0));
+        await bothSeats('prefer-'+choice);
+        await bothSeats('commitHelp');
+        await button('tracks').waitFor();
+    }
+    await act('crossStart');
+    await phase('answerCross');
+    assert.match(await panel(),/二号的风筝/);
+    await bothSeats('crossPeek');
+    await bothSeats('crossHide-0');
+    await tap(button('crossPaths',1));
+    await bothSeats('crossTrace-0');
+    await bothSeats('crossFriend-2');
+    await tap(button('crossFollow',1));
+    await bothSeats('crossCare-1');
+    await tap(button('crossCarry',0));
+    await say(0,'xHow');
+    await say(1,'m'+cap(trick));
+    await bothSeats('crossGuess-2');
+    await bothSeats('crossOpen');
+    await tap(button('crossTalk',1));
+    await bothSeats('crossPick-0');
+    await bothSeats('crossYes');
+    await button('crossExit').waitFor();
+    const saved=(await stored('paper'))[0];
+    assert.deepEqual(saved.crosses[0].thread,delivered[0].keepsakes[0]);
+    await reload();
+    await act('answers','crossReturn');
+    await phase('answerCross');
+    assert.match(await panel(),/二号的风筝/);
+    await bothSeats('crossCall');
+    await button('finish').waitFor();
+    assert.equal((await stored('paper'))[0].crosses[0].done,true);
+    assert.deepEqual(await stored('day'),[plan]);
+    t.diagnostic('Both the invitation and the return after a reload showed the second seat’s actual kite.');
     const visitor=await newGuest();
     await visitor.page.context().close();
     assert.deepEqual(errors,[]);

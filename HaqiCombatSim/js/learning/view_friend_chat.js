@@ -71,7 +71,7 @@ export function renderFriendChat(box,body,state,cb){
         const b=button(label,()=>cb.chatTab(key));b.setAttribute('aria-pressed',String(tab===key));tabs.append(b);
     }
     body.append(tabs);
-    if(tab==='scene'){renderScenePlayers(body,state,cb);return;}
+    if(tab==='scene'){cb.roam?.(body);renderScenePlayers(body,state,cb);return;}
     renderFriendList(body,state,cb,avatar);
 }
 

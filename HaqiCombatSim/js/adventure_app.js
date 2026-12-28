@@ -38,6 +38,8 @@ import {createPetScene} from './pets/adventure_pet_scene.js';
 import {createPetLoader} from './pets/pet_loader.js';
 import {createRoleStore} from './adventure_roles.js';
 import {directSignInRequested,familyPadSignInRequested,startupRoleId} from './adventure_roles_core.js';
+import {createWildlifeController} from './adventure/wildlife_controller.js';
+import {createRoam} from './social/roam.js';
 import {createIslandSocial} from './social/adventure_social_controller.js';
 import {timeScrollCity} from './adventure_time_scroll_core.js';
 import {createAudioSamples} from './audio/audio_samples.js';
@@ -274,7 +276,7 @@ const sceneLoading=createIslandSceneLoading({
 const touchIndicator=el('div','touch-joystick floating-joystick active',el('span','joystick-stick'));
 touchIndicator.hidden=true;touchIndicator.setAttribute('aria-hidden','true');nodes.world.parentElement.append(touchIndicator);
 const sceneFishing=createSceneFishing(nodes.world.parentElement,{
-    onCatch:(size,canCast)=>openRing.fishingReaction(size,canCast),
+    onCatch:(size,canCast)=>{state.roam?.fish(size);openRing.fishingReaction(size,canCast);},
     onMiss:(canCast,repeated)=>openRing.fishingReaction('miss',canCast,repeated),
     activeChanged:active=>{state.renderer?.setFishingCamera(active);if(active){clearTimeout(state.toastTimer);nodes.toast.classList.remove('visible');}},
     isWater:point=>state.world&&!dungeonFor(state.assets.content,state.world.zone)&&isOcean(state.world,point.x,point.y),
@@ -299,6 +301,7 @@ const islandSocial=createIslandSocial({
     onPetDialogue:(owner,actionType,settle)=>petScene.dialogue(owner,actionType,settle),
     getState:()=>({
         save:state.save,world:state.world,assets:state.assets,
+        roam:state.roam,
         remotePlayerCount:state.gameServerSession?.remoteCount(`haqi:${String(state.save?.zone||'camp').slice(0,48)}`)||0,
         localSecond:localPlay.second,
         localLineupCount:localPlay.lineupCount,
@@ -602,6 +605,14 @@ const worldInteraction=createWorldInteractionController({
     battleIntro,rewardFeedback,rewardRoot,perf,
 });
 const {interact,interactNearest,requestHeroPath,walkTo,controllerAction,clickWorld,frame}=worldInteraction;
+state.wildlife=createWildlifeController({
+    getContext,nodes,walk:point=>walkTo(point,true),open:(name='wildlife')=>openPanel(name),
+    close,toast,commit:saveCommitter.commitSave,
+});
+state.roam=createRoam({
+    getContext,walk:p=>walkTo(p,false),openMap:()=>openPanel('worldmap'),close,toast,
+    onMeet:()=>nodes.hud.campSignal?.fold(true),
+});
 worldInteraction.bindEvents();
 
 // Opt-in, local diagnostics. Include counts and transient scene state, never account/save contents.

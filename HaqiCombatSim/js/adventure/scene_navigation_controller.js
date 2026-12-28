@@ -67,6 +67,10 @@ export function createSceneNavigationController({
         heroNavigation.cancel();
         ctx.clearMovementPath();
         ctx.keys.clear();
+        if(target.kind==='wildlife'){
+            if(!lp.active)ctx.wildlife?.arrive(target);
+            return;
+        }
         if(target.kind==='camp-toy'){
             const outing=campDetour(ctx.save);
             if(outing?.step===2&&!outing.paused)ctx.renderer.campToys.syncCrystalProgress(outing.crystals);
@@ -515,6 +519,7 @@ export function createSceneNavigationController({
             ctx.setFishingApproach(null);
             ctx.clearMovementPath();
         }
+        if(!lp.active&&ctx.roam?.pick(p))return false;
         if(target?.kind==='companion-guide'){
             ctx.clearMovementPath();
             nodes.hud.guideOpen=true;

@@ -1,3 +1,4 @@
+import {createCrossArt} from './echo_cross_art.js';
 import { createTeamArt } from './echo_team_art.js';
 
 // A pressed token on the unopened note. Only the two players together can
@@ -427,6 +428,7 @@ export function createDetailArt({ oval, path, glow, glint, reed, drop, firefly, 
         c.restore();
     }
 
+    const drawCross=createCrossArt({oval,path,glow,glint,reed,drop,firefly,stamp,eyes,question,drawRequest,visitors});
     const drawTeam = createTeamArt({oval,path,glow,glint,reed,drop,firefly,stamp,eyes,question,drawRequest,visitors});
 
     function hideout(c, s, ms, team) {
@@ -494,6 +496,15 @@ export function createDetailArt({ oval, path, glow, glint, reed, drop, firefly, 
 
     return function drawDetail(c,site,s,age,reduced) {
         if (!site || s.hand) return;
+        if (s.beat==='answerCross') {
+            c.save();
+            c.translate(site.x,site.y-46);
+            c.scale(.82,.82);
+            c.lineWidth=2.25;
+            drawCross(c,s,age/1000,reduced);
+            c.restore();
+            return;
+        }
         const reading = s.beat==='answerGuess' || s.beat==='answerRecall';
         if (reading && !['shell','feather'].includes(s.answer?.token)) return;
         const reunion = s.beat==='answerReunion' || s.beat==='answerThanks';

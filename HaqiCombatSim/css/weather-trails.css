@@ -15,7 +15,7 @@
 .road-banner.gust{background:linear-gradient(125deg,#712727,#995118)}
 .road-banner.glow{background:linear-gradient(125deg,#24174a,#47437f)}
 .road-banner canvas{width:31%;max-width:112px}
-.road-banner b{font-size:17px;color:#ffe093}
+.road-banner b{display:block;text-wrap:balance;font-size:17px;color:#ffe093}
 .road-head,.road-award{font-size:14px;line-height:1.6;color:#21624b}
 .road-award{color:#804414}
 .road-rank{border:1px solid #d6b56e;background:#fff8d9;color:#653b0d;border-radius:15px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:7px;font-size:13px}
@@ -60,4 +60,3 @@
     .sky-banner .sky-choice b{font-size:12px}
     .sky-banner .sky-choice span{font-size:11px}
 }
-

@@ -231,7 +231,7 @@ function special(c, kind, t) {
 
 /** The camera and the saved postcard share a 320 by 185 logical frame. */
 export function drawHabitat(c, { kind = 'hare', variant = 0, pose = 1, now = 0, x = 160,
-    theme = 'grove', other, lane = 1, flip = 0 } = {}) {
+    theme = 'grove', other, lane = 1, flip = 0, sceneryOnly = false } = {}) {
     if (!Object.hasOwn(landscapes, theme)) theme = 'grove';
     const t = now / 1000;
     c.save();
@@ -240,6 +240,7 @@ export function drawHabitat(c, { kind = 'hare', variant = 0, pose = 1, now = 0, 
     c.clip();
     c.lineJoin = c.lineCap = 'round';
     landscapes[theme](c, t);
+    if (sceneryOnly) { c.restore(); return; }
     if (other) {
         // Keep the companion on one bank as the subject crosses the frame.
         const left = lane === 2 || (lane === 1 && !flip);

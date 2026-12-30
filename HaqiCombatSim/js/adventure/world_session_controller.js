@@ -157,7 +157,7 @@ export function createWorldSessionController({
         run?.();
     }
 
-    async function enterWorld(newSave,restoredBattle=null,{announceBeans=true,startFamilyTrail=false}={}){
+    async function enterWorld(newSave,restoredBattle=null,{announceBeans=true,startFamilyTrail=false,resumeFamilyTrail=false}={}){
         heroNavigation.cancel();
         const {stage,world,save:prevSave,assets,creationPreview,learningForced,setSave,setWorld,setStage,setBattle,setPanel,setAnimation,setTeleportEffect,setPetCardsOpen,setRuneCardsOpen,clearMovementPath}=getContext();
         const resumedWorld=stage==='battle'&&W.canResumeWorld(world,prevSave,newSave,assets.content)?world:null;
@@ -238,7 +238,15 @@ export function createWorldSessionController({
             const cleanOpenRingEntry=!!openRing?.()?.cleanHud&&save.zone==='camp'&&!save.pendingEncounter;
             if(cleanOpenRingEntry&&save.tips&&!save.tips.campArrivalSeen)save.tips.campArrivalSeen=true;
             const shouldShowArrival=!cleanOpenRingEntry&&!localPlay().active&&!!campArrivalPet(save);
-            const shouldLeadOpening=!startFamilyTrail&&save.zone==='camp'&&!save.pendingEncounter&&!localPlay().active&&!shouldShowArrival&&!save.tips.campArrivalSeen&&openingJourney(save)?.phase==='offer'&&!save.openingJourney.introShown;
+            const openFamily=(startFamilyTrail||resumeFamilyTrail)&&save.zone==='camp'&&!save.pendingEncounter&&!localPlay().active;
+            // The title already confirmed this language. Keep warnings and
+            // unrelated feedback visible, but leave the first speaker clear.
+            if(openFamily && nodes.toast?.dataset?.zh==='界面语言已更新'){
+                nodes.toast.classList.remove('visible');
+                nodes.toast.textContent='';
+                delete nodes.toast.dataset.zh;
+            }
+            const shouldLeadOpening=!openFamily&&save.zone==='camp'&&!save.pendingEncounter&&!localPlay().active&&!shouldShowArrival&&!save.tips.campArrivalSeen&&openingJourney(save)?.phase==='offer'&&!save.openingJourney.introShown;
             if(shouldLeadOpening)save.openingJourney.introShown=true;
             persist();
             queueCloudSave();
@@ -250,9 +258,9 @@ export function createWorldSessionController({
             }
             afterSceneReady(()=>{
                 const {save:currentSave,world:currentWorld,panel,dialog}=getContext();
-                // The first-visit shortcut belongs to this scene only. Leave the camp quest available on exit.
-                if(startFamilyTrail&&currentSave.zone==='camp'&&!currentSave.pendingEncounter&&!localPlay().active){
-                    if(!panel&&!dialog)panels.openTrail({mode:'family'});
+                // Only an explicit trail button may take over this entry.
+                if(openFamily&&currentSave.zone==='camp'&&!currentSave.pendingEncounter&&!localPlay().active){
+                    if(!panel&&!dialog)panels.openTrail(resumeFamilyTrail?{resumeFamily:true}:{mode:'family'});
                     return;
                 }
                 if(openingJourney(currentSave)?.phase==='done'&&!currentSave.openingJourney.celebrated&&!currentSave.pendingEncounter&&currentSave.zone==='camp')opening.openOpeningJourney();

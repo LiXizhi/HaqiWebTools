@@ -505,10 +505,10 @@ test('旁观施法时，气泡给升起的牌名留出位置，牌名淡出后�
             if(r===10)bubble={x,y,w,h};
         }}, {get:(o,k)=>o[k]??(()=>{})});
     const pass=createOpenRingPass({ctx,cam:{x:0,y:0,scale:1},reducedMotion,assets,effects:{draw(){}}});
-    function render(progress,spectatedRing=null,hudRects=[]){
+    function render(progress,spectatedRing=null,hudRects=[],worldFocus=null){
         banner=bubble=null;
         ring.presentation={event:{type:'cast',caster:'lead',card:'spell'},progress};
-        pass.drawEffectsAndBubbles([ring],{time:1000,speechHud:{hudRects},spectatedRing});
+        pass.drawEffectsAndBubbles([ring],{time:1000,speechHud:{hudRects,worldFocus},spectatedRing});
         assert.ok(bubble,'仍能读到台词');
         return bubble;
     }
@@ -529,6 +529,18 @@ test('旁观施法时，气泡给升起的牌名留出位置，牌名淡出后�
     assert.deepEqual(render(1),before);
     assert.equal(banner,null);
 
+    // A roadside letter stays selectable under a nearby AI battle.
+    // Reproduce the two overlaps seen on the narrow walk.
+    render(.5);
+    for(const focus of [banner,bubble]) {
+        render(.5,null,[],focus);
+        for(const box of [bubble,banner].filter(Boolean)) {
+            assert.ok(box.x+box.w<=focus.x||box.x>=focus.x+focus.w||
+                box.y+box.h<=focus.y||box.y>=focus.y+focus.h,JSON.stringify({focus,box}));
+        }
+    }
+    assert.deepEqual(render(1),before,'离开来信后恢复原来的布局');
+
     // A focused hand on a short screen puts the caster under the top HUD.
     ring.y=181;
     const hudRects=[{x:8,y:8,width:196,height:55}];
@@ -540,6 +552,9 @@ test('旁观施法时，气泡给升起的牌名留出位置，牌名淡出后�
     const hud={getBoundingClientRect:()=>({x:0,y:0}),querySelectorAll:()=>[]};
     ring.bubbles=[];
     assert.equal(measureWorldSpeechHud(null,[],[ring]),null);
+    const letter={x:145,y:164,w:58,h:68};
+    const focusHud=measureWorldSpeechHud(hud,[],[ring],null,letter);
+    assert.equal(focusHud.worldFocus,letter,'没有路人台词时也保留信封与同行提示的位置');
     assert.ok(measureWorldSpeechHud(hud,[],[ring],ring),'台词结束后仍要避让施法牌名');
 });
 

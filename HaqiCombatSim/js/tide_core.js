@@ -9,7 +9,7 @@ const slot=v=>[0,1,2].includes(v);
 const bit=v=>v===0||v===1;
 const line=(en,zh)=>({en,zh});
 const shore=(round,i)=>i^((round-1)%2);
-const seatData=()=>({pos:-1,reported:null,question:null,found:[],shared:[],explained:[],mine:null,theirs:null,locked:false,
+const seatData=()=>({pos:-1,reported:null,questions:[],proposal:null,found:[],shared:[],explained:[],mine:null,theirs:null,locked:false,
     idea:null,worked:false,explainedPlan:false,noticed:false,favorite:null,note:null,wish:null,sealed:false,opened:false,guess:null,next:null});
 const checked=n=>Number.isInteger(n)&&n>=0&&n<islands.length;
 function begin(seed,round,island,book,serial,chat){
@@ -49,7 +49,12 @@ export function tideView(s,seat){
     });
     return {seat,side,round:s.round,stage:s.stage,island:s.island,chat:s.chat,miss:s.miss,
         me:{...me,found,beat:s.stage==='hunt'?null:s.beats[seat]},
-        peer:{question:me.explained.includes(other.question)?null:other.question,pos:other.pos,count:other.found.length,shared,locked:other.locked,
+        // Keep the last pending place for clients that only show one reply.
+        peer:{questions:other.questions,question:other.questions.at(-1)??null,
+            // Both places were named in a sent message. Show them in the
+            // reader's column order, independent of either current selection.
+            proposal:other.proposal?{mine:other.proposal.theirs,theirs:other.proposal.mine}:null,
+            pos:other.pos,count:other.found.length,shared,locked:other.locked,
             beat:other.noticed?s.beats[1-seat]:null,idea:other.idea,worked:other.worked,
             sealed:other.sealed,opened:other.opened,next:other.next},
         card:me.opened?cardOf(s):null,past:s.past??null,book:s.book};
@@ -83,7 +88,7 @@ export function tideLines(g){
             }
         }
         for(const f of o.shared){
-            if(f.sound!==null&&f.sign!==null)continue;
+            if((f.sound!==null&&f.sign!==null)||me.questions?.includes(f.place))continue;
             const loc=island.places[f.place];
             const at=loc.en==='Shell Beach'?'at Shell Beach':'by the '+loc.en.toLowerCase();
             say['askAt'+f.place]=line('What did you '+(f.sound===null?'hear':'see')+' '+at+'?',
@@ -145,9 +150,15 @@ export function stepTide(s,i,a){
             const loc=v.startsWith('tellAt')?Number(v.slice(-1)):me.pos;
             me.reported=loc;
             if(!me.shared.includes(loc))me.shared=[...me.shared,loc];
-            if(v!=='found'&&!me.explained.includes(loc))me.explained=[...me.explained,loc];
+            if(v!=='found'&&!me.explained.includes(loc)){
+                me.explained=[...me.explained,loc];
+                o.questions=o.questions.filter(place=>place!==loc);
+            }
         }
-        if(v.startsWith('askAt'))me.question=Number(v.slice(-1));
+        // At most one unanswered request per shared, incomplete place. Requests
+        // outlive the rolling chat history but never enter a postcard.
+        if(v.startsWith('askAt'))me.questions=[...me.questions,Number(v.slice(-1))];
+        if(v==='suggest')me.proposal={mine:me.mine,theirs:me.theirs};
         if(v==='because')me.explainedPlan=true;
         if(v==='noticed')me.noticed=true;
         send(phrases[v],v);
@@ -173,10 +184,12 @@ export function stepTide(s,i,a){
         me.locked=true;
         if(!o.locked)return p;
         // Until both have locked there is no oracle for testing a single find.
+        me.proposal=null;o.proposal=null;
         const a=s.tracks[i][me.mine],b=s.tracks[1-i][o.mine];
         const crossed=me.mine!==o.theirs||o.mine!==me.theirs;
         const sound=a.sound===b.sound,sign=a.sign===b.sign;
         if(!crossed&&sound&&sign){
+            me.questions=[];o.questions=[];
             p.stage='plan';p.miss=null;
             return p;
         }
@@ -221,7 +234,10 @@ export function stepTide(s,i,a){
         return p;
     }
     if(s.stage==='book'){
-        if(type==='invite'&&checked(v)&&me.next!==v){
+        // A reply to a visible invitation is never a new invitation. A
+        // delayed tap after withdrawal must not silently make a counteroffer.
+        if(type==='go'&&o.next!==v)return null;
+        if((type==='invite'||type==='go')&&checked(v)&&me.next!==v){
             me.next=v;
             if(o.next===v)return begin(s.seed,s.round+1,v,s.book,s.serial,s.chat);
             send(line('Shall we go to '+islands[v].nameEn+' next?','下一站一起去'+islands[v].name+'好吗？'));

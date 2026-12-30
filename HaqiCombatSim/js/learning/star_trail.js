@@ -1,4 +1,5 @@
 import {createTrailPair} from '../social/star_trail_pair.js';
+import {hasTideSeat} from '../social/tide_transport.js';
 import {goToMeeting} from '../social/trail_meeting.js';
 import {findMeeting,meetingLink,parseMeeting} from '../star_meeting_core.js';
 import {nextTrailMove, trailTurn} from '../star_trail_pair_core.js';
@@ -15,6 +16,8 @@ import {openStarFlight} from './star_flight.js';
 import {openStarGarden} from './star_garden.js';
 import {openStarPond} from './star_pond.js';
 import {trailPilot,trailId} from './trail_pilot.js';
+import {familyCheckpoint, familySlot, familySummary, restoreFamily} from './trail_checkpoint.js';
+import {tr} from '../locale_runtime.js';
 
 let source;
 export async function trailResources(mode) {
@@ -37,14 +40,19 @@ export async function trailResources(mode) {
 
 export function openStarTrail({root, getContext, close, toast, sound, courier, stroll, travel, arrive, arrival, companion,
     load = trailResources, makeView = createTrailView}) {
-    const {assets, save, world, roleEpoch} = getContext();
+    const {assets, save, world, roleEpoch, roleStore} = getContext();
+    const slot=familySlot(roleStore);
     const context = languageTreeContext();
-    const current = () => {
-        const ctx = getContext(), learner = languageTreeContext();
-        return !dead && ctx.stage === 'world' && ctx.panel === 'star-trail' && ctx.world === world
-            && ctx.roleEpoch === roleEpoch && context?.key === learner?.key && context?.epoch === learner?.epoch;
+    const sameLearner = () => {
+        const learner = languageTreeContext();
+        return getContext().roleEpoch===roleEpoch && context?.key===learner?.key && context?.epoch===learner?.epoch;
     };
-    let dead = false, resources, run, receipt, selected = arrival?.selected || 0, album = {}, views = 0;
+    const current = () => {
+        const ctx = getContext();
+        return !dead && ctx.stage === 'world' && ctx.panel === 'star-trail' && ctx.world === world && sameLearner();
+    };
+    let dead = false, resources, run, receipt, pilotId, selected = arrival?.selected || 0, album = {}, views = 0;
+    let warned=false;
     let camp = arrival?.camp, delivered = false;
     let deliveries = {}, scores = {}, activity;
     let pair, team, poll, lastMessage = 0, finalMoveReceived = false;
@@ -64,7 +72,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         chooseFrame: value => pilot.choose(value),
         sharePilot: value => pilot.share(value),
         exportPilot: () => pilot.export(),
-        close, start, wish, reselect, collect:(id,spell)=>collect(id,spell), submit, listen,
+        close, start, resume, wish, reselect, collect:(id,spell)=>collect(id,spell), submit, listen,
         meet,
         find(code) {
             if (!current() || !waiting || !pair) return;
@@ -141,7 +149,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             draft = {...draft, assisted:true};
             view.edit(draft,true);
         },
-        hint() { assisted = true; },
+        hint() { if (!busy) { assisted = true; remember(); } },
         lobby:()=>lobby(),
         relay() {
             if (!current() || busy || !delivered || !run?.visitor || run.step!==WISHES || run.relayRequested) return;
@@ -149,7 +157,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             view.center();
             paint();
         },
-        next() { selected = (selected + 1) % resources.data.trails.length; start(run.mode); },
+        next() { start(run.mode,undefined,(selected+1)%resources.data.trails.length); },
         retry: init,
     });
 
@@ -198,7 +206,8 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         const ticket=views;
         activity=open({page:view.activityRoot(kind), assets, save, resources, trail:resources.data.trails[selected],
             album, scores, language, native:sourceLanguage, context, valid:()=>current() && ticket===views,
-            back:()=>lobby(), close, listen, toast, sound});
+            back:()=>{lobby();if(kind==='tide')view.focusTide?.();},
+            close:kind==='tide'&&view.closeActivity||close, listen, toast, sound});
     }
     function reset() {
         views++;
@@ -333,7 +342,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         album = result?.state.starTrails || {};
         deliveries = result?.state.starCourier || {};
         scores = result?.state.starFlights || {};
-        status = result?.persisted ? '' : '本机记录不可用，本次可以照常玩。';
+        status = result?.persisted ? '' : tr('本机记录不可用，本次可以照常玩。');
         if (paintMap) paint();
     }
 
@@ -342,13 +351,17 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         try {
             resources = await load(assets.mode);
             const family = arrival?.mode === 'family';
-            if (current()) await loadAlbum({paintMap: !camp && !family});
+            if (current()) await loadAlbum({paintMap: !camp && !family && !arrival?.resumeFamily});
             if (arrival && current()) {
-                if (camp) {
+                if (arrival.resumeFamily) await resume();
+                else if (camp) {
                     selected = resources.data.trails.findIndex(t => t.id === camp.trail && t.items.includes(camp.wish));
                     if (selected < 0) throw Error('找不到灯下的心愿');
                     start(camp.mode);
-                } else if (family) start('family');
+                } else if (family) {
+                    if (slot.read()) paint();
+                    start('family');
+                }
                 else if (arrival.nearby) previewNearby(arrival.nearby);
                 else meet();
             }
@@ -359,8 +372,11 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         if (!current()) return;
         unwatch?.();
         const round = run && trailRound(run);
+        const mark = !run && slot.read();
+        const saved = mark && restoreFamily(mark,resources.data.trails);
+        const paused = saved && {...familySummary(mark),selected:saved.selected};
         view.paint({...resources, selected, language, native: sourceLanguage, album, status, run, round, pending, line, team, myTurn:myTurn(),
-            guest:camp?.pet, delivered, thanks:camp?.thanks, canReselect:canReselect(),
+            guest:camp?.pet, delivered, thanks:camp?.thanks, canReselect:canReselect(), paused, tideSeat:!run&&hasTideSeat(context),
             courier:!!courier, deliveries, equipped:courier?.equipped(),meeting,rematch:team && pair.rematch()});
         if (round?.target && !pending) {
             const request = round.relay ? 'word' : 'request';
@@ -372,7 +388,50 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         }
     }
 
-    function start(mode, seed) {
+    function remember() {
+        if (run?.mode!=='family' || run.visitor || !current() || !roleStore?.catalog?.activeId) return;
+        const mark=familyCheckpoint({run,receipt,pilot:pilotId,native:sourceLanguage,language,attempts,assisted});
+        if (!slot.write(mark) && mark && !warned) {
+            warned=true;
+            toast?.(tr('本页可以继续，刷新后无法接着找。'));
+        }
+    }
+
+    async function resume() {
+        if (!current() || run || busy || team || activity) return;
+        const saved=restoreFamily(slot.read(),resources.data.trails);
+        if (!saved) return lobby(tr('这一局已结束，请重新选一条路线。'));
+        reset();
+        const changeLanguage=language!==saved.language;
+        ({run,receipt,selected,language,native:sourceLanguage,attempts,assisted}=saved);
+        pilotId=pilot.start('family',saved.pilot);
+        if (changeLanguage) {
+            await loadAlbum({paintMap:false});
+            if (!current() || run!==saved.run) return;
+        }
+        view.center();
+        paint();
+    }
+
+    function start(mode, seed, route=selected) {
+        if (!current()) return;
+        // Guest requests use a separate run. Their results can also lead to a
+        // normal duet, so confirm here before switching mode, route or receipt.
+        const saved=mode==='family' && (!camp || run) && restoreFamily(slot.read(),resources.data.trails);
+        // A picker with no handoff has no commitment to replace. A first
+        // clue, even before the first star, belongs to the other player.
+        if (saved && saved.run.wishes.length) {
+            const ticket=views;
+            view.confirmRestart(resources.data.trails[route],saved.run.step,!!run,()=>{
+                if (current() && ticket===views) begin(mode,seed,route);
+            });
+            return;
+        }
+        begin(mode,seed,route);
+    }
+
+    function begin(mode,seed,route) {
+        selected=route;
         reset();
         const trail = resources.data.trails[selected];
         receipt = trailId();
@@ -380,17 +439,18 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         if (run) { camp = null; delivered = false; }
         const review = camp && mode === 'solo' ? [camp.wish] : album[trail.id]?.review;
         run = startTrail(trail, seed ?? parseInt(receipt.slice(0, 8), 16), mode, review, album[trail.id]?.stickers,swap);
-        pilot.start(mode);
+        pilotId=pilot.start(mode);
         if(camp && mode!=='online')run.visitor=true;
         // The visitor supplies the first clue. The speaker still has to pass
         // it on, and both people can choose their own items in later rounds.
         if (camp && mode === 'family') pending = camp.wish;
+        remember();
         view.center();
         paint();
     }
 
     function listen(text) {
-        if (!speakBrowserText(text,TRAIL_LANGUAGES[language].voice)) toast('设备暂时无法朗读，可以看文字线索。');
+        if (!speakBrowserText(text,TRAIL_LANGUAGES[language].voice)) toast(tr('设备暂时无法朗读，可以看文字线索。'));
     }
 
     // A private preview is not a submitted wish. The visitor's first clue is fixed.
@@ -417,6 +477,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             run = chooseWish(run, pending);
             pending = null;
             cancelBrowserSpeech();
+            remember();
         }
         paint();
     }
@@ -429,7 +490,8 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         else {
             assisted = true;
             attempts++;
-            view.feedback('再试试这个词 · ' + line(target).word, false);
+            remember();
+            view.feedback(tr('再试试这个词')+' · '+line(target).word, false);
         }
     }
 
@@ -441,6 +503,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         // The reply card shows the picture and a translation. Even if closed,
         // a subsequent answer is no longer an unaided first choice.
         assisted=true;
+        remember();
         view.compose({draft, language, translation:line(target,sourceLanguage).reply, image:resources.items[target]});
     }
     function piece(index) {
@@ -449,7 +512,7 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         draft=pickReplyPart(draft,index);
         if (draft===prior) return;
         const wrong = draft.mistakes > prior.mistakes;
-        if (wrong) { attempts++; assisted=true; }
+        if (wrong) { attempts++; assisted=true; remember(); }
         view.edit(draft,wrong && draft.mistakes>1,wrong);
     }
     function sendLetter() {
@@ -465,11 +528,15 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
     function record(target, spell, id) {
         if (!context?.key) return;
         const ticket = views;
+        // collect() already checked the view after the walk. A tap on Back
+        // after the star lit must not cancel an accepted word while its
+        // dictionary loads. Changing learner still invalidates the receipt.
+        const accepted=run.mode==='family' && !run.visitor;
         void recordWordPractice({
             id, words: [line(target).word], language, source: 'star-trail',
             input: spell ? 'text' : 'read', attempts, assisted,
-        }, () => current() && ticket === views).catch(() => {
-            if (current() && ticket === views) toast('这次练习未能保存，仍可继续寻宝。');
+        }, accepted ? sameLearner : () => current() && ticket === views).catch(() => {
+            if (current() && ticket === views) toast(tr('这次练习未能保存，仍可继续寻宝。'));
         });
     }
 
@@ -489,14 +556,20 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         if (run.step === before.step) {
             busy = false;
             assisted = true;
-            view.feedback(line(id).word + ' · ' + line(id, sourceLanguage).word + '，再找找看！', false, id);
+            remember();
+            view.feedback(line(id).word+' · '+line(id, sourceLanguage).word+'  '+tr('再找找看！'), false, id);
             return;
         }
         sound.play('petJoin');
         pair?.append('+',letter && !remote ? before.step : undefined);
         if (!remote) record(id, spell, 'trail:' + receipt + ':' + before.step);
+        // A lit star already belongs to the next turn, even during the walk's
+        // success feedback. Only a confirmed selection can become its clue.
+        attempts = 0;
+        assisted = false;
+        remember();
         const response = line(id).reply;
-        const sender=letter ? (remote?'语伴回信 · ':'我的回信 · ') : '';
+        const sender=letter ? tr(remote?'语伴回信':'我的回信')+' · ' : '';
         view.feedback(sender + response + '  ' + line(id, sourceLanguage).reply, true, id, run);
         const won = trailRound(run).phase==='won';
         if (won && !run.relayRequested) {
@@ -508,11 +581,12 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
             }
             if (context?.key) {
                 void languageTreeStore.update(treeKey(), state => {
-                    if (current() && ticket === views) finishTrail(state.starTrails ??= {}, completed, trip);
+                    const accepted=completed.mode==='family' && !completed.visitor;
+                    if (accepted ? sameLearner() : current() && ticket === views) finishTrail(state.starTrails ??= {}, completed, trip);
                 }).then(result => {
                     if (!current() || ticket !== views) return;
                     if (!result.persisted) {
-                        status = '这次贴纸只保留到关闭页面。';
+                        status = tr('这次贴纸只保留到关闭页面。');
                         toast(status);
                     }
                 });
@@ -521,8 +595,6 @@ export function openStarTrail({root, getContext, close, toast, sound, courier, s
         timer = setTimeout(() => {
             if (!current() || ticket !== views) return;
             busy = false;
-            attempts = 0;
-            assisted = false;
             paint();
         }, letter ? 2250 : won && team ? 1800 : round.relay ? 900 : 1450);
     }

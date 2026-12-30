@@ -73,6 +73,12 @@ test('pads, rendezvous, partner marker and progress respond on their own layers'
         });
         assert.ok(stages[0] !== stages[1]);
     }
+    const one = { ...live, taken: [true, false], circles: [1, 0] };
+    const both = { ...one, circles: [1, 1] };
+    for (const reduced of [true, false]) {
+        assert.notEqual(picture(one, { ...ground, reduced }).art, picture(both, { ...ground, reduced }).art);
+        assert.equal(picture(one, { ...objects, reduced }).art, picture(both, { ...objects, reduced }).art);
+    }
     assert.equal(picture(live).active, true);
     assert.equal(picture({ ...live, phase: 'done' }, ground).painted, false);
     const offscreen = picture(live, { view: { x: 0, y: 0, w: 200, h: 200 } });

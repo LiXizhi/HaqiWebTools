@@ -93,7 +93,13 @@ export function createTideRooms({rules,now=Date.now,limit=maxRooms}){
         const person=seats.get(token);
         if(!person)fail('房间已经关闭，请重新相约。','expired',410);
         const {room,seat,seen}=person;
-        if(!room||op==='poll'||seen.has(id))return view(person,time);
+        if(!room||op==='poll'||seen.has(id)){
+            const data=view(person,time);
+            // A seat may check only its own last request after losing the
+            // HTTP response. No extra message, revision, id or text is sent.
+            if(room&&op==='poll'&&typeof body.check==='string')data.applied=seen.has(body.check);
+            return data;
+        }
         if(op==='leave'){
             if(!room.game&&seat===1)reopen(room,'你已离开邀请。',time);
             else close(room,'有一方离开了，房间已关闭。',time);

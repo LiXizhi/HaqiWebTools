@@ -18,6 +18,7 @@ import {regionAt} from '../adventure_island_layout_core.js';
 import {tickCare} from '../adventure_pets_core.js';
 import {pauseBackgroundScene} from '../adventure_scene_pause_core.js';
 import {timeScrollCity} from '../adventure_time_scroll_core.js';
+import {envelopeBox} from '../roam_note_core.js';
 import {campDetour} from '../camp_detour_core.js';
 import {learningParams} from '../language_adventure_core.js';
 import {localBuffDay} from '../language_daily_buff_core.js';
@@ -549,9 +550,11 @@ export function createFrameLoopController({
                 guidingLamp && fCtx.stage==='world' && !r.isPlayerRing && r.bubbles?.length && r !== ringCtrl?.live?.ring ? {...r,bubbles:[]} : r);
             const spectatedRing=ringCtrl?.spectatedRing?.() || null;
             const openRingBubbles=onErrand||sceneFishing.active?[]:ringCtrl?.worldBubbles||[];
+            const roam=fCtx.roam?.scene;
+            const worldFocus=roam?.note?envelopeBox(roam):null;
             fCtx.renderer.render(fCtx.world,fCtx.save,now,{
                 echoSpring:echoSpring?.scene,
-                roam:fCtx.roam?.scene,
+                roam,
                 remotePlayers,
                 localSecond:lp.second,
                 localSecondMoving:lp.moving[1],
@@ -579,7 +582,7 @@ export function createFrameLoopController({
                 openRingFocus:ringCtrl?.cameraFocusForFrame?.()||null,
                 openRingBubbles:echoSpring?.playing?[]:openRingBubbles,
                 spectatedRing,
-                speechHud:fCtx.stage==='world'&&!sceneFishing.active?measureWorldSpeechHud(nodes.hud,openRingBubbles,openRings,spectatedRing):null,
+                speechHud:fCtx.stage==='world'&&!sceneFishing.active?measureWorldSpeechHud(nodes.hud,openRingBubbles,openRings,spectatedRing,worldFocus):null,
                 hideFps:ringCtrl?.cleanHud===true,
                 companionBubble:
                     fCtx.stage==='world'&&!fCtx.panel&&!fCtx.dialog&&!languageAdventure.active&&!fCtx.characterChat.active&&!fCtx.secondCharacterChat?.active&&!sceneFishing.active

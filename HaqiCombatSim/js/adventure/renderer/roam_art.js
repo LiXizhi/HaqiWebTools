@@ -1,4 +1,10 @@
+import { envelopeLean } from '../../roam_note_core.js';
+import { drawLantern } from './lantern_art.js';
+import { drawStarwake } from './starwake_art.js';
+import { drawGarden } from './firefly_art.js';
+import { drawBrook } from './brook_art.js';
 import { drawPod } from './skywhale_art.js';
+import { drawSong } from './whalesong_art.js';
 import { createRoamGiftArt } from './roam_gift_art.js';
 
 // Companions leave little souvenirs in world space. The scene owns the
@@ -345,6 +351,19 @@ function pad(c, site, p, i, t) {
     oval(c, 0, 0, 33, 17, null, light, 0, 4);
     oval(c, 0, 0, 27, 12.5, null, CREAM, 0, 1.5);
     for (const side of [-1, 1]) twinkle(c, side * 34, 0, 5 + 3 * pulse, light);
+    // Show both true contacts even when the avatars move apart for legibility.
+    // Keep the hearts over the number, clear of the name below each avatar.
+    if (occupied && site.circles?.[0] === i + 1 && site.circles[1] === i + 1) {
+        c.save();
+        c.translate(dx > 0 ? -42 : 42, -40);
+        for (const side of [-1, 1]) {
+            const x = side * 9;
+            const color = side < 0 ? '#ffab59' : MINT;
+            path(c, color, INK, [[x, 17], [x - 16, 5, x - 4, 0, x, 6],
+                [x + 4, 0, x + 16, 5, x, 17]], 2.5);
+        }
+        c.restore();
+    }
     c.translate(dx > 0 ? -34 : 34, -26);
     oval(c, 0, 20, 13, 13, light, INK, 0, 2.5);
     path(c, null, INK, i
@@ -419,8 +438,7 @@ function letter(c, scene, hero, t) {
     const near = Math.max(crowding(note, hero), crowding(note, scene.peer));
     // Friends often leave a note at a souvenir. Lean it away from the
     // find, leaving a gold dot at the exact spot where they stood.
-    const beside = scene.sites?.find(s => point(s) && Math.hypot(note.x - s.x, note.y - s.y) < 62);
-    const dx = beside ? (note.x >= beside.x ? 1 : -1) * 24 : 0;
+    const dx = envelopeLean(scene);
     c.save();
     c.translate(note.x, note.y);
     oval(c, 0, 0, 6, 3.8, GOLD, '#884330', 0, 1.5);
@@ -716,7 +734,12 @@ export function drawRoam(c, scene, time, reduced = false, pass = 'all', view = n
         // On short screens pass in front of the visitors, below the chat
         // bubble and nameplates. The sky above them is covered by those HUDs.
         const top = short ? whale.y + 55 : whale.y - 74 - width * .48;
-        drawPod(c, left, top, width, width * .48, t * 1000, { ...whale, reduce: reduced });
+        if (whale.firefly) drawGarden(c, left, top, width, width * .48, t * 1000, whale.firefly, reduced);
+        else if (whale.starwake) drawStarwake(c, left, top, width, width * .48, t * 1000, whale.starwake, reduced);
+        else if (whale.lantern) drawLantern(c, left, top, width, width * .48, t * 1000, whale.lantern, reduced);
+        else drawPod(c, left, top, width, width * .48, t * 1000, { ...whale, reduce: reduced });
+        if (whale.brook) drawBrook(c, left, top, width, width * .48, t * 1000, whale.brook, reduced);
+        if (whale.song) drawSong(c, left, top, width, width * .48, t * 1000, whale.song, reduced);
         if (!reduced) animating = true;
     }
     if (objects && point(scene.note)) letter(c, scene, hero, t);

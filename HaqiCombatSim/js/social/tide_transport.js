@@ -1,6 +1,19 @@
 // A seat is a short-lived capability. Do not put it or any request id in
 // a URL, an invitation or the game save; it belongs to this tab and role.
-function requestKey(){
+export const tideStorageKey=context=>'haqi:tide:1:'+context?.key;
+
+// The lobby can offer a way back without publishing the room code or
+// promising that a peer is still connected. Only the server confirms a seat.
+export function readTideSeat(context){
+    if(!context?.key)return null;
+    try{
+        const seat=JSON.parse(globalThis.sessionStorage.getItem(tideStorageKey(context)));
+        return typeof seat?.token==='string'&&seat.token&&typeof seat.id==='string'&&seat.id?seat:null;
+    }catch{return null;}
+}
+export const hasTideSeat=context=>!!readTideSeat(context);
+
+export function tideRequestId(){
     const bytes=crypto.getRandomValues(new Uint8Array(16));
     return Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
 }
@@ -11,7 +24,7 @@ function failure(message,code='offline'){
 
 export async function tideRequest(body){
     const poll=body.op==='poll';
-    const wire=JSON.stringify(poll?body:{...body,id:body.id??requestKey()});
+    const wire=JSON.stringify(poll?body:{...body,id:body.id??tideRequestId()});
     for(let attempt=0;;attempt++){
         const controller=new AbortController();
         const timer=setTimeout(()=>controller.abort(),5000);

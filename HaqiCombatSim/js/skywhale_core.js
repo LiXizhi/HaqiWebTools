@@ -1,5 +1,9 @@
 // A single, travelling habitat. There is deliberately no list of sightings
 // to fill. The next journey starts where the player last let the whale rest.
+import {harborDeparture} from './lantern_core.js';
+import {currentBank,riverAt} from './brook_core.js';
+import {homeSong,songForNextDay} from './whalesong_core.js';
+import {wildVisit} from './wildlife_core.js';
 import {createRng,hashSeed} from './rng_core.js';
 import {roamPlaces as places} from './roam_places_core.js';
 
@@ -24,9 +28,24 @@ export function validWhale(r){
             (bond===2?origin!==id&&via===id:bond===3&&new Set([id,origin,via]).size===3)&&['wild','calm'].includes(style));
 }
 
+// Keep only the most recent stay at each site on this island, oldest first.
+// A legacy home is still useful on the first trip after an upgrade.
+export function validWhaleRecent(wake){
+    if(!Object.hasOwn(wake,'recent'))return true;
+    const {last,recent}=wake;
+    if(!Array.isArray(recent)||!recent.length||recent.length>Math.min(places.length,last.streak))return false;
+    return recent.at(-1)===last.id&&new Set(recent).size===recent.length&&
+        Array.from(recent).every(id=>between(id,0,places.length-1)&&places[id].zone===places[last.id].zone);
+}
+function recentHomes(save){
+    const wake=save.wildlife?.wake;
+    return wake&&inZone(save,wake.last.id)?wake.recent??[wake.last.id]:[];
+}
+
 export function whaleTrail(save,day){
     const last=whaleHome(save);
-    if(last?.day>=day)return null;
+    const pending=save.wildlife?.ferry;
+    if(last?.day>=day||pending?.day>=day&&!currentBank(save,day))return null;
     const records=memory(save),sites=save.wildlife?.sites||{};
     const old=last&&inZone(save,last.id)?last:null;
     const eligible=Object.keys(records).map(Number).filter(id=>inZone(save,id)&&records[id].day<=day);
@@ -34,7 +53,7 @@ export function whaleTrail(save,day){
     // Let the very first landmark breathe before introducing another lead.
     if(!old&&!eligible.some(id=>records[id].day<day)&&Object.keys(sites).length<2)return null;
     const rng=createRng(hashSeed(['migration',save.seed,save.zone,day].join('/')));
-    const id=old?.id??rng.shuffle(eligible).sort((a,b)=>records[b].day-records[a].day)[0];
+    const id=currentBank(save,day)?.from??old?.id??rng.shuffle(eligible).sort((a,b)=>records[b].day-records[a].day)[0];
     const landmark=records[id],care=sites[id]?.care;
     const trait=care||(landmark?.relay?.star?'star':landmark?.depth===2?'deep':'beacon');
     const sky=landmark?.type||old.sky;
@@ -56,26 +75,52 @@ export function wakeEcho(s){
     return ({lost:'上次你们走散了，这次它多等你一次。',rest:'上次它睡饱了，能多挡一次风。',calm:'上次留下的顺风让每道环慢了半秒。',wild:'上次带来的星雨照出了飞鱼的去处。'}[old.style])+note;
 }
 const distance=(i,j)=>Math.hypot(places[i].x-places[j].x,places[i].y-places[j].y);
+// A fish goes looking for food, then carries it away from the feeding grounds.
+// The first leg keeps a few old haunts in play so a lone new place isn't
+// always spent in transit. On the last leg the fish seeks a new home first.
+function fishDestination(save,here,hidden){
+    const homes=recentHomes(save);
+    const newSites=hidden.filter(i=>!homes.includes(i));
+    const old=whaleHome(save);
+    const transit=here.bond===1&&old?.bond===3;
+    const breadth=here.bond===1?Math.ceil(hidden.length/2):Math.ceil(hidden.length/3);
+    const pool=newSites.length&&(!transit||newSites.length>=breadth)?newSites:
+        hidden.slice().sort((a,b)=>homes.indexOf(a)-homes.indexOf(b)).slice(0,breadth);
+    const fed=i=>save.wildlife?.sites[i]?.care==='food';
+    // A halfway stop isn't a home. Keep yesterday's stop out of the first
+    // fork and use the trail shuffle to break ties among older destinations.
+    const route=here.bond===1&&pool.length>1?hidden.filter(i=>i!==old?.via&&pool.includes(i)):pool;
+    return route.find(i=>fed(i)!==fed(here.id))??route[0];
+}
 export function whaleWays(save,trail,here){
     if(here.bond>=3)return [];
     const {start,old}=trail;
     const rng=createRng(hashSeed([start.seed,here.id,here.bond,here.fish,'fork'].join('/')));
     const candidates=places.map((_,i)=>i).filter(i=>inZone(save,i)&&i!==here.id&&i!==here.origin);
-    const list=rng.shuffle(candidates);
+    const song=save.wildlife?.wake?.song;
+    const duet=old&&here.bond===1&&['duet','chorus'].includes(song?.phase)&&candidates.includes(song.to)
+        ?song.to:null;
+    const options=rng.shuffle(candidates.filter(i=>i!==duet));
+    // If already following a fish on a return flight, pick the final golden destination before blue
+    // routes can claim every new place, especially on the smaller island.
+    const reserved=duet??(old&&here.bond===2&&here.fish?fishDestination(save,here,options):null);
+    const list=options.filter(i=>i!==reserved);
     const calm=list.slice().sort((a,b)=>distance(a,here.id)-distance(b,here.id)).slice(0,3);
-    const near=rng.pick(calm);
-    // The fish visits an old feeding spot or nest if there is one. The outer
-    // branch seeks a landmark. Keep the two visible routes and the surprise distinct.
+    const water=old&&here.bond===1&&list.find(i=>riverAt(save.wildlife.wake,i,start.day)?.gift==='water');
+    const bloom=old&&here.bond===1&&list.find(i=>riverAt(save.wildlife.wake,i,start.day)?.gift==='seed');
+    const near=Number.isInteger(water)?water:rng.pick(calm.filter(i=>i!==bloom));
+    // Reserve yesterday's song for the first golden ring. Both blue routes
+    // remain available even on the smaller island.
     const away=list.filter(i=>i!==near);
-    const far=away.find(i=>memory(save)[i]&&distance(i,here.id)>550)??away[0];
+    const far=Number.isInteger(bloom)?bloom:away.find(i=>memory(save)[i]&&distance(i,here.id)>550)??away[0];
     const hidden=away.filter(i=>i!==far);
-    const fish=hidden.find(i=>save.wildlife?.sites[i]?.care==='food')??hidden.find(i=>save.wildlife?.sites[i])??hidden[0];
+    const fish=reserved??fishDestination(save,here,hidden);
     return [near,far].map((id,n)=>{
         const style=n?'wild':'calm',record=memory(save)[id];
         const count=(n?4-Number(start.trait==='deep'):3)+Number(here.bond===2);
         const interval=(n?1500:2200)+(old?.style==='calm'?500:0);
         const shield=Number(!n)+Number(['nest','star'].includes(start.trait))+Number(old?.bond===1);
-        const preview=start.trait==='food'||old?.style==='wild';
+        const preview=duet!==null||start.trait==='food'||old?.style==='wild';
         const fork=rng.int(1,count-2);
         let prior=1;
         const gates=Array.from({length:count},(_,i)=>{
@@ -136,13 +181,20 @@ export function afterFlight(save,trail,here,flight){
     const seed=hashSeed([here.seed,id,flight.way.style,flight.fish].join('/'));
     return {...here,id,via:here.bond===1?id:here.via,sky,seed,bond:here.bond+1,style:flight.way.style,fish:!!(here.fish||flight.fish)};
 }
-export function settleWhale(save,r,day){
+export function settleWhale(save,r,day,brook=null){
     if(!validWhale(r)||r.day!==day||!inZone(save,r.id)||whaleHome(save)?.day>=day)return false;
     const p=places[r.id];
     if(!(Math.hypot(save.position.x-p.x,save.position.y-p.y)<=86))return false;
     const book=save.wildlife;
-    if(!book)return false;
-    book.wake={last:{...r}};
+    if(!book||book.ferry?.day>=day&&(!brook||book.ferry.seed!==brook.seed))return false;
+    const recent=recentHomes(save).filter(i=>i!==r.id);
+    recent.push(r.id);
+    const echo=songForNextDay(book.wake),eddy=book.wake?.brook;
+    const story=brook?{brook}:{song:homeSong(save,r,recent,wildVisit)};
+    harborDeparture(book,brook);
+    book.wake={last:{...r},recent,...story,...(echo?{echo}:{}),
+        ...(eddy&&eddy.reward!=='miss'?{eddy}:{})};
+    delete book.ferry;
     save.revision++;
     return true;
 }

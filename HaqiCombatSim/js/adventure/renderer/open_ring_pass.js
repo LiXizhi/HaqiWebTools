@@ -37,13 +37,16 @@ function clearingGroundColor(zone = 'camp') {
 }
 
 /** Compact miniature card preview hovering beside a fighter during an outside ambient ring's picking phase. */
-function drawMiniPickedCard(ctx, assets, { x, y, card, school, reveal = 1, time = 0, reduced = false }) {
+function drawMiniPickedCard(ctx, assets, { x, y, card, school, reveal = 1, time = 0, reduced = false, layout }) {
     if (!card || reveal <= 0.02) return;
     const pop = reduced ? 1 : 0.78 + 0.22 * Math.sin(Math.min(1, reveal) * Math.PI * 0.5);
     const bob = reduced ? 0 : Math.sin(time * 0.004 + x * 0.03) * 2;
     const accent = COLORS[school] || '#c39a4e';
     const w = 38;
     const h = 50;
+    const pos = layout?.avoidFocus({x:x-w/2, y:y-h/2-2, w, h:h+4});
+    if (pos?.hidden) return;
+    if (pos) { x = pos.left+w/2; y = pos.top+h/2+2; }
     const cost = card.pipcost === undefined ? '' : (Number(card.pipcost) < 0 || Number(card.pipcost) === 114 ? 'X' : String(card.pipcost));
     const shortName = tr(card.name || '').slice(0, 4);
 
@@ -137,6 +140,7 @@ function drawMiniCastCard(ctx, { x, y, card, school, progress, failed = false, r
     // Reserve the whole rise once per frame, so speech stays still as the card lifts.
     if (layout) {
         const pos = layout.banner({x:x-w/2, y:y-h/2-maxLift, w, h:h+maxLift}, spectated);
+        if (pos?.hidden) { ctx.restore(); return; }
         if (pos) {
             x = pos.left + w/2;
             y = pos.top + h/2 + maxLift;
@@ -315,6 +319,8 @@ function plazaSpeechLayout(cam, canvas, bubbles, hero, time, hud, placements, sp
         x:(x-cam.x)*scale, y:(y-cam.y)*scale, width:w*scale, height:h*scale,
     });
     const occupied = [...controls];
+    const focus = hud.worldFocus && project(hud.worldFocus);
+    if (focus) occupied.push(focus);
     const actors = [], faces = [];
     const personal = [], replies = [], chatter = [], casts = [];
     const actor = (at, foot) => project({x:at.x-32, y:at.y-88, w:64, h:88+foot});
@@ -415,13 +421,28 @@ function plazaSpeechLayout(cam, canvas, bubbles, hero, time, hud, placements, sp
         }
         return null;
     }
+    // A walking player may be about to touch something in the world.
+    // Keep incidental labels near their caster or omit the label for this
+    // frame if there is no space. The spell and player battles are unchanged.
+    function avoidFocus(box) {
+        if (!focus || clearOf(project(box), [focus])) return null;
+        const pos = fit(project(box), true);
+        if (!pos || Math.abs(pos.left-box.x) > box.w/2+45 || Math.abs(pos.top-box.y) > box.h+52) {
+            return {hidden:true};
+        }
+        reserve({...box, x:pos.left, y:pos.top});
+        return pos;
+    }
     return {
         reserve,
+        avoidFocus,
         banner(box, spectated) {
             const target = project(box);
             if (target.x+target.width <= 0 || target.x >= viewport.width
                 || target.y+target.height <= 0 || target.y >= viewport.height) return null;
             if (!spectated) {
+                const pos = avoidFocus(box);
+                if (pos) return pos;
                 occupied.push(target);
                 return null;
             }
@@ -916,6 +937,7 @@ export function createOpenRingPass({ assets, ctx, cam, effects, reducedMotion, a
                     const unit = battle.unitsById[pick.unitId];
                     const sideOffset = unit?.side === 'far' ? 30 : -30;
                     drawMiniPickedCard(ctx, assets, {
+                        layout,
                         x: at.x + sideOffset,
                         y: at.y - 78,
                         card: cardObj ? { ...cardObj, key: pick.key } : null,

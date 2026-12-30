@@ -77,6 +77,33 @@
 .role-manager .role-description p{font-size:12px;margin:0;line-height:1.5}
 .role-manager .role-description small{display:block;font-size:10px;line-height:1.4;color:#698061}
 .role-manager .role-card button{min-height:44px;padding:9px 14px;font-size:12px;white-space:nowrap;margin:0}
+.role-trail-return .role-manager .role-card .role-trail{grid-column:1/-1;justify-self:stretch;margin:2px 0 4px}
+.role-trail-return .role-trail-stars{min-width:50px}
+.role-trail-return .role-trail-copy{border-left:1px solid #fce4a772;padding-left:12px}
+.role-trail-return .role-trail:focus-visible{outline:3px solid #86431c;outline-offset:1px}
+#entry.role-trail-return .role-manager :is(button.primary,button.secondary){min-height:44px}
+.role-trail-return .entry-locale-stack:not(.expanded)>:not(.entry-language-toggle){display:none}
+.role-trail-return .entry-language-toggle{
+    display:inline-flex;grid-column:1/-1;justify-self:center;align-items:center;justify-content:center;gap:12px;
+    min-height:44px;padding:7px 16px;border:1px solid #d7b976;border-radius:24px;
+    background:#133c39;color:var(--paper);font-size:14px;font-weight:bold;
+}
+.role-trail-return .entry-language-toggle:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px}
+.role-trail-return .entry-language-toggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:3px}
+@media(max-width:720px) and (max-height:750px){
+ .entry-screen.role-trail-return.role-screen.entry-wizard .entry-layout{gap:12px}
+ .role-trail-return .entry-intro>.entry-emblem,.role-trail-return .title-rule,.role-trail-return .chapter-title,.role-trail-return .role-head>.eyebrow{display:none}
+ .role-trail-return.entry-wizard .entry-intro .entry-locale-stack{margin-top:8px;padding-top:0;border-top:0}
+ .role-trail-return .role-head{padding-bottom:8px;margin-bottom:8px}
+ .role-trail-return .role-manager .role-foot{padding-top:6px;margin-top:6px}
+}
+@media(max-width:365px){
+ .role-trail-return.role-screen.entry-wizard .role-manager{padding:14px 12px}
+ .role-trail-return .role-manager .role-card .role-trail{gap:7px;padding-inline:7px 10px}
+ .role-trail-return .role-trail-stars{min-width:40px}
+ .role-trail-return .role-trail-copy{padding-left:8px}
+ .role-trail-return .role-trail-copy b{font-size:15px}
+}
 .role-manager .role-foot{padding-top:14px;margin-top:12px;border-top:1px solid #d6bf8366}
 .role-manager .role-count{font-size:11px}
 .role-manager .role-create{margin:10px 0 0;gap:8px}
@@ -120,6 +147,59 @@
     .role-manager .role-foot{padding-top:8px;margin-top:8px}
     .boot-loading{padding:12px}.boot-emblem{width:52px;height:52px;margin-bottom:8px}
     .boot-transfer{margin-top:18px;padding-top:12px}.boot-note{margin-top:12px}
+}
+/* On short screens, keep the return ticket and ordinary entry in the same view.
+   Scroll the whole screen so secondary actions cannot squeeze the list to zero. */
+@media(min-width:520px) and (max-height:500px),(min-width:721px) and (max-width:940px),(min-width:941px) and (max-height:625px){
+ .entry-screen.role-screen.entry-wizard.role-trail-return{overflow-y:auto;padding:12px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+ .entry-screen.role-screen.entry-wizard.role-trail-return .entry-layout{
+    display:grid;flex:none;min-height:0;max-height:none;gap:12px;
+    grid-template: auto / minmax(145px,1fr) minmax(330px,2fr);align-items:start;
+ }
+ .role-trail-return .entry-intro{padding-top:clamp(32px,14vh,80px);text-align:center}
+ .role-trail-return .entry-intro>:not(.game-title,.entry-locale-stack),.role-trail-return .role-head>.eyebrow{display:none}
+ .role-trail-return .entry-intro .game-title{font-size:clamp(27px,5.3vw,48px)}
+ .role-trail-return .entry-intro .entry-language-toggle{font-size:13px;gap:8px;padding-inline:10px}
+ .role-trail-return.role-screen.entry-wizard .role-manager{padding:10px 14px;max-height:none;max-width:none}
+ .role-trail-return .role-manager .role-head{padding-bottom:4px;margin-bottom:5px}
+ .role-trail-return .role-head .role-guest-note,.role-trail-return .role-heading>*{margin-block:0}
+ .role-trail-return .role-list{overflow:visible;scrollbar-gutter:auto;padding-inline:2px}
+ .role-trail-return .role-manager .role-card{grid-template-columns:62px minmax(0,1fr) auto;padding:6px 9px;gap:5px 8px}
+ #entry.role-trail-return .role-card>button:is(.primary,.secondary){max-width:115px;padding:6px 10px;white-space:normal;font-size:13px;line-height:1.25}
+ .role-trail-return .role-card .role-portrait,.role-trail-return .role-card>button:not(.role-trail){grid-area:auto}
+ .role-trail-return .role-manager .role-card .role-trail{gap:8px;padding:6px 12px}
+ .role-trail-return .role-trail-copy b{font-size:16px}
+ .role-trail-return .role-trail-stars{font-size:14px}
+ .role-trail-return .role-manager .role-foot{margin-top:6px;padding-top:6px}
+ .entry-screen.role-screen.entry-wizard.role-trail-return .entry-layout:has(.entry-locale-stack.expanded){grid-template-columns:minmax(0,1fr)}
+ .role-trail-return .entry-intro:has(.expanded){padding-top:0;justify-self:center;width:100%}
+ .entry-screen.role-screen.entry-wizard.role-trail-return{justify-content:safe center}
+}
+@media(max-width:480px){
+ .role-trail-return .role-manager .role-head{margin-bottom:5px;padding-bottom:5px}
+ .role-trail-return .role-heading{flex-wrap:nowrap;gap:6px;margin-bottom:4px}
+ .role-trail-return .role-heading h2{font-size:17px;margin:0;text-wrap:balance}
+ #entry.role-trail-return .role-heading button{padding:5px 9px;font-size:13px;line-height:1.25;margin:0;flex-shrink:0;max-width:48%;white-space:normal}
+ #entry.role-trail-return .role-card>button:is(.primary,.secondary){padding:6px 10px;font-size:13px;white-space:normal;line-height:1.3;max-width:100%}
+ .role-trail-return .role-guest-note{line-height:1.35}
+}
+@media(max-width:480px) and (max-height:540px){
+ .entry-screen.role-screen.entry-wizard.role-trail-return{padding:12px 14px}
+ .role-trail-return.entry-wizard .game-title{font-size:28px}
+ .entry-screen.role-trail-return.role-screen.entry-wizard .entry-layout{gap:8px}
+ .role-trail-return.entry-wizard .entry-intro .entry-locale-stack{margin-top:2px}
+ .role-trail-return .role-manager .role-card{padding:6px 8px}
+}
+/* Keep all four language choices legible when a long translated label
+   would otherwise reduce each button to the width of two characters. */
+@media(max-width:480px),(min-width:721px) and (max-width:1180px){
+ .role-trail-return.entry-wizard .entry-intro .entry-locale-stack.expanded{grid-template-columns:minmax(0,1fr);row-gap:6px;text-align:left}
+ .role-trail-return .entry-locale-stack .locale-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #entry.role-trail-return .locale-choices button{padding:6px;font-size:13px;min-height:44px}
+}
+@media(min-width:520px) and (max-width:940px){
+ .role-trail-return.entry-wizard .entry-intro .entry-locale-stack.expanded{grid-template-columns:minmax(0,1fr);row-gap:5px;text-align:left}
+ .role-trail-return .entry-locale-stack .locale-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 }
 @keyframes boot-progress{to{background-position:100% 0}}
 @media(prefers-reduced-motion:reduce){.boot-loading progress:indeterminate{animation:none;background-position:50% 0}.boot-loading progress::-webkit-progress-value,.role-manager .role-card{transition:none}}

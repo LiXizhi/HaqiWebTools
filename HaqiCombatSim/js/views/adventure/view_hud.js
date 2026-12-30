@@ -708,10 +708,16 @@ function renderHudContents(root, model, cb, trackerState) {
         control.style.top = '';
         socialBar.append(control);
     }
-    const chat=socialHudButton('私聊','chat',model.social?.chatUnread,cb.panel);
-    if(!model.localSecond&&model.cleanHud){
-        chat.classList.remove('mount-toggle');chat.classList.add('roam-chat');chat.append('私聊');root.append(chat);
-    }else if(presentation.advanced)socialBar.append(chat);
+    // Beginners can open the full HUD before the advanced toolbar unlocks.
+    // Keep the labelled entry in its corner while only Settings occupies it.
+    const compactChat=!model.localSecond&&(model.cleanHud||!presentation.advanced&&!presentation.departureId);
+    const chat=socialHudButton(tr('找朋友与私聊'),'chat',model.social?.chatUnread,cb.panel);
+    const knock=el('span','roam-knock','朋友敲门');
+    knock.setAttribute('role','status');
+    chat.append(knock);
+    if(compactChat){
+        chat.classList.remove('mount-toggle');chat.classList.add('roam-chat');chat.dataset.due=tr('有约');chat.append(tr('找朋友'));root.append(chat);
+    }else socialBar.append(chat);
     if(presentation.advanced){
     const teamControl = teamHudButton(model.social?.team, save.coopRun, cb.panel, model.localSecond);
     if (teamControl) socialBar.append(teamControl);
@@ -724,6 +730,10 @@ function renderHudContents(root, model, cb, trackerState) {
     }
     const meeting = parseMeeting(globalThis.location?.hash);
     const trailLaunch = button([trailStar(), meeting ? '星愿寻宝 · 去会合' : '星愿寻宝'], () => cb.panel('star-trail'), 'trail-launch');
+    if (!meeting && model.pausedTrailStars!=null) {
+        trailLaunch.append(el('span','trail-count',model.pausedTrailStars+'/6'));
+        trailLaunch.title=tr('继续双人寻宝');
+    }
     if (model.cleanHud && !model.localSecond) root.append(trailLaunch);
     else socialBar.append(trailLaunch);
     root.append(socialBar);

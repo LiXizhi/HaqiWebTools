@@ -1,3 +1,10 @@
+import {riverAt} from '../../brook_core.js';
+import {drawBoat,drawBrook} from '../../adventure/renderer/brook_art.js';
+import {brookHeading,brookWords,future,wakeBanks,paintBrook} from './view_brook.js';
+import {drawSong,drawMeeting} from '../../adventure/renderer/whalesong_art.js';
+import {drawWildlife} from '../../adventure/renderer/wildlife_art.js';
+import {songActions,songCaption,tomorrow,meetingPage} from './view_whalesong.js';
+import {songFrame} from '../../whalesong_core.js';
 import {habitats} from '../../wildlife_core.js';
 import {el,button,modal} from './primitives.js';
 import {roamPlaces} from '../../roam_places_core.js';
@@ -40,16 +47,22 @@ export function createWhaleField(onAction){
     let last=-1;
     function banner(key,r,plan){
         bar.replaceChildren();bar.hidden=!key;
+        bar.classList.toggle('wake-crossroads',key==='offer'&&!!plan?.brook);
         if(!key)return;
         const message=key==='offer'?(plan.old?'云鲸回来找你了':'一头鲸驮着'+sky[r.sky]+'飞过') :
-            key==='travel'?'跟上云鲸':'它还在等你';
+            key==='travel'?(plan.song?'跟着歌声走':'跟上云鲸'):'它还在等你';
         const clue=key==='travel'?place(r.id):key==='resume'?'接着走 · '+place(r.id):'跟去'+place(r.id);
         const name=el('div','',el('b','',message),el('span','',clue));
-        if(key==='travel')bar.append(name);
+        if(key==='offer'&&plan.brook){
+            const b=plan.brook;
+            if(!b.stage)bar.append(act('follow',name,()=>onAction('follow'),'wake-follow'));
+            bar.append(act('brook',el('div','',el('b','',brookHeading(b)),el('span','',b.stage?'沿河找它':'跟小舟走')),
+                ()=>onAction('brook'),'brook-follow'),act('pass','先赶路',()=>onAction('pass'),'wake-skip'));
+        }else if(key==='travel')bar.append(plan.water?el('b','','沿溪去'+place(r.id)):name);
         else bar.append(act('follow',name,()=>onAction('follow'),'wake-follow'),
             act('pass',key==='offer'?'先赶路':'先告别',()=>onAction('pass'),'wake-skip'));
     }
-    function position(c,ms,r,active,moving,offer){
+    function position(c,ms,r,active,moving,offer,song,brook){
         if(!r){group.hidden=recall.hidden=true;return;}
         const w=host.clientWidth,h=host.clientHeight;
         const pos=c.save.position,site=roamPlaces[r.id];
@@ -68,8 +81,17 @@ export function createWhaleField(onAction){
         last=ms;
         const g=group.getContext('2d'),reduce=quiet();
         g.clearRect(0,0,320,164);
-        if(solo)drawWhale(g,160,84,151,ms,{...r,flip:p.x<a.x,reduce});
-        else drawPod(g,0,0,320,164,ms,{...r,reduce});
+        if(active&&song)drawWildlife(g,{kind:song.kind,variant:song.variant,x:160,y:105,size:78,now:reduce?0:ms,pose:2,face:p.x<a.x?-1:1});
+        else if(solo&&brook){
+            if(offer)drawWhale(g,104,79,138,ms,{...r,flip:false,reduce});
+            drawBoat(g,offer?227:160,137,113,ms,brook,reduce);
+        }
+        else if(solo)drawWhale(g,160,84,151,ms,{...r,flip:p.x<a.x,reduce});
+        else{
+            drawPod(g,0,0,320,164,ms,{...r,reduce});
+            if(brook)drawBrook(g,0,0,320,164,ms,brook,reduce);
+            else drawSong(g,0,0,320,164,ms,song,reduce);
+        }
     }
     return {host,banner,position};
 }
@@ -84,18 +106,29 @@ function phrases(r){
             ['换作你，会在哪儿停下来？','Where would you have stopped?'],
         ['来'+place(r.id)+'吧，带你看云鲸！','Meet me '+roamPlaces[r.id].en+'. Let’s go whale watching!']];
 }
-function postcard(body,r){
-    const a=art(320,335),c=a.getContext('2d'),lines=phrases(r);
+function postcard(body,r,song,brook){
+    const a=art(320,335),c=a.getContext('2d'),lines=brook?brookWords(brook):phrases(r);
     a.classList.add('wake-card');
+    const captions=songCaption(song);
+    if(captions)lines.splice(0,2,...captions);
     let k=0;
     function draw(){
         c.fillStyle='#0f4653';c.fillRect(0,0,320,335);
         c.fillStyle='#ffde89';c.font='bold 15px sans-serif';c.textAlign='left';
-        c.fillText('哈奇世界   /   云鲸过境',14,23);
+        c.fillText('哈奇世界   /   '+(brook?'倒流花溪':'云鲸过境'),14,23);
         c.font='12px sans-serif';c.textAlign='right';c.fillText(new Date(r.day*86400000).toISOString().slice(0,10).replaceAll('-','.'),306,22);
-        c.save();c.translate(0,34);drawVista(c,320,160,0,{...r,reduce:true});c.restore();
+        c.save();c.translate(0,34);
+        if(k!==2&&['duet','chorus'].includes(song?.phase)){
+            c.scale(1,160/185);
+            drawMeeting(c,song,habitats[song.to].theme,songFrame(song,0,true),0,true);
+        }else{
+            drawVista(c,320,160,0,{...r,reduce:true});
+            if(brook)drawBrook(c,0,0,320,160,0,brook,true);
+            else drawSong(c,0,0,320,160,0,song,true);
+        }
+        c.restore();
         c.fillStyle='#fff3d6';c.fillRect(6,194,308,135);
-        c.textAlign='center';c.font='bold 14px sans-serif';c.fillStyle='#155152';c.fillText(route(r),160,218,289);
+        c.textAlign='center';c.font='bold 14px sans-serif';c.fillStyle='#155152';c.fillText(k!==2&&['duet','chorus'].includes(song?.phase)?place(r.id)+'的歌声 → '+place(song.to):route(r),160,218,289);
         c.fillStyle='#653515';c.fillText(lines[k][0],160,248,290);
         c.font='italic bold 16px Georgia,serif';
         let y=278,text='';
@@ -113,16 +146,24 @@ function postcard(body,r){
             link.download='云鲸过境-'+place(r.id)+'.png';link.click();
         })));
 }
-export function paintSkywhale(root,page,save,send,close){
+export function paintSkywhale(root,page,save,send,close,day){
     const {step,here:r,plan,original,ways,way,flight,to}=page;
     const previous=page.back;
-    const name=step==='flight'?'带鲸穿云':step==='land'?(to.style==='lost'?'它掉头了！':flight.fish?'飞鱼拐了个弯':'穿过去了！'):
+    const song=save.wildlife?.wake?.song;
+    const atHome=Math.hypot(save.position.x-habitats[r.id].x,save.position.y-habitats[r.id].y)<=86;
+    const brook=save.wildlife?.wake?.brook;
+    const name=page.brook?({creek:brookHeading(page.brook),bank:'小舟靠近'+place(r.id),puzzle:page.deep?'穿雾捞花种':'把溪水引向哪边？',drifting:'小舟出发了'})[step]:step==='meeting'?'歌声来自'+place(song.to):step==='flight'?'带鲸穿云':step==='land'?(to.style==='lost'?'它掉头了！':flight.fish?'飞鱼拐了个弯':'穿过去了！'):
         step==='perch'?(r.style==='lost'?'原来它在这里等我':r.bond===1?'它想在哪儿安家？':r.bond===3?'整群鲸都来了':'又有小鲸跟上了'):'云鲸住在'+place(r.id);
-    const body=modal(root,name,'云鲸过境  /  '+place(r.id),{close});
+    const body=modal(root,name,(page.brook||brook&&['memory','kept'].includes(step)?'倒流花溪':'云鲸过境')+'  /  '+place(r.id),{close});
     body.parentNode.classList.add('wild-modal');
     body.classList.add('wild-page','wake-main');
     const cmd=(k,label,value,cls)=>act(k,label,()=>send(k,value),cls);
     const resume=()=>cmd('resume',original!=null?'回到'+habitats[original].name:'接着逛');
+    if(page.brook)return paintBrook(body,page,cmd,resume,send);
+    if(step==='meeting'){
+        if(page.miss)body.append(line('只拍到一片影子，再等一等。'));
+        return meetingPage(body,song,send,resume);
+    }
     if(step==='flight')return flightPanel(body,page,send);
     if(step==='land'){
         body.append(animate(to),line(to.style==='lost'?'风太急了，鲸群散开了。第一头鲸游回了出发的地方。':
@@ -135,7 +176,16 @@ export function paintSkywhale(root,page,save,send,close){
         body.append(animate(r));
         if(r.bond===1&&r.style!=='lost'){
             body.append(line(wakeEcho(plan)));
-        }else body.append(el('b','',route(r)),line(phrases(r)[0][0]));
+            if(plan.old&&brook&&future(brook,'今天'))body.append(el('strong','song-hint',future(brook,'今天')));
+            if(plan.old&&tomorrow(song))body.append(el('strong','song-hint',tomorrow(song)));
+        }else{
+            const river=riverAt(save.wildlife.wake,r.id,r.day);
+            const when=river?.day===r.day-1?'昨天':'上次';
+            const found=river?.gift==='water'?'找到泉眼了！'+when+'的水从石缝里冒了出来。':
+                river?.gift==='seed'?'找到花径了！'+when+'的种子开成了一条路。':null;
+            body.append(el('b','',route(r)),line(found||phrases(r)[0][0]));
+        }
+        if(plan.brook&&r.bond===1&&r.style==='rest')body.append(cmd('creek',brookHeading(plan.brook)+' · 跟小舟走'));
         body.append(cmd('stay',[el('b','','就停在'+place(r.id)),el('span','',wakeBenefit(r))],null,'wake-stay'));
         if(r.style!=='lost'&&ways.length){
             body.append(el('small','',r.bond===1?'再飞一段，找失散的小鲸。失手就回到这里。':
@@ -149,13 +199,15 @@ export function paintSkywhale(root,page,save,send,close){
         }
         body.append(resume());
     }else{
-        postcard(body,r);
+        songActions(body,song,cmd,day===r.day,atHome);
+        if(brook)body.append(el('p','song-message',wakeBanks(brook)+future(brook,day===r.day?'明天':'今天')));
+        postcard(body,r,song,brook);
         body.append(line(wakeBenefit(r)),
             el('small','','在同一座岛和朋友「同行」时，可用路标邀请对方来这里。下一次安家会换掉这个落脚处。'));
         if(step==='memory'){
             if(save.zone===roamPlaces[r.id].zone)body.append(cmd('visit','去'+place(r.id)+'看看',null,'primary'));
             else body.append(line('它正在'+(roamPlaces[r.id].zone==='camp'?'魔法营地':'哈奇岛')+'等你。'));
             if(previous)body.append(cmd('back','返回手帐'));
-        }else body.append(row(resume(),act('local','留下看鲸',close,'primary')));
+        }else body.append(row(resume(),atHome?act('local','留下看鲸',close,'primary'):cmd('visit','回去看鲸',null,'primary')));
     }
 }

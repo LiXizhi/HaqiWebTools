@@ -1,3 +1,6 @@
+@import './brook-board.css';
+@import './lantern-dive.css';
+@import './lantern.css';
 .wake-field{position:absolute;inset:0;z-index:2;pointer-events:none}
 .wake-field>.wild-canvas{position:absolute;left:0;top:0;width:min(330px,88%);height:auto;filter:drop-shadow(0 5px 6px #103c534d)}
 .wake-bar,.wake-field .wake-recall{position:absolute;left:50%;transform:translateX(-50%);top:clamp(92px,14%,134px);display:flex;max-width:97%;align-items:center;gap:5px;border:2px solid #f7d78c;border-radius:23px;background:linear-gradient(120deg,#225479f7,#073c43f7);box-shadow:0 4px 15px #0a263b66;padding:5px 10px;color:#fff;white-space:nowrap;font-size:14px}
@@ -35,4 +38,35 @@
 @media(max-height:540px) and (orientation:landscape){
     .wake-field.with-tracks .wake-bar{top:68px;right:8px;left:auto;transform:none}
     .wake-field.with-tracks>.wild-canvas{display:none}
+}
+.wake-main .song-message,.wake-main .song-hint{font-size:14px;line-height:1.48;color:#144c49;background:#e8f2d9;padding:8px 10px;border-radius:10px;margin:0}
+.song-cue{display:block;color:#ecfffe;background:#164a56;font-size:15px;text-align:center;padding:8px;border-radius:10px}
+.song-cue.gold{background:#ffe289;color:#563119;box-shadow:inset 0 0 0 2px #de9832}
+.wake-main .song-shot{margin:auto;border-radius:12px;max-width:320px}
+.wake-main:has(.song-message) .wake-card{max-width:min(250px,32vh)}
+.wake-main:has(.song-shot) button{min-height:46px;touch-action:manipulation}
+@media(max-height:640px){
+ .wake-main .song-message,.wake-main .song-hint{font-size:13px;padding:6px 9px}
+ .wake-main:has(.song-shot) .song-shot{max-width:min(255px,48vh)}
+}
+@media(max-width:359px){
+    .wild-modal:has(.wake-main) h2{font-size:17px;text-wrap:balance}
+}
+.wake-bar.wake-crossroads{width:max-content;max-width:calc(100% - 12px);padding:5px;gap:4px;font-size:13px;box-shadow:0 4px 13px #142f586b}
+.wake-crossroads button{padding:4px 9px;font-size:13px}
+.wake-crossroads .brook-follow{border-radius:16px;background:#126357;box-shadow:inset 0 0 0 1px #73e1c2}
+.wake-crossroads .wake-follow{min-width:115px;white-space:normal;text-wrap:balance}
+.wake-crossroads .wake-follow b{font-weight:500}
+.wake-crossroads .wake-skip{font-size:12px}
+.wake-main .brook-banks{display:grid;gap:4px;padding:9px 14px;background:#fff5d3;border:1px solid #dfbd7b;border-radius:13px;font-size:14px;color:#93481e}
+.brook-banks b:first-child{color:#0f5365}
+.wake-main .brook-line{font-size:14px;margin:0;line-height:1.5}
+.wake-main .brook-picture{border-radius:15px;margin:auto;max-width:320px}
+@media(max-width:370px){
+ .wake-crossroads button{font-size:12px;padding:3px 6px}
+ .wake-crossroads .wake-follow{min-width:108px;max-width:130px}
+}
+@media(max-height:660px){
+ .wake-main .brook-picture{width:min(210px,80%)}
+ .wake-main .brook-line{font-size:13px}
 }

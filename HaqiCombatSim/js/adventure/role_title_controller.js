@@ -12,6 +12,7 @@ import * as A from '../adventure_core.js';
 import * as W from '../adventure_world_core.js';
 import { renderEntry } from '../views/adventure/view_entry.js';
 import { restoreVisibleFocus } from '../ui/controls.js';
+import { familySlot, familySummary } from '../learning/trail_checkpoint.js';
 
 export function createRoleTitleController({
     nodes,
@@ -109,7 +110,9 @@ export function createRoleTitleController({
         }
         return roleOperation('正在删除角色…', async () => {
             const nowCtx = getContext();
+            const slot=familySlot(nowCtx.roleStore);
             nowCtx.roleStore.remove(nowCtx.roleStore.catalog.activeId);
+            slot.write(null);
             autoSave.reset();
             nowCtx.bumpRoleEpoch();
             nowCtx.setRoleStorage(null);
@@ -160,11 +163,20 @@ export function createRoleTitleController({
                 await syncRoles();
             });
         };
+        const pausedTrails=new Map();
+        if (!roles.duoSelection && !roles.conflict && !roleStore.recovering) {
+            for (const row of roleStore.catalog.roles) {
+                if (row.save.pendingEncounter || row.save.zone!=='camp') continue;
+                const summary=familySummary(familySlot(roleStore,row.id).read());
+                if (summary) pausedTrails.set(row.id,summary);
+            }
+        }
         renderRoles(
             nodes.entry,
             ctx.assets,
             {
                 ...roles,
+                pausedTrails,
                 duoRecent: roleStore.duoSelection,
                 recovering: roleStore.recovering || roles.localOnly,
                 recoveryIssues: roleStore.recoveryIssues,
@@ -180,10 +192,10 @@ export function createRoleTitleController({
                 setLocale: setEntryNative,
                 setSecondLocale,
                 secondLocale: secondLocaleFor(displayLocale()),
-                select: id =>
+                select: (id, entryOptions) =>
                     roleOperation('正在进入角色…', async () => {
                         await localPlay().guardSolo();
-                        await activateRole(id);
+                        await activateRole(id,entryOptions);
                         await syncRoles();
                     }),
                 toggleDuo: () => {
@@ -222,6 +234,7 @@ export function createRoleTitleController({
                         if (roleStore.recovering || roles.conflict) throw Error(tr('当前无法删除角色，请结束战斗或处理云端同步后重试。'));
                         const active = roleStore.catalog.activeId === id;
                         roleStore.remove(id);
+                        familySlot(roleStore,id).write(null);
                         if (active) {
                             autoSave.reset();
                             getContext().bumpRoleEpoch();

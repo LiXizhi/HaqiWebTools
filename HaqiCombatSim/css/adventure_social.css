@@ -96,7 +96,7 @@
 .friend-chat-modal>.modal-body{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
 .friend-chat-tools,.friend-chat-peer{display:flex;align-items:center;gap:10px}.friend-chat-tools>.muted{flex:1}
 .friend-chat-tabs{flex:0 0 auto;display:flex;gap:8px;flex-wrap:wrap}
-.friend-chat-tabs>button{flex:1;min-width:0;min-height:40px}
+.friend-chat-tabs>button{flex:1;min-width:0;min-height:44px}
 .friend-chat-list{overflow:auto;min-height:0}.friend-chat-row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border:0;border-bottom:1px solid #c5b58966;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
 .friend-chat-row:hover{background:#ffffff40}.friend-chat-avatar{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#dce7ba;color:#315d45;font-weight:700}
 .friend-chat-row-copy{display:grid;gap:6px;min-width:0;flex:1}.friend-chat-row-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
@@ -108,6 +108,8 @@
 .scene-player-school{flex:0 0 36px;width:36px;height:36px;display:block}
 .scene-player-title{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
 .scene-player-title>strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friend-chat-row-copy .scene-player-meta{display:flex;gap:5px;align-items:center;flex-wrap:wrap;white-space:normal}
+.scene-player-ai{flex:0 0 auto;padding:1px 5px;border-radius:6px;background:#d8e9d0;color:#1d543f;font-size:11px;line-height:16px;font-weight:700}
 .scene-player-vip{flex:0 0 auto;padding:1px 6px;border-radius:999px;border:1px solid #c2a56b;background:#f8e8bf;color:#745124;font-size:11px;line-height:16px;font-weight:700}
 .scene-player-gender{flex:0 0 16px;width:16px;height:16px;display:inline-grid;place-items:center}
 .scene-player-gender svg{width:14px;height:14px;display:block}
@@ -118,7 +120,7 @@
 .friend-chat-message{display:flex;gap:8px;margin-bottom:16px;align-items:flex-start}.friend-chat-message.is-player{flex-direction:row-reverse}.friend-chat-bubble{max-width:75%;margin:0;padding:12px;border-radius:4px 14px 14px;background:#eaf0dc;overflow-wrap:anywhere;white-space:pre-wrap}.friend-chat-message.is-player .friend-chat-bubble{background:#d9e9d8}
 .friend-chat-composer{display:flex;gap:8px}.friend-chat-input-box{position:relative;flex:1;min-width:0}.friend-chat-input-box input{box-sizing:border-box;width:100%;height:46px;padding:10px 44px 10px 12px;border:1px solid #ccd5bc;background:#fffdf6;border-radius:12px;color:#283d32}
 .friend-chat-more{position:absolute;right:1px;top:1px;width:44px;height:44px;border:0;background:transparent;color:#315d45;font-size:28px;cursor:pointer}.friend-chat-menu{position:absolute;right:0;bottom:54px;display:grid;gap:8px;padding:12px;background:var(--paper);border:1px solid var(--gold);border-radius:12px;box-shadow:0 8px 24px #10291b40;z-index:2;min-width:140px}.friend-chat-menu[hidden]{display:none}
-@media(max-width:480px){.friend-chat-modal{height:94dvh}.friend-chat-tools{flex-wrap:wrap}.friend-chat-tools button{font-size:12px}.friend-chat-peer{font-size:14px}.friend-chat-tabs>button{font-size:13px;min-height:36px}.scene-player-teleport{padding:6px 10px;font-size:12px}}
+@media(max-width:480px){.friend-chat-modal{height:94dvh}.friend-chat-tools{flex-wrap:wrap}.friend-chat-tools button{font-size:12px}.friend-chat-peer{font-size:14px}.friend-chat-tabs>button{font-size:13px}.scene-player-teleport{padding:6px 10px;font-size:12px}}
 .arena-fighter-waiting{border:1px dashed #c6a985;color:#97795a;background:#fffaf05c;min-height:178px;justify-content:center}.arena-arrival-ring{width:40px;height:40px;border-radius:50%;border:3px solid #d9c5a5;border-top-color:#a64f3f;animation:arena-wait-spin 1.2s linear infinite}.arena-arrival-progress{width:min(240px,90%);height:10px;accent-color:#a64f3f}.arena-fighter-arriving{animation:arena-member-arrive .5s ease-out both}@keyframes arena-wait-spin{to{transform:rotate(360deg)}}@keyframes arena-member-arrive{from{opacity:0;transform:translateY(14px) scale(.92);box-shadow:0 0 24px #efc76b}to{opacity:1;transform:none;box-shadow:0 0 0 transparent}}@media(prefers-reduced-motion:reduce){.arena-arrival-ring,.arena-fighter-arriving{animation:none}}
 .battle-layer>.arena-countdown{position:absolute;top:15%;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;white-space:nowrap;padding:9px 20px;border:1px solid #d7bc77;border-radius:22px;background:#244f3be8;color:#fff3cc;font-size:16px;font-weight:700;box-shadow:0 3px 12px #102f3855}.battle-layer>.arena-countdown.urgent{background:#933d32;color:#fff4d1;border-color:#e8b864}@media(max-width:600px){.battle-layer>.arena-countdown{font-size:13px;padding:7px 14px}}
 .journey-cinematic{display:flex;align-items:center;gap:22px;min-height:230px;padding:22px;border-radius:14px;background:linear-gradient(130deg,#153d51,#365d5b);color:#fff4d8;overflow:hidden;animation:journey-reveal .65s ease both}

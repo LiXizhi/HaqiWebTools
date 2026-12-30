@@ -48,6 +48,16 @@ async function localGame(t,options={}) {
     return {page,errors,el,click,open,saved};
 }
 
+async function checkTouchTargets(buttons) {
+    const missed=await buttons.evaluateAll(nodes=>nodes.filter(node=>{
+        const r=node.getBoundingClientRect(),x=r.x+r.width/2;
+        return r.height<44 || r.width<44 || node.scrollWidth>node.clientWidth+2 ||
+            [r.top+3,r.top+r.height/2,r.bottom-3].some(y=>!node.contains(document.elementFromPoint(x,y)));
+    }).map(node=>node.innerText));
+    assert.ok(await buttons.count()>0);
+    assert.deepEqual(missed,[]);
+}
+
 test('a first-time pair can open the picker in one tap, leave for camp and resume the same guest normally',
     {skip:!process.env.HAQI_PLAYWRIGHT,timeout:60000},async t=>{
         const {page,el,errors}=await localGame(t,{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -98,6 +108,19 @@ test('a first-time pair can open the picker in one tap, leave for camp and resum
         assert.deepEqual(errors,[]);
     });
 
+test('a title language confirmation does not cover the first family turn on a small phone',
+    {skip:!process.env.HAQI_PLAYWRIGHT,timeout:60000},async t=>{
+        const {el,errors}=await localGame(t,{viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+        await el('.entry-language-toggle').tap();
+        await el('.entry-locale-stack button[lang="ko"]').tap();
+        await el('#toast.visible[data-zh="界面语言已更新"]').waitFor();
+        await el('.entry-family-start').tap();
+        await el('.trail-picks').waitFor();
+        assert.match(await el('.trail-choose h2').innerText(),/부모님/);
+        assert.equal(await el('#toast.visible[data-zh="界面语言已更新"]').count(),0);
+        assert.deepEqual(errors,[]);
+    });
+
 test('a family leaving before the dictionary loads keeps the selected native language',
     {skip:!process.env.HAQI_PLAYWRIGHT,timeout:60000},async t=>{
         const {page,el,errors}=await localGame(t,{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -115,6 +138,74 @@ test('a family leaving before the dictionary loads keeps the selected native lan
         assert.deepEqual(errors,[]);
     });
 
+test('a lit star survives a late dictionary, a return to camp and a role reload without leaking the next clue',
+    {skip:!process.env.HAQI_PLAYWRIGHT,timeout:90000},async t=>{
+        const {page,el,errors,saved}=await localGame(t,{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+        const pick=word=>el('.trail-picks').getByText(word,{exact:true}).tap();
+        const handoff=()=>el('.trail-choose .primary').tap();
+        let release,requests=0;
+        const delayed=new Promise(resolve=>{release=resolve;});
+        await page.route('**/locale/word_en.txt*',async route=>{requests++;await delayed;await route.fallback();});
+        try{
+            await el('.entry-family-start').tap();
+            await pick('apple');
+            await handoff();
+            await el('.trail-spell input').fill('apple');
+            await el('.trail-spell .primary').tap();
+            await el('.trail-object.found').waitFor();
+            await el('.trail-top .trail-chip').tap();
+            await el('.trail-resume').waitFor();
+        }finally{release();}
+        assert.ok(requests>0);
+        assert.match(await el('.trail-resume').innerText(),/小朋友出题/);
+        await el('.trail-resume').tap();
+        await pick('banana');
+        await handoff();
+        await el('.trail-spell input').fill('private');
+        const close=await el('.trail-top .close-button').boundingBox();
+        for(let i=0;i<2;i++)await page.touchscreen.tap(close.x+close.width/2,close.y+close.height/2);
+        await el('.trail-launch .trail-count').waitFor();
+        assert.equal(await el('#overlay.visible').count(),0);
+        await el('.trail-launch').press('Enter');
+        await el('.trail-resume').waitFor();
+        await page.keyboard.press('Escape');
+        await page.setViewportSize({width:568,height:320});
+        await page.reload();
+        const ticket=el('.role-card .role-trail');
+        await ticket.waitFor();
+        assert.doesNotMatch(await ticket.innerText(),/banana|香蕉|private/);
+        assert.match(await ticket.innerText(),/家长找/);
+        assert.ok(await ticket.evaluate(b=>{
+            const r=b.getBoundingClientRect();
+            return r.top>=0 && r.bottom<=innerHeight && b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }));
+        await ticket.tap();
+        await el('.trail-bubble').waitFor();
+        assert.equal(await el('.trail-spell input').inputValue(),'');
+        assert.doesNotMatch(await el('.trail-bubble').innerText(),/banana|香蕉/);
+        assert.equal(await el('.trail-stars .lit').count(),1);
+        await el('.trail-top .trail-chip').tap();
+        await el('.trail-header .trail-chip').tap();
+        const picker=el('.trail-language-picker');
+        await checkTouchTargets(picker.locator('button'));
+        await picker.locator('.trail-language-row:last-of-type [lang="ja"]').tap();
+        await picker.locator('.secondary').tap();
+        assert.match(await picker.locator('.trail-help').innerText(),/中文 → English/);
+        await picker.locator('.primary').tap();
+        await el('.trail-resume').waitFor();
+        assert.equal(await el('.trail-header .trail-chip').innerText(),'日本語 → 中文');
+        assert.match(await el('.trail-resume').innerText(),/中文 → English/);
+        await el('.trail-depart button:nth-child(2)').tap();
+        await el('.trail-restart').waitFor();
+        await page.keyboard.press('Escape');
+        await el('.trail-resume').tap();
+        await el('.trail-object[data-item="banana"]').tap();
+        await el('.trail-picks').waitFor();
+        assert.equal(await el('.trail-stars .lit').count(),2);
+        assert.deepEqual((await saved()).practice,{apple:1});
+        assert.deepEqual(errors,[]);
+    });
+
 test('a guest plays a family relay, switches roles, returns to the world and keeps personal progress',
     {skip:!process.env.HAQI_PLAYWRIGHT,timeout:120000},async t=>{
         const {page,el,click,open,saved,errors}=await localGame(t);
@@ -128,7 +219,11 @@ test('a guest plays a family relay, switches roles, returns to the world and kee
         if (await guide.isVisible()) await guide.click();
         await open();
         await click('在线语伴');
-        await el('.trail-meet').getByText('本地访客可以先玩同屏双人').waitFor();
+        const guestMeet=el('.trail-meet');
+        await guestMeet.getByText('拿到朋友的六位房码了？',{exact:true}).waitFor();
+        await guestMeet.getByText(/会合码需要双方先登录 Keepwork/).waitFor();
+        assert.ok(await guestMeet.getByRole('button',{name:'去潮汐邮局',exact:true}).isVisible());
+        assert.equal(await guestMeet.getByText('重新连接语伴',{exact:true}).count(),0);
         await click('返回地图');
         await click('同屏双人 · 轮流说');
         const wishes=['apple','banana','milk-bottle'];
@@ -141,9 +236,16 @@ test('a guest plays a family relay, switches roles, returns to the world and kee
             }
             const target=el('.trail-object[data-item="'+id+'"]');
             await target.waitFor();
+            if (i>=3) {
+                await checkTouchTargets(el('.trail-object'));
+                assert.match(await el('.trail-sentence small').innerText(),i%2?/家长找/:/小朋友找/);
+            }
             if (i===0) {
                 await click('拼句回信');
+                await page.setViewportSize({width:568,height:320});
+                await checkTouchTargets(el('.trail-piece,.trail-letter-actions button'));
                 for (let j=0;j<await el('.trail-piece').count();j++) await el('.trail-piece[data-index="'+j+'"]').click();
+                await checkTouchTargets(el('.trail-letter-actions button'));
                 await click('送出回信');
             } else if (i===1 || i===4) {
                 const input=el('.trail-spell input');
@@ -155,11 +257,15 @@ test('a guest plays a family relay, switches roles, returns to the world and kee
             await el('.trail-object.found').waitFor({state:'detached'});
         }
         await el('.trail-victory').waitFor();
+        await checkTouchTargets(el('.trail-rematch button'));
+        assert.equal(await el('.trail-thanks strong').getAttribute('lang'),'en');
+        assert.equal(await el('.trail-thanks small').getAttribute('lang'),'zh');
         assert.equal(await el('.trail-finds button').count(),3);
         const offer = el('.trail-frame-offer');
         const frame = el('.trail-frame-popup');
         const beforePreview = await saved();
         await page.setViewportSize({width:320,height:568});
+        await checkTouchTargets(el('.trail-rematch button'));
         await offer.click();
         await frame.getByText('仅调查购买意向，未开售，不扣款。').waitFor();
         assert.equal(await frame.locator('.moonlight').isVisible(),true);
@@ -177,7 +283,9 @@ test('a guest plays a family relay, switches roles, returns to the world and kee
         assert.ok(await offer.evaluate(n=>n===document.activeElement));
         assert.deepEqual(await saved(),beforePreview);
         await page.setViewportSize({width:1280,height:800});
-        await click('下一站 · 换人先说');
+        assert.match(await el('.trail-first').innerText(),/小朋友先说/);
+        assert.match(await el('.trail-rematch .primary').innerText(),/魔法开学日/);
+        await el('.trail-rematch .primary').click();
         await el('.trail-choose').getByText(/小朋友出题/).waitFor();
         await page.keyboard.press('Escape');
         await page.reload();

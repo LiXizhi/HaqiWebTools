@@ -1,7 +1,10 @@
+import {fill, tr} from '../locale_runtime.js';
+import {envelopeRange,hitsEnvelope} from '../roam_note_core.js';
+import {createRoamDraft,createLetterDrafts} from './roam_draft.js';
 import {createRoamView} from '../views/adventure/view_roam.js';
 import {giftMovement} from '../roam_gift_core.js';
 import {echoOf} from '../roam_echo_core.js';
-import {dist,whaleCard} from '../roam_core.js';
+import {dist,whaleCard,lanternChoices} from '../roam_core.js';
 import {roamPlaces} from '../roam_places_core.js';
 
 const names=['橘子','薄荷'];
@@ -16,8 +19,10 @@ function session(key,value){
 export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
     let ticket=null,key='',room=null,flags={},next=0,epoch=0,pending=false,last=0,scene=null,actor=null;
     let offline=false,recentFish=0,mementos=[],sequence=Promise.resolve();
+    let connecting=false,knock=null;
     let passes=[],bookmarks=[],lookup=0,passUsed='',bookTime=0,walkId='',refreshAt=0;
-    const view=createRoamView({connect,act,go,openMap,leave,toast,bookAction});
+    const draft=createRoamDraft(),writing=createLetterDrafts();
+    const view=createRoamView({connect,act,go,openMap,leave,toast,bookAction,close,draft,writing});
     const readPasses=()=>{
         try{return JSON.parse(localStorage.getItem(key+'.dates')||'[]').filter(s=>typeof s==='string'&&/^[a-f0-9]{48}$/.test(s));}catch{return [];}
     };
@@ -26,7 +31,7 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         passes=[...new Set([add,...stored])].filter(s=>s&&s!==remove);
         if(passes.join()===stored.join())return;
         try{localStorage.setItem(key+'.dates',JSON.stringify(passes));}
-        catch{toast('浏览器不能保存约定，请允许本地存储。');}
+        catch{toast(tr('浏览器不能保存约定，请允许本地存储。'));}
     }
     async function loadDates(){
         const batch=++lookup,ownerKey=key;
@@ -45,12 +50,12 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         if(batch!==lookup||ownerKey!==key)return;
         bookmarks=cards.filter(Boolean).sort((a,b)=>Number(!!b.ready)-Number(!!a.ready));
         view.dates(bookmarks,!!ticket);
-        if(!ticket)view.panel(null,false);
+        if(!ticket)view.panel(null,offline,knock);
     }
     function bookAction(type,pass){
-        if(ticket||!passes.includes(pass))return;
-        if(type==='refresh')return loadDates();
-        return send(type,{pass});
+        owner();
+        if(!key||ticket||connecting||!passes.includes(pass))return;
+        return meeting(type,{pass});
     }
     const active=()=>room?.status==='active';
     const zone=()=>getContext().save?.zone||'camp';
@@ -63,8 +68,8 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         return {zone:zone(),x:s.position.x,y:s.position.y,facing:s.facing,moving:!!c.moving,activity,profile:{headId,bodyId,appearance,school}};
     }
     function go(p){
-        if(!p||p.zone&&p.zone!==zone())return toast('你们在不同地图，先从世界地图过去吧。');
-        if(getContext().stage!=='world'||flags.hidden)return toast('先忙完手边的事吧。');
+        if(!p||p.zone&&p.zone!==zone())return toast(tr('你们在不同地图，先从世界地图过去吧。'));
+        if(getContext().stage!=='world'||flags.hidden)return toast(tr('先忙完手边的事吧。'));
         const place=roamPlaces.find(s=>s.zone===zone()&&dist(s,p)===0);
         const j=room?.game?.job;
         const center=j?.stage&&(place||dist(p,roamPlaces[j.id].b)===0||dist(p,roamPlaces[j.id].a)===0);
@@ -72,9 +77,9 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         walk({x:p.x+dx,y:p.y});
     }
     function reset(){
-        epoch++;ticket=room=scene=actor=null;pending=offline=false;
+        epoch++;ticket=room=scene=actor=knock=null;pending=offline=connecting=false;
         session(key,null);session(key+'.visit',null);session(key+'.walk',null);
-        view.clear();passUsed=walkId='';bookTime=recentFish=0;void loadDates();
+        view.clear();draft.clear();writing.clear();passUsed=walkId='';bookTime=recentFish=0;void loadDates();
     }
     function leave(){
         const token=ticket;
@@ -95,13 +100,13 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
     }
     function refresh(){
         const c=getContext(),g=room?.game;
-        if(!g){view.panel(room,offline);return;}
+        if(!g){view.panel(room,offline,knock);return;}
         const seat=room.seat,peer=offline?null:room.peer,zoneId=zone(),same=peer?.zone===zoneId;
         if(!same)actor=null;
         else{
             const position=actor&&dist(actor.position,peer)<500?actor.position:{x:peer.x,y:peer.y};
-            actor={id:'walk-friend',side:actor?.side,profile:{...peer.profile,name:names[1-seat],native:'en'},position,
-                facing:peer.facing,moving:peer.moving,roam:'同行 · '+(acts[peer.activity]||'探索')};
+            actor={id:'walk-friend',side:actor?.side,profile:{...peer.profile,name:tr(names[1-seat]),native:'en'},position,
+                facing:peer.facing,moving:peer.moving,roam:fill('同行 · {activity}',{activity:acts[peer.activity]||'探索'}).text};
         }
         const sites=g.sites.filter(s=>roamPlaces[s.id].zone===zoneId).map(s=>({
             ...roamPlaces[s.id],...s,...(s.id===g.job?.id?g.job:{}),
@@ -122,13 +127,16 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         const pod=g.whale,pointOfVisit=pod&&roamPlaces[pod.id];
         const whale=same&&pod&&pointOfVisit.zone===zoneId&&pod.near.every(Boolean)
             ?{...whaleCard(pod),x:pointOfVisit.x,y:pointOfVisit.y}:null;
-        scene={sites,promise,whale,peer:actor?.position,note:note?.zone===zoneId&&dist(c.save.position,note)<=280?note:null};
+        scene={sites,promise,whale,peer:actor?.position,note:note?.zone===zoneId&&dist(c.save.position,note)<=envelopeRange?note:null};
         const memo=g.memories.at(-1);
         if(memo&&!mementos.some(m=>m.walk===walkId&&m.n===memo.n&&m.id===memo.id)){
             mementos=[{...memo,walk:walkId,mine:seat===memo.host},...mementos].slice(0,18);
             try{localStorage.setItem(key+'.album',JSON.stringify(mementos));}catch{}
         }
-        view.draw({g,seat,sighting:whaleCard(c.save.wildlife?.wake?.last),today:room.today,walk:walkId,peer,sites,me:c.save.position,zone:zoneId,same,names,activity:acts[peer?.activity],
+        const wake=c.save.wildlife?.wake;
+        draft.reconcile({g,seat,offline});
+        writing.sync(g,seat,room.today);
+        view.draw({g,seat,...lanternChoices(c.save.wildlife),sighting:whaleCard(wake?.last,wake?.song,wake?.brook),today:room.today,walk:walkId,peer,sites,me:c.save.position,zone:zoneId,same,names,activity:acts[peer?.activity],
             fish:Date.now()<recentFish,harvesting:flags.harvesting,offline,album:mementos});
         view.panel(room,offline);
     }
@@ -144,30 +152,33 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         }catch{
             if(t!==epoch)return;
             offline=true;
-            if(type!=='sync')toast('连接中断，未确认送达。请检查朋友是否在同一服务。');
+            // A meeting card owns its retry message. A delayed global toast
+            // would remain on top of an already successful second attempt.
+            if(type!=='sync'&&(active()||getContext().panel!=='chat'))toast(tr('连接中断，未确认送达。请检查朋友是否在同一服务。'));
             refresh();next=performance.now()+1600;return;
         }
         owner();
         if(t!==epoch)return;
         offline=false;
+        if(type==='create'||type==='join'||reply.token)knock=null;
         if(type==='forget'||type==='arrive'&&!reply.token){
             if(['forgotten','expired'].includes(reply.reason)){
                 remember('',data.pass);await loadDates();
             }
             if(reply.reason!=='forgotten')view.problem(reply.error||'请稍后再试。');
-            else toast('已取消这次约定。');
+            else toast(tr('已取消这次约定。'));
             return;
         }
         if(reply.status==='closed'||reply.reason==='expired'){
             reset();
             if(getContext().panel==='chat')view.problem(reply.error||'同行结束');
-            else toast(reply.error||'同行结束');
+            else toast(tr(reply.error||'同行结束'));
             return;
         }
         if(!reply.token||!reply.status){
             refresh();
             if(!room&&getContext().panel==='chat')view.problem(reply.error||'请重新连接');
-            else toast(reply.error||'请重新连接');
+            else toast(tr(reply.error||'请重新连接'));
             return;
         }
         const was=active();
@@ -187,19 +198,34 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
             remember(reply.pass,future.yes?passUsed:'');
         }else if(previous&&!future)remember('',oldPass);
         if(!was&&active()&&getContext().panel==='chat'){close();flags.hidden=false;}
-        if(reply.status==='confirm'&&!reply.seat&&getContext().panel!=='chat'&&!view.confirming)toast('有朋友想同行，去私聊确认吧。');
         refresh();
-        if(reply.error){toast(reply.error);return;}
+        if(reply.error){toast(tr(reply.error));return;}
         return true;
     }
     function send(type,data){
         const t=epoch;
-        sequence=sequence.then(()=>exchange(t,type,data)).catch(e=>{console.error(e);toast('同行暂时不可用');});
+        sequence=sequence.then(()=>exchange(t,type,data)).catch(e=>{console.error(e);toast(tr('同行暂时不可用'));});
         return sequence;
     }
-    function connect(type,code){
+    async function connect(type,code){
         owner();
-        return send(type,{code,id:id()});
+        if(connecting||!key)return;
+        const opening=type==='create'||type==='join';
+        if(opening&&ticket||!opening&&(!ticket||room?.status!=='confirm'))return;
+        // A lost reply may already have reserved the other seat. Retry the
+        // same knock only for this visitor, operation and exact room code.
+        if(opening&&(knock?.type!==type||knock.code!==code))knock={type,code,id:id()};
+        return meeting(type,opening?{code,id:knock.id}:{code});
+    }
+    // Returning to a friend and creating a new invitation both change
+    // the active ticket. Never queue one behind the other on a slow link.
+    async function meeting(type,data){
+        const t=epoch;
+        connecting=true;view.connecting(true);
+        try{return await (type==='refresh'?loadDates():send(type,data));}
+        finally{
+            if(t===epoch){connecting=false;view.connecting(false);}
+        }
     }
     async function act(action){
         if(!room?.game)return false;
@@ -216,7 +242,7 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         mount(host){
             owner();view.mount(host);
             if(!ticket){passes=readPasses();view.dates(bookmarks,false);if(passes.length)void loadDates();}
-            view.panel(room,offline);
+            view.panel(room,offline,knock);
         },
         fish(size){if(active()&&size!=='miss')recentFish=Date.now()+60000;},
         tick(now,f){
@@ -247,7 +273,7 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         pick(p){
             if(!scene||flags.hidden)return false;
             if(scene.promise&&[46,-20].some(d=>dist(p,{x:scene.promise.x,y:scene.promise.y+d})<=42)){go(scene.promise);return true;}
-            if(scene.note&&dist(p,scene.note)<50){go(scene.note);return true;}
+            if(scene.note&&hitsEnvelope(scene,p)){go(scene.note);return true;}
             const closeTo=q=>dist(p,q)<45||dist(p,{x:q.x,y:q.y-26})<40;
             for(const s of scene.sites){
                 const at=giftMovement(s.way)||(['star','duck'].includes(s.kind)?'b':'center');

@@ -1,3 +1,4 @@
+import {createLantern} from './lantern_controller.js';
 import {createSkywhale} from './skywhale_controller.js';
 import {currents,dayOfArrival} from '../weather_relay_core.js';
 import {createWeatherTrails} from './weather_trails_controller.js';
@@ -18,6 +19,8 @@ export function createWildlifeController({getContext,nodes,walk,close,toast,open
         resetField(){trail=null;page=null;sync();}});
     const whale=createSkywhale({getContext,show,valid,write,walk,seek,close,
         resetField(){trail=null;page=null;weather.reset();sync();}});
+    const lantern=createLantern({getContext,show,valid,write,walk,seek,close,whale,
+        resetField(){trail=null;page=null;weather.reset();whale.reset(day);sync();}});
     function valid(){
         const c=getContext();
         return c.stage==='world'&&c.world?.zone===zone&&c.save?.zone===zone&&
@@ -37,15 +40,18 @@ export function createWildlifeController({getContext,nodes,walk,close,toast,open
         const c=getContext(),save=c.save;
         concealed=hidden||!save||!['camp','town'].includes(save.zone)||c.world?.zone!==save.zone||!!c.roam?.active;
         field.host.hidden=concealed;
-        if(concealed){weather.tick(c,true);whale.tick(c,true);return;}
+        if(concealed){weather.tick(c,true);whale.tick(c,true);lantern.hide();return;}
         if(!nodes.hud.contains(field.host))nodes.hud.prepend(field.host);
         if(owner!==c.roleStorage||day!==today()||zone!==save.zone){
             owner=c.roleStorage;zone=save.zone;day=today();trail=null;page=null;
-            weather.reset();whale.reset(day);
+            weather.reset();whale.reset(day);lantern.reset(day);
             sync();
         }else if(trail&&dist(save.position,habitats[trail.id])>410){
             trail=null;sync();
         }else if(snapshot!==save.wildlife)sync();
+        if(lantern.tick(c,trail,weather.idle()&&whale.idle())){
+            whale.tick(c,true);weather.tick(c,true);return;
+        }
         const whaleActive=whale.tick(c,false,trail,weather.idle());
         weather.tick(c,whaleActive,trail);
     }
@@ -55,11 +61,13 @@ export function createWildlifeController({getContext,nodes,walk,close,toast,open
         field.position(c.renderer,c.save.position,now,c.moving);
         weather.position(field.host,now);
         whale.position(field.host,c,now);
+        lantern.position(field.host,c,now);
     }
     function seek(id,side){
         if(!valid()||!habitats[id]||habitats[id].zone!==zone)return;
         const visit=wildVisit(getContext().save,id,day);
         if(side!=null&&trail?.id!==id)return;
+        if(side==null)whale.rememberRoad(id);
         const p=side==null?habitats[id]:visit.spots[side];
         trail=side==null?null:trail;
         page=null;
@@ -70,6 +78,7 @@ export function createWildlifeController({getContext,nodes,walk,close,toast,open
         const {id,side}=target,c=getContext();
         if(!valid()||target.day!==day||target.epoch!==c.roleEpoch||habitats[id]?.zone!==zone||
             dist(c.save.position,target)>86||habitats[id].required>fieldSkills(c.save).total)return;
+        if(target.lantern){lantern.arrive(target);return;}
         if(target.wake){whale.arrive(target);return;}
         if(target.weather){weather.arrive(id);return;}
         const visit=wildVisit(c.save,id,day);
@@ -105,7 +114,11 @@ export function createWildlifeController({getContext,nodes,walk,close,toast,open
         const c=getContext();
         if(c.panel!=='wildlife'||!page)return;
         if(!valid()){close();toast('天亮了，去草丛看看新脚印吧。');return;}
-        if(page.mode==='whale'||key==='remember'){whale.act(page,key,value);return;}
+        // The weather journal also sends "keepsake" for a specific archived discovery.
+        const savedView=page.mode==='album'&&key==='keepsake';
+        if(page.mode==='lantern'||key==='sounding'||key==='lantern'||savedView||
+            page.mode==='album'&&['awakening','trace','flutter','garden'].includes(key)){lantern.act(page,key,value);return;}
+        if(page.mode==='whale'||key==='remember'||key==='continueBoat'){whale.act(page,key,value);return;}
         if(page.mode==='weather'||key==='journal'){weather.act(page,key,value);return;}
         const {visit,pose}=page;
         if(key==='shoot')show({mode:'print',visit,pose:value});
@@ -118,6 +131,8 @@ export function createWildlifeController({getContext,nodes,walk,close,toast,open
             if(!result)return;
             const after=fieldSkills(c.save);
             const gains=[];
+            if(result.dew)gains.push('采到一滴花露！下次在这座岛闯风失手，它能保住第一袋花粉。');
+            if(result.sprout)gains.push('明天去'+habitats[result.sprout.id].name+'，'+(value==='food'?'新朋友会带星光去远方。':'幼崽把星光藏到了附近。')+'改心意也不会改星光的去处。');
             if(!before.friend&&after.friend)gains.push('照片里的小动物可以陪你散步了');
             if(before.colors<12&&after.colors===12)gains.push('收齐了！下次遇到险境，小动物能带你走另一条路。');
             if(!before.guide&&after.guide)gains.push('能看懂没拍过的花色留下的光点了');
@@ -140,6 +155,10 @@ export function createWildlifeController({getContext,nodes,walk,close,toast,open
         const c=getContext();
         if(!valid()||!page){close();return;}
         const current=page;
+        if(page.mode==='lantern'){
+            lantern.paint(nodes.overlay,page,(key,value)=>{if(page===current)act(key,value);});
+            return;
+        }
         if(page.mode==='whale'){
             whale.paint(nodes.overlay,page,(key,value)=>{if(page===current)act(key,value);});
             return;

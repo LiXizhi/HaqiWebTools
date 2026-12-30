@@ -52,6 +52,28 @@ function write(s,i,place,note){
     return play(play(s,i,'favorite',place),i,'note',note);
 }
 
+test('answering an island invitation follows only the active invitation, even across a delayed tap',()=>{
+    let s=agree(help(explore(newTide(504))),1);
+    for(const i of seats)s=play(write(s,i,i,i),i,'seal');
+    for(const i of seats)s=play(s,i,'open',-1);
+    const accept=intent(s,'go',5);
+    assert.equal(stepTide(s,1,accept),null);
+    s=play(s,0,'invite',5);
+    s=play(s,1,'say','yes');
+    assert.equal(s.stage,'book');
+    assert.equal(tideView(s,0).peer.next,null);
+    s=play(s,1,'invite',3);
+    s=play(s,0,'cancel');
+    assert.equal(stepTide(s,1,accept),null);
+    assert.equal(tideView(s,1).me.next,3);
+    s=play(s,0,'invite',2);
+    assert.equal(stepTide(s,1,accept),null);
+    assert.equal(stepTide(s,1,intent(s,'go',null)),null);
+    s=play(s,1,'go',2);
+    assert.equal(s.stage,'hunt');
+    assert.deepEqual([s.round,s.island,s.book.length],[2,2,1]);
+    assert.equal(stepTide(s,1,intent(s,'go',2)),null);
+});
 test('the same private finds and phrases allow different answers until the partner shares discoveries',()=>{
     const groups=new Map();
     for(let seed=1;seed<=2048;seed++){
@@ -110,6 +132,43 @@ test('matching the same stop three times cannot clear the hunt; both notebooks s
     }
 });
 
+test('the public suggestion is a snapshot seen from the opposite notebook, never a live selection',()=>{
+    for(const sender of seats){
+        const receiver=1-sender;
+        let s=explore(newTide(598+sender));
+        const proposal=()=>tideView(s,receiver).peer.proposal;
+        s=pick(s,sender,[0,2]);
+        s=pick(s,receiver,[1,1]);
+        const words=tideLines(tideView(s,sender)).suggest;
+        s=play(s,sender,'text',words.en);
+        s=play(s,sender,'say','argue');
+        assert.equal(proposal(),null);
+        s=play(s,sender,'say','suggest');
+        const sent=s;
+        assert.deepEqual(proposal(),{mine:2,theirs:0});
+        assert.equal(tideView(s,sender).peer.proposal,null);
+        s=pick(s,sender,[1,0]);
+        // Changing my mind, moving or sending more chat must not expose
+        // unspoken changes, even after the chat history evicts the line.
+        s=play(s,sender,'visit',2);
+        for(let n=0;n<25;n++)s=play(s,sender,'say','wait');
+        assert.deepEqual(proposal(),{mine:2,theirs:0});
+        assert.deepEqual([s.players[receiver].mine,s.players[receiver].theirs],[1,1]);
+        s=play(s,receiver,'say','suggest');
+        assert.deepEqual(tideView(s,sender).peer.proposal,{mine:1,theirs:1});
+        s=play(s,sender,'say','suggest');
+        assert.deepEqual(proposal(),{mine:0,theirs:1});
+        assert.deepEqual(tideView(sent,receiver).peer.proposal,{mine:2,theirs:0});
+        s=play(s,receiver,'lock',4);
+        s=play(s,sender,'lock',3);
+        assert.equal(s.miss,'cross');
+        for(const i of seats)assert.equal(tideView(s,i).peer.proposal,null);
+        s=play(pick(s,sender,[1,1]),sender,'say','suggest');
+        s=help(s);
+        for(const i of seats)assert.equal(tideView(s,i).peer.proposal,null);
+    }
+});
+
 test('suggesting a pair or giving a reason follows my selection even if I walked on',()=>{
     for(const i of seats){
         let s=explore(newTide(50));
@@ -154,6 +213,69 @@ test('a first report shares just the shore’s own feature; explaining adds the 
             assert.deepEqual(tideView(s,1-i).peer.shared,[row]);
         }
         assert.ok([...byReport.values()].some(v=>v.alternatives.size===3));
+    }
+});
+
+test('follow-ups stay with the requested landmarks until each one has been explained, on either shore',()=>{
+    for(const i of seats){
+        const other=1-i;
+        let s=newTide(91);
+        const mine=()=>tideView(s,i),theirs=()=>tideView(s,other);
+        for(const k of [1,0,2]){
+            assert.equal(stepTide(s,other,intent(s,'say','askAt'+k)),null);
+            s=play(play(s,i,'visit',k),i,'say','found');
+            s=play(s,other,'say','askAt'+k);
+            assert.equal(stepTide(s,other,intent(s,'say','askAt'+k)),null);
+        }
+        assert.deepEqual(mine().peer.questions,[1,0,2]);
+        assert.deepEqual(theirs().me.questions,[1,0,2]);
+        assert.equal(mine().peer.question,2);
+        assert.equal(theirs().me.theirs,null,'asking does not circle a card');
+        // Polling, moving, a typed answer and eviction from the transient chat
+        // history cannot acknowledge a structured follow-up on someone's behalf.
+        s=play(s,i,'visit',0);
+        const answer=tideLines(mine()).tellAt1;
+        s=play(s,i,'text',answer.en);
+        for(let n=0;n<25;n++)s=play(s,n%2,'say','thanks');
+        assert.equal(s.chat.length,24);
+        assert.deepEqual(mine().peer.questions,[1,0,2]);
+        for(const item of theirs().peer.shared)assert.equal(i?item.sound:item.sign,null);
+        const earlier=s;
+        s=play(s,i,'say','tellAt2');
+        assert.deepEqual(tideView(earlier,i).peer.questions,[1,0,2]);
+        assert.deepEqual(mine().peer.questions,[1,0]);
+        assert.equal(mine().peer.question,0);
+        assert.equal(mine().me.pos,0);
+        assert.deepEqual(theirs().me.questions,[1,0]);
+        s=play(s,i,'say','reason');
+        assert.deepEqual(mine().peer.questions,[1]);
+        s=play(s,i,'say','tellAt1');
+        assert.equal(s.chat.at(-1).en,answer.en);
+        assert.equal(mine().me.reported,1);
+        assert.deepEqual(mine().peer.questions,[]);
+        assert.equal(mine().peer.question,null);
+        assert.deepEqual(theirs().me.questions,[]);
+        assert.equal(tideLines(theirs()).askAt1,undefined);
+    }
+});
+
+test('simultaneous requests for the same place remain independent and do not follow a pair into the next task',()=>{
+    let s=newTide(3);
+    for(const i of seats)for(const k of places)s=play(play(s,i,'visit',k),i,'say','found');
+    for(const i of seats)s=play(s,i,'say','askAt2');
+    s=play(s,0,'say','tellAt2');
+    assert.deepEqual(tideView(s,0).peer.questions,[]);
+    assert.deepEqual(tideView(s,1).peer.questions,[2]);
+    const [x,y]=pair({...tideView(s,0),peer:{shared:tideView(s,1).me.found}});
+    s=play(pick(s,0,[x,y]),0,'lock',code([x,y]));
+    s=play(pick(s,1,[y,x]),1,'lock',code([y,x]));
+    assert.equal(s.stage,'plan');
+    for(const i of seats){
+        const g=tideView(s,i);
+        assert.deepEqual(g.me.questions,[]);
+        assert.deepEqual(g.peer.questions,[]);
+        assert.equal(g.peer.question,null);
+        assert.equal(tideLines(g).tellAt2,undefined);
     }
 });
 

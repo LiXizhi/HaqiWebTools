@@ -49,6 +49,15 @@ const traces=[
     ['star','sprout','I found five little points in a circle.','五个尖尖围成了一圈。'],
     ['firefly','boat','Something drifted slowly along the bank.','有东西慢慢沿着岸边漂去。'],
 ];
+// A typed copy of a sentence, a note or a letter is not a shared clue.
+// Match the pair emitted by the room only for the requested participant.
+export function sharedTrace(messages,seat){
+    for(let i=messages.length-1;i>=0;i--){
+        const m=messages[i];
+        if(m.from===seat&&m.zh&&traces.some(([, ,en,zh])=>m.en===en&&m.zh===zh))return m;
+    }
+    return null;
+}
 export function privateSign(route,seat){
     const pair=traces[route.signs[seat]];
     return {en:pair[2],zh:pair[3],options:pair.slice(0,2)};

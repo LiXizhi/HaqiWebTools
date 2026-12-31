@@ -79,8 +79,8 @@ function renderScenePlayers(body,state,cb){
     const players=state.scenePlayers||[];
     const tools=el('div','friend-chat-tools',el('span','muted',fill('本场景 · {count}',{count:players.length}).text),button('刷新',cb.refresh,'secondary'));
     tools.querySelectorAll('button').forEach(b=>b.disabled=!!state.busy);body.append(tools);
-    const search=el('input','social-compose');search.placeholder='搜索玩家';search.setAttribute('aria-label','搜索玩家');
-    const list=el('div','friend-chat-list');list.setAttribute('aria-label','场景中的玩家');
+    const search=el('input','social-compose');search.placeholder=tr('搜索玩家');search.setAttribute('aria-label',tr('搜索玩家'));
+    const list=el('div','friend-chat-list');list.setAttribute('aria-label',tr('场景中的玩家'));
     const empty=el('p','muted',players.length?'没有找到玩家':'当前场景还没有其他玩家。');
     const draw=()=>{
         const query=search.value.trim().toLocaleLowerCase();list.replaceChildren();
@@ -88,7 +88,9 @@ function renderScenePlayers(body,state,cb){
             const meta=fill('{level} 级',{level:p.level||1}).text;
             const row=el('div','friend-chat-row scene-player-row');
             const open=button('',()=>cb.profile?.(p),'friend-chat-row-main');open.disabled=!!state.busy||!cb.profile;
-            open.append(schoolIcon(p.school),el('span','friend-chat-row-copy',scenePlayerTitle(p),el('small','',meta)));
+            const details=el('small','scene-player-meta',meta);
+            if(p.kind==='companion')details.append(el('span','scene-player-ai','AI 伙伴'));
+            open.append(schoolIcon(p.school),el('span','friend-chat-row-copy',scenePlayerTitle(p),details));
             const teleport=button('传送',()=>cb.teleportPlayer?.(p),'secondary scene-player-teleport');
             teleport.disabled=!!state.busy||!p.position||!cb.teleportPlayer;
             teleport.setAttribute('aria-label',fill('传送到{name}身边',{name:p.name}).text);

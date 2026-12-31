@@ -3,6 +3,7 @@ import { campArrivalPet } from '../adventure_arrival_core.js';
 import {campGuidance} from '../camp_lantern_core.js';
 import {buildCampScene} from './presenters/hud_view_model.js';
 import {trailResources} from '../learning/star_trail.js';
+import {familySlot} from '../learning/trail_checkpoint.js';
 import { createHudRenderGuard } from '../hud_render_guard.js';
 import { recommendedLanguageQuest, languageSceneTarget } from '../language_quest_core.js';
 import { openingJourney, openingJourneyActive } from '../opening_journey_core.js';
@@ -73,6 +74,7 @@ export function createHudController({
         hudModel.trackerPreview=ctx.dialog?.trackerPreview;
         const camp = () => campGuidance(getContext().save, getContext().assets.content);
         if (!hudModel.localSecond && hudModel.cleanHud && ctx.save.zone === 'camp') {
+            hudModel.pausedTrailStars=familySlot(ctx.roleStore).read()?.step;
             hudModel.campScene = buildCampScene(ctx.save,ctx.assets);
             if (hudModel.campScene?.last) {
                 const id = hudModel.campScene.last.trail;

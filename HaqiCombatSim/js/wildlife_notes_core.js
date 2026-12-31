@@ -31,6 +31,26 @@ export function postcardNotes(visit){
     const {kind,company,id}=visit;
     const place=observations[id];
     const question=['下次来，你能先找到它吗？','Can you spot it before I do next time?'];
+    if(visit.light){
+        const note=visit.light.depth===1?['它追着我的贝壳跑过来了。','It followed the light from my shell!']:
+            ['深水里的光一直跟到了这里。','The glow followed me all the way here.'];
+        return [note,['你猜我在哪儿找到的？','Guess where I found it!'],place,
+            ['下回一起去潜水吧。','Want to dive with me next time?']];
+    }
+    if(visit.river){
+        const note={water:['我沿着倒流的水找到了你。','I followed the stream uphill and found you!'],
+            seed:['花儿一路开到了这里。','The flowers led me all the way here.'],
+            harbor:['小舟又在岸边等我。','The little boat waited for me.']}[visit.river.gift];
+        return [note,['你猜小舟从哪里来？','Where did this little boat come from?'],place,
+            ['下次带你走水路，好吗？','Want to take the river next time?']];
+    }
+    if(visit.song){
+        const melody=visit.song.phase==='chorus'?
+            ['昨天的三重唱，把小鲸也引来了。','Our trio brought a little whale here!']:
+            ['昨天的歌声，今天还在这里。','I can still hear yesterday’s song.'];
+        return [melody,['猜猜谁在给它伴唱？','Who’s singing along?'],place,
+            ['要来听听它们合唱吗？','Want to hear them sing together?']];
+    }
     const memory=company&&(company.kind===kind?
         ['上次搭的窝里，多了一个小家伙。','There’s a little one in the nest I made!']:
         ['我只留了一盘果子，却来了两个。','I left one plate of fruit. Two friends came!']);

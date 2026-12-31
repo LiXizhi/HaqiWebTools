@@ -59,3 +59,7 @@
 @media(max-width:379px){
  .wild-field .wild-choice span{padding-inline:2px;white-space:nowrap}
 }
+@media(max-height:680px) and (orientation:portrait){
+    #hud>.wild-field:not([hidden]):has(.wild-clue)~.location-label{visibility:hidden}
+}
+.wild-lens.song-lens .wild-status{position:static;display:block;width:fit-content;max-width:100%;margin:6px auto 2px;text-align:center}

@@ -95,8 +95,12 @@ export function createTrailPilot({
     restore();
     visitorId ??= uuid();
     return {
-        start(mode) {
-            active = {runId:uuid(), mode, played:false, finished:false};
+        start(mode, resumeId) {
+            // A bookmark can also be made before the first active choice.
+            // Keep the anonymous run id separate from the learning receipt.
+            const runId = mode==='family' && validId(resumeId) ? resumeId : uuid();
+            active = {runId, mode, played:false, finished:false};
+            return runId;
         },
         play() {
             if (active && !active.played) {

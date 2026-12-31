@@ -1,5 +1,6 @@
 // A walk belongs to a pair. Local story saves and inventories never enter this state.
 import {cleanLetter,dayOf,nextVisit,visitView,planView,noteVisits,promiseAction} from './roam_promise_core.js';
+import {noteReply} from './roam_note_core.js';
 import {giftMovement} from './roam_gift_core.js';
 import {createRng} from './rng_core.js';
 import {roamPlaces} from './roam_places_core.js';
@@ -21,15 +22,195 @@ export const lines={
     again:['Same time tomorrow?','明天老时间见？'],yes:['I’d love to!','好啊！'],
 };
 // A sighting is a temporary rendezvous, never a transfer of the host's save.
-export function whaleCard(last){
+const singers={
+    hare:['bunny','云耳兔'],turtle:['turtle','苔背龟'],fox:['fox','灯尾狐'],bird:['bird','星羽雀'],
+};
+const perches={flood:['waterwheel','水车'],gust:['windmill','风车'],glow:['lamp','萤灯']};
+function songCard(song,local){
+    if(!song||typeof song!=='object'||Array.isArray(song))return null;
+    const {kind,variant,sky}=song;
+    const phase=local&&['held','risk'].includes(song.phase)?'ready':song.phase;
+    if(typeof kind!=='string'||!Object.hasOwn(singers,kind)||typeof sky!=='string'||!Object.hasOwn(perches,sky)||
+        ![0,1,2].includes(variant)||!['ready','safe','duet','chorus','miss'].includes(phase))return null;
+    // Don't send the next stop, the local route or the player's journal.
+    return {kind,variant,sky,phase};
+}
+// Only the visible passenger, leaf colour and landscape need to travel.
+// Neither the unfinished boat nor a player's route is a room invitation.
+const brooks={
+    water:{name:'倒流瀑布',look:'the water flow up',q:['Why does it flow up?','水怎么往上流？'],a:['I turned the leaves!','我转了叶子，让水换了方向！']},
+    seed:{name:'云上花岛',look:'a floating garden',q:['How did it grow?','这朵花怎么长出来的？'],a:['I brought a seed!','我带来了一颗种子！']},
+    both:{name:'彩虹花瀑',look:'a rainbow',q:['How did you do it?','你是怎么做到的？'],a:['I found both seeds!','我在雾里找齐了两颗种子！']},
+    miss:{name:'一叶小舟',look:'a little leaf boat',q:['What happened?','发生了什么？'],a:['I lost my way!','雾太大，我迷路了！']},
+};
+export function brookScene(card){
+    return brooks[card.brook.reward];
+}
+function brookCard(b,bond){
+    if(!b||typeof b!=='object'||Array.isArray(b))return null;
+    const {kind,variant,sky,reward}=b;
+    if(typeof kind!=='string'||!Object.hasOwn(singers,kind)||typeof sky!=='string'||!Object.hasOwn(perches,sky)||
+        ![0,1,2].includes(variant)||typeof reward!=='string'||!Object.hasOwn(brooks,reward)||
+        bond!==(reward==='both'?3:2))return null;
+    return {kind,variant,sky,reward};
+}
+const lanterns={
+    water:[
+        {name:'月贝灯',look:'a moon pearl',q:['Is that the moon?','那是月亮吗？'],a:['A pearl in a shell!','是贝壳里的一颗珍珠！']},
+        {name:'星河水母',look:'a star jellyfish',q:['How deep did you go?','你潜了多深呀？'],a:['Past the first light!','我潜到了第一束光的下面！']},
+    ],
+    seed:[
+        {name:'睡莲秋千',look:'a lily swing',q:['Can you see it swing?','你看见它荡起来了吗？'],a:['Watch the little vine!','快看那根小藤蔓！']},
+        {name:'飞树花园',look:'a flying garden',q:['How does it fly?','它怎么飞起来的？'],a:['Look at those wings!','看它的翅膀！']},
+    ],
+};
+const rays={
+    hush:{q:['Is the star ray shy?','星帆鳐怕生吗？'],a:['I had to swim quietly!','我得悄悄地游，它才肯跟来！']},
+    call:{q:['Did the star ray hear you?','星帆鳐听到你了吗？'],a:['It came on the second call!','第二声响起时，它游来了！']},
+    foam:{q:['What drew the star ray in?','什么把星帆鳐引来了？'],a:['It followed the bubbles!','它跟着泡泡过来了！']},
+};
+const flights={
+    rain:{name:'星沙雨',look:'a shower of stars',q:['Why did the ray come back?','小鳐怎么又回来了？'],a:['I helped it find its family!','我帮它找到过家人！']},
+    moon:{name:'弯月舟',look:'a crescent moon boat',a:['I followed its reflection!','我一路追着它的倒影飞过来！']},
+    crown:{name:'天幕鲸',look:'a whale in the stars',q:['How did you find the whale?','你怎么找到这头鲸的？'],a:['I risked one more flight!','我冒险又飞了一程！']},
+};
+const starwakes={
+    rain:{name:'星枝鹿',look:'a deer with starry antlers',q:['Where did those stars come from?','这些星星是从哪儿来的？'],a:['I brought back a shower of stars!','我带回了一场星沙雨！']},
+    moon:{name:'月光岛',look:'a moonlit island',q:['How did you find this island?','你怎么找到这座岛的？'],a:['I followed my moon boat!','我跟着弯月舟来的！']},
+    herd:{name:'流星鹿群',look:'a herd of star deer',q:['How did you find the whole herd?','你怎么找到一整群鹿的？'],a:['I went after both lights!','我冒险追到了两束光！']},
+    lilies:{name:'浮莲群岛',look:'floating lily islands',q:['How did you find all these islands?','你怎么找到这么多岛的？'],a:['I kept going for the second light!','我又去追了第二束光！']},
+    pair:{name:'鹿背月岛',look:'an island on a deer’s back',q:['Why is the island moving?','小岛怎么在动？'],a:['Look! A deer is carrying it!','你看，鹿驮着它呢！']},
+};
+export function starwakeScene(v){
+    if(v.pair)return starwakes.pair;
+    if(!v.rare)return starwakes[v.sky];
+    return v.sky==='rain'?starwakes.herd:starwakes.lilies;
+}
+// Only send the scene the partner will see, never the route, future light or day.
+function starwakeCard(v){
+    if(!v||typeof v!=='object'||Array.isArray(v))return null;
+    const {id,sky,rare,pair,kind,tint}=v;
+    if(!Number.isInteger(id)||!roamPlaces[id]||!['rain','moon'].includes(sky)||
+        typeof rare!=='boolean'||typeof pair!=='boolean'||pair&&!rare||
+        typeof kind!=='string'||!Object.hasOwn(singers,kind)||typeof tint!=='string'||!Object.hasOwn(perches,tint))return null;
+    return {id,starwake:{sky,rare,pair,kind,tint}};
+}
+const gardenFlowers={
+    bell:['铃兰花园','铃兰花海','bell-shaped lilies','the lilies sway','铃兰摇晃'],
+    fan:['银杏花园','银杏花海','fan-shaped blooms','the fan flowers dance','银杏花跳舞'],
+    star:['星花园','繁星花海','star flowers','the star flowers glow','星花发光'],
+};
+export function fireflyScene(v){
+    const [garden,field,flowers,motion,zh]=gardenFlowers[v.bloom];
+    const [animal,who]=singers[v.kind];
+    const [wing,guest]=v.color==='gold'?['moth','灯蛾']:['butterfly','月蝶'];
+    return {
+        name:v.deep?field:garden,look:v.deep?'a sea of '+flowers:flowers,
+        q:v.deep?['Who’s riding the '+wing+'?','谁坐在'+guest+'背上？']:
+            ['Who followed the '+wing+'?','谁跟着'+guest+'来了？'],
+        a:v.deep?['The '+animal+' is flying over the '+flowers+'!',who+'坐着'+guest+'飞过了'+field+'！']:
+            ['The '+animal+' came to see '+motion+'!',who+'跟着'+guest+'来看'+zh+'啦！'],
+    };
+}
+// A friend sees the flowers and the animal, never the path that led here
+// or the next day's hint. Validate journal coordinates before omitting them.
+function gardenCard(v,local=false){
+    if(!v||typeof v!=='object'||Array.isArray(v))return null;
+    const {id,sky,color,kind,tint,deep,bloom}=v;
+    if(!Number.isInteger(id)||!roamPlaces[id]||!['rain','moon'].includes(sky)||
+        !['gold','blue'].includes(color)||typeof deep!=='boolean'||
+        typeof bloom!=='string'||!Object.hasOwn(gardenFlowers,bloom)||
+        typeof kind!=='string'||!Object.hasOwn(singers,kind)||typeof tint!=='string'||!Object.hasOwn(perches,tint))return null;
+    if(local&&(!Number.isInteger(v.day)||new Set([id,v.origin,v.lead]).size!==3||
+        ![v.origin,v.lead].every(p=>Number.isInteger(p)&&roamPlaces[p]?.zone===roamPlaces[id].zone)))return null;
+    return {id,firefly:{sky,color,kind,tint,deep,bloom}};
+}
+export function lanternScene(l){
+    const scene=lanterns[l.source][l.depth-1];
+    if(l.flight==='moon')return {...flights.moon,q:['Is that '+scene.look+'?', '那是'+scene.name+'吗？']};
+    if(l.flight)return flights[l.flight];
+    return l.sail?{...scene,...rays[l.sail],look:'a star ray and '+scene.look}:scene;
+}
+export function lanternName(l){
+    return (l.sail&&!l.flight?'星帆鳐和':'')+lanternScene(l).name;
+}
+// Only the appearance at the rendezvous travels. In particular, the
+// original shore, dive choices and the next invitation stay on this device.
+export function lanternCard(local){
+    if(!local||Array.isArray(local))return null;
+    const {id,kind,variant,sky,source,depth,sail,flight}=local;
+    if(!Number.isInteger(id)||!roamPlaces[id]||typeof kind!=='string'||!Object.hasOwn(singers,kind)||
+        typeof sky!=='string'||!Object.hasOwn(perches,sky)||![0,1,2].includes(variant)||
+        !['water','seed'].includes(source)||![1,2].includes(depth))return null;
+    if(Object.hasOwn(local,'sail')&&(typeof sail!=='string'||!Object.hasOwn(rays,sail)))return null;
+    const lantern={kind,variant,sky,source,depth};
+    if(Object.hasOwn(local,'sail'))lantern.sail=sail;
+    if(Object.hasOwn(local,'flight')){
+        if(!lantern.sail||typeof flight!=='string'||!Object.hasOwn(flights,flight))return null;
+        lantern.flight=flight;
+    }
+    return {id,lantern};
+}
+// Display the saved invitation once, even if the only differences are
+// private journal details (e.g. the destination of tomorrow's light).
+export function lanternChoices(book){
+    const lantern=lanternCard(book?.lantern),keepsake=lanternCard(book?.keepsake);
+    const same=keepsake&&lantern&&lantern.id===keepsake.id&&
+        Object.keys(lantern.lantern).length===Object.keys(keepsake.lantern).length&&
+        Object.keys(lantern.lantern).every(k=>lantern.lantern[k]===keepsake.lantern[k]);
+    const starwake=starwakeCard(book?.starwake?.view);
+    const firefly=gardenCard(book?.firefly?.view,true);
+    return {keepsake,lantern:same?null:lantern,...(starwake?{starwake}:{}),...(firefly?{firefly}:{})};
+}
+function invitation(card,place,saved){
+    if(card.lantern){
+        const name=lanternName(card.lantern),look=lanternScene(card.lantern).look;
+        return saved?['I saved this view for you! Come see '+look+' '+place.en+'.','我给你留了这处风景！来'+place.name+'看'+name+'吧。']:
+            ['Want to see '+look+' '+place.en+'?','一起去'+place.name+'看'+name+'吗？'];
+    }
+    if(card.firefly||card.starwake||card.brook){
+        const sight=card.firefly?fireflyScene(card.firefly):card.starwake?starwakeScene(card.starwake):brookScene(card);
+        return ['Want to see '+sight.look+' '+place.en+'?','一起去'+place.name+'看'+sight.name+'吗？'];
+    }
+    return card.song?['A whale is singing '+place.en+'! Want to come?','云鲸在'+place.name+'唱歌！一起去看看吗？']:
+        ['Want to see a sky whale '+place.en+'?','一起去'+place.name+'看云鲸吗？'];
+}
+export function whaleCard(last,localSong,localBrook){
+    if(last&&Object.hasOwn(last,'firefly')){
+        const v=last.firefly;
+        return v&&typeof v==='object'&&!Array.isArray(v)?gardenCard({...v,id:last.id}):null;
+    }
+    if(last&&Object.hasOwn(last,'starwake')){
+        const s=last.starwake;
+        return s&&typeof s==='object'&&!Array.isArray(s)?starwakeCard({...s,id:last.id}):null;
+    }
+    if(last&&Object.hasOwn(last,'lantern')){
+        const l=last.lantern;
+        return l&&typeof l==='object'&&!Array.isArray(l)?lanternCard({...l,id:last.id}):null;
+    }
     const {id,seed,sky,bond,style,fish}=last||{};
     if(!Number.isInteger(id)||!roamPlaces[id]||!Number.isInteger(seed)||seed<0||seed>0xffffffff||
         !['flood','gust','glow'].includes(sky)||![1,2,3].includes(bond))return null;
     if(style!==undefined&&!(bond===1?['lost','rest']:['calm','wild']).includes(style))return null;
     if(fish!==undefined&&(typeof fish!=='boolean'||fish&&bond===1))return null;
-    return {id,seed,sky,bond,...(style?{style}:{}),...(fish?{fish:true}:{})};
+    const source=localSong===undefined?last.song:localSong;
+    const song=songCard(source,localSong!==undefined);
+    if(source!==undefined&&!song)return null;
+    const crossing=localBrook===undefined?last.brook:localBrook;
+    const brook=brookCard(crossing,bond);
+    if(crossing!==undefined&&(!brook||song||fish||style!==(bond===3?'wild':'calm')))return null;
+    return {id,seed,sky,bond,...(style?{style}:{}),...(fish?{fish:true}:{}),...(song?{song}:{}),...(brook?{brook}:{})};
 }
 export function whaleWords(w,host){
+    if(w.firefly)return fireflyScene(w.firefly)[host?'a':'q'];
+    if(w.starwake)return starwakeScene(w.starwake)[host?'a':'q'];
+    if(w.lantern)return lanternScene(w.lantern)[host?'a':'q'];
+    if(w.brook)return brookScene(w)[host?'a':'q'];
+    if(w.song){
+        if(!host)return ['Who’s singing along?','谁在跟着云鲸唱歌呀？'];
+        const [kind,animal]=singers[w.song.kind], [where,land]=perches[w.song.sky];
+        return ['That '+kind+' by the '+where+'!',land+'旁边那只'+animal+'！'];
+    }
     if(!host)return ['How did you find it?','你是怎么发现它的？'];
     if(w.fish)return ['I followed a flying fish!','我跟着一条飞鱼过来的！'];
     return ({wild:['I chased a shower of stars!','我一路追着星雨！'],
@@ -75,7 +256,7 @@ function play(g,me,a,poses){
     if(!p||!other&&!['stop','takeback'].includes(a.type))return false;
     switch(a.type){
     case 'takeback':
-        if(!g.notes[me])return false;
+        if(!g.notes[me]||(a.n!=null&&a.n!==g.notes[me].n))return false;
         g.notes[me]=null;return true;
     case 'note':
     case 'text': {
@@ -83,20 +264,31 @@ function play(g,me,a,poses){
         if(!en)return false;
         if(a.type==='text')return say(g,me,[en]);
         if(g.notes[me]||!canHelp(p)||other.zone===p.zone&&dist(p,other)<155)return false;
-        g.notes[me]={zone:p.zone,x:p.x,y:p.y,text:en};
+        g.notes[me]={zone:p.zone,x:p.x,y:p.y,text:en,n:++g.serial};
         return true;
     }
-    case 'say':return Object.hasOwn(lines,a.key)&&say(g,me,lines[a.key]);
+    case 'say':{
+        const phrase=Object.hasOwn(lines,a.key)?lines[a.key]:noteReply(g.notes,me,a);
+        return phrase&&say(g,me,phrase);
+    }
     case 'recall':{
         const m=g.memories.find(m=>m.n===a.n);
         return m&&say(g,me,[wonders[m.kind][5],roamPlaces[m.id].name+' · '+wonders[m.kind][4]]);
     }
     case 'whale':{
         const card=whaleCard(a.card);
-        if(!card||Object.keys(a.card).some(k=>!['id','seed','sky','bond','style','fish'].includes(k))||job||g.whale||g.calls.some(Boolean)||!canHelp(p))return false;
+        if(!card||job||g.whale||g.calls.some(Boolean)||!canHelp(p))return false;
+        if(Object.keys(a.card).some(k=>!Object.hasOwn(card,k)))return false;
+        if(card.firefly&&Object.keys(a.card.firefly).some(k=>!Object.hasOwn(card.firefly,k)))return false;
+        if(card.starwake&&Object.keys(a.card.starwake).some(k=>!Object.hasOwn(card.starwake,k)))return false;
+        if(card.lantern&&Object.keys(a.card.lantern).some(k=>!Object.hasOwn(card.lantern,k)))return false;
+        if(card.song&&Object.keys(a.card.song).some(k=>!Object.hasOwn(card.song,k)))return false;
+        if(card.brook&&Object.keys(a.card.brook).some(k=>!Object.hasOwn(card.brook,k)))return false;
         const place=roamPlaces[card.id];
         if(place.zone!==p.zone)return false;
-        const n=say(g,me,['Want to see a sky whale '+place.en+'?','一起去'+place.name+'看云鲸吗？']);
+        // The sender chooses their wording. The room stores no bookmark.
+        if(Object.hasOwn(a,'saved')&&(a.saved!==true||!card.lantern))return false;
+        const n=say(g,me,invitation(card,place,a.saved));
         g.calls[me]={zone:place.zone,x:place.x,y:place.y,whale:card,n,at:g.now};
         return true;
     }
@@ -146,6 +338,15 @@ function play(g,me,a,poses){
     }
     return false;
 }
+// This is a hint, never an assignment. Someone who is already in place
+// stays there. The caller breaks a tie when both choose the same circle.
+export function suggestCircle(job,seat){
+    if(job.stage||!job.circles)return 0;
+    const mine=job.circles[seat],other=job.circles[1-seat];
+    if(mine&&(!other||other!==mine||seat===job.host))return mine;
+    if(other)return 3-other;
+    return seat===job.host?1:2;
+}
 function together(g,poses){
     const j=g.job;
     if(!j)return;
@@ -156,11 +357,13 @@ function together(g,poses){
     const pair=target?target==='center':['sprout','firefly'].includes(s.kind);
     const escort=target?!pair:['duck','star'].includes(s.kind);
     if(!j.stage){
-        j.taken=[place.a,place.b].map(p=>!!(near(0,p)||near(1,p)));
-        if(j.taken.every(Boolean)&&((near(0,place.a)&&near(1,place.b))||(near(1,place.a)&&near(0,place.b)))){
-            j.runner=near(0,target==='a'?place.b:place.a)?0:1;
-            if(pair||escort){j.stage=1;j.since=null;j.progress=0;}
-        }else{j.since=null;j.progress=0;return;}
+        // Seats, not the visually offset avatars, own these positions. All
+        // pairs of pads are farther apart than two interaction radii.
+        j.circles=[0,1].map(i=>near(i,place.a)?1:near(i,place.b)?2:0);
+        j.taken=[1,2].map(n=>j.circles.includes(n));
+        if(!j.taken.every(Boolean)){j.since=null;j.progress=0;return;}
+        j.runner=j.circles.indexOf(target==='a'?2:1);
+        if(pair||escort){j.stage=1;j.since=null;j.progress=0;delete j.circles;}
     }
     if(j.stage){
         j.taken=poses.map((_,i)=>!!near(i,pair?place:target==='a'?place.a:place.b));
@@ -204,7 +407,8 @@ export function stepRoam(game,seat,action,poses,now){
         const w=g.whale;
         if(now-w.at>180000){
             delete g.whale;
-            say(g,-1,['云鲸又启程了','可以重新邀请']);
+            say(g,-1,w.firefly?['The flowers closed.','花朵合上了，可以再邀请朋友来。']:
+                [w.starwake?'The starlight faded.':w.lantern||w.brook?'叶舟又启程了':'云鲸又启程了',w.starwake?'星光淡去了，可以再邀请朋友来。':'可以重新邀请']);
         }else{
             g.whale={...w,spoke:[...w.spoke],near:whaleVisitors(w.id,poses)};
         }
@@ -222,11 +426,14 @@ export function roamView(g,me){
         return {...mark,id:s.id,phase,kind:phase==='hidden'?null:s.kind,move:s.done==null?0:Math.max(0,Math.min(1,(g.now-s.done)/5000))};
     });
     const notes=g.notes.map(n=>n&&{zone:n.zone,x:n.x,y:n.y});
+    // A withdrawn letter can be replaced in the same spot. Bind the
+    // question, hint and withdrawal to one offering, not just a location.
+    const noteIds=g.notes.map(n=>n?.n||0);
     const reunion=visitView(g.reunion,me);
     if(reunion&&reunion.met[me]&&!reunion.route){
         const home=roamPlaces[reunion.id];
         reunion.paths=g.sites.filter(s=>roamPlaces[s.id].zone===home.zone&&!s.seen&&s.id!==reunion.id&&!g.reunion.seals.some(note=>note?.id===s.id))
             .sort((a,b)=>dist(home,roamPlaces[a.id])-dist(home,roamPlaces[b.id])).slice(0,4).map(s=>s.id);
     }
-    return {sites,notes,...(g.whale?{whale:g.whale}:{}),plan:planView(g.plan,me),reunion,job:g.job,calls:g.calls,memories:g.memories,messages:g.messages};
+    return {sites,notes,...(notes.some(Boolean)?{noteIds}:{}),...(g.whale?{whale:g.whale}:{}),plan:planView(g.plan,me),reunion,job:g.job,calls:g.calls,memories:g.memories,messages:g.messages};
 }

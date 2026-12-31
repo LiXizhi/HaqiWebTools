@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {giftWords,guestWords} from '../js/roam_gift_words_core.js';
-import {gifts,ways,guests} from '../js/roam_gift_core.js';
+import {gifts,ways,guests,privateSign} from '../js/roam_gift_core.js';
+import {readFile} from 'node:fs/promises';
+import {loadLocaleFiles,textFor} from '../js/locale.js';
 import {roamPlaces} from '../js/roam_places_core.js';
 import {wonders} from '../js/roam_core.js';
 
@@ -75,4 +77,31 @@ test('unknown choices produce no lines, and editing one card cannot affect anoth
     visitor[1]='';
     assert.deepEqual(giftWords('shell','listen'),original);
     assert.deepEqual(guestWords('duck'),guest);
+});
+
+test('all routes, guests and shared signs have local explanations and retain the original English prompt',async()=>{
+    const locales=['en','ja','ko'];
+    await loadLocaleFiles(locales,file=>readFile(new URL('../'+file,import.meta.url),'utf8'));
+    function translated(zh,english){
+        for(const lang of locales){
+            const s=textFor(zh,lang);
+            assert.ok(s&&s!==zh,lang+' missing '+zh);
+            if(english&&lang==='en')assert.equal(s,english,zh);
+        }
+    }
+    for(const gift of Object.keys(gifts))for(const way of Object.keys(ways)){
+        const story=giftWords(gift,way);
+        translated(story.clue);
+        translated(story.why);
+        for(const field of dialogue)translated(story[field][1],story[field][0]);
+    }
+    for(const guest of Object.keys(guests)){
+        const [en,zh]=guestWords(guest);
+        translated(zh,en);
+    }
+    for(let i=0;i<12;i++){
+        const {en,zh}=privateSign({signs:[i]},0);
+        translated(zh,en);
+    }
+    for(const key of ['换个约法','取消约定？','藏一封明天的信','给朋友的回应','赴约找信','问 TA','说出线索','去揭晓'])translated(key);
 });

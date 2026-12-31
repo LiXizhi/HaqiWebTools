@@ -37,7 +37,7 @@ export const stake=(trip,depth)=> (depth===1?2:5)+(trip.rare?2:0)+(trip.relay?.s
 // A complete field guide lets the local animal scout a second route. Its
 // shortcut trades potential mileage for a faster repair, never saved miles.
 export function guidedRoute(save,trip){
-    if(fieldSkills(save).colors!==12)return null;
+    if(!trip.light&&!trip.river&&!trip.song&&fieldSkills(save).colors!==12)return null;
     const bonus=trip.stage+(trailRank(save).level===4?2:1)<3;
     return {bonus,gain:stake(trip,2)-(bonus?1:0)};
 }
@@ -66,9 +66,9 @@ export function nextTrip(save,id,day,index,remodel){
     const type=old?.stage===3&&types.includes(remodel)?remodel:old?.type||(relay?types[seed%3]:sky[index%3]);
     const visit=wildVisit(save,id,day);
     const local=save.wildlife?.sites[id];
-    const guest=local&&local.day<day?visit:old||visit;
+    const guest=visit.light||visit.river||visit.song||(local&&local.day<day?visit:old||visit);
     return {type,day,id,index,seed,kind:guest.kind,variant:guest.variant,stage:old?.stage||0,rare:!!old,relay,
-        ...(old&&old.type!==type?{remodel:type}:{})};
+        ...(visit.light?{light:visit.light}:{}),...(visit.river?{river:visit.river}:{}),...(visit.song?{song:visit.song}:{}),...(old&&old.type!==type?{remodel:type}:{})};
 }
 export function forkInRoad(save,day,origin,index,skip=-1){
     const rank=fieldSkills(save),records=recordsOf(save),from=save.position;
@@ -82,7 +82,8 @@ export function forkInRoad(save,day,origin,index,skip=-1){
         const prefer=index%2===0?!!repeat:!repeat;
         const relay=dayOfArrival(streams,p.id,day);
         const pull=relay?(index%3===2?-1350:2300+Math.min(4,relay.hops)*350):0;
-        return {id:p.id,cost:d+(d<120?250:0)-(prefer?740:0)-pull};
+        const {song,river,light}=wildVisit(save,p.id,day);
+        return {id:p.id,cost:d-(light?3100:river||song?2400:0)+(d<120?250:0)-(prefer?740:0)-pull};
     }).sort((a,b)=>a.cost-b.cost);
     if(!possible.length)return null;
     const rng=createRng(hashSeed([save.seed,day,index,origin,skip].join('/')));

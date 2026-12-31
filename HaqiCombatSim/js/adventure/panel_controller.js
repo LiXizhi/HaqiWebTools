@@ -674,8 +674,10 @@ export function createPanelController(options) {
         openPanel,
         openTrail,
         closeTrail: () => {
-            starTrail?.dispose();
+            if (!starTrail) return;
+            starTrail.dispose();
             starTrail = null;
+            hud.paintHud();
         },
         closeAtlas: () => {
             atlasView?.dispose();

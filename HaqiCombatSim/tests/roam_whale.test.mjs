@@ -108,3 +108,37 @@ test('room sync keeps the whale out of pose reports, invitation retries and save
     assert.equal(send(a,'leave').game,null);
     assert.equal(send(b,'sync').game,null);
 });
+
+test('song invitations project the local singer and landmark without exposing tomorrow’s trail',()=>{
+    const song={kind:'hare',variant:0,sky:'glow',phase:'chorus'};
+    const local={...song,from:card.id,to:4,day:20019,guest:'turtle',color:2,native:true};
+    const art=whaleCard(card,local);
+    assert.deepEqual(art,{...card,song});
+    for(const phase of ['held','risk'])assert.deepEqual(whaleCard(card,{...local,phase}).song,{...song,phase:'ready'});
+    for(const x of [null,0,[],local,{...song,kind:'constructor'},{...song,kind:['hare']},{...song,variant:3},
+        {...song,sky:'sunny'},{...song,phase:'risk'},{...song,phase:'late'},{...song,extra:{}}]){
+        fixture().reject(0,{type:'whale',card:{...card,song:x}});
+    }
+    const w=fixture(),host=1,friend=0;
+    const n=w.act(host,{type:'whale',card:art}).calls[host].n;
+    art.song.kind='fox';
+    assert.deepEqual(w.act(friend,answer(n)).whale.song,song);
+    w.reject(friend,watch(n));
+    w.poses[0]=w.poses[1]=pose(card.id);
+    assert.deepEqual(whaleCard(w.tick(1).whale),{...card,song});
+    assert.match(w.act(friend,watch(n)).messages.at(-1).en,/singing/);
+    assert.equal(w.act(host,watch(n)).messages.at(-1).en,'That bunny by the lamp!');
+    assert.equal(w.act(friend,stop(n)).whale,undefined);
+    assert.deepEqual(w.tick(200000).memories,[]);
+});
+test('watching phrases describe the local habitat even where the whale came from different weather',()=>{
+    for(const [kind,animal] of Object.entries({hare:'bunny',bird:'bird',turtle:'turtle',fox:'fox'}))
+        for(const [sky,place] of Object.entries({flood:'waterwheel',glow:'lamp',gust:'windmill'}))
+            for(const phase of ['ready','safe','duet','chorus','miss']){
+                const local={kind,variant:1,sky,phase};
+                const w=whaleCard(card,local);
+                assert.deepEqual(w.song,local);
+                assert.deepEqual(whaleCard(w),w);
+                assert.equal(whaleWords(w,true)[0],'That '+animal+' by the '+place+'!');
+            }
+});

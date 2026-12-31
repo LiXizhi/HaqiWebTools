@@ -1,3 +1,19 @@
+## 2026-12-30　营地同行 · 手机双人 UI 与交互独立验证
+
+[双端实机 MP4](../.cache/rsi/independent-ui-20261230/final-report/highlight.mp4) · [按动作回看](../.cache/rsi/independent-ui-20261230/notes/review.html) · [设计与实机复盘](devlog/devlog_2026-12-30.md) · [原片索引](../.cache/rsi/independent-ui-20261230/notes/verified-pairs.md)
+
+两个隔离的 Chromium 触控访客从 Haqi.html 进入本机房间。测试分组粘贴会合码、拒绝再邀、连续点按、分圈、输入法组合、断线重试、藏信、跨游戏日赴约与交换线索。四种界面含中文、英文、日文、韩文。覆盖 320 × 480 和 480 × 320，另做横竖切换和减少动态。未用真实账号或线上房间，未测手机真机、原生输入法或 HelloTalk 宿主。
+
+- [成片和独立复核](../.cache/rsi/independent-ui-20261230/notes/independent.md) 通过。在本机浏览器打开离线回看页，加载全部 51 组任务的 102 个角色视角，逐项核对 [705 个对照点](../.cache/rsi/independent-ui-20261230/notes/view-confirmed.json) 的两段 WebM 均能定位。另从页面进入 MP4，验证 [开头、切换点和片尾](../.cache/rsi/independent-ui-20261230/notes/mp4-open.json)。
+- 同一初始抽签、同一目标，390 × 844 的橘子与 360 × 740 的薄荷跟随金色提示推动纸船。两人点击圈位 5 → 3 次。换成两台 320 × 480、先站另一个圈、互换求助方并开启减少动态，仍是 5 → 3 次。两边都成功放船、打开共同回忆。没有把脚本等待算作玩家反应时间。
+- 独立验收曾退回 320 宽的长消息遮挡，以及「我的信」误开来信。两项均已实机返工、复测并通过独立回看。两人互相留信后，聊天入口各省一次纠正页签的触摸。切换横屏、按 Esc 返回、对方收回旧信再转回竖屏，原草稿逐字保留，聊天没有误发。另测 12,960 个信封投影与直线接近组合。
+- [专项回归 201 项通过，0 跳过](../.cache/rsi/independent-ui-20261230/notes/walk-tests-04.log)，含手动启用的真实双访客浏览器用例和三语品牌检查。首次全量检查指出韩语路标里的专名有误，已改为 Haqi。[新增翻译逐对校验](../.cache/rsi/independent-ui-20261230/notes/translation-comparison.json) 和 [绑定检查](../.cache/rsi/independent-ui-20261230/notes/bindings-03.log) 通过。
+- 本轮影响共享场景提示。第一次战斗快测有一项营地续约用例在配对准备时超时，开工与修改版单独复跑各 18 项通过。独占复跑全部 3391 项通过。调整信封避让后再跑 `npm run test:battle`，[3391 项通过、0 跳过](../.cache/rsi/independent-ui-20261230/notes/battle-03.log)。
+- Windows Node 24.14.0 上 `npm test` 的 [目录入口无法载入](../.cache/rsi/independent-ui-20261230/notes/all-tests-01.log)，改以 `node --test --test-concurrency=2 "tests/*.test.mjs"` 覆盖全部 918 份测试文件。[最后一次全套](../.cache/rsi/independent-ui-20261230/notes/all-tests-04.log) 共 7252 项，7103 通过、141 跳过、8 失败。专项、战斗与全套范围重叠，不能相加。
+- 失败项用同一组 34 个用例核对，[开工副本](../.cache/rsi/independent-ui-20261230/notes/other-original-02.log) 与 [工作区](../.cache/rsi/independent-ui-20261230/notes/other-current-02.log) 均为 26 通过、8 失败。7 项汉字故事与时间轴用例在 Node 缺少 `Path2D`。另 1 项任务目录散列不符，`quest-catalog.json` 和 `pets.json` 的索引为 LF，工作区为 CRLF。只在隔离副本按仓库属性改成 LF，并提供本机的 2D Canvas 实现后，[30 通过、4 失败](../.cache/rsi/independent-ui-20261230/notes/other-portable-03.log)。剩下 4 项汉字几何、手势与时间轴断言在 [开工副本相同绘图环境](../.cache/rsi/independent-ui-20261230/notes/other-original-canvas.log) 也能复现。保留这些失败，未调整游戏以外的原始数据或断言。
+- 为避免打包时回写地图和 SDK 引用，构建在独立副本完成。SDK 下载一度断开，先沿用本轮前三次成功构建的一致版本。网络恢复后用项目原配置重新执行 [npm run build](../.cache/rsi/independent-ui-20261230/notes/built-direct.log) 通过，两个版本的 [328 个产物逐字节一致](../.cache/rsi/independent-ui-20261230/notes/direct-compare.json)。仍有大于 500 kB 的分块警告。[双端打包用例](../.cache/rsi/independent-ui-20261230/notes/packed-intent.log) 和 [CDN Worker 检查](../.cache/rsi/independent-ui-20261230/notes/retry-worker-01.log) 通过。未部署。
+- 360 × 740 新访客从快速出发到打开好友页，两版均请求 22 个本地 JS 和 2 个 CSS。逐文件以 gzip 等级 6 估算，[合计 1,859,270 → 1,875,007 字节](../.cache/rsi/independent-ui-20261230/notes/footprint-03.log)，增加 15.4 KiB，约 0.85%。这项只比较该路径请求的脚本与样式，不含语言数据、图片、音频和 CDN 实际压缩效果。
+
 ## 2026-12-23 营地互动、结伴钓鱼与火鸟岛协作合并验证
 
 合入 `ac6e7c4` 后，火鸟岛重逢经验和两项导师生命值配置改变了无关对局的 AI 决策种子，营地切磋出现 8 项失败。将三个仅用于奖励或开局配置的字段排除在决策标识之外，保留实际场上数值。原营地场景和手牌断言不变。另为强化面板的测试元素补齐 dataset 和 classList.toggle。

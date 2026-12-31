@@ -3615,9 +3615,9 @@ VIP专用仙豆礼盒||VIP Fairy Bean Gift Box
 关闭语言冒险||Close language adventure
 选择一门课程。基础交流后可进行剧情挑战。||Choose a lesson. Complete the guided practice to unlock a story challenge.
 自由交谈（无奖励）||Free conversation (no rewards)
-听示范||Listen to an example
-家长出题||Parent’s turn
-小朋友出题||Child’s turn
+听示范||Play example
+家长出题||Parent's clue
+小朋友出题||Child's clue
 请搭档闭眼，再选一件宝物||Ask them to close their eyes. Pick a treasure.
 念出这句，或放给搭档听||Say the clue or play it for your partner.
 重选宝物||Pick again
@@ -19467,3 +19467,979 @@ AI 切磋||AI duel
 手腕||The wrist
 换我||My turn
 一直在||Always there
+星愿寻宝||Star Trail
+星愿寻宝 · 去会合||Star Trail · Meet up
+继续双人寻宝||Resume together
+双角色冒险||Two heroes
+另开双人局||New game for two
+另开一局？||Start over?
+从「{route}」第一题开始，原来那局的 {count} 颗星会清零。||Start {route} from the first clue? This clears your {count} stars from the unfinished game.
+本页可以继续，刷新后无法接着找。||You can keep playing here. Reloading will lose this round.
+这一局已结束，请重新选一条路线。||That game is over. Pick a trail to play.
+返回地图||Back to map
+重新开始||Start over
+同屏双人 · 轮流说||Take turns
+和抱抱龙出发||With Cuddle Dragon
+在线语伴||Online buddy
+在线语伴 · 去会合||Meet a buddy
+星光快递||Star delivery
+潮汐邮局||Tide Post
+星光飞毯||Sky Ride
+萤火花园||Fireflies
+双人同时玩||Side by side
+每日拼词||Daily words
+切换本次寻宝语言||Change trail languages
+找到它，收集贴纸||Find it to earn a sticker
+收集{badge}||Find the {badge}
+贴纸 {count} / {total}||Stickers {count}/{total}
+魔法开学日||First Day
+魔法书包||Magic bag
+海边小餐馆||Beach Café
+海风餐桌||Seaside table
+星夜生日会||Starry Party
+星光礼盒||Starlight gift
+风吹翻了野餐篮！帮抱抱龙找回三样好吃的。||The wind tipped the basket! Find three treats for Cuddle Dragon.
+第一天上课，抱抱龙的书包会打喷嚏！快捡回学习用品。||It’s the first day of school and the bag sneezed! Pick up the school supplies.
+海边小店今天开张。一起为第一位客人准备午餐。||The beach café opens today. Let’s make lunch for our first guest.
+今晚有个秘密生日会。帮抱抱龙布置星空下的草地。||A surprise party tonight! Help decorate the grass under the stars.
+抱抱龙把最大的一份留给了你。||Cuddle Dragon saved the biggest treat for you.
+书包终于不打喷嚏了。里面还藏着一张新地图！||No more sneezes. A new map was hiding inside!
+客人吃得好开心，邀请你们晚上去看流星。||Your guest loved lunch. You’re invited to watch shooting stars!
+礼盒打开了，里面是你们一起点亮的星星。||The box holds the stars you lit together.
+正在打开星愿地图…||Opening the trail map…
+地图暂时打不开。||Couldn’t open the map.
+本机记录不可用，本次可以照常玩。||Saving is unavailable. You can still play.
+这次贴纸只保留到关闭页面。||These stickers last until you close the page.
+这次练习未能保存，仍可继续寻宝。||Practice wasn’t saved. You can keep playing.
+设备暂时无法朗读，可以看文字线索。||Audio is unavailable. Use the written hint.
+已点亮 {count} 颗星||Stars lit: {count}
+接力 {count} / 3||Relay {count}/3
+再找一次，点亮星光！||Find it again to light a star!
+再试试这个词||Try this word
+再找找看！||Keep looking!
+我的回信||My reply
+语伴回信||Buddy’s reply
+抱抱龙的心愿||Cuddle Dragon’s wish
+小朋友先说||Child goes first
+家长先说||Parent goes first
+下一局||Next round
+再玩一次||Play again
+下一站||Next trail
+下一站 · 换人先说||Next · Swap turns
+六星达成||Six stars!
+找齐三件||All three found!
+最佳连击 × {best}||Best × {best}
+施法 {n} 次||Spells {n}
+回信 {n} 封||Replies {n}
+{n} 连击||{n} in a row
+我熟悉的语言||I speak
+我想练习的语言||I'm learning
+交换语言||Swap
+确认选择||Apply
+只改变本次寻宝的线索和提示，角色设置保持不变。||Only the clues and hints change. Character settings stay the same.
+新局用所选语言，继续双人寻宝仍用 {pair}。||This applies to new games. Resume together in {pair}.
+我想说||My reply
+送出回信||Send reply
+拼好啦！听一遍，试着自己说出来。||Ready! Listen or try saying it.
+试试亮起来的那一块。||Try the highlighted piece.
+换一块试试，也可以先听示范。||Try another piece, or listen first.
+按顺序点词块，拼出你的回应。||Tap the words in order to reply.
+改玩「{route}」会替换搭档刚交给你的线索。||Starting {route} will replace the clue your partner just gave you.
+
+# js/views/adventure/view_tide_post.js · 潮汐邮局
+拿到朋友的六位房码了？||Have a six-digit code?
+用房码去潮汐邮局。在线语伴的会合码需要双方先登录 Keepwork。||Use a room code at Tide Post. For an Online Buddy code, both players must sign in to Keepwork.
+去潮汐邮局||Open Tide Post
+回到小船||Back to my boat
+两岸来信||Letters
+邮册 {n}||Cards {n}
+已连线 · 暂离||Online · Rest
+等同伴||Waiting
+重连中||Retrying
+重连||Retry
+暂离潮汐邮局||Pause Tide Post
+正在找回上次的船…||Looking for your boat…
+同伴的六位房码||6-digit room code
+六位房码||6-digit code
+加入||Join
+房码是六位数字，请和同伴核对。||Check all six digits with your friend.
+陪小鲸鱼找妈妈||Find the whale's mom
+和朋友各用一部手机，连到同一服务。两岸短句用中文和英语。||Two phones, one server. Share clues in English and Chinese.
+开一间双人邮局||Create a room for two
+只和认识的朋友分享房码。房主同意后出发。||Only share the code with a friend you know. The host must agree.
+回星愿地图||Back to Star Trail
+把这串房码告诉朋友||Give your friend this code
+让同伴也打开潮汐邮局，输入六位数字。等你确认后一起走。||Your friend enters these digits at Tide Post. Then you can say yes or no.
+同伴到了，要一起出海吗？||Sail together?
+已经敲门，等房主同意||Waiting for the host
+先和朋友核对房码　{code}||Check the code with your friend · {code}
+取消加入||Cancel request
+同伴||Pal
+还没收到消息。先开口问问吧！||No mail yet. Ask a question!
+点短句发给同伴，也可点「聊聊」打字。||Tap a line to send it, or type in Chat.
+听||Play
+听中文来信||Play in Chinese
+听英文来信||Play in English
+朗读这条消息||Read this message aloud
+聊聊||Chat
+我们的邮册||Our postcards
+和同伴聊聊||Chat with your friend
+结束这次同行？||End the trip?
+暂别或离开||Take a break or leave
+确认结束同行||End for both
+两个人都会下船||Both of you will leave
+结束后不能回来续玩。已拆开的明信片还在各自的本机邮册里。||You can't resume this trip. Opened cards stay on each phone.
+接着玩||Keep playing
+只在这部手机上歇一歇？||Pause on this phone?
+暂离后，在原标签页打开潮汐邮局就能接着玩。两边都离开 20 分钟后房间会关闭。||Reopen Tide Post in this tab to resume. The room closes after both are away for 20 minutes.
+暂离，回星愿地图||Pause and return to map
+结束后双方都会离开。收进邮册的明信片仍在本机，信件以外的对话不保存。||Ending the trip removes both players. Cards stay on this device. Chat is not saved.
+结束这次同行||End this trip
+等你们寄出第一封信||Waiting for your first card
+两人一起帮助岛上的伙伴，拆开明信片后就会收在这里。只保存在这台设备的当前角色下。||Help an island friend and open a card. It stays here for this character on this device.
+较新||Newer
+较早||Older
+本机邮册　·　{date}　·　保留最近 36 张||On this device · {date} · Last 36 cards
+给对方写一句||Write to your friend
+写一句话…||Write a message…
+仅发到本房间。不要发送真实姓名、联系方式或密码。||Only in this room. Keep your real name, contact details and passwords private.
+暂时打不开潮汐邮局，请稍后再试。||Tide Post is unavailable. Try again soon.
+同伴暂时离线，回来后可以接着玩。||Your friend is offline. You can continue when they return.
+这台设备暂时不能朗读，可以看译文。||Audio isn't available. You can still read the message.
+本机无法保存，记得在离开前看看明信片。||Can't save here. Read the card before leaving.
+已离开，打开过的明信片还在。||You left. Your opened cards are still here.
+浏览器不能暂存本次席位，请不要刷新。||This browser can't hold your seat. Keep this tab open and don't refresh.
+刚有新进展，请看一下再选。||Something changed. Check and pick again.
+连接暂时中断，请检查网络。||Connection lost. Check your network.
+这里尚未开启双人房间，请和同伴进入同一个联机服务。||Rooms aren't available here. Both players need the same game server.
+房间暂时无法连接。||Can't reach the room right now.
+冒险有了新进展，请再看一眼。||Check what changed on your trip.
+房间已过期，请重新相约。||The room expired. Invite your friend again.
+等待超时，请重新相约。||Time ran out. Try another invitation.
+请重新发起请求。||Please try that again.
+试得太快了，请稍后再试。||Too many tries. Wait a bit, then try again.
+房间暂时满了，请稍后再来。||All rooms are busy. Try again soon.
+这个房间暂时不能加入，请和同伴核对房间号。||Can't join. Check the code with your friend.
+房间已经关闭，请重新相约。||This room is closed. Invite your friend again.
+你已离开邀请。||You cancelled your request.
+有一方离开了，房间已关闭。||One of you left. The room is closed.
+同伴暂时离线，请等对方回来。||Your friend is offline. Wait for them to return.
+同伴这次没有接下邀请。||Your friend declined this time.
+无法识别这个请求。||Unknown request.
+这次传送的内容太多了。||Too much to send at once.
+请求格式有误。||The request format is invalid.
+请从游戏内打开房间。||Open the room in the game.
+同伴在岸边||Pal on shore
+同伴在{place}||Pal at {place}
+我 · {shore}||Me · {shore}
+同伴 · {shore}||Pal · {shore}
+朝阳岸||Dawn
+晚霞岸||Dusk
+先报景象||Share a sight
+先报声音||Share a sound
+声待问||Sound?
+景待问||Sight?
+回话 · {place}||Reply · {place}
+同伴在问，选一句回复||Pick a place to answer your friend
+上回一起{plan}。{again}||Last time · {plan}. {again}
+同伴说过「{line}」||Your pal said “{line}”
+同伴当时约你「{line}」||Your pal asked “{line}”
+我 {n} · 同伴 {m}||Me {n} · Pal {m}
+回地图找线索||Back to map
+两岸手记||Clue book
+再报一次发现||Tell again
+告诉同伴 · 声||Share sound
+告诉同伴 · 景||Share sight
+再说声和景||Both again
+补上另一条||Add the rest
+说出声和景||Share both
+点海图上的地名，找同一刻||Tap a place. Find a match.
+把发现告诉同伴。两边各有一处，声音和景象都相同。||Share what you find. One spot on each shore has the same sound and sight.
+已圈好，等同伴||Picked. Waiting…
+同伴提了两个地点，打开手记看看||Check your pal's pair in the book.
+同伴圈好了||Your pal chose.
+各选一张，合成一对||Pick one per shore.
+等同伴分享，也可继续找||Keep looking while you wait.
+可以先说一条，等同伴来问||Share one clue and let them ask.
+选一处，把发现发给同伴||Pick a spot and share a clue.
+回海图换地点||Back to shore
+对岸 · {place}||Pal · {place}
+同一刻 · 两岸手记||Match two clues
+同伴提过||Pal's idea
+两边各圈一张，声和景都要相同。选中问号可以追问。||Pick one per shore. Match both sound and sight. Pick a card with a ? to ask.
+我的发现||My clues
+同伴的发现||Pal's clues
+等对方分享||Waiting…
+回去分享||Go share
+已问{place}，等同伴回话。||Asked about {place}. Waiting…
+我圈了{pair}||My pair · {pair}
+已扣下，等对方选好。||Locked. Waiting for your pal.
+先让我改改||Change mine
+对方已选 · 一起揭晓||Pal ready · Reveal
+扣下我圈的||Lock my pair
+扣下这一对||Lock this pair
+两边各圈一张||Pick one per side
+我们圈的不是同一对。再说说各自选了哪儿？||We picked different pairs. Which places did you choose?
+声音一样，景象却不同。问问对方那时看到了什么。||Same sound, different sights. Ask what your pal saw.
+景象一样，声音却不同。问问对方还听到了什么。||Same sight, different sounds. Ask what your pal heard.
+两张都像线索，可声和景都不同。换一处比比看。||Both sound and sight differ. Try another spot.
+鲸尾港||Whale Tail Harbor
+小鲸鱼||Baby whale
+贝壳滩||Beach
+红帆船||Boat
+木码头||Pier
+大泡泡||Bubbles
+蓝丝带||Blue ribbon
+水柱||Spout
+低歌声||Low song
+大尾巴||Big tail
+白海鸥||White gulls
+吹泡泡||Blow bubbles
+唱给它听||Sing a song
+吹出第一个泡泡||Blow the first bubble
+把泡泡连成路||Make a bubble trail
+哼出第一句||Hum the first line
+接上下一句||Sing the next line
+萤灯林||Firefly Forest
+小猫头鹰||Baby owl
+蘑菇屋||Hut
+灯笼树||Tree
+石桥||Bridge
+小脚印||Tiny tracks
+皱信封||Bent envelope
+小呼声||Soft call
+红信箱||Red mailbox
+热面包||Warm bread
+圆窗||Round window
+提灯陪走||Carry a light
+请萤火虫||Call fireflies
+点亮小灯||Light the lantern
+把灯举高||Hold it high
+叫醒萤火虫||Wake the fireflies
+带它们排成行||Guide them into line
+云朵磨坊||Cloud Mill
+小羊||Lamb
+花田||Field
+小木屋||Cabin
+黄纸角||Yellow paper
+长尾巴||Long tail
+断线||Broken string
+斜草丛||Bent grass
+飘羽毛||Feather
+响风铃||Wind chime
+补朵小花||Flower patch
+折架飞机||Paper plane
+剪一朵纸花||Cut out a flower
+把花贴上去||Stick on the flower
+把纸对折||Fold in half
+折出两只机翼||Fold the wings
+珊瑚湾||Coral Bay
+小海龟||Sea turtle
+珊瑚礁||Reef
+珍珠贝||Shell
+沉船||Wreck
+粉珍珠||Pink pearl
+心形石||Heart stone
+花海草||Sea grass
+咚咚声||Drumbeat
+拍手鱼||Clapping fish
+大螺号||Big conch
+送条项链||Make a necklace
+敲贝壳鼓||Play shell drums
+穿好珍珠||String the pearls
+系紧小结||Tie a knot
+用大鼓回答||Answer on the big drum
+雪松站||Pine Station
+小企鹅||Penguin
+雪松||Pine
+车站||Station
+雪橇||Sled
+小车票||Ticket
+绿箱子||Green case
+汽笛声||Train whistle
+结冰窗||Icy window
+湿手套||Wet mittens
+小雪球||Snowball
+送条围巾||Give a scarf
+捧杯可可||Hot cocoa
+把围巾展开||Unfold the scarf
+给它围好||Wrap it up warm
+倒好热可可||Pour the cocoa
+把杯子捧过去||Bring the cup
+星雨塔||Starfall Tower
+小狐狸||Fox
+月亮门||Gate
+灯塔||Beacon
+望远镜||Scope
+金墨水||Gold ink
+星邮票||Star stamp
+两个名字||Two names
+月光路||Moon path
+倒飞星||Rising star
+信鸽||White dove
+放纸船||Float a boat
+折星星||Fold a star
+折起船头||Fold the bow
+把船放进水里||Set the boat afloat
+折出星星角||Fold the points
+托着星星起飞||Lift the star high
+扑通声||Splash
+口哨声||Whistle
+钟声||Bell
+彩虹||Rainbow
+小雨||Rain
+粉云||Pink cloud
+虫鸣||Crickets
+蛙叫声||Frog
+树叶声||Leaves
+小蝙蝠||Little bat
+嗡嗡声||Buzz
+鸟叫声||Birdsong
+喷嚏声||Sneeze
+蝴蝶||Butterfly
+一束光||Sunbeam
+咔嗒声||Click
+噗的一声||Soft pop
+笑声||Giggle
+蓝光||Blue glow
+小螃蟹||Tiny crab
+银色沙子||Silver sand
+脚步声||Footsteps
+狗叫声||Bark
+关门声||Door shuts
+大雪花||Snowflakes
+红霞||Red sky
+一团白汽||Steam
+笛声||Flute
+滴答声||Ticking
+紫云||Violet cloud
+绿光||Green glow
+一片雾||Mist
+浪把小鲸鱼和妈妈冲散了。帮它找到妈妈吧！||A wave swept them apart. Help the baby whale find Mom!
+小鲸鱼试着吹了一个，刚好套住鼻尖。||The whale blew a bubble. It fit right over its nose.
+丝带打了个结，像条小鱼。||The knot in the ribbon looks like a tiny fish.
+一只小螃蟹在水雾里洗了个澡。||A tiny crab took a shower in the spray.
+小鲸鱼跟着唱，最后一个音变成了嗝。||The whale sang along. The last note was a hiccup.
+一尾巴下去，三条小鱼跳出了水。||One flap of the tail sent three fish into the air.
+海鸥学小鲸鱼喷水，喷出两粒沙。||A gull tried to spout like the whale. Out came two grains of sand.
+小鲸鱼追着泡泡，撞进妈妈怀里。||The whale followed the bubbles right into Mom's arms.
+鲸鱼妈妈吹了两个大泡泡，一人一个。||Mom blew two big bubbles. One for each of you!
+海上传来第三个声音。妈妈游回来啦！||A third voice joined in. Mom swam back!
+小鲸鱼学会了你俩唱的那一段，正等你们接下去。||The whale learned your song. Can you sing the next line?
+小猫头鹰头一回送夜信，有点怕黑。陪它走一程吧！||It's the owl's first night delivery. Walk with it in the dark.
+脚印绕了一圈，又停在原来的地方。||The tracks lead in a circle, right back here.
+信封上有两个小爪印，正好盖在邮票上。||Two tiny paw prints cover the stamp.
+树洞也回了两声，它连忙说了声谢谢。||The tree answered twice. The owl quickly said thanks.
+信箱上画了一只张着嘴的小青蛙。||A frog with a wide open mouth is painted on the mailbox.
+窗台上放着一块猫头鹰形状的饼干。||There's an owl cookie on the windowsill.
+窗上的雾气里，有人画了两只翅膀。||Someone drew two wings on the misty window.
+灯下三团影子挤在一起。信送到啦！||Three shadows huddle under the light. The letter made it!
+小猫头鹰自己提着灯，来接你俩了。||The owl came to meet you, carrying its own lamp.
+萤火虫排成一条亮线。小猫头鹰飞完了最后一段！||The fireflies made a line of light. The owl flew the last stretch!
+萤火虫排成信封的样子。你俩有回信啦！||The fireflies formed an envelope. You have a reply!
+小羊的风筝被风撕破了。它还能飞吗？||The wind tore the lamb's kite. Can it fly again?
+纸角上还留着小羊画的半个太阳。||Half of the lamb's sun is still on the paper.
+尾巴上的蝴蝶结引来一只真蝴蝶。||The bow on the tail drew a real butterfly.
+线绕着一朵花，好像把花也拴住了。||The string is tied around a flower, too.
+有一根草挺得笔直。原来是只小虫。||One blade stands straight. It's a little bug!
+羽毛在半空翻了个跟头。||The feather did a flip in the air.
+小羊摇摇头，脖子上的铃也响了。||The lamb shook its head. Its bell rang too.
+风筝飞了起来。小羊说，花开到天上去啦！||The kite flew! The lamb saw a flower bloom in the sky.
+小羊又补了一朵花，两朵刚好像你俩。||The lamb added a second flower. They look like you two.
+小羊轻轻一扔，纸飞机穿过了云。||One gentle toss sent the plane through a cloud.
+纸飞机飞回来，机翼上多了两枚小蹄印。||The plane flew back with two hoofprints on its wings.
+今天是奶奶的生日。小海龟想给她一个惊喜！||It's Grandma's birthday. Help the turtle surprise her!
+小海龟把脸凑过去，珍珠也有了小鼻子。||The turtle leaned in. Now the pearl has a tiny nose too.
+石头背面刻着一大一小两只海龟。||On the back are two carved turtles, one big and one small.
+小海马把一朵花戴在了头顶。||A seahorse put a flower on its head.
+一只寄居蟹正敲自己的壳。||A hermit crab is drumming on its shell.
+最小的那条总是慢半拍。||The smallest fish is always a beat late.
+吹出的第一个泡泡比小海龟还大。||The first bubble was bigger than the turtle.
+奶奶把项链绕了两圈，让小海龟也钻进来。||Grandma made two loops so they could wear it together.
+奶奶的项链上又多了两颗珍珠。她说那是你们。||Grandma added two pearls. She says they're you!
+鼓一响，奶奶就拉着小海龟转起了圈。||The drums began. Grandma and the turtle spun around!
+两面贝壳鼓在等你俩。奶奶又想跳舞了！||Two shell drums are waiting. Grandma wants to dance again!
+小企鹅头一回自己坐火车。送它一件暖和的礼物吧！||It's the penguin's first solo train ride. Give it something warm!
+车票上有个小洞，刚好能看见一颗星。||You can see one star through the hole in the ticket.
+箱子没合拢，露出了一条玩具鱼尾巴。||A toy fish tail sticks out of the open case.
+小企鹅也跟着吹了一声口哨。||The penguin whistled along.
+冰面上有两个小翅膀擦出来的圆圈。||Two little wings rubbed circles in the ice.
+两只手套各装了一个雪球。||Each mitten has a snowball inside.
+雪球滚了一路，像是也要去旅行。||The snowball rolled along. Going on a trip too?
+车开了，长围巾还在窗边跟你俩挥手。||The train left. The long scarf waved from the window.
+小企鹅戴着老围巾回来，织了两条小的给你俩。||The penguin came back in its scarf. It knit two small ones for you!
+小企鹅捧着热可可，嘴边多了一圈小胡子。||The penguin has a little cocoa mustache now.
+你俩的杯子也装满了可可。谁先长出小胡子？||Your cups are full too. Who gets a mustache first?
+小狐狸要给星星寄信。哪条路能通到天上呢？||The fox has a letter for a star. How can it reach the sky?
+墨水滴在纸上，慢慢变成了一轮小月亮。||The drop of ink slowly turned into a tiny moon.
+邮票上，那颗星悄悄眨了一下眼。||The star on the stamp winked.
+第一个名字像你的，第二个呢？||The first name looks like yours. What about the other one?
+小狐狸用爪子试了试，月亮碎成了好几瓣。||The fox touched the water. The moon broke into pieces.
+原来是一只朝天飞的萤火虫。||It's a firefly flying up to the sky!
+白鸽的脚上绑着一个空信袋。||The dove has an empty mailbag on its foot.
+纸船漂到星星的倒影里。水面闪了两下。||The boat reached the star in the water. Two little flashes!
+两颗星搭着纸船回来了，信封上写着你俩的名字。||Two stars sailed back. Both your names are on the letter.
+纸星星飞过塔顶，天上多了一盏小灯。||The paper star flew over the tower. A little light came on in the sky.
+那盏小灯旁边多了一盏。两盏灯正挨着呢。||Another light appeared. The two shine side by side.
+同一刻！||A match!
+{home}的{mine}和{away}的{theirs}对上了。||{home} · {mine} matches {away} · {theirs}.
+我注意到||I noticed
+同伴注意到　{line}||Your pal noticed · {line}
+怎么帮{guest}？||Help {guest}
+想法不同，听听理由。||Different ideas. Ask why.
+商量好了，一起动手吧。||Agreed! Do your part.
+各提一个办法试试。||Each pick an idea.
+我和同伴||Both
+同伴已经完成了{job}。||Pal finished · {job}
+同伴来{job}。||Pal's turn · {job}
+我想改改||Change my mind
+我已{job}||Done · {job}
+告诉同伴你的理由，也可以换个办法。||Explain why or switch ideas.
+我选了{plan}，说说为什么？||You picked {plan}. Why?
+已封好，等对方投递||Sealed. Waiting for your pal.
+明信片还没打开。||Both cards are still closed.
+换一张||Edit card
+挑一刻，悄悄寄给对方||Pick a memory to send in secret
+再藏一个下次的约定？可跳过，再点取消。||Add a plan for next time? Skip or tap again to remove.
+对方已寄出 · 我也寄出||Send mine too
+封好明信片||Seal my card
+先选一个回忆||Pick a memory
+再选一句留言||Add a message
+约定可以不填||Plans are optional
+已藏好下次的约定||Invitation tucked in
+对方最想记住哪儿？||Which spot did your pal pick?
+猜猜同伴选了哪个地方，猜错也能拆。||Guess a place. You can open it either way.
+直接拆信||Open without guessing
+对方寄来的回忆||Your friend's memory
+你猜中了！||You guessed it!
+原来是{place}！||It was {place}!
+同伴想约你||Your pal asks
+同伴约你去{island}。||Pal's choice · {island}.
+下一站换岸。选同一座岛才出发。||Pick the same island to sail and switch shores.
+我提议去{island}。||My choice · {island}.
+收回提议||Take it back
+已经收进邮册，等对方也拆开吧。||Saved in Cards. Wait for your friend to open theirs.
+{who}记住了{place}的{memory}||{who} · {place} · {memory}
+当时说过「{line}」||Shared then · {line}
+想这样帮，因为「{line}」||The reason · {line}
+第 {round} 航　·　{island}　/　{plan}||Trip {round} · {island} / {plan}
+那天，我找到{mine}，你找到了{theirs}。||I found {mine}. You found {theirs}.
+小鲸鱼一直在哼歌。||The little whale keeps humming.
+它追着小浪花游。||It chases the little waves.
+它游几下就要歇一歇。||It stops to rest a lot.
+下回一起唱给鲸鱼听好吗？||Can we sing to the whales next time?
+想和我一起数泡泡吗？||Want to count bubbles with me?
+它喜欢追泡泡。||It loves chasing bubbles.
+妈妈也许会跟着唱。||Maybe its mom will sing along.
+小猫头鹰抓着我的袖子。||The owl is holding my sleeve.
+它一次次张开翅膀。||It keeps spreading its wings.
+它总回头看我们在不在。||It keeps looking back for us.
+下次陪小猫头鹰走回家好吗？||Can we walk the owl home next time?
+咱们去找萤火虫好吗？||Shall we look for fireflies?
+它可以挨着我们走。||It can stay close to us.
+它飞多高，萤火虫就能飞多高。||They can fly as high as the owl.
+小羊把每片碎纸都留着。||The lamb saved every scrap of paper.
+它想自己试一次。||It wants to try on its own.
+它在纸上又画了个太阳。||It drew another sun on the paper.
+咱们来场纸飞机比赛好吗？||Want to race paper planes?
+下回一起去放风筝好吗？||Can we fly a kite together next time?
+小羊还想放原来的风筝。||The lamb misses its old kite.
+小羊自己就能把它扔出去。||The lamb can throw it without help.
+奶奶还留着第一份生日礼物。||Grandma kept her first birthday gift.
+奶奶教了小海龟一支舞。||Grandma taught the turtle a dance.
+小海龟想和奶奶拍张照。||The turtle wants a photo with Grandma.
+下次一起和奶奶跳舞吗？||Shall we dance with Grandma next time?
+想和我一起找粉珍珠吗？||Want to look for pink pearls with me?
+她每天都能戴着它。||She can wear it every day.
+我想看他们一起跳舞。||I want to see them dance together.
+小企鹅不停地搓着翅膀。||The penguin keeps rubbing its wings.
+这一趟车要坐一整天。||The train ride takes all day.
+它已经有点想家了。||It's already a little homesick.
+下次一起坐火车去看雪吗？||Want to take the train to see snow?
+咱们给小企鹅堆个雪人好吗？||Can we build the penguin a snowman?
+它能一路暖和到下车。||It'll stay warm the whole way.
+它可以捧着杯子暖暖翅膀。||The cup will warm its wings.
+小狐狸喜欢放树叶顺水漂。||The fox likes to float leaves.
+它在信上画了一双翅膀。||It drew wings on the letter.
+它想看着信走完全程。||It wants to watch the whole trip.
+下次咱们也给星星写信好吗？||Can we write to the stars next time?
+想一起数数水里的星星吗？||Want to count stars in the water?
+水里也有星星呀。||There are stars in the water too.
+天上的星星会认出它。||The other stars will recognize it.
+去过{place}||Visited {place}
+挑下一站||Pick an island
+应邀同行||Sail together
+等同伴选岛，也能改选。||Waiting for your pal. You can still switch.
+重试发送||Retry
+断线了，草稿还在。连上后再试。||Offline. Keep your draft and retry when connected.
+还不确定是否送达。重试原文可避免发两遍。||Delivery not confirmed. Retry the same message to avoid a duplicate.
+刚才的话已发到房间。||Your message reached the room.
+
+# js/views/adventure/view_roam.js
+找朋友||Friends
+找朋友与私聊||Meet friends and chat
+两台设备，一起散步||Walk together on two devices
+邀请朋友||Invite
+六位码||6 digits
+朋友的六位会合码||Friend’s six-digit walk code
+只约认识的朋友。双方同意后共享位置和动态。||Invite people you know. Share location and activity only after both agree.
+请核对会合码，需六位数字。||Check the code. It needs six digits.
+朋友来敲门了||Someone wants to join
+确认是朋友再同行。双方将共享位置和动态。||Check it’s your friend. You’ll share location and activity.
+婉拒并换码||Decline and change code
+一起散步||Walk together
+已敲门，等朋友同意||Waiting for your friend
+同意后，你是薄荷，朋友是橘子。||Once accepted, you’re Mint and your friend is Orange.
+撤回请求||Withdraw request
+请朋友在「找朋友」里输入||Ask your friend to enter this in Friends
+散步会合码||Walk code
+会合码||Code
+你是橘子。等薄荷敲门后，由你确认。||You’re Orange. When Mint asks to join, you decide.
+和{name}同行中||Walking with {name}
+结束同行||End walk
+橘子||Orange
+薄荷||Mint
+网络中断，请稍后重试。||Offline. Please try again later.
+有朋友来敲门，去「找朋友」确认吧。||A friend is waiting. Open Friends to respond.
+一位同伴已离开。||Your friend left.
+同伴暂时不方便一起玩。||Your friend can’t join right now.
+暂时不能加入，请向朋友核对会合码。||Can’t join. Check the code with your friend.
+邀请已经变化，请重新确认。||The invite changed. Check again.
+会合已结束，请重新邀请同伴。||This walk ended. Invite your friend again.
+暂时无法连接同伴。||Can’t reach your friend right now.
+朋友暂时离线，回来后再确认。||Your friend is offline. Confirm when they return.
+还没收到回音，点「加入」用原码重试。||No reply yet. Tap Join to retry the same code.
+明天再打开「找朋友」||Open Friends tomorrow
+按北京时间约一个时段，全天都能来。双方同意后，用原设备和角色从「找朋友」赴约。||Choose a time in Beijing time. You can meet all day. Once you both agree, open Friends on the same device and character to return.
+明天打开「找朋友」，点「赴约」就能再见。||Tomorrow, open Friends and tap Meet up.
+已约好明天见，从「找朋友」赴约。普通聊天随告别结束。||See you tomorrow through Friends. Chat ends when you say goodbye.
+赴约||Meet up
+一起站稳三秒||Hold together for three seconds
+说||Say
+已说||Sent
+站稳 3 秒，不用再点||Stay put for 3s. No taps needed.
+回到{zone} · {where}||Return to {zone} · {where}
+我留在 {here}，{friend}去 {there}||I stay on {here}. {friend} takes {there}.
+{friend}留在 {here}，我去 {there}||{friend} stays on {here}. I take {there}.
+我已到，等{friend}站到 {there}||Waiting for {friend} on {there}
+一人一边||One on each side
+都在||Both at
+我在||Me at
+{friend}在||{friend} at
+有人在||Taken
+我去||Take
+走到||Go to
+也可以走到 {n}||You can still go to {n}
+等{friend}来会合||Wait for {friend}
+跟着回信会合||Follow the reply to meet up
+带它去双心圈||Lead it to the two hearts
+去双心圈接应||Wait at the two hearts
+把两份心意带到中间||Meet in the middle
+循声到 ❶||Follow the sound to ❶
+顺风到 ❷||Follow the wind to ❷
+到中间点灯||Light it in the middle
+去双心圈||To the hearts
+回到中间||Go to center
+我已到||I’m here
+先散开||Split up
+我去另一边。||I’ll take the other side.
+你先走，我守在这儿。||You go first. I’ll stay here.
+挂住的风筝||Tangled kite
+搁浅的纸船||Stuck paper boat
+迷路的小鸭||Lost duckling
+落单的小星星||Lost star
+忽明忽暗的萤火||Flickering lights
+低着头的小芽||Wilting sprout
+两边拉紧风筝线||Pull both strings
+两边一起拉船绳||Pull from both sides
+一边护送，一边接应||One leads, one waits
+各接一束光，再碰头||Catch a light each, then meet
+各捧一滴水，再碰头||Take a drop each, then meet
+另一张地图||Another map
+找 TA||Find
+路标||Paths
+{n} 步||{n} steps
+离线||Offline
+在身边||Beside you
+在路上||Walking
+在钓鱼||Fishing
+在采集||Gathering
+在战斗||In battle
+在交谈||Talking
+在看地图||Reading map
+暂时离开||Away
+在附近||Nearby
+同行 · {activity}||Together · {activity}
+朋友在等||Invited
+一起帮忙||Together
+有回忆||Memory
+已发现||Found
+在这里||Here
+想去哪里散步？||Where to?
+也可点地面走近微光。||Tap a glow on the ground, too.
+收起同行面板||Close walk panel
+魔法营地和哈奇小镇有更多小路。||More paths await in Magic Camp and Haqi Town.
+继续逛||Keep walking
+撤回||Withdraw
+网络中断，正在重连||Connection lost. Reconnecting…
+等朋友回来，先自己逛逛||Explore while your friend is away
+想一起钓鱼||Wants to fish together
+邀请你过去看看||Come take a look
+On my way! 我来||On my way!
+先回{zone}||Go to {zone}
+晚点吧||Maybe later
+等 TA 回应||Waiting for a reply
+已留路标 · 你可以继续逛||Pin placed · Keep exploring
+回去||Go back
+叫 TA 来钓鱼||Invite to fish
+一起采集||Gather together
+邀 TA 来这里||Invite here
+约明天||Tomorrow
+分头走走，找找微光||Split up and look for glimmers
+我这就来！||On my way!
+有个新发现||A new find
+谢谢你赶来！||Thanks for coming!
+等会儿再试吧。||Let’s try again later.
+我还想自己逛逛，等一会儿吧。||Maybe later. I’m exploring!
+来我这里看看！||Come see this!
+一起在这儿钓鱼吗？||Want to fish here with me?
+来这里一起采集吗？||I’m gathering supplies. Want to join me?
+西帐篷旁||West Tent
+青龙身旁||Azure Dragon
+观星台前||Observatory
+训练林弯道||Forest Bend
+北路石堆||North Rocks
+学院石径||Academy Path
+西路花丛||West Flowers
+西南海湾||Southwest Bay
+南路岔口||South Fork
+南门小径||South Gate
+码头东岸||East of Pier
+霸王虎路口||Tiger Crossing
+小镇广场南侧||South of Plaza
+东海岸||East Shore
+金色山谷东口||Golden Valley East
+雪山小径||Snowy Trail
+风筝越过树梢||The kite cleared the trees!
+小船顺着风出发了||The boat set sail!
+小鸭跟着你们回了家||The duckling made it home!
+星星飞回了夜空||The star is back in the sky!
+两点微光变成一群萤火||A swarm of fireflies!
+你们一起浇开了花||You made it bloom!
+共同回忆||Memories
+有约||Date
+同行消息||Walk chat
+写给同行朋友||Message your walking partner
+和{name}说句话||Chat with {name}
+想说什么？中英文都可以||Write a message
+朋友暂时离线。可以先写，回来后再发送。||Your friend is away. Keep writing and send when they return.
+一起走过的地方||Our memories
+返回上一步||Go back
+朋友还没答应，告别后这次提议不会保留。||Your friend hasn’t agreed yet. Leaving will cancel this invitation.
+两人都能继续逛，普通聊天随告别结束。||You can both keep exploring. This chat ends when you say goodbye.
+看看明天的信||Tomorrow’s letter
+离开前，约好明天||Meet tomorrow?
+再逛一会||Keep walking
+告别||Goodbye
+先分开一小段路，悄悄留给朋友。||Move a few steps apart to hide a note.
+写一句话，朋友走到这里才会收到。||Write a note for your friend to find here.
+已藏好，朋友能看到信的方向。||Hidden! Your friend can see the direction.
+藏信||Hide note
+收回信||Take back
+正在发送…||Sending…
+明天的信||Letter
+明天见||See you tomorrow
+那天的约定||Past plan
+昨天的约定||Yesterday’s plan
+你先发现了它||You found it first
+是朋友喊你过去的||Your friend called you over
+再去看看||Visit again
+一起帮过的小伙伴会留在这里。||Friends you help together will appear here.
+足迹只保存在本机。普通聊天随同行结束。||Memories stay on this device. Chat ends with the walk.
+明天再来这里||Come back tomorrow
+你发现了什么？||What did you find?
+为什么想去那里？||Why that spot?
+等等我！||Wait for me!
+准备好了吗？走吧！||Ready? Let’s move!
+分头逛一会吧。||Let’s split up for a bit.
+想去钓鱼吗？||Want to go fishing?
+要帮忙吗？||Do you need a hand?
+明天老时间见？||Same time tomorrow?
+好啊！||I’d love to!
+✉ 路边的悄悄话||✉ Hidden note
+已拆开||Opened
+连接中断，未确认送达。请检查朋友是否在同一服务。||Connection lost. Delivery unconfirmed.
+明天见 · 给 TA 藏封信||See you tomorrow · Leave a letter
+等待朋友回应 · 查看||Awaiting a reply · View
+明天的邀请 · 查看||Tomorrow’s invitation · View
+已约好 · 信已藏好||Booked · Letter hidden
+朋友想约你明天见||Meet again tomorrow?
+看看约定||View plan
+去{place}看{sight}||See {sight} at {place}
+查看求助||Help request
+查看邀请||View invite
+朋友的邀请||A friend’s invite
+这次邀请已结束。||This invitation is no longer open.
+朋友敲门||Knock!
+还没收到回音，再点「邀请朋友」重试。||No reply yet. Tap Invite again.
+朋友藏了封信||A hidden note
+看见信封了||Envelope in sight
+查看我的信||My hidden note
+路边的信||Trail notes
+收回这封信？||Take back this note?
+收回后，朋友就找不到这封信了。||Your friend won’t be able to find this note anymore.
+继续留着||Leave it there
+我的信||My note
+等{name}来找信||Waiting for {name} to find it
+{name}给你留了信||A note from {name}
+这封信已收回或拆开。||This note was taken back or opened.
+走近拆信||Walk up and read
+跟着箭头走一段||Follow the arrow
+能给个提示吗？||Can I have a hint?
+藏信提示||Hint
+跟着箭头找我的信。||Follow the arrow to my note.
+约定地点||Meeting place
+打开地图||Open map
+约定暂时无法读取 · 重试||Couldn’t load plans. Retry
+朋友来过了||Your friend stopped by
+先到也能去看看||You can go first
+你的信已封好||Your letter is sealed
+取消约定||Cancel plans
+取消并删信||Cancel and delete letters
+赴约后才共享位置。保留到约定日后的第二天。||You share your location only after joining. Plans expire two days after the meeting date.
+约在哪里||Where
+约在什么时候||When
+提议换个约法||Suggest a change
+邀请明天再见||Invite for tomorrow
+还记得一起帮过的{friend}吗？||Remember helping the {friend} together?
+等朋友回应||Waiting for a reply
+先撤回||Withdraw
+I’ll be there! 约好了||I’ll be there!
+换个时间||Change time
+同意后，双方都能为明天留一封信。||Once you agree, each of you can leave a letter for tomorrow.
+朋友也留了一封信。||Your friend left a letter too.
+看看我的信||My letter
+给明天的 TA 留信||Leave a letter
+只在原浏览器和角色可找回。清除网站数据后无法恢复。||Use this browser and character to return. Clearing site data erases access.
+把信藏在哪里||Hide the letter at
+哪一刻让你想起了 TA？||What made you think of your friend?
+点一句作开头，或自己写。明天走到这里，朋友才能读到。||Tap the starter or write your own. Your friend can read it here tomorrow.
+封好，明天拆||Seal for tomorrow
+先写一句想留给朋友的话吧。||Write a line for your friend first.
+信已藏在{place}，明天才能拆开。||Your letter is at {place}. It opens tomorrow.
+信与回应保存在本机服务，取消或到期删除。请勿填写私人信息。||The local server keeps letters and replies until cancellation or expiry. Don’t include personal details.
+朋友已来过||Your friend was here
+你可以先探索||Explore while you wait
+那天||That day
+昨天||Yesterday
+亲手拆开||Open letter
+去找信||Find the letter
+去赴约||Go there
+我的回应||My reply
+给 TA 留个回应||Leave a reply
+你们来到了约好的地方。发现什么有趣的事，就招呼对方吧。||You’re at the meeting spot. If you find something fun, invite your friend!
+去探索||Explore
+再约一次||Meet again
+我的想法||My idea
+{name}的想法||{name}’s idea
+再想想||Maybe later
+等朋友一起决定||Waiting to decide together
+一起走这条路||Take this path together
+等见面再一起决定||Decide when you meet
+提议走哪条路||Suggest a path
+提议另一条路||Suggest another path
+约 TA 去看看||Invite your friend
+想怎样回答昨天的 TA？||What would you say back?
+想给 TA 留下什么回应？||Write a reply for your friend
+留在约定里||Save reply
+写一句想对朋友说的话吧。||Write a line for your friend.
+你们已选好路，改写回应不改变现场。||Editing your reply won’t change the path you picked.
+先到也能留下回应。再次保存会替换上一句。||You can reply before your friend arrives. Saving again replaces your last reply.
+取消后，两人明天的信都会一起删除。||Canceling deletes both letters for tomorrow.
+保留约定||Keep plans
+把光带到中间||Bring the light to the middle
+顺风走到右端 ❷||Follow the wind to ❷ on the right
+循声走回左端 ❶||Follow the echo to ❶ on the left
+信里藏了{gift}，TA 的回信能让它带路||Your letter holds a {gift}. A reply can turn it into a guide.
+路名||Path name
+可用引号给路取名||Put the path name in quotes
+只送文字。也可以选一枚回应，改变会合的方式。||Words only. Pick a symbol to change how you meet.
+只送文字。也可以选一枚信物，让明天多一条路。||Words only. Pick a keepsake to add a path for tomorrow.
+只写字||Text only
+帮我写个开头||Suggest a first line
+昨日来信||Yesterday’s letter
+那天的信||A letter from that day
+商量下一站||Pick the next stop
+揭晓了||Revealed
+交换线索||Swap clues
+一起去||Go together
+朋友的回应||Friend’s reply
+有藏信||Hidden note
+上午||Morning
+下午||Afternoon
+晚上||Evening
+随时||Any time
+明天上午||Tomorrow morning
+明天下午||Tomorrow afternoon
+明天晚上||Tomorrow evening
+明天随时||Any time tomorrow
+种子||Seed
+借风||Sail
+听回声||Echo
+{day}留在{place}的信||{day} · Letter at {place}
+找到朋友昨天的信了||You found yesterday’s letter
+找到朋友那天的信了||You found the letter
+有一条小路等你决定||Choose a new path
+昨天的回忆有了新发现||Something new at yesterday’s spot
+那天的回忆有了新发现||Something new where you met
+翻开看看||Take a look
+约好了，明天见！||See you tomorrow!
+先取消，下次再约。||Let’s pick another time.
+改天吧。||Maybe another day.
+已取消这次约定。||Plans canceled.
+换个约法||Change plans
+给朋友的回应||Reply to your friend
+取消约定？||Cancel plans?
+藏一封明天的信||A letter for tomorrow
+赴约找信||Meet up and find the letter
+浏览器不能保存约定，请允许本地存储。||Allow local storage to save plans in this browser.
+你们在不同地图，先从世界地图过去吧。||You’re in different areas. Use the world map first.
+先忙完手边的事吧。||Finish what you’re doing first.
+请稍后再试。||Try again in a moment.
+同行结束||The walk has ended
+请重新连接||Please reconnect
+同行暂时不可用||Walking together is temporarily unavailable
+赴约中…||Joining…
+我的线索||My clue
+我想问||I want to ask
+说出线索||Share
+问 TA||Ask
+已分享||Shared
+已问过||Asked
+已收到||Received
+等朋友回来||Offline
+各自猜，到场才揭晓，也可以直接走。||Guess in private or go now. Find out there!
+去揭晓||Find out
+看猜想||Guesses
+没猜||No guess
+小鸭||Duck
+小芽||Sprout
+纸船||Paper boat
+来了！是{guest} · 我猜{mine}，TA 猜{other}||It’s here! {guest} · Me: {mine} · Friend: {other}
+你回信带来的路||A path from your reply
+朋友回信带来的路||A path from your friend’s reply
+另一封信||The other letter
+灯光照亮了{gift}||A lamp lit up the {gift}
+风把{gift}送来||The wind carried a {gift}
+{gift}里响起了回声||An echo came from the {gift}
+引来了{guest}||Here comes a {guest}!
+引来了谁？||Who’s coming?
+你注意到了什么？为什么这么想？||What did you notice? What makes you think so?
+为什么想到叫它「{name}」？||Why did you call it “{name}”?
+你为什么挑了贝壳？||Why did you pick the shell?
+你为什么挑了羽毛？||Why did you pick the feather?
+你为什么挑了星星？||Why did you pick the star?
+你为什么挑了种子？||Why did you pick the seed?
+是什么让你想到了点灯？||What made you think of a lamp?
+为什么想顺着风走？||Why did you want to follow the wind?
+你想听到谁的声音？||Whose voice did you hope to hear?
+带着今天的故事再约||Plan another walk
+回到现场||Go back
+还记得{place}的{guest}吗？你们那次的信里有{gift}，回信还能引来谁？||Remember the {guest} at {place}? A {gift} was in your letter. Who might come next?
+水面漾开了波纹。||Something left ripples on the water.
+纸片上有一道折痕。||I see a fold in a scrap of paper.
+有条长尾巴扫过天空。||A long tail swept across the sky.
+黑暗里一闪一闪的。||I saw a tiny flash in the dark.
+雨后草丛里有东西醒来了。||Something in the grass woke up after the rain.
+松软的土上有小小的印子。||The soft earth is covered in little marks.
+有东西在风里扑扇。||Something fluttered in the breeze.
+有个小小的身影在夜里漂流。||I saw a little shape drifting in the dark.
+枝头挂着一点绿。||A scrap of green caught on a twig.
+一对翅膀掠过水面。||A pair of wings skimmed the water.
+五个尖尖围成了一圈。||I found five little points in a circle.
+有东西慢慢沿着岸边漂去。||Something drifted slowly along the bank.
+我写回信时，你藏在信里的贝壳亮了。壳里有两半月亮，一边一半。||As I wrote back, your shell lit up. Half a moon was tucked inside each side.
+你的贝壳亮了。两边各有半个月亮！||Your shell lit up. There’s half a moon on each side!
+把这两半合起来会怎样？||What if we put the two halves together?
+我们把各自的光带到中间吧。||Let’s bring our lights to the middle.
+两半月亮拼成了满月。贝壳里涨起小小的潮水，刚好淹过月亮的脚尖。||The halves made a full moon. A tiny tide rose inside the shell and tickled the moon’s toes.
+我们拼出了一轮月亮！明天一起再去看吗？||We made a moon! Want to see it again tomorrow?
+我刚写完回信，信里的贝壳就吹出一个泡泡，把最后的句号带走了。||Just as I finished my reply, your shell blew a bubble that carried away my last full stop.
+你的贝壳吹了个泡泡，偷走了纸上最后一个小点！||A bubble from your shell stole the last dot on my page!
+你猜那个小点会落在哪儿？||Where do you think that dot will land?
+跟我一起追泡泡吗？||Want to chase the bubble with me?
+我们顺着风追上了泡泡。啪的一声，句号变成一颗小珍珠，落回了信尾。||We followed the wind and caught up with the bubble. Pop! The dot turned into a pearl and fell back onto the end of the letter.
+我们找到了一颗珍珠！明天再互相写信吗？||We found a pearl! Want to trade letters tomorrow?
+我把回信念给你的贝壳听。念到你的名字，远处却有人叫了我一声。||I read my reply to your shell. When I said your name, someone far away called out mine.
+我对着贝壳念你的名字，听见的却是我的名字！||I said your name into the shell. I heard mine!
+你那边听到了什么？||What did you hear on your side?
+我们各听一头，跟着回声走吧。||Let’s listen at both ends and follow the echo.
+我们在回声响起的那头碰了面。贝壳把两个名字挨在一起，轻轻念了一遍。||We met where the echo began. The shell gently whispered our names side by side.
+贝壳认得我们的名字了。明天再来打个招呼吗？||The shell knows our names. Shall we say hi again tomorrow?
+我用信里的羽毛给你回信。笔尖刚离开纸，两边就各亮起一只翅膀。||I wrote back with the feather from your letter. When I lifted it, a wing lit up on each side.
+我用你的羽毛回了信。两只翅膀亮起来了！||I wrote back with your feather. Two wings lit up!
+谁能借这双翅膀飞起来呢？||What could fly with those wings?
+我们去把两只翅膀合到一起吗？||Shall we bring the two wings together?
+两只发光的翅膀在中间碰头，长在了信纸上。这封回信第一次自己飞起来了。||The two glowing wings met in the middle and settled on the page. For the first time my letter flew all by itself.
+我们的信飞起来了！明天再寄一封吗？||Our letter flew! Want to send another one tomorrow?
+我用你信里的羽毛轻轻扇了一下。回信上的字全飞走了，最小的那个还打了个转。||I gave your feather a little wave. All the words on my reply flew away. The smallest one even spun around.
+我拿你的羽毛一扇，纸上的字全飞走了！||One wave of your feather blew the words off my page!
+换成你，最想先接住哪个字？||Which word would you catch first?
+我们一起去追那些字吧。||Let’s run after those words together.
+我们顺风跑到最后一个字旁边。吹乱的字在空中排好队，拼出了“见到你真好”。||We ran downwind to the last word. The scattered words lined up in the air to spell “It’s good to see you.”
+我们接住那些字了！明天一起写点什么呢？||We caught the words! What shall we write together tomorrow?
+我写回信时，你的羽毛挠了我一下。我笑了一声，远处也笑了一声。||Your feather tickled me as I wrote. I laughed, and someone far away laughed too.
+你的羽毛挠得我发痒。有人跟着我笑了！||Your feather tickled me. Someone laughed back!
+你听那笑声像我的吗？||Did that laugh sound like mine?
+和我一起听听吧。我们去找那声笑！||Come listen with me. Let’s find that laugh!
+我们循着笑声碰头时，笑声从羽毛尖一路滚到根上，连羽毛都笑弯了。||We followed the laughter and met. A giggle rolled from the tip of the feather to its stem. Even the feather doubled over laughing.
+那根羽毛把我们俩都逗笑了。明天老时间见？||That feather made us both laugh. Same time tomorrow?
+写完回信，你送的种子亮得能透过信纸看见。里面睡着两片小叶子。||When I finished writing, your seed glowed through the paper. Two tiny leaves slept inside.
+你的种子亮了。我能看见里面有两片叶子。||Your seed lit up. I can see two leaves inside.
+你猜它们在做什么梦？||What do you think they’re dreaming about?
+我们一起去给它们送点阳光吧。||Let’s bring them a little sunshine.
+两点光在中间合成了种子里的第一场日出。两片小叶子伸了个懒腰。||Two lights met in the middle and made the first sunrise inside the seed. Both tiny leaves stretched.
+我们造了一场日出！明天再去看看叶子吗？||We made a sunrise! Shall we check the leaves tomorrow?
+我把你送的种子放在回信上。风一吹，它撑开一把比指甲还小的伞。||I put your seed on my reply. A breeze came along and the seed opened an umbrella smaller than my fingernail.
+你的种子在我的信上撑开了一把小伞！||Your seed opened a tiny umbrella on my letter!
+要是你也那么小，你想飞去哪儿？||Where would you fly if you were that small?
+我们跟着那把小伞去看看吗？||Shall we follow that little umbrella?
+我们追到风停的地方，小伞也合上了。它轻轻盖住种子，变成了一床小被子。||We followed it to where the wind stopped. The umbrella folded over the seed like a tiny blanket.
+种子落地了！明天一起去看它吗？||The seed landed! Want to visit it tomorrow?
+你信里的种子在我的回信上滚了半圈。停下来时，里面响了两下敲门声。||Your seed rolled half a turn on my letter. When it stopped, I heard two knocks from inside.
+你送的种子里，有人敲了两下门。||I heard two knocks inside the seed you sent.
+你觉得我们该怎么回应？||How should we answer?
+我们去一起听听下一声吧。||Let’s listen for the next knock together.
+我们在敲门声传来的那头相遇。种子壳开了一条小缝，像有人悄悄推开了门。||We met where the knocking came from. The seed cracked a tiny bit, as if someone had quietly opened a door.
+我们的小门开了。明天再来敲敲门吗？||Our little door opened. Want to knock again tomorrow?
+我把你送的星星放到回信上。纸上一点点亮了起来，只有中间还黑着。||I set your star on my reply. The page lit up little by little, except for one dark spot in the middle.
+你的星星照亮了我的回信。还有一处是暗的。||Your star lit up my reply. One spot is still dark.
+你想在那儿画点什么？||What would you draw in that spot?
+我们去中间碰头，一起点亮那里吧。||Let’s meet in the middle and light it up.
+两束光照亮了信纸中间。那里早就有一幅画，画的是我们两个肩并肩的影子。||Our lights lit up the center of the page. A picture had been there all along. It showed our shadows, shoulder to shoulder.
+我们俩都在画里！明天星光下见吗？||We’re in the picture! Meet under the stars tomorrow?
+我写回信时，你送的星星长出了一条亮尾巴。风一转，尾巴也跟着转。||As I wrote back, your star grew a bright tail. Each time the wind turned, the tail turned too.
+你的星星长出了一条尾巴。它会跟着风转！||Your star grew a tail. It turns with the wind!
+你觉得它在指哪儿？||Where do you think it’s pointing?
+我们一起跟着风走吧。||Let’s go where the wind takes us.
+走到顺风那头，我们一回头才看见，星星的尾巴把两个人走过的路都描亮了。||We followed the breeze and looked back. The star’s tail had traced both our paths in light.
+我们留下了一条星光小路。明天顺着它走走吗？||We left a trail of stars. Want to follow it tomorrow?
+我写回信时，你的星星每闪一下就“叮”一声。最后一声却从远处传来。||Your star chimed each time it twinkled as I wrote. The last sound came from far away.
+你的星星像铃铛一样响。最后一个音是从远处传来的。||Your star rings like a bell. The last note came from far away.
+你听着像一首歌吗？||Did it sound like a song to you?
+我们一起去找最后那个音好吗？||Can we find that last note together?
+我们在回声那头碰了面。最后一声“叮”落回信纸上，刚好给这首小曲收了尾。||We met at the other end of the echo. One last chime fell onto the page, just in time to finish the tune.
+最后那个音是我们的。明天再一起听吗？||That last note was ours. Shall we listen again tomorrow?
+小鸭把地图拿反了！我们怎么给它带路回家呢？||The duck is holding a map upside down! How can we guide it home?
+纸船搁浅了。船上的小船长在挥手！我们能怎么帮忙？||The paper boat is stuck. Its tiny captain is waving! How can we help?
+风筝挂住了，尾巴还在向我们招手！先试试什么办法？||The kite is stuck, but its tail is waving at us! What should we try first?
+星星在地上画了架梯子。还有什么办法能让它回家？||The star drew a ladder in the dust. How else could it get home?
+小芽把一片叶子卷成了杯子。我们怎么帮它装满水呢？||The sprout is using a leaf as a cup. How can we fill it?
+一只萤火虫闪两下，另一只闪一下。我们怎么帮它们碰头？||One firefly blinks twice. Its friend blinks once. How can we help them meet?
+点灯引路||Light
+{friend}想听听你的发现||{friend} asked for a clue
+信封在附近||Envelope nearby
+明天的邀请||Invite for tomorrow
+路边来信||Note for you
+来信||Inbox
+查看新信位置||Find the new note

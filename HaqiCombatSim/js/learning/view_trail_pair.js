@@ -1,4 +1,5 @@
 import {button,el} from '../ui/dom.js';
+import {tr} from '../locale_runtime.js';
 import {createCloseButton} from '../ui/controls.js';
 import {heroHeadPortrait,heroPortrait} from '../hero_renderer.js';
 import {TRAIL_GREETINGS} from '../star_trail_pair_core.js';
@@ -72,11 +73,16 @@ export function createTrailSocialView(page, assets, save, cb) {
         const box=el('section','trail-paper trail-meet');
         page.dataset.phase='meet';
         page.replaceChildren(box);
-        box.append(el('header','trail-header',el('h2','','在线语伴'),createCloseButton(cb.lobby,'返回星愿地图')));
+        box.append(el('header','trail-header',el('h2','',tr('在线语伴')),createCloseButton(cb.lobby,tr('返回星愿地图'))));
         if (m.offline) {
-            box.append(heroPortrait(assets,save,100,116),el('b','',m.signedIn?'还未连上游戏服':'本地访客可以先玩同屏双人'),
-                el('p','','两人分别登录 Keepwork 进入游戏，打开「在线语伴」。输入朋友的会合码，确认后前往同一座岛。'),
-                el('div','trail-actions',button('返回地图',cb.lobby,'secondary'),button('重新连接语伴',cb.meet,'primary')));
+            const toPost=!m.signedIn&&cb.tide;
+            if(toPost)box.classList.add('trail-post-guest');
+            const title=toPost?'拿到朋友的六位房码了？':m.signedIn?'还未连上游戏服':'本地访客可以先玩同屏双人';
+            const detail=toPost?'用房码去潮汐邮局。在线语伴的会合码需要双方先登录 Keepwork。':
+                '两人分别登录 Keepwork 进入游戏，打开「在线语伴」。输入朋友的会合码，确认后前往同一座岛。';
+            box.append(heroPortrait(assets,save,100,116),el('b','',tr(title)),el('p','',tr(detail)),
+                el('div','trail-actions',button(tr('返回地图'),cb.lobby,'secondary'),
+                    button(tr(toPost?'去潮汐邮局':'重新连接语伴'),toPost||cb.meet,'primary')));
             return;
         }
         const {badge,rows,instanceId,invited,data,language,native}=m;

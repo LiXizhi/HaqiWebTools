@@ -1,4 +1,4 @@
-import {tideRequest} from './tide_transport.js';
+import {readTideSeat,tideRequest,tideRequestId,tideStorageKey} from './tide_transport.js';
 import {createTideView} from '../views/adventure/view_tide_post.js';
 import {watchTreeText} from '../learning/language_tree_capture.js';
 import {speakBrowserText} from '../learning/browser_speech.js';
@@ -24,13 +24,13 @@ function write(store,key,data){
 // Keep invitations, typed chat and credentials out of the role's save.
 // Temporary capabilities stay in this tab. Only opened, authored cards persist.
 export function openTidePost({page,context,valid,back,close,toast,language,
-    makeView=createTideView,send=tideRequest,watch=watchTreeText}){
-    const key='haqi:tide:1:'+context?.key;
+    makeView=createTideView,send=tideRequest,watch=watchTreeText,speak=speakBrowserText}){
+    const key=tideStorageKey(context);
     const readAlbum=()=>{
         const cards=context?.key&&read('localStorage',key);
         return Array.isArray(cards)?cards.filter(validCard).slice(0,36):[];
     };
-    let session=context?.key&&read('sessionStorage',key);
+    let session=readTideSeat(context),retry=null;
     let deck=readAlbum(),room=null,dead=false,writing=false,polling=false,epoch=0;
     let alert='',warning='',failed=false,mask='',reading,timer;
     const alive=()=>!dead&&valid();
@@ -41,23 +41,39 @@ export function openTidePost({page,context,valid,back,close,toast,language,
     const view=makeView(page,{
         close,back,
         call:(op,extra)=>request(op,extra),
-        play:(type,v)=>request('act',{action:{round:room.game.round,stage:room.game.stage,type,v}}),
-        listen(text){
-            if(!speakBrowserText(text,'en-US'))toast('这台设备暂时不能朗读，可以看译文。');
+        play(type,v){
+            if(!room?.game)return Promise.resolve(false);
+            const {round,stage}=room.game;
+            const action={round,stage,type,v};
+            if(type!=='text')return request('act',{action});
+            // A lost reply does not prove delivery failed. Let the room
+            // recognize the same draft on an explicit retry. The id and
+            // draft never leave this view's lifetime or enter the save.
+            const id=retry?.text===v?retry.id:tideRequestId();
+            return request('act',{action,id});
         },
-        read(node,m){
-            // Moving a boat does not interrupt a still-visible message.
+        language,
+        listen(m){
+            const chinese=language==='zh'&&m.kind!=='text'&&m.zh;
+            const unavailable=()=>{if(alive())toast('这台设备暂时不能朗读，可以看译文。');};
+            if(!speak(chinese?m.zh:m.en,chinese?'zh-CN':'en-US',{onError:unavailable}))unavailable();
+        },
+        read(english,m,chinese){
+            // Watch the authored line actually shown in the target language.
+            // Neither speech playback nor a free message is a practice attempt.
+            const node=language==='zh'?chinese:english;
             if(reading&&reading.node===node&&reading.n===m?.n)return;
             stopReading();
-            if(node&&m?.n&&m.kind!=='text'&&language==='en'&&context?.key){
-                const stop=watch(node,{text:m.en,zh:m.zh,locale:'en',source:'star-stroll',label:'潮汐邮局 · 同伴的来信'});
-                reading={node,n:m.n,stop};
-            }
+            if(!node||!m?.n||m.kind==='text'||!context?.key)return;
+            if((language!=='en'&&language!=='zh')||!m[language])return;
+            const stop=watch(node,{text:m[language],zh:m.zh,locale:language==='zh'?'zh-CN':'en',
+                source:'star-stroll',label:'潮汐邮局 · 同伴的来信'});
+            reading={node,n:m.n,stop};
         }
     });
-    function paint(){
+    function paint(receipt=''){
         if(!alive())return;
-        view.show({room,deck,alert,warning,failed,resuming:!!session&&!room});
+        view.show({room,deck,alert,warning,failed,receipt,retryText:retry?.text||'',resuming:!!session&&!room});
     }
     function keep(game){
         // Catch up when a phone was put to sleep just as both postcards opened.
@@ -76,11 +92,11 @@ export function openTidePost({page,context,valid,back,close,toast,language,
         if(!context?.key||!write('localStorage',key,deck))warning='本机无法保存，记得在离开前看看明信片。';
     }
     function clear(){
-        session=null;room=null;epoch++;stopReading();
+        session=null;room=null;retry=null;epoch++;stopReading();
         if(context?.key)write('sessionStorage',key,null);
     }
     async function request(op,extra={}){
-        const poll=op==='poll';
+        const poll=op==='poll',posting=op==='act'&&extra.action?.type==='text';
         if(!alive()||writing||(poll&&(polling||!session)))return false;
         if(poll)polling=true;
         else{
@@ -89,7 +105,8 @@ export function openTidePost({page,context,valid,back,close,toast,language,
         }
         const ticket=poll?epoch:++epoch;
         try{
-            const data=await send({op,token:session?.token,rev:room?.rev,...extra});
+            const check=poll?retry?.id:undefined;
+            const data=await send({op,token:session?.token,rev:room?.rev,...extra,...(check?{check}:{})});
             if(!alive()||ticket!==epoch){
                 // A first reply arriving after close has no tab to own its seat.
                 // Only release that new seat. Ordinary pauses must remain resumable.
@@ -98,6 +115,8 @@ export function openTidePost({page,context,valid,back,close,toast,language,
                 }
                 return false;
             }
+            const receipt=check&&data.applied===true&&retry?.id===check?retry.text:'';
+            if(posting||receipt)retry=null;
             if(data.status==='ended'||op==='leave'){
                 clear();alert=data.reason||'已离开，打开过的明信片还在。';failed=false;
             }else{
@@ -107,16 +126,17 @@ export function openTidePost({page,context,valid,back,close,toast,language,
                 }
                 const changed=!room||data.rev!==room.rev||data.online!==room.online||failed;
                 room=data;
-                if(poll&&!changed)return true;
+                if(poll&&!changed&&!receipt)return true;
                 failed=false;alert='';
                 if(data.game)keep(data.game);
             }
-            mask='';paint();
+            mask='';paint(receipt);
             return true;
         }catch(e){
             if(!alive()||ticket!==epoch)return false;
             if(e.code==='expired')clear();
             failed=e.code==='offline';
+            if(posting)retry=failed&&room?.game?{id:extra.id,text:extra.action.v}:null;
             const message=e.code==='stale'?'刚有新进展，请看一下再选。':e.message;
             if(mask!==message||!poll){mask=message;alert=message;paint();}
             return false;

@@ -7,25 +7,28 @@ import { createCloseButton } from '../../ui/controls.js';
 
 // The HUD and the canvas share one viewport. Measure once per frame with
 // speech, including the translated spectator dock and multi-line quests.
-export function measureWorldSpeechHud(hud, bubbles, rings, spectatedRing = null) {
+export function measureWorldSpeechHud(hud, bubbles, rings, spectatedRing = null, worldFocus = null) {
     const event = spectatedRing?.presentation?.event;
     const casting = event?.type === 'cast' || event?.type === 'fizzle';
-    if (!casting && !bubbles.some(b => !b.pairedJump)
+    // A nearby letter may displace an ambient cast even without dialogue.
+    const needsRoom = worldFocus && rings.some(r => !r.isPlayerRing &&
+        (r.picking?.cards?.length || ['cast','fizzle'].includes(r.presentation?.event?.type)));
+    if (!casting && !needsRoom && !bubbles.some(b => !b.pairedJump)
         && !rings.some(r => !r.isPlayerRing && !r.live && r.bubbles?.length)) return null;
-    const top = '.hero-status, .trail-launch, .quest-tracker, .roam-bar, .roam-bubble, .roam-clue';
+    const top = '.hero-status, .trail-launch, .quest-tracker, .roam-bar, .roam-bubble, .roam-clue, .roam-today';
     const controls = top + ', .location-label, .interact-button, .utility-button, .open-ring-hud-toggle, .open-ring-welcome-bar, .open-ring-spectator-bar, .open-ring-companion-bar, .game-nav';
     const origin = hud.getBoundingClientRect();
     const hudRects = [];
     let hudBottom = 0;
     const friends = hud.parentElement?.querySelector('.roam-layer:not([hidden])');
-    const blockers = friends?.querySelectorAll('.roam-bar, .roam-bubble, .roam-clue, .roam-dock, .roam-sheet') || [];
+    const blockers = friends?.querySelectorAll('.roam-bar, .roam-bubble, .roam-clue, .roam-today, .roam-dock, .roam-sheet') || [];
     for (const node of [...hud.querySelectorAll(controls), ...blockers]) {
         const {x, y, width, height} = node.getBoundingClientRect();
         if (!width || !height) continue;
         hudRects.push({x:x-origin.x, y:y-origin.y, width, height});
         if (node.matches(top)) hudBottom = Math.max(hudBottom, y-origin.y+height);
     }
-    return {hudRects, hudBottom};
+    return {hudRects, hudBottom, worldFocus};
 }
 
 function liveSummary(summary) {

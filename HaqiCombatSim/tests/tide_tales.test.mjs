@@ -1,9 +1,48 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
+import {parseLocaleFile} from '../js/locale_core.js';
 import {islands} from '../js/tide_tales_core.js';
 import {moments} from '../js/tide_moment_tales_core.js';
 import {newTide,stepTide,tideView,tideNames} from '../js/tide_core.js';
+
+test('both shores can distinguish all locations, marks, choices and jobs in every UI language',async()=>{
+    for(const locale of ['en','ja','ko']){
+        const file=new URL('../data/adventure/locale/'+locale+'.txt',import.meta.url);
+        const table=parseLocaleFile(await readFile(file,'utf8'));
+        function label(key){
+            const value=table[key];
+            assert.ok(value?.trim(),locale+' missing '+key);
+            const slots=s=>(s.match(/\{\w+\}/g)||[]).sort();
+            assert.deepEqual(slots(value),slots(key),locale+' placeholders in '+key);
+            return value;
+        }
+        function distinct(keys){
+            const values=keys.map(label);
+            assert.equal(new Set(values).size,values.length,locale+' ambiguous '+keys);
+        }
+        distinct(tideNames);
+        distinct(islands.map(i=>i.name));
+        distinct(['暂离，回星愿地图','结束这次同行','接着玩','确认结束同行']);
+        distinct(['开一间双人邮局','加入','取消加入','这次先不了','一起出发']);
+        for(const key of ['先和朋友核对房码　{code}','我 {n} · 同伴 {m}','回话 · {place}',
+            '已问{place}，等同伴回话。','同伴提过','同伴已经完成了{job}。','同伴来{job}。',
+            '我圈了{pair}','同伴约你去{island}。','我提议去{island}。','同伴注意到　{line}'])label(key);
+        for(const [id,island] of islands.entries()){
+            label(island.guest);
+            label(island.intro);
+            distinct(island.places.map(p=>p.zh));
+            distinct(island.clues.flat().map(c=>c.title));
+            for(const c of island.clues.flat())label(c.extra);
+            distinct(island.plans.map(p=>p.title));
+            for(const plan of island.plans){
+                label(plan.end);label(plan.again);label(plan.why.zh);
+            }
+            for(const jobs of island.jobs)distinct(jobs);
+            for(const group of Object.values(moments[id]))distinct(group.map(entry=>entry.zh));
+        }
+    }
+});
 
 const anchors=[
     ['bubbles','ribbon','water','song','tail','gulls'],

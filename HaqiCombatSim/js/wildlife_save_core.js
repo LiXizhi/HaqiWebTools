@@ -1,4 +1,9 @@
-import {validWhale} from './skywhale_core.js';
+import {validMooring} from './lantern_core.js';
+import {validStarwake} from './starwake_core.js';
+import {validFirefly} from './firefly_core.js';
+import {validBrook,validRiver} from './brook_core.js';
+import {validWhaleSong} from './whalesong_core.js';
+import {validWhale,validWhaleRecent} from './skywhale_core.js';
 // The album keeps the best pose across visits. Its photo may predate a
 // site's current resident and may have been taken somewhere else entirely.
 const species = ['hare', 'fox', 'turtle', 'bird'];
@@ -76,12 +81,38 @@ export function validateWildlife(wildlife) {
     const names = ['sites', 'album', 'buddy'];
     if (record(wildlife) && Object.hasOwn(wildlife, 'wake')) {
         names.push('wake');
-        if (!fields(wildlife.wake,['last']) || !validWhale(wildlife.wake.last)) throw Error('云鲸落脚处无效');
+        const wake=wildlife.wake;
+        if (!record(wake) || Object.keys(wake).some(k=>!['last','recent','song','echo','brook','eddy'].includes(k)) ||
+            !validWhale(wake.last) || !validWhaleRecent(wake) || !validRiver(wake) || !validWhaleSong(wake,wildlife.weather?.records)) {
+            throw Error('云鲸落脚处无效');
+        }
         const {origin,streak}=wildlife.wake.last;
         const records=wildlife.weather?.records;
         if (!records || !Object.keys(records).some(key=>Number(key)<18&&
             (streak===1?Number(key)===origin:inTown(Number(key))===inTown(origin)))) {
             throw Error('云鲸找不到来时的地标');
+        }
+    }
+    if(record(wildlife)&&Object.hasOwn(wildlife,'mooring')){
+        if(!validMooring(wildlife))throw Error('守舟的潜水记录无效');
+        if(Object.hasOwn(wildlife,'starwake')){
+            if(!validStarwake(wildlife.starwake))throw Error('星光足迹无效');
+            names.push('starwake');
+            if(Object.hasOwn(wildlife,'firefly')){
+                if(!validFirefly(wildlife.firefly))throw Error('花路记录无效');
+                names.push('firefly');
+            }
+        }
+        names.push('mooring');
+        for(const k of ['lantern','lanternEcho','lanternRipple','keepsake','rayHomes'])if(Object.hasOwn(wildlife,k))names.push(k);
+    }
+    if(record(wildlife)&&Object.hasOwn(wildlife,'ferry')){
+        names.push('ferry');
+        const {ferry,wake,weather}=wildlife;
+        if(!validBrook(ferry,true)||wake?.last?.day>=ferry.day||
+            !(weather?.records?.[ferry.from]||wake?.last?.id===ferry.from&&
+              Object.keys(weather?.records||{}).some(id=>Number(id)<18&&inTown(Number(id))===inTown(ferry.from)))){
+            throw Error('花溪小舟位置无效');
         }
     }
     if (record(wildlife) && Object.hasOwn(wildlife, 'weather')) names.push('weather');

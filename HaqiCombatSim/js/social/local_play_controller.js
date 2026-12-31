@@ -426,10 +426,12 @@ export function createLocalPlay(api) {
             keys = normalizeLocalKeys(current.settings.localKeys);
         const intent = assignedKeyboardAction(inputs, keys, event.code);
         if (intent && (session || intent.owner === 0)) return control(intent.owner, intent.action, down, event.repeat);
-        // In solo play an unused second keyboard must not swallow Enter on
-        // a focused battle button. An assigned key or a shared session still wins.
-        if (!session && current.stage === 'battle' && event.key === 'Enter' &&
-            event.target?.matches?.('.battle-layer button:enabled')) return !!event.repeat;
+        // Preserve native activation on focused buttons when Enter is mapped
+        // only to an unused second keyboard. Active assignments still win.
+        if (!session && event.key === 'Enter') {
+            const selector = current.stage === 'battle' ? '.battle-layer button:enabled' : '#hud button.trail-launch:enabled';
+            if (event.target?.matches?.(selector)) return !!event.repeat;
+        }
         return !!localKeyAction(keys, event.code);
     }
 

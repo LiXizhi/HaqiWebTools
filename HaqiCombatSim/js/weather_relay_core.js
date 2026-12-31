@@ -63,7 +63,8 @@ function chooseTarget(save,trip,mode,streams,legacy=false){
     if(!candidates.length)return null;
     // A seed prefers a familiar clearing, a crystal travels further, an egg
     // seeks a previous nest. Keep the three forecasts distinct where possible.
-    const order=['bank','deep','guide'],used=new Set();
+    const home=trip.river?.gift==='harbor'&&candidates.find(h=>h.id===trip.river.trace);
+    const order=home?['guide','bank','deep']:['bank','deep','guide'],used=new Set();
     for(const option of order){
         const rng=createRng(hashSeed([trip.seed,trip.id,option,'current'].join('/')));
         const pool=candidates.filter(h=>!used.has(h.id));
@@ -74,7 +75,13 @@ function chooseTarget(save,trip,mode,streams,legacy=false){
             const bias=option==='bank'?memory-distance*.4:option==='deep'?distance*.32:
                 (site?.care==='nest'?1150:memory);
             const recent=trip.relay?.from===h.id||trip.relay?.root===h.id;
-            return {id:h.id,score:rng.int(0,750)+bias+(record?470:0)-(recent?1650:0)};
+            // A singing animal carries the egg away from fruit bowls and
+            // back towards quiet landmarks. Forecasts and delivery share it.
+            const song=trip.song&&option==='guide';
+            const trail=home&&option==='guide'&&home.id===h.id?20000:song?(site?.care==='food'?-2400:0)-
+                (save.wildlife?.wake?.recent?.includes(h.id)?1600:0)+
+                (record?.type===trip.song.sky?900:0):0;
+            return {id:h.id,score:rng.int(0,750)+trail+bias+(record?470:0)-(recent?1650:0)};
         });
         const best=scores.sort((a,b)=>b.score-a.score)[0].id;
         if(option===mode)return best;

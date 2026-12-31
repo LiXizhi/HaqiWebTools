@@ -1,3 +1,11 @@
+import {sounding,glowAt,travelingLight,placeKept} from '../../lantern_core.js';
+import {starPath} from '../../starwake_core.js';
+import {visitor,mothName,pollenName} from '../../firefly_core.js';
+import {drawBloom} from '../../adventure/renderer/firefly_art.js';
+import {drawWisp} from '../../adventure/renderer/starwake_art.js';
+import {lanternScene,lanternName,starwakeScene,fireflyScene} from '../../roam_core.js';
+import {drawBoat} from '../../adventure/renderer/brook_art.js';
+import {drawResponse,drawSongPin,drawBlossoms} from '../../adventure/renderer/whalesong_art.js';
 import {drawRelayMark} from '../../adventure/renderer/relay_art.js';
 import {parcel} from '../../weather_relay_core.js';
 import {drawBeacon} from '../../adventure/renderer/weather_art.js';
@@ -56,9 +64,9 @@ export function createWildField({inspect,release,album,trace}){
                 const [fill,edge,mark]=sprite[s.name];
                 const sign=el('i','',mark);sign.style.setProperty('--color',fill);sign.style.setProperty('--light',edge);
                 const miss=i===trail.miss;
-                const lit=(trail.landmark==='glow'||trail.echo==='glow')&&s.right;
+                const lit=(trail.flower?.bloom==='star'||trail.river?.gift==='harbor'||trail.landmark==='glow'||trail.echo==='glow'||trail.song?.sky==='glow'||trail.song?.kind==='fox')&&s.right;
                 const light=skills.helper==='fox'&&s.right;
-                pin(s,miss?'找过了':lit?'萤灯 · '+s.name:light?'尾灯 · '+s.name:s.name,'spot-'+i,()=>inspect(trail.id,i),sign,'wild-choice'+(miss?' searched':''));
+                pin(s,miss?'找过了':lit?(trail.flower?.bloom==='star'?'星花':'萤灯')+' · '+s.name:light?'尾灯 · '+s.name:s.name,'spot-'+i,()=>inspect(trail.id,i),sign,'wild-choice'+(miss?' searched':''));
             });
             const clue=el('div','wild-clue',el('div','',
                 el('b','',trail.miss!=null?'这里只有旧脚印，再找找。':trail.detail||'草丛动了一下，往哪儿跑了？'),
@@ -72,6 +80,42 @@ export function createWildField({inspect,release,album,trace}){
                 pin(p,parcel(p.arrival)+' · 来自'+habitats[p.arrival.from].name,'flow-'+p.id,()=>trace(p.id),art,'rare',now=>{
                     c.clearRect(0,0,61,61);
                     drawRelayMark(c,{...p.arrival,star:p.arrival.bright,size:61,now});
+                    if(v.song)drawBlossoms(c,v.song.sky,30,30,23,reduce()?0:now);
+                });
+                continue;
+            }
+            if(v.flower){
+                pin(p,pollenName[v.flower.bloom]+'开了','track-'+p.id,()=>inspect(p.id),art,'rare',now=>{
+                    c.clearRect(0,0,61,61);
+                    drawBloom(c,30,30,53,now,v.flower.bloom,reduce());
+                });
+                continue;
+            }
+            if(v.gift){
+                pin(p,starwakeScene(v.gift).name+'的脚印','track-'+p.id,()=>inspect(p.id),art,'rare',now=>{
+                    c.clearRect(0,0,61,61);
+                    drawWisp(c,30,30,56,now,v.gift,reduce());
+                });
+                continue;
+            }
+            if(v.light){
+                pin(p,lanternScene(v.light).name+'的光','track-'+p.id,()=>inspect(p.id),art,'rare',now=>{
+                    c.clearRect(0,0,61,61);
+                    drawBoat(c,30,59,59,now,v.light,reduce());
+                });
+                continue;
+            }
+            if(v.river){
+                pin(p,riverHint(v.river)+' · '+wildlife[v.river.kind].name,'track-'+p.id,()=>inspect(p.id),art,'rare',now=>{
+                    c.clearRect(0,0,61,61);
+                    drawBoat(c,30,59,59,now,v.river,reduce());
+                });
+                continue;
+            }
+            if(v.song){
+                pin(p,wildlife[v.song.kind].name+'的鲸歌','track-'+p.id,()=>inspect(p.id),art,'rare',now=>{
+                    c.clearRect(0,0,61,61);
+                    drawSongPin(c,v.song,reduce()?0:now);
                 });
                 continue;
             }
@@ -124,10 +168,22 @@ export function createWildField({inspect,release,album,trace}){
     return {host,update,position};
 }
 
+function songHelp(s){
+    const place=habitats[s.from].name;
+    const lead=wildlife[s.kind].name;
+    const gift={gust:'风车把伙伴引到正中间',glow:'萤灯照亮了脚印',flood:'水车延长了拍照时机'}[s.sky];
+    return place+'的'+lead+'在伴唱！'+gift+'。';
+}
+function riverHint(r){
+    return {harbor:'守岸小舟',water:'倒流泉眼',seed:'浮花小径'}[r.gift];
+}
+function boatPortrait(c,v,t){
+    drawBoat(c,42,63,60,t,v.river,reduce());
+}
 function camera(body,v,skills,send){
     const art=canvas(320,185),c=art.getContext('2d'),start=performance.now();
     const status=el('strong','wild-status');
-    const lens=el('div','wild-lens',art, status);
+    const lens=el('div','wild-lens'+(v.song||v.river?' song-lens':''),art, status);
     const choices=el('div','wild-focus gui-tabs');
     const capture=action('shoot','按下快门',()=>send('shoot',focusPose(frame,selected,skills.wide)),'primary');
     const quiet=reduce();
@@ -140,10 +196,20 @@ function camera(body,v,skills,send){
     for(const [i,text] of ['左边','中间','右边'].entries())choices.append(action('aim-'+i,text,()=>select(i),''));
     art.onclick=e=>select(Math.min(2,Math.floor(e.offsetX/art.clientWidth*3)));
     const rank=wildlife[v.kind];
-    const help=v.landmark==='gust'||v.echo==='gust'?'风车把小动物引到正中间。':skills.helper==='bird'?'星羽雀在'+['左边','中间','右边'][v.lane]+'盘旋！':trailGifts[skills.helper];
+    const help=v.river?.gift==='seed'?'花瓣会落在正中间。':v.song?.kind==='hare'?'云耳兔把朋友引到正中间。':v.song?.kind==='bird'?'星羽雀在'+['左边','中间','右边'][v.lane]+'盘旋！':v.landmark==='gust'||v.echo==='gust'||v.song?.sky==='gust'?'风车把小动物引到正中间。':skills.helper==='bird'?'星羽雀在'+['左边','中间','右边'][v.lane]+'盘旋！':trailGifts[skills.helper];
     body.append(lens,choices,line((help||rank.tip)+' 点画面移动取景框，亮金时拍下「'+rank.pose+'」。'),
         group(capture,action('paths','先去别处',()=>send('paths'))));
     if(v.landmark==='flood'||v.echo==='flood')body.append(el('b','road-head','水车桥让招牌动作多停 1.4 秒。'));
+    if(v.light)body.append(el('b','road-head',lanternScene(v.light).name+
+        (v.light.depth===1?'照亮了当中，它会走到这里。':'的光让它多停一会儿。')));
+    else if(v.song)body.append(el('b','road-head',songHelp(v.song)));
+    if(!v.light&&v.river){
+        const hint={harbor:'小舟认得老朋友的脚印。',water:'水珠托住它，多停一会儿。',seed:'花瓣把它引到正中间。'};
+        body.append(el('b','road-head',riverHint(v.river)+' · '+hint[v.river.gift]));
+    }
+    if(v.gift)body.append(el('b','road-head',starwakeScene(v.gift).name+'来过。星光只送一次。搭窝送近处，果子送远方。'));
+    if(v.flower)body.append(el('b','road-head',{bell:'铃兰香让它多停一会儿。',fan:'银杏把它引到了正中间。',star:'星花照亮了脚印。'}[v.flower.bloom]+
+        (v.flower.taken?'':v.full?'花露已满，先留在花里。':'拍照留下礼物，就能带走一滴花露。')));
     if(v.detail)body.append(line(v.detail));
     body.append(el('small','','没拍好可以重拍。'+(skills.wide?'已装上广角镜。':'拍到两种特写后，取景框会变宽。')));
     function repaint(now,force){
@@ -153,6 +219,10 @@ function camera(body,v,skills,send){
         const pose=focusPose(frame,selected,skills.wide);
         c.clearRect(0,0,320,185);
         drawHabitat(c,{...v,other:v.company,...frame,now:quiet?0:now});
+        if(v.flower)drawBloom(c,45,135,56,now,v.flower.bloom,quiet);
+        if(v.gift)drawWisp(c,258,43,75,now,v.gift,quiet);
+        if(v.song)drawResponse(c,v.song,quiet?0:now);
+        if(v.river)boatPortrait(c,v,now);
         const radius=skills.wide?62:38;
         c.save();c.lineWidth=3;c.strokeStyle=pose===2?'#ffdd4e':'#fffcef';
         c.shadowColor='#102e33';c.shadowBlur=3;
@@ -184,6 +254,11 @@ function postcard(v,pose){
     function draw(){
         const [zh,en]=captions[pick];
         drawPostcard(ctx,{...data,zh,en});
+        if(v.song||v.river){
+            ctx.save();ctx.translate(45,155);ctx.scale(550/320,550/320);
+            if(v.river)boatPortrait(ctx,v,0);else drawResponse(ctx,v.song,0);
+            ctx.restore();
+        }
         art.setAttribute('aria-label',[data.name,data.place,zh,en].join(' '));
     }
     draw();
@@ -199,6 +274,7 @@ export function renderWildPage(root,page,save,day,send,exit){
     const {mode,visit:v,pose,key,back}=page;
     const skills=fieldSkills(save);
     const album=save.wildlife?.album||{};
+    const activeLight=travelingLight(save.wildlife,day);
     const title={paths:'沿着脚印走',album:'我的自然手帐',camera:v&&wildlife[v.kind].name,
         print:v&&photoTitle(v,pose),result:v&&wildName(v),detail:key&&wildName(animal(key))}[mode];
     const body=modal(root,title,v?v.place+'  /  '+(mode==='camera'?'轻轻靠近':'野外观察'):
@@ -217,10 +293,15 @@ export function renderWildPage(root,page,save,day,send,exit){
     }else if(mode==='print'){
         const art=canvas(320,185);
         drawHabitat(art.getContext('2d'),{...v,x:160,pose,now:0,other:v.company});
+        if(v.song)drawResponse(art.getContext('2d'),v.song,0);
+        if(v.river)boatPortrait(art.getContext('2d'),v,0);
         body.append(art,line((pose===2?'这就是它的招牌动作！':pose===1?'拍到了近照。':'它还藏在叶子后面。')+' 手帐会留下拍得最好的一张。'),
-            el('strong','','在'+v.place+'留点什么？'));
+            el('strong','',v.gift?starwakeScene(v.gift).name+'的星光只送一次，交给谁？':'在'+v.place+'留点什么？'));
+        const sendGlow=v.light&&v.light.day===activeLight?.day&&v.id===activeLight.lead;
         for(const [care,title] of Object.entries(careText)){
-            body.append(action(care,[el('b','',title),el('span','',promise[care])],()=>send('care',care),'wild-care'));
+            const light=v.gift?(sendGlow?'两道光':'星光'):'光';
+            const hint=sendGlow||v.gift?(care==='nest'?' 幼崽会把'+light+'藏在附近。':' 新朋友会带'+light+'去远方。'):'';
+            body.append(action(care,[el('b','',title),el('span','',promise[care]+hint)],()=>send('care',care),'wild-care'));
         }
         body.append(group(action('retry','再拍一次',()=>send('retry'))));
     }else if(mode==='result'||mode==='detail'){
@@ -234,6 +315,9 @@ export function renderWildPage(root,page,save,day,send,exit){
             el('b','',flag+' · '+points[detail?best.pose:pose]),
             item.company&&line('同框的还有'+wildName(item.company)+'！'),
             !detail&&line(careText[page.care]+'。'+promise[page.care]),
+            !detail&&v.light&&v.light.day===activeLight?.day&&activeLight.depart?.day===day&&
+                line('明天光到'+habitats[glowAt(activeLight,day+1)].name+'。'+
+                    (activeLight===save.wildlife.lantern?'留住此景，光会旅行。':'旧景的光只停一天。')),
             ...(page.gains||[]).map(m=>el('b','wild-award',m)),
             (page.notice||save.wildlife.buddy===k)&&line((page.notice||'')+(save.wildlife.buddy===k?trailGifts[item.kind]:'')))));
         body.append(group(paths(),book()),group(card.swap,card.save),group(buddy(k),
@@ -242,7 +326,24 @@ export function renderWildPage(root,page,save,day,send,exit){
         const grid=el('div','wild-grid');
         const rank=trailRank(save);
         body.append(group(paths(),returnBtn()));
+        const dive=sounding(save,day),light=save.wildlife?.lantern;
+        const path=starPath(save,day),grove=save.wildlife?.starwake?.view;
+        const moth=visitor(save,day),garden=save.wildlife?.firefly?.view;
+        if(moth)body.append(action('flutter',(moth.picked!==null?'接着送花粉':'跟着'+mothName(moth))+' · '+habitats[moth.id].name,()=>send('flutter')));
+        if(garden&&habitats[garden.id].zone===save.zone)body.append(action('garden',fireflyScene(garden).name+' · '+habitats[garden.id].name+' · 邀朋友看',()=>send('garden')));
+        if(path)body.append(action('trace',(path.moves.length?'接着引灯':path.sky==='rain'?'星沙雨的鹿蹄印':'弯月舟的莲灯')+' · '+habitats[path.id].name,()=>send('trace')));
+        if(grove&&habitats[grove.id].zone===save.zone)body.append(action('awakening',starwakeScene(grove).name+' · '+habitats[grove.id].name+' · 邀朋友看',()=>send('awakening')));
+        if(dive)body.append(action('sounding',(dive.star?'接着追星':dive.friend?'老朋友和小舟':dive.moves.length?'接着潜水':'小舟来接你')+' · '+habitats[dive.id].name,()=>send('sounding')));
+        const pinned=save.wildlife?.keepsake,same=placeKept(save.wildlife,light);
+        if(pinned&&!same)body.append(habitats[pinned.id].zone===save.zone?action('keepsake',
+            '留给朋友 · '+habitats[pinned.id].name+' · '+lanternName(pinned),()=>send('keepsake')):
+            line('留给朋友的'+lanternName(pinned)+'在'+habitats[pinned.id].name+'。'));
+        if(light&&habitats[light.id].zone===save.zone)body.append(action('lantern',
+            lanternName(light)+' · '+habitats[light.id].name+(same?' · 留给朋友':' · 带朋友去看'),()=>send('lantern')));
         const home=save.wildlife?.wake?.last;
+        const ferry=save.wildlife?.ferry;
+        if(ferry?.day===day&&habitats[ferry.from].zone===save.zone)
+            body.append(action('continueBoat','接着送小舟 · '+habitats[ferry.stage==='far'?ferry.c:ferry[ferry.bank]].name,()=>send('continueBoat')));
         if(home)body.append(action('remember','云鲸在'+habitats[home.id].name+' · 邀朋友一起看',()=>send('remember')));
         if(rank.miles)body.append(action('journal','旅途奇景 · '+rank.title+'　'+rank.miles+' 里',()=>send('journal')));
         body.append(line('走过 '+skills.total+' / '+habitats.length+' 处  ·  花色 '+skills.colors+' / 12  ·  特写 '+skills.best),
@@ -263,9 +364,9 @@ export function renderWildPage(root,page,save,day,send,exit){
         const rows=places.map(p=>{
             const v=wildVisit(save,p.id,day);
             const fresh=skills.guide&&!album[photoKey(v)];
-            const hint=v.today?wildlife[v.kind].name+' · '+(v.today.care==='food'?'果盘':'草窝'):
+            const hint=v.flower?pollenName[v.flower.bloom]+'开了'+(!v.flower.taken&&!v.full?' · 有花露':''):v.gift?starwakeScene(v.gift).name+'的脚印':v.light?lanternScene(v.light).name+'的光':v.river?riverHint(v.river)+' · '+wildlife[v.river.kind].name+'在等你':v.song?'鲸歌 · '+wildlife[v.song.kind].name+'在等你':v.today?wildlife[v.kind].name+' · '+(v.today.care==='food'?'果盘':'草窝'):
                 v.previous?'有回礼':fresh?'没见过的花色':p.required?'隐蔽足迹':'草叶还在动';
-            return {p,hint,order:(v.today?4:v.previous?0:fresh?1:2)*10000+dist(p)};
+            return {p,hint,order:((v.flower||v.gift||v.light||v.river||v.song)&&!v.today?-1:v.today?4:v.previous?0:fresh?1:2)*10000+dist(p)};
         }).sort((a,b)=>a.order-b.order);
         const next=skills.total<4?4:skills.total<7?7:0;
         body.append(line(rows.every(r=>r.order>=40000)?'附近都看过啦。明天回来找回礼，或打开原来的地图去另一座岛。':

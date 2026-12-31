@@ -1,3 +1,4 @@
+import {lanternScene} from '../../roam_core.js';
 import {badge,passage,predictions,sentLine,relayJournal} from './view_weather_relay.js';
 import {mountRelayRun} from './view_relay_run.js';
 import {parcel,relayQuestion} from '../../weather_relay_core.js';
@@ -154,6 +155,15 @@ export function renderTrip(root,page,save,send,exit){
 
     const route=guidedRoute(save,r);
     const stake1=stake(r,1),stake2=page.guided?route.gain:stake(r,2);
+    if(step==='brief'&&r.light){
+        body.append(el('b','road-head',lanternScene(r.light).name+'照到了这里。'+wildName(r).split(' · ')[1]+'来带路了！'));
+    }else if(step==='brief'&&r.river){
+        const why={water:'倒流的水冲开一条小路',seed:'种子在路边开了花',harbor:'留在岸边的小舟还在这里'};
+        body.append(el('b','road-head',why[r.river.gift]+'。'+wildName(r).split(' · ')[1]+'来带路了！'));
+    }
+    if(step==='brief'&&!r.light&&r.song){
+        body.append(el('b','road-head',habitats[r.song.from].name+'的鲸歌传来了。'+wildName(r).split(' · ')[1]+'能带你走另一条路！'));
+    }
     if(step==='brief'&&r.stage===3){
         const old=fronts[recordsOf(save)[r.id].type].land;
         const tune=el('div','river-remodel',el('small','',r.remodel?
@@ -194,7 +204,7 @@ export function renderTrip(root,page,save,send,exit){
             row(action('bank','收下 '+stake1+' 里','primary'),action('push','冒险再走一段')));
         if(route)body.append(option('guide',[
             el('b','','跟'+wildName(r).split(' · ')[1]+'走 · '+fronts[nextScene(r,true)].move),
-            el('span','','收齐 12 花色发现的路 · '+route.gain+' 里'+(route.bonus?'，地标多修一级':'，换一种挑战'))
+            el('span','',(r.light?'小舟点灯 · 跟着它走':r.river?(r.river.gift==='harbor'?'小舟护送 · 老家有空位就送蛋回去':'花溪带路'):r.song?'鲸歌引路 · 蛋偏爱安静的老路':'收齐 12 花色发现的路')+' · '+route.gain+' 里'+(route.bonus?'，地标多修一级':'，换一种挑战'))
         ],()=>send('guide'),'wild-care'));
     }
     if(step==='summit'){

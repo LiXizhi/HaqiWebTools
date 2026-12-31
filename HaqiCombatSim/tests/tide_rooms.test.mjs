@@ -53,6 +53,23 @@ test('host consent binds to one waiting guest; refusing rotates the invitation a
     assert.equal(send(wave(guest.token)).game,undefined);
 });
 
+test('only the issuing seat can confirm an operation on a poll, without replaying it',()=>{
+    const {send,start}=fixture();
+    const {host,guest}=start();
+    send(consent(host));
+    const check=id();
+    assert.equal(send({...poll(host.token),check}).applied,false);
+    const first=send({...wave(host.token),id:check});
+    const receipt=send({...poll(host.token),check});
+    assert.equal(receipt.applied,true);
+    assert.equal(receipt.rev,first.rev);
+    assert.deepEqual(receipt.game.moves,[0]);
+    assert.ok(!JSON.stringify(receipt).includes(check));
+    assert.equal(send({...poll(guest.token),check}).applied,false);
+    assert.ok(!Object.hasOwn(send(poll(host.token)),'applied'));
+    assert.equal(send({...poll(host.token),check:id()}).applied,false);
+});
+
 test('guest may withdraw before accepting; absence in a lobby frees the spot and rooms have bounded capacity',()=>{
     const {send,start,advance}=fixture(1);
     const {host,guest}=start();

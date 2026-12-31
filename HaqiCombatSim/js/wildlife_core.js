@@ -1,4 +1,9 @@
 // Solo field observations. World anchors shared with the island paths, no social state.
+import {lanternAt,sendLight} from './lantern_core.js';
+import {starGift,sendStar} from './starwake_core.js';
+import {flowerAt,gatherDew} from './firefly_core.js';
+import {riverAt} from './brook_core.js';
+import {songAt} from './whalesong_core.js';
 import {createRng,hashSeed} from './rng_core.js';
 import {roamPlaces} from './roam_places_core.js';
 
@@ -63,9 +68,13 @@ export function wildVisit(save,id,day){
     const company=other?{kind:other.split('-')[0],variant:Number(other.at(-1))}:null;
     const record=save.wildlife?.weather?.records?.[id],landmark=record?.type;
     const echo=record?.relay?.fromType;
-    return {id,day,kind,variant,company,landmark,echo,theme:p.theme,place:p.name,previous,today:today?old:null,detail,
+    const light=lanternAt(save.wildlife,id,day);
+    const gift=starGift(save.wildlife,id,day);
+    const flower=flowerAt(save.wildlife,id,day);
+    const song=songAt(save.wildlife?.wake,id,day),river=riverAt(save.wildlife?.wake,id,day);
+    return {id,day,kind,variant,company,landmark,echo,...(flower?{flower,full:save.wildlife.firefly.dew.includes(save.zone)}:{}),...(gift?{gift}:{}),...(light?{light}:{}),...(song?{song}:{}),...(river?{river}:{}),theme:p.theme,place:p.name,previous,today:today?old:null,detail,
         clue:pair[2+index],spots:[p.a,p.b].map((pos,i)=>({...pos,name:pair[i^swap],right:(i^swap)===index})),
-        lane:fieldSkills(save).helper==='hare'||landmark==='gust'||echo==='gust'?1:rng.int(0,2),flip:rng.int(0,1)};
+        lane:flower?.bloom==='fan'||light?.depth===1||river?.gift==='seed'||fieldSkills(save).helper==='hare'||landmark==='gust'||echo==='gust'||song?.sky==='gust'||song?.kind==='hare'?1:rng.int(0,2),flip:rng.int(0,1)};
 }
 
 // The animal pauses at one focus position each circuit. The shutter scores the
@@ -74,7 +83,7 @@ export const lanes=[68,160,252];
 export function sighting(visit,elapsed,reduced=false){
     const {kind,lane,flip}=visit;
     const period={bird:3950,fox:4600,hare:5100,turtle:6150}[kind];
-    const extra=visit.slow||visit.landmark==='flood'||visit.echo==='flood'?1400:0;
+    const extra=visit.flower?.bloom==='bell'||visit.light?.depth===2||visit.river?.gift==='water'||visit.song?.sky==='flood'||visit.song?.kind==='turtle'||visit.slow||visit.landmark==='flood'||visit.echo==='flood'?1400:0;
     const at=elapsed%(period+extra);
     const t=reduced ? .65 : (at-Math.min(extra,Math.max(0,at-period*.65)))/period;
     const x=lanes[lane],other=lane===0?252:lane===2?68:lanes[flip?0:2];
@@ -100,10 +109,13 @@ export function recordWildlife(save,visit,pose,care,day){
     if(last?.day>day)return false;
     if(last?.day===day&&last.pose>=pose&&last.care===care)return {changed:false};
     book.sites[id]={day,kind,variant,pose:Math.max(pose,last?.day===day?last.pose:0),care,...group};
+    if(current.light)sendLight(book,id,day,care);
+    const sprout=sendStar(book,id,day,care);
+    const dew=gatherDew(book,id,day);
     const better=!old||pose>old.pose||(pose===old.pose&&group.other&&!old.other);
     if(better)book.album[key]={day,id,pose,...group};
     save.revision++;
-    return {changed:true,fresh:!old,improved:!!old&&better};
+    return {changed:true,fresh:!old,improved:!!old&&better,...(sprout?{sprout}:{}),...(dew?{dew}:{})};
 }
 
 export function chooseWildBuddy(save,key){

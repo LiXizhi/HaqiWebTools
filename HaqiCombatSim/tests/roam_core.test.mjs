@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lines,newRoam,roamView,stepRoam,wonders} from '../js/roam_core.js';
+import {lines,newRoam,roamView,stepRoam,suggestCircle,wonders} from '../js/roam_core.js';
+import {envelopeBox,envelopeLean,hitsEnvelope,letterDestination,letterHint,envelopeRange} from '../js/roam_note_core.js';
 import {roamPlaces} from '../js/roam_places_core.js';
 
 const pose=(place,point=place,activity='rest')=>({zone:place.zone,x:point.x,y:point.y,activity});
@@ -64,6 +65,57 @@ test('replay deals one of each wonder per six places and keeps discoveries priva
         assert.equal(sites[1-seat].kind,null);
     }
     assert.ok(previous.sites.every(s=>!s.seen));
+});
+
+test('two visitors see one consistent nudge even when they choose or swap the same side',()=>{
+    for(const host of [0,1]){
+        const w=walk('boat'),{place:p,poses}=w;
+        poses[0]=poses[1]=pose(p);
+        w.invite(host);
+        const check=(circles,sides)=>{
+            for(const seat of [0,1]){
+                const j=w.view(seat).job;
+                assert.deepEqual(j.circles,circles);
+                assert.equal(suggestCircle(j,seat),sides[seat]);
+            }
+        };
+        check([0,0],host?[2,1]:[1,2]);
+        poses[0]=pose(p,p.b);
+        w.tick();check([2,0],[2,1]);
+        poses[1]=pose(p,p.b);
+        const old=w.tick(4000);
+        check([2,2],host?[1,2]:[2,1]);
+        assert.equal(old.job.progress,0);
+        poses[0]=poses[1]=pose(p,p.a);
+        w.tick(4000);
+        check([1,1],host?[2,1]:[1,2]);
+        assert.deepEqual(old.job.circles,[2,2],'stale snapshot mutated');
+        // Ignore the suggestion. Either player can change places freely.
+        poses[host]=pose(p,p.b);
+        w.tick();check(host?[1,2]:[2,1],host?[1,2]:[2,1]);
+        assert.equal(w.tick(2999).memories.length,0);
+        assert.equal(w.tick(1).memories.length,1);
+    }
+});
+
+test('circles use actual distance, zone and readiness and clear on disconnect or rendezvous',()=>{
+    const w=walk('sprout'),{place:p,poses}=w;
+    w.invite(0);
+    poses[0]=pose(p,p.a);
+    poses[1]=pose(p,{x:p.a.x+58,y:p.a.y});
+    assert.deepEqual(w.tick().job.circles,[1,1]);
+    for(const gone of [null,pose(p,p.a,'battle'),pose(p,p.a,'away'),pose({...p,zone:'other'},p.a),pose(p,{x:p.a.x+59,y:p.a.y})]){
+        poses[1]=gone;
+        assert.deepEqual(w.tick(4000).job.circles,[1,0]);
+        assert.equal(w.game.job.progress,0);
+    }
+    poses[1]=pose(p,p.b);
+    const job=w.tick().job;
+    assert.equal(job.stage,1);
+    assert.equal(job.circles,undefined);
+    assert.equal(suggestCircle(job,0),0);
+    assert.deepEqual(job.taken,[false,false]);
+    assert.equal(suggestCircle({stage:0,taken:[false,true]},1),0);
 });
 
 // A and B are places, never assigned roles. Either player can invite and
@@ -333,4 +385,120 @@ test('both islands share optional bilingual lines, bounded text and a rolling 30
     assert.deepEqual(w.view(1).messages,log);
     assert.equal(log[0].en,'Line 1');
     assert.ok(log.every((m,i)=>m.n===log[0].n+i));
+});
+
+test('a request and a voluntary landmark hint refer to one letter and never transmit the contents',()=>{
+    const w=walk();
+    const text='One private sentence.';
+    const send=(key,n)=>({type:'say',key,n});
+    w.step(0,{type:'note',text});
+    const n=w.view(1).noteIds[0];
+    assert.equal(n,w.view(0).noteIds[0]);
+    assert.ok(n>0);
+    assert.equal(w.view(1).messages.length,0);
+    w.reject(0,send('ask-note',n));
+    w.reject(1,send('hint-note',n));
+    w.reject(0,send('hint-note',null));
+    w.reject(0,send('hint-note',String(n)));
+    w.step(1,send('ask-note',n));
+    assert.equal(w.view(0).messages.length,1);
+    assert.equal(w.view(0).messages[0].en,'Can I have a hint?');
+    w.step(0,send('hint-note',n));
+    const hint=w.view(1).messages.at(-1);
+    assert.equal(hint.en,'It’s by the west tent!');
+    assert.match(hint.zh,/西帐篷旁/);
+    assert.equal(JSON.stringify(w.view(1)).includes(text),false);
+    w.step(0,{type:'takeback',n});
+    w.reject(1,send('ask-note',n));
+    w.step(0,{type:'note',text:'Second letter at the same place.'});
+    assert.notEqual(w.view(1).noteIds[0],n);
+    w.reject(0,send('hint-note',n));
+    w.reject(1,send('ask-note',n));
+    w.reject(0,{type:'takeback',n});
+    w.poses[1]=pose(w.place);
+    w.tick();
+    assert.equal(w.view(1).messages.at(-1).en,'Second letter at the same place.');
+    assert.ok(!w.view(1).noteIds);
+});
+
+test('each friend can give a different hint or follow a visible envelope silently',()=>{
+    const w=walk();
+    w.step(0,{type:'note',text:'left'});
+    w.step(1,{type:'note',text:'right'});
+    const [a,b]=w.view(1).noteIds;
+    w.reject(1,{type:'say',key:'hint-note',n:a});
+    w.step(1,{type:'say',key:'hint-note',n:b});
+    assert.equal(w.view(0).messages.at(-1).en,'It’s by the Azure Dragon!');
+    const dest=letterDestination(w.poses[1],w.view(1).notes[0]);
+    w.poses[1]=pose(dest);
+    w.tick();
+    assert.ok(Math.hypot(dest.x-w.place.x,dest.y-w.place.y)<=envelopeRange);
+    assert.equal(w.view(1).messages.length,1);
+    assert.ok(w.view(1).notes[0]);
+    w.poses[1]=pose(letterDestination(dest,w.view(1).notes[0]));
+    w.tick();
+    assert.equal(w.view(1).messages.at(-1).en,'left');
+    assert.ok(w.view(0).notes[1]);
+    assert.equal(w.view(1).messages.length,2);
+    assert.equal(letterHint({...w.place,zone:'fire'})[0],'Follow the arrow to my note.');
+    assert.equal(letterHint({...w.place,x:1,y:1})[0],'Follow the arrow to my note.');
+});
+
+test('the corners of a leaning envelope remain tappable, the next landmark stays free',()=>{
+    const note={x:400,y:300};
+    for(const side of [-1,0,1]){
+        const scene={note,sites:side?[{x:note.x-44*side,y:note.y}]:[]};
+        assert.equal(envelopeLean(scene),side*24);
+        const {x,y,w,h}=envelopeBox(scene);
+        for(const dx of [-26,26])for(const dy of [-53,8]){
+            const p={x:note.x+side*24+dx,y:note.y+dy};
+            assert.ok(p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h);
+            assert.ok(hitsEnvelope(scene,p));
+        }
+        assert.ok(hitsEnvelope(scene,note));
+        assert.ok(!hitsEnvelope(scene,{x:note.x+70,y:note.y-20}));
+        assert.ok(!hitsEnvelope(scene,{x:note.x,y:note.y-68}));
+    }
+});
+
+test('the approach to a note leaves room to choose the last step from every direction',()=>{
+    const note={x:1620,y:1700,zone:'camp'};
+    for (const screen of [{width:320,height:480},{width:568,height:320},{width:844,height:390},{width:390,height:844}]){
+        for (const d of [envelopeRange+1,480,900]){
+            for(let i=0;i<72;i++){
+                const angle=i*Math.PI/36;
+                const me={x:note.x+Math.cos(angle)*d,y:note.y+Math.sin(angle)*d};
+                const end=letterDestination(me,note,screen);
+                assert.equal(end.zone,note.zone);
+                assert.ok(Math.hypot(end.x-note.x,end.y-note.y)<=envelopeRange);
+                const dx=end.x-me.x,dy=end.y-me.y;
+                const u=Math.max(0,Math.min(1,((note.x-me.x)*dx+(note.y-me.y)*dy)/(dx*dx+dy*dy)));
+                const nearest=Math.hypot(me.x+u*dx-note.x,me.y+u*dy-note.y);
+                assert.ok(nearest>105,'the straight approach must not open a letter');
+                assert.equal(letterDestination(end,note,screen),note);
+            }
+        }
+    }
+});
+
+test('a short portrait approach frames the seal below the HUD without crossing the reading radius',()=>{
+    const note={x:2600,y:1850,zone:'camp'};
+    for (const [width,height] of [[320,480],[320,568],[360,640],[390,844]]) {
+        for(const lean of [-24,0,24]) {
+            const sites=lean?[{x:note.x-lean,y:note.y}]:[];
+            for(const radius of [280.01,365,800])for(let i=0;i<360;i++){
+                const a=i*Math.PI/180;
+                const me={x:note.x+Math.cos(a)*radius,y:note.y+Math.sin(a)*radius};
+                const end=letterDestination(me,note,{width,height,sites});
+                const x=width/2+.82*(note.x+lean-end.x);
+                const top=height/2+.82*(note.y-end.y-50-56);
+                assert.ok(x>=28 && x<=width-28 && top>=230,
+                    JSON.stringify({width,height,lean,radius,i,x,top}));
+                const dx=end.x-me.x,dy=end.y-me.y;
+                const u=Math.max(0,Math.min(1,((note.x-me.x)*dx+(note.y-me.y)*dy)/(dx*dx+dy*dy)));
+                assert.ok(Math.hypot(me.x+u*dx-note.x,me.y+u*dy-note.y)>105);
+                assert.ok(Math.hypot(end.x-note.x,end.y-note.y)<=envelopeRange);
+            }
+        }
+    }
 });

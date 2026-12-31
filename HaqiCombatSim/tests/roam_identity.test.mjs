@@ -156,3 +156,185 @@ test('if a second tab removes a pending pass, confirmation still saves the appoi
     assert.deepEqual(stored(),[host.pass]);
     assert.equal(f.dispatch({type:'peek',pass:stored()[0]}).status,'booked');
 });
+
+// Collect only the rendered input and buttons. Use the same controller,
+// request queue and server as a visit so that a lost receipt really holds a seat.
+function visitorForm(f) {
+    const nodes=[];
+    document.createElement=tag=>{
+        const node=Object.assign(new EventTarget(),element(),{tag});
+        node.addEventListener=EventTarget.prototype.addEventListener;
+        nodes.push(node);
+        return node;
+    };
+    f.ctx.panel='chat';
+    const who=role=>{f.ctx.roleStore.catalog.activeId=role;};
+    who('B');
+    const phone=f.controller();
+    const mount=()=>phone.mount(element());
+    mount();
+    const input=()=>nodes.findLast(n=>n.tag==='input');
+    const button=name=>nodes.findLast(n=>n.dataset.roam===name);
+    const enter=code=>{
+        input().value=code;
+        input().dispatchEvent(new Event('input'));
+        return button('join').onclick();
+    };
+    return {phone,mount,who,input,button,enter};
+}
+
+test('retrying a lost knock recovers the same seat and never opens a competing room',async t=>{
+    const f=setup(t),form=visitorForm(f);
+    const host=f.dispatch({type:'create',pose:{zone:'camp',x:1090,y:1300,activity:'rest'}});
+    const real=globalThis.fetch;
+    let drop=true;
+    globalThis.fetch=async(...args)=>{
+        const reply=await real(...args);
+        if(drop){drop=false;throw new Error('lost receipt');}
+        return reply;
+    };
+    const pending=form.enter(host.code);
+    await form.button('create').onclick();
+    await pending;
+    assert.deepEqual(f.requests.map(b=>b.type),['join']);
+    assert.equal(f.dispatch({type:'sync',token:host.token}).status,'confirm');
+    assert.equal(form.input().value,host.code);
+    form.mount();
+    assert.equal(form.input().value,host.code);
+    await form.button('join').onclick();
+    assert.equal(f.requests[0].id,f.requests[1].id);
+    const token=sessionStorage.getItem(key('parent','B'));
+    assert.ok(token);
+    assert.equal(f.dispatch({type:'sync',token}).status,'confirm');
+    f.dispatch({type:'accept',token:host.token,code:host.code});
+    form.phone.tick(10000,{hidden:false});
+    await settle();
+    assert.equal(form.phone.active,true);
+});
+
+test('unconfirmed room codes and knock IDs do not follow another code or a new character',async t=>{
+    const f=setup(t),form=visitorForm(f);
+    const ids=[];
+    globalThis.fetch=async(_url,{body})=>{
+        ids.push(JSON.parse(body).id);
+        throw new Error('signal lost');
+    };
+    await form.enter('123456');
+    await form.enter('654321');
+    assert.notEqual(ids[0],ids[1]);
+    assert.equal(form.input().value,'654321');
+    form.who('C');
+    form.mount();
+    assert.equal(form.input().value,'');
+    await form.enter('654321');
+    assert.equal(new Set(ids).size,3);
+    assert.equal(sessionStorage.getItem(key('parent','B')),null);
+    assert.equal(sessionStorage.getItem(key('parent','C')),null);
+});
+
+test('an invite without its first reply can be recovered until the visitor cancels it',async t=>{
+    const f=setup(t),form=visitorForm(f);
+    const real=globalThis.fetch;
+    let lost;
+    globalThis.fetch=async(...args)=>{
+        const reply=await real(...args);
+        if(!lost){lost=await reply.json();throw new Error('lost receipt');}
+        return reply;
+    };
+    await form.button('create').onclick();
+    await form.button('create').onclick();
+    assert.equal(f.requests[0].id,f.requests[1].id);
+    assert.equal(sessionStorage.getItem(key('parent','B')),lost.token);
+    await form.button('cancel').onclick();
+    assert.equal(f.dispatch({type:'sync',token:lost.token}).status,'closed');
+    await form.button('create').onclick();
+    assert.notEqual(f.requests.at(-1).id,f.requests[0].id);
+    assert.notEqual(sessionStorage.getItem(key('parent','B')),lost.token);
+});
+
+test('a new role cannot redisplay the previous visitor’s bubble within its original lifetime',async t=>{
+    const f=setup(t);
+    const nodes=[];
+    document.createElement=tag=>{
+        const node=Object.assign(element(),{
+            tag,children:[],
+            append(...items){this.children.push(...items);},
+            replaceChildren(...items){this.children=items;},
+        });
+        nodes.push(node);
+        return node;
+    };
+    const phone=f.controller(), now=Date.UTC(2026,11,25,13);
+    const bubble=nodes.find(node=>node.className==='roam-bubble');
+    const tick=async delta=>{phone.tick(now+delta,{hidden:false});await settle();};
+    const line='Only the last walk should see this.';
+    await tick(0);
+    f.dispatch({type:'act',token:f.original.friend.token,seq:1,action:{type:'text',text:line}});
+    // The first connection polls at 800 ms until it receives an active room.
+    await tick(900);
+    assert.ok(bubble.children[0].children.some(text=>typeof text==='string'&&text.trim()===line));
+    assert.equal(bubble.hidden,false);
+    f.pair('parent','B');
+    f.ctx.roleStore.catalog.activeId='B';
+    await tick(1450);
+    await tick(2400);
+    assert.ok(phone.active);
+    assert.equal(bubble.hidden,true);
+    assert.deepEqual(bubble.children,[]);
+});
+
+async function returnVisitor(t){
+    const f=setup(t);
+    const {host,friend}=f.pair('parent','B');
+    const offer=f.dispatch({type:'act',token:host.token,seq:1,action:{type:'offer',id:0,slot:'any'}});
+    const accepted=f.dispatch({type:'act',token:friend.token,seq:1,action:{type:'keep',n:offer.game.plan.n}});
+    assert.ok(accepted.game.plan.yes);
+    f.dispatch({type:'leave',token:host.token});
+    const store=key('parent','B');
+    sessionStorage.removeItem(store);
+    localStorage.setItem(store+'.dates',JSON.stringify([host.pass]));
+    await f.tick(false,86400000);
+    const ui=visitorForm(f);
+    await settle();
+    assert.ok(ui.button('arrive'));
+    f.requests.length=0;
+    return {f,ui,store};
+}
+
+test('an accidental invite while arriving cannot replace the agreed walk',async t=>{
+    const {f,ui,store}=await returnVisitor(t);
+    const real=globalThis.fetch;
+    let release;
+    const wait=new Promise(resolve=>{release=resolve;});
+    globalThis.fetch=async(...args)=>{
+        const reply=await real(...args);
+        if(JSON.parse(args[1].body).type==='arrive')await wait;
+        return reply;
+    };
+    const arrival=ui.button('arrive').onclick();
+    await settle();
+    const invite=ui.button('create').onclick();
+    release();
+    await Promise.all([arrival,invite]);
+    assert.deepEqual(f.requests.map(q=>q.type),['arrive']);
+    assert.ok(ui.phone.active);
+    const token=sessionStorage.getItem(store);
+    assert.ok(f.dispatch({type:'sync',token}).game.reunion);
+});
+
+test('a lost arrival receipt leaves the appointment available to retry',async t=>{
+    const {f,ui}=await returnVisitor(t);
+    const real=globalThis.fetch;
+    let drop=true;
+    globalThis.fetch=async(...args)=>{
+        const reply=await real(...args);
+        if(drop){drop=false;throw new Error('lost receipt');}
+        return reply;
+    };
+    await ui.button('arrive').onclick();
+    assert.equal(ui.phone.active,false);
+    await ui.button('arrive').onclick();
+    assert.ok(ui.phone.active);
+    assert.deepEqual(f.requests.map(q=>q.type),['arrive','arrive']);
+    assert.equal(f.requests[0].pass,f.requests[1].pass);
+});

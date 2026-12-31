@@ -5,209 +5,287 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3ecdc">
 <title>一字一故事 · 汉字互动合集</title>
+<link rel="icon" href="data:,">
 <style>
-:root{font-family:"Kaiti SC","STKaiti","KaiTi","SimSun",serif;color:#302f28;background:#f3ecdc}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#fbf7ec,#f3ecdc 75%)}main{max-width:900px;margin:auto;padding:64px 24px 80px}header{text-align:center;margin-bottom:45px}.seal{display:inline-block;background:#a74636;color:#fff6e5;padding:7px;border-radius:3px;font-size:26px}h1{font-size:clamp(30px,5vw,48px);font-weight:400;letter-spacing:.18em;margin:18px 0 10px}p{color:#766f61;line-height:1.7}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}a{display:block;text-decoration:none;color:inherit;background:#fffaf0;border:1px solid #d8cdb8;border-radius:8px;padding:24px;min-height:145px;transition:transform .2s,box-shadow .2s}a:hover{transform:translateY(-3px);box-shadow:0 8px 24px #302f281a}a:focus-visible{outline:2px solid #a74636;outline-offset:4px}.glyph{font-size:42px;color:#a74636}.name{font-size:21px;margin-left:12px}.description{display:block;margin-top:16px;color:#766f61;font-size:15px}
+:root{font-family:"Kaiti SC","STKaiti","KaiTi","SimSun",serif;color:#302f28;background:#f3ecdc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#fbf7ec,#f3ecdc 75%) fixed}
+main{max-width:1020px;margin:auto;padding:42px 24px 80px}
+header{text-align:center}
+.seal{display:inline-block;background:#a74636;color:#fff6e5;padding:5px 7px;border-radius:3px;font-size:24px;vertical-align:middle}
+h1{font-size:clamp(30px,5vw,44px);font-weight:400;letter-spacing:.16em;margin:0 0 14px}
+p{color:#685e4d;line-height:1.7;margin:0}
+.tools{display:flex;align-items:center;gap:10px;margin:26px 0 18px;font:15px system-ui,sans-serif}
+input,select{font:inherit;background:#fffaf0;border:1px solid #cfc1a6;border-radius:6px;color:inherit;padding:9px 12px;height:44px}
+input{min-width:0;flex:1}
+output{color:#685e4d;min-width:5em;text-align:right}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:16px}
+a{display:grid;position:relative;grid-template-columns:auto 1fr auto;align-items:baseline;gap:0 12px;text-decoration:none;color:inherit;background:#fffaf0;border:1px solid #d8cdb8;border-radius:8px;padding:18px 21px 15px;transition:transform .2s,box-shadow .2s}
+[hidden]{display:none}
+a:hover{transform:translateY(-2px);box-shadow:0 6px 18px #302f281a}
+:focus-visible{outline:2px solid #a74636;outline-offset:3px}
+.glyph{font-size:42px;color:#a74636;line-height:1.15}
+.name{font:21px Georgia,serif}
+.score{grid-column:3;grid-row:1;align-self:center;color:#8a392b;font:600 16px system-ui,sans-serif}
+.description,.detail{grid-column:1/-1}
+.description{margin:10px 0 14px;font-size:16px;line-height:1.55}
+.detail{border-top:1px solid #e6decc;padding-top:10px;align-self:end;color:#706653;font:14px system-ui,sans-serif}
+@media(max-width:620px){
+ main{padding:28px 15px 60px}
+ .tools{flex-wrap:wrap;margin:18px 0 12px}
+ input,select{font-size:16px;padding:8px}
+ output{width:100%;text-align:left;font-size:14px}
+ .list{gap:12px}
+ a{padding:15px 18px}
+}
+@media(prefers-reduced-motion:reduce){a:hover{transform:none}a{transition:none}}
 </style>
 </head>
 <body>
 <main>
-<header><span class="seal">字</span><h1>一字一故事</h1><p>走进画里，发现汉字里的小小世界</p></header>
+<header>
+<h1><span class="seal">字</span> 一字一故事</h1>
+<p>194 个汉字互动故事，按评分从高到低排列</p>
+<p>满分 5 分，取美术、文化和互动的平均分。重做的故事采用新版自评。</p>
+</header>
+<div class="tools">
+<input id="search" type="search" aria-label="搜索汉字或拼音" placeholder="搜索汉字或拼音">
+<select id="filter" aria-label="按评分筛选">
+<option value="">全部评分</option>
+<option value="5.0">5.0 分（13）</option>
+<option value="4.7">4.7 分（3）</option>
+<option value="4.3">4.3 分（2）</option>
+<option value="4.0">4.0 分（13）</option>
+<option value="3.7">3.7 分（17）</option>
+<option value="3.3">3.3 分（27）</option>
+<option value="3.0">3.0 分（58）</option>
+<option value="2.7">2.7 分（24）</option>
+<option value="2.3">2.3 分（30）</option>
+<option value="2.0">2.0 分（7）</option>
+</select>
+<output id="count" for="search filter">共 194 字</output>
+</div>
 <nav class="list" aria-label="汉字互动故事">
-<a href="hanzi_men.html"><span class="glyph">门</span><span class="name">mén</span><span class="description">推开一扇门</span></a>
-<a href="hanzi_xiu.html"><span class="glyph">休</span><span class="name">xiū</span><span class="description">一个人，一棵树</span></a>
-<a href="hanzi_sen.html"><span class="glyph">森</span><span class="name">sēn</span><span class="description">从一棵树到一片海</span></a>
-<a href="hanzi_guang.html"><span class="glyph">光</span><span class="name">guāng</span><span class="description">举火的人</span></a>
-<a href="hanzi_guo.html"><span class="glyph">国</span><span class="name">guó</span><span class="description">认识国字</span></a>
-<a href="hanzi_yu.html"><span class="glyph">雨</span><span class="name">yǔ</span><span class="description">天上的水落下来</span></a>
-<a href="hanzi_ming.html"><span class="glyph">明</span><span class="name">míng</span><span class="description">日月同辉照万物</span></a>
-<a href="hanzi_wu.html"><span class="glyph">武</span><span class="name">wǔ</span><span class="description">持戈迈步护四方</span></a>
-<a href="hanzi_ri.html"><span class="glyph">日</span><span class="name">rì</span><span class="description">破晓的太阳</span></a>
-<a href="hanzi_yue.html"><span class="glyph">月</span><span class="name">yuè</span><span class="description">夜湖的弯月</span></a>
-<a href="hanzi_shan.html"><span class="glyph">山</span><span class="name">shān</span><span class="description">云海里的三座群峰</span></a>
-<a href="hanzi_shui.html"><span class="glyph">水</span><span class="name">shuǐ</span><span class="description">奔流的溪涧与水花</span></a>
-<a href="hanzi_huo.html"><span class="glyph">火</span><span class="name">huǒ</span><span class="description">篝火跃动的焰苗与火星</span></a>
-<a href="hanzi_mu.html"><span class="glyph">木</span><span class="name">mù</span><span class="description">上展枝叶、下扎树根的大树</span></a>
-<a href="hanzi_shi.html"><span class="glyph">石</span><span class="name">shí</span><span class="description">溪边一块块踏脚石</span></a>
-<a href="hanzi_tu.html"><span class="glyph">土</span><span class="name">tǔ</span><span class="description">给种子盖上软软的土</span></a>
-<a href="hanzi_ren.html"><span class="glyph">人</span><span class="name">rén</span><span class="description">一个侧身的影子，站了三千年。</span></a>
-<a href="hanzi_kou.html"><span class="glyph">口</span><span class="name">kǒu</span><span class="description">沉默了两千年的陶俑，想说一句话。</span></a>
-<a href="hanzi_shou.html"><span class="glyph">手</span><span class="name">shǒu</span><span class="description">火光里，有人把手留在了石头上。</span></a>
-<a href="hanzi_mu_eye.html"><span class="glyph">目</span><span class="name">mù</span><span class="description">为墙上的龙点上眼睛</span></a>
-<a href="hanzi_jing.html"><span class="glyph">径</span><span class="name">jìng</span><span class="description">烟雨竹林踩石寻径，拨竹见幽亭</span></a>
-<a href="hanzi_xi.html"><span class="glyph">西</span><span class="name">xī</span><span class="description">跟着落日飞回家</span></a>
-<a href="hanzi_er.html"><span class="glyph">耳</span><span class="name">ěr</span><span class="description">竹林里听一听风铃</span></a>
-<a href="hanzi_xin.html"><span class="glyph">心</span><span class="name">xīn</span><span class="description">打开一封藏着愿望的信</span></a>
-<a href="hanzi_tian_field.html"><span class="glyph">田</span><span class="name">tián</span><span class="description">引水种下四块田</span></a>
-<a href="hanzi_yun.html"><span class="glyph">云</span><span class="name">yún</span><span class="description">借一朵青绿山间的流云送来凉荫</span></a>
-<a href="hanzi_li.html"><span class="glyph">李</span><span class="name">lǐ</span><span class="description">春花如雪，果熟树下自成蹊</span></a>
-<a href="hanzi_zhi.html"><span class="glyph">知</span><span class="name">zhī</span><span class="description">引弓发矢正中红心，矢口为知</span></a>
-<a href="hanzi_zhi_peak.html"><span class="glyph">峙</span><span class="name">zhì</span><span class="description">双峰隔海对峙，稳立惊涛之上</span></a>
-<a href="hanzi_sun.html"><span class="glyph">孙</span><span class="name">sūn</span><span class="description">灯下缫丝，一根丝接着一代人</span></a>
-<a href="hanzi_quan.html"><span class="glyph">泉</span><span class="name">quán</span><span class="description">明月松间，叩开石缝听清泉</span></a>
-<a href="hanzi_chuan.html"><span class="glyph">传</span><span class="name">chuán</span><span class="description">一驿接一驿，把灯传下去</span></a>
-<a href="hanzi_you.html"><span class="glyph">游</span><span class="name">yóu</span><span class="description">水边的孩子，撑一条小船去看远方</span></a>
-<a href="hanzi_shang.html"><span class="glyph">上</span><span class="name">shàng</span><span class="description">拾级登高，站上云雾之巅望远山</span></a>
-<a href="hanzi_xia.html"><span class="glyph">下</span><span class="name">xià</span><span class="description">顺阶归村，听檐雨落下点亮暖灯</span></a>
-<a href="hanzi_zhong.html"><span class="glyph">中</span><span class="name">zhōng</span><span class="description">立旗广场正中央，敲响铜钲聚四方</span></a>
-<a href="hanzi_da.html"><span class="glyph">大</span><span class="name">dà</span><span class="description">山坡张臂稳稳立，撑开大伞护四方</span></a>
-<a href="hanzi_xiao.html"><span class="glyph">小</span><span class="name">xiǎo</span><span class="description">夜溪垂露挽微钩，左右萤点照小船</span></a>
-<a href="hanzi_tian_sky.html"><span class="glyph">天</span><span class="name">tiān</span><span class="description">高坡拨开晨雾云，抬头一横见蓝天</span></a>
-<a href="hanzi_wu_dance.html"><span class="glyph">舞</span><span class="name">wǔ</span><span class="description">字源亭夜执彩羽，左右踏节庆团圆</span></a>
-<a href="hanzi_de.html"><span class="glyph">的</span><span class="name">de</span><span class="description">秋原射圃瞄准白日靶心，认出属于你的那份心意</span></a>
-<a href="hanzi_yi.html"><span class="glyph">一</span><span class="name">yī</span><span class="description">鸿蒙水墨一笔划开海天，万物从一开始</span></a>
-<a href="hanzi_shi_is.html"><span class="glyph">是</span><span class="name">shì</span><span class="description">汉台日晷拨正中天光影，明辨是非心自明</span></a>
-<a href="hanzi_bu.html"><span class="glyph">不</span><span class="name">bù</span><span class="description">月夜玉兰花萼稳稳护苞，轻轻摇头不急不怕</span></a>
-<a href="hanzi_le.html"><span class="glyph">了</span><span class="name">le</span><span class="description">夏夜竹窗合卷点灯召流萤，心里透亮明了</span></a>
-<a href="hanzi_zai.html"><span class="glyph">在</span><span class="name">zài</span><span class="description">春山洒露看嫩芽深扎赭土，稳稳就在这里</span></a>
-<a href="hanzi_you_have.html"><span class="glyph">有</span><span class="name">yǒu</span><span class="description">中秋桂花庭院伸手捧月，怀里珍藏也分享</span></a>
-<a href="hanzi_wo.html"><span class="glyph">我</span><span class="name">wǒ</span><span class="description">擦亮青铜明镜照见挺拔身影，认识独一无二的我</span></a>
-<a href="hanzi_ta.html"><span class="glyph">他</span><span class="name">tā</span><span class="description">江南细雨石桥隔岸挥灯，遇见暖灯同行人</span></a>
-<a href="hanzi_zhe.html"><span class="glyph">这</span><span class="name">zhè</span><span class="description">踏着晨雾青石小径走近花灯，就在这里</span></a>
-<a href="hanzi_ge.html"><span class="glyph">个</span><span class="name">gè</span><span class="description">晨涧一枝独秀翠竹，滴答数清晶莹竹露</span></a>
-<a href="hanzi_men_pl.html"><span class="glyph">们</span><span class="name">men</span><span class="description">冬夜推开暖灯木门，一个人迎来欢笑的我们</span></a>
-<a href="hanzi_lai.html"><span class="glyph">来</span><span class="name">lái</span><span class="description">盛夏晴风拂过金色麦浪，远方好消息正走来</span></a>
-<a href="hanzi_wei.html"><span class="glyph">为</span><span class="name">wèi</span><span class="description">夕阳古道牵起小象齐心搭桥，用心把事做好</span></a>
-<a href="hanzi_he.html"><span class="glyph">和</span><span class="name">hé</span><span class="description">五只不一样的碗，接住一夜漏雨</span></a>
-<a href="hanzi_di.html"><span class="glyph">地</span><span class="name">dì</span><span class="description">浑水沉下成了地，亲手长出山、降下雨、走出路</span></a>
-<a href="hanzi_dao.html"><span class="glyph">到</span><span class="name">dào</span><span class="description">陪孩子走过六枚邮票，把一个字的信寄回家</span></a>
-<a href="hanzi_yi_by.html"><span class="glyph">以</span><span class="name">yǐ</span><span class="description">烟雨梯田拉起木水闸，引清溪润泽禾田</span></a>
-<a href="hanzi_shuo.html"><span class="glyph">说</span><span class="name">shuō</span><span class="description">秋夜炉畔围茶畅谈，暖心话语化作光云</span></a>
-<a href="hanzi_shi_time.html"><span class="glyph">时</span><span class="name">shí</span><span class="description">父亲说，影子最短的那天，他就回来</span></a>
-<a href="hanzi_yao.html"><span class="glyph">要</span><span class="name">yào</span><span class="description">绛紫夜台系紧朱红腰带，扣亮最要紧的金星</span></a>
-<a href="hanzi_jiu.html"><span class="glyph">就</span><span class="name">jiù</span><span class="description">晨雾拾级登上朱漆高楼，点亮飞檐金灯见成就</span></a>
-<a href="hanzi_chu.html"><span class="glyph">出</span><span class="name">chū</span><span class="description">勇敢跨出苔绿幽暗石洞，迈进蓝天阳光花野</span></a>
-<a href="hanzi_hui.html"><span class="glyph">会</span><span class="name">huì</span><span class="description">冬晨揭开竹蒸笼聚起白气云朵，围炉暖暖相会</span></a>
-<a href="hanzi_ke.html"><span class="glyph">可</span><span class="name">kě</span><span class="description">隔着山谷对歌，染一块蓝布，把答应送过去</span></a>
-<a href="hanzi_ye.html"><span class="glyph">也</span><span class="name">yě</span><span class="description">暮庭竹杓分清泉，左右石盆莲灯同亮</span></a>
-<a href="hanzi_ni.html"><span class="glyph">你</span><span class="name">nǐ</span><span class="description">夏夜萤溪木栈挥灯，微笑问声你好</span></a>
-<a href="hanzi_dui.html"><span class="glyph">对</span><span class="name">duì</span><span class="description">朱漆案上双玉佩合拢，金纹对齐恰成双</span></a>
-<a href="hanzi_sheng.html"><span class="glyph">生</span><span class="name">shēng</span><span class="description">春雨暖泥唤醒小芽，破土展叶生机勃勃</span></a>
-<a href="hanzi_neng.html"><span class="glyph">能</span><span class="name">néng</span><span class="description">雪松溪涧小棕熊架稳木桥，有力量就能行</span></a>
-<a href="hanzi_er_and.html"><span class="glyph">而</span><span class="name">ér</span><span class="description">拨开爷爷的大胡子，找到藏在里面的孩子</span></a>
-<a href="hanzi_zi.html"><span class="glyph">子</span><span class="name">zǐ</span><span class="description">紫夜暖窗轻摇星铃，摇篮娃娃欢笑展双臂</span></a>
-<a href="hanzi_na.html"><span class="glyph">那</span><span class="name">nà</span><span class="description">晴秋望远台顺风远眺，点亮远山那座灯塔</span></a>
-<a href="hanzi_de_gain.html"><span class="glyph">得</span><span class="name">dé</span><span class="description">朝霞金滩顺着脚印拾起彩贝，行路有所得</span></a>
-<a href="hanzi_yu_at.html"><span class="glyph">于</span><span class="name">yú</span><span class="description">幽谷起点吹响竹笙清音，千里之行始于足下</span></a>
-<a href="hanzi_zhe_on.html"><span class="glyph">着</span><span class="name">zhe</span><span class="description">冬夜小雪人戴着红围巾，窗里暖灯一直亮着</span></a>
-<a href="hanzi_zi_self.html"><span class="glyph">自</span><span class="name">zì</span><span class="description">清晨荷塘轻嗅荷香，澄澈水镜照见自信自己</span></a>
-<a href="hanzi_zhi_of.html"><span class="glyph">之</span><span class="name">zhī</span><span class="description">翠绿茶山沿之字石径踏灯而上，直达晴亭</span></a>
-<a href="hanzi_nian.html"><span class="glyph">年</span><span class="name">nián</span><span class="description">秋暮晒场堆满金黄稻穗，挂起红灯迎丰年</span></a>
-<a href="hanzi_guo_pass.html"><span class="glyph">过</span><span class="name">guò</span><span class="description">烟雨春溪撑起红纸伞，踏过拱桥步入桃林</span></a>
-<a href="hanzi_fa.html"><span class="glyph">发</span><span class="name">fā</span><span class="description">破晓海港拉满雪白风帆，乘着晨风勇敢出发</span></a>
-<a href="hanzi_hou.html"><span class="glyph">后</span><span class="name">hòu</span><span class="description">晚霞芦荡秋风托起小雁，紧跟雁阵排在身后</span></a>
-<a href="hanzi_zuo.html"><span class="glyph">作</span><span class="name">zuò</span><span class="description">暖灯木坊巧拼榫卯木翼，亲手做出展翅木鸢</span></a>
-<a href="hanzi_li_inside.html"><span class="glyph">里</span><span class="name">lǐ</span><span class="description">山里有村，村里有屋，一直走进核桃里的家</span></a>
-<a href="hanzi_yong.html"><span class="glyph">用</span><span class="name">yòng</span><span class="description">古井辘轳提起结实木桶，汲来清泉派上用场</span></a>
-<a href="hanzi_dao_way.html"><span class="glyph">道</span><span class="name">dào</span><span class="description">破晓群山点亮引路石灯，青石大道通向朝阳</span></a>
-<a href="hanzi_xing.html"><span class="glyph">行</span><span class="name">xíng</span><span class="description">暮色古镇点亮十字街灯，迈开脚步稳健前行</span></a>
-<a href="hanzi_suo.html"><span class="glyph">所</span><span class="name">suǒ</span><span class="description">雪岭松林安好原木屋门，点亮遮风挡雨处所</span></a>
-<a href="hanzi_ran.html"><span class="glyph">然</span><span class="name">rán</span><span class="description">深蓝星谷升起四簇篝火，映照草木本真自然</span></a>
-<a href="hanzi_jia.html"><span class="glyph">家</span><span class="name">jiā</span><span class="description">暮雪飞檐点亮红灯笼，欢快小猪守着温暖的家</span></a>
-<a href="hanzi_zhong_seed.html"><span class="glyph">种</span><span class="name">zhǒng</span><span class="description">一颗莲子睡了一千三百年，醒来开了花</span></a>
-<a href="hanzi_shi_matter.html"><span class="glyph">事</span><span class="name">shì</span><span class="description">青瓷灯下铺开竹简，提稳毛笔把事情记清做好</span></a>
-<a href="hanzi_cheng.html"><span class="glyph">成</span><span class="name">chéng</span><span class="description">峡谷石拱桥镶上合龙青石，金波贯通大功告成</span></a>
-<a href="hanzi_fang.html"><span class="glyph">方</span><span class="name">fāng</span><span class="description">一块方拆成七片，去看东南西北</span></a>
-<a href="hanzi_duo.html"><span class="glyph">多</span><span class="name">duō</span><span class="description">一张红纸剪成花，分给八户人家</span></a>
-<a href="hanzi_jin.html"><span class="glyph">金</span><span class="name">jīn</span><span class="description">山中矿石经烈火熔炼，铸成澄亮编钟敲出清越金音</span></a>
-<a href="hanzi_qi.html"><span class="glyph">气</span><span class="name">qì</span><span class="description">山和湖对望了一万年，等一口气</span></a>
-<a href="hanzi_mai.html"><span class="glyph">脉</span><span class="name">mài</span><span class="description">按住手腕，听见身体里的河，树和大地也有同样的脉</span></a>
-<a href="hanzi_yao_herb.html"><span class="glyph">药</span><span class="name">yào</span><span class="description">清晨露采山间百草入竹篮，红泥小壶慢煎幽香</span></a>
-<a href="hanzi_yi_med.html"><span class="glyph">医</span><span class="name">yī</span><span class="description">绣娘为一只中箭的鹤拔箭、缝合，再把箭收进匣子</span></a>
-<a href="hanzi_jing_warp.html"><span class="glyph">经</span><span class="name">jīng</span><span class="description">把经线拉齐，送一梭金线穿过去。</span></a>
-<a href="hanzi_me.html"><span class="glyph">么</span><span class="name">me</span><span class="description">提灯看影子，再揭开谜底。</span></a>
-<a href="hanzi_qu.html"><span class="glyph">去</span><span class="name">qù</span><span class="description">解开缆绳，送小舟去对岸。</span></a>
-<a href="hanzi_fa_rule.html"><span class="glyph">法</span><span class="name">fǎ</span><span class="description">分一瓢水，找一条公平的线。</span></a>
-<a href="hanzi_xue.html"><span class="glyph">学</span><span class="name">xué</span><span class="description">一根、两根，再摆一根会怎样？</span></a>
-<a href="hanzi_ru.html"><span class="glyph">如</span><span class="name">rú</span><span class="description">转一转团扇，给天上的月亮找个伴。</span></a>
-<a href="hanzi_dou.html"><span class="glyph">都</span><span class="name">dōu</span><span class="description">登上城楼，看看还有哪家没亮灯。</span></a>
-<a href="hanzi_tong.html"><span class="glyph">同</span><span class="name">tóng</span><span class="description">把两面小鼓请到一块儿。</span></a>
-<a href="hanzi_xian.html"><span class="glyph">现</span><span class="name">xiàn</span><span class="description">擦亮一枚玉璧，找出藏起来的云纹。</span></a>
-<a href="hanzi_dang.html"><span class="glyph">当</span><span class="name">dāng</span><span class="description">两块田，一样大。</span></a>
-<a href="hanzi_mei_not.html"><span class="glyph">没</span><span class="name">méi</span><span class="description">荷叶下有没有鱼？</span></a>
-<a href="hanzi_dong_move.html"><span class="glyph">动</span><span class="name">dòng</span><span class="description">赶庙会，吹风车。</span></a>
-<a href="hanzi_mian.html"><span class="glyph">面</span><span class="name">miàn</span><span class="description">画脸谱，找眼睛。</span></a>
-<a href="hanzi_qi_rise.html"><span class="glyph">起</span><span class="name">qǐ</span><span class="description">迎着春风放纸鸢。</span></a>
-<a href="hanzi_kan.html"><span class="glyph">看</span><span class="name">kàn</span><span class="description">搭个凉棚望江面。</span></a>
-<a href="hanzi_ding.html"><span class="glyph">定</span><span class="name">dìng</span><span class="description">掩窗，等灯静下来。</span></a>
-<a href="hanzi_fen.html"><span class="glyph">分</span><span class="name">fēn</span><span class="description">中秋月圆，一人一半。</span></a>
-<a href="hanzi_hai_still.html"><span class="glyph">还</span><span class="name">hái</span><span class="description">屋檐下，数一数燕子。</span></a>
-<a href="hanzi_jin_enter.html"><span class="glyph">进</span><span class="name">jìn</span><span class="description">沿着溪上的石板，陪小鸟进村。</span></a>
-<a href="hanzi_hao.html"><span class="glyph">好</span><span class="name">hǎo</span><span class="description">摇一摇拨浪鼓，听一段晚安曲。</span></a>
-<a href="hanzi_bu_part.html"><span class="glyph">部</span><span class="name">bù</span><span class="description">展开画卷，找出山、河和小村。</span></a>
-<a href="hanzi_qi_its.html"><span class="glyph">其</span><span class="name">qí</span><span class="description">轻簸新谷，看看其中藏着什么。</span></a>
-<a href="hanzi_xie.html"><span class="glyph">些</span><span class="name">xiē</span><span class="description">你要些汤圆吗？再撒些金桂吧。</span></a>
-<a href="hanzi_zhu.html"><span class="glyph">主</span><span class="name">zhǔ</span><span class="description">月亮升起来了，点灯迎客吧。</span></a>
-<a href="hanzi_yang.html"><span class="glyph">样</span><span class="name">yàng</span><span class="description">用一块木印版，排出一串橡果花样。</span></a>
-<a href="hanzi_li_order.html"><span class="glyph">理</span><span class="name">lǐ</span><span class="description">擦亮一块玉璧，找找藏在里面的线条。</span></a>
-<a href="hanzi_ta_she.html"><span class="glyph">她</span><span class="name">tā</span><span class="description">帮阿遥转动铜环，在夜空找北斗。</span></a>
-<a href="hanzi_ben.html"><span class="glyph">本</span><span class="name">běn</span><span class="description">掀开土层，找找老松的根在哪里。</span></a>
-<a href="hanzi_qian_front.html"><span class="glyph">前</span><span class="name">qián</span><span class="description">前面有座石拱桥。</span></a>
-<a href="hanzi_kai.html"><span class="glyph">开</span><span class="name">kāi</span><span class="description">院子里的桃花开了吗？</span></a>
-<a href="hanzi_dan_but.html"><span class="glyph">但</span><span class="name">dàn</span><span class="description">还能去赶集吗？</span></a>
-<a href="hanzi_yin_cause.html"><span class="glyph">因</span><span class="name">yīn</span><span class="description">开合竹闸，找找原因。</span></a>
-<a href="hanzi_zhi_count.html"><span class="glyph">只</span><span class="name">zhī</span><span class="description">剪纸窗花里，藏着几只燕子？</span></a>
-<a href="hanzi_cong.html"><span class="glyph">从</span><span class="name">cóng</span><span class="description">一前一后走上茶山。</span></a>
-<a href="hanzi_xiang_think.html"><span class="glyph">想</span><span class="name">xiǎng</span><span class="description">望着中秋月，你想到了谁？</span></a>
-<a href="hanzi_shi_full.html"><span class="glyph">实</span><span class="name">shí</span><span class="description">把秋收的稻谷送回家。</span></a>
-<a href="hanzi_jun.html"><span class="glyph">军</span><span class="name">jūn</span><span class="description">把粮食送进军营。</span></a>
-<a href="hanzi_zhe_person.html"><span class="glyph">者</span><span class="name">zhě</span><span class="description">从作者到读者。</span></a>
-<a href="hanzi_yi_idea.html"><span class="glyph">意</span><span class="name">yì</span><span class="description">一曲高山流水。</span></a>
-<a href="hanzi_wu_none.html"><span class="glyph">无</span><span class="name">wú</span><span class="description">看长袖舞开一片云。</span></a>
-<a href="hanzi_li_power.html"><span class="glyph">力</span><span class="name">lì</span><span class="description">松一松田里的土。</span></a>
-<a href="hanzi_ta_it.html"><span class="glyph">它</span><span class="name">tā</span><span class="description">看一条小蛇探头。</span></a>
-<a href="hanzi_yu_with.html"><span class="glyph">与</span><span class="name">yǔ</span><span class="description">端午到了，一起系上五彩线。</span></a>
-<a href="hanzi_chang_long.html"><span class="glyph">长</span><span class="name">zhǎng</span><span class="description">和爷爷比一比，看看这一年长高了多少。</span></a>
-<a href="hanzi_ba_hold.html"><span class="glyph">把</span><span class="name">bǎ</span><span class="description">握稳竹柄，撑起一把油纸伞。</span></a>
-<a href="hanzi_ji_machine.html"><span class="glyph">机</span><span class="name">jī</span><span class="description">让筒车转起来，送清水进稻田。</span></a>
-<a href="hanzi_shi_ten.html"><span class="glyph">十</span><span class="name">shí</span><span class="description">五根红的，五根青的，一起数一数。</span></a>
-<a href="hanzi_min.html"><span class="glyph">民</span><span class="name">mín</span><span class="description">沿着石桥走，看居民点亮两岸。</span></a>
-<a href="hanzi_di_order.html"><span class="glyph">第</span><span class="name">dì</span><span class="description">第一和第三之间少了谁？</span></a>
-<a href="hanzi_gong_public.html"><span class="glyph">公</span><span class="name">gōng</span><span class="description">两只盘子，怎样才一样重？</span></a>
-<a href="hanzi_ci.html"><span class="glyph">此</span><span class="name">cǐ</span><span class="description">在画里找渡口。</span></a>
-<a href="hanzi_yi_already.html"><span class="glyph">已</span><span class="name">yǐ</span><span class="description">听，梆子响了。</span></a>
-<a href="hanzi_gong_work.html"><span class="glyph">工</span><span class="name">gōng</span><span class="description">三根木料，搭一个工字架。</span></a>
-<a href="hanzi_shi_send.html"><span class="glyph">使</span><span class="name">shǐ</span><span class="description">一封信，要送到山那头。</span></a>
-<a href="hanzi_qing_feel.html"><span class="glyph">情</span><span class="name">qíng</span><span class="description">看一出皮影小戏。</span></a>
-<a href="hanzi_xing_nature.html"><span class="glyph">性</span><span class="name">xìng</span><span class="description">一只爱玩，一只爱静。</span></a>
-<a href="hanzi_quan_all.html"><span class="glyph">全</span><span class="name">quán</span><span class="description">找齐玉片，串上红绳。</span></a>
-<a href="hanzi_san.html"><span class="glyph">三</span><span class="name">sān</span><span class="description">一条，两条，三条。</span></a>
-<a href="hanzi_you_again.html"><span class="glyph">又</span><span class="name">yòu</span><span class="description">转一转拨浪鼓。</span></a>
-<a href="hanzi_guan.html"><span class="glyph">关</span><span class="name">guān</span><span class="description">铜环轻轻碰，朱门慢慢合。</span></a>
-<a href="hanzi_dian.html"><span class="glyph">点</span><span class="name">diǎn</span><span class="description">给梅花点上花蕊。</span></a>
-<a href="hanzi_zheng.html"><span class="glyph">正</span><span class="name">zhèng</span><span class="description">沿着脚印去学堂。</span></a>
-<a href="hanzi_ye_work.html"><span class="glyph">业</span><span class="name">yè</span><span class="description">听一听，哪口钟声音高？</span></a>
-<a href="hanzi_wai.html"><span class="glyph">外</span><span class="name">wài</span><span class="description">隔着圆窗看夏夜。</span></a>
-<a href="hanzi_jiang_future.html"><span class="glyph">将</span><span class="name">jiāng</span><span class="description">天将黑，灯将亮。</span></a>
-<a href="hanzi_liang.html"><span class="glyph">两</span><span class="name">liǎng</span><span class="description">一红一白，几条鱼？</span></a>
-<a href="hanzi_gao.html"><span class="glyph">高</span><span class="name">gāo</span><span class="description">楼有多高？</span></a>
-<a href="hanzi_jian_gap.html"><span class="glyph">间</span><span class="name">jiān</span><span class="description">哪儿漏进了阳光？</span></a>
-<a href="hanzi_you_from.html"><span class="glyph">由</span><span class="name">yóu</span><span class="description">顺着水渠，找找源头。</span></a>
-<a href="hanzi_wen_ask.html"><span class="glyph">问</span><span class="name">wèn</span><span class="description">到陌生地方，先问个好。</span></a>
-<a href="hanzi_hen.html"><span class="glyph">很</span><span class="name">hěn</span><span class="description">蒸笼里藏着什么？</span></a>
-<a href="hanzi_zui.html"><span class="glyph">最</span><span class="name">zuì</span><span class="description">三只风筝比高低。</span></a>
-<a href="hanzi_zhong_heavy.html"><span class="glyph">重</span><span class="name">zhòng</span><span class="description">背上的行囊有多重？</span></a>
-<a href="hanzi_bing.html"><span class="glyph">并</span><span class="name">bìng</span><span class="description">挪动皮影，让两个小伙伴并排站好。</span></a>
-<a href="hanzi_wu_thing.html"><span class="glyph">物</span><span class="name">wù</span><span class="description">陪小花牛认一认动物、植物和物品。</span></a>
-<a href="hanzi_ying.html"><span class="glyph">应</span><span class="name">yīng</span><span class="description">钟声应该传到哪里？听山谷回应。</span></a>
-<a href="hanzi_zhan.html"><span class="glyph">战</span><span class="name">zhàn</span><span class="description">小鼓两下，大鼓三下，来接一段节拍。</span></a>
-<a href="hanzi_xiang_to.html"><span class="glyph">向</span><span class="name">xiàng</span><span class="description">推开花窗，看看燕子飞向哪里。</span></a>
-<a href="hanzi_tou.html"><span class="glyph">头</span><span class="name">tóu</span><span class="description">叫醒舞狮的狮头，让它向大家拜年。</span></a>
-<a href="hanzi_wen.html"><span class="glyph">文</span><span class="name">wén</span><span class="description">给陶罐上的小人添一道花纹。</span></a>
-<a href="hanzi_ti_body.html"><span class="glyph">体</span><span class="name">tǐ</span><span class="description">看看白鹤怎样展开翅膀，小禾也来试一试。</span></a>
-<a href="hanzi_zheng_rule.html"><span class="glyph">政</span><span class="name">zhèng</span><span class="description">打开小城地图，一起想想怎样让出行更方便。</span></a>
-<a href="hanzi_mei.html"><span class="glyph">美</span><span class="name">měi</span><span class="description">帮小舞者戴上羽冠，展开一双彩袖。</span></a>
-<a href="hanzi_xiang.html"><span class="glyph">相</span><span class="name">xiāng</span><span class="description">推开小窗，让两只小鸟在枝头相会。</span></a>
-<a href="hanzi_jian.html"><span class="glyph">见</span><span class="name">jiàn</span><span class="description">拨开荷叶，找一找池里藏着的红尾巴。</span></a>
-<a href="hanzi_bei.html"><span class="glyph">被</span><span class="name">bèi</span><span class="description">把棉被拉到小猫肩头，再掖好松开的被角。</span></a>
-<a href="hanzi_li_benefit.html"><span class="glyph">利</span><span class="name">lì</span><span class="description">抬起水闸，疏通水沟，让秧苗喝到水。</span></a>
-<a href="hanzi_shen_what.html"><span class="glyph">什</span><span class="name">shén</span><span class="description">摇一摇木盒，拉出藏在里面的小玩偶。</span></a>
-<a href="hanzi_er_two.html"><span class="glyph">二</span><span class="name">èr</span><span class="description">陪两只小鸭走过雪地，一起数数它们留下的脚印。</span></a>
-<a href="hanzi_deng.html"><span class="glyph">等</span><span class="name">děng</span><span class="description">把竹简推齐，再用绳子把它们编成一册书。</span></a>
-<a href="hanzi_chan.html"><span class="glyph">产</span><span class="name">chǎn</span><span class="description">把竹篮移到树下，接住树上成熟的桃子。</span></a>
-<a href="hanzi_huo_or.html"><span class="glyph">或</span><span class="name">huò</span><span class="description">给风筝铺一层纸，再从两种花样里选一种。</span></a>
-<a href="hanzi_guan_view.html"><span class="glyph">观</span><span class="name">guān</span><span class="description">一群散落的石头，只在一个角度里成为一个字。</span></a>
-<a href="hanzi_feng_wind.html"><span class="glyph">风</span><span class="name">fēng</span><span class="description">风没有形状，草替它写下名字。</span></a>
+<a href="hanzi_dao.html"><span class="glyph">到</span><span class="name">dào</span><span class="description">陪孩子走过六枚邮票，把一个字的信寄回家</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_di.html"><span class="glyph">地</span><span class="name">dì</span><span class="description">浑水沉下成了地，亲手长出山、降下雨、走出路</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_duo.html"><span class="glyph">多</span><span class="name">duō</span><span class="description">一张红纸剪成花，分给八户人家</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_er_and.html"><span class="glyph">而</span><span class="name">ér</span><span class="description">拨开爷爷的大胡子，找到藏在里面的孩子</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_fang.html"><span class="glyph">方</span><span class="name">fāng</span><span class="description">一块方拆成七片，去看东南西北</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_he.html"><span class="glyph">和</span><span class="name">hé</span><span class="description">五只不一样的碗，接住一夜漏雨</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_ke.html"><span class="glyph">可</span><span class="name">kě</span><span class="description">隔着山谷对歌，染一块蓝布，把答应送过去</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_li_inside.html"><span class="glyph">里</span><span class="name">lǐ</span><span class="description">山里有村，村里有屋，一直走进核桃里的家</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_mai.html"><span class="glyph">脉</span><span class="name">mài</span><span class="description">按住手腕，听见身体里的河，树和大地也有同样的脉</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_qi.html"><span class="glyph">气</span><span class="name">qì</span><span class="description">山和湖对望了一万年，等一口气</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_shi_time.html"><span class="glyph">时</span><span class="name">shí</span><span class="description">父亲说，影子最短的那天，他就回来</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_yi_med.html"><span class="glyph">医</span><span class="name">yī</span><span class="description">绣娘为一只中箭的鹤拔箭、缝合，再把箭收进匣子</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_zhong_seed.html"><span class="glyph">种</span><span class="name">zhǒng</span><span class="description">一颗莲子睡了一千三百年，醒来开了花</span><span class="score">5.0 分</span><span class="detail">美术 5　文化 5　互动 5</span></a>
+<a href="hanzi_kou.html"><span class="glyph">口</span><span class="name">kǒu</span><span class="description">沉默了两千年的陶俑，想说一句话。</span><span class="score">4.7 分</span><span class="detail">美术 4　文化 5　互动 5</span></a>
+<a href="hanzi_ren.html"><span class="glyph">人</span><span class="name">rén</span><span class="description">一个侧身的影子，站了三千年。</span><span class="score">4.7 分</span><span class="detail">美术 4　文化 5　互动 5</span></a>
+<a href="hanzi_shou.html"><span class="glyph">手</span><span class="name">shǒu</span><span class="description">火光里，有人把手留在了石头上。</span><span class="score">4.7 分</span><span class="detail">美术 4　文化 5　互动 5</span></a>
+<a href="hanzi_guan_view.html"><span class="glyph">观</span><span class="name">guān</span><span class="description">一群散落的石头，只在一个角度里成为一个字。</span><span class="score">4.3 分</span><span class="detail">美术 5　文化 3　互动 5</span></a>
+<a href="hanzi_mu_eye.html"><span class="glyph">目</span><span class="name">mù</span><span class="description">为墙上的龙点上眼睛</span><span class="score">4.3 分</span><span class="detail">美术 5　文化 4　互动 4</span></a>
+<a href="hanzi_ben.html"><span class="glyph">本</span><span class="name">běn</span><span class="description">掀开土层，找找老松的根在哪里。</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 4　互动 4</span></a>
+<a href="hanzi_cong.html"><span class="glyph">从</span><span class="name">cóng</span><span class="description">一前一后走上茶山。</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 4　互动 4</span></a>
+<a href="hanzi_feng_wind.html"><span class="glyph">风</span><span class="name">fēng</span><span class="description">风没有形状，草替它写下名字。</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 3　互动 5</span></a>
+<a href="hanzi_guang.html"><span class="glyph">光</span><span class="name">guāng</span><span class="description">举火的人</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 4　互动 4</span></a>
+<a href="hanzi_guo.html"><span class="glyph">国</span><span class="name">guó</span><span class="description">认识国字</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 4　互动 4</span></a>
+<a href="hanzi_men.html"><span class="glyph">门</span><span class="name">mén</span><span class="description">推开一扇门</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 4　互动 4</span></a>
+<a href="hanzi_ming.html"><span class="glyph">明</span><span class="name">míng</span><span class="description">日月同辉照万物</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 4　互动 4</span></a>
+<a href="hanzi_ri.html"><span class="glyph">日</span><span class="name">rì</span><span class="description">破晓的太阳</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 4　互动 4</span></a>
+<a href="hanzi_sen.html"><span class="glyph">森</span><span class="name">sēn</span><span class="description">从一棵树到一片海</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 4　互动 4</span></a>
+<a href="hanzi_sun.html"><span class="glyph">孙</span><span class="name">sūn</span><span class="description">灯下缫丝，一根丝接着一代人</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 4　互动 4</span></a>
+<a href="hanzi_wu.html"><span class="glyph">武</span><span class="name">wǔ</span><span class="description">持戈迈步护四方</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 4　互动 4</span></a>
+<a href="hanzi_xiang_to.html"><span class="glyph">向</span><span class="name">xiàng</span><span class="description">推开花窗，看看燕子飞向哪里。</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 4　互动 4</span></a>
+<a href="hanzi_yue.html"><span class="glyph">月</span><span class="name">yuè</span><span class="description">夜湖的弯月</span><span class="score">4.0 分</span><span class="detail">美术 4　文化 4　互动 4</span></a>
+<a href="hanzi_ba_hold.html"><span class="glyph">把</span><span class="name">bǎ</span><span class="description">握稳竹柄，撑起一把油纸伞。</span><span class="score">3.7 分</span><span class="detail">美术 4　文化 3　互动 4</span></a>
+<a href="hanzi_bing.html"><span class="glyph">并</span><span class="name">bìng</span><span class="description">挪动皮影，让两个小伙伴并排站好。</span><span class="score">3.7 分</span><span class="detail">美术 3　文化 4　互动 4</span></a>
+<a href="hanzi_chuan.html"><span class="glyph">传</span><span class="name">chuán</span><span class="description">一驿接一驿，把灯传下去</span><span class="score">3.7 分</span><span class="detail">美术 3　文化 4　互动 4</span></a>
+<a href="hanzi_fen.html"><span class="glyph">分</span><span class="name">fēn</span><span class="description">中秋月圆，一人一半。</span><span class="score">3.7 分</span><span class="detail">美术 4　文化 3　互动 4</span></a>
+<a href="hanzi_gao.html"><span class="glyph">高</span><span class="name">gāo</span><span class="description">楼有多高？</span><span class="score">3.7 分</span><span class="detail">美术 3　文化 4　互动 4</span></a>
+<a href="hanzi_guan.html"><span class="glyph">关</span><span class="name">guān</span><span class="description">铜环轻轻碰，朱门慢慢合。</span><span class="score">3.7 分</span><span class="detail">美术 4　文化 3　互动 4</span></a>
+<a href="hanzi_jian.html"><span class="glyph">见</span><span class="name">jiàn</span><span class="description">拨开荷叶，找一找池里藏着的红尾巴。</span><span class="score">3.7 分</span><span class="detail">美术 4　文化 3　互动 4</span></a>
+<a href="hanzi_kai.html"><span class="glyph">开</span><span class="name">kāi</span><span class="description">院子里的桃花开了吗？</span><span class="score">3.7 分</span><span class="detail">美术 4　文化 3　互动 4</span></a>
+<a href="hanzi_li.html"><span class="glyph">李</span><span class="name">lǐ</span><span class="description">春花如雪，果熟树下自成蹊</span><span class="score">3.7 分</span><span class="detail">美术 4　文化 4　互动 3</span></a>
+<a href="hanzi_mian.html"><span class="glyph">面</span><span class="name">miàn</span><span class="description">画脸谱，找眼睛。</span><span class="score">3.7 分</span><span class="detail">美术 4　文化 4　互动 3</span></a>
+<a href="hanzi_qi_its.html"><span class="glyph">其</span><span class="name">qí</span><span class="description">轻簸新谷，看看其中藏着什么。</span><span class="score">3.7 分</span><span class="detail">美术 3　文化 4　互动 4</span></a>
+<a href="hanzi_san.html"><span class="glyph">三</span><span class="name">sān</span><span class="description">一条，两条，三条。</span><span class="score">3.7 分</span><span class="detail">美术 3　文化 4　互动 4</span></a>
+<a href="hanzi_shan.html"><span class="glyph">山</span><span class="name">shān</span><span class="description">云海里的三座群峰</span><span class="score">3.7 分</span><span class="detail">美术 3　文化 4　互动 4</span></a>
+<a href="hanzi_shi_ten.html"><span class="glyph">十</span><span class="name">shí</span><span class="description">五根红的，五根青的，一起数一数。</span><span class="score">3.7 分</span><span class="detail">美术 3　文化 4　互动 4</span></a>
+<a href="hanzi_xi.html"><span class="glyph">西</span><span class="name">xī</span><span class="description">跟着落日飞回家</span><span class="score">3.7 分</span><span class="detail">美术 4　文化 4　互动 3</span></a>
+<a href="hanzi_yun.html"><span class="glyph">云</span><span class="name">yún</span><span class="description">借一朵青绿山间的流云送来凉荫</span><span class="score">3.7 分</span><span class="detail">美术 3　文化 4　互动 4</span></a>
+<a href="hanzi_zhi.html"><span class="glyph">知</span><span class="name">zhī</span><span class="description">引弓发矢正中红心，矢口为知</span><span class="score">3.7 分</span><span class="detail">美术 3　文化 4　互动 4</span></a>
+<a href="hanzi_bu.html"><span class="glyph">不</span><span class="name">bù</span><span class="description">月夜玉兰花萼稳稳护苞，轻轻摇头不急不怕</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_dian.html"><span class="glyph">点</span><span class="name">diǎn</span><span class="description">给梅花点上花蕊。</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_dong_move.html"><span class="glyph">动</span><span class="name">dòng</span><span class="description">赶庙会，吹风车。</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_er.html"><span class="glyph">耳</span><span class="name">ěr</span><span class="description">竹林里听一听风铃</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 4　互动 3</span></a>
+<a href="hanzi_er_two.html"><span class="glyph">二</span><span class="name">èr</span><span class="description">陪两只小鸭走过雪地，一起数数它们留下的脚印。</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 3　互动 4</span></a>
+<a href="hanzi_ji_machine.html"><span class="glyph">机</span><span class="name">jī</span><span class="description">让筒车转起来，送清水进稻田。</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_jian_gap.html"><span class="glyph">间</span><span class="name">jiān</span><span class="description">哪儿漏进了阳光？</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 3　互动 4</span></a>
+<a href="hanzi_jing.html"><span class="glyph">径</span><span class="name">jìng</span><span class="description">烟雨竹林踩石寻径，拨竹见幽亭</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 4　互动 3</span></a>
+<a href="hanzi_jing_warp.html"><span class="glyph">经</span><span class="name">jīng</span><span class="description">把经线拉齐，送一梭金线穿过去。</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_kan.html"><span class="glyph">看</span><span class="name">kàn</span><span class="description">搭个凉棚望江面。</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 4　互动 3</span></a>
+<a href="hanzi_li_power.html"><span class="glyph">力</span><span class="name">lì</span><span class="description">松一松田里的土。</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 3　互动 4</span></a>
+<a href="hanzi_min.html"><span class="glyph">民</span><span class="name">mín</span><span class="description">沿着石桥走，看居民点亮两岸。</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_qu.html"><span class="glyph">去</span><span class="name">qù</span><span class="description">解开缆绳，送小舟去对岸。</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_quan.html"><span class="glyph">泉</span><span class="name">quán</span><span class="description">明月松间，叩开石缝听清泉</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 4　互动 3</span></a>
+<a href="hanzi_shui.html"><span class="glyph">水</span><span class="name">shuǐ</span><span class="description">奔流的溪涧与水花</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 4　互动 3</span></a>
+<a href="hanzi_ta_it.html"><span class="glyph">它</span><span class="name">tā</span><span class="description">看一条小蛇探头。</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 4　互动 3</span></a>
+<a href="hanzi_tian_field.html"><span class="glyph">田</span><span class="name">tián</span><span class="description">引水种下四块田</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 4　互动 3</span></a>
+<a href="hanzi_tou.html"><span class="glyph">头</span><span class="name">tóu</span><span class="description">叫醒舞狮的狮头，让它向大家拜年。</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_wai.html"><span class="glyph">外</span><span class="name">wài</span><span class="description">隔着圆窗看夏夜。</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_wen.html"><span class="glyph">文</span><span class="name">wén</span><span class="description">给陶罐上的小人添一道花纹。</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 3　互动 4</span></a>
+<a href="hanzi_xian.html"><span class="glyph">现</span><span class="name">xiàn</span><span class="description">擦亮一枚玉璧，找出藏起来的云纹。</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_xiang.html"><span class="glyph">相</span><span class="name">xiāng</span><span class="description">推开小窗，让两只小鸟在枝头相会。</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 4　互动 3</span></a>
+<a href="hanzi_ye_work.html"><span class="glyph">业</span><span class="name">yè</span><span class="description">听一听，哪口钟声音高？</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_you.html"><span class="glyph">游</span><span class="name">yóu</span><span class="description">水边的孩子，撑一条小船去看远方</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_you_again.html"><span class="glyph">又</span><span class="name">yòu</span><span class="description">转一转拨浪鼓。</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 4　互动 3</span></a>
+<a href="hanzi_yu.html"><span class="glyph">雨</span><span class="name">yǔ</span><span class="description">天上的水落下来</span><span class="score">3.3 分</span><span class="detail">美术 3　文化 4　互动 3</span></a>
+<a href="hanzi_zhu.html"><span class="glyph">主</span><span class="name">zhǔ</span><span class="description">月亮升起来了，点灯迎客吧。</span><span class="score">3.3 分</span><span class="detail">美术 4　文化 3　互动 3</span></a>
+<a href="hanzi_bei.html"><span class="glyph">被</span><span class="name">bèi</span><span class="description">把棉被拉到小猫肩头，再掖好松开的被角。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_bu_part.html"><span class="glyph">部</span><span class="name">bù</span><span class="description">展开画卷，找出山、河和小村。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_chan.html"><span class="glyph">产</span><span class="name">chǎn</span><span class="description">把竹篮移到树下，接住树上成熟的桃子。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_ci.html"><span class="glyph">此</span><span class="name">cǐ</span><span class="description">在画里找渡口。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_dan_but.html"><span class="glyph">但</span><span class="name">dàn</span><span class="description">还能去赶集吗？</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_dang.html"><span class="glyph">当</span><span class="name">dāng</span><span class="description">两块田，一样大。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_deng.html"><span class="glyph">等</span><span class="name">děng</span><span class="description">把竹简推齐，再用绳子把它们编成一册书。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_di_order.html"><span class="glyph">第</span><span class="name">dì</span><span class="description">第一和第三之间少了谁？</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_ding.html"><span class="glyph">定</span><span class="name">dìng</span><span class="description">掩窗，等灯静下来。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_dou.html"><span class="glyph">都</span><span class="name">dōu</span><span class="description">登上城楼，看看还有哪家没亮灯。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_fa_rule.html"><span class="glyph">法</span><span class="name">fǎ</span><span class="description">分一瓢水，找一条公平的线。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_gong_public.html"><span class="glyph">公</span><span class="name">gōng</span><span class="description">两只盘子，怎样才一样重？</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_gong_work.html"><span class="glyph">工</span><span class="name">gōng</span><span class="description">三根木料，搭一个工字架。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_hai_still.html"><span class="glyph">还</span><span class="name">hái</span><span class="description">屋檐下，数一数燕子。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_hao.html"><span class="glyph">好</span><span class="name">hǎo</span><span class="description">摇一摇拨浪鼓，听一段晚安曲。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_hen.html"><span class="glyph">很</span><span class="name">hěn</span><span class="description">蒸笼里藏着什么？</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_huo.html"><span class="glyph">火</span><span class="name">huǒ</span><span class="description">篝火跃动的焰苗与火星</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_jin_enter.html"><span class="glyph">进</span><span class="name">jìn</span><span class="description">沿着溪上的石板，陪小鸟进村。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_jun.html"><span class="glyph">军</span><span class="name">jūn</span><span class="description">把粮食送进军营。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_le.html"><span class="glyph">了</span><span class="name">le</span><span class="description">夏夜竹窗合卷点灯召流萤，心里透亮明了</span><span class="score">3.0 分</span><span class="detail">美术 4　文化 3　互动 2</span></a>
+<a href="hanzi_li_benefit.html"><span class="glyph">利</span><span class="name">lì</span><span class="description">抬起水闸，疏通水沟，让秧苗喝到水。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_li_order.html"><span class="glyph">理</span><span class="name">lǐ</span><span class="description">擦亮一块玉璧，找找藏在里面的线条。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_me.html"><span class="glyph">么</span><span class="name">me</span><span class="description">提灯看影子，再揭开谜底。</span><span class="score">3.0 分</span><span class="detail">美术 4　文化 2　互动 3</span></a>
+<a href="hanzi_mei.html"><span class="glyph">美</span><span class="name">měi</span><span class="description">帮小舞者戴上羽冠，展开一双彩袖。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_mei_not.html"><span class="glyph">没</span><span class="name">méi</span><span class="description">荷叶下有没有鱼？</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_mu.html"><span class="glyph">木</span><span class="name">mù</span><span class="description">上展枝叶、下扎树根的大树</span><span class="score">3.0 分</span><span class="detail">美术 2　文化 4　互动 3</span></a>
+<a href="hanzi_qi_rise.html"><span class="glyph">起</span><span class="name">qǐ</span><span class="description">迎着春风放纸鸢。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_qian_front.html"><span class="glyph">前</span><span class="name">qián</span><span class="description">前面有座石拱桥。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_qing_feel.html"><span class="glyph">情</span><span class="name">qíng</span><span class="description">看一出皮影小戏。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_quan_all.html"><span class="glyph">全</span><span class="name">quán</span><span class="description">找齐玉片，串上红绳。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_ru.html"><span class="glyph">如</span><span class="name">rú</span><span class="description">转一转团扇，给天上的月亮找个伴。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_shen_what.html"><span class="glyph">什</span><span class="name">shén</span><span class="description">摇一摇木盒，拉出藏在里面的小玩偶。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_sheng.html"><span class="glyph">生</span><span class="name">shēng</span><span class="description">春雨暖泥唤醒小芽，破土展叶生机勃勃</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_shi_full.html"><span class="glyph">实</span><span class="name">shí</span><span class="description">把秋收的稻谷送回家。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_shi_send.html"><span class="glyph">使</span><span class="name">shǐ</span><span class="description">一封信，要送到山那头。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_ta_she.html"><span class="glyph">她</span><span class="name">tā</span><span class="description">帮阿遥转动铜环，在夜空找北斗。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_ti_body.html"><span class="glyph">体</span><span class="name">tǐ</span><span class="description">看看白鹤怎样展开翅膀，小禾也来试一试。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_wen_ask.html"><span class="glyph">问</span><span class="name">wèn</span><span class="description">到陌生地方，先问个好。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_wu_none.html"><span class="glyph">无</span><span class="name">wú</span><span class="description">看长袖舞开一片云。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_wu_thing.html"><span class="glyph">物</span><span class="name">wù</span><span class="description">陪小花牛认一认动物、植物和物品。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_xiang_think.html"><span class="glyph">想</span><span class="name">xiǎng</span><span class="description">望着中秋月，你想到了谁？</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_xin.html"><span class="glyph">心</span><span class="name">xīn</span><span class="description">打开一封藏着愿望的信</span><span class="score">3.0 分</span><span class="detail">美术 2　文化 4　互动 3</span></a>
+<a href="hanzi_xing_nature.html"><span class="glyph">性</span><span class="name">xìng</span><span class="description">一只爱玩，一只爱静。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_xue.html"><span class="glyph">学</span><span class="name">xué</span><span class="description">一根、两根，再摆一根会怎样？</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_yang.html"><span class="glyph">样</span><span class="name">yàng</span><span class="description">用一块木印版，排出一串橡果花样。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_yi.html"><span class="glyph">一</span><span class="name">yī</span><span class="description">鸿蒙水墨一笔划开海天，万物从一开始</span><span class="score">3.0 分</span><span class="detail">美术 4　文化 2　互动 3</span></a>
+<a href="hanzi_yi_already.html"><span class="glyph">已</span><span class="name">yǐ</span><span class="description">听，梆子响了。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_yi_idea.html"><span class="glyph">意</span><span class="name">yì</span><span class="description">一曲高山流水。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_yin_cause.html"><span class="glyph">因</span><span class="name">yīn</span><span class="description">开合竹闸，找找原因。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_yu_with.html"><span class="glyph">与</span><span class="name">yǔ</span><span class="description">端午到了，一起系上五彩线。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_zhan.html"><span class="glyph">战</span><span class="name">zhàn</span><span class="description">小鼓两下，大鼓三下，来接一段节拍。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_chang_long.html"><span class="glyph">长</span><span class="name">zhǎng</span><span class="description">和爷爷比一比，看看这一年长高了多少。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_zheng.html"><span class="glyph">正</span><span class="name">zhèng</span><span class="description">沿着脚印去学堂。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_zheng_rule.html"><span class="glyph">政</span><span class="name">zhèng</span><span class="description">打开小城地图，一起想想怎样让出行更方便。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_zhi_count.html"><span class="glyph">只</span><span class="name">zhī</span><span class="description">剪纸窗花里，藏着几只燕子？</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_zhi_peak.html"><span class="glyph">峙</span><span class="name">zhì</span><span class="description">双峰隔海对峙，稳立惊涛之上</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_zhong_heavy.html"><span class="glyph">重</span><span class="name">zhòng</span><span class="description">背上的行囊有多重？</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_zui.html"><span class="glyph">最</span><span class="name">zuì</span><span class="description">三只风筝比高低。</span><span class="score">3.0 分</span><span class="detail">美术 3　文化 3　互动 3</span></a>
+<a href="hanzi_da.html"><span class="glyph">大</span><span class="name">dà</span><span class="description">山坡张臂稳稳立，撑开大伞护四方</span><span class="score">2.7 分</span><span class="detail">美术 2　文化 4　互动 2</span></a>
+<a href="hanzi_de.html"><span class="glyph">的</span><span class="name">de</span><span class="description">秋原射圃瞄准白日靶心，认出属于你的那份心意</span><span class="score">2.7 分</span><span class="detail">美术 4　文化 2　互动 2</span></a>
+<a href="hanzi_hui.html"><span class="glyph">会</span><span class="name">huì</span><span class="description">冬晨揭开竹蒸笼聚起白气云朵，围炉暖暖相会</span><span class="score">2.7 分</span><span class="detail">美术 4　文化 2　互动 2</span></a>
+<a href="hanzi_huo_or.html"><span class="glyph">或</span><span class="name">huò</span><span class="description">给风筝铺一层纸，再从两种花样里选一种。</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 2　互动 3</span></a>
+<a href="hanzi_jia.html"><span class="glyph">家</span><span class="name">jiā</span><span class="description">暮雪飞檐点亮红灯笼，欢快小猪守着温暖的家</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 3　互动 2</span></a>
+<a href="hanzi_jiang_future.html"><span class="glyph">将</span><span class="name">jiāng</span><span class="description">天将黑，灯将亮。</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 2　互动 3</span></a>
+<a href="hanzi_liang.html"><span class="glyph">两</span><span class="name">liǎng</span><span class="description">一红一白，几条鱼？</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 2　互动 3</span></a>
+<a href="hanzi_shang.html"><span class="glyph">上</span><span class="name">shàng</span><span class="description">拾级登高，站上云雾之巅望远山</span><span class="score">2.7 分</span><span class="detail">美术 2　文化 4　互动 2</span></a>
+<a href="hanzi_shi.html"><span class="glyph">石</span><span class="name">shí</span><span class="description">溪边一块块踏脚石</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 2　互动 3</span></a>
+<a href="hanzi_shi_is.html"><span class="glyph">是</span><span class="name">shì</span><span class="description">汉台日晷拨正中天光影，明辨是非心自明</span><span class="score">2.7 分</span><span class="detail">美术 4　文化 2　互动 2</span></a>
+<a href="hanzi_tian_sky.html"><span class="glyph">天</span><span class="name">tiān</span><span class="description">高坡拨开晨雾云，抬头一横见蓝天</span><span class="score">2.7 分</span><span class="detail">美术 2　文化 4　互动 2</span></a>
+<a href="hanzi_tong.html"><span class="glyph">同</span><span class="name">tóng</span><span class="description">把两面小鼓请到一块儿。</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 2　互动 3</span></a>
+<a href="hanzi_tu.html"><span class="glyph">土</span><span class="name">tǔ</span><span class="description">给种子盖上软软的土</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 2　互动 3</span></a>
+<a href="hanzi_wo.html"><span class="glyph">我</span><span class="name">wǒ</span><span class="description">擦亮青铜明镜照见挺拔身影，认识独一无二的我</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 3　互动 2</span></a>
+<a href="hanzi_wu_dance.html"><span class="glyph">舞</span><span class="name">wǔ</span><span class="description">字源亭夜执彩羽，左右踏节庆团圆</span><span class="score">2.7 分</span><span class="detail">美术 2　文化 4　互动 2</span></a>
+<a href="hanzi_xia.html"><span class="glyph">下</span><span class="name">xià</span><span class="description">顺阶归村，听檐雨落下点亮暖灯</span><span class="score">2.7 分</span><span class="detail">美术 2　文化 4　互动 2</span></a>
+<a href="hanzi_xiao.html"><span class="glyph">小</span><span class="name">xiǎo</span><span class="description">夜溪垂露挽微钩，左右萤点照小船</span><span class="score">2.7 分</span><span class="detail">美术 2　文化 4　互动 2</span></a>
+<a href="hanzi_xie.html"><span class="glyph">些</span><span class="name">xiē</span><span class="description">你要些汤圆吗？再撒些金桂吧。</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 2　互动 3</span></a>
+<a href="hanzi_ying.html"><span class="glyph">应</span><span class="name">yīng</span><span class="description">钟声应该传到哪里？听山谷回应。</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 2　互动 3</span></a>
+<a href="hanzi_you_from.html"><span class="glyph">由</span><span class="name">yóu</span><span class="description">顺着水渠，找找源头。</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 2　互动 3</span></a>
+<a href="hanzi_you_have.html"><span class="glyph">有</span><span class="name">yǒu</span><span class="description">中秋桂花庭院伸手捧月，怀里珍藏也分享</span><span class="score">2.7 分</span><span class="detail">美术 4　文化 2　互动 2</span></a>
+<a href="hanzi_zhe_person.html"><span class="glyph">者</span><span class="name">zhě</span><span class="description">从作者到读者。</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 2　互动 3</span></a>
+<a href="hanzi_zhong.html"><span class="glyph">中</span><span class="name">zhōng</span><span class="description">立旗广场正中央，敲响铜钲聚四方</span><span class="score">2.7 分</span><span class="detail">美术 2　文化 4　互动 2</span></a>
+<a href="hanzi_zi.html"><span class="glyph">子</span><span class="name">zǐ</span><span class="description">紫夜暖窗轻摇星铃，摇篮娃娃欢笑展双臂</span><span class="score">2.7 分</span><span class="detail">美术 3　文化 3　互动 2</span></a>
+<a href="hanzi_cheng.html"><span class="glyph">成</span><span class="name">chéng</span><span class="description">峡谷石拱桥镶上合龙青石，金波贯通大功告成</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 2　互动 3</span></a>
+<a href="hanzi_chu.html"><span class="glyph">出</span><span class="name">chū</span><span class="description">勇敢跨出苔绿幽暗石洞，迈进蓝天阳光花野</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_dao_way.html"><span class="glyph">道</span><span class="name">dào</span><span class="description">破晓群山点亮引路石灯，青石大道通向朝阳</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_de_gain.html"><span class="glyph">得</span><span class="name">dé</span><span class="description">朝霞金滩顺着脚印拾起彩贝，行路有所得</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_dui.html"><span class="glyph">对</span><span class="name">duì</span><span class="description">朱漆案上双玉佩合拢，金纹对齐恰成双</span><span class="score">2.3 分</span><span class="detail">美术 3　文化 2　互动 2</span></a>
+<a href="hanzi_fa.html"><span class="glyph">发</span><span class="name">fā</span><span class="description">破晓海港拉满雪白风帆，乘着晨风勇敢出发</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_ge.html"><span class="glyph">个</span><span class="name">gè</span><span class="description">晨涧一枝独秀翠竹，滴答数清晶莹竹露</span><span class="score">2.3 分</span><span class="detail">美术 3　文化 2　互动 2</span></a>
+<a href="hanzi_guo_pass.html"><span class="glyph">过</span><span class="name">guò</span><span class="description">烟雨春溪撑起红纸伞，踏过拱桥步入桃林</span><span class="score">2.3 分</span><span class="detail">美术 3　文化 2　互动 2</span></a>
+<a href="hanzi_hou.html"><span class="glyph">后</span><span class="name">hòu</span><span class="description">晚霞芦荡秋风托起小雁，紧跟雁阵排在身后</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_jin.html"><span class="glyph">金</span><span class="name">jīn</span><span class="description">山中矿石经烈火熔炼，铸成澄亮编钟敲出清越金音</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_jiu.html"><span class="glyph">就</span><span class="name">jiù</span><span class="description">晨雾拾级登上朱漆高楼，点亮飞檐金灯见成就</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_lai.html"><span class="glyph">来</span><span class="name">lái</span><span class="description">盛夏晴风拂过金色麦浪，远方好消息正走来</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_na.html"><span class="glyph">那</span><span class="name">nà</span><span class="description">晴秋望远台顺风远眺，点亮远山那座灯塔</span><span class="score">2.3 分</span><span class="detail">美术 3　文化 2　互动 2</span></a>
+<a href="hanzi_neng.html"><span class="glyph">能</span><span class="name">néng</span><span class="description">雪松溪涧小棕熊架稳木桥，有力量就能行</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_ni.html"><span class="glyph">你</span><span class="name">nǐ</span><span class="description">夏夜萤溪木栈挥灯，微笑问声你好</span><span class="score">2.3 分</span><span class="detail">美术 3　文化 2　互动 2</span></a>
+<a href="hanzi_nian.html"><span class="glyph">年</span><span class="name">nián</span><span class="description">秋暮晒场堆满金黄稻穗，挂起红灯迎丰年</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_ran.html"><span class="glyph">然</span><span class="name">rán</span><span class="description">深蓝星谷升起四簇篝火，映照草木本真自然</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_shi_matter.html"><span class="glyph">事</span><span class="name">shì</span><span class="description">青瓷灯下铺开竹简，提稳毛笔把事情记清做好</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_shuo.html"><span class="glyph">说</span><span class="name">shuō</span><span class="description">秋夜炉畔围茶畅谈，暖心话语化作光云</span><span class="score">2.3 分</span><span class="detail">美术 3　文化 2　互动 2</span></a>
+<a href="hanzi_wei.html"><span class="glyph">为</span><span class="name">wèi</span><span class="description">夕阳古道牵起小象齐心搭桥，用心把事做好</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_xing.html"><span class="glyph">行</span><span class="name">xíng</span><span class="description">暮色古镇点亮十字街灯，迈开脚步稳健前行</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_xiu.html"><span class="glyph">休</span><span class="name">xiū</span><span class="description">一个人，一棵树</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 2　互动 3</span></a>
+<a href="hanzi_yao.html"><span class="glyph">要</span><span class="name">yào</span><span class="description">绛紫夜台系紧朱红腰带，扣亮最要紧的金星</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_yao_herb.html"><span class="glyph">药</span><span class="name">yào</span><span class="description">清晨露采山间百草入竹篮，红泥小壶慢煎幽香</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 2　互动 3</span></a>
+<a href="hanzi_ye.html"><span class="glyph">也</span><span class="name">yě</span><span class="description">暮庭竹杓分清泉，左右石盆莲灯同亮</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_yong.html"><span class="glyph">用</span><span class="name">yòng</span><span class="description">古井辘轳提起结实木桶，汲来清泉派上用场</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_zai.html"><span class="glyph">在</span><span class="name">zài</span><span class="description">春山洒露看嫩芽深扎赭土，稳稳就在这里</span><span class="score">2.3 分</span><span class="detail">美术 3　文化 2　互动 2</span></a>
+<a href="hanzi_zhe_on.html"><span class="glyph">着</span><span class="name">zhe</span><span class="description">冬夜小雪人戴着红围巾，窗里暖灯一直亮着</span><span class="score">2.3 分</span><span class="detail">美术 3　文化 2　互动 2</span></a>
+<a href="hanzi_zhi_of.html"><span class="glyph">之</span><span class="name">zhī</span><span class="description">翠绿茶山沿之字石径踏灯而上，直达晴亭</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_zi_self.html"><span class="glyph">自</span><span class="name">zì</span><span class="description">清晨荷塘轻嗅荷香，澄澈水镜照见自信自己</span><span class="score">2.3 分</span><span class="detail">美术 2　文化 3　互动 2</span></a>
+<a href="hanzi_men_pl.html"><span class="glyph">们</span><span class="name">men</span><span class="description">冬夜推开暖灯木门，一个人迎来欢笑的我们</span><span class="score">2.0 分</span><span class="detail">美术 2　文化 2　互动 2</span></a>
+<a href="hanzi_suo.html"><span class="glyph">所</span><span class="name">suǒ</span><span class="description">雪岭松林安好原木屋门，点亮遮风挡雨处所</span><span class="score">2.0 分</span><span class="detail">美术 2　文化 2　互动 2</span></a>
+<a href="hanzi_ta.html"><span class="glyph">他</span><span class="name">tā</span><span class="description">江南细雨石桥隔岸挥灯，遇见暖灯同行人</span><span class="score">2.0 分</span><span class="detail">美术 2　文化 2　互动 2</span></a>
+<a href="hanzi_yi_by.html"><span class="glyph">以</span><span class="name">yǐ</span><span class="description">烟雨梯田拉起木水闸，引清溪润泽禾田</span><span class="score">2.0 分</span><span class="detail">美术 2　文化 2　互动 2</span></a>
+<a href="hanzi_yu_at.html"><span class="glyph">于</span><span class="name">yú</span><span class="description">幽谷起点吹响竹笙清音，千里之行始于足下</span><span class="score">2.0 分</span><span class="detail">美术 2　文化 2　互动 2</span></a>
+<a href="hanzi_zhe.html"><span class="glyph">这</span><span class="name">zhè</span><span class="description">踏着晨雾青石小径走近花灯，就在这里</span><span class="score">2.0 分</span><span class="detail">美术 2　文化 2　互动 2</span></a>
+<a href="hanzi_zuo.html"><span class="glyph">作</span><span class="name">zuò</span><span class="description">暖灯木坊巧拼榫卯木翼，亲手做出展翅木鸢</span><span class="score">2.0 分</span><span class="detail">美术 2　文化 2　互动 2</span></a>
 </nav>
+<script>
+const search = document.querySelector('#search');
+const filter = document.querySelector('#filter');
+const count = document.querySelector('#count');
+const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const stories = Array.from(document.querySelectorAll('.list a'), link => ({
+  link,
+  glyph: link.querySelector('.glyph').textContent,
+  pinyin: normalize(link.querySelector('.name').textContent),
+  score: link.querySelector('.score').textContent.split(' ')[0]
+}));
+function updateList() {
+  const query = normalize(search.value.trim());
+  let visible = 0;
+  for (const { link, glyph, pinyin, score } of stories) {
+    link.hidden = (filter.value !== '' && score !== filter.value) ||
+      (query !== '' && !query.includes(glyph) && !pinyin.startsWith(query));
+    if (!link.hidden) visible++;
+  }
+  count.textContent = visible ? '共 ' + visible + ' 字' : '没有匹配的故事';
+}
+search.addEventListener('input', updateList);
+filter.addEventListener('change', updateList);
+window.addEventListener('pageshow', updateList);
+</script>
 </main>
 </body>
 </html>

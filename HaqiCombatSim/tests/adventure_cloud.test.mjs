@@ -129,3 +129,32 @@ test('new SDK script is versioned and configured before resolving the shared loa
         assert.equal(src,SDK_URL);assert.equal(new URL(src).hostname,'cdn.keepwork.com');assert.match(new URL(src).searchParams.get('v'),/^[a-f0-9]{12}$/);
     }finally{if(original===undefined)delete globalThis.keepwork;else globalThis.keepwork=original;if(document===undefined)delete globalThis.document;else globalThis.document=document;}
 });
+
+test('one stalled SDK request times out for all consumers, and retry creates a fresh request',async t=>{
+    const {loadKeepwork:load}=await import('../js/adventure_cloud.js?stalled');
+    const doc=globalThis.document,original=globalThis.keepwork,scripts=[];
+    t.mock.timers.enable({apis:['setTimeout']});
+    try {
+        delete globalThis.keepwork;
+        globalThis.document={createElement:()=>({remove(){this.removed=true;}}),head:{append:s=>scripts.push(s)}};
+        const first=assert.rejects(load(),/超时/);
+        t.mock.timers.tick(1000);
+        const second=assert.rejects(load(),/超时/);
+        assert.equal(scripts.length,1);
+        t.mock.timers.tick(25000);
+        await Promise.all([first,second]);
+        assert.equal(scripts[0].removed,true);
+        const retry=load();
+        assert.equal(scripts.length,2);
+        assert.notEqual(scripts[0].src,scripts[1].src);
+        const next=new URL(scripts[1].src);
+        next.searchParams.delete('retry');
+        assert.equal(next.href,SDK_URL);
+        globalThis.keepwork={personalPageStore:{}};
+        scripts[1].onload();
+        assert.equal(await retry,globalThis.keepwork);
+    } finally {
+        if(original===undefined)delete globalThis.keepwork;else globalThis.keepwork=original;
+        if(doc===undefined)delete globalThis.document;else globalThis.document=doc;
+    }
+});

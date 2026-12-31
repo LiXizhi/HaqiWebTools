@@ -401,6 +401,8 @@ function showFirstTeam(tracker, {assets, openingParty: party}, {state, goal, mil
 
 function renderHudContents(root, model, cb, trackerState) {
     const guideState = captureCompanionGuide(root);
+    // The currency row changes the height used to place the social toolbar.
+    root.classList.toggle('open-ring-clean-hud', model.cleanHud === true && !model.localSecond);
     const { assets, save } = model;
     const c = assets.content;
     root.replaceChildren();
@@ -774,7 +776,6 @@ function renderHudContents(root, model, cb, trackerState) {
     interaction.id = 'interact';
     interaction.hidden = true;
     root.append(interaction);
-    root.classList.toggle('open-ring-clean-hud', model.cleanHud === true && !model.localSecond);
     if (cb.toggleCleanHud && !model.localSecond) {
         root.append(createCleanHudToggle(model.cleanHud === true, cb.toggleCleanHud));
     }

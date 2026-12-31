@@ -96,7 +96,13 @@ test('apps publication does not gate on unrelated source edits or unpublished co
     } finally { fs.rmSync(fixture, { recursive: true, force: true }); }
 });
 
-test('CDN release inlines both Workers including Windows path casing variants', async () => {
+test('CDN release inlines both Workers including Windows path casing variants', async t => {
+    // Exercise the actual build plugin without requiring the SDK CDN to be online.
+    // SDK content hashes and network failures are covered by sdk_build_version.
+    t.mock.method(globalThis, 'fetch', async url => {
+        assert.match(url, /^https:\/\/cdn\.keepwork\.com\/sdk\/keepworkSDK\.core\.iife\.js\?v=[\da-f-]+$/);
+        return new Response('window.keepwork = {};');
+    });
     const plugin = (await viteConfig({ command: 'build' })).plugins.find(plugin => plugin.name === 'inline-cdn-worker');
     for (const file of ['js/combat/sim_pool.js', 'js/battle_ai/client.js']) {
         const url = new URL(`../${file}`, import.meta.url);

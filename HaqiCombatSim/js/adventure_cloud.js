@@ -10,7 +10,7 @@ import { splitRoleSave, joinRoleSave, storageParts, stableJson, coreCatalogKey, 
 export const SDK_URL = typeof __HAQI_SDK_URL__ !== 'undefined'
     ? __HAQI_SDK_URL__
     : 'https://cdn.keepwork.com/sdk/keepworkSDK.core.iife.js?v=ab627ca18dac';
-let sdkLoading;
+let sdkLoading, sdkRetry = 0;
 class CloudError extends Error {}
 function timeout(promise, ms = 25000) {
     let timer;
@@ -22,13 +22,30 @@ export function loadKeepwork() {
         return sdk;
     };
     if (globalThis.keepwork) return Promise.resolve(configure(globalThis.keepwork));
-    if (!sdkLoading) sdkLoading = new Promise((resolve, reject) => {
-        const script = document.createElement('script');script.src = SDK_URL;script.async = true;
-        script.onload = () => globalThis.keepwork ? resolve(configure(globalThis.keepwork)) : reject(new CloudError('Keepwork 暂时不可用，请继续本地冒险。'));
-        script.onerror = () => { script.remove();reject(new CloudError('无法连接 Keepwork，请检查网络后重试。')); };
-        document.head.append(script);
-    }).catch(error => { sdkLoading = null;throw error; });
-    return timeout(sdkLoading);
+    if (!sdkLoading) {
+        // All callers share one deadline. A lost script request must not keep
+        // every later retry pinned to the same pending promise.
+        const script = document.createElement('script');
+        // Mobile browsers coalesce equal URLs even after removing a stalled
+        // script element. Keep the version pin and distinguish only retries.
+        const source = new URL(SDK_URL);
+        if (sdkRetry) source.searchParams.set('retry', String(sdkRetry));
+        script.src = source.href;
+        script.async = true;
+        sdkLoading = timeout(new Promise((resolve, reject) => {
+            script.onload = () => globalThis.keepwork ? resolve(configure(globalThis.keepwork)) : reject(new CloudError('Keepwork 暂时不可用，请继续本地冒险。'));
+            script.onerror = () => reject(new CloudError('无法连接 Keepwork，请检查网络后重试。'));
+            document.head.append(script);
+        })).catch(error => {
+            sdkRetry++;
+            script.remove?.();
+            throw error;
+        }).finally(() => {
+            script.onload = script.onerror = null;
+            sdkLoading = null;
+        });
+    }
+    return sdkLoading;
 }
 export function createCloudClient({ content, dataset, loadSDK = loadKeepwork, now = () => new Date().toISOString(), uuid = () => crypto.randomUUID(), onAccountChange = () => {}, prepareSaves = async () => {}, petFileStore = () => null }) {
     let sdk, store, owner = null, authVersion = 0, authToken = null, unsubscribe;

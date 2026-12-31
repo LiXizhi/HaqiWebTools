@@ -19976,6 +19976,16 @@ AI 切磋||AI duel
 刚才的话已发到房间。||Your message reached the room.
 
 # js/views/adventure/view_roam.js
+进营地，回应朋友的邀请||Meet your friend at camp
+朋友的邀请 · 点「加入」敲门||Friend’s invitation · Tap Join to knock
+已有同行或邀请，请先结束再打开新链接。||Finish your current walk or invitation before opening another link.
+散步邀请链接||Walk invitation link
+复制邀请链接||Copy invite link
+链接已复制。朋友敲门后，由你确认。||Link copied. You decide when your friend knocks.
+请长按复制链接，或发给朋友六位码。||Press and hold to copy the link, or share the six digits.
+把链接或会合码私发给朋友||Send the link or code privately
+朋友暂时离线，请提醒对方回到游戏。||Your friend is offline. Ask them to come back to the game.
+这是本机链接，只能在这台设备上打开。||This link only works on this device.
 找朋友||Friends
 找朋友与私聊||Meet friends and chat
 两台设备，一起散步||Walk together on two devices
@@ -20443,3 +20453,5 @@ I’ll be there! 约好了||I’ll be there!
 路边来信||Note for you
 来信||Inbox
 查看新信位置||Find the new note
+无法使用麦克风，请检查浏览器权限后重试。||Check your browser’s microphone permission and try again.
+麦克风暂时不可用，请检查设备后重试。||The microphone is unavailable. Check your device and try again.

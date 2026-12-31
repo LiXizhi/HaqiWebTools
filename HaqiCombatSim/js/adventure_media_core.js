@@ -22,6 +22,13 @@ export function assetUrl(row, mode = 'cdn') {
     if (url.protocol !== 'https:' || url.hostname !== 'cdn.keepwork.com' || url.username || url.password || url.search || url.hash) throw new Error('线上资源必须来自永久 Keepwork CDN');
     return url.href;
 }
+// Mount catalog paths are relative to the mount lab. Only its fingerprinted sheets live there.
+export function lazyImageUrl(id, row, mode = 'cdn') {
+    if (mode === 'local' && /^(mount|mount-sheet):/.test(id) && /^assets\/[a-z0-9-]+-[a-f0-9]{12}\.webp$/.test(row?.local)) {
+        return 'demos/mount-lab/' + row.local;
+    }
+    return assetUrl(row, mode);
+}
 export function validateMediaManifest(media, sourceManifest, mode = 'cdn') {
     if (media?.schemaVersion !== 1 || !media.entries) throw new Error('美术清单版本无效');
     for (const key of [...Object.keys(sourceManifest), 'sprites', 'creatures', 'summons']) {

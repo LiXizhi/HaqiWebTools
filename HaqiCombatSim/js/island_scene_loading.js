@@ -27,3 +27,27 @@ export function createIslandSceneLoading({warm,prepare,show,hide,onStart=()=>{},
     }
     return {update,cancel,retry,invalidate(){cancel();completedWorld=null;completedIdentity=null;},get active(){return current!==null;}};
 }
+
+// A linked first-time guest already has a camp preview behind the welcome form.
+// Prime only those tiles. The real entry gate always validates its own viewport,
+// density and world. The preview grants no movement, room access or progress.
+export function createInviteCampPrimer(getContext,canPreview){
+    const started=new WeakSet();
+    return async function warmInviteCamp(){
+        const {world,save,assets,renderer}=getContext();
+        const current=()=>{
+            const ctx=getContext();
+            return ctx.stage==='title'&&ctx.world===world&&ctx.save===save&&ctx.renderer===renderer&&
+                ctx.assets===assets&&!ctx.roleStore?.owner&&!ctx.roleStore?.catalog?.roles?.length&&canPreview();
+        };
+        if(world?.zone!=='camp'||!world.layout||!save?.position||!renderer?.prepareScene||started.has(world)||!current())return;
+        started.add(world);
+        try{
+            await assets.warmScenery(world);
+            if(current())renderer.prepareScene(world,save,{visibleOnly:true});
+        }catch{
+            // Optional optimisation. Normal entry retains its retry and exit controls.
+            started.delete(world);
+        }
+    };
+}

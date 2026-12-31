@@ -1,3 +1,4 @@
+import {inviteImageUrl} from './invite_image_url.js';
 import {assetMode, assetUrl} from './adventure_media_core.js';
 import {fetchJson} from './runtime_data.js';
 
@@ -21,7 +22,7 @@ export function loadSchoolIcons(mode=assetMode(globalThis.location?.hostname,glo
         }
         image.onload=()=>finish(image.naturalWidth===manifest.width&&image.naturalHeight===manifest.height?null:new Error('系别图集尺寸不符'));
         image.onerror=()=>finish(new Error('系别图标加载失败'));
-        image.src=assetUrl(manifest,mode);
+        image.src=inviteImageUrl(assetUrl(manifest,mode));
     })).catch(error=>{pending=null;throw error;});
     return pending;
 }

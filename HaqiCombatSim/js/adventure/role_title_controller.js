@@ -10,6 +10,7 @@ import { storedLocalePref } from './locale_prefs.js';
 import { tr } from '../locale_runtime.js';
 import * as A from '../adventure_core.js';
 import * as W from '../adventure_world_core.js';
+import { createInviteCampPrimer } from '../island_scene_loading.js';
 import { renderEntry } from '../views/adventure/view_entry.js';
 import { restoreVisibleFocus } from '../ui/controls.js';
 import { familySlot, familySummary } from '../learning/trail_checkpoint.js';
@@ -340,6 +341,10 @@ export function createRoleTitleController({
         void playPrologueBeforeCreate();
     }
 
+    const warmInviteCamp = createInviteCampPrimer(getContext, () =>
+        getTitleView() === 'create' && !nodes.entry.hidden && !roles.busy && !cloud.busy
+    );
+
     function paintCreation() {
         const ctx = getContext();
         ctx.creationPreview?.stop();
@@ -367,6 +372,7 @@ export function createRoleTitleController({
                               paintRoles();
                           }
                         : null,
+                warmInviteCamp,
                 accountChoice: !ctx.roleStore.owner && !ctx.roleStore.catalog.roles.length,
                 login: () => void loginRoles(),
                 cloud: () => void loginRoles(),

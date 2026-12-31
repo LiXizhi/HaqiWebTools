@@ -1,3 +1,4 @@
+import {inviteImageUrl} from './invite_image_url.js';
 import {battleSceneFor,battleArtMode,battleDiskRect} from './battle_scenery_core.js';
 import {assetUrl} from './adventure_media_core.js';
 import {GROUND_ASPECT,projectBattlePoint} from './battle_camera_core.js';
@@ -25,7 +26,7 @@ export function createBattleScenery({hostname=globalThis.location?.hostname||'',
    image.onload=()=>{entry.image=image;};image.onerror=()=>console.warn('战斗美术暂不可用：'+id);
    // Local paths are relative to the game entry. Vite resolves the module's
    // bare parent directory to the Electron package entry in development.
-   image.src=assetUrl(row,mode);
+   image.src=inviteImageUrl(assetUrl(row,mode));
   }).catch(error=>{console.warn(error.message);});
   return null;
  }

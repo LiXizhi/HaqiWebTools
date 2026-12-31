@@ -1,3 +1,4 @@
+import {inviteImageUrl} from '../../invite_image_url.js';
 import {DetailDialog} from '../../ui/detail_dialog.js';
 import {firstJourneyPresentation} from '../../first_journey_core.js';
 import {petDisplayScale} from '../../adventure_pet_interactions_core.js';
@@ -25,7 +26,7 @@ function petNameLine(def,el){return el('span','pet-name-line',petSchoolIcon(def.
 export function petPortrait(assets,id,stage=0,size=96){
  const box=document.createElement('div');box.className='pet-sheet';box.style.width=box.style.height=`${size}px`;
  const art=assets.content.pets[id]?.art;if(!art)return box;
- box.style.backgroundImage=`url("${assets.mode==='local'?art.local:art.cdn}")`;
+ box.style.backgroundImage=`url("${assets.mode==='local'?art.local:inviteImageUrl(art.cdn)}")`;
  if(art.static){box.classList.add('is-static');box.style.backgroundSize='contain';box.style.backgroundPosition='center';}
  else{box.style.backgroundSize='400% 400%';box.style.backgroundPosition=`0% ${stage*100/3}%`;}
  box.setAttribute('role','img');box.setAttribute('aria-label',assets.content.pets[id].name);return box;

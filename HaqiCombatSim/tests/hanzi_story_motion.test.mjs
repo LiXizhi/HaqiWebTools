@@ -3,7 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import * as RT from '../hanzi/runtime/index.js';
 import { photography } from '../hanzi/stories/photography.mjs';
+import { provideHanziPaths } from './helpers/hanzi_paths.mjs';
 
+provideHanziPaths();
 const { characters } = JSON.parse(readFileSync(new URL('../hanzi/data/characters.json', import.meta.url)));
 const directory = new URL('../hanzi/stories/', import.meta.url);
 const examples = {
@@ -12,6 +14,15 @@ const examples = {
   cheng: ['set', 0, 65],
   sheng: ['grow', 0, -158],
   yao_herb: ['gathered', 109, 48],
+};
+
+// These stories paint their own final form, without a generic sketch overlay.
+// Assert each actual landing, so losing a normal morph cannot pass.
+const customGlyph = {
+  dao: ['shape', 'knife'], di: ['shape', 'now'], duo: ['shape', 'now'], er_and: ['shape', 'now'],
+  fang: ['shape', 'now'], feng_wind: ['hold', 1], guan_view: ['hold', 1], he: ['shape', 'now'],
+  ke: ['big', 1], li_inside: ['board', 1], mai: ['bare', 1], qi: ['shape', 'now'],
+  shi_time: ['shape', 'now'], yi_med: ['pic', 'now'], zhong_seed: ['shape', 'now'],
 };
 
 async function load(id) {
@@ -212,8 +223,8 @@ function fixture(story, portrait) {
   };
   return {
     ctx, paths, arcs, pens, camera, layout: camera.layout, portrait, state: story.createState(),
-    clock: 0, flags: { motionScale: 1, AUTO: false, reduceMotion: false },
-    sound: { NOTE: RT.NOTE, pluck() {}, bell() {} },
+    clock: 0, flags: { motionScale: 1, FAST: 1, AUTO: false, reduceMotion: false },
+    sound: { NOTE: RT.NOTE, PENTA: RT.PENTA, pluck() {}, bell() {} },
     rand: RT.mulberry32(53), mode() {}, hint() {}, caption() {}, bg() {}, camTo() {},
     tween(ms, fn) { fn(0.5); fn(1); },
     action(label, fn) { this.activate = fn; },
@@ -247,6 +258,19 @@ test('every story with a glyph transition uses finite stroke paths in both layou
     const morph = RT.createStoryMorph(story, medians);
     for (const portrait of [false, true]) {
       const c = fixture(story, portrait);
+      if (Object.hasOwn(customGlyph, id)) {
+        assert.ok(medians.length > 0 && medians.every(line => line.length > 1 && line.flat().every(Number.isFinite)), file);
+        const [key, expected] = customGlyph[id];
+        const writing = story.scenes.find(scene => scene.id === story.writing.scene);
+        assert.equal(story.scenes[story.scenes.indexOf(writing) - 1].id, 'sGlyph', file);
+        assert.notEqual(c.state[key], expected, file);
+        await RT.prepareChapter(story.scenes, writing, story.writing.scene, c, {}, story.update);
+        assert.equal(c.state[key], expected, file);
+        morph.draw(c);
+        assert.equal(c.paths.length, 0, file);
+        c.balanced();
+        continue;
+      }
       c.state.kaiAlpha = 0.35;
       const field = 'sealAlpha' in c.state ? 'sealAlpha' : 'oracleAlpha';
       c.state[field] = 0.65;
@@ -342,7 +366,7 @@ test('multistep progress tracks the live story state, including counts, arrays a
     const c = fixture(story, true);
     assert.equal(story.interactionProgress(c), 0, file);
   }
-  for (const [id, change] of [['ge', { dewCount: 1 }], ['jin', { heat: 0.56 }], ['er_and', { cords: [1, 0, 1, 0] }]]) {
+  for (const [id, change] of [['ge', { dewCount: 1 }], ['jin', { heat: 0.56 }], ['zi', { chimes: [1, .5, 0] }]]) {
     const { story } = await load(id);
     const c = fixture(story, false);
     const guide = RT.createStoryInteraction(story);

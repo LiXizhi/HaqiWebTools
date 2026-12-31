@@ -2,9 +2,11 @@ import {expectedBaseDamage} from './combat_cards_core.js';
 import {describeCard} from './card_description_core.js';
 import { tr } from './locale_runtime.js';
 import {drawSchoolAtlas,loadSchoolIcons} from './school_icons.js';
-// Prepare the small shared atlas before any consumer paints a one-shot canvas.
-// Node imports stay IO-free; missing art retains the existing vector fallback.
-if(typeof Image!=='undefined')await loadSchoolIcons().catch(error=>console.warn(error.message));
+// Standalone previews need the atlas before painting one-shot canvases.
+// World startup owns its pack request, timeout and retry in loadResources.
+if(typeof Image!=='undefined'&&!globalThis.document?.getElementById?.('boot-loading')){
+    await loadSchoolIcons().catch(error=>console.warn(error.message));
+}
 const TAU=Math.PI*2;
 const colors={ice:'#70d9ff',fire:'#ff9749',storm:'#ffdc68',life:'#8fe88c',death:'#c795fa',balance:'#e8cc84'};
 function path(c,points,fill,stroke='#fcf3bf',width=2){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();c.lineWidth=width;c.strokeStyle=stroke;c.stroke();}

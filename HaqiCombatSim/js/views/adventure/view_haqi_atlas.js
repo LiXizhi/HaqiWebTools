@@ -1,3 +1,4 @@
+import {inviteImageUrl} from '../../invite_image_url.js';
 import {loadHaqiAtlas} from '../../haqi_atlas_data.js';
 import {assetUrl} from '../../adventure_media_core.js';
 import {ISLANDS,travelStatus} from '../../adventure_world_map_core.js';
@@ -234,7 +235,7 @@ export function renderHaqiAtlas(root,world,{save,assets,socialActors=[],mapArt,f
                 for(const island of islands.filter(i=>i.resource===id)){
                     try{const target=el('canvas');target.width=target.height=64;const c=target.getContext('2d',{willReadFrequently:true});c.drawImage(image,...(island.rect||[0,0,image.naturalWidth,image.naturalHeight]),0,0,64,64);masks.set(island.id,c.getImageData(0,0,64,64).data);}catch{/* Labels remain usable if alpha sampling is unavailable. */}
                 }
-                if(id==='vortex')for(const node of portalNodes.values()){node.style.setProperty('--vortex-image',`url("${image.src}")`);node.classList.add('has-vortex-art');}scene=null;draw();};image.onerror=()=>{if(disposed)return;failed.add(id);showStatus('部分地图图片暂不可用，仍可选择目的地。');};image.src=assetUrl(resource,assets.mode);
+                if(id==='vortex')for(const node of portalNodes.values()){node.style.setProperty('--vortex-image',`url("${image.src}")`);node.classList.add('has-vortex-art');}scene=null;draw();};image.onerror=()=>{if(disposed)return;failed.add(id);showStatus('部分地图图片暂不可用，仍可选择目的地。');};image.src=inviteImageUrl(assetUrl(resource,assets.mode));
         }
     }).catch(()=>{if(disposed)return;showStatus('地图暂不可用，请从列表选择目的地。');const list=el('div','haqi-atlas-fallback');for(const island of ISLANDS){const node=button(island.name,()=>choose(island));list.append(node);}body.append(list);});
     return {dispose(){disposed=true;clearTimeout(locateTimer);stopMotion();observer?.disconnect();if(pendingFrame!==null)cancelAnimationFrame(pendingFrame);pointers.clear();previews.clear();images.clear();masks.clear();if(scene)scene.canvas.width=scene.canvas.height=0;scene=null;},locate:locateCurrent,overview:showAll,zoom,draw,getState:()=>({camera:camera&&{...camera},bounds:{...bounds},decorationCount:decorations.length,renderStats:{...renderStats},selected,previewIds:[...previews.keys()],illustrationIds:islands.filter(i=>i.detailStyle==='illustration'&&images.has(i.resource)).map(i=>i.id),loadedResources:[...images.keys()],failed:[...failed],width,height})};

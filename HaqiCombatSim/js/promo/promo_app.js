@@ -47,7 +47,16 @@ function labels(){if(!film)return;const at=locateShot(film,time),s=at.shot,l=lan
 function chapters(){film=compileFilm(script,$('edition').value);$('seek').max=film.duration;$('chapters').replaceChildren(...film.shots.map((s,i)=>{const b=document.createElement('button');b.textContent=`${String(i+1).padStart(2,'0')} ${filmText(s.title,uiLocale)}`;b.onclick=()=>{void seek(s.start).catch(fail);$('cinema').scrollIntoView({block:'start'});};return b;}));}
 async function loadShot(i){narration.stop();index=i;cueIndex=0;await stage.prepare(film.shots[i],script.seed);}
 async function applyCues(elapsed){const s=film.shots[index];while(cueIndex<s.cues.length&&s.cues[cueIndex].time<=elapsed){stage.tick(s.cues[cueIndex].time);labels();await narrate();await stage.action(s.cues[cueIndex]);cueIndex++;}}
-async function seek(target){if(busy||checking)return;failed=false;busy=true;controls();$('loading').hidden=false;$('loading').textContent=t('正在准备镜头…');try{const at=locateShot(film,target);time=at.time;await loadShot(at.index);await applyCues(at.elapsed);stage.tick(at.elapsed);labels();$('loading').hidden=true;}finally{busy=false;last=performance.now();controls();}}
+async function seek(target){
+    if(busy||checking)return;
+    const resuming=failed||time>=film.duration;
+    failed=false;busy=true;controls();$('loading').hidden=false;$('loading').textContent=t('正在准备镜头…');
+    try{
+        const at=locateShot(film,target);time=at.time;await loadShot(at.index);await applyCues(at.elapsed);
+        stage.tick(at.elapsed);labels();$('loading').hidden=true;
+        if(resuming&&time<film.duration)status('准备就绪 · 全程使用隔离演示角色');
+    }finally{busy=false;last=performance.now();controls();}
+}
 async function advance(delta){let waited=false;busy=true;controls();try{time=narrationLimitedTime(film,time,delta,cueIndex,$('read-subtitles').checked&&narration.pending);const at=locateShot(film,time);if(at.index!==index){waited=true;await loadShot(at.index);}if(film.shots[index].cues[cueIndex]?.time<=at.elapsed)waited=true;await applyCues(at.elapsed);stage.tick(at.elapsed);labels();if(time>=film.duration){playing=false;status('播放结束 · 可以从头播放或选择章节');}}finally{busy=false;if(waited)last=performance.now();controls();}}
 function frame(now){requestAnimationFrame(frame);const delta=frameDelta(now,last,Number($('speed').value));last=now;if(playing&&!busy&&!checking&&!document.hidden&&!narration.starting)void advance(delta).catch(fail);}
 async function runCheck(){

@@ -29,7 +29,7 @@ export async function warmSceneActors({world,save,socialActors=[],content,monste
         ...Array.from({length:Math.min(8,pending.length)},worker),
         ...Array.from({length:Math.min(4,residentAppearances.length)},residentWorker),
         ...[save,...socialActors.map(actor=>actor.profile)].map(async profile=>{
-            const result=await hero.ensure(hero.appearance(profile));
+            const result=await hero.ensure(hero.appearance(profile),{retryFailed:true});
             if(result?.fallback)throw new Error('角色外观加载失败');
         }),
     ]);

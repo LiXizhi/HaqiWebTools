@@ -2,12 +2,19 @@
 
 ## 架构图
 
+[双人邀请试验的同源服务及真机验收步骤](invite-test.md)。浏览器只从当前页面读取六位会合码，受邀者确认后才敲门。服务进程保管当前席位，已确认的次日相约另存于非公开目录。受限邀请服务可显式加载逐项核验过的官方 WebP 快照，给网页标注同站图片通道。缓存按清单地址精确匹配，不接受客户端指定的回源地址。SDK、个人头像与音频沿用各自的加载规则。
+
 [搭档信箱、相约提醒、共同家园与星岛互访的运行方式和数据边界](partner-mail.md)
 
 > 2026-11-18 前端架构模块化续接：控制器 DOM 剥离、`app_bus` 事件总线启用、`commitSave` 统一存档提交、`scene_renderer` 按 pass 拆分、`adventure_app` 业务抽离、动作处理注册表化（由 `tests/architecture_boundaries.test.mjs` 守卫）。
 
 ```mermaid
 flowchart TB
+    Edge["获准的同机 HTTPS 网关"] --> Invite["invite_host · 本机回环端口"]
+    Invite --> Preview["构建快照 · Haqi.html 和运行数据"]
+    Invite --> Rooms["同源 POST · roam_rooms / tide_rooms"]
+    Rooms --> Plans["roam_calendar · 双方同意的约定"]
+    Preview --> Entry
     Entry["HTML 入口 (Haqi / HaqiCombatSim / HomeBuildingDemo / HaqiPromo)"] --> App["装配层 (adventure_app / app / promo/promo_app / prologue/prologue_app)"]
     App --> BusSvc["共享总线与服务 (adventure/app_bus · app_services · session_state 切片)"]
     App --> Ctrl["领域控制器与独立域 (adventure/* · membership_controller · home/* · social/* · earth/* · pets/* · learning/* · hanzi/* · photo_head/* · prologue/* · promo/* · audio/*)"]

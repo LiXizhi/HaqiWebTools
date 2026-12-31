@@ -564,7 +564,7 @@
         {
           "at": 0.62,
           "action": "ui-click",
-          "selector": ".strengthening-submit",
+          "selector": ".strengthening-submit[data-ready]",
           "caption": {
             "zh-CN": "一次强化，让装备多一份力量。",
             "en": "One upgrade gives your equipment a little more power."
@@ -1047,17 +1047,16 @@
         {
           "at": 0.35,
           "action": "ui-click",
-          "selector": ".shop-tabs button",
+          "selector": ".shop-tabs [data-category=\"supply\"]",
           "caption": {
             "zh-CN": "切换商品分类，先看预览和价格，再决定购买。",
             "en": "Switch categories and inspect the preview and price before buying."
-          },
-          "index": 1
+          }
         },
         {
           "at": 0.7,
           "action": "ui-click",
-          "selector": ".shop-goods .shop-buy",
+          "selector": ".shop-goods .shop-buy.primary:not(:disabled)",
           "caption": {
             "zh-CN": "打开购买详情，数量与花费在确认前展示。",
             "en": "Open the purchase details to review quantity and cost."

@@ -1,3 +1,4 @@
+import {inviteImageUrl} from '../invite_image_url.js';
 import {createTrailPair} from '../social/star_trail_pair.js';
 import {hasTideSeat} from '../social/tide_transport.js';
 import {goToMeeting} from '../social/trail_meeting.js';
@@ -33,8 +34,8 @@ export async function trailResources(mode) {
     const art = Object.fromEntries(catalog.items.map(item => [item.id, item.art]));
     const used=[...data.garden.art,...data.trails.flatMap(trail => [...trail.items, trail.art])];
     const items = Object.fromEntries(used.map(id =>
-        [id, {...art[id], url: assetUrl(art[id], mode)}]));
-    const backgrounds = Object.fromEntries(data.trails.map(({scene}) => [scene, assetUrl(scenery.assets[scene], mode)]));
+        [id, {...art[id], url: inviteImageUrl(assetUrl(art[id], mode))}]));
+    const backgrounds = Object.fromEntries(data.trails.map(({scene}) => [scene, inviteImageUrl(assetUrl(scenery.assets[scene], mode))]));
     return {data, items, backgrounds};
 }
 

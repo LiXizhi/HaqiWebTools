@@ -1,9 +1,17 @@
+import {inviteImageUrl} from './invite_image_url.js';
 // Browser-only skin: one downloaded atlas, CSS sprites and four in-memory
 // border-image crops. Gameplay and all text remain ordinary DOM content.
 import { fetchJson } from './runtime_data.js';
 import {loadMapUiArt} from './map_ui_art.js';
 
-export async function loadUiArt(mode,read=fetchJson) {
+export async function loadUiArt(mode,read=fetchJson,{backgroundSkins=false}={}) {
+    // On invitation links the base skin is sufficient. Each optional skin
+    // swaps in atomically when decoded, without gating the welcome controls.
+    const loadSkins=()=>Promise.all([
+        loadForestUi(mode,read).catch(error=>console.warn('森林界面素材暂未加载，沿用原皮肤',error.message)),
+        loadMapUiArt(mode,read).catch(error=>console.warn('地图插画暂未加载，使用清晰的文字与图标',error.message)),
+    ]);
+    if(backgroundSkins)void loadSkins();
     const manifest = await read('data/adventure/ui-art.json');
     const url = mode === 'local' ? manifest.local : manifest.cdn;
     if (!url || (mode !== 'local' && !url.startsWith('https://cdn.keepwork.com/'))) {
@@ -15,7 +23,7 @@ export async function loadUiArt(mode,read=fetchJson) {
         const timer = setTimeout(() => { image.onload = image.onerror = null; reject(new Error('界面图集加载超时')); }, 8000);
         image.onload = () => { clearTimeout(timer); resolve(); };
         image.onerror = () => { clearTimeout(timer); reject(new Error('界面图集加载失败')); };
-        image.src = url;
+        image.src = inviteImageUrl(url);
     });
     if (image.naturalWidth !== manifest.width || image.naturalHeight !== manifest.height) {
         throw new Error('界面图集尺寸不匹配');
@@ -44,7 +52,7 @@ export async function loadUiArt(mode,read=fetchJson) {
     const style = document.createElement('style');
     style.id = 'storybook-atlas';
     // The atlas URI is manifest data, never user-authored markup.
-    const absoluteUrl = new URL(url, document.baseURI).href;
+    const absoluteUrl = new URL(inviteImageUrl(url), document.baseURI).href;
     const columns = manifest.columns || 4, rows = manifest.rows || 4;
     style.textContent = `.storybook-ui{--ui-icon-fallback:none;--ui-atlas:url(${JSON.stringify(absoluteUrl)});--ui-atlas-size:${columns * 100}% ${rows * 100}%;${rules.join('')}}`;
     for (const [name, frame] of Object.entries(manifest.frames)) {
@@ -55,10 +63,7 @@ export async function loadUiArt(mode,read=fetchJson) {
     document.getElementById(style.id)?.remove();
     document.head.append(style);
     document.documentElement.classList.add('storybook-ui');
-    await Promise.all([
-        loadForestUi(mode,read).catch(error=>console.warn('森林界面素材暂未加载，沿用原皮肤',error.message)),
-        loadMapUiArt(mode,read).catch(error=>console.warn('地图插画暂未加载，使用清晰的文字与图标',error.message)),
-    ]);
+    if(!backgroundSkins)await loadSkins();
     return manifest;
 }
 
@@ -70,7 +75,7 @@ export function applyUiIcon(element,manifest,name,mode='cdn'){
     if(!frame?.cell||!url)return false;
     if(mode!=='local'&&!url.startsWith('https://cdn.keepwork.com/'))throw Error('界面图集缺少有效的资源地址');
     const [column,row]=frame.cell,columns=manifest.columns||4,rows=manifest.rows||4;
-    element.style.backgroundImage=`url(${JSON.stringify(url)})`;
+    element.style.backgroundImage=`url(${JSON.stringify(inviteImageUrl(url))})`;
     element.style.backgroundSize=`${columns*100}% ${rows*100}%`;
     element.style.backgroundPosition=`${column/(columns-1)*100}% ${row/(rows-1)*100}%`;
     element.style.backgroundRepeat='no-repeat';
@@ -88,9 +93,9 @@ async function loadForestUi(mode,read){
         const url=mode==='local'?row.local:row.cdn;
         if(!url||(mode!=='local'&&!url.startsWith('https://cdn.keepwork.com/')))throw Error('森林皮肤资源地址无效');
         const image=new Image();image.crossOrigin='anonymous';
-        await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{image.onload=image.onerror=null;reject(Error('加载超时'));},8000);image.onload=()=>{clearTimeout(timer);resolve();};image.onerror=()=>{clearTimeout(timer);reject(Error('图片加载失败'));};image.src=url;});
+        await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{image.onload=image.onerror=null;reject(Error('加载超时'));},8000);image.onload=()=>{clearTimeout(timer);resolve();};image.onerror=()=>{clearTimeout(timer);reject(Error('图片加载失败'));};image.src=inviteImageUrl(url);});
         if(image.naturalWidth!==row.width||image.naturalHeight!==row.height)throw Error('素材尺寸不匹配');
-        rules.push(`--ui-${names[id]}:url(${JSON.stringify(new URL(url,document.baseURI).href)});--ui-${names[id]}-slice:${row.slice.join(' ')};`);
+        rules.push(`--ui-${names[id]}:url(${JSON.stringify(new URL(inviteImageUrl(url),document.baseURI).href)});--ui-${names[id]}-slice:${row.slice.join(' ')};`);
         }catch(error){if(id!=='tooltip')throw error;console.warn('提示框图片暂不可用，沿用森林纸框');}
     }));
     const style=document.createElement('style');style.id='forest-ui-art';style.textContent=`.storybook-ui{${rules.join('')}}`;

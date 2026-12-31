@@ -8,6 +8,7 @@ import {createEntryEmblem} from '../../ui/entry_brand.js';
 import {loadJourneyArtwork} from '../../loading_art.js';
 import {createHeroPicker} from './view_hero_picker.js';
 import {createSettingsControls} from './view_settings_controls.js';
+import {linkedWalkCode} from '../../social/roam_link.js';
 import {el,button,schoolDescription,fitGameTitle} from './primitives.js';
 
 // 第一行是母语按钮，第二行是第二语言下拉。母语不出现在下拉里。
@@ -138,13 +139,15 @@ export function renderEntry(root,assets,stored,cb,error='') {
             const guest=button(el('span','','本地访客'),()=>{draft.account='guest';error='';paint('step');root.scrollTop=0;},'secondary entry-account-choice');
             const login=button(el('span','','登录 Keepwork'),()=>cb.login?.(),'secondary entry-account-choice');
             if(welcome){
+                const invited=linkedWalkCode(globalThis.location?.hash);
+                if(invited&&!cb.busy)void cb.warmInviteCamp?.();
                 if(assets.content.pets?.legacy_gululu)layout.append(welcomeCamp(assets,draft));
                 guest.setAttribute('aria-label',tr('本地访客'));
                 guest.append(el('small','','自选名字和伙伴'));
                 login.setAttribute('aria-label',tr('登录 Keepwork'));
                 login.append(el('small','','跨设备同步'));
                 form.append(el('div','entry-account-choices',
-                    welcomeRoute('camp','快速出发','去营地，帮咕噜噜进门',()=>quickStart()),
+                    welcomeRoute('camp','快速出发',invited?'进营地，回应朋友的邀请':'去营地，帮咕噜噜进门',()=>quickStart()),
                     welcomeRoute('family','双人寻宝','共用一台手机，你藏我找',()=>quickStart(true))),
                     el('p','entry-save-note','两种玩法都用「小火苗」，进度仅存本机。'),
                     el('div','entry-account-tools',guest,login));

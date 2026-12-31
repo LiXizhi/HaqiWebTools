@@ -1,3 +1,4 @@
+import {inviteImageUrl} from '../invite_image_url.js';
 import {earthNatureMonth} from '../adventure_earth_nature_core.js';
 import {earthCitySpriteRect} from '../adventure_earth_city_core.js';
 import {streamEarthWild} from '../adventure_earth_wild_stream_core.js';
@@ -56,7 +57,7 @@ export function createEarthService({content,getPlayerLevel=()=>1,getPlayerPower=
     async function request(url,kind='json'){
         const started=performance.now();
         const controller=new AbortController();controllers.add(controller);const timer=setTimeout(()=>controller.abort(),rules.requestTimeoutMs);
-        try{const response=await fetcher(url,{signal:controller.signal});if(!response.ok)throw Error(`地图数据暂不可用（${response.status}）`);const result=await response[kind]();perf.record('earth-request-'+kind,performance.now()-started);perf.event('earth-request',{kind,url,duration:performance.now()-started});return result;}
+        try{const response=await fetcher(kind==='blob'?inviteImageUrl(url):url,{signal:controller.signal});if(!response.ok)throw Error(`地图数据暂不可用（${response.status}）`);const result=await response[kind]();perf.record('earth-request-'+kind,performance.now()-started);perf.event('earth-request',{kind,url,duration:performance.now()-started});return result;}
         finally{clearTimeout(timer);controllers.delete(controller);}
     }
     const json=url=>cache.get(url,()=>request(url));

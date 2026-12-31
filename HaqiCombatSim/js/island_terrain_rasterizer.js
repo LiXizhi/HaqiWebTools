@@ -1,17 +1,25 @@
+// Vite recognizes worker dependencies only when the URL is nested in the
+// constructor. A detached URL can inline raw module source with broken imports.
+function createTerrainWorker(workerUrl){
+    if(workerUrl!==undefined)return new Worker(workerUrl,{type:'module'});
+    return new Worker(new URL('./island_terrain_worker.js',import.meta.url),{type:'module'});
+}
+
 // Lazy worker preparation; tile scheduler discards old-world replies.
-export function createIslandTerrainRasterizer(art,{workerUrl=new URL('./island_terrain_worker.js',import.meta.url),snapshotWorld=world=>({zone:world.zone,w:world.w,h:world.h,layout:world.layout,center:world.center,paths:world.paths,trees:world.trees,buildings:world.buildings,npcs:world.npcs,encounters:world.encounters,landmarks:world.landmarks,portal:world.portal})}={}){
+export function createIslandTerrainRasterizer(art,{workerUrl,createWorker=createTerrainWorker,snapshotWorld=world=>({zone:world.zone,w:world.w,h:world.h,layout:world.layout,center:world.center,paths:world.paths,trees:world.trees,buildings:world.buildings,npcs:world.npcs,encounters:world.encounters,landmarks:world.landmarks,portal:world.portal})}={}){
     if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap!=='function')return null;
     let worker=null,scope=null,sources=[],sequence=0,ready=Promise.resolve(),failed=false;const pending=new Map(),untransferred=new Set();
     function fail(error){failed=true;worker?.terminate();worker=null;for(const image of untransferred)image.close();untransferred.clear();for(const row of pending.values()){clearTimeout(row.timer);row.reject(error);}pending.clear();}
-    const rasterize=async(world,rect,pixels,scale)=>{
+    const rasterize=async(world,rect,pixels,scale,entry=false)=>{
         if(failed)throw Error('岛屿地表后台准备不可用');
         // The deadline includes scene preparation: a decoder can remain pending
         // forever, but the scheduler must still be able to paint its fallback.
         const id=++sequence;
         return new Promise((resolve,reject)=>{
-            const timer=setTimeout(()=>fail(Error('岛屿地表后台准备超时')),15000);pending.set(id,{resolve,reject,timer});
+            // Don't keep the entrance blocked for 15 seconds on a stalled module or decoder.
+            const timer=setTimeout(()=>fail(Error('岛屿地表后台准备超时')),entry?2500:15000);pending.set(id,{resolve,reject,timer});
             try{
-                if(!worker){worker=new Worker(workerUrl,{type:'module'});worker.onerror=()=>fail(Error('岛屿地表后台准备失败'));worker.onmessage=({data})=>{const row=pending.get(data.id);if(!row){data.bitmap?.close();return;}pending.delete(data.id);clearTimeout(row.timer);if(data.error)row.reject(Error(data.error));else row.resolve(data);};}
+                if(!worker){worker=createWorker(workerUrl);worker.onerror=()=>fail(Error('岛屿地表后台准备失败'));worker.onmessage=({data})=>{const row=pending.get(data.id);if(!row){data.bitmap?.close();return;}pending.delete(data.id);clearTimeout(row.timer);if(data.error)row.reject(Error(data.error));else row.resolve(data);};}
                 const next=Object.entries(art?.images||{});
                 if(scope!==world||next.length!==sources.length||next.some(([key,image],i)=>sources[i]?.[0]!==key||sources[i]?.[1]!==image)){
                     const previous=new Map(sources),changed=next.filter(([key,image])=>previous.get(key)!==image),removed=sources.filter(([key])=>!next.some(([name])=>name===key)).map(([key])=>key);

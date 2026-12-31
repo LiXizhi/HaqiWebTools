@@ -524,6 +524,37 @@
     transition: background-color 0.14s ease, color 0.14s ease;
 }
 
+/* On narrow screens the mode switch and the action bar share one row.
+   Reserve a touch target before centering the visible buttons. */
+@media (max-width: 620px) {
+    #hud:has(> .open-ring-hud-toggle) > .game-nav:not(:empty) {
+        left: calc(50% + 27px);
+        width: max-content;
+        max-width: calc(100% - 62px);
+        box-sizing: border-box;
+    }
+    #hud:has(> .open-ring-hud-toggle) > .game-nav .nav-button {
+        flex-shrink: 1;
+        min-width: 0;
+    }
+    #hud:has(> .open-ring-hud-toggle) > .game-nav .nav-button > span:last-child {
+        min-width: min(49px, 100%);
+    }
+    #hud:has(> .game-nav:not(:empty)) > .open-ring-hud-toggle {
+        left: 5px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        box-sizing: border-box;
+        width: 50px;
+        min-height: 46px;
+        padding: 4px 3px;
+        font-size: 12px;
+        line-height: 1.25;
+        white-space: normal;
+        text-wrap: balance;
+        border-radius: 15px;
+    }
+}
+
 #hud > .open-ring-hud-toggle:hover {
     background: #ffffff;
     color: #1f170d;
@@ -1555,3 +1586,58 @@
 .island-squad-line.compact {font-size:11px;line-height:1.15;max-width:130px;padding:3px 6px;border-width:1px;border-radius:8px}
 .island-squad-line.compact span {font-size:10px}
 .island-squad-line.compact::after {display:none}
+
+/* Leave space for the bottom menu when helpers arrive at the same time.
+   The invitation and the current companion occupy the same slot. */
+@media (max-width: 620px) and (orientation: portrait) {
+    #hud:has(> .open-ring-hud-toggle) {
+        --world-actions: calc(72px + env(safe-area-inset-bottom));
+        --watch-row: 0px;
+        --partner-row: 0px;
+    }
+    #hud:has(> .ai-ring-watch) { --watch-row: 56px; }
+    #hud:has(> .open-ring-welcome-bar) { --partner-row: 84px; }
+    #hud:has(> .open-ring-companion-dock) { --partner-row: 58px; }
+    #hud:has(> .open-ring-hud-toggle) > .hero-social-toolbar {
+        max-width: min(260px, calc(100% - 142px));
+    }
+    #hud:has(> .open-ring-hud-toggle) > .ai-ring-watch {
+        bottom: var(--world-actions);
+    }
+    #hud:has(> .open-ring-hud-toggle) > :is(.open-ring-welcome-bar, .open-ring-companion-dock) {
+        bottom: calc(var(--world-actions) + var(--watch-row));
+    }
+    #hud:has(> .open-ring-hud-toggle) > :is(.companion-guide, .interact-button) {
+        bottom: calc(var(--world-actions) + var(--watch-row) + var(--partner-row));
+    }
+    #hud:has(> .open-ring-hud-toggle):has(> .interact-button:not([hidden])) > .companion-guide {
+        bottom: calc(var(--world-actions) + var(--watch-row) + var(--partner-row) + 50px);
+    }
+}
+
+/* A new solo visitor can expand the HUD before the full social bar unlocks.
+   Keep the chat button clear of Settings and the single quest action. */
+#hud:not(.open-ring-clean-hud) > .roam-chat {
+    right: max(76px, calc(env(safe-area-inset-right) + 68px));
+}
+@media (max-width: 400px), (orientation: landscape) and (max-height: 420px) {
+    #hud:not(.open-ring-clean-hud) > .roam-chat {
+        box-sizing: border-box;
+        width: clamp(48px, calc(100% - 302px), 66px);
+        padding-inline: 3px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+    }
+    #hud:not(.open-ring-clean-hud) > .roam-chat svg { display: none; }
+    #hud:not(.open-ring-clean-hud):has(> .roam-chat) > .hero-status {
+        max-width: calc(100% - 140px);
+    }
+}
+@media (orientation: landscape) and (min-width: 550px) and (max-height: 420px) {
+    #hud:not(.open-ring-clean-hud):has(> .roam-chat):has(> .is-ai-help, > .ai-ring-watch)
+    > .first-journey-tracker:has(> .opening-tracker-actions:not(.dungeon-tracker-actions) > :only-child) {
+        right: calc(max(8px, env(safe-area-inset-right)) + 140px);
+        width: min(232px, 100vw - 388px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    }
+}

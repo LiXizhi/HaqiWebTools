@@ -163,7 +163,7 @@ async function prepare(next,seed){
     petInteraction=null;petClock=0;petStepped=0;petShared=false;
     features?.dispose();for(const dialog of document.querySelectorAll('dialog')){dialog.close();dialog.remove();}
     clear();pointerMotion=null;for(const node of [deckPointer,deckRing])node.hidden=true;deckClickAt=null;deckShowcase=null;sceneSeed=seed;shot=next;checks=[];frames=[];tactics=null;path=[];draft=null;lastBattleFrame=-1;
-    settingsView.tab='journey';activePanel=null;viewState={equipmentView:{tab:'gear',slot:0,item:null,query:''},petView:{tab:'follow',selected:null},shopView:{category:'pet',page:0,query:''},strengtheningView:{filter:0,page:0},gemView:{mode:'mount',step:'equipment',filter:0,page:0,runes:[null,null,null],removeIds:[]}};
+    settingsView.tab='journey';activePanel=null;viewState={equipmentView:{tab:'gear',slot:0,item:null,query:''},petView:{tab:'follow',selected:null},shopView:{mode:'catalog',category:'pet',page:0,query:''},strengtheningView:{filter:0,page:0},gemView:{mode:'mount',step:'equipment',filter:0,page:0,runes:[null,null,null],removeIds:[]}};
     save=A.createAdventure(assets.content,{name:locale==='en'?'Star':'小星',appearance:'girl',seed});
     save.languageLearning={...save.languageLearning,enabled:true,native:locale,target:targetLocale};
     if(!['create','account','skills','world','learning','battle'].includes(shot.scene))save=prepareDebugEdit(save,assets.content,{level:15}).save;
@@ -229,7 +229,7 @@ async function action(cue){
             const scope=cue.dialog?document.querySelector('dialog[open]'):nodes.overlay;
             const candidates=[...(scope?.querySelectorAll(cue.selector)||[])];
             const node=cue.text?candidates.find(n=>n.textContent.trim()===textFor(cue.text,locale)):candidates[cue.index||0];
-            check(!!node&&!node.disabled,`操作入口可用：${cue.text||cue.selector}`);
+            check(!!node&&!node.disabled&&node.getClientRects().length>0&&getComputedStyle(node).visibility==='visible',`操作入口可见且可用：${cue.text||cue.selector}`);
             node.scrollIntoView({block:'nearest',inline:'nearest'});aimPointer(node,cue.time-.18);deckClickAt=cue.time;
             const before=save.revision;node.click();await features.settled();tick(cue.time);
             if(runtimeError)throw runtimeError;

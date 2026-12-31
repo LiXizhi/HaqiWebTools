@@ -257,6 +257,10 @@ export function createRoamView({connect,act,go,openMap,leave,toast,bookAction,cl
             this.panel(null,false);
         },
         mount(host){host.append(panel);panelKey='';},
+        canPrefill(code){
+            const input=panel.isConnected&&panel.querySelector('.roam-number');
+            return !!input&&input!==document.activeElement&&(!input.value||input.value===code);
+        },
         problem(message){
             const hint=panel.querySelector('.roam-issue');
             if(hint){hint.textContent=tr(message);hint.hidden=false;}
@@ -271,8 +275,10 @@ export function createRoamView({connect,act,go,openMap,leave,toast,bookAction,cl
                 panel.append(row(el('b','',label),button('forget',tr('结束同行'),leave)));
                 return;
             }
-            if(!r)book.cards(panel,dates);
+            const linked=retry?.type==='link';
+            if(!r&&!linked)book.cards(panel,dates);
             renderRoamInvite(panel,r,{el,button,connect,leave,offline,retry});
+            if(!r&&linked)book.cards(panel,dates);
         },
         draw(model){
             m=model;

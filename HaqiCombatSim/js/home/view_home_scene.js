@@ -1,3 +1,4 @@
+import {inviteImageUrl} from '../invite_image_url.js';
 // home/view_home_scene.js — 家园主视图组装、顶栏与抽屉绑定、渲染调度与生命周期。
 import {syncHomeLink} from './view_home_link.js';
 import { createMotionTrail } from '../adventure_motion_effects.js';
@@ -95,7 +96,7 @@ export function createHomeView(root, cb) {
         if (!image) {
             image = new Image();
             image.crossOrigin = 'anonymous';
-            image.src = url;
+            image.src = inviteImageUrl(url);
             images.set(url, image);
             if (images.size > 128) images.delete(images.keys().next().value);
         }

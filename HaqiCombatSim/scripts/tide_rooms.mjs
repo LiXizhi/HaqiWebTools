@@ -139,19 +139,19 @@ async function readBody(req){
     return data;
 }
 
-export function tideMiddleware(load){
+export function tideMiddleware(load,{externalOrigin,clientAddress}={}){
     return async(req,res,next)=>{
         if(req.url!=='/__tide')return next();
         res.setHeader('Content-Type','application/json; charset=utf-8');
         res.setHeader('Cache-Control','no-store');
         try{
             const {origin,host}=req.headers;
-            if(origin&&origin!==(req.socket.encrypted?'https://':'http://')+host)fail('请从游戏内打开房间。','room',403);
+            if(origin&&origin!==(externalOrigin??((req.socket.encrypted?'https://':'http://')+host)))fail('请从游戏内打开房间。','room',403);
             if(req.method!=='POST')fail('请从游戏内打开房间。','room',405);
             if(req.headers['content-type']?.split(';')[0]!=='application/json')fail('请求格式有误。','room',415);
             const body=await readBody(req);
             const service=await load();
-            res.end(JSON.stringify(service.dispatch(body,req.socket.remoteAddress)));
+            res.end(JSON.stringify(service.dispatch(body,clientAddress?.(req)??req.socket.remoteAddress)));
         }catch(error){
             res.statusCode=error.status||500;
             const data=error.status?{code:error.code,message:error.message}:{code:'offline',message:'房间暂时无法连接。'};

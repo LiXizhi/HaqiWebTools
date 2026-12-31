@@ -58,3 +58,22 @@ test('Japanese demo synthesizes Japanese text with the native Japanese voice; st
  assert.equal(f.sessions[0].config.voiceType,'ja_male_bv524_uranus_bigtts');
  assert.equal(f.sessions[0].stops.at(-1).closeConnection,true);await f.voice.cancel();
 });
+
+test('missing microphone support fails before contacting speech services',async t=>{
+ const f=fixture(t);delete navigator.mediaDevices;
+ await assert.rejects(f.voice.start(new AbortController().signal),/麦克风/);
+ assert.equal(f.sessions.length,0);
+});
+
+test('denied microphone permission returns a readable error and retry starts a new session',async t=>{
+ const f=fixture(t),acquire=navigator.mediaDevices.getUserMedia;
+ navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Permission denied','NotAllowedError');};
+ await assert.rejects(f.voice.start(new AbortController().signal),/麦克风.*权限/);
+ assert.equal(f.sessions[0].listeners.size,0);
+ assert.equal(f.sessions[0].stops.at(-1).closeConnection,true);
+ navigator.mediaDevices.getUserMedia=acquire;
+ await f.voice.start(new AbortController().signal);
+ assert.equal(f.sessions.length,2);
+ assert.equal(await f.voice.finish(),'こんにちは');
+ await f.voice.cancel();
+});

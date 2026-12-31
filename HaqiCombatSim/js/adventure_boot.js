@@ -1,3 +1,4 @@
+import { startInvitePacks } from './invite_entry_prefetch.js';
 import { configureLocale, loadLocaleFiles } from './locale.js';
 import { localeIdsToLoad, normalizeLocaleSave, isLocaleId } from './locale_core.js';
 import { setText, tr } from './locale_runtime.js';
@@ -24,6 +25,8 @@ export async function bootAdventure() {
     let preferences;
     try { preferences = readBootLocale(localStorage); }
     catch { preferences = normalizeLocaleSave({}); }
+    // Only the standalone H5 invitation build requires these two packs.
+    if (typeof __HAQI_INVITE__ !== 'undefined' && __HAQI_INVITE__) startInvitePacks();
     await loadLocaleFiles(localeIdsToLoad(preferences));
     configureLocale(preferences);
     document.documentElement.lang = preferences.locale;

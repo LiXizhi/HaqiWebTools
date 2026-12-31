@@ -131,6 +131,14 @@ test('完整导览包含双世界、养成、生活、战斗与交流操作',()=
  for(const s of film.shots)for(const c of s.cues)if(c.caption)assert.ok(c.caption.en&&c.caption['zh-CN']);
 });
 
+test('长短片强化要点击带有装备状态的提交按钮，不能触发同样式的任务回报按钮',()=>{
+ for(const edition of ['long','short']){
+  const upgrade=compileFilm(script,edition).shots.find(shot=>shot.id==='upgrade');
+  const submit=upgrade.cues.find(cue=>cue.action==='ui-click'&&cue.mutates);
+  assert.equal(submit.selector,'.strengthening-submit[data-ready]');
+ }
+});
+
 test('精华保留社交、2对2、漩涡深圳沿路进城与真实学习奖励',()=>{
  const short=compileFilm(script,'short'),by=id=>short.shots.find(s=>s.id===id);
  for(const id of ['party','friends','pets','learning'])assert.ok(by(id));

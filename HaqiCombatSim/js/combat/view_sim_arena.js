@@ -24,6 +24,20 @@ import { createSimSetupController } from './view_sim_setup.js';
 
 let game = null;
 
+function cancelBattleTimer(session) {
+    if (session?.timer == null) return;
+    clearTimeout(session.timer);
+    session.timer = null;
+}
+
+// The engine can finish before the last animation step. Leaving the tab then
+// must retire its timer, while a battle still in progress can be resumed.
+export function releaseFinishedBattle(session) {
+    if (!session?.arena.finished) return session;
+    cancelBattleTimer(session);
+    return null;
+}
+
 export function renderBattle(main) {
     const ds = state.dataset;
     const st = state.settings.battle;
@@ -54,7 +68,7 @@ export function renderBattle(main) {
     });
 
     function startGame() {
-        if (game && game.timer) { clearTimeout(game.timer); game.timer = null; }
+        cancelBattleTimer(game);
         const resolved = resolveParams(ds, state.params);
         const mk = (school, side, i) => {
             const isHuman = side === 'near' && st.humanSlot === i;
@@ -113,10 +127,12 @@ export function renderBattle(main) {
             done();
             return;
         }
+        const session = game;
         let i = 0;
         game.anim = { pre, hp, meta, step: null, skip: () => { i = steps.length; tick(); } };
         const tick = () => {
-            if (game.timer) { clearTimeout(game.timer); game.timer = null; }
+            if (game !== session) return;
+            cancelBattleTimer(session);
             if (i >= steps.length) {
                 game.anim = null;
                 done();
@@ -143,6 +159,7 @@ export function renderBattle(main) {
         if (humans.some(u => !u.picked)) return;
         game.busy = true;
         game.timer = setTimeout(() => {
+            if (game?.arena !== arena) return;
             game.timer = null;
             let picks = {};
             const policies = {};
@@ -278,5 +295,5 @@ export function renderBattle(main) {
         game.ui = { renderArena, proceed, animateTurn };
         renderArena();
     }
-    return () => { game = game && game.arena.finished ? null : game; };
+    return () => { game = releaseFinishedBattle(game); };
 }

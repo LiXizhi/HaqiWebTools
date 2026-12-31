@@ -1,3 +1,4 @@
+import {inviteImageUrl} from './invite_image_url.js';
 import {assetUrl} from './adventure_media_core.js';
 import {
     TAU,
@@ -85,7 +86,7 @@ export async function loadPainterlySpellArt(mode,read){
             const fail=()=>{done();pending.delete(id);reject(new Error('手绘法术图集加载失败：'+id));};
             const timer=setTimeout(fail,12000);
             image.onerror=fail;image.onload=async()=>{done();try{await image.decode?.();}catch{/* onload already confirms usable pixels. */}images.set(id,image);reported.delete(id);resolve(image);};
-            image.src=assetUrl(manifest.sheets[id],mode);
+            image.src=inviteImageUrl(assetUrl(manifest.sheets[id],mode));
         }));
         return pending.get(id);
     }

@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {linkedWalkCode} from '../js/social/roam_link.js';
 
 const source=fs.readFileSync(new URL('../js/views/adventure/view_entry.js',import.meta.url),'utf8');
-function wizard({step=1,accountChoice=false,busy='',error='',loadJourneyArtwork=async()=>null}={}){
+function wizard({hash='',step=1,accountChoice=false,busy='',error='',loadJourneyArtwork=async()=>null}={}){
  const nodes=[],document={activeElement:null};
  function el(tag,className='',...children){
   const n={tag,className,children:[],parent:null,dataset:{},attributes:{},style:{setProperty(){}},disabled:false,value:'',
@@ -33,7 +34,7 @@ function wizard({step=1,accountChoice=false,busy='',error='',loadJourneyArtwork=
  const draft={name:'小风',step,school:'fire',appearance:'girl',starter:'dragon_green',headId:'jade',bodyId:'female-ref'},previews=[],created=[];
  const cb={draft,accountChoice,busy,stopPreview(){},pausePreview:()=>true,previewChoices:school=>[0,1].map(i=>({key:`${school}-${i}`,name:`${school}${i}`})),preview:(...args)=>previews.push(args),create:value=>created.push(value),importOriginal(){},login(){}};
  const schoolNames={fire:'火焰',ice:'寒冰',storm:'风暴',life:'生命',death:'死亡'};
- const context=vm.createContext({document,el,button,SCHOOL_NAMES:schoolNames,COLORS:{},schoolDescription:{},
+ const context=vm.createContext({document,linkedWalkCode,location:{hash},el,button,SCHOOL_NAMES:schoolNames,COLORS:{},schoolDescription:{},
   createEntryIntro:()=>({root:el('div','entry-intro',el('div','entry-locale-stack',button('English',()=>{},'locale-button'))),fit(){}}),
   tr:key=>key,loadJourneyArtwork,createEntryFooter:()=>null,createHeroPicker:()=>el('div','avatar-choice'),
   heroPortrait:()=>el('canvas'),petPortrait:()=>el('canvas'),fill:(text,args)=>({text:text.replace(/\{(\w+)\}/g,(_,key)=>args[key])}),
@@ -42,8 +43,10 @@ function wizard({step=1,accountChoice=false,busy='',error='',loadJourneyArtwork=
  });
  vm.runInContext(source.slice(source.indexOf('function welcomeCamp(')).replace('export function','function'),context);
  const root=el('div');root.root=true;
+ const warmed=[];
+ cb.warmInviteCamp=async()=>{warmed.push('camp');};
  context.renderEntry(root,{content:{pets:{dragon_green:{name:'绿龙'},dragon_red:{name:'红龙'},legacy_gululu:{name:'咕噜噜'}}},effects:{cards:{}}},null,cb,error);
- return {draft,cb,root,document,previews,created,form:root.querySelector('form'),find:selector=>root.querySelector(selector),button:label=>nodes.findLast(n=>n.isConnected&&n.tag==='button'&&(n.attributes['aria-label']===label||n.textContent===label||n.children.includes(label)))};
+ return {draft,cb,root,document,previews,created,warmed,form:root.querySelector('form'),find:selector=>root.querySelector(selector),button:label=>nodes.findLast(n=>n.isConnected&&n.tag==='button'&&(n.attributes['aria-label']===label||n.textContent===label||n.children.includes(label)))};
 }
 const submit=ui=>ui.form.onsubmit({preventDefault(){}});
 
@@ -77,6 +80,16 @@ test('old automatic preview callbacks cannot change the new school or supersede 
  ui.find('[data-key="ice-1"]').onclick();ice[3]('旧的寒冰状态');ice[4]();
  assert.equal(ui.draft.previewKey,'ice-1');assert.equal(ui.previews.length,count+1);
  ui.button('上一步').onclick();ui.previews.at(-1)[3]('离开后的状态');assert.equal(ui.draft.step,2);
+});
+
+test('only a complete walk code changes the guest hint, without starting a character',()=>{
+ const text=n=>typeof n==='string'?n:(n.children||[]).map(text).join('');
+ for(const hash of ['','#settings','#roam=12345','#roam=123456']){
+  const ui=wizard({accountChoice:true,hash});
+  assert.deepEqual(ui.warmed,hash==='#roam=123456'?['camp']:[]);
+  assert.ok(text(ui.button('快速出发')).includes(hash==='#roam=123456'?'进营地，回应朋友的邀请':'去营地，帮咕噜噜进门'));
+  assert.equal(ui.created.length,0);
+ }
 });
 
 test('first local guest can choose the starter team without overwriting a manual draft',()=>{

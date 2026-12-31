@@ -64,7 +64,16 @@ test('overlapping speech and local mute tokens stop audio without changing prefe
     const a=s.acquireMute(),b=s.acquireMute();a();assert.equal(s.play('hit'),false);b();assert.equal(s.play('hit'),true);
     await s.dispose();
 });
-test('failed recording releases its audio token',async()=>{
+test('failed recording releases its audio token',async t=>{
+    // Pass the capability check so a failed SDK load still exercises cleanup.
+    for(const [key,value] of Object.entries({
+        navigator:{mediaDevices:{getUserMedia(){assert.fail('SDK failed before capture');}}},
+        AudioContext:class{},
+    })){
+        const old=Object.getOwnPropertyDescriptor(globalThis,key);
+        t.after(()=>{if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key];});
+        Object.defineProperty(globalThis,key,{value,configurable:true});
+    }
     const voice=createLearningVoice({load:async()=>{assert.equal(audioActivityActive(),true);throw Error('offline');}});
     await assert.rejects(voice.start(new AbortController().signal),/offline/);
     assert.equal(audioActivityActive(),false);await voice.cancel();

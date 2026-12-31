@@ -78,6 +78,8 @@ export function createTerrainPass({ canvas, ctx, cam, cameraZoom, resolution, re
     const streetPainter = createStreetPainter(assets);
 
     const terrainTiles = createScheduledTerrainCache({
+        // No gameplay runs behind the entry dialog. Walking keeps the 4 ms budget.
+        entryBudget: 12,
         rasterize: terrainRasterizer
             ? (...args) => {
                 terrainRasterizer ??= createIslandTerrainRasterizer(assets.terrainDecorationArt);

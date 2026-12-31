@@ -6,9 +6,9 @@ import vm from 'node:vm';
 import {createScheduledTerrainCache} from '../js/terrain_tile_scheduler.js';
 
 const flush=()=>new Promise(setImmediate);
-function controlledWorker(t,{decode=async()=>({close(){}}),post=()=>{}}={}){
+function controlledWorker(t,{deadline=15000,decode=async()=>({close(){}}),post=()=>{}}={}){
     const timers=new Map(),messages=[],workers=[];let timerId=0;
-    t.mock.method(globalThis,'setTimeout',(fn,ms)=>{assert.equal(ms,15000);timers.set(++timerId,fn);return timerId;});
+    t.mock.method(globalThis,'setTimeout',(fn,ms)=>{assert.equal(ms,deadline);timers.set(++timerId,fn);return timerId;});
     t.mock.method(globalThis,'clearTimeout',id=>timers.delete(id));
     const originals=new Map(['Worker','OffscreenCanvas','createImageBitmap'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
     t.after(()=>{for(const [key,descriptor] of originals){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}});
@@ -109,7 +109,7 @@ test('decode rejection and scene post failure close prepared resources and settl
 });
 
 test('a real rasterizer preparation timeout lets the terrain scheduler paint its fallback',async t=>{
-    const h=controlledWorker(t,{decode:()=>new Promise(()=>{})}),jobs=[];let painted=0;
+    const h=controlledWorker(t,{deadline:2500,decode:()=>new Promise(()=>{})}),jobs=[];let painted=0;
     const rasterize=createIslandTerrainRasterizer({images:{ground:{}}});
     const cache=createScheduledTerrainCache({rasterize,schedule:fn=>{jobs.push(fn);return fn;},cancel:()=>{},createCanvas:()=>({getContext:()=>({translate(){},scale(){}})}),paint:function*(){painted++;}});
     const world={w:512,h:512,layout:{}},rect={x:0,y:0,w:400,h:400};

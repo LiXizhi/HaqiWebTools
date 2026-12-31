@@ -35,6 +35,16 @@ export async function loadLearningOptions(signal=new AbortController().signal) {
     const sdk=await sdkReady(signal);
     return {models:sdk.aiGenerators?.getModels?.('chat')||[],voices:sdk.speech?.getSupportedVoices?.()||[]};
 }
+async function requestMicrophone() {
+    try {
+        return await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true},video:false});
+    } catch (error) {
+        if (['NotAllowedError','SecurityError','PermissionDeniedError'].includes(error?.name)) {
+            throw Error('无法使用麦克风，请检查浏览器权限后重试。');
+        }
+        throw Error('麦克风暂时不可用，请检查设备后重试。');
+    }
+}
 export function createLearningVoice({load=sdkReady,getSettings=()=>({}),asrFinishTimeoutMs=8000,cleanupTimeoutMs=1000}={}) {
     let current=null,playback=null,epoch=0,cleanup=Promise.resolve(),playbackCleanup=Promise.resolve(),sessionRtc=null,sessionToken=null;
     const sessions=new Map();
@@ -88,12 +98,16 @@ export function createLearningVoice({load=sdkReady,getSettings=()=>({}),asrFinis
         cancel,
         async start(signal,{onPartial,onAudio}={}){
             await cancel();
+            if(signal.aborted)throw Error('对话已结束');
+            const Context=globalThis.AudioContext || globalThis.webkitAudioContext;
+            if (typeof globalThis.navigator?.mediaDevices?.getUserMedia !== 'function' || !Context) {
+                throw Error('麦克风暂时不可用，请检查设备后重试。');
+            }
             const state={reportKey:captureLearningReportKey(),abort:new AbortController(),text:'',error:null,onAudio,chunks:[],samples:0,releaseAudio:acquireAudioActivity()};current=state;
             const abort=()=>void dispose(state);
             state.unlink=()=>signal.removeEventListener('abort',abort);
             signal.addEventListener('abort',abort,{once:true});
             try{
-                if(signal.aborted)throw Error('对话已结束');
                 const sdk=await load(state.abort.signal);
                 if(state.abort.signal.aborted||current!==state)throw Error('对话已结束');
                 const speech=sdk.speechRTC;
@@ -105,10 +119,11 @@ export function createLearningVoice({load=sdkReady,getSettings=()=>({}),asrFinis
                 stream.on('asr',state.onAsr);stream.on('asrError',state.onError);
                 state.startTask=stream.startASR().then(()=>{state.started=true;});
                 await deadline(state.startTask,20000,state.abort.signal);
-                const request=navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true},video:false});
+                if(state.abort.signal.aborted||current!==state)throw Error('对话已结束');
+                const request=requestMicrophone();
                 request.then(media=>{if(state.abort.signal.aborted)media.getTracks().forEach(t=>t.stop());}).catch(()=>{});
                 state.media=await deadline(request,20000,state.abort.signal);
-                state.context=new AudioContext();await deadline(state.context.resume(),10000,state.abort.signal);
+                state.context=new Context();await deadline(state.context.resume(),10000,state.abort.signal);
                 if(state.abort.signal.aborted)throw Error('对话已结束');
                 state.source=state.context.createMediaStreamSource(state.media);
                 state.processor=state.context.createScriptProcessor(4096,1,1);

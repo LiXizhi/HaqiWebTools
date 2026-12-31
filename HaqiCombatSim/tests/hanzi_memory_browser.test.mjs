@@ -13,7 +13,7 @@ test('island exploration opens one dictionary exercise and never creates collect
     const browser=await chromium.launch({headless:true,channel:'msedge'});await mkdir(path.join(root,'tmp/hanzi-memory'),{recursive:true});
     try{
         const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-        await page.goto(base+'/tests/fixtures/hanzi-memory.html');await page.waitForFunction(()=>!!window.memoryTest,null,{timeout:120000}).catch(error=>{throw Error(error.message+' / '+errors.join(';'));});
+        await page.goto(base+'/tests/fixtures/hanzi-memory.html?assets=local');await page.waitForFunction(()=>!!window.memoryTest,null,{timeout:120000}).catch(error=>{throw Error(error.message+' / '+errors.join(';'));});
         assert.equal(await page.locator('.tracker-quest').first().locator('.tracker-follow').count(),2);
         await page.evaluate(()=>{memoryTest.pause(true);memoryTest.gotoNode();});await page.screenshot({path:path.join(root,'tmp/hanzi-memory/scene.png')});
         for(const width of [1280,390]){

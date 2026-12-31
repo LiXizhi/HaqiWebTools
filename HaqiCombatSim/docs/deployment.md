@@ -1,5 +1,7 @@
 # Vite 构建与 Keepwork CDN 发布
 
+**两位朋友分处不同网络时**，只复制静态文件不会提供房间。见[访客邀请候选包与真机检查](invite-test.md)。优先用 `npm run invite:build` 创建私有候选包，在该目录运行 `node serve.mjs --prepare-cdn ./image-cache` 准备官方 WebP，再用 `node serve.mjs --cdn-cache ./image-cache` 启动本机验证。不要把缓存放入 dist。这些命令不会发布。
+
 2026-09-18 按用户要求参考 Maisi `MagicHaqi/vite.config.mjs` 与 `uploadRelease.mjs` 接入。源码仍为原生 ES modules；普通 HTTP 静态服务可以直接运行，Vite 只作为开发和发布依赖。使用 Node 20.19+ 或22.12+（推荐24）与 Python；锁文件固定 Vite 7.3.6，未照搬参考项目旧版 Vite 5。
 
 ```sh

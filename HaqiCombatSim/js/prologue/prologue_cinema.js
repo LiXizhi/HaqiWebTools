@@ -1,3 +1,4 @@
+import {inviteImageUrl} from '../invite_image_url.js';
 // prologue_cinema.js — key art with Ken Burns moves, particle effects and title cards for the prologue.
 // Browser only. Art URLs come from data/prologue/art.json (CDN in normal mode, local copy with ?assets=local).
 
@@ -23,14 +24,14 @@ export function createCinema(root,{manifest,mode,reducedMotion=()=>false}){
             const url=artUrl(manifest,id,mode);if(!url||cache.has(url))return cache.get(url);
             const image=new Image();image.decoding='async';
             const ready=new Promise(resolve=>{image.onload=()=>resolve(true);image.onerror=()=>resolve(false);});
-            image.src=url;cache.set(url,ready);return ready;
+            image.src=inviteImageUrl(url);cache.set(url,ready);return ready;
         }));
     }
     function showArt(id,move='still'){
         const url=artUrl(manifest,id,mode);if(!url)return;
         if(currentArt?.dataset.art===id){currentArt.className=`pl-art move-${reducedMotion()?'still':move} shown`;return;}
         const layer=make('div',`pl-art move-${reducedMotion()?'still':move}`);layer.dataset.art=id;
-        layer.style.backgroundImage=`url("${url}")`;artHost.append(layer);
+        layer.style.backgroundImage=`url("${inviteImageUrl(url)}")`;artHost.append(layer);
         const previous=currentArt;currentArt=layer;
         requestAnimationFrame(()=>requestAnimationFrame(()=>layer.classList.add('shown')));
         if(previous)setTimeout(()=>previous.remove(),1400);

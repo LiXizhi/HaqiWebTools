@@ -6,6 +6,7 @@ import { prepareDungeonFiles } from './scripts/package_dungeons.mjs';
 import { localePackageFiles } from './scripts/package_locale.mjs';
 import {roamRoomsPlugin} from './scripts/roam_rooms.mjs';
 import {tideRoomsPlugin} from './scripts/tide_rooms.mjs';
+import {inviteModulePreload} from './scripts/invite_modulepreload.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -52,11 +53,15 @@ export function persistSdkUrl(sdkUrl, sourcePath = path.join(root, 'js/adventure
     if (updated !== source) fs.writeFileSync(sourcePath, updated);
 }
 
-export default defineConfig(async ({ command }) => {
-    const sdkUrl = command === 'build' ? await resolveSdkUrl() : null;
+export default defineConfig(async ({ command, mode }) => {
+    // Private guest builds keep the existing versioned CDN reference. Do not
+    // replace dist/, update the SDK pin, or change the normal release gate.
+    const invite = command === 'build' && mode === 'invite';
+    if (invite && process.env.HAQI_TARGET === 'app') throw Error('邀请测试只支持 H5');
+    const sdkUrl = command === 'build' && !invite ? await resolveSdkUrl() : null;
     // H5 publishes dist/ with CDN art URLs. Store shells use app-dist/ and bake local mode.
     const appTarget = process.env.HAQI_TARGET === 'app';
-    const outDir = appTarget ? 'app-dist' : 'dist';
+    const outDir = invite ? '.cache/invite-web' : appTarget ? 'app-dist' : 'dist';
     let dungeonPayload, officialPayload;
     return {
         root,
@@ -67,10 +72,11 @@ export default defineConfig(async ({ command }) => {
         server: { watch: { ignored: ['**/.cache/rsi/**'] } },
         define: {
             ...(sdkUrl ? { __HAQI_SDK_URL__: JSON.stringify(sdkUrl) } : {}),
+            __HAQI_INVITE__: JSON.stringify(invite),
             __HAQI_PACKED_DATA__: JSON.stringify(command === 'build'),
             __HAQI_ASSET_MODE__: JSON.stringify(appTarget ? 'local' : ''),
         },
-        plugins: [tideRoomsPlugin(), roamRoomsPlugin(), {
+        plugins: [tideRoomsPlugin(), roamRoomsPlugin(), invite && inviteModulePreload(), {
             name: 'remove-bundled-source-mappings',
             apply: 'build',
             transformIndexHtml: { order: 'post', handler: stripBundledSourceMappings },
@@ -78,7 +84,7 @@ export default defineConfig(async ({ command }) => {
             name: 'persist-sdk-cdn-version',
             apply: 'build',
             writeBundle() {
-                persistSdkUrl(sdkUrl);
+                if (sdkUrl) persistSdkUrl(sdkUrl);
             },
         }, {
             name: 'inline-cdn-worker',
@@ -142,7 +148,7 @@ export default defineConfig(async ({ command }) => {
             // Shadow-DOM stylesheets (word_tree.css) load through <link>; keep them as files, not data: URLs.
             assetsInlineLimit: file => file.endsWith('.css') ? false : undefined,
             rollupOptions: {
-                input: Object.fromEntries(entries.map(name => [name, path.join(root, `${name}.html`)])),
+                input: Object.fromEntries((invite ? ['Haqi'] : entries).map(name => [name, path.join(root, `${name}.html`)])),
             },
         },
     };

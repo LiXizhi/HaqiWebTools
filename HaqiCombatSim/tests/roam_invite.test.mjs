@@ -1,6 +1,54 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {bindMeetingCode, meetingDigits} from '../js/views/adventure/view_roam_invite.js';
+import {roamLink,isLocalWalkLink,linkedWalkCode,createWalkLinkReader} from '../js/social/roam_link.js';
+
+test('warn only for loopback hosts and preserve their diagnostic copy button', () => {
+    for (const host of ['localhost','localhost:3456','dev.localhost','127.0.0.1','127.1','[::1]:3456']) {
+        const link = roamLink('http://' + host + '/Haqi.html','246810');
+        assert.ok(isLocalWalkLink(link));
+    }
+    for (const host of ['localhost.example','play.example','127.0.0.1.example','10.0.0.4:3100']) {
+        assert.ok(!isLocalWalkLink(roamLink('https://' + host + '/Haqi.html','246810')));
+    }
+});
+
+test('only a six-digit room number travels with a walk invitation', () => {
+    const url = 'https://a:b@play.example:8443/haqi/Haqi.html?role=private&token=hidden#old';
+    const link = roamLink(url,'132465');
+    assert.equal(link,'https://play.example:8443/haqi/Haqi.html#roam=132465');
+    assert.equal(linkedWalkCode(new URL(link).hash),'132465');
+    for (const address of ['https://play.example/HaqiPromo.html','file:///Haqi.html','/Haqi.html','wrong']) {
+        assert.equal(roamLink(address, '132465'),'');
+    }
+    for (const bad of [null, 132465, '123', '1234567', '12345a', '123456&extra', '１２３４５６']) {
+        assert.equal(roamLink(url,bad),'');
+    }
+    for (const bad of [undefined, '', '#haqi-meet=132465', '#roam=1324650', '#roam=132465&token=other', '?roam=132465']) {
+        assert.equal(linkedWalkCode(bad),'');
+    }
+});
+
+test('only consume the walk fragment once and leave the guest’s original query and history state untouched', () => {
+    const location = new URL('https://play.example/Haqi.html?assets=local#haqi-meet=123456');
+    const history = {state:{route:'camp'},replaceState(state, title, href) {
+        assert.equal(state,this.state);
+        location.href = href;
+    }};
+    const read = createWalkLinkReader({location, history});
+    assert.equal(read(),'');
+    assert.equal(location.hash,'#haqi-meet=123456');
+    location.hash = '#roam=123456';
+    assert.equal(read(),'123456');
+    assert.equal(location.href,'https://play.example/Haqi.html?assets=local');
+    assert.equal(read(),'');
+    location.hash = '#roam=123456';
+    assert.equal(read(),'123456');
+    history.replaceState = () => { throw new Error('unsupported'); };
+    location.hash = '#roam=456123';
+    assert.equal(read(),'456123');
+    assert.equal(read(),'');
+});
 
 function form(onSubmit) {
     const input = new EventTarget();

@@ -1,8 +1,10 @@
+import {inviteImageUrl} from './invite_image_url.js';
 import { resolveMountDrawPose, MOUNT_DIRECTIONS } from './adventure_mounts_core.js';
 import { createHeroActor, updateHeroActor, BODY_TO_HEAD, headBreath, walkFrameIndex, headFrameIndex } from './hero_pose_core.js';
 import {publicPhotoHead} from './photo_head_core.js';
 import {verifyHeadAsset} from './photo_head/photo_head_images.js';
 import {createPortraitScheduler} from './portrait_scheduler.js';
+import {loadWorldImage} from './adventure_image.js';
 
 // One UI scheduler; detached portraits release their actor state automatically.
 let views;
@@ -63,19 +65,15 @@ export class HeroRenderer {
                     // Personal art uses its validated CDN even in the explicit offline-art mode.
                     const verified = this.customHeads.has(art.id) ? await verifyHeadAsset(art) : null;
                     const blobUrl = verified instanceof Blob && typeof URL?.createObjectURL === 'function' ? URL.createObjectURL(verified) : null;
-                    return new Promise((resolve, reject) => {
-                        const image = new Image(); image.crossOrigin = 'anonymous';
+                    try {
                         const url = blobUrl || targetUrl;
-                        if (!url) { if (blobUrl) URL.revokeObjectURL(blobUrl); reject(new Error(`资源尚未登记 CDN：${id}`)); return; }
-                        image.onload = async () => {
-                            if (blobUrl) URL.revokeObjectURL(blobUrl);
-                            if (art.width && (image.width !== art.width || image.height !== art.height)) { reject(new Error(`资源尺寸不符：${id}`)); return; }
-                            // Decode before publishing to world/UI drawing, including newly streamed peers.
-                            if(image.decode)try{await image.decode();}catch{/* Preserve the original drawing fallback. */}
-                            resolve(image);
-                        };
-                        image.onerror = () => { if (blobUrl) URL.revokeObjectURL(blobUrl); reject(new Error(`资源加载失败：${id}`)); }; image.src = url;
-                    });
+                        if (!url) throw new Error(`资源尚未登记 CDN：${id}`);
+                        const image = await loadWorldImage(verified ? url : inviteImageUrl(url), {label:id, retry:!verified});
+                        if (art.width && (image.width !== art.width || image.height !== art.height)) throw new Error(`资源尺寸不符：${id}`);
+                        return image;
+                    } finally {
+                        if (blobUrl) URL.revokeObjectURL(blobUrl);
+                    }
                 })();
                 if (assetKey) {
                     this.assetPending.set(assetKey, promise);
@@ -95,11 +93,20 @@ export class HeroRenderer {
         const mount=mounted&&save.mountId?this.catalog.mounts.find(m=>m.id===mountId||Object.hasOwn(m.commerce||{},save.mountId)):null;
         return {gender:save.appearance==='girl'?'female':'male',mount:mount||null,headId:resolvedHead,bodyId:save.bodyId};
     }
-    ensure(appearance){
+    ensure(appearance, {retryFailed=false}={}){
         appearance={...appearance,headId:this.headId(appearance.gender||'male',appearance.headId)};
         const key=[appearance.gender,appearance.mount?.id,appearance.headId,appearance.bodyId,appearance.standing].join(':');
-        if(!this.prepared.has(key))this.prepared.set(key,this.prepare(appearance).catch(()=>({fallback:true})));
-        return this.prepared.get(key);
+        // Drawing runs every frame. Only a new scene request should retry a
+        // failed preparation, and concurrent callers share its pending work.
+        const cached=this.prepared.get(key);
+        if(cached && !(retryFailed && cached.failed))return cached.promise;
+        const entry={failed:false};
+        entry.promise=this.prepare(appearance).catch(()=>({fallback:true})).then(result=>{
+            entry.failed=Boolean(result?.fallback);
+            return result;
+        });
+        this.prepared.set(key,entry);
+        return entry.promise;
     }
     async prepare({ gender = 'male', mount = null, standing = false, bodyId, headId = gender==='female'?'elf-girl':'elf-boy' } = {}) {
         headId=this.headId(gender,headId);

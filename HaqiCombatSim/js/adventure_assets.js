@@ -1,3 +1,6 @@
+import {takeInvitePacks} from './invite_entry_prefetch.js';
+import {linkedWalkCode} from './social/roam_link.js';
+import {inviteImageUrl} from './invite_image_url.js';
 import {cardsInHand} from './combat_unit_core.js';
 import {performanceDiagnostics as perf} from './performance_diagnostics.js';
 import {imageAlphaBoundsSteps} from './image_bounds_core.js';
@@ -24,13 +27,15 @@ import { installMountCatalog } from './adventure_mounts_core.js';
 // Browser IO for the self-contained adventure package.
 import { validateSpellEffects } from './spell_effects_core.js';
 import { validateAdventureContent } from './adventure_content_core.js';
-import { assetMode, assetUrl, validateMediaManifest } from './adventure_media_core.js';
+import { assetMode, assetUrl, lazyImageUrl, validateMediaManifest } from './adventure_media_core.js';
 import { loadSkillArt } from './skill_art.js';
+import { loadSchoolIcons } from './school_icons.js';
 import { loadUiArt } from './adventure_ui_art.js';
 export const SAVE_KEY = 'haqi.adventure.kids.v1';
 import { createJsonReader } from './runtime_data.js';
+import { loadWorldImage } from './adventure_image.js';
+const loadImage=url=>loadWorldImage(inviteImageUrl(url));
 const ESSENTIAL_SHEETS=new Set(['sprites']);
-function loadImage(url) { return new Promise((resolve,reject)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{if(i.decode)i.decode().then(()=>resolve(i),()=>resolve(i));else resolve(i);};i.onerror=()=>reject(new Error(`无法加载图片 ${url}`));i.src=url;}); }
 export function registerLazyImage(lazyImages,id,entry,releaseImage){
     if(!id||!entry?.local?.endsWith('.webp')||!entry.cdn||new URL(entry.cdn).hostname!=='cdn.keepwork.com')throw Error('城市角色图集无效');
     const previous=lazyImages.get(id);
@@ -40,20 +45,42 @@ export function registerLazyImage(lazyImages,id,entry,releaseImage){
     if(previous)releaseImage(id);
     lazyImages.set(id,entry);
 }
+function isEmptyGuest(){
+    try{
+        return !localStorage.getItem('haqi.roles.last-account.v1') &&
+            !localStorage.getItem('haqi.roles.v1.guest') && !localStorage.getItem(SAVE_KEY);
+    }catch{return false;}
+}
 export async function loadResources(progress) {
     const downloads = new Map();
-    const read = createJsonReader({ onProgress: event => {
+    const onProgress = event => {
         downloads.set(event.url, event);
         const rows = [...downloads.values()], active = rows.filter(row => !row.done);
         const loaded = rows.reduce((sum, row) => sum + row.loaded, 0);
         const total = active.every(row => row.total && row.loaded <= row.total)
             ? rows.reduce((sum, row) => sum + (row.done ? row.loaded : row.total), 0) : null;
         progress?.({ label: '正在下载游戏配置', detail: `${(loaded / 1048576).toFixed(2)} MB`, value: active.length && total ? loaded / total : null });
-    } });
+    };
+    const invite = typeof __HAQI_INVITE__ !== 'undefined' && __HAQI_INVITE__;
+    if (invite) await takeInvitePacks(onProgress);
+    const linked = invite && Boolean(linkedWalkCode(globalThis.location?.hash));
+    const read = createJsonReader({ retryTransient: true, onProgress });
     const startupFiles = ["data/adventure/chapter.json", "data/adventure/combat.json", "data/adventure/assets.json", "data/adventure/media.json", "data/adventure/spell-effects.json", "data/adventure/pets.json", "data/adventure/shop-candidates.json", "data/kids/cards.json", "data/kids/charms.json", "data/kids/card_names.json", "data/adventure/island-encounters.json", "data/adventure/dungeon-index.json", "data/adventure/dungeon-journeys.json", "data/adventure/npc-catalog.json", "data/adventure/mount-catalog.json", "data/adventure/npc-art.json", "data/adventure/shop.json", "data/adventure/magic-star.json", "data/adventure/magic-star-art.json", "data/adventure/progression-bonuses.json", "data/adventure/fishing-items.json", "data/adventure/runes.json", "data/adventure/quest-runtime.json", "data/adventure/checkin.json", "data/adventure/gems.json", "data/adventure/currency-icons.json", "data/adventure/shop-icons.json", "data/adventure/monster-art.json"];
     const prepared=new Map();let startupCursor=0;
     for(const url of startupFiles){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});promise.catch(()=>{});prepared.set(url,{promise,resolve,reject});}
-    const workerRead=async()=>{while(startupCursor<startupFiles.length){const url=startupFiles[startupCursor++],row=prepared.get(url);try{row.resolve(await read(url));}catch(error){row.reject(error);}}};
+    const workerRead=async()=>{
+        while(startupCursor<startupFiles.length){
+            const url=startupFiles[startupCursor++],row=prepared.get(url);
+            try{row.resolve(await read(url));}
+            catch(error){
+                // A required file exhausted its retries. Later rows can point
+                // at the same failed pack, so stop this whole startup queue.
+                startupCursor=startupFiles.length;
+                for(const pending of prepared.values())pending.reject(error);
+                return;
+            }
+        }
+    };
     for(let i=0;i<6;i++)void workerRead();
     // createJsonReader already gives this loader an isolated mutable object.
     const json=url=>prepared.has(url)?prepared.get(url).promise.finally(()=>prepared.delete(url)):read(url);
@@ -74,16 +101,24 @@ export async function loadResources(progress) {
     const buildingArtReady=loadEnvironmentArt(mode,json,'data/adventure/building-art.json').catch(error=>{console.warn('使用基础建筑素材：',error.message);return null;});
     const entranceArtReady=loadEnvironmentArt(mode,json,'data/adventure/entrance-art.json').catch(error=>{console.warn('使用基础副本入口：',error.message);return null;});
     const terrainDecorationsReady=loadEnvironmentArt(mode,json,'data/adventure/terrain-decoration-art.json').catch(error=>{console.warn('使用基础地表纹理：',error.message);return null;});
-    const uiArtReady=loadUiArt(mode,json).catch(error=>console.warn('使用基础界面：',error.message));
+    const uiArtReady=loadUiArt(mode,json,{backgroundSkins:linked}).catch(error=>console.warn('使用基础界面：',error.message));
     validateMediaManifest(media,manifest,mode);
     const images=new Map(),bounds=new Map(),failures=[],lazyImages=new Map(),imageLoading=new Map();
     const rows=Object.entries(media.entries).filter(([id,a])=>ESSENTIAL_SHEETS.has(id)&&a.local.endsWith('.webp'));
     for(const [id,a] of Object.entries(media.entries))if(!ESSENTIAL_SHEETS.has(id)&&a.local?.endsWith('.webp'))lazyImages.set(id,a);
     progress?.({ label: '正在加载场景基础图', value: null });
-    const skillArt=await loadSkillArt(effects,mode,json);
+    // Start the hero sheets alongside sprites, not behind optional combat art.
+    // Mount item registration still belongs after the expansion has installed.
+    const mountsReady=json('data/adventure/mount-catalog.json');
+    const heroReady=mountsReady.then(catalog=>loadHeroLibrary(json,catalog,{local:mode==='local',sprites:media.entries.sprites.legacyCharacterSource||media.entries.sprites,prepareBounds}));
+    heroReady.catch(()=>{}); // Observed below, also when another required file fails first.
     let cursor=0,done=0;
     const worker=async()=>{while(cursor<rows.length){const[id,a]=rows[cursor++];try{images.set(id,await loadImage(assetUrl(a,mode)));}catch(e){if(!a.optional)failures.push(e.message);}done++;progress?.({label:'正在加载场景图片',detail:`${done} / ${rows.length}`,value:done/rows.length});}};
-    await Promise.all(Array.from({length:8},worker));
+    const [skillArt]=await Promise.all([
+        loadSkillArt(effects,mode,json,{preloadFrames:!linked}),
+        loadSchoolIcons(mode,json).catch(error=>console.warn(error.message)),
+        ...Array.from({length:8},worker),
+    ]);
     if(failures.length)throw new Error(`冒险资源缺失，请重新准备资源后重试。${failures[0]}`);
     function getBounds(id,rect) {
         const steps=getBoundsSteps(id,rect);let result;do{result=steps.next();}while(!result.done);return result.value;
@@ -110,7 +145,7 @@ export async function loadResources(progress) {
         if(images.has(id))return Promise.resolve(images.get(id));
         if(!lazyImages.has(id))return Promise.reject(new Error(`角色图片未登记：${id}`));
         if(!imageLoading.has(id)){
-            const entry=lazyImages.get(id),loading=loadImage(assetUrl(entry,mode)).then(async image=>{
+            const entry=lazyImages.get(id),loading=loadImage(lazyImageUrl(id,entry,mode)).then(async image=>{
                 const world=content.earthWorld;
                 await warmImageBounds(world||{},id,image);
                 if(lazyImages.get(id)===entry)images.set(id,image);return image;
@@ -166,10 +201,7 @@ export async function loadResources(progress) {
     const cityDungeons=createCityDungeonLoader({content,readJson:dungeonJson,registerImage});
     const dungeons={...regularDungeons,load:(id,options)=>id?.startsWith('city:')?cityDungeons.load(id,options):regularDungeons.load(id),prepareSaves:async saves=>{await cityDungeons.prepareSaves(saves);await regularDungeons.prepareSaves(saves);}};
     installNpcCatalog(content,await json('data/adventure/npc-catalog.json'));
-    installMountCatalog(content,await json('data/adventure/mount-catalog.json'));
-    // Start actor image preparation while the remaining catalogs/art are installed.
-    const heroReady=loadHeroLibrary(json,content.mountCatalog,{local:mode==='local',sprites:media.entries.sprites.legacyCharacterSource||media.entries.sprites,prepareBounds});
-    heroReady.catch(()=>{}); // Awaited below; an early failure must not be unhandled.
+    installMountCatalog(content,await mountsReady);
     for(const mount of content.mountCatalog.mounts)if(mount.art?.cdn)lazyImages.set(`mount:${mount.id}`,mount.art);
     for(const [id,art] of Object.entries(content.mountCatalog.sheets||{}))if(art?.cdn)lazyImages.set(`mount-sheet:${id}`,art);
     const npcArt=await json('data/adventure/npc-art.json');
@@ -211,7 +243,6 @@ export async function loadResources(progress) {
     for(const [id,pet] of Object.entries(content.pets))if(pet.staticAppearance&&pet.art)lazyImages.set('pet:'+id,pet.art);
     for(const [id,entry] of Object.entries(monsterArt.entries))lazyImages.set('monster:'+id,entry);
     const drawMonster=createMonsterArtRenderer(monsterArt,content,draw,drawPet);
-    await uiArtReady;
     const environmentArt=await environmentReady,campToyArt=await campToyArtReady;
     const buildingArt=await buildingArtReady;
     const entranceArt=await entranceArtReady;
@@ -227,15 +258,24 @@ export async function loadResources(progress) {
     if(buildingArt?.manifest?.atlases&&environmentArt?.manifest?.atlases?.islandLandmarks){
         buildingArt.manifest.atlases.islandLandmarks=environmentArt.manifest.atlases.islandLandmarks;
     }
-    async function warmScenery(world){
+    async function warmScenery(world, {includeEntrances=false}={}){
         const needed=sceneryAtlases(world);
         await Promise.all([
-            world.landmarks?.some(o=>o.dungeonId)?entranceArt?.warm(['shared']):null,
+            (includeEntrances||world.landmarks?.some(o=>o.dungeonId))?entranceArt?.warm(['shared']):null,
             buildingArt?.warm(needed.building),
             environmentArt?.warm(needed.environment),
             terrainDecorationArt?.warm(needed.terrain),
         ]);
     }
+    // A brand-new linked guest will see the camp. Use the selected map's
+    // own atlas list and the same pending requests as the real scene gate.
+    const camp=content.worldMaps.camp;
+    if(linked && camp && isEmptyGuest()){
+        // createWorld adds dungeon doors dynamically, after reading the map.
+        const includeEntrances=content.dungeons?.some(d=>d.island==='camp');
+        void warmScenery({...camp,layout:camp,zone:'camp'},{includeEntrances}).catch(()=>{});
+    }
+    await uiArtReady;
     hero=await heroReady;
     function sceneryTile(ctx,index,x,y,w,h){
         return draw(ctx,{id:'sprites',crop:tileRect('sprites',index,media.entries.sprites)},x,y,w,h,true,false);

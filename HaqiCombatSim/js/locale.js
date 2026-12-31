@@ -10,7 +10,25 @@ let learning = null;
 let tooltip;
 let launch;
 
-const defaultFetch = path => fetch(path).then(response => response.ok ? response.text() : Promise.reject(response.status));
+// A guest also requests the learning dictionary at boot. A lost response
+// body must fall back to the source text just like a failed connection.
+async function defaultFetch(path) {
+    const controller = new AbortController();
+    let timer;
+    const deadline = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+            controller.abort();
+            reject(new Error('Dictionary load timed out'));
+        }, 8000);
+    });
+    try {
+        const text = fetch(path, {signal: controller.signal})
+            .then(response => response.ok ? response.text() : Promise.reject(response.status));
+        return await Promise.race([text, deadline]);
+    } finally {
+        clearTimeout(timer);
+    }
+}
 
 export function hasLocale(id) {
     return id === 'zh-CN' || Object.hasOwn(dictionaries, id);

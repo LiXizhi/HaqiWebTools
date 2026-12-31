@@ -42,7 +42,13 @@ test('Vite embeds the resolved SDK URL while dev and source need no CDN check', 
         const devConfig = await config({ command: 'serve' });
         assert.equal(requests, 0);
         assert.equal(devConfig.define.__HAQI_SDK_URL__, undefined);
+        const guest = await config({ command: 'build', mode: 'invite' });
+        assert.equal(requests, 0);
+        assert.equal(guest.define.__HAQI_SDK_URL__, undefined);
+        assert.equal(guest.build.outDir, '.cache/invite-web');
+        guest.plugins.find(p => p.name === 'persist-sdk-cdn-version').writeBundle();
         const buildConfig = await config({ command: 'build' });
+        assert.equal(buildConfig.build.outDir, 'dist');
         assert.equal(requests, 1);
         assert.equal(typeof buildConfig.plugins.find(plugin => plugin.name === 'persist-sdk-cdn-version').writeBundle, 'function');
         const expected = JSON.parse(buildConfig.define.__HAQI_SDK_URL__);

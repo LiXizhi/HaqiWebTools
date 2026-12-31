@@ -1,3 +1,4 @@
+import {inviteImageUrl} from './invite_image_url.js';
 import {fetchJson} from './runtime_data.js';
 import {assetUrl} from './adventure_media_core.js';
 
@@ -19,7 +20,7 @@ export async function loadEnvironmentArt(mode,read=fetchJson,path='data/adventur
                 if(image.naturalWidth!==row.width||image.naturalHeight!==row.height){pending.delete(atlas);reject(Error('场景图集尺寸不符'));return;}
                 images[atlas]=image;pending.delete(atlas);onAtlas?.(atlas);resolve(image);
             };
-            image.onerror=fail;image.src=assetUrl(row,mode);
+            image.onerror=fail;image.src=inviteImageUrl(assetUrl(row,mode));
         }));
         return pending.get(atlas);
     }

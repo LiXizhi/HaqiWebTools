@@ -32,7 +32,7 @@ export async function tideRequest(body){
         try{
             response=await fetch('/__tide',{
                 method:'POST',body:wire,signal:controller.signal,mode:'same-origin',
-                headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'omit',redirect:'error',
+                headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'same-origin',redirect:'error',
             });
             if(response.headers.get('content-type')?.includes('application/json'))data=await response.json();
         }catch{

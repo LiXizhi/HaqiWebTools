@@ -774,3 +774,23 @@ test('已锁定的施法和收奖前的战果可跨短暂挂起，不能提前�
         assert.equal(heartbeat(now+39000),undefined);
     } finally { f.client.stop(); }
 });
+
+test('server choice survives the same account returning but does not follow a different player',async()=>{
+    const f=fixture(()=>Response.json(f.assignment));
+    try{
+        f.client.start();await settle();welcome(f);
+        f.assignment.instanceId=3;
+        f.client.switchInstance(3);await settle();welcome(f);
+        f.client.stop();f.client.start();await settle();
+        assert.equal(JSON.parse(f.requests.at(-1).options.body).instanceId,3);
+        welcome(f);
+        f.setState({owner:'bob',roleId:'other'});
+        f.setCredentials({username:'bob',token:'other-token'});
+        Object.assign(f.assignment,{instanceId:7,username:'bob'});
+        f.client.tick();await settle();
+        const join=JSON.parse(f.requests.at(-1).options.body);
+        assert.equal(join.username,'bob');
+        assert.equal(Object.hasOwn(join,'instanceId'),false);
+        welcome(f);assert.equal(f.client.state.instanceId,7);
+    }finally{f.client.stop();}
+});

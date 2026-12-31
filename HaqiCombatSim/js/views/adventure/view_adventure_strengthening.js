@@ -1,3 +1,4 @@
+import {inviteImageUrl} from '../../invite_image_url.js';
 import {fill,setText} from '../../locale_runtime.js';
 import {STRENGTHENING_FILTERS,affordableUnstrengthenedGear,strengtheningItems,strengtheningPreview} from '../../adventure_strengthening_core.js';
 import {teachPointer} from '../../learning/view_teaching.js';
@@ -31,7 +32,7 @@ export function renderStrengthening(body,model,cb,{el,button,art}) {
         };
     }
     for(const [key,row] of Object.entries(c.upgradeSkin||{}).filter(([key])=>['beans','pearl'].includes(key))) {
-        const url=assets.mode==='local'?new URL(row.local,document.baseURI).href:row.cdn;
+        const url=assets.mode==='local'?new URL(row.local,document.baseURI).href:inviteImageUrl(row.cdn);
         if(url)shell?.style.setProperty(`--strength-${key}`,`url(${JSON.stringify(url)})`);
     }
     const layout=el('div','strengthening-layout'),left=el('section','strengthening-workbench'),right=el('section','strengthening-inventory');

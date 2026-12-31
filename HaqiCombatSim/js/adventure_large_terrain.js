@@ -16,6 +16,32 @@ function polygon(c,points){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,
 function line(c,points,width,color){c.strokeStyle=color;c.lineWidth=width;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}
 function oval(c,x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();}
 function hits(rect,x0,y0,x1,y1){return x1>=rect.x&&x0<=rect.x+rect.w&&y1>=rect.y&&y0<=rect.y+rect.h;}
+// Round joins and caps stay within half a stroke width of a segment. Test
+// each segment's box (including the closing edge) against the entire tile,
+// including its bleed and two extra antialias pixels on each side.
+function coastMayReachCanvas(c,points,terrain){
+    const t=c.getTransform?.();
+    if(!t||!c.canvas||t.b!==0||t.c!==0||!(t.a>0&&t.d>0)||
+        c.globalCompositeOperation!=='source-over'||c.shadowBlur||c.shadowOffsetX||c.shadowOffsetY||
+        (c.filter&&c.filter!=='none')||!points.length||!(terrain.coastWidth>8))return true;
+    const layers=terrain.coastLayers;
+    let width=Math.max(terrain.coastWidth+18,5);
+    for(let i=0;i<layers.length;i++){
+        if(!(layers[i][0]>0))return true;
+        width=Math.max(width,layers[i][0]+(i===0?65:0));
+    }
+    const left=(-2-t.e)/t.a-width/2,right=(c.canvas.width+2-t.e)/t.a+width/2;
+    const top=(-2-t.f)/t.d-width/2,bottom=(c.canvas.height+2-t.f)/t.d+width/2;
+    if(![left,right,top,bottom].every(Number.isFinite))return true;
+    let prev=points.at(-1);
+    for(const p of points){
+        if(!Number.isFinite(p[0])||!Number.isFinite(p[1]))return true;
+        if(!(prev[0]<left&&p[0]<left||prev[0]>right&&p[0]>right||
+             prev[1]<top&&p[1]<top||prev[1]>bottom&&p[1]>bottom))return true;
+        prev=p;
+    }
+    return false;
+}
 function blend(a,b,t){
     const rgb=[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t));
     return '#'+rgb.map(value=>value.toString(16).padStart(2,'0')).join('');
@@ -38,7 +64,8 @@ export function* paintLargeTerrainSteps(c,world,rect={x:0,y:0,w:world.w,h:world.
     const {layout}=world,{rules}=layout,{terrain}=rules;
     c.fillStyle=terrain.ocean;c.fillRect(rect.x,rect.y,rect.w,rect.h);
     c.lineJoin='round';c.lineCap='round';
-    for(let i=0;i<terrain.coastLayers.length;i++){
+    const drawCoast=overview||coastMayReachCanvas(c,layout.coast,terrain);
+    if(drawCoast)for(let i=0;i<terrain.coastLayers.length;i++){
         const [width,color]=terrain.coastLayers[i],outer=i?terrain.coastLayers[i-1]:[width+65,terrain.ocean];
         const steps=overview?4:Math.max(8,Math.ceil((outer[0]-width)/2));
         for(let step=1;step<=steps;step++){
@@ -47,11 +74,12 @@ export function* paintLargeTerrainSteps(c,world,rect={x:0,y:0,w:world.w,h:world.
     }
     if(!overview){
         yield* paintWaterDetailSteps(c,world,rect,'water',true);
-        // Broken crests follow the existing coast, underneath the beach fill.
-        c.save();c.setLineDash([26,17,8,31,13,47]);
-        // A narrow crest at the waterline, rather than a broad dashed band.
-        polygon(c,layout.coast);c.lineWidth=5;c.strokeStyle='#f2ffe68c';c.stroke();
-        c.restore();
+        if(drawCoast){
+            // Broken crests follow the existing coast, underneath the beach fill.
+            c.save();c.setLineDash([26,17,8,31,13,47]);
+            polygon(c,layout.coast);c.lineWidth=5;c.strokeStyle='#f2ffe68c';c.stroke();
+            c.restore();
+        }
     }
     polygon(c,layout.coast);c.fillStyle=terrain.sand;c.fill();
     c.save();polygon(c,layout.coast);c.clip();
@@ -66,11 +94,13 @@ export function* paintLargeTerrainSteps(c,world,rect={x:0,y:0,w:world.w,h:world.
     const textured=!overview&&USE_SCENE_GROUND_TEXTURES&&decorationArt?yield* paintGroundTexturesSteps(c,world,rect,decorationArt):false;
     // Feather the sand into the already-painted regional ground. Wide to narrow
     // passes leave a soft inland margin without moving the collision coastline.
-    for(let fringe=18;fringe>0;fringe-=3){
-        polygon(c,layout.coast);c.lineWidth=terrain.coastWidth+fringe;
-        c.strokeStyle=terrain.sand+'24';c.stroke();
+    if(drawCoast){
+        for(let fringe=18;fringe>0;fringe-=3){
+            polygon(c,layout.coast);c.lineWidth=terrain.coastWidth+fringe;
+            c.strokeStyle=terrain.sand+'24';c.stroke();
+        }
+        polygon(c,layout.coast);c.lineWidth=terrain.coastWidth-8;c.strokeStyle=terrain.sand;c.stroke();
     }
-    polygon(c,layout.coast);c.lineWidth=terrain.coastWidth-8;c.strokeStyle=terrain.sand;c.stroke();
     if(!overview){if(!textured)yield* paintGroundDetailSteps(c,world,rect);yield* paintShoreDetailSteps(c,world,rect);}
     // Relief contours and small stone fans suggest altitude without animated geometry.
     for(const [index,mountain] of (layout.mountains||[]).entries()){

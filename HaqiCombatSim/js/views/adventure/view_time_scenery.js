@@ -1,3 +1,4 @@
+import {inviteImageUrl} from '../../invite_image_url.js';
 import {timeScenery} from '../../adventure_time_scenery_core.js';
 import {streetArtResource} from '../../adventure_city_art_core.js';
 import {assetUrl} from '../../adventure_media_core.js';
@@ -15,7 +16,7 @@ export function createTimeScenery({data,assets,read=()=>fetch(new URL('../../../
         const timer=setTimeout(()=>finish(false),10000);
         pending.set(resource.id,()=>{clearTimeout(timer);img.onload=img.onerror=null;img.src='';});
         img.onload=()=>finish(true);img.onerror=()=>finish(false);
-        try{const url=assetUrl(resource,assets.mode);img.src=assets.mode==='local'?new URL('../../..'+url,import.meta.url).href:url;}catch{finish(false);}
+        try{const url=assetUrl(resource,assets.mode);img.src=assets.mode==='local'?new URL('../../..'+url,import.meta.url).href:inviteImageUrl(url);}catch{finish(false);}
     }
     return {
         prepare(x){

@@ -245,19 +245,19 @@ async function readBody(req){
     }
     try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{badRequest();}
 }
-export function roamMiddleware(load){
+export function roamMiddleware(load,{externalOrigin,clientAddress}={}){
     return async(req,res,next)=>{
         if(req.url!=='/__roam')return next();
         res.setHeader('Content-Type','application/json; charset=utf-8');
         res.setHeader('Cache-Control','no-store');
         try{
             const {origin,host}=req.headers;
-            if(origin&&origin!==(req.socket.encrypted?'https://':'http://')+host)fail(403,'origin','请从同一游戏页面发起邀请。');
+            if(origin&&origin!==(externalOrigin??((req.socket.encrypted?'https://':'http://')+host)))fail(403,'origin','请从同一游戏页面发起邀请。');
             if(req.method!=='POST')fail(405,'method','请从游戏内发起请求。');
             if(req.headers['content-type']?.split(';')[0]!=='application/json')fail(415,'format','请求格式有误。');
             const body=await readBody(req);
             const rooms=await load();
-            res.end(JSON.stringify(rooms.dispatch(body,req.socket.remoteAddress)));
+            res.end(JSON.stringify(rooms.dispatch(body,clientAddress?.(req)??req.socket.remoteAddress)));
         }catch(e){
             res.statusCode=e.status||500;
             const info=e.status?problem(e.reason,e.message):problem('unavailable','暂时无法连接同伴。');

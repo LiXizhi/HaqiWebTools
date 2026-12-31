@@ -8,5 +8,7 @@ const encounterFamilies=/^(encounter_cooldown|dungeon_journeys|adventure_dungeon
 const files=readdirSync(new URL('../tests/',import.meta.url)).filter(name=>name.endsWith('.test.mjs')&&(families.test(name)||encounterFamilies.test(name))).sort().map(name=>'tests/'+name);
 if(files.length<30)throw Error('战斗测试发现异常，拒绝静默跳过。');
 console.log(`战斗快速回归：${files.length} 个测试文件（仅 Node，无浏览器/构建）`);
-const run=spawnSync(process.execPath,['--test',...files],{cwd:root,stdio:'inherit'});
+// A recording workstation can limit worker processes without filtering tests.
+const workers=process.argv.slice(2).filter(value=>/^--test-concurrency=[1-9]\d*$/.test(value));
+const run=spawnSync(process.execPath,['--test',...workers,...files],{cwd:root,stdio:'inherit'});
 if(run.error)throw run.error;process.exitCode=run.status??1;

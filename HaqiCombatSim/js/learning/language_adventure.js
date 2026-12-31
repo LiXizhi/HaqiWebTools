@@ -1,3 +1,4 @@
+import {inviteImageUrl} from '../invite_image_url.js';
 import {learningLesson} from '../learning_language_core.js';
 import {nearbyLearningNpc,selectStory,eligibleStories} from '../language_encounter_core.js';
 import {fill} from '../locale_runtime.js';
@@ -94,7 +95,7 @@ export function createLanguageAdventure({onSpeech=()=>{},onFreeTalk=null,getStat
                 chat??=createStoryChat({onSpeech,onFreeTalk:(profile,options)=>{close();onFreeTalk?.({...profile,id:profile.npcId||profile.id},options);},getState,commit,saveSettings,openSettings,useReward,voice,...(chatViewFactory?{viewFactory:chatViewFactory}:{})});
                 const story=options.prepared?.story||selectStory(profile,current.save);
                 if(!story||!eligibleStories(profile,current.save).includes(story))return;
-                const portrait=profile.portrait?assetUrl(profile.portrait,assetMode(globalThis.location?.hostname||'',globalThis.location?.search||'')):null;
+                const portrait=profile.portrait?inviteImageUrl(assetUrl(profile.portrait,assetMode(globalThis.location?.hostname||'',globalThis.location?.search||''))):null;
                 chat.open({...profile,stories:eligibleStories(profile,current.save)},story,portrait,{greeted:options.greeted});return;
             }
             if(!catalog.languages[locale]?.content||!Object.keys(catalog.dictionaries[locale]||{}).length){notify('该语言的营地课程尚未提供');return;}

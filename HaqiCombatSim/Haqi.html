@@ -114,16 +114,33 @@
 <script id="adventure-module" type="module" src="js/adventure_boot.js"></script>
   <script>
     (() => {
-      const showBootError = message => {
+      const showBootError = (caption, message, action) => {
         const card = document.getElementById('boot-loading');
         if (!card) return;
         card.setAttribute('aria-busy', 'false');
-        document.getElementById('load-caption').textContent = '暂时无法出发';
+        document.getElementById('load-caption').textContent = caption;
         document.getElementById('load-status').textContent = message;
         document.getElementById('load-progress').hidden = true;
+        if (!action || card.querySelector('button.boot-retry')) return;
+        const retry = document.createElement('button');
+        retry.className = 'primary boot-retry';
+        retry.textContent = action;
+        retry.onclick = () => location.reload();
+        card.append(retry);
       };
-      if (location.protocol === 'file:') showBootError('请通过游戏预览入口打开。');
-      else (document.getElementById('adventure-module') || document.querySelector('script[type="module"][src]'))?.addEventListener('error', () => showBootError('加载失败，请刷新重试。'));
+      if (location.protocol === 'file:') showBootError('暂时无法出发', '请通过游戏预览入口打开。');
+      else (document.getElementById('adventure-module') || document.querySelector('script[type="module"][src]'))?.addEventListener('error', () => {
+        // The translation module itself may be unavailable.
+        const labels = {
+          en: ['The adventure cannot start for now', 'Check your connection and try again. Your character save will not be deleted.', 'Reload'],
+          ja: ['冒険を今は始められません', 'ネットワーク接続を確認して、もう一度お試しください。キャラクターのセーブデータは削除されません。', '再読み込み'],
+          ko: ['모험을 지금 시작할 수 없습니다', '네트워크 연결을 확인한 후 다시 시도해 주세요. 캐릭터 저장 데이터는 삭제되지 않습니다.', '새로고침']
+        };
+        let locale;
+        try { locale = localStorage.getItem('haqi.locale.v1'); } catch { /* Use Chinese when storage is blocked. */ }
+        if (Object.hasOwn(labels, locale)) showBootError(...labels[locale]);
+        else showBootError('暂时无法出发', '加载失败，请刷新重试。', '重新加载');
+      });
     })();
   </script>
 </body>

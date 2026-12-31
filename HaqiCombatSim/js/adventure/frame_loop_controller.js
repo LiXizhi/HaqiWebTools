@@ -224,7 +224,10 @@ export function createFrameLoopController({
             ||starCourier?.playing||starStroll?.playing||ringCtrl?.live?.focused;
         const signal=nodes.hud?.campSignal?.host;
         const readingCamp=signal&&!signal.hidden&&!signal.classList.contains('folded');
-        ctx.roam?.tick(now,{hidden:!!(occupied||readingCamp||lp.active||echoSpring?.playing||duet.active||duetView.reading),fishing:!!sceneFishing.active,harvesting:lp.harvesting});
+        // An explicit link can open Friends over the first camp offer. Wait
+        // for dialogs, local multiplayer and active gameplay to finish.
+        const canOpenInvite=!(occupied||lp.active||echoSpring?.playing||duet.active||duetView.reading);
+        ctx.roam?.tick(now,{hidden:!canOpenInvite||!!readingCamp,canOpenInvite,fishing:!!sceneFishing.active,harvesting:lp.harvesting});
         // Automatic flower gathering can start at a hiding spot. Leave both
         // choices visible so a solo player can move on or finish gathering.
         ctx.wildlife?.tick(!!(occupied||readingCamp||lp.active||echoSpring?.playing||duet.active||duetView.reading));

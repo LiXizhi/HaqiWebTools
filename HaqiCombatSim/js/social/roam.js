@@ -1,6 +1,7 @@
 import {fill, tr} from '../locale_runtime.js';
 import {envelopeRange,hitsEnvelope} from '../roam_note_core.js';
 import {createRoamDraft,createLetterDrafts} from './roam_draft.js';
+import {createWalkLinkReader} from './roam_link.js';
 import {createRoamView} from '../views/adventure/view_roam.js';
 import {giftMovement} from '../roam_gift_core.js';
 import {echoOf} from '../roam_echo_core.js';
@@ -16,10 +17,42 @@ function session(key,value){
         if(value)sessionStorage.setItem(key,value);else sessionStorage.removeItem(key);
     }catch{}
 }
-export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
+// Older phone browsers have fetch but no AbortSignal.timeout. Bound both
+// the request and response body, including when the engine can't abort I/O.
+async function postRoam(body){
+    const controller=typeof AbortController==='function'?new AbortController():null;
+    let timer;
+    const deadline=new Promise((_,reject)=>{
+        timer=setTimeout(()=>{controller?.abort();reject(new Error('walk timeout'));},5000);
+    });
+    try{
+        const response=await Promise.race([fetch('/__roam',{
+            method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller?.signal,
+        }),deadline]);
+        // A static server may reject POST before reaching a room service.
+        if((body.type==='create'||body.type==='join')&&[404,405,501].includes(response.status)&&
+            !response.headers.get('content-type')?.toLowerCase().includes('application/json'))return null;
+        const reply=await Promise.race([response.json(),deadline]);
+        // A gateway can return JSON (even HTTP 200) after the room service
+        // has reserved a seat or taken an action. It isn't a receipt.
+        if(response.status>=500&&!(response.status===503&&reply?.reason==='capacity'&&!reply.token)){
+            throw new Error('walk service unavailable');
+        }
+        if(reply?.status==='closed'&&reply.reason)return reply;
+        if(!reply?.token&&!reply?.status&&typeof reply?.reason==='string'&&typeof reply.error==='string')return reply;
+        if(body.type==='peek'&&['booked','pending'].includes(reply?.status))return reply;
+        if(!reply?.token||typeof reply.token!=='string'||![0,1].includes(reply.seat)||!Number.isSafeInteger(reply.seq)||
+            !['waiting','confirm','active'].includes(reply.status)||reply.status==='active'&&!reply.game){
+            throw new Error('missing walk receipt');
+        }
+        return reply;
+    }finally{clearTimeout(timer);}
+}
+export function createRoam({getContext,walk,openMap,close,toast,onMeet,openInvite}){
     let ticket=null,key='',room=null,flags={},next=0,epoch=0,pending=false,last=0,scene=null,actor=null;
     let offline=false,recentFish=0,mementos=[],sequence=Promise.resolve();
-    let connecting=false,knock=null;
+    let connecting=false,knock=null,invitation=null,verifyAction=false;
+    const readLink=createWalkLinkReader();
     let passes=[],bookmarks=[],lookup=0,passUsed='',bookTime=0,walkId='',refreshAt=0;
     const draft=createRoamDraft(),writing=createLetterDrafts();
     const view=createRoamView({connect,act,go,openMap,leave,toast,bookAction,close,draft,writing});
@@ -38,8 +71,7 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         refreshAt=Date.now()+60000;
         const cards=await Promise.all(passes.map(async pass=>{
             try{
-                const res=await fetch('/__roam',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'peek',pass}),signal:AbortSignal.timeout(5000)});
-                const reply=await res.json();
+                const reply=await postRoam({type:'peek',pass});
                 if(batch!==lookup||ownerKey!==key)return null;
                 if(reply.status==='booked')return {...reply.booking,pass,today:reply.today};
                 if(reply.status==='pending')return null;
@@ -50,7 +82,7 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         if(batch!==lookup||ownerKey!==key)return;
         bookmarks=cards.filter(Boolean).sort((a,b)=>Number(!!b.ready)-Number(!!a.ready));
         view.dates(bookmarks,!!ticket);
-        if(!ticket)view.panel(null,offline,knock);
+        if(!ticket)view.panel(null,offline,invitation||knock);
     }
     function bookAction(type,pass){
         owner();
@@ -77,7 +109,7 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         walk({x:p.x+dx,y:p.y});
     }
     function reset(){
-        epoch++;ticket=room=scene=actor=knock=null;pending=offline=connecting=false;
+        epoch++;ticket=room=scene=actor=knock=invitation=null;pending=offline=connecting=verifyAction=false;
         session(key,null);session(key+'.visit',null);session(key+'.walk',null);
         view.clear();draft.clear();writing.clear();passUsed=walkId='';bookTime=recentFish=0;void loadDates();
     }
@@ -100,7 +132,7 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
     }
     function refresh(){
         const c=getContext(),g=room?.game;
-        if(!g){view.panel(room,offline,knock);return;}
+        if(!g){view.panel(room,offline,invitation||knock);return;}
         const seat=room.seat,peer=offline?null:room.peer,zoneId=zone(),same=peer?.zone===zoneId;
         if(!same)actor=null;
         else{
@@ -143,12 +175,27 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
     async function exchange(t,type,data){
         owner();
         if(t!==epoch||!key)return;
+        // If a previous action may have landed, learn the server's actual
+        // sequence before sending the next one. Never replay the old action.
+        if(type==='act'&&verifyAction){
+            if(!await exchange(t,'sync')||t!==epoch||!active())return;
+        }
         const body={type,token:ticket,pose:pose(),...data};
-        if(type==='act')body.seq=(room?.seq||0)+1;
+        if(type==='act'){
+            body.seq=(room?.seq||0)+1;
+            verifyAction=true;
+        }
         let reply;
         try{
-            const r=await fetch('/__roam',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});
-            reply=await r.json();
+            reply=await postRoam(body);
+            if(!reply){
+                owner();
+                if(t!==epoch)return;
+                offline=false;
+                refresh();
+                view.problem('这里尚未开启双人房间，请和同伴进入同一个联机服务。');
+                return;
+            }
         }catch{
             if(t!==epoch)return;
             offline=true;
@@ -160,7 +207,7 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         owner();
         if(t!==epoch)return;
         offline=false;
-        if(type==='create'||type==='join'||reply.token)knock=null;
+        if(reply.token)knock=null;
         if(type==='forget'||type==='arrive'&&!reply.token){
             if(['forgotten','expired'].includes(reply.reason)){
                 remember('',data.pass);await loadDates();
@@ -184,7 +231,7 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         const was=active();
         ticket=reply.token;session(key,ticket);
         const previous=room?.game?.plan,oldPass=room?.pass;
-        room=reply;
+        room=reply;verifyAction=false;
         if(type==='arrive'){passUsed=data.pass;session(key+'.visit',passUsed);}
         else if(!was)passUsed=reply.game?.reunion?session(key+'.visit'):'';
         if(!was&&active()){
@@ -221,6 +268,7 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
     // the active ticket. Never queue one behind the other on a slow link.
     async function meeting(type,data){
         const t=epoch;
+        if(type!=='refresh'&&type!=='forget')invitation=null;
         connecting=true;view.connecting(true);
         try{return await (type==='refresh'?loadDates():send(type,data));}
         finally{
@@ -242,11 +290,27 @@ export function createRoam({getContext,walk,openMap,close,toast,onMeet}){
         mount(host){
             owner();view.mount(host);
             if(!ticket){passes=readPasses();view.dates(bookmarks,false);if(passes.length)void loadDates();}
-            view.panel(room,offline,knock);
+            view.panel(room,offline,invitation||knock);
         },
         fish(size){if(active()&&size!=='miss')recentFish=Date.now()+60000;},
         tick(now,f){
             owner();flags=f;
+            // A friend may send the replacement code while the first
+            // invitation is still on screen. Don't overwrite typed digits.
+            const inForm=globalThis.location?.hash&&getContext().panel==='chat'&&view.canPrefill(invitation?.code);
+            if(key&&openInvite&&((f.canOpenInvite??!f.hidden)||inForm)){
+                const code=readLink();
+                if(code){
+                    if(ticket||connecting)toast(tr('已有同行或邀请，请先结束再打开新链接。'));
+                    else{
+                        invitation={type:'link',code};
+                        offline=false;
+                        if(inForm)refresh();
+                        else openInvite();
+                        return;
+                    }
+                }
+            }
             view.visible(active()&&!f.hidden);
             if(!ticket){
                 // The world can stay open past midnight, even while its tab sleeps.

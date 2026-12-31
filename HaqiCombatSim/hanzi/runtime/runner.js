@@ -608,7 +608,7 @@ export function mountHanziStory(story, { win = globalThis, doc = globalThis.docu
     const chapters = planScenes(scenes, writingCfg.scene, playMode, index);
     let wrote = false;
     try {
-      if (chapters[0] !== scenes[0]) await prepareChapter(scenes, chapters[0], writingCfg.scene, runtimeCtx, tk);
+      if (chapters[0] !== scenes[0]) await prepareChapter(scenes, chapters[0], writingCfg.scene, runtimeCtx, tk, story.update);
       for (const sc of chapters) {
         if (tk.dead) return;
         releasePointer();

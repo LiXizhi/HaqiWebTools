@@ -2,14 +2,43 @@
 const productionPacks = typeof __HAQI_PACKED_DATA__ !== 'undefined' && __HAQI_PACKED_DATA__;
 
 const defaultRequest=(...args)=>fetch(...args),sharedPacks=new WeakMap();
-export function createJsonReader({ packed = productionPacks, request = defaultRequest, onProgress } = {}) {
+export function createJsonReader({ packed = productionPacks, request = defaultRequest, onProgress, retryTransient = false } = {}) {
     const pending = new Map();
     const transport=request===defaultRequest?globalThis.fetch:request;
     if(!sharedPacks.has(transport))sharedPacks.set(transport,new Map());
     const packPending=sharedPacks.get(transport);
     async function download(url) {
-        const response = await request(url, packed ? undefined : { cache: 'no-cache' });
-        if (!response.ok) throw new Error(`无法读取 ${url}（${response.status}）`);
+        if (!retryTransient) return attempt(url);
+        // Only startup GETs opt in. A cellular handoff can interrupt the body
+        // after a successful response. Reset the idle timer on each chunk.
+        for (let n = 0; ; n++) {
+            const controller = new AbortController();
+            let timer;
+            const touch = () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => controller.abort(), 18000);
+            };
+            try {
+                touch();
+                return await attempt(url, controller.signal, touch, n);
+            } catch (error) {
+                const transient = controller.signal.aborted || error instanceof TypeError ||
+                    [408, 502, 503, 504].includes(error.status);
+                if (!transient || n >= 1) throw error;
+            } finally {
+                clearTimeout(timer);
+            }
+            await new Promise(resolve => setTimeout(resolve, 350));
+        }
+    }
+    async function attempt(url, signal, touch, retry) {
+        const options = signal ? {signal, cache: retry ? 'reload' : packed ? 'default' : 'no-cache'}
+            : packed ? undefined : {cache: 'no-cache'};
+        const response = await request(url, options);
+        if (!response.ok) {
+            response.body?.cancel?.().catch(() => {});
+            throw Object.assign(new Error(`无法读取 ${url}（${response.status}）`), {status: response.status});
+        }
         if (onProgress) {
             const length = Number(response.headers?.get('content-length'));
             const encoding = response.headers?.get('content-encoding');
@@ -23,6 +52,7 @@ export function createJsonReader({ packed = productionPacks, request = defaultRe
                     while (true) {
                         const chunk = await reader.read();
                         if (chunk.done) break;
+                        touch?.();
                         loaded += chunk.value.byteLength;
                         chunks.push(decoder.decode(chunk.value, { stream: true }));
                         onProgress({ url, loaded, total, done: false });

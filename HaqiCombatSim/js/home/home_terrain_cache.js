@@ -6,7 +6,10 @@ import {paintHomeWorldTerrainSteps} from './view_home_world_terrain.js';
 export function createHomeTerrainCache({theme=null}={}){
  const art={manifest:{atlases:{}},images:{}};
  let world=null,environment=null,decoration=null;
- const rasterize=createIslandTerrainRasterizer(art,{workerUrl:new URL('./home_terrain_worker.js',import.meta.url),snapshotWorld:world=>({seed:world.seed,objects:world.objects,theme:world.theme})});
+ const rasterize=createIslandTerrainRasterizer(art,{
+  createWorker:()=>new Worker(new URL('./home_terrain_worker.js',import.meta.url),{type:'module'}),
+  snapshotWorld:world=>({seed:world.seed,objects:world.objects,theme:world.theme})
+ });
  const track=(source,prefix,atlases)=>({
   draw(c,atlas,...args){atlases.add(prefix+atlas);return source?.draw(c,atlas,...args)||false;},
   pattern(c,atlas,...args){atlases.add(prefix+atlas);return source?.pattern(c,atlas,...args)||null;}

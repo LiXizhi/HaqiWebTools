@@ -1,3 +1,4 @@
+import {inviteImageUrl} from '../invite_image_url.js';
 import {prologueLight} from './prologue_target_language_core.js';
 import {withBattlePointer} from '../battle_pointer_core.js';
 // prologue_stage.js — interactive beats of the prologue: battles on the real battle view and renderer,
@@ -61,7 +62,7 @@ function loadDarkLordImage(url){
         const img=new Image();img.crossOrigin='anonymous';
         img.onload=()=>{if(img.decode)img.decode().then(()=>resolve(img),()=>resolve(img));else resolve(img);};
         img.onerror=()=>reject(new Error(`无法加载黑暗魔王图片 ${url}`));
-        img.src=url;
+        img.src=inviteImageUrl(url);
     });
 }
 

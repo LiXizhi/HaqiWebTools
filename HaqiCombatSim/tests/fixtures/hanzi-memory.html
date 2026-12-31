@@ -1,6 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../../"><title>文字记忆专项验收</title>
 <link rel="stylesheet" href="../../css/adventure.css"><link rel="stylesheet" href="../../css/hanzi-memory.css">
 <link rel="stylesheet" href="../../css/word-practice.css"><link rel="stylesheet" href="../../css/adventure_storybook.css"><link rel="stylesheet" href="../../css/adventure_social.css">
+<link rel="stylesheet" href="../../css/adventure_dialogue.css">
 <style>body{margin:0;background:#e8e3cf}#scene{width:100vw;height:100dvh;display:block}#status{position:fixed;top:0;left:0;z-index:2;background:#fff8df;padding:6px}</style>
 <body class="haqi-app storybook-ui"><span id="status">正在加载隔离场景</span><div id="hud"></div><canvas id="scene"></canvas><div id="overlay" class="overlay"></div>
 <script type="module">
@@ -15,7 +16,13 @@ import {createRenderer} from '../../js/adventure/renderer/scene_renderer.js';
 import {createHanziMemory} from '../../js/hanzi/adventure_hanzi_memory.js';
 import {renderHud} from '../../js/views/adventure/view_hud.js';
 import {createDictionaryStore} from '../../js/learning/dictionary_store.js';
+import {configureLanguageTreeCapture} from '../../js/learning/language_tree_capture.js';
+import {defaultParams} from '../../js/combat_params_core.js';
 const assets=await loadResources(),save=A.createAdventure(assets.content,{seed:73,school:'fire'});
+// This fixture checks both island objectives. A level-one visitor only sees
+// the introductory task and cannot yet exercise the full tracker.
+save.level=defaultParams('kids').onboarding.fullHudLevel;
+configureLanguageTreeCapture(()=>({key:JSON.stringify(['guest','isolated-browser'])}));
 save.languageLearning.target='zh-CN';A.applyAction(save,assets.content,{type:'travel',zone:'hanzi'});A.applyAction(save,assets.content,{type:'accept-catalog',questId:873100,npcId:863002});
 const world=W.createWorld('hanzi',assets.content,save),canvas=document.querySelector('#scene'),root=document.querySelector('#overlay'),renderer=createRenderer(canvas,assets);
 await assets.warmScenery(world);await assets.warmNearby(world,save);renderer.prepareScene(world,save);

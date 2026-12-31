@@ -611,6 +611,7 @@ state.wildlife=createWildlifeController({
 });
 state.roam=createRoam({
     getContext,walk:p=>walkTo(p,false),openMap:()=>openPanel('worldmap'),close,toast,
+    openInvite:()=>islandSocial.openWalkInvite(),
     onMeet:()=>nodes.hud.campSignal?.fold(true),
 });
 worldInteraction.bindEvents();

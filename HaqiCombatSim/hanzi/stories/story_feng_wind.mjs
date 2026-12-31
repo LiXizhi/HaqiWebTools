@@ -286,7 +286,7 @@ export default function createStory(RT, DATA) {
         ctx.sound.wind(7, 0.034, 380);
         ctx.bg(ctx.tween(2200, t => { w.uDim = 0.34 * (1 - t); w.uVeil = lerp(0.55, 0.2, t); }, tk));
         w.uWind = 0.15;
-        const shot = go(ctx, tk, 11500, { px: 3.4, py: 1.5, pz: 17.6, tx: 0.6, ty: 1.35 }, RT.ease?.sine || smooth);
+        const shot = ctx.bg(go(ctx, tk, 11500, { px: 3.4, py: 1.5, pz: 17.6, tx: 0.6, ty: 1.35 }, RT.ease?.sine || smooth));
         await ctx.wait(1300, tk);
         await say(ctx, tk, '初见', T.open1, 700);
         ctx.sound.wind(6, 0.045, 520); ctx.sound.pluck(196, 0.07, 3);

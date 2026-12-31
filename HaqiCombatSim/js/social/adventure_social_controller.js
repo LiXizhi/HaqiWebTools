@@ -357,6 +357,7 @@ export function createIslandSocial({getAffinity=async()=>null,onTalk=()=>{},onDe
         onPetDialogue(p.id,'heart');toast('好友申请已发送');
     }
     const api={
+        openWalkInvite(){ui.chatTab='scene';onOpen('chat');},
         async refreshEarth(){const {world}=getState();if(!world?.isEarth||getState().locked)return;await ready();if(getState().world===world)await installRoster();},state,ready,client,
         isFriend(peer){
             const id=typeof peer==='string'?peer:peer?.id;

@@ -1,3 +1,4 @@
+import {inviteImageUrl} from './invite_image_url.js';
 // The three explorer illustrations activate together. Real DOM labels and SVG
 // emblems remain usable while an image is unavailable or the network is offline.
 import {fetchJson} from './runtime_data.js';
@@ -12,10 +13,10 @@ export async function loadMapUiArt(mode,read=fetchJson){
    const timer=setTimeout(()=>{picture.onload=picture.onerror=null;reject(Error('地图插画加载超时'));},8000);
    picture.onload=()=>{clearTimeout(timer);resolve();};
    picture.onerror=()=>{clearTimeout(timer);reject(Error('地图插画加载失败'));};
-   picture.src=url;
+   picture.src=inviteImageUrl(url);
   });
   if(picture.naturalWidth!==row.width||picture.naturalHeight!==row.height)throw Error('地图插画尺寸不匹配');
-  rules.push(`--ui-map-${id}:url(${JSON.stringify(new URL(url,document.baseURI).href)});`);
+  rules.push(`--ui-map-${id}:url(${JSON.stringify(new URL(inviteImageUrl(url),document.baseURI).href)});`);
  }));
  const style=document.createElement('style');style.id='map-ui-art';
  style.textContent=`.storybook-ui{${rules.join('')}}`;

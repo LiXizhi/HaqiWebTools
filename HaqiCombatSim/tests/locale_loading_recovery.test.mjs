@@ -32,3 +32,29 @@ test('a synchronously failing transport falls back safely and can recover later'
  await locale.loadLocaleFiles(['ko'],async()=> '设置||설정',{retryFailed:true});
  assert.equal(locale.hasLocale('ko'),true);assert.equal(locale.textFor('设置','ko'),'설정');
 });
+
+for (const stage of ['headers', 'body']) {
+ test('startup can recover after a dictionary stalls during ' + stage, async t=>{
+    const locale=await fresh();
+    t.mock.timers.enable({apis:['setTimeout']});
+    let signal,release,started;
+    const ready=new Promise(resolve=>{started=resolve;});
+    const stuck=()=>new Promise(resolve=>{release=resolve;started();});
+    const fetch=t.mock.method(globalThis,'fetch',async (path,options)=>{
+        signal=options?.signal;
+        return stage==='headers'?stuck():{ok:true,text:stuck};
+    });
+    const loading=locale.loadLocaleFiles(['en']);
+    await ready;
+    t.mock.timers.tick(8000);
+    assert.equal(signal?.aborted,true);
+    await loading;
+    assert.equal(locale.textFor('设置','en'),'设置');
+    fetch.mock.mockImplementation(async()=>new Response('设置||Settings'));
+    await locale.loadLocaleFiles(['en'],undefined,{retryFailed:true});
+    assert.equal(locale.textFor('设置','en'),'Settings');
+    release(stage==='headers'?new Response('设置||Late'):'设置||Late');
+    await Promise.resolve();
+    assert.equal(locale.textFor('设置','en'),'Settings');
+ });
+}

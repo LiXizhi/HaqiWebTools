@@ -1,3 +1,4 @@
+import {inviteImageUrl} from './invite_image_url.js';
 import {assetUrl} from './adventure_media_core.js';
 import {skillFrame, validateSkillArt} from './skill_art_core.js';
 import {CardRenderer} from './card_renderer.js';
@@ -5,7 +6,7 @@ import {loadPainterlySpellArt} from './painterly_spell_art.js';
 export {cardDescription} from './card_renderer.js';
 
 import { fetchJson } from './runtime_data.js';
-export async function loadSkillArt(effects, mode, read=fetchJson) {
+export async function loadSkillArt(effects, mode, read=fetchJson, {preloadFrames=true}={}) {
     const [manifest,frames,painterly]=await Promise.all([read('data/adventure/skill-art.json'),read('data/adventure/card-frames.json'),loadPainterlySpellArt(mode,read).catch(error=>{console.warn('手绘法术清单暂不可用，保留原特效：',error);return null;})]);
     validateSkillArt(manifest,effects);
     const images=new Map(),pending=new Map(),subjectFrames=new Map();
@@ -19,7 +20,7 @@ export async function loadSkillArt(effects, mode, read=fetchJson) {
             const timer=setTimeout(fail,12000);
             image.onload=async()=>{clearTimeout(timer);image.onload=image.onerror=null;if(image.decode)await image.decode().catch(()=>{});images.set(id,image);resolve(image);};
             image.onerror=fail;
-            image.src=assetUrl(row,mode);
+            image.src=inviteImageUrl(assetUrl(row,mode));
         }));
         return pending.get(id);
     }
@@ -29,7 +30,8 @@ export async function loadSkillArt(effects, mode, read=fetchJson) {
         for(const result of results)if(result.status==='rejected')console.warn('卡牌图片暂不可用：',result.reason);
     }
     const ensureFrames=()=>optionalImages(Object.entries(frames.entries).map(([school,row])=>load('frame:'+school,row)));
-    await ensureFrames();
+    // An invitation leads straight to the camp. ensure() still covers every card.
+    if(preloadFrames)await ensureFrames();
     function ensure(base){
         const row=manifest.bases[base];if(!row)return Promise.reject(new Error('缺少技能主体：'+base));
         const id=row.effectAtlas||row.atlas;

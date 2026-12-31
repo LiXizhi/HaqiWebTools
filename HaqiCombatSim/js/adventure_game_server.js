@@ -26,7 +26,7 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
     let lastReceived = 0, suspended = false;
     let socket = null, abort = null, generation = 0, identity = '', online = false;
     let room = '', nextAttempt = 0, failures = 0, timer, handshakeTimer, stopped = true, connecting = false;
-    let lastStatus = '', instanceId = null, requestedInstanceId = null;
+    let lastStatus = '', instanceId = null, requestedInstanceId = null, instanceOwner = null;
     const listeners = new Set();
     const remote = createRemotePresence();
     let sentAppearance = '', selfId = '', trail = null, ring = null, ringUntil = 0;
@@ -139,6 +139,12 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
     function tick() {
         if (stopped) return;
         const state = getState();
+        // A phone can return to the same selected server after pagehide.
+        // Another account must get its own assignment, even after migration.
+        if (instanceOwner !== state?.owner) {
+            instanceOwner = state?.owner;
+            requestedInstanceId = null;
+        }
         let credentials;
         try { credentials = state?.owner ? getCredentials() : null; } catch { credentials = null; }
         if (!state?.owner || !credentials?.token || credentials.username !== state.owner) {
@@ -303,9 +309,10 @@ export function createGameServerSession({getState, getCredentials, project = 'ha
         },
         switchInstance(value) {
             if (!Number.isSafeInteger(value) || value < 1) throw Error('服务器编号无效');
-            if (!getState()?.owner || !getCredentials()?.token) throw Error('请先登录后再切换服务器');
+            const owner = getState()?.owner;
+            if (!owner || !getCredentials()?.token) throw Error('请先登录后再切换服务器');
             if (online && instanceId === value) return;
-            disconnect(); requestedInstanceId = value; suspended = false; nextAttempt = 0; failures = 0; tick(); emit();
+            disconnect(); instanceOwner = owner; requestedInstanceId = value; suspended = false; nextAttempt = 0; failures = 0; tick(); emit();
         },
         reconnect() { disconnect(); suspended = false; nextAttempt = 0; failures = 0; tick(); },
         resume() { if (!suspended) { nextAttempt = 0; tick(); } },

@@ -92,6 +92,37 @@
 .arena-actions{padding:16px;border:1px solid #c4ae7e;border-radius:10px;background:#fff5de}.arena-actions h4{margin:0 0 12px}.arena-hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:14px}.arena-card{display:flex;flex-direction:column;gap:7px;align-items:flex-start;padding:12px!important;border:1px solid #b7a270;background:linear-gradient(#fffdf2,#e6ecd2);border-radius:8px;color:#425c43;text-align:left;cursor:pointer;min-height:110px}.arena-card span,.arena-card small{font-size:11px;line-height:1.5}.arena-card[aria-pressed=true]{outline:3px solid #ac653a;background:#fff1c8}.arena-targets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.arena-targets p{width:100%;margin:0 0 6px}.arena-actions>button{margin-right:8px}
 .arena-result{text-align:center;padding:20px;border:1px solid #c8a662;border-radius:12px;background:linear-gradient(#fff7d8,#edddb0)}.arena-result h3{font-size:24px!important;color:#925031}.arena-result button{margin:6px}.arena-log{font-size:12px;padding:10px}.arena-log summary{cursor:pointer}
 @media(max-width:600px){.arena-modal .modal-body{gap:12px}.arena-banner{padding:16px;gap:12px}.arena-banner h3{font-size:19px!important}.arena-emblem{flex-basis:56px;height:78px}.arena-emblem span{font-size:28px}.arena-emblem small{font-size:9px}.arena-modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.arena-mode{min-height:124px;padding:16px 5px!important}.arena-mode strong{font-size:24px}.arena-field{gap:8px}.arena-team{padding:7px}.arena-fighters{grid-template-columns:1fr}.arena-fighter-art{height:84px}.arena-fighter-art canvas{max-width:72px!important;max-height:84px!important}.arena-record{gap:6px 12px;padding:10px}.arena-rules{padding:12px}.arena-seat .party-seat-actions{flex-direction:column}.arena-seat h3{overflow-wrap:anywhere}}
+/* The action row sits above the enemy roster on narrow screens.
+   Keep the timer in its own space while the opponent remains tappable. */
+@media (max-width:650px) {
+    .battle-layer > .badge.arena-countdown {
+        top:14px;
+        left:10px;
+        transform:none;
+        max-width:116px;
+        box-sizing:border-box;
+        white-space:normal;
+        text-align:center;
+        line-height:1.25;
+        font-size:13px;
+        padding:7px 9px;
+    }
+    .battle-layer:has(> .arena-countdown) .battle-roster-heading .battle-heading-actions {
+        max-width:calc(100% - 122px);
+        flex-wrap:wrap;
+        justify-content:flex-end;
+    }
+}
+@media (max-width:520px) {
+    .party-room-modal .party-seats.arena-seats {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .party-room-modal .arena-seat .party-seat-actions > button {
+        max-width:100%;
+        white-space:normal;
+        overflow-wrap:anywhere;
+    }
+}
 .friend-chat-modal{width:min(620px,100%);height:min(760px,90dvh)}
 .friend-chat-modal>.modal-body{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
 .friend-chat-tools,.friend-chat-peer{display:flex;align-items:center;gap:10px}.friend-chat-tools>.muted{flex:1}
@@ -154,3 +185,9 @@
 .social-actions-overlay{background:transparent;backdrop-filter:none;padding:0}
 
 .team-hud-count{position:absolute;right:-2px;top:-3px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border:1px solid #fff3d4;border-radius:9px;background:#315c43;color:#fff3d4;font:700 11px/15px sans-serif;text-align:center;pointer-events:none}
+
+/* The CSS frame can still be decoding on the first invited frame. Keep an
+   opaque sheet under the text, just inside the illustrated paper edges. */
+.storybook-ui .modal.social-modal::before {
+    background: linear-gradient(#ffefd1, #f9e6c3) center / calc(100% - 20px) calc(100% - 24px) no-repeat border-box;
+}

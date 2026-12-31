@@ -11,28 +11,34 @@ export function planScenes(scenes, writingId, mode, index = 0) {
 
 // Reconstruct the previous chapters' final artwork when jumping. Their actions, clocks,
 // audio, subtitles and completion events must never run on the visible player.
-export async function prepareChapter(scenes, target, writingId, ctx, tk) {
+export async function prepareChapter(scenes, target, writingId, ctx, tk, update) {
   const silent = () => {};
   const sound = { NOTE: ctx.sound.NOTE, PENTA: ctx.sound.PENTA,
     bell: silent, fire: silent, pluck: silent, stamp: silent, wind: silent, water: silent };
-  let ticks = 0;
+  let ticks = 0, sceneStart = 0;
   const preview = {
     state: ctx.state, layout: ctx.layout, portrait: ctx.portrait,
     camera: ctx.camera, flags: { ...ctx.flags, AUTO: true }, sound, writeStage: {}, penTiming: ctx.penTiming,
     rand: ctx.rand, hint: silent, action: silent, mode: silent, caption: silent,
     captionDone: silent, speak: silent, progress: silent, showCaption: silent,
-    bg: promise => promise, wait: silent, holdGlyph: silent,
+    // A skipped wait or tween still has to resolve background continuations.
+    bg: promise => promise, async wait() {}, holdGlyph: silent,
     get clock() { return ticks * 50; },
     frame() {
       if (tk.dead) throw new Error('Cancelled chapter');
-      if (++ticks > 500) throw new Error('Unresolved chapter before ' + target.id);
+      // Keep the preview clock continuous but bound each skipped scene. Some
+      // gestures settle in the story update loop, outside the scene itself.
+      if (++ticks - sceneStart > 500) throw new Error('Unresolved chapter before ' + target.id);
+      update?.(preview, 50);
+      return 50;
     },
-    tween(ms, fn) { fn(1); },
+    async tween(ms, fn) { fn(1); },
     camTo(name) { return ctx.camera.camTo(name, 0, tk, preview.tween); },
   };
   for (const scene of scenes) {
     if (scene === target || tk.dead) return;
     if (scene.id === writingId) continue;
+    sceneStart = ticks;
     // Do not install the skipped chapter's pointer handlers on the real scene.
     const copy = { ...scene };
     await copy.enter?.(preview, tk);

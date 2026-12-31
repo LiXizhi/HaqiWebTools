@@ -1,3 +1,4 @@
+import {inviteImageUrl} from '../../invite_image_url.js';
 import {heroPortrait} from '../../hero_renderer.js';
 import {npcCharacter} from '../../adventure_city_people_core.js';
 import {createCloseButton,createMapHeader} from '../../ui/controls.js';
@@ -108,7 +109,7 @@ export function renderEarthAtlas(root,model,cb){
     if(cb.portal)void loadHaqiAtlas().then(art=>{
         if(disposed)return;
         for(const portal of art.portals||[]){const node=button('',()=>cb.portal(portal,'haqi'));node.className='map-vortex';node.setAttribute('aria-label',tr('神秘漩涡，查看哈奇世界地图'));node.title=tr('神秘漩涡，查看哈奇世界地图');vortexLayer.append(node);vortices.push({portal,node});}
-        draw();const resource=art.resources?.vortex;if(resource){const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{if(disposed)return;for(const {node}of vortices){node.style.setProperty('--vortex-image',`url("${image.src}")`);node.classList.add('has-vortex-art');}};image.src=assetUrl(resource,model.assetMode);}
+        draw();const resource=art.resources?.vortex;if(resource){const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{if(disposed)return;for(const {node}of vortices){node.style.setProperty('--vortex-image',`url("${image.src}")`);node.classList.add('has-vortex-art');}};image.src=inviteImageUrl(assetUrl(resource,model.assetMode));}
     }).catch(()=>{});
     const resize=typeof ResizeObserver==='function'?new ResizeObserver(draw):null;resize?.observe(canvas);
     return {selectCity(id){if(travelBusy||disposed)return false;const marker=markers.find(p=>p.city.id===id||p.city.name===id);if(!marker)return false;choose(marker.city);return true;},focus(geo,nextSpan){if(travelBusy||disposed)return;center={lon:geo.lon,lat:geo.lat};span=Math.max(.1,Math.min(360,nextSpan));return refresh();},getState(){return {center:{...center},span,markers:markers.map(p=>({x:p.x,y:p.y,city:{...p.city}}))};},dispose(){setTravelBusy(true);disposed=true;revision++;resize?.disconnect();},progress:progress.update,busy(text){revision++;setTravelBusy(true);drag=null;showStatus(text);progress.update({message:text});},error(text){if(disposed)return;setTravelBusy(false);progress.hide();showStatus(text);}};
